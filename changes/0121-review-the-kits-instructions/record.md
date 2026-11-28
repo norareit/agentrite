@@ -42,5 +42,9 @@ timestamp: 2026-11-23T00:34:59Z
   0090, 0091, 0101, 0105 and 0107, have no commit that changes `COMMANDS.md`. What made those sessions read it whole is
   not established. "Read before making changes" of `AGENTS.md` names `COMMANDS.md`, which the human considers dropping
   when the walk reaches `AGENTS.md`
+- 2026-11-28T17:49:45Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, on the human's request corrected the decision
+  of `spec.md` on commits: the commits of a file are folded into one once the file is done, with every change named in
+  its message and the message of each commit kept. Changed the loop and the commit points of `plan.md` to match. The
+  status stays `in-progress`
 
 ## Amendments

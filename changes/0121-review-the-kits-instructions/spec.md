@@ -67,8 +67,10 @@ work is done and what must still hold afterwards, and the record holds what was 
   human picks
 - The unit runs after 0119 and 0120 are implemented, since both change these files and 0120 is written against the
   current wording of `process.md`
-- Each change agreed for a part is committed on its own, as a refactoring of the text that changes no rule unless the
-  human decided to. After each file, `record.md` gets one entry naming every rule that was removed or moved, with the
+- Each change agreed for a part is committed as a refactoring of the text that changes no rule unless the human
+  decided to. Once a file is done, its commits are folded into one, on the human's request, since a commit per part
+  is more than a reviewer needs. The folded commit's message names every change and keeps the message of each commit
+  folded into it, so that nothing they said is lost. After each file, `record.md` gets one entry naming every rule that was removed or moved, with the
   human's decision for each, which is what requirement 2 is checked against. A rule only reworded is not listed
 - The plan is written by the specifier in the human's session, not by the planner, once the unit is approved and its
   branch is cut. It is still written on the branch, against the tree the work is done on. Its tasks are the walk

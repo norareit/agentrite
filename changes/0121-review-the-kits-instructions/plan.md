@@ -14,7 +14,7 @@ Each part goes through the same loop:
 3. The human decides each item. A rule that should change in substance is not edited but noted for `record.md`, as
    the spec's non-goals say
 4. The agent applies the agreed edits, wraps them at 120 characters, runs `npm test`, ticks the task and commits the
-   part on its own as `feature-0121 <what was trimmed>`. A part where nothing is agreed gets no commit of its own, and
+   part as `feature-0121 <what was trimmed>`. A part where nothing is agreed gets no commit of its own, and
    its tick goes with the next one
 5. The agent keeps a list, for the file's record entry, of every rule removed or moved, with the human's decision and
    where a moved rule went
@@ -22,6 +22,11 @@ Each part goes through the same loop:
 Once every part of a file is done, the agent scans the whole file through the same loop. Then it logs the file's
 entry in `record.md`, which says that the walk and the scan were done, gives `wc -w` before and after, and lists the
 rules removed or moved. That entry is committed with the scan or on its own.
+
+Then the agent folds the file's commits, those of its parts, its scan and its entry, into one commit,
+`feature-0121 Trim <file>`, whose message lists the message of each commit folded into it, in order. The rebase moves
+the folded commit past the commits that touch other files, which stay as they are. The agent checks that the tree is
+the same before and after, and runs `npm test` and `npm run check-changes`.
 
 Some text is read by code or pinned by tests. Its wording stays as it is, since changing it would change what the kit
 does, which the spec rules out. A proposal that touches it says so, and the human either leaves it or notes it as a
@@ -177,6 +182,6 @@ spec and 0124. The plan is written in the human's session, as the spec's decisio
 
 - [x] The plan
 - [ ] The word counts at `58c5b4d`, with the start of the work
-- [ ] One commit per part where the human agreed an edit, `feature-0121 <what was trimmed>`
-- [ ] One commit per file for its scan and its entry in `record.md`
+- [ ] One commit per file, folded from the commits of its parts, its scan and its entry in `record.md`, with every
+  change named in its message
 - [ ] The word counts once the work is done and what the walk found about the growth
