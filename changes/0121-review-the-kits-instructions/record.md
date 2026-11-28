@@ -57,5 +57,10 @@ timestamp: 2026-11-23T00:34:59Z
   skips the freeze check (0033 R9), and what each way of cancelling keeps (0099 R14), which "agentrite cancel" of
   `COMMANDS.md` also gives. The opening, "General guidelines" and the parts of "Changes" up to the form of an entry were
   not checked against the units that wrote them, and are checked in the scan of the file
+- 2026-11-28T18:15:26Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, on the human's request added
+  requirement 7 to `spec.md`: every change is checked against the requirements of the units that wrote the text it
+  changes, and the record names them per part. Extended the decision on the review, so that the reviewer finds those
+  units itself by `git log -S` and checks them again. Changed the loop, the scan of `process.md` and the verification of
+  `plan.md` to match. The status stays `in-progress`
 
 ## Amendments

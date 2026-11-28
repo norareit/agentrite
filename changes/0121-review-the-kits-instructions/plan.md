@@ -10,7 +10,9 @@ Each part goes through the same loop:
 1. The human reads the part
 2. The agent proposes, item by item, what can go or be said shorter, and why: it restates what another file in scope
    holds, it holds the why of a past unit that belongs in `changes/`, it spells out a rare case where nothing that
-   matters goes wrong at runtime without it, or its wording is longer than its meaning needs
+   matters goes wrong at runtime without it, or its wording is longer than its meaning needs. Before proposing, it
+   finds the units that wrote the text by `git log -S`, checks the proposal against their requirements, and says the
+   outcome in the proposal
 3. The human decides each item. A rule that should change in substance is not edited but noted for `record.md`, as
    the spec's non-goals say
 4. The agent applies the agreed edits, wraps them at 120 characters, runs `npm test`, ticks the task and commits the
@@ -20,8 +22,9 @@ Each part goes through the same loop:
    where a moved rule went
 
 Once every part of a file is done, the agent scans the whole file through the same loop. Then it logs the file's
-entry in `record.md`, which says that the walk and the scan were done, gives `wc -w` before and after, and lists the
-rules removed or moved. That entry is committed with the scan or on its own.
+entry in `record.md`, which says that the walk and the scan were done, gives `wc -w` before and after, lists the
+rules removed or moved, and names for each part the units and requirements it was checked against. That entry is
+committed with the scan or on its own.
 
 Then the agent folds the file's commits, those of its parts, its scan and its entry, into one commit,
 `feature-0121 Trim <file>`, whose message lists the message of each commit folded into it, in order. The rebase moves
@@ -84,7 +87,9 @@ spec and 0124. The plan is written in the human's session, as the spec's decisio
   R3)
 - [ ] "Features", "Bugs" and "Tasks" (R1, R2, R3)
 - [ ] "Roles" (R1, R2, R3)
-- [ ] The scan of the whole of `process.md`, and its entry in `record.md` (R1, R2, R4)
+- [ ] The scan of the whole of `process.md`, with the check against the units that wrote them of the parts trimmed
+  before the check was part of the loop, the opening, "General guidelines" and "Changes" up to the form of an entry,
+  and the file's entry in `record.md` (R1, R2, R4, R7)
 
 ### `standards.md`
 
@@ -175,6 +180,8 @@ spec and 0124. The plan is written in the human's session, as the spec's decisio
   the repository outside `changes/` and `CHANGELOG.md` still exists: `grep` for the file names and for each heading
   renamed or removed (R5)
 - [ ] Every file under `roles/` and `extra-roles/` opens with its frontmatter `description` (R6)
+- [ ] Every part has its units and requirements named in its file's entry in `record.md`, and `git log -S` on the
+  removed and reworded text of a sample of parts finds no unit the record does not name (R7)
 - [ ] No line outside a Markdown table is longer than 120 characters in a file the unit changed
 - [ ] `npm run check-changes` passes on the committed work
 

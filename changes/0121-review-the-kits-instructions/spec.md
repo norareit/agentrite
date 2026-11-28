@@ -51,6 +51,11 @@ work is done and what must still hold afterwards, and the record holds what was 
 5. Every link into a file in scope, to the file or to a heading in it, from anywhere in the repository outside
    `changes/` and `CHANGELOG.md`, still resolves once the work is done.
 6. Every role file keeps a frontmatter `description`, since a harness dispatches the role by it.
+7. Every change to a file in scope was checked against the requirements of the units that wrote the text it changes,
+   as `git log -S` on that text finds them, before the work on that file was done. `record.md` names, for each part,
+   the units and requirements it was checked against. Where a change makes such a requirement no longer hold as
+   worded, as where a description it asked for is removed, the record names the requirement and the human's decision
+   on it.
 
 ## Decisions
 
@@ -80,7 +85,11 @@ work is done and what must still hold afterwards, and the record holds what was 
   nobody could plan them ahead
 - The edits are made in the human's session, by the agent acting as the implementer, and not by an implementer run of
   its own. Each edit is one the human agreed to in that session
-- The review is made as for any unit, by another model in another harness, against requirements 1 to 6
+- The review is made as for any unit, by another model in another harness, against requirements 1 to 7. For
+  requirement 7 the reviewer finds the units that wrote each removed or reworded text itself, by `git log -S`, and
+  does not take the record's list. It checks that each requirement found still holds, or that the record names the
+  human's decision on it, and reports a unit the record does not name as a finding. The human asked for this, so that
+  the check of the units is made twice and by two models
 - `AGENTS.md`'s section "The length of the kit's instructions" holds for this unit as it stands. The log of `wc -w` it
   asks for is the one requirement 4 asks for
 
