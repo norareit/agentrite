@@ -62,5 +62,27 @@ timestamp: 2026-11-23T00:34:59Z
   changes, and the record names them per part. Extended the decision on the review, so that the reviewer finds those
   units itself by `git log -S` and checks them again. Changed the loop, the scan of `process.md` and the verification of
   `plan.md` to match. The status stays `in-progress`
+- 2026-11-28T18:25:13Z [Claude Code, anthropic/claude-opus-5-5] as the implementer, walked `process.md` with the human
+  part by part and scanned it whole. `wc -w process.md` is 1756, from 2562 at `58c5b4d`. Removed by the human's
+  decision: the summary of what the file holds; that a rule for every project belongs in the kit, which this
+  repository's `AGENTS.md` and `CLAUDE.md` still say; what `approve`, `cancel` and `complete` do by themselves, which
+  `COMMANDS.md` describes; what the change check rejects, the rules it enforces kept as rules; the warning that work on
+  the default branch skips the freeze check; and the reasons given for rules, as for the sort order of timestamps.
+  Moved: what each way of cancelling keeps, to "agentrite cancel" of `COMMANDS.md`, which already gave it; that only the
+  human cancels and that a cancellation gives its reason and the unit that did the work, into the paragraph on the
+  commands; which documents each kind needs, from "Features", "Bugs" and "Tasks" into the paragraph on a unit's
+  documents; the prefix for each kind, from the paragraph on the branch to "Commits" alone. New as a rule: a frozen unit
+  is never deleted, which only the description of the change check said. Checked against, by `git log -S` on the removed
+  lines: the opening against 0052 and 0054 R17; "Commits" against 0052 and 0108 R4; the commands against 0077 R21, 0099
+  R21 and 0117 R2; a unit's documents against the records of 0019 and 0070; the form of an entry against the record of
+  0040, 0047 R18, 0108 R3 and 0117 R6 and R9; the blank lines against 0064 R1; the statuses against 0074 R1; the rule
+  for `implemented` against 0117 R1 and R6 and 0120 R1; what blocks against 0052 R9 and 0117 R1; cancelling against 0074
+  R2 to R5; the change check against 0045 R31 and 0074 R7; where findings go against 0108 R1 and R2; the variants
+  against 0047 R15 to R17; what is committed where against 0045 and 0099 R14, R16 and R21; the branch against 0033 R9
+  and 0052 R12; the roles against 0052 R8 and 0054. 45 of the 135 removed lines come from the first commit of the kit,
+  which has no spec. No longer held as worded, each by the human's decision: 0033 R9, 0052 R8, 0054 R17, 0064 R1, 0074
+  R1, R2, R3 and R7, 0099 R14 and R21, and 0117 R2. Every other requirement found still holds. For 0122: what grew the
+  file was summaries of what follows, descriptions of what a command or the change check does by itself, the reasons for
+  rules, and one rule said in two places
 
 ## Amendments

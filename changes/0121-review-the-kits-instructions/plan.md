@@ -71,23 +71,25 @@ spec and 0124. The plan is written in the human's session, as the spec's decisio
 
 ### `process.md`
 
-- [ ] The opening and "General guidelines", with "Where instructions belong", "Verifying reported problems" and
-  "Commits" (R1, R2, R3)
-- [ ] "Changes", the unit directory, its number and the commands `units`, `approve`, `cancel` and `complete`, from its
+- [x] The opening (R1, R2, R3)
+- [x] "General guidelines", "Where instructions belong" (R1, R2, R3)
+- [x] "General guidelines", "Verifying reported problems" (R1, R2, R3)
+- [x] "General guidelines", "Commits" (R1, R2, R3)
+- [x] "Changes", the unit directory, its number and the commands `units`, `approve`, `cancel` and `complete`, from its
   start to the paragraph on `record.md`, `spec.md` and `plan.md` (R1, R2, R3)
-- [ ] "Changes", the documents of a unit and the frontmatter, to the paragraph on the entries (R1, R2, R3)
-- [ ] "Changes", the form of an entry and how entries follow one another, to the paragraph on the statuses (R1, R2,
+- [x] "Changes", the documents of a unit and the frontmatter, to the paragraph on the entries (R1, R2, R3)
+- [x] "Changes", the form of an entry and how entries follow one another, to the paragraph on the statuses (R1, R2,
   R3)
-- [ ] "Changes", the statuses, when a unit is `implemented`, which findings block and the freeze, to the paragraph on
+- [x] "Changes", the statuses, when a unit is `implemented`, which findings block and the freeze, to the paragraph on
   cancelling (R1, R2, R3)
-- [ ] "Changes", cancelling a unit, to the paragraph on the change check (R1, R2, R3)
-- [ ] "Changes", the change check, where a review's findings are saved and the variants, to the paragraph on when the
+- [x] "Changes", cancelling a unit, to the paragraph on the change check (R1, R2, R3)
+- [x] "Changes", the change check, where a review's findings are saved and the variants, to the paragraph on when the
   spec is written (R1, R2, R3)
-- [ ] "Changes", what is committed on the default branch and on the unit's branch, to the end of the section (R1, R2,
+- [x] "Changes", what is committed on the default branch and on the unit's branch, to the end of the section (R1, R2,
   R3)
-- [ ] "Features", "Bugs" and "Tasks" (R1, R2, R3)
-- [ ] "Roles" (R1, R2, R3)
-- [ ] The scan of the whole of `process.md`, with the check against the units that wrote them of the parts trimmed
+- [x] "Features", "Bugs" and "Tasks" (R1, R2, R3)
+- [x] "Roles" (R1, R2, R3)
+- [x] The scan of the whole of `process.md`, with the check against the units that wrote them of the parts trimmed
   before the check was part of the loop, the opening, "General guidelines" and "Changes" up to the form of an entry,
   and the file's entry in `record.md` (R1, R2, R4, R7)
 
@@ -188,7 +190,7 @@ spec and 0124. The plan is written in the human's session, as the spec's decisio
 ## Commit Points
 
 - [x] The plan
-- [ ] The word counts at `58c5b4d`, with the start of the work
+- [x] The word counts at `58c5b4d`, with the start of the work
 - [ ] One commit per file, folded from the commits of its parts, its scan and its entry in `record.md`, with every
   change named in its message
 - [ ] The word counts once the work is done and what the walk found about the growth
