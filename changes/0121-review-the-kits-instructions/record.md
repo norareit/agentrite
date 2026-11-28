@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: approved
+status: in-progress
 timestamp: 2026-11-23T00:34:59Z
 ---
 
@@ -23,5 +23,11 @@ timestamp: 2026-11-23T00:34:59Z
   `58c5b4d`, in the human's session, as the spec's decision asks. The tasks are the walk: a task per part of each file,
   a scan per file, and the word counts before and after. The plan keeps unchanged the text that code reads or tests
   pin. The status stays `approved`
+- 2026-11-28T16:19:18Z [Claude Code, anthropic/claude-opus-5-5] as the implementer, began the work in the human's
+  session. `wc -w` at `58c5b4d`: `process.md` 2562, `standards.md` 1205, `AGENTS.md` 2096, `roles/specifier.md` 954,
+  `roles/planner.md` 764, `roles/implementer.md` 1363, `roles/reviewer.md` 2482, `extra-roles/spec-reviewer.md` 1475,
+  `extra-roles/security-reviewer.md` 3137, `templates/changes/spec.md` 97, `templates/changes/plan.md` 54,
+  `templates/changes/record.md` 57, `templates/project/AGENTS.md` 269, `templates/project/CLAUDE.md` 95 and
+  `CLAUDE.md` 97. The status is `in-progress`
 
 ## Amendments

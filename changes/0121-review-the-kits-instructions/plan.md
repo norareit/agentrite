@@ -59,7 +59,7 @@ spec and 0124. The plan is written in the human's session, as the spec's decisio
 
 ## Tasks
 
-- [ ] Log in `record.md` `wc -w` of every file in scope at `58c5b4d` (R4)
+- [x] Log in `record.md` `wc -w` of every file in scope at `58c5b4d` (R4)
 
 ### `process.md`
 
@@ -175,7 +175,7 @@ spec and 0124. The plan is written in the human's session, as the spec's decisio
 
 ## Commit Points
 
-- [ ] The plan
+- [x] The plan
 - [ ] The word counts at `58c5b4d`, with the start of the work
 - [ ] One commit per part where the human agreed an edit, `feature-0121 <what was trimmed>`
 - [ ] One commit per file for its scan and its entry in `record.md`
