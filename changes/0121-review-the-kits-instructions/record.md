@@ -19,5 +19,9 @@ timestamp: 2026-11-23T00:34:59Z
   session once the branch is cut, with the walk of each file as its tasks, and that the edits are made in that
   session. The status stays `draft`
 - 2026-11-28T16:07:51Z [human] approved the spec. The status is `approved`
+- 2026-11-28T16:10:13Z [Claude Code, anthropic/claude-opus-5-5] as the planner, wrote `plan.md` on the branch cut from
+  `58c5b4d`, in the human's session, as the spec's decision asks. The tasks are the walk: a task per part of each file,
+  a scan per file, and the word counts before and after. The plan keeps unchanged the text that code reads or tests
+  pin. The status stays `approved`
 
 ## Amendments
