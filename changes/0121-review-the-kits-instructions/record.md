@@ -84,5 +84,9 @@ timestamp: 2026-11-23T00:34:59Z
   R1, R2, R3 and R7, 0099 R14 and R21, and 0117 R2. Every other requirement found still holds. For 0122: what grew the
   file was summaries of what follows, descriptions of what a command or the change check does by itself, the reasons for
   rules, and one rule said in two places
+- 2026-11-28T18:28:11Z [Claude Code, anthropic/claude-opus-5-5] as the implementer, found while checking `standards.md`
+  against 0052 that the opening of `process.md` was also written by 0052 R5, which the entry on `process.md` does not
+  name: R5 has each file open by saying what it holds, and `process.md` no longer does, by the human's decision to point
+  only to the standards and to `AGENTS.md`. 0052 R5 is added to the requirements no longer held as worded
 
 ## Amendments
