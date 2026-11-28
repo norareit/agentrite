@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: draft
+status: approved
 timestamp: 2026-11-23T00:34:59Z
 ---
 
@@ -18,5 +18,6 @@ timestamp: 2026-11-23T00:34:59Z
   repository's `AGENTS.md` and `CLAUDE.md`. Recorded as decisions that the specifier writes the plan in the human's
   session once the branch is cut, with the walk of each file as its tasks, and that the edits are made in that
   session. The status stays `draft`
+- 2026-11-28T16:07:51Z [human] approved the spec. The status is `approved`
 
 ## Amendments
