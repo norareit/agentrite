@@ -46,5 +46,16 @@ timestamp: 2026-11-23T00:34:59Z
   decision of `spec.md` on commits: the commits of a file are folded into one once the file is done, with every change
   named in its message and the message of each commit kept. Changed the loop and the commit points of `plan.md` to
   match. The status stays `in-progress`
+- 2026-11-28T18:11:45Z [Claude Code, anthropic/claude-opus-5-5] as the implementer, checked the trimmed parts of
+  "Changes" of `process.md` against the requirements of the units that wrote them, before the human decided each, except
+  the statuses, checked after: the statuses against 0074 R1; the rule for `implemented` against 0117 R1 and R6 and 0120
+  R1, for which the sentence on which entries belong to a variant's run and "under `changes/`" were kept; the findings
+  that block against 0117 R1; cancelling against 0074 R2 to R5; the change check against 0074 R7; where findings are
+  saved against 0108 R1 and R2; the variants against 0047 R15 to R17; what is committed where against 0099 R14, R16 and
+  R21; the unit's branch against 0033 R9 and 0052 R12. Every rule of these still holds. Removed as descriptions, by the
+  human's decision: what the change check rejects (0074 R7), the sentence that work committed on the default branch
+  skips the freeze check (0033 R9), and what each way of cancelling keeps (0099 R14), which "agentrite cancel" of
+  `COMMANDS.md` also gives. The opening, "General guidelines" and the parts of "Changes" up to the form of an entry were
+  not checked against the units that wrote them, and are checked in the scan of the file
 
 ## Amendments
