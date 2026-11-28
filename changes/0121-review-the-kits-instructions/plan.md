@@ -102,13 +102,13 @@ spec and 0124. The plan is written in the human's session, as the spec's decisio
 
 ### `AGENTS.md`
 
-- [ ] The opening, "General guidelines" with "Line limit", and "The documents" (R1, R2, R3)
-- [ ] "The kit's command" and "Exit statuses" (R1, R2, R3)
-- [ ] "Code on the host and what a unit run brings back" (R1, R2, R3)
-- [ ] "Ways of working" (R1, R2, R3)
-- [ ] "Security findings" and "Releasing". "The length of the kit's instructions" is left as it is, since 0122
+- [x] The opening, "General guidelines" with "Line limit", and "The documents" (R1, R2, R3)
+- [x] "The kit's command" and "Exit statuses" (R1, R2, R3)
+- [x] "Code on the host and what a unit run brings back" (R1, R2, R3)
+- [x] "Ways of working" (R1, R2, R3)
+- [x] "Security findings" and "Releasing". "The length of the kit's instructions" is left as it is, since 0122
   changes it (R1, R2, R3)
-- [ ] The scan of the whole of `AGENTS.md`, and its entry in `record.md` (R1, R2, R4)
+- [x] The scan of the whole of `AGENTS.md`, and its entry in `record.md` (R1, R2, R4)
 
 ### `roles/specifier.md`
 

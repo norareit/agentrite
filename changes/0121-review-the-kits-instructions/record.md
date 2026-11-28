@@ -108,5 +108,49 @@ timestamp: 2026-11-23T00:34:59Z
   `process.md` and not in `standards.md`. What R1 asks the rule to say still holds, word for word apart from the
   shortened bullets on the prose and on a message that needs nothing. Every other requirement found still holds. For
   0122: what grew the file was the summary of what follows and the reasons for rules
+- 2026-11-29T17:26:56Z [Claude Code, anthropic/claude-opus-5-5] as the implementer, on the human's request had a
+  subagent on Haiku count, in the transcripts on this host, the sessions in this repository that read the documents
+  "Read before making changes" of `AGENTS.md` lists and the role files, whole or in part. The counts are the
+  subagent's and were not checked by hand. Claude Code, 266 sessions (224 main, 42 subagents), whole, partial only and
+  grep only: `README.md` 19, 88, 34; `ORCHESTRATOR.md` 0, 17, 10; `SETUP.md` 0, 20, 9; `SANDBOX.md` 4, 78, 20;
+  `CONTRIBUTING.md` 7, 50, 31; `roles/specifier.md` 81, 1, 2; `roles/planner.md` 61, 0, 1; `roles/implementer.md` 84,
+  17, 3; `roles/reviewer.md` 14, 23, 6; `extra-roles/spec-reviewer.md` 6, 6, 4; `extra-roles/security-reviewer.md` 5,
+  6, 1. OpenCode, 131 of 375 sessions in this repository, whole and partial only: `README.md` 89, 5;
+  `ORCHESTRATOR.md` 17, 5; `SETUP.md` 16, 6; `SANDBOX.md` 50, 8; `CONTRIBUTING.md` 56, 2; `roles/specifier.md` 64, 0;
+  `roles/planner.md` 86, 0; `roles/implementer.md` 85, 0; `roles/reviewer.md` 102, 1; `extra-roles/spec-reviewer.md`
+  17, 1; `extra-roles/security-reviewer.md` 6, 2. The whole reads sampled in Claude Code were asked for by the human or
+  made for a unit on the document read, as 0039 on the sandbox reference. Those of OpenCode were nearly all reviews;
+  some review prompts named `README.md` as required reading, and the cause of the others is not established. The
+  reviewer reads the files of the specifier, planner and implementer whole by its role file, which accounts for the
+  role files OpenCode read outside their role. Claude Code implementers read `roles/specifier.md` whole in about 16
+  sessions with no cause visible in the prompt; the opening of `AGENTS.md`, which calls the file of each role required
+  reading before any change, is a likely cause, not established. Which version of `AGENTS.md` each session saw was not
+  checked
+- 2026-11-29T18:01:24Z [Claude Code, anthropic/claude-opus-5-5] as the implementer, walked `AGENTS.md` with the human
+  part by part and scanned it whole. `wc -w AGENTS.md` is 1895, from 2096 at `58c5b4d`. Changed in strength, each by
+  the human's decision: the role files are no longer required reading before any change, only a role's file when the
+  role is taken on, as `process.md` has it; and the list "Read before making changes" is gone, `COMMANDS.md` first and
+  then the other five documents, so that a document is read, in the parts a change touches, before a change to what
+  it covers, which the table of "The documents" says, and not before every change. Widened in substance, by the
+  human's decision and as an exception to the spec's non-goal: no document of the repository holds HTML, which held for
+  `SANDBOX.md` alone, since nothing in the rule is specific to the sandbox and no document holds HTML. Removed by the
+  human's decision: the summary of what `process.md` and the standards hold; that nothing is stated in both places,
+  which `process.md` says; "every other line keeps the limit"; "the commands are complete", which the rule spells out;
+  the description of the reader of `SANDBOX.md` and the restatement of where text does not go in it; the reasons given
+  for rules, as why a command given to `./sandbox.sh` runs the working tree's and that the agent of a unit run may
+  have been misled. Checked against, by `git log -S` on the removed lines: the opening against `314070e`, of no unit,
+  and 0055 R13; the list against 0037 R15; "Line limit" against 0094 R25; "The documents" against 0037 R15, 0039 R16
+  and 0094 R20 to R23; "The kit's command" against 0055 R3 and the record of 0124; "Exit statuses" against 0066 R8;
+  "Code on the host" against 0103 R1; "Ways of working" against the record of 0071; "Security findings" against 0086
+  R18, the record of 0102 and 0107; "Releasing" against 0025 and 0028 R5. "Ways of working", "Security findings" and
+  "Releasing" are unchanged, and "The length of the kit's instructions" is left to 0122. No longer held as worded, by
+  the human's decision: 0055 R13, since the opening no longer says what `process.md` and the standards hold. Every
+  other requirement found still holds. For 0122: what grew the file was the summary of what other files hold, reasons
+  for rules, and lists of documents to read before every change. The reads counted above show what such a list costs,
+  above all in OpenCode, which reads a file whole. The practices that follow: a file every session loads stays short;
+  it points to another document by a trigger, as when a change touches what the document covers, and never by a
+  blanket "read before any change"; it imports no large document; and the part a change touches is read rather than
+  the whole document. They hold for every project's `AGENTS.md`, so 0122 decides whether they go in `process.md` or
+  the standards
 
 ## Amendments

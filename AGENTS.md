@@ -1,35 +1,21 @@
 This document contains critical instructions for coding agents working in this repository. Follow these guidelines
 precisely.
 
-We eat our own dog food: this project uses AgentRite, and the files
-[`.agentrite/instructions.md`](.agentrite/instructions.md) names are **required reading** before any change: the
-kit's `process.md`, the project's standards, and the file of each role. `process.md` holds the changes process in
-`changes/`, the status progression and the freeze, and the commit prefixes; the standards hold the rules on text,
-documentation, commits, code and tests. This file holds only what is specific to this project, and nothing is stated
-in both places.
-
-Read before making changes, each for what it is the source of truth on:
-
-* [README.md](README.md): what the kit is and how a project uses it
-* [COMMANDS.md](COMMANDS.md): every command a project runs, and the exit statuses
-* [ORCHESTRATOR.md](ORCHESTRATOR.md): what the orchestrator does
-* [SETUP.md](SETUP.md): how a project installs, configures and updates the kit
-* [SANDBOX.md](SANDBOX.md): what the sandbox does
-* [CONTRIBUTING.md](CONTRIBUTING.md): working on the kit itself
+We eat our own dog food: this project uses AgentRite. Of the files
+[`.agentrite/instructions.md`](.agentrite/instructions.md) names, the kit's `process.md` and the project's standards
+are **required reading** before any change, and a role's file when the role is taken on.
 
 ## General guidelines
 
 ### Line limit
 
-The default line wrapping of IntelliJ is used: 120 characters. Make sure all code and text are wrapped at 120
-characters.
-
-A line of a Markdown table may be longer than 120 characters, in every document of the repository, since a row
-cannot be wrapped. Every other line keeps the limit.
+Wrap all code and text at 120 characters, the default of IntelliJ. A line of a Markdown table may be longer, in every
+document of the repository, since a row cannot be wrapped.
 
 ## The documents
 
-Each document answers the question its reader brings to it, and holds what answers it:
+Each document answers the question its reader brings to it. Before a change to what a document covers, read the parts
+of it the change touches, and keep them true as below:
 
 | Document          | The reader's question                                    | What goes in it                                                                                                                        |
 |-------------------|----------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------|
@@ -45,10 +31,9 @@ They are kept as follows.
 
 * A unit changes `README.md` only when it changes what the kit is, the quick start, a component or the workflow.
   Otherwise it changes `README.md` at most by a line of the map of the documents, "The documents"
-* The commands are complete. Every command a project can run is described in `COMMANDS.md`, with every argument,
-  option and environment variable, and a unit that adds, changes or removes one changes `COMMANDS.md` in the same
-  unit, its row in the table at the top of `COMMANDS.md` among it. The same holds for `CONTRIBUTING.md` and this
-  repository's own commands
+* `COMMANDS.md` describes every command a project can run, with every argument, option and environment variable. A
+  unit that adds, changes or removes one changes its section and its row in the table at the top of `COMMANDS.md` in
+  the same unit. The same holds for `CONTRIBUTING.md` and this repository's own commands
 * The two tables are kept up to date: "What is here" in `README.md`, for what the package holds, and "What the
   repository holds besides the package" in `CONTRIBUTING.md`. A unit that adds, removes or renames a file or
   directory at the root of the repository, or changes whether it is in the package, changes the table it belongs
@@ -59,33 +44,30 @@ They are kept as follows.
 * `diagrams/` holds each diagram of the README as its Mermaid source and the SVG generated from it. A unit that
   changes a source generates its SVG with `npm run diagrams` and commits both in the same unit. A unit that changes
   a component or the workflow the diagrams show changes the diagram
-* `SANDBOX.md` is kept complete for its reader, who uses the sandbox and wants to know how. A unit that adds,
-  changes or removes something a developer does with the sandbox, or meets in it, changes `SANDBOX.md` in the same
-  unit
-* `SANDBOX.md` is ordered by what a reader does. A unit that adds to it puts the text in the section of what the
-  reader is doing, and not in a section for the part of the sandbox that changed
+* A unit that adds, changes or removes something a developer does with the sandbox, or meets in it, changes
+  `SANDBOX.md` in the same unit
+* `SANDBOX.md` is ordered by what a reader does, and a unit that adds to it puts the text in the section of what the
+  reader is doing
 * A refusal whose message names both why it refused and what to do is not described in `SANDBOX.md`. One whose
   message leaves either out is an entry of "When something goes wrong"
 * A failure of the sandbox that a reader recovers from by doing something is an entry of "When something goes
   wrong" in `SANDBOX.md`, with what is seen, why and what to do, and is described nowhere else in it. "Where things
   are kept on the host" is kept up to date, its table and what it says of each place. A unit that changes either
   changes that section in the same unit
-* `SANDBOX.md` holds no HTML. A table in it is a Markdown table
+* No document of the repository holds HTML. A table is a Markdown table
 
 ## The kit's command
 
-In this repository `npx agentrite` runs the working tree's `agentrite`, not the installed release's. Run the
-installed release's command as `npm run kit -- <command>`, with the arguments `npx agentrite <command>` takes. The
-rest is in "Commands" of [CONTRIBUTING.md](CONTRIBUTING.md#commands).
-
-This holds for a command given to `./sandbox.sh` too, whose working tree is the clone of the unit's branch, the code
-under change. The examples of `SANDBOX.md`, `ORCHESTRATOR.md` and `COMMANDS.md`, and the hints the orchestrator
-prints when a run stops, give `npx agentrite` as a project that installs the kit runs it. In this repository it is
-written `npm run kit --`, as in:
+In this repository `npx agentrite` runs the working tree's `agentrite`, not the installed release's. Run the installed
+release's as `npm run kit -- <command>`, with the arguments `npx agentrite <command>` takes, also in a command given to
+`./sandbox.sh`. Where `SANDBOX.md`, `ORCHESTRATOR.md`, `COMMANDS.md` or a hint of the orchestrator gives
+`npx agentrite`, write `npm run kit --` here, as in:
 
 ```sh
 ./sandbox.sh 0029 npm run kit -- orchestrate 0029 --resume --skip-permissions
 ```
+
+The rest is in "Commands" of [CONTRIBUTING.md](CONTRIBUTING.md#commands).
 
 ## Exit statuses
 
@@ -95,8 +77,7 @@ Every command of the kit, and every command of this repository's own, follows "E
 ## Code on the host and what a unit run brings back
 
 Code of the kit that runs on the host treats what a unit run brings back as written by an adversary: the files of the
-clone, its `.git` among them, and everything under `.reviews` and `.orchestrator`. The agent of a unit run may have
-been misled, and may have written any file, directory or symbolic link there.
+clone, its `.git` among them, and everything under `.reviews` and `.orchestrator`.
 
 * Such code follows no symbolic link there, and writes only inside the directory it means to write in
 * It runs no program that such content selects, as a filter or a hook that a file there names
