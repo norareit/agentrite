@@ -28,6 +28,18 @@ there, such as a `curl` returning 200, says nothing about what the developer see
   not restate it
 * Ask for one decisive detail rather than run more checks that cannot see the developer's machine
 
+### Messages to the human
+
+* A message to the human that needs something of them, a decision, an approval, an answer, or an action only they can
+  take, ends with a numbered list of what it needs, under a line that reads `**Needed from you**`. Nothing of the
+  message comes after the list
+    * Each item names one thing and can be understood without the prose above it: what is to be decided, approved,
+      answered or done, and where a choice is asked for, the options, with the one the agent recommends marked
+    * The prose above the list explains, and neither asks nor restates what the list asks
+    * A message that needs nothing of the human has neither
+    * The rule is on messages, in a session and in the last message of a run without a session, and not on the
+      documents an agent writes, such as a spec or a record
+
 ### Commits
 
 * Prefix a unit's commits by its kind: `feature-<number>`, `bugfix-<number>` or `task-<number>`

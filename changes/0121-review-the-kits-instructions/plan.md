@@ -95,10 +95,10 @@ spec and 0124. The plan is written in the human's session, as the spec's decisio
 
 ### `standards.md`
 
-- [ ] The opening and "General guidelines", with "Text", "Documentation changes" and "Commits" (R1, R2, R3)
-- [ ] "Code", "How code is written" (R1, R2, R3)
-- [ ] "Testing" (R1, R2, R3)
-- [ ] The scan of the whole of `standards.md`, and its entry in `record.md` (R1, R2, R4)
+- [x] The opening and "General guidelines", with "Text", "Documentation changes" and "Commits" (R1, R2, R3)
+- [x] "Code", "How code is written" (R1, R2, R3)
+- [x] "Testing" (R1, R2, R3)
+- [x] The scan of the whole of `standards.md`, and its entry in `record.md` (R1, R2, R4)
 
 ### `AGENTS.md`
 

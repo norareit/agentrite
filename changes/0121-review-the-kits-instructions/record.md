@@ -88,5 +88,25 @@ timestamp: 2026-11-23T00:34:59Z
   against 0052 that the opening of `process.md` was also written by 0052 R5, which the entry on `process.md` does not
   name: R5 has each file open by saying what it holds, and `process.md` no longer does, by the human's decision to point
   only to the standards and to `AGENTS.md`. 0052 R5 is added to the requirements no longer held as worded
+- 2026-11-29T17:08:49Z [Claude Code, anthropic/claude-opus-5-5] as the implementer, walked `standards.md` with the
+  human part by part and scanned it whole. `wc -w standards.md` is 872, from 1205 at `58c5b4d`. Moved: the rule on
+  messages to the human under `**Needed from you**`, to its own subsection "Messages to the human" of "General
+  guidelines" in `process.md`, by the human's decision, since the kit relies on it and a project may replace its
+  standards but not `process.md`. `process.md` grows by it from 1756 to 1912 words, which the human accepted. Removed by
+  the human's decision: the summary of what the file holds; the reasons given for rules, as why the human's messages
+  are not quoted, why the session trailer does not belong in the history and why version control makes commented-out
+  code needless; the examples of text the em-dash rule covers; and what a rule said twice, as "one reason to change" in
+  "Separate concerns", which "Single responsibility" keeps. The two rules on trailers are one, naming `Co-Authored-By`
+  in any letter case, Codex's `Co-authored-by` and `Claude-Session`. The tie-break between the principles keeps its
+  reasons in short, and the rule that a spec's need bounds the build keeps that each needless parameter, abstraction or
+  hook guesses at a case that has not come. Checked against, by `git log -S` on the removed lines: the opening against
+  0052 R5; "Text" against 0052 and 0060 R1 and R2 with its amendment, the rule on quoting coming from `c51c89a` of no
+  unit; "Documentation changes" against 0052; "Commits" against 0052 and 0100 R15; "How code is written" against 0052,
+  the ban on one-character variables coming from `1f840fa` of no unit; "Testing" against 0052. Every other removed line
+  comes from the first commit of the kit, which has no spec. No longer held as worded, each by the human's decision:
+  0052 R5, since the opening no longer says what the file holds, and 0060 R1 and R2, since the rule on messages is in
+  `process.md` and not in `standards.md`. What R1 asks the rule to say still holds, word for word apart from the
+  shortened bullets on the prose and on a message that needs nothing. Every other requirement found still holds. For
+  0122: what grew the file was the summary of what follows and the reasons for rules
 
 ## Amendments
