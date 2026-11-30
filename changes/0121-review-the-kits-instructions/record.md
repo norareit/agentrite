@@ -167,5 +167,18 @@ timestamp: 2026-11-23T00:34:59Z
   requirement found still holds. For 0122: a description of another file is a trigger to read it and may stay, but a
   list of what a loaded file holds only has to be kept in step with it; what grew the file was such a list, rules
   restated from `process.md`, and reasons
+- 2026-11-30T12:26:48Z [Claude Code, anthropic/claude-opus-5-5] as the implementer, walked `roles/planner.md` with the
+  human part by part and scanned it whole, the scan finding nothing more. `wc -w roles/planner.md` is 621, from 764 at
+  `58c5b4d`. The paragraph on reading `process.md` and the standards is the one the human decided for every role file:
+  `process.md` holds what every role follows, and the description of the standards stays as the test pins it. Removed
+  by the human's decision: that this file holds only what planning adds; who cuts the unit's branch and from where,
+  which `process.md` says; the second statement of the threshold for a bug's plan, whose example went into the bullet
+  on a bug; "Handing over", which the output says in full, with "which stays `approved`", which follows from not
+  changing the status; "write the trace down", which the example shows; and the reasons given for rules, kept in short
+  where they guide, as what a task that traces to nothing is. Checked against, by `git log -S` on the removed lines:
+  the opening against 0033 R3, 0052 R14 and R17 and 0054 R17; "Before starting" against 0033 R3 and 0045 R31;
+  "Writing the plan" against 0033 R3 and 0118 R8; "Handing over" against 0052 R14. The rest comes from the first
+  commit of the kit, which has no spec. Every requirement found still holds. For 0122: what grew the file was rules
+  restated from `process.md` or from the file itself, as the hand-over and the threshold, and reasons
 
 ## Amendments

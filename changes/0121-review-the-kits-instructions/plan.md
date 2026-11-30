@@ -118,9 +118,9 @@ spec and 0124. The plan is written in the human's session, as the spec's decisio
 
 ### `roles/planner.md`
 
-- [ ] The frontmatter, the opening and "Before starting" (R1, R2, R3, R6)
-- [ ] "Writing the plan" and "Handing over" (R1, R2, R3)
-- [ ] The scan of the whole of `roles/planner.md`, and its entry in `record.md` (R1, R2, R4)
+- [x] The frontmatter, the opening and "Before starting" (R1, R2, R3, R6)
+- [x] "Writing the plan" and "Handing over" (R1, R2, R3)
+- [x] The scan of the whole of `roles/planner.md`, and its entry in `record.md` (R1, R2, R4)
 
 ### `roles/implementer.md`
 
