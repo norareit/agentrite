@@ -180,5 +180,27 @@ timestamp: 2026-11-23T00:34:59Z
   "Writing the plan" against 0033 R3 and 0118 R8; "Handing over" against 0052 R14. The rest comes from the first
   commit of the kit, which has no spec. Every requirement found still holds. For 0122: what grew the file was rules
   restated from `process.md` or from the file itself, as the hand-over and the threshold, and reasons
+- 2026-11-30T21:01:05Z [Claude Code, anthropic/claude-opus-5-5] as the implementer, walked `roles/implementer.md` with
+  the human part by part and scanned it whole. The scan found only "by hand as in a step of the orchestrator" said
+  twice, which 0117 R5 and R8 each ask for, and it stays. `wc -w roles/implementer.md` is 1128, from 1363 at
+  `58c5b4d`. The paragraph on reading `process.md` and the standards is the one the human decided for every role
+  file, which adds to this file that where they meet it, they are the rule and it is how to apply them, as the other
+  role files say. Added by the human's decision, as an exception to the non-goal on changing what the kit does: where
+  a unit has no plan, a task without a spec answers to the description of the task in its record, which closes a gap
+  the walk found. Removed by the human's decision: the list of what `process.md` holds and that this file holds only
+  what implementing adds; that not every unit has every document, and which kinds lack one, which `process.md` says;
+  which files of `.reviews` a run takes findings from and how a role reads its variant, now a pointer to
+  `process.md`, which says both; that `process.md` says where an outcome goes; the opening line of "Finishing", which
+  read as if the end of the work were the end of the unit; "say what you would not change and why, and leave it
+  there", which giving the reason covers; that writing a decline as a decision puts an opinion where the human's
+  belongs, which "only the human" covers; the bullet that the rule on claims holds for the record, a plan and a commit
+  message, now in its first sentence; the long reason in the example of a proposed decline; and reasons given for
+  rules, kept in short where they guide, as that the plan stays a true map and that an untested universal claim costs
+  the rest its credibility. Checked against, by `git log -S` on the removed lines: the opening against 0033 R5, 0052
+  R17 and 0054 R17; "Before starting" against 0052 R15; "Working the plan" against 0118 R1 to R4; "Review findings"
+  against 0047 R16, R17 and R19 and 0117 R5, R8 and R9. The rest comes from the first commit of the kit, which has no
+  spec. No longer held as worded, by the human's decision: 0047 R19, which has this file say itself which files of a
+  run it takes findings from, where it now points to `process.md`. Every other requirement found still holds. For
+  0122: what grew the file was rules restated from `process.md`, reasons, and an example longer than its form needs
 
 ## Amendments

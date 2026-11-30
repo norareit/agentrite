@@ -124,11 +124,11 @@ spec and 0124. The plan is written in the human's session, as the spec's decisio
 
 ### `roles/implementer.md`
 
-- [ ] The frontmatter, the opening and "Before starting" (R1, R2, R3, R6)
-- [ ] "Working the plan" (R1, R2, R3)
-- [ ] "Review findings" (R1, R2, R3)
-- [ ] "What you may claim" and "Finishing" (R1, R2, R3)
-- [ ] The scan of the whole of `roles/implementer.md`, and its entry in `record.md` (R1, R2, R4)
+- [x] The frontmatter, the opening and "Before starting" (R1, R2, R3, R6)
+- [x] "Working the plan" (R1, R2, R3)
+- [x] "Review findings" (R1, R2, R3)
+- [x] "What you may claim" and "Finishing" (R1, R2, R3)
+- [x] The scan of the whole of `roles/implementer.md`, and its entry in `record.md` (R1, R2, R4)
 
 ### `roles/reviewer.md`
 
