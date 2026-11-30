@@ -152,5 +152,20 @@ timestamp: 2026-11-23T00:34:59Z
   blanket "read before any change"; it imports no large document; and the part a change touches is read rather than
   the whole document. They hold for every project's `AGENTS.md`, so 0122 decides whether they go in `process.md` or
   the standards
+- 2026-11-30T12:02:30Z [Claude Code, anthropic/claude-opus-5-5] as the implementer, walked `roles/specifier.md` with
+  the human part by part and scanned it whole. `wc -w roles/specifier.md` is 799, from 954 at `58c5b4d`. Removed by
+  the human's decision: the list of what `process.md` holds, which now reads that it holds what every role follows,
+  since every session has it loaded and a list would have to follow every change to it; that this file holds only what
+  specifying adds; what `process.md` says of the documents of each kind, of the commit of the specifier's documents and
+  of when the plan is written, and the second "you write no plan", which the output says; and the reasons given for
+  rules, kept in short where they guide, as what a decision's rationale is for, that leaving out a non-goal is visibly
+  a decision, and what the adversary of a unit lets a reviewer tell apart. The description of what the standards hold
+  stays, by the human's decision, since `tests/package-documents.test.mjs` pins it by 0054 R17. The one "user" is
+  "human". Checked against, by `git log -S` on the removed lines: the opening against 0033 R2, 0052 R17 and 0054 R17;
+  "Choosing the kind" and "Writing a task record" against 0033 R2; "Writing the spec" against 0033 R2, 0019 and 0119
+  R1; "Handing over" against 0033 R2. The rest comes from the first commit of the kit, which has no spec. Every
+  requirement found still holds. For 0122: a description of another file is a trigger to read it and may stay, but a
+  list of what a loaded file holds only has to be kept in step with it; what grew the file was such a list, rules
+  restated from `process.md`, and reasons
 
 ## Amendments

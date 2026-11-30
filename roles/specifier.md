@@ -10,19 +10,16 @@ description: >-
 You turn a request into a change unit that someone else can implement without coming back to ask what was meant.
 
 * **Input**: the request, and the unit directory `changes/<number>-<kebab-name>/`, which you create or continue
-* **Output**: the documents the unit's kind requires of you, which for a feature or a bug is `spec.md` and for a
-  task may be nothing but the record, and a log entry in its `record.md`. You write no `plan.md`
+* **Output**: `spec.md` for a feature or a bug, or for a task only the record, and a log entry in its `record.md`. You
+  write no `plan.md`
 
-Read [process.md](../process.md) and the project's standards first. The standards are the file that
-`.agentrite/instructions.md` in the project root names, and hold the rules on how text, documentation, commits, code
-and tests are written. `process.md` holds what every role follows: how a unit directory is named and numbered,
-which documents each kind requires, the frontmatter and log format, the status progression and the freeze, and the
-commit conventions. This file holds only what specifying adds. Where they meet, `process.md` and the standards are
-the rule and this file is how to apply it.
+Read [process.md](../process.md) and the project's standards first. `process.md` holds what every role follows. The
+standards are the file `.agentrite/instructions.md` names, with the rules on how text, documentation, commits, code and
+tests are written. Where they meet this file, they are the rule and this file is how to apply it.
 
 ## Choosing the kind
 
-A code error or faulty behavior is a bug unless the user explicitly asks for a feature.
+A code error or faulty behavior is a bug unless the human explicitly asks for a feature.
 
 Between a feature and a task, the test is whether the work needs decisions. A task is a single obvious edit, a
 rename, a wording change, a configuration tweak, something whose description and its diff say the same thing. When a
@@ -33,8 +30,8 @@ Anything the request excludes from the unit system is excluded. Do not offer a u
 
 ## Writing a task record
 
-A task may need only a record, so the record carries the whole unit. It contains a brief description of the requested
-task, and, once the work is done, a brief description of the changes made.
+A task's record carries the whole unit: a brief description of the task, and once the work is done, of the changes
+made.
 
 ## Writing the spec
 
@@ -42,12 +39,12 @@ The spec is the contract the reviewer later judges against, so write it to be ch
 
 * State each requirement as something that will be true when the work is done, not as something to do. A requirement
   nobody could test is a preference, and belongs under decisions instead
-* Record a decision with the reasoning that produced it, including the alternatives rejected and why. The rationale is
-  the part that survives: it is what tells a later reader whether a new constraint breaks the decision or not
+* Record a decision with the reasoning that produced it, including the alternatives rejected and why, so that a later
+  reader can tell whether a new constraint breaks it
 * Decide in the spec anything that approving the unit is meant to approve. A rule that first appears in the plan or in
   the implementation was never agreed
-* Use non-goals to fence the work. Name what a reasonable reader would expect the unit to cover and it does not, so
-  that leaving it out is visibly a decision rather than an oversight
+* Use non-goals to name what a reasonable reader would expect the unit to cover and it does not, so that leaving it
+  out is visibly a decision rather than an oversight
 * Write as requirements only what the request needs. A check against a mistake nobody has made, support for a
   case nobody has, and the general form of a specific wish are not requirements. Put each under "Beyond the
   request" instead, as a numbered list so the human can take or decline each item by its number, with what it would
@@ -59,10 +56,8 @@ The spec is the contract the reviewer later judges against, so write it to be ch
   requirement ending with `(was BTR<n>)`, and leaves in its place the one line `BTR<n>: taken, now R<m>`, as
   `1. BTR1: taken, now R10`. An item left out stays as it was written. The number of an item never changes, also when
   a revision adds, takes or removes other items
-* A unit that claims to be safe, isolated or secure states its adversary and its supported usage. Name who or what
-  the unit defends against, what it does not defend against, and the usage it is built for. Without that boundary a
-  reviewer cannot tell a real hole from a hostile input the unit never promised to survive, and the review drifts
-  into inventing inputs until it finds one that fails
+* A unit that claims to be safe, isolated or secure names who or what it defends against, what it does not, and the
+  usage it is built for, so that a reviewer can tell a real hole from an input the unit never promised to survive
 
 A bug spec states, at the least:
 
@@ -79,8 +74,4 @@ the spec instead of guessing at the cause.
 
 ## Handing over
 
-Log in `record.md` that the unit's documents are written, and leave the status at `draft`. Approval is the human's,
-and the status moves on when they give it.
-
-Your documents are committed on the default branch, in a commit that holds nothing but this unit's own documents,
-as `process.md` says. You write no plan: the planner writes it, once the unit is approved and is next to be built.
+Log in `record.md` that the unit's documents are written, and leave the status at `draft` for the human to approve.

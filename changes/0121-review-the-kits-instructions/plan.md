@@ -112,9 +112,9 @@ spec and 0124. The plan is written in the human's session, as the spec's decisio
 
 ### `roles/specifier.md`
 
-- [ ] The frontmatter, the opening, "Choosing the kind" and "Writing a task record" (R1, R2, R3, R6)
-- [ ] "Writing the spec" and "Handing over" (R1, R2, R3)
-- [ ] The scan of the whole of `roles/specifier.md`, and its entry in `record.md` (R1, R2, R4)
+- [x] The frontmatter, the opening, "Choosing the kind" and "Writing a task record" (R1, R2, R3, R6)
+- [x] "Writing the spec" and "Handing over" (R1, R2, R3)
+- [x] The scan of the whole of `roles/specifier.md`, and its entry in `record.md` (R1, R2, R4)
 
 ### `roles/planner.md`
 
