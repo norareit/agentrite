@@ -160,7 +160,7 @@ spec and 0124. The plan is written in the human's session, as the spec's decisio
 
 ### The templates and `CLAUDE.md`
 
-- [ ] `templates/changes/spec.md`, `templates/changes/plan.md` and `templates/changes/record.md`, each walked and
+- [x] `templates/changes/spec.md`, `templates/changes/plan.md` and `templates/changes/record.md`, each walked and
   scanned whole, with an entry for each in `record.md` (R1, R2, R3, R4)
 - [ ] `templates/project/AGENTS.md`, walked and scanned whole, with its entry in `record.md` (R1, R2, R3, R4)
 - [ ] `templates/project/CLAUDE.md` and this repository's `CLAUDE.md`, each walked and scanned whole, with an entry

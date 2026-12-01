@@ -277,5 +277,18 @@ timestamp: 2026-11-23T00:34:59Z
   human holds where the network controls are concerned, which it now leaves to "What needs the host". Every other
   requirement found still holds. For 0122: the reviewer roles each restated the rules of `process.md` on entries, and
   titles carried the order their text could carry
+- 2026-12-01T15:06:03Z [Claude Code, anthropic/claude-opus-5-5] as the implementer, walked `templates/changes/spec.md`
+  with the human and scanned it whole, and left it as it is, by the human's decision: its words are the placeholder of
+  "Beyond the request", which 0019, the numbering of its items and 0119 R3 ask for. `wc -w` is 97, as at `58c5b4d`
+- 2026-12-01T15:06:03Z [Claude Code, anthropic/claude-opus-5-5] as the implementer, walked `templates/changes/plan.md`
+  with the human and scanned it whole, and left it as it is, by the human's decision: its line for the commit of the
+  planned tests is what 0118 R12 asks for. `wc -w` is 54, as at `58c5b4d`
+- 2026-12-01T15:06:03Z [Claude Code, anthropic/claude-opus-5-5] as the implementer, walked `templates/changes/record.md`
+  with the human and scanned it whole. `wc -w` is 67, from 57 at `58c5b4d`. The scan found that its line under `## Log`
+  and its line under `## Amendments` put `as the [role]` after `human`, where `process.md` gives an entry of `[human]`
+  no role. Added by the human's decision, as an exception to the non-goal on changing what the kit does, and the reason
+  the file grew: each section shows an agent's entry, `[[harness], [provider/model]] as the [role]`, and a line of its
+  own for the human's, `[human]` with no role. The `status` line that `tests/package-documents.test.mjs` pins by 0052 is
+  unchanged. For 0122: the templates hold the forms the units asked of them and nothing more
 
 ## Amendments
