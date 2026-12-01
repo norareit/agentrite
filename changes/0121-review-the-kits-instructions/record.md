@@ -315,5 +315,28 @@ timestamp: 2026-11-23T00:34:59Z
   kit's instruction files at the root and `AGENTS.md`, where it said twice, in two forms, that instructions are kept in
   `AGENTS.md` files or the kit's files and not in it. The imports are unchanged. Checked against 0053 and 0055, which
   wrote it. Every requirement found still holds. For 0122: a file that only imports says so once
+- 2026-12-01T15:20:24Z [Claude Code, anthropic/claude-opus-5-5] as the implementer, logged `wc -w` of every file in
+  scope once the walk is done, against `58c5b4d`: `process.md` 1912 from 2562, `standards.md` 872 from 1205, `AGENTS.md`
+  1895 from 2096, `roles/specifier.md` 799 from 954, `roles/planner.md` 621 from 764, `roles/implementer.md` 1128 from
+  1363, `roles/reviewer.md` 2141 from 2482, `extra-roles/spec-reviewer.md` 1373 from 1475,
+  `extra-roles/security-reviewer.md` 2993 from 3137, `templates/changes/spec.md` 97 and `templates/changes/plan.md` 54
+  as they were, `templates/changes/record.md` 67 from 57, `templates/project/AGENTS.md` 229 from 269,
+  `templates/project/CLAUDE.md` 95 as it was and `CLAUDE.md` 83 from 97. In all 14359 words from 16707, and below the
+  14672 at `v8.5.0`. One file grew, `templates/changes/record.md`, by the human's decision recorded in its entry: the
+  line of its own for an entry of the human. No heading that the walk removed or renamed is named outside `changes/` and
+  `CHANGELOG.md`
+- 2026-12-01T15:20:24Z [Claude Code, anthropic/claude-opus-5-5] as the implementer, logged for 0122 what the walk found
+  about why the files grew, from the entry of each file. A rule that every role follows was stated in `process.md` and
+  again in each role file it touched, as the units that changed the record and the reviews did, 0047, 0108, 0117 and
+  0118: the documents of each kind, the form of an entry, its timestamp and who made it, the names of a variant's files
+  and where an outcome goes. A role file said what it holds and listed what `process.md` holds, a list that has to
+  follow every change to `process.md`. Rules carried more than the one reason that guides, and an example more than its
+  form needs. `AGENTS.md` and the template every project starts from told every session to read whole documents before
+  any change, where a trigger, as a change touching what a document covers, does it at the cost of the part read; the
+  scan of the sessions on the kit found the whole files read. The practices that follow: a file every session loads
+  stays short; a rule is stated once, in `process.md` when every role follows it, and a role file points to it; a file
+  points to another by a trigger and imports no large document; a description of another file may stay as its trigger,
+  while a list of what a loaded file holds does not; and the part a change touches is read rather than the whole
+  document
 
 ## Amendments

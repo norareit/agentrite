@@ -168,29 +168,29 @@ spec and 0124. The plan is written in the human's session, as the spec's decisio
 
 ### The end
 
-- [ ] Log in `record.md` `wc -w` of every file in scope once the work is done, next to the counts at `58c5b4d`, with
+- [x] Log in `record.md` `wc -w` of every file in scope once the work is done, next to the counts at `58c5b4d`, with
   the human's decision for any file that grew (R4)
-- [ ] Log in `record.md` what the walk found about why the files grew, for 0122 to use (R1)
+- [x] Log in `record.md` what the walk found about why the files grew, for 0122 to use (R1)
 
 ## Verification
 
-- [ ] `npm test` passes after every part and at the end
+- [x] `npm test` passes after every part and at the end
 - [ ] Every rule removed or moved is in the entry of its file in `record.md`, with the human's decision, checked by
   reading `git diff 58c5b4d -- <file>` of each file in scope against its entry (R2, R3)
-- [ ] No file in scope has more words than at `58c5b4d` unless the record names the human's decision (R4)
-- [ ] Every link into a file in scope resolves, and every heading of a file in scope named by its title elsewhere in
+- [x] No file in scope has more words than at `58c5b4d` unless the record names the human's decision (R4)
+- [x] Every link into a file in scope resolves, and every heading of a file in scope named by its title elsewhere in
   the repository outside `changes/` and `CHANGELOG.md` still exists: `grep` for the file names and for each heading
   renamed or removed (R5)
-- [ ] Every file under `roles/` and `extra-roles/` opens with its frontmatter `description` (R6)
+- [x] Every file under `roles/` and `extra-roles/` opens with its frontmatter `description` (R6)
 - [ ] Every part has its units and requirements named in its file's entry in `record.md`, and `git log -S` on the
   removed and reworded text of a sample of parts finds no unit the record does not name (R7)
-- [ ] No line outside a Markdown table is longer than 120 characters in a file the unit changed
-- [ ] `npm run check-changes` passes on the committed work
+- [x] No line outside a Markdown table is longer than 120 characters in a file the unit changed
+- [x] `npm run check-changes` passes on the committed work
 
 ## Commit Points
 
 - [x] The plan
 - [x] The word counts at `58c5b4d`, with the start of the work
-- [ ] One commit per file, folded from the commits of its parts, its scan and its entry in `record.md`, with every
+- [x] One commit per file, folded from the commits of its parts, its scan and its entry in `record.md`, with every
   change named in its message
-- [ ] The word counts once the work is done and what the walk found about the growth
+- [x] The word counts once the work is done and what the walk found about the growth
