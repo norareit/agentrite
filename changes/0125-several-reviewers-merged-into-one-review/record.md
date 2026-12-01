@@ -12,5 +12,16 @@ timestamp: 2026-11-30T15:46:40Z
   after a session in which they chose a role that merges the reviews of several models into one review per round over
   reviewing in independent lanes, and frontmatter in the files of reviews. Made it a feature, since the work needs
   decisions. Wrote `spec.md`. The status is `draft`
+- 2026-12-01T14:12:57Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, on `master` at `3fafcdc`, revised
+  `spec.md` on the human's request, made while 0121 walked the spec-reviewer's role file, that one unit gives the file
+  of every review one form and that it be this one. R11 and R12 now say that `process.md` gives the frontmatter and the
+  name `<prefix>-<instant>-<model>.md` for every file of a review, whichever role saves it, and that each role file
+  gives its prefix: `review`, `merged`, `spec-review`, `security-review` and `security-audit`. The human decided that
+  the form is written in `process.md`, that it covers the name and the frontmatter and not the body, and that the
+  security reviewer's name no longer holds the commit. A merged review's name now holds the model too, so that every
+  name has one form. R18 has the role files of the spec-reviewer and the security reviewer say what R11 and R12 say of
+  them. A decision gives the reasons, and the non-goal that left out those two roles is removed. Read the role files of
+  the reviewer, the spec-reviewer and the security reviewer, and `finish-security-audit.sh`, which matches only
+  `security-audit-*.md`: no command reads the names. The status stays `draft`
 
 ## Amendments

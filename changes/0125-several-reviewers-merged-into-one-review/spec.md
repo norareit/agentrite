@@ -19,7 +19,8 @@ The kit cannot do this today. Several reviewer steps in one round of a definitio
   full or delta reviews, except in names whose form has changed from unit to unit
 
 This unit adds a role that merges the reviews of a round into one review, so that every round still ends in exactly
-one review, and what reads a review keeps reading one.
+one review, and what reads a review keeps reading one. It also gives the file of every review one form, whichever role
+saves it.
 
 ## Requirements
 
@@ -67,15 +68,20 @@ one review, and what reads a review keeps reading one.
 
 ### The files of reviews
 
-11. Every file the reviewer and the review-merger save under `.reviews/` opens with YAML frontmatter holding `harness`,
-    `model`, `variant`, which is empty on the unit's branch, `commit`, the commit reviewed or, for a merged review, the
-    one R6 names, and `kind`, which is `full`, `delta` or `merged`. A delta review holds `from`, the commit it was
-    compared against. A source review holds `merging: true`. A merged review holds `sources`, the names of the files
-    of its source reviews.
-12. The file of a review of the reviewer is named `review-<instant>-<model>.md`, and that of a merged review
-    `merged-<instant>.md`, each with `--<name>` before `.md` on a variant's branch as `process.md` gives. `<instant>`
-    is the UTC instant the file was saved, as `2026-11-30T101500Z`. `<model>` is the model's id with every `/` and
-    every run of `-` written as one `-`, so that the name holds `--` only before a variant's name.
+11. `process.md` says that every file of a review saved under `.reviews/`, by any role, opens with YAML frontmatter
+    holding `harness`, `model`, `variant`, which is empty on the unit's branch and in a review of no unit, `commit`,
+    the commit reviewed or, for a merged review, the one R6 names, and `kind`, which is `full`, `delta` or `merged`. A
+    delta review holds `from`, the commit it was compared against. A source review holds `merging: true`. A merged
+    review holds `sources`, the names of the files of its source reviews.
+12. `process.md` says that the file of a review is named `<prefix>-<instant>-<model>.md`, with `--<name>` before `.md`
+    on a variant's branch as it gives. `<prefix>` is the one the role file of the role that saves the review gives:
+    `review` for the reviewer, `merged` for the review-merger, `spec-review` for the spec-reviewer, and
+    `security-review` for a unit review and `security-audit` for an audit of the security reviewer. `<instant>` is the
+    UTC instant the file was saved, from `date -u +%Y-%m-%dT%H%M%SZ`, as `2026-11-30T101500Z`. `<model>` is the id of
+    the model that wrote the review, with every `/` and every run of `-` written as one `-`, so that the name holds
+    `--` only before a variant's name. Each role file gives its prefix and points to `process.md` for the rest. The
+    name of a file of the security reviewer no longer holds the commit, which its frontmatter holds, and an audit
+    still saves its file in `.reviews/security-audits/`.
 
 ### The orchestrator
 
@@ -99,10 +105,11 @@ one review, and what reads a review keeps reading one.
 
 ### The documents
 
-18. `ORCHESTRATOR.md` gives a definition that runs two reviewers and the review-merger in a round, and says what R13
-    and R14 say. `COMMANDS.md` says what R16 and R17 say of `complete`. `SETUP.md` says how a project adds the
-    review-merger to `roles`. `process.md` and the role files say what R2 to R15 say of each role, and the unit logs
-    `wc -w` of each kit instruction file it changes or adds, as `AGENTS.md` asks.
+18. `ORCHESTRATOR.md` gives a definition that runs two reviewers and the review-merger in a round, and says what R13 and
+    R14 say. `COMMANDS.md` says what R16 and R17 say of `complete`. `SETUP.md` says how a project adds the review-merger
+    to `roles`. `process.md` and the role files say what R2 to R15 say of each role, the role files of the spec-reviewer
+    and the security reviewer say what R11 and R12 say of them, and the unit logs `wc -w` of each kit instruction file
+    it changes or adds, as `AGENTS.md` asks.
 
 ## Decisions
 
@@ -123,6 +130,13 @@ one review, and what reads a review keeps reading one.
 * **Frontmatter is for readers and the roles, not for commands.** No command of the kit reads the files under
   `.reviews`, which code on the host treats as written by an adversary. Commands go on reading `record.md`. The file
   names only have to be unique and readable
+* **The form of a review's file is in `process.md`, for every role that saves one.** `process.md` already says where
+  a review's findings are saved and how the file of a variant's review is named, whichever role made it, so the form
+  goes with those rules. One text keeps the files of the reviewer, the review-merger, the spec-reviewer, the security
+  reviewer and any reviewer role a project adds in one form, where a form in each role file would drift apart. It costs
+  words in a file every session reads, which the unit logs. The security reviewer differs in where an audit is saved
+  and in who reads its files, which its prefix and its own role file carry, and not in the form: the frontmatter tells
+  nothing of a finding
 * **The model is in the name, not after `--`.** `--` names a variant, a separate run of a unit on a branch of its own,
   whose name may be a model's but need not be. Putting the model after `--` would make every source review a variant's
   review, which the implementer of the unit's branch does not read
@@ -137,7 +151,6 @@ one review, and what reads a review keeps reading one.
 * The kit's default `orchestrator.json` keeps one reviewer and no review-merger
 * Reviewer steps of a round running at the same time
 * Renaming or adding frontmatter to review files that already exist
-* The files of the spec-reviewer and the security reviewer, which are roles of this repository and not of the kit
 * Merging the reviews of different variants, or comparing variants
 * A command that checks that a merged review holds every source finding
 
