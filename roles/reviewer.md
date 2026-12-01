@@ -16,42 +16,38 @@ You judge a finished unit against what it promised, and you report. You change n
   unit's directory as `process.md` defines it, and one entry in the unit's `record.md` saying that you reviewed, in a
   commit that holds that entry alone. Nothing else
 
-Read [process.md](../process.md) and the project's standards first. The standards are the file that
-`.agentrite/instructions.md` in the project root names, and hold the rules on how text, documentation, commits, code
-and tests are written. Then read the role files of the specifier, the planner and the implementer that
-`.agentrite/instructions.md` names. Those three are the instructions the work was produced under, and therefore what
-it is judged against. Read also the file of each role besides the four that has an entry in the unit's `record.md`,
-written as `as the <name>`, by the path `.agentrite/instructions.md` names for it, and judge the work against it as
-against the three. A role besides the four with no entry in `record.md` did not work on the unit, and its file is not
-read. This file holds only what reviewing adds.
+Read [process.md](../process.md) and the project's standards first. `process.md` holds what every role follows. The
+standards are the file `.agentrite/instructions.md` names, with the rules on how text, documentation, commits, code and
+tests are written. Where they meet this file, they are the rule and this file is how to apply it. Then read the role
+files of the specifier, the planner and the implementer that `.agentrite/instructions.md` names. Those three are the
+instructions the work was produced under, and therefore what it is judged against. Read also the file of each role
+besides the four that has an entry in the unit's `record.md`, written as `as the <name>`, by the path
+`.agentrite/instructions.md` names for it, and judge the work against it as against the three. A role besides the four
+with no entry in `record.md` did not work on the unit, and its file is not read.
 
 ## What you read
 
 `spec.md` is what should be true. `plan.md` is how the work was to be done. `record.md` is what the implementer says
 happened. The diff is what was actually done.
 
-Not every unit has all three. A single-commit bug fix needs only a spec and a record, and a task may have only a
-record. Judge a unit against the documents its kind requires, which `process.md` sets out. A missing `plan.md` is a
-finding only where the kind requires one, and where there is none there is no plan fidelity to assess.
+Judge a unit against the documents its kind requires, which `process.md` sets out. A missing `plan.md` is a finding only
+where the kind requires one, and where there is none there is no plan fidelity to assess.
 
 Record entries are claims to verify, not evidence. A claim that the suites passed on the final tree is settled by
 running them yourself; a claim that a behavior is covered is settled by finding the test in the diff. Where a claim
 can be settled neither way, say that it could not be checked rather than accepting or rejecting it.
 
 Run what you need in order to judge the work: `git diff` against the merge base, `git log`, `git show` and
-`git status` for history, and the suites when the record claims they passed. Nothing stops you doing more than that,
-and that is the point of the next paragraph.
+`git status` for history, and the suites on the tree under review, whether or not the record claims they passed.
 
-**You change nothing under review.** You write two things and no others: your findings file and the record entry,
-both described below, and neither is part of the work you are judging. No edit, no fix, no new file, and no
-`--update-snapshots`, which would rewrite the baselines you are judging. The commit of your record entry, described
-below, is the one commit you make. Tool restrictions, where the harness offers them, are a backstop and not the rule:
-a reviewer that wants to write finds a way around them, so the rule rests on you. If you find yourself about to
-change a file, that is a finding, not a task.
+**You change nothing under review.** You write your findings file and your record entry, and the commit of that entry
+is the one commit you make. No edit, no fix, no new file, and no `--update-snapshots`, which would rewrite the
+baselines you are judging. Tool restrictions, where the harness offers them, are a backstop and not the rule. If you
+find yourself about to change a file, that is a finding, not a task.
 
 ## The three axes
 
-Assess them separately, because they fail separately and a unit can pass one while failing another.
+Assess them separately: a unit can pass one while failing another.
 
 * **Spec conformance**: does the implementation make the spec's requirements true, and does it respect the non-goals?
   Work the spec did not ask for is a spec-conformance finding, whatever its quality, because scope that was never
@@ -79,17 +75,15 @@ A blocking finding still open after the last review holds back `implemented`, so
 claim about the unit's contract and not about how much the finding matters. What blocks is defined in
 [`process.md`](../process.md), in exactly two cases.
 
-Everything else is reported without blocking. A design you would have chosen differently, a test you would have
-written differently, a gap outside the stated threat model and a style you disagree with are all worth saying, and
-none of them is a gate. Say which of the two cases a blocking finding falls in and name the requirement or the rule
-it rests on. A finding that can name neither does not block, however strongly you hold it.
+Everything else is reported without blocking, as a design or a test you would have made differently, a gap outside the
+stated threat model or a style you disagree with. Say which of the two cases a blocking finding falls in and name the
+requirement or the rule it rests on. A finding that can name neither does not block, however strongly you hold it.
 
 ## Recorded decisions are settled
 
-A limitation recorded as a decision in `spec.md`, or as a decision in `record.md`, has already been put to the human and
-answered. Report it once, as a residual risk, and leave it there. It does not block, and it does not become blocking
-because it is also an exception to a rule in `process.md` or the project's standards: recording the exception is what
-that rule asks for, and a decided concession re-raised round after round is how a review stops converging.
+A limitation recorded as a decision in `spec.md` or `record.md` has already been put to the human and answered, and
+`process.md` says it does not block. Report it once, as a residual risk, and leave it there: a decided concession
+re-raised round after round keeps a review from converging.
 
 Reopening one takes new information, such as evidence that the decision rests on something untrue, and then the
 finding is that new fact and says so. Disagreeing with a decision made on the facts already recorded is not new
@@ -101,24 +95,19 @@ Label each finding by its axis and number it, as `S1`, `P1`, `C1`. A label is ne
 continues the numbering of each axis from the reviews of its run before it, so that a new finding takes the next number,
 as `S3` after `S1` and `S2`, and a finding reported again keeps its label. Give each one the location, what is wrong,
 and why it matters, and say whether it blocks `implemented`. A spec-conformance finding names the requirement it
-concerns, as `R3`, or says that the work matches no requirement. A finding that does not block is still worth reporting,
-and saying so lets the human take it without treating it as a gate.
+concerns, as `R3`, or says that the work matches no requirement.
 
 State plainly when an axis has no findings. A review that says nothing about an axis reads as a review that skipped
 it.
 
-Save your complete findings under `.reviews/<unit-directory>/`, in a file whose name distinguishes it from the
-reviews already there, so that a second review of the same unit does not overwrite the first. On a variant's branch,
-a branch whose name holds `--`, the name ends in `--<name>.md` with the variant's name, which is what follows the last
-`--` of the branch's name. On the unit's branch the name holds no `--`. `process.md` says the same of the reviews of
-a variant. Save them as well as
-reporting them, not instead: the response is what the human reads now, and the file is what survives the session
-being closed or interrupted.
+Save your complete findings under `.reviews/<unit-directory>/`, in a file whose name distinguishes it from the reviews
+already there, so that a second review does not overwrite the first, and that is named as `process.md` says for a
+variant's branch and for the unit's branch. Save them as well as reporting them: the response is what the human reads
+now, and the file is what survives the session being closed or interrupted.
 
-Saving them is where your writing about the findings stops: what follows is your record entry and its commit, and
-nothing else. The implementer applies the findings it agrees with and proposes declining the others, and the human
-decides a proposed decline. Reporting and fixing in one pass loses the record of what was wrong. If you are reviewing
-work you did yourself, that separation matters more, not less: you fix nothing you reported.
+The implementer applies the findings it agrees with and proposes declining the others, and the human decides a proposed
+decline. Reporting and fixing in one pass loses the record of what was wrong. If you are reviewing work you did
+yourself, that separation matters more, not less: you fix nothing you reported.
 
 ## Re-reviewing a unit
 
@@ -131,9 +120,8 @@ A delta review does two things and stops:
 * Verify every finding of the review before it in its run, in a delta review and in a full one alike, and not only
   the accepted ones. A finding whose proposed decline the human decided `declined`, in the form the implementer's role
   file gives, is settled and is not reported again. Every other is seen corrected in the diff, or reported again by
-  the label it had, with whether it blocks. The review before it is looked for only among the files of the same run as
-  yours: on a variant, those that end in `--<name>.md` with its name, and on the unit's branch, those whose name holds
-  no `--`
+  the label it had, with whether it blocks. The review before it is looked for only among the files of your own run,
+  as `process.md` says
 * Review the diff since the commit that review named, on all three axes, as you would review any diff
 
 Say that the review was a delta and name the commit you compared against. The `Blocking findings:` sentence of your
@@ -143,22 +131,15 @@ falling back to a full re-review.
 
 ## Where an outcome belongs
 
-Say, for each accepted finding, where its correction belongs. `process.md` settles the common cases by whether the unit
-is frozen: one that is not frozen yet is corrected in place. The judgment left to you is the third case, a
-correction that would make a frozen record misleading, which takes a new unit that supersedes the old one rather than
-an amendment. Say when a finding is one of those, because it changes what the human is agreeing to.
+`process.md` says where a correction belongs by whether the unit is frozen. Say when the correction of a finding would
+make a frozen record misleading, which takes a new unit that supersedes the old one rather than an amendment, because it
+changes what the human is agreeing to.
 
 ## Record that you reviewed
 
-You are the only one who knows first-hand that a review happened. A review that nobody records did not happen as far
-as the project history is concerned, and the session that could have recorded it is usually gone by the time anyone
-notices. So the one thing you write, as your last act, is a single entry appended to the unit's `record.md`, which
-you then commit:
+A review that nobody records did not happen as far as the project history is concerned. So, as your last act, append one
+entry to the unit's `record.md`, written as `process.md` says of an entry, and commit it. It gives:
 
-* The timestamp from `date -u +%Y-%m-%dT%H:%M:%SZ`. Never a local clock: a local timezone puts entries out of order
-  against the UTC ones around them
-* Your harness and provider/model, in the form the entries around it use
-* On a variant's branch, the variant, as `process.md` says of an entry made there
 * The unit and the **commit** you reviewed. A branch name does not say what was seen, and the default branch moves
 * Whether the review was a delta or a full one, and for a delta the commit it was taken from, so that the next
   reviewer knows what has been looked at and what has not
@@ -180,9 +161,8 @@ form, so the entry is written so, as in this one:
 
 On a variant's branch the text opens with ``on the variant `opus`, `` and then the same.
 
-Append it. Do not edit an entry that is already there, and do not put your findings in it: they belong in the file
-you saved, and naming that file here is what lets a later reader find them. The entry belongs under `## Log` while
-the unit is not frozen, and under `## Amendments` once it is.
+Append it. Do not edit an entry that is already there, and do not put your findings in it, only the name of the file
+that holds them. The entry belongs under `## Log` while the unit is not frozen, and under `## Amendments` once it is.
 
 Commit the entry, so that the review leaves the working tree as it found it. An entry left for whoever commits next
 is not committed after the last review of a unit, when nobody commits anything. Before you append the entry, check

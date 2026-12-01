@@ -132,12 +132,12 @@ spec and 0124. The plan is written in the human's session, as the spec's decisio
 
 ### `roles/reviewer.md`
 
-- [ ] The frontmatter, the opening and "What you read" (R1, R2, R3, R6)
-- [ ] "The three axes" and "What blocks" (R1, R2, R3)
-- [ ] "Recorded decisions are settled" and "Reporting" (R1, R2, R3)
-- [ ] "Re-reviewing a unit" (R1, R2, R3)
-- [ ] "Where an outcome belongs" and "Record that you reviewed" (R1, R2, R3)
-- [ ] The scan of the whole of `roles/reviewer.md`, and its entry in `record.md` (R1, R2, R4)
+- [x] The frontmatter, the opening and "What you read" (R1, R2, R3, R6)
+- [x] "The three axes" and "What blocks" (R1, R2, R3)
+- [x] "Recorded decisions are settled" and "Reporting" (R1, R2, R3)
+- [x] "Re-reviewing a unit" (R1, R2, R3)
+- [x] "Where an outcome belongs" and "Record that you reviewed" (R1, R2, R3)
+- [x] The scan of the whole of `roles/reviewer.md`, and its entry in `record.md` (R1, R2, R4)
 
 ### `extra-roles/spec-reviewer.md`
 

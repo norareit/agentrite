@@ -214,5 +214,30 @@ timestamp: 2026-11-23T00:34:59Z
   199; 0119 147, in the specifier, the spec-reviewer and the spec's template; 0108 143; 0124 76; and 0115 24. For 0122:
   most of the growth came from units that changed the rules of the record and of tests, each stating its rules in
   several role files at once, and 0117 in `process.md` too
+- 2026-12-01T12:06:27Z [Claude Code, anthropic/claude-opus-5-5] as the implementer, walked `roles/reviewer.md` with the
+  human part by part and scanned it whole, the scan finding nothing more. `wc -w roles/reviewer.md` is 2141, from 2482
+  at `58c5b4d`. The paragraph on reading `process.md` and the standards opens with the text the human decided for every
+  role file, which adds to this file that where they meet it, they are the rule and it is how to apply them, and keeps
+  the sentences on the other role files that the tests pin. The reviewer still reads the role files of the specifier,
+  the planner and the implementer whole, by the human's decision: it judges the work by what each role was to do.
+  Changed by the human's decision, as an exception to the non-goal on changing what the kit does: the reviewer runs the
+  suites on the tree under review whether or not the record claims they passed, as its description already said, where
+  before it ran them only on such a claim, so that a record that claims no run let failing tests through. Removed by the
+  human's decision: that this file holds only what reviewing adds; that not every unit has every document, which
+  `process.md` says; the lead into "You change nothing under review" and the reason that a reviewer that wants to write
+  finds a way around tool restrictions; why the axes are assessed apart, kept in short; that a finding that does not
+  block is worth saying; why a decided limitation does not block, which `process.md` says; the names of the files of a
+  variant and of the unit's branch, in saving the findings and in finding the review before, now pointers to
+  `process.md`; that saving the findings is where writing about them stops, which the rule on changing nothing says;
+  "for each accepted finding", which the reviewer cannot know since 0117; why the review is recorded, kept in short; the
+  timestamp, the harness and model, and the variant among what the entry gives, which `process.md` says of every entry;
+  and that naming the findings file lets a reader find them, kept as the rule to name it. Checked against, by `git log
+  -S` on the removed lines: the opening against 0033, 0052 R17, 0054 R17 and R18 and 0056 R10; "What you read" against
+  0068 R4; "The three axes" against 0118 R5 to R7; "What blocks" against 0052 and 0117 R4; "Reporting" against 0047 R15
+  and R19 and 0117 R4; "Re-reviewing a unit" against 0117 R4; "Record that you reviewed" against 0047 R18, 0068 R4 and
+  R5 and 0117 R7. The rest comes from the first commit of the kit, which has no spec. No longer held as worded, by the
+  human's decision: 0047 R19 for this file too, which now points to `process.md` for the names of the files of a run.
+  Every other requirement found still holds. For 0122: what grew the file was the rules of 0117 and 0118 on findings and
+  tests, rules restated from `process.md`, and reasons
 
 ## Amendments
