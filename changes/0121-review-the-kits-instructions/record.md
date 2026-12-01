@@ -385,5 +385,9 @@ timestamp: 2026-11-23T00:34:59Z
   `d1cca97`, for `P3`: `npm test` passed 2080 of 2080 tests, none failed or skipped, and `npm run check-changes` exited
   0. Earlier runs, after each part, are not claimed, since their trees and results were not logged. The status stays
   `in-progress`
+- 2026-12-01T19:16:59Z [OpenCode, openai/gpt-6.2-sol] as the reviewer, reviewed the unit at `51b5406` as a delta review
+  from `4b7b794`. Returned `P4`. Blocking findings: none. The findings are in
+  `.reviews/0121-review-the-kits-instructions/review-51b5406.md`. Could not verify the per-part test runs or the
+  timing of the earlier provenance checks.
 
 ## Amendments
