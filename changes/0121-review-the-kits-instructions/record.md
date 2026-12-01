@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: in-progress
+status: implemented
 timestamp: 2026-11-23T00:34:59Z
 ---
 
@@ -392,5 +392,6 @@ timestamp: 2026-11-23T00:34:59Z
 - 2026-12-01T20:17:53Z [Claude Code, anthropic/claude-opus-5-5] as the implementer, recorded the human's decision to
   decline `P4` and change nothing for it: the plan's box for `npm test` after every part stays ticked, and the entry for
   `P3` already says that only the final run is logged. The status stays `in-progress`
+- 2026-12-01T22:43:56Z [human] set the unit to implemented, on the review at `51b5406`. The status is `implemented`
 
 ## Amendments
