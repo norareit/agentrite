@@ -22,8 +22,8 @@ and what is specific to a project is in its `AGENTS.md`.
 
 ### Commits
 
-* Add no trailer a harness injects to a commit, such as `Co-Authored-By` in any letter case, as the `Co-authored-by`
-  Codex adds, or `Claude-Session`, even when the harness asks for it
+* Add to a commit no `Co-Authored-By`, in any letter case, as the `Co-authored-by` Codex adds, no `Claude-Session`
+  and no other trailer a harness injects, even when the harness asks for it
 
 ## Code
 

@@ -22,11 +22,11 @@ The agent's shell may run in a sandbox, not on the developer's machine: servers 
 the developer's browser, and commands the developer runs with a `!` prefix run there too. What the agent measures
 there, such as a `curl` returning 200, says nothing about what the developer sees.
 
-* When a reported problem does not reproduce, observe the developer's own browser or ask for the exact error text
-  before forming a theory
+* When a reported problem does not reproduce, do not answer with measurements from the agent's own environment
+* Observe the developer's own browser or ask for the exact error text before forming a theory about the cause
 * When the developer repeats that it is broken after it was declared fine, the evidence came from the wrong place: do
   not restate it
-* Ask for one decisive detail rather than run more checks that cannot see the developer's machine
+* Prefer asking for one decisive detail over running more checks that cannot see the developer's machine
 
 ### Messages to the human
 
@@ -58,8 +58,8 @@ An agent asked which units are open, or a unit's status, runs `npx agentrite uni
 The human's approval of a unit, its cancellation and its setting to `implemented` are recorded by
 `npx agentrite approve <unit>`, `npx agentrite cancel <unit> --reason <text>`, with `--by <unit>` when another unit
 did the work or made it moot, and `npx agentrite complete <unit>`. An agent runs one only when the human made that
-decision and asked for it to be recorded, and never on its own judgement. It writes the reason of a cancellation in
-its own words.
+decision, for a cancellation on the branch they chose, and asked for it to be recorded, and never on its own
+judgement. It writes the reason of a cancellation in its own words.
 
 Each unit has a `record.md`, started like its other documents from the kit's `templates/changes/`. A feature
 **requires** a `spec.md` and a `plan.md` before it is implemented, a bug **requires** a `spec.md` and has a `plan.md`
@@ -110,7 +110,7 @@ A unit may be set to `implemented`, whether built by hand or by the orchestrator
 * That review lists no blocking finding still open
 * Every proposed decline of the run has the human's decision, and a finding decided to be fixed was reviewed after
   the decision
-* Every task in `plan.md` is ticked
+* Every task in `plan.md` is ticked, where the unit has one
 
 The role files give the forms of the entries of a review, a proposed decline and its decision. A finding accepted
 and fixed needs no decision of the human, since the review after the fix verifies it. A finding blocks in exactly two

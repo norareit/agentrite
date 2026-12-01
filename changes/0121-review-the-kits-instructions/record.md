@@ -352,5 +352,34 @@ timestamp: 2026-11-23T00:34:59Z
   Returned `S1`, `S2`, `S3`, `S4`, `S5`, `P1`, `P2`, `P3` and `C1`. Blocking findings: `S1`, `S2`, `S3`, `S4`, `S5`.
   The findings are in `.reviews/0121-review-the-kits-instructions/review-4b7b794.md`. Could not verify the private
   walkthrough sessions, the timing of the earlier provenance checks or the earlier test runs.
+- 2026-12-01T19:06:30Z [Claude Code, anthropic/claude-opus-5-5] as the implementer, applied `S1`, by the human's
+  decision: the rule for `implemented` again says that every task in `plan.md` is ticked where the unit has one, as 0117
+  R1 asks, which the entry on `process.md` already gave as held
+- 2026-12-01T19:06:30Z [Claude Code, anthropic/claude-opus-5-5] as the implementer, applied `S2`, by the human's
+  decision: the one bullet on trailers in `standards.md` again forbids `Co-Authored-By` in any letter case and
+  `Claude-Session` whoever adds them, and every other trailer a harness injects, as 0052 and 0100 R15 ask and as the
+  check of a commit message refuses them. The entry on `standards.md` said the two rules became one without saying that
+  the merged bullet had narrowed them
+- 2026-12-01T19:06:30Z [Claude Code, anthropic/claude-opus-5-5] as the implementer, applied `S3`, by the human's
+  decision: "Verifying reported problems" of `process.md` again forbids answering a report that does not reproduce with
+  measurements from the agent's own environment, asks without a condition to observe the developer's browser or ask for
+  the exact error text before forming a theory, and prefers asking for one decisive detail rather than ordering it, as
+  `03112fb` of no unit wrote them
+- 2026-12-01T19:06:30Z [Claude Code, anthropic/claude-opus-5-5] as the implementer, applied `S4`, by the human's
+  decision: `process.md` again has an agent record a cancellation only on the branch the human chose. Of 0099 R21, which
+  the entry on `process.md` lists as no longer held as worded, only the description of what `cancel` does by itself
+  stays dropped, and the human deciding the branch holds again
+- 2026-12-01T19:06:30Z [Claude Code, anthropic/claude-opus-5-5] as the implementer, applied `S5`, by the human's
+  decision, by naming the units the review's `git log -S` found missing from the entries of five files, each of whose
+  requirements still holds: the hand-over of `roles/specifier.md` against 0045 R31, as `process.md` names the default
+  branch once; where `roles/implementer.md` takes findings from against 0108, as it points to the place `process.md`
+  defines; where an outcome belongs in `roles/reviewer.md` against 0074 R11, as it leaves which units are frozen to
+  `process.md`; the opening of `templates/project/AGENTS.md` against 0011 R2 and R3, as it names AgentRite and
+  `agentrite`, R3's scoped path being already replaced by a later release; and the entry lines of
+  `templates/changes/record.md` against task 0040, as the agent's line is unchanged and the human's follows `process.md`
+- 2026-12-01T19:06:30Z [Claude Code, anthropic/claude-opus-5-5] as the implementer, recorded the human's decisions to
+  decline `P1`, `P2` and `C1` and change nothing for them. `wc -w` after the fixes: `process.md` 1939, from 1912, and
+  `standards.md` 873, from 872, both below their counts at `58c5b4d` and at `v8.5.0`. In all 14387 words from 16707 at
+  `58c5b4d`, against 14672 at `v8.5.0`. The status stays `in-progress`
 
 ## Amendments
