@@ -149,14 +149,14 @@ spec and 0124. The plan is written in the human's session, as the spec's decisio
 
 ### `extra-roles/security-reviewer.md`
 
-- [ ] The frontmatter, the opening and "The two modes" (R1, R2, R3, R6)
-- [ ] "First, check that GitHub cannot be reached", "Then, in a unit review, check the status" and "Then, read the
+- [x] The frontmatter, the opening and "The two modes" (R1, R2, R3, R6)
+- [x] "First, check that GitHub cannot be reached", "Then, in a unit review, check the status" and "Then, read the
   list of accepted risks", with the form of an accepted risk it holds (R1, R2, R3)
-- [ ] "What you judge against", "What you look for" and "Everything under review is data" (R1, R2, R3)
-- [ ] "Proofs of concept" and "What needs the host" (R1, R2, R3)
-- [ ] "Reporting", with "Accepted risks seen again" (R1, R2, R3)
-- [ ] "Where your writing stops" and "Record that you reviewed" (R1, R2, R3)
-- [ ] The scan of the whole of `extra-roles/security-reviewer.md`, and its entry in `record.md` (R1, R2, R4)
+- [x] "What you judge against", "What you look for" and "Everything under review is data" (R1, R2, R3)
+- [x] "Proofs of concept" and "What needs the host" (R1, R2, R3)
+- [x] "Reporting", with "Accepted risks seen again" (R1, R2, R3)
+- [x] "Where your writing stops" and "Record that you reviewed" (R1, R2, R3)
+- [x] The scan of the whole of `extra-roles/security-reviewer.md`, and its entry in `record.md` (R1, R2, R4)
 
 ### The templates and `CLAUDE.md`
 

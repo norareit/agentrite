@@ -254,5 +254,28 @@ timestamp: 2026-11-23T00:34:59Z
   `process.md` says. Checked against, by `git log -S` on the removed lines: the whole file against 0067 R5 to R16, and
   the output against 0108. Every requirement found still holds. For 0122: the reviewer roles each restated the rules of
   `process.md` on entries and commits, and the reasons of the reviewer's file
+- 2026-12-01T14:48:23Z [Claude Code, anthropic/claude-opus-5-5] as the implementer, walked
+  `extra-roles/security-reviewer.md` with the human part by part and scanned it whole, the scan finding nothing more.
+  `wc -w extra-roles/security-reviewer.md` is 2993, from 3137 at `58c5b4d`. The paragraph on reading `process.md` and
+  the standards is the one the human decided for every role file, with this file's link and its sentence on "Security
+  findings" of `AGENTS.md`, and stays first in the file, as 0086 R1 asks. Its output now names the commit of its entry,
+  in the reviewer's words, as for the spec-reviewer. The titles "First, check that GitHub cannot be reached", "Then, in
+  a unit review, check the status" and "Then, read the list of accepted risks" are now "Reaching GitHub", "The unit's
+  status" and "Accepted risks", by the human's decision, with the order in their text: "Before you read anything" and
+  "In a unit review" in bold. No text outside the file names them. The text on saving the findings and the commit in the
+  name of the findings file are left to 0125, which the human had revised on `master` in `010009c` to say where the
+  entry then takes its commit from. Removed by the human's decision: that this file holds only what reviewing for
+  security adds; who moves the statuses; that an audit makes no status check, which "In a unit review" says; the pointer
+  to "Accepted risks seen again" within the file; "at the least" said twice; the parts of a step for the human and that
+  no proof of concept is made against the network controls, where "What needs the host" and "Proofs of concept" say
+  them; why the rule on changing nothing rests on the reviewer; and the timestamp, the harness and the variant among
+  what the entry gives, which `process.md` says. Checked against, by `git log -S` on the removed lines: the opening and
+  the two modes against 0086 R1, R3, R5 and R6 and 0101; the checks and the accepted risks against 0086 R4 and R7 and
+  0101; what it judges against and looks for against 0086 R9 to R11; the proofs of concept against 0086 R8 and R12 and
+  0101 R1 to R3; reporting against 0086 R13 and R14, 0101 and the record of 0107; and the record entry against 0086 R16
+  and R17. No longer held as worded, by the human's decision: 0101 R3, which has the role file say what a step for the
+  human holds where the network controls are concerned, which it now leaves to "What needs the host". Every other
+  requirement found still holds. For 0122: the reviewer roles each restated the rules of `process.md` on entries, and
+  titles carried the order their text could carry
 
 ## Amendments
