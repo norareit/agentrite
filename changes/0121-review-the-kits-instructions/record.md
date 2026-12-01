@@ -389,5 +389,8 @@ timestamp: 2026-11-23T00:34:59Z
   from `4b7b794`. Returned `P4`. Blocking findings: none. The findings are in
   `.reviews/0121-review-the-kits-instructions/review-51b5406.md`. Could not verify the per-part test runs or the
   timing of the earlier provenance checks.
+- 2026-12-01T20:17:53Z [Claude Code, anthropic/claude-opus-5-5] as the implementer, recorded the human's decision to
+  decline `P4` and change nothing for it: the plan's box for `npm test` after every part stays ticked, and the entry for
+  `P3` already says that only the final run is logged. The status stays `in-progress`
 
 ## Amendments
