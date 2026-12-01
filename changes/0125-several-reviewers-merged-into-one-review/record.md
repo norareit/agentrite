@@ -23,5 +23,9 @@ timestamp: 2026-11-30T15:46:40Z
   them. A decision gives the reasons, and the non-goal that left out those two roles is removed. Read the role files of
   the reviewer, the spec-reviewer and the security reviewer, and `finish-security-audit.sh`, which matches only
   `security-audit-*.md`: no command reads the names. The status stays `draft`
+- 2026-12-01T14:32:28Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, on `master` at `136c5b3`, revised
+  `spec.md` on the human's decision, after the walk of 0121 found that the security reviewer's record entry names the
+  commit "as the name of your findings file gives it", which R12 no longer holds. R12 now says that the entry takes its
+  `<commit>` from the `commit` of the file's frontmatter. The status stays `draft`
 
 ## Amendments

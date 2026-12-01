@@ -81,7 +81,8 @@ saves it.
     the model that wrote the review, with every `/` and every run of `-` written as one `-`, so that the name holds
     `--` only before a variant's name. Each role file gives its prefix and points to `process.md` for the rest. The
     name of a file of the security reviewer no longer holds the commit, which its frontmatter holds, and an audit
-    still saves its file in `.reviews/security-audits/`.
+    still saves its file in `.reviews/security-audits/`. The record entry of a unit review of the security reviewer
+    takes its `<commit>` from the `commit` of that frontmatter, where it took it from the name.
 
 ### The orchestrator
 
