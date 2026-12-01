@@ -381,5 +381,9 @@ timestamp: 2026-11-23T00:34:59Z
   decline `P1`, `P2` and `C1` and change nothing for them. `wc -w` after the fixes: `process.md` 1939, from 1912, and
   `standards.md` 873, from 872, both below their counts at `58c5b4d` and at `v8.5.0`. In all 14387 words from 16707 at
   `58c5b4d`, against 14672 at `v8.5.0`. The status stays `in-progress`
+- 2026-12-01T19:07:49Z [Claude Code, anthropic/claude-opus-5-5] as the implementer, ran the suites on the final tree,
+  `d1cca97`, for `P3`: `npm test` passed 2080 of 2080 tests, none failed or skipped, and `npm run check-changes` exited
+  0. Earlier runs, after each part, are not claimed, since their trees and results were not logged. The status stays
+  `in-progress`
 
 ## Amendments
