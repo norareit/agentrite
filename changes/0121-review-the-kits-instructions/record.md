@@ -202,5 +202,17 @@ timestamp: 2026-11-23T00:34:59Z
   spec. No longer held as worded, by the human's decision: 0047 R19, which has this file say itself which files of a
   run it takes findings from, where it now points to `process.md`. Every other requirement found still holds. For
   0122: what grew the file was rules restated from `process.md`, reasons, and an example longer than its form needs
+- 2026-12-01T11:43:09Z [Claude Code, anthropic/claude-opus-5-5] as the implementer, on the human's request logged
+  `wc -w` of the files in scope at `v8.5.0`, `1d92f23`, since this unit was started for how much they had grown since:
+  `process.md` 2311, `standards.md` 1205, `AGENTS.md` 1755, `roles/specifier.md` 863, `roles/planner.md` 686,
+  `roles/implementer.md` 949, `roles/reviewer.md` 2001, `extra-roles/spec-reviewer.md` 1436,
+  `extra-roles/security-reviewer.md` 2843, `templates/changes/spec.md` 69, `templates/changes/plan.md` 36, and the other
+  four as at `58c5b4d`, 14672 words in all against 16707 there. The 2035 words added between them came from, by `wc -w`
+  before and after each commit of `git log v8.5.0..58c5b4d` on the files: 0117 724, in `process.md`, the implementer and
+  the reviewer; 0118 398, in the planner, the implementer, the reviewer and the plan's template; 0107 324, most of it
+  the fields of a finding in the security reviewer; the section "The length of the kit's instructions" of `AGENTS.md`
+  199; 0119 147, in the specifier, the spec-reviewer and the spec's template; 0108 143; 0124 76; and 0115 24. For 0122:
+  most of the growth came from units that changed the rules of the record and of tests, each stating its rules in
+  several role files at once, and 0117 in `process.md` too
 
 ## Amendments
