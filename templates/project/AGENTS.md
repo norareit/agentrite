@@ -1,13 +1,11 @@
 # Development Guidelines
 
-How work is done here is not specific to this project. It lives in AgentRite, installed as the npm package
-`agentrite`, and the files [`.agentrite/instructions.md`](.agentrite/instructions.md) names are **required reading**
-before any change: the kit's `process.md`, the project's standards, and the file of each role. `process.md` holds the
-changes process in `changes/`, the status progression and the freeze, and the commit prefixes; the standards hold the
-rules on text, documentation, commits, code and tests. The kit writes the list from `agentrite.json`. This file holds
-only what is specific to this project, and nothing is stated in both places.
+How work is done here is not specific to this project. It lives in AgentRite, installed as the npm package `agentrite`.
+Of the files [`.agentrite/instructions.md`](.agentrite/instructions.md) names, the kit's `process.md` and the project's
+standards are **required reading** before any change, and a role's file when the role is taken on. The kit writes the
+list from `agentrite.json`.
 
-Read [README.md](README.md) before making changes. It is the source of truth for the project itself.
+[README.md](README.md) is the source of truth for the project itself: read the parts a change touches.
 
 The kit is a dependency: `npm ci` installs it, on the host or inside the sandbox, and moving to a newer release is a
 change to `package.json` and `package-lock.json`. An improvement to it is made in the kit repository, never under

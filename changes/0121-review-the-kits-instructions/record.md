@@ -290,5 +290,20 @@ timestamp: 2026-11-23T00:34:59Z
   the file grew: each section shows an agent's entry, `[[harness], [provider/model]] as the [role]`, and a line of its
   own for the human's, `[human]` with no role. The `status` line that `tests/package-documents.test.mjs` pins by 0052 is
   unchanged. For 0122: the templates hold the forms the units asked of them and nothing more
+- 2026-12-01T15:16:11Z [Claude Code, anthropic/claude-opus-5-5] as the implementer, walked `templates/project/AGENTS.md`
+  with the human and scanned it whole, the scan finding nothing more. `wc -w` is 229, from 269 at `58c5b4d`. Its opening
+  is now that of this repository's `AGENTS.md`: of the files `.agentrite/instructions.md` names, `process.md` and the
+  project's standards are required reading before any change, and a role's file when the role is taken on. Before, it
+  made the file of each role required reading before any change, against `process.md`, which has a role's file read when
+  the role is taken on, so that a session of every project that uses the kit was told to read about 4,500 words of role
+  files it did not need. Removed by the human's decision: that list of role files, what `process.md` and the standards
+  hold, and that this file holds only what is specific to the project and states nothing twice, which `process.md` says.
+  `README.md` is no longer read before every change: it stays the source of truth for the project, and its parts a
+  change touches are read. The assertion of `tests/agentrite-init.test.mjs` that pinned the old opening now pins the new
+  one, by the human's decision, as the plan allows, and two more take a line break where the new wrapping puts one.
+  Checked against, by `git log -S` on the removed lines: 0010, which wrote the file and whose R3 the test checks, 0052,
+  which made the files required reading, and 0054, which named the list. Every requirement found still holds. For 0122:
+  the template every project starts from carried a blanket "read before any change" of files that are read by a trigger,
+  and every session of every project pays for it
 
 ## Amendments

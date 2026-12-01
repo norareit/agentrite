@@ -275,8 +275,9 @@ test('AGENTS.md holds the three sections, naming the list of the files in use an
   const opening = agents.split('\n\n')[1];
   assert.ok(opening.includes(`[\`${LIST}\`](${LIST})`), `the first paragraph does not link the list: ${opening}`);
   assert.match(opening, /\*\*required reading\*\*/);
-  assert.match(opening, /the kit's `process\.md`, the project's standards, and the file of each role/);
-  assert.match(opening, /The kit writes the list from `agentrite\.json`/);
+  assert.match(opening, /the kit's `process\.md` and the project's\s+standards are \*\*required reading\*\*/);
+  assert.match(opening, /and a role's file when the role is taken\s+on/);
+  assert.match(opening, /The kit writes the\s+list from `agentrite\.json`/);
   assert.match(agents, /is in the files\s+\.agentrite\/instructions\.md names already\./);
   assert.match(agents, /\[README\.md\]\(README\.md\)/);
   assert.match(agents, /`npm ci` installs it/);
