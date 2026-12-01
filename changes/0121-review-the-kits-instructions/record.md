@@ -348,5 +348,9 @@ timestamp: 2026-11-23T00:34:59Z
   fifteen removed phrases from every file walked: each found a unit the entry of its file names, or the first commit of
   the kit, but for one phrase of `AGENTS.md` that `a6d2f9a`, task 0062, carried when it moved the kit to a new release,
   and which no requirement asks for
+- 2026-12-01T15:36:05Z [OpenCode, openai/gpt-6.2-sol] as the reviewer, reviewed the unit at `4b7b794` as a full review.
+  Returned `S1`, `S2`, `S3`, `S4`, `S5`, `P1`, `P2`, `P3` and `C1`. Blocking findings: `S1`, `S2`, `S3`, `S4`, `S5`.
+  The findings are in `.reviews/0121-review-the-kits-instructions/review-4b7b794.md`. Could not verify the private
+  walkthrough sessions, the timing of the earlier provenance checks or the earlier test runs.
 
 ## Amendments
