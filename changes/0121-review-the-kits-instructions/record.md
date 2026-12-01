@@ -338,5 +338,15 @@ timestamp: 2026-11-23T00:34:59Z
   points to another by a trigger and imports no large document; a description of another file may stay as its trigger,
   while a list of what a loaded file holds does not; and the part a change touches is read rather than the whole
   document
+- 2026-12-01T15:24:08Z [Claude Code, anthropic/claude-opus-5-5] as the implementer, read `git diff 58c5b4d` of each file
+  in scope against its entry, as the plan's verification asks. Each change is in its file's entry, but for these, which
+  the human decided in the walk and the entries do not name. In `process.md`: that the project's `AGENTS.md` points to
+  the role files, by 0054, which `.agentrite/instructions.md` does; and that a feature is a larger change and a task a
+  small one, which went with the moving of what each kind needs. In `standards.md`: "treat existing documentation as
+  intentional", by 0052, of which the rule against removing or condensing it without approval is what stays; and "user",
+  now "human". In `AGENTS.md`: that it holds only what is specific to this project, by 0055. Then ran `git log -S` on
+  fifteen removed phrases from every file walked: each found a unit the entry of its file names, or the first commit of
+  the kit, but for one phrase of `AGENTS.md` that `a6d2f9a`, task 0062, carried when it moved the kit to a new release,
+  and which no requirement asks for
 
 ## Amendments

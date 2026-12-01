@@ -175,14 +175,14 @@ spec and 0124. The plan is written in the human's session, as the spec's decisio
 ## Verification
 
 - [x] `npm test` passes after every part and at the end
-- [ ] Every rule removed or moved is in the entry of its file in `record.md`, with the human's decision, checked by
+- [x] Every rule removed or moved is in the entry of its file in `record.md`, with the human's decision, checked by
   reading `git diff 58c5b4d -- <file>` of each file in scope against its entry (R2, R3)
 - [x] No file in scope has more words than at `58c5b4d` unless the record names the human's decision (R4)
 - [x] Every link into a file in scope resolves, and every heading of a file in scope named by its title elsewhere in
   the repository outside `changes/` and `CHANGELOG.md` still exists: `grep` for the file names and for each heading
   renamed or removed (R5)
 - [x] Every file under `roles/` and `extra-roles/` opens with its frontmatter `description` (R6)
-- [ ] Every part has its units and requirements named in its file's entry in `record.md`, and `git log -S` on the
+- [x] Every part has its units and requirements named in its file's entry in `record.md`, and `git log -S` on the
   removed and reworded text of a sample of parts finds no unit the record does not name (R7)
 - [x] No line outside a Markdown table is longer than 120 characters in a file the unit changed
 - [x] `npm run check-changes` passes on the committed work
