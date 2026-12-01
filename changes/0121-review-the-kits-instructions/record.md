@@ -305,5 +305,15 @@ timestamp: 2026-11-23T00:34:59Z
   which made the files required reading, and 0054, which named the list. Every requirement found still holds. For 0122:
   the template every project starts from carried a blanket "read before any change" of files that are read by a trigger,
   and every session of every project pays for it
+- 2026-12-01T15:19:52Z [Claude Code, anthropic/claude-opus-5-5] as the implementer, walked `templates/project/CLAUDE.md`
+  with the human and scanned it whole, and left it as it is, by the human's decision: it says once that it only imports
+  the files and where instructions live, and its imports and its sentence on the canonical source are what
+  `tests/agentrite-init.test.mjs` checks, by 0048, 0052 and 0054. `wc -w` is 95, as at `58c5b4d`
+- 2026-12-01T15:19:52Z [Claude Code, anthropic/claude-opus-5-5] as the implementer, walked this repository's `CLAUDE.md`
+  with the human and scanned it whole. `wc -w` is 83, from 97 at `58c5b4d`. By the human's decision it now takes the
+  form of the template: it says once that it only imports the files, and lists the two places instructions live, the
+  kit's instruction files at the root and `AGENTS.md`, where it said twice, in two forms, that instructions are kept in
+  `AGENTS.md` files or the kit's files and not in it. The imports are unchanged. Checked against 0053 and 0055, which
+  wrote it. Every requirement found still holds. For 0122: a file that only imports says so once
 
 ## Amendments

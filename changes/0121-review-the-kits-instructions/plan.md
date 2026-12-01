@@ -163,7 +163,7 @@ spec and 0124. The plan is written in the human's session, as the spec's decisio
 - [x] `templates/changes/spec.md`, `templates/changes/plan.md` and `templates/changes/record.md`, each walked and
   scanned whole, with an entry for each in `record.md` (R1, R2, R3, R4)
 - [x] `templates/project/AGENTS.md`, walked and scanned whole, with its entry in `record.md` (R1, R2, R3, R4)
-- [ ] `templates/project/CLAUDE.md` and this repository's `CLAUDE.md`, each walked and scanned whole, with an entry
+- [x] `templates/project/CLAUDE.md` and this repository's `CLAUDE.md`, each walked and scanned whole, with an entry
   for each in `record.md` (R1, R2, R3, R4)
 
 ### The end
