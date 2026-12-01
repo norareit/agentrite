@@ -239,5 +239,20 @@ timestamp: 2026-11-23T00:34:59Z
   human's decision: 0047 R19 for this file too, which now points to `process.md` for the names of the files of a run.
   Every other requirement found still holds. For 0122: what grew the file was the rules of 0117 and 0118 on findings and
   tests, rules restated from `process.md`, and reasons
+- 2026-12-01T14:23:27Z [Claude Code, anthropic/claude-opus-5-5] as the implementer, walked
+  `extra-roles/spec-reviewer.md` with the human part by part and scanned it whole, the scan finding nothing more. `wc -w
+  extra-roles/spec-reviewer.md` is 1373, from 1475 at `58c5b4d`. The paragraph on reading `process.md` and the standards
+  is the one the human decided for every role file, with this file's link, and keeps the sentence on the specifier's
+  role file. Its output now names the commit of its entry on the default branch, which it made by 0067 R16 and its
+  output left out, in the reviewer's words, so that the three reviewer roles give their input and output in one form, as
+  the human asked. On the human's request the form of the file of every review, its name and frontmatter, is left to
+  0125, whose spec the human had revised for it on `master` in `136c5b3`, and the walk left this file's text on saving
+  the findings as it is. Removed by the human's decision: that this file holds only what reviewing a spec adds; who
+  moves the statuses; the list of what a spec must hold, which the specifier's role file gives; that the findings inform
+  the approval; why the rule on changing nothing rests on the reviewer, as for the reviewer; the timestamp and the
+  harness among what the entry gives, which `process.md` says; and the words on the commit's contents and prefix that
+  `process.md` says. Checked against, by `git log -S` on the removed lines: the whole file against 0067 R5 to R16, and
+  the output against 0108. Every requirement found still holds. For 0122: the reviewer roles each restated the rules of
+  `process.md` on entries and commits, and the reasons of the reviewer's file
 
 ## Amendments

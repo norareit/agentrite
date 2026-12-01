@@ -141,11 +141,11 @@ spec and 0124. The plan is written in the human's session, as the spec's decisio
 
 ### `extra-roles/spec-reviewer.md`
 
-- [ ] The frontmatter, the opening, "When you run" and "What you judge against" (R1, R2, R3, R6)
-- [ ] "What you look for" and "Reporting" (R1, R2, R3)
-- [ ] "Where the findings go", "You change nothing under review", "A second review" and "Record that you reviewed"
+- [x] The frontmatter, the opening, "When you run" and "What you judge against" (R1, R2, R3, R6)
+- [x] "What you look for" and "Reporting" (R1, R2, R3)
+- [x] "Where the findings go", "You change nothing under review", "A second review" and "Record that you reviewed"
   (R1, R2, R3)
-- [ ] The scan of the whole of `extra-roles/spec-reviewer.md`, and its entry in `record.md` (R1, R2, R4)
+- [x] The scan of the whole of `extra-roles/spec-reviewer.md`, and its entry in `record.md` (R1, R2, R4)
 
 ### `extra-roles/security-reviewer.md`
 
