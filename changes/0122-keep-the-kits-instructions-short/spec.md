@@ -25,7 +25,8 @@ Today "The length of the kit's instructions" of `AGENTS.md` asks every unit that
 or a role file to log `wc -w` before and after, and the reviewer to put every growth to the human under
 `**Needed from you**`. 0121 shows the cost: the rule asked its reviewer to put to the human a growth of 10 words of
 `templates/changes/record.md` that the human had already decided. The human wants no question per unit. They want a
-rule on writing these files short, and a look at their growth now and then.
+rule on writing these files short, and a look at their growth at each release, with the means to stop a release that
+grew too much and trim first.
 
 ## Requirements
 
@@ -49,8 +50,10 @@ rule on writing these files short, and a look at their growth now and then.
    where nothing that matters goes wrong
 5. At step 3 of `RELEASING.md` the agent gives the human, for each file in scope, `wc -w` at the release and at the
    previous release's tag, and the total of each. Where the total grew, it names the units that added the most words,
-   by `wc -w` before and after each commit between the two. It asks nothing about it, and the release goes on whether
-   the human acts on it or not
+   by `wc -w` before and after each commit between the two, and asks the human whether to release or to trim first.
+   Where the total did not grow, it gives the counts and asks nothing about them. When the human decides to trim
+   first, the release stops at step 3: nothing of it is committed, and the section of `CHANGELOG.md` written in step
+   2 is discarded, since the release made after the trim holds the trimming unit too
 
 ## Decisions
 
@@ -69,14 +72,17 @@ rule on writing these files short, and a look at their growth now and then.
 - Units no longer log `wc -w`. With no question attached the counts are noise in every record, and git holds them for
   any commit, as 0121 showed for `v8.5.0`
 - The look at the growth is at the release, in step 3 of `RELEASING.md`, where the human already reads what changed
-  since the last release. A count of units since the last look was the other candidate. It needs a record of when the
-  human last looked, which the release tag already is. The human decides from it whether the growth calls for a unit
-  of its own that trims, as 0121 did
+  since the last release and nothing is committed yet. The release is where growth can be stopped before it reaches
+  every project that updates, and stopping it stops no orchestrator run. A count of units since the last look was the
+  other candidate. It needs a record of when the human last looked, which the release tag already is
+- The question is asked only when the total grew, since otherwise its answer is obvious. On "trim first" the release
+  notes are discarded rather than kept uncommitted: the release after the trim holds one unit more, and step 1 asks
+  for a clean working tree
 
 ## Non-goals
 
-- A hard limit on the words of a file, or a check that refuses a unit for growth. The human wants a reminder, not a
-  gate that could stop an orchestrator run
+- A hard limit on the words of a file, or code that refuses a unit or a release for growth. The human decides at each
+  release from the counts, and no unit or orchestrator run is stopped for growth
 - Trimming the files. 0121 did that
 - Rules on the length of the documents for readers, as `README.md` or `COMMANDS.md`. They are read when needed, not
   loaded by every session

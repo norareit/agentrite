@@ -22,5 +22,10 @@ timestamp: 2026-11-25T12:28:07Z
   check of a shortened text against the units that wrote it, are in this repository's `AGENTS.md`; and step 3 of
   `RELEASING.md` gives the counts against the previous release. Beyond the request holds a command that prints the
   counts. The status stays `draft`
+- 2026-12-01T23:16:08Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, on `master`, on the human's decision
+  made the count at step 3 of `RELEASING.md` a gate the human holds: where the total grew since the previous release,
+  the agent asks whether to release or to trim first, and trimming first stops the release before anything is committed
+  and discards the release notes of step 2. Where the total did not grow, it gives the counts and asks nothing. The
+  non-goal now rules out code that refuses a unit or a release for growth. The status stays `draft`
 
 ## Amendments
