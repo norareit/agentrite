@@ -70,5 +70,9 @@ timestamp: 2026-11-30T15:46:40Z
   role, and R20 loses its rule for runs from before it, which the human left as a limitation. F12: R18 names the
   sections of `orchestrate`, `init` and `complete` in `COMMANDS.md`. F13: R19 ends with `(was BTR2)`. Decisions give
   the reasons. The status stays `draft`
+- 2026-12-02T16:38:23Z [OpenCode, openai/gpt-6.2-sol] as the spec-reviewer, reviewed `spec.md` and `record.md` at
+  `41ce1fb9fa8f` as a delta from `cd8f17dbd240`. Returned F2, F4, F6, F7, F10, F14 and F15 in
+  `.reviews/0125-several-reviewers-merged-into-one-review/spec-review-2026-12-02T163717Z.md`.
+  Could not verify the original discussion independently of the unit log. No live reviewer sessions were run.
 
 ## Amendments
