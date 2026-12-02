@@ -27,5 +27,9 @@ timestamp: 2026-11-25T12:28:07Z
   the agent asks whether to release or to trim first, and trimming first stops the release before anything is committed
   and discards the release notes of step 2. Where the total did not grow, it gives the counts and asks nothing. The
   non-goal now rules out code that refuses a unit or a release for growth. The status stays `draft`
+- 2026-12-02T10:42:49Z [OpenCode, openai/gpt-6.2-sol] as the spec-reviewer, reviewed `spec.md` and `record.md` in full
+  at `43b672638434`. Returned F1 to F9. The findings are in
+  `.reviews/0122-keep-the-kits-instructions-short/spec-review-2026-12-02T104203Z.md`.
+  Could not independently verify the private 0121 walkthrough, the original discussion of 0122 or a live release.
 
 ## Amendments
