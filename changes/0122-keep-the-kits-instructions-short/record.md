@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: in-progress
+status: implemented
 timestamp: 2026-11-25T12:28:07Z
 ---
 
@@ -94,5 +94,7 @@ timestamp: 2026-11-25T12:28:07Z
   The review is in `.reviews/0122-keep-the-kits-instructions-short/review-2026-12-02T114328Z.md`.
   Ran `npm test`: 2046 passed, 0 failed, 34 skipped; `npm run check-changes` exited 0. No live release was run;
   Docker-dependent tests and the explanation of the original miscount could not be independently verified.
+- 2026-12-02T11:49:26Z [human] set the unit to implemented, on the review at `6eea27a`, by hand, since `npx agentrite
+  complete` does not read the form of the entry the reviewer of 8.5.0 writes. The status is `implemented`
 
 ## Amendments
