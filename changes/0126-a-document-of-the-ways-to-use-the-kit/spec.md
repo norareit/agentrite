@@ -16,7 +16,7 @@ is, that describes each way and how the ways combine.
 ### The document
 
 1. The package holds a document `WORKFLOWS.md` at its root. It describes the ways a project uses the kit, each in a
-   section of its own, and how they combine, as R2 to R10 give.
+   section of its own, and how they combine, as R2 to R12 give.
 2. Each way's section says, in this order: what the way gives the reader and when it fits; what the project sets up
    for it, as the options of `npx agentrite init` and the settings of `agentrite.json` it needs; the commands of one
    unit from its approval to its merge, in the order they are run; and which other ways it combines with. It links to
@@ -46,26 +46,35 @@ is, that describes each way and how the ways combine.
    compared with git, one taken and the others deleted, as "Two implementations of one unit" of `SANDBOX.md` gives.
 8. **With several reviewers.** Reviews of more than one model in a round, merged into one review, as unit
    `0125-several-reviewers-merged-into-one-review` gives. This section is written only when 0125 is `implemented` on the
-   commit this unit's branch is cut from. Otherwise the document holds no such way, and R13 has 0125 add it.
+   commit this unit's branch is cut from. Otherwise the document holds no such way, and R15 has 0125 add it.
 9. **With roles and a definition of the project's own.** A project that adds roles of its own to the kit's four, as
    "Adding a role" of `SETUP.md` gives, and takes the unit through them by hand, as R4 gives, or by a definition of
    the orchestrator of its own, which `orchestrator` in `agentrite.json` names or `--definition` gives for one run.
    It shows a definition that adds a role of the project's own as a step, such as a security reviewer after the
    reviewer, and that picks a harness, a model and an effort per step, and links to "The definition" of
    `ORCHESTRATOR.md` for its form.
-10. **Combinations.** A section that runs one unit through every way R4 to R9 give that the document holds, at once:
+10. **Two agents on one unit.** Two harnesses in the container of one unit run, on one tree, by
+    `./sandbox.sh --connect`, such as the implementer in one terminal and the reviewer in another, as "Two agents on
+    one unit" of `SANDBOX.md` gives. It says how this differs from variants: one clone and one branch, shared, where
+    variants have one each.
+11. **The sandbox without the change process.** A project set up with `npx agentrite init --sandbox-only`, which runs
+    a harness in the sandbox on a branch rather than a unit, with no specifier, approval, roles or orchestrator, as
+    "Running on a branch without the change process" of `SANDBOX.md` gives. The table of R3 marks it as combining with
+    none of the other ways but R10, whose `--connect` it takes with a branch.
+12. **Combinations.** A section that runs one unit through every way R4 to R10 give that the document holds, at once:
     in the sandbox, by a definition of the project's own, in two variants, each with several reviewers where R8 is
-    written. It gives the commands in order and links to the sections of the ways rather than repeating them.
+    written, with a second command connected to one of the variants. It gives the commands in order and links to the
+    sections of the ways rather than repeating them.
 
 ### Its place among the documents
 
-11. `WORKFLOWS.md` is in `files` of `package.json`, in "What is here" and in the map of the documents, "The
+13. `WORKFLOWS.md` is in `files` of `package.json`, in "What is here" and in the map of the documents, "The
     documents", of `README.md`.
-12. The table "The documents" of `AGENTS.md` holds a row for `WORKFLOWS.md`, with the question "Which way of using
+14. The table "The documents" of `AGENTS.md` holds a row for `WORKFLOWS.md`, with the question "Which way of using
     the kit fits me, and what do I run for it?" and what goes in it as R1 to R3 give.
-13. `AGENTS.md` says that a unit that adds, changes or removes a way of using the kit, or changes the commands a way
+15. `AGENTS.md` says that a unit that adds, changes or removes a way of using the kit, or changes the commands a way
     of `WORKFLOWS.md` runs, changes `WORKFLOWS.md` in the same unit.
-14. Every command `WORKFLOWS.md` gives is written as a project that installed the kit runs it, `npx agentrite`, as in
+16. Every command `WORKFLOWS.md` gives is written as a project that installed the kit runs it, `npx agentrite`, as in
     `COMMANDS.md`, and every link in it is relative to the root of the package, as those of `COMMANDS.md` are, so that
     it reads the same in the package, on GitHub and on the website.
 
@@ -86,7 +95,7 @@ is, that describes each way and how the ways combine.
 * **When a way fits is said, and why it was built is not.** The rule of `AGENTS.md` that the why of a change is
   written in its unit holds: what a way gives a reader is usage, while the reasons for a design belong to the units
 * **Several reviewers wait for 0125.** 0125 is `draft`, and its spec may still change. Writing its way here before it
-  is built would describe what does not exist. Whichever of the two is built second adds it, by R8 or R13
+  is built would describe what does not exist. Whichever of the two is built second adds it, by R8 or R15
 * **A role is shown taken on in a session the reader opens, not by `npx agentrite run`.** That is how the kit is used
   in practice: the reader opens a harness and asks it to act as a role, and often goes on talking with it. Showing
   every step as `npx agentrite run` would teach a form few readers use, while naming the command keeps it findable
@@ -103,12 +112,8 @@ is, that describes each way and how the ways combine.
 
 ## Beyond the request
 
-1. **Two agents on one unit**, `./sandbox.sh --connect`, as a way: two harnesses in one container on one tree, such as
-   an implementer and a reviewer side by side. It costs a section and a row. Without it the reader finds it in
-   `SANDBOX.md` only
-2. **The sandbox without the change process**, a project set up with `npx agentrite init --sandbox-only`, as a way. It
-   costs a section and a row, and the table of combinations marks it as combining with none of the others. Without it
-   a reader who wants only a safe place to run a harness does not learn from the guide that they can
+1. BTR1: taken, now R10
+2. BTR2: taken, now R11
 3. **Moving "The writers current workflow" out of `README.md`** into `WORKFLOWS.md`, as an example of the base flow
    with the sandbox and of the harnesses and models a writer picks per role. It costs the move and a line in the
    README pointing at it. Without it the two overlap, and the README keeps a section that reads as a guide

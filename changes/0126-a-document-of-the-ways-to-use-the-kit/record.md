@@ -22,5 +22,7 @@ timestamp: 2026-12-01T09:50:40Z
 - 2026-12-02T17:59:48Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, on `master`, added BTR11, a fixed
   shape of the sections that the website can read to walk a reader through the steps, on the human's request. The
   status is `draft`
+- 2026-12-02T23:14:28Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, on `master`, took BTR1 and BTR2 on the
+  human's decision, as R10 and R11, and renumbered the requirements after them. The status is `draft`
 
 ## Amendments
