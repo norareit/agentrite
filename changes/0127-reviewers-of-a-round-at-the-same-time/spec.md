@@ -14,7 +14,8 @@ Two things keep the reviewers of a round from running at the same time today:
 * Each reviewer appends one entry to the unit's `record.md` and commits it alone. Two sessions doing so at the same
   time in one working tree edit the same section of one file and take the same lock of git's index
 
-This unit builds on 0125, and is built after it.
+This unit builds on 0125, and is built after it. 0125 keeps a session by role, harness and model, so the
+reviewers of a group on different models never share a session.
 
 ## Requirements
 
@@ -44,25 +45,23 @@ This unit builds on 0125, and is built after it.
    record turn asks for the outcome too. A step of a group whose review turn stops the run by the cases of "How a run
    ends", other than by giving no outcome, gets no record turn. The other steps of the group are left to end their
    review turns and get their record turns, and the run stops once they have.
-7. A step of a group continues, in a later round of the repeat or in a resume, the session of the same step of the
-   group, by its place in the group, and never the session of another step of the run.
-8. After every step of a group has ended, the steps are judged in the order of the group, each by the cases of "How a
+7. After every step of a group has ended, the steps are judged in the order of the group, each by the cases of "How a
    run ends", its `stopWhen` among them. The first that stops the run is the step that stopped it.
 
 ### What a run shows and keeps
 
-9. While a group runs, every line the command prints of a step of the group names its step's number, and with
+8. While a group runs, every line the command prints of a step of the group names its step's number, and with
    `--follow` so does every message and tool call it prints of one, so that the steps can be told apart. A step's
    lines before and after it, and the lines of its record turn, are printed when they happen.
-10. `state.json` holds, while a group runs, which steps of it are running, and the end report lists every step of
+9. `state.json` holds, while a group runs, which steps of it are running, and the end report lists every step of
     the group, in the order of its numbers.
-11. A resume of a run that a step of a group stopped reruns the group, every step of it whose record turn has not
+10. A resume of a run that a step of a group stopped reruns the group, every step of it whose record turn has not
     ended, with the same requirements as a first run of the group. A step of the group whose record turn ended is not
     rerun, and its source review stands.
 
 ### The documents
 
-12. `ORCHESTRATOR.md` says what R1 to R11 say, in its sections on the definition, the outcome of a step, how a run
+11. `ORCHESTRATOR.md` says what R1 to R10 say, in its sections on the definition, the outcome of a step, how a run
     ends and what `.orchestrator` holds, and gives a definition that runs two reviewers in a group followed by the
     review-merger.
 
@@ -85,9 +84,6 @@ This unit builds on 0125, and is built after it.
 * **A failed step lets the others finish their review turn.** Stopping them at once would throw away reviews that are
   nearly done, which the resume would have to make again. Their review turns end, and the resume reruns only the
   steps without a recorded review
-* **Sessions by place in the group.** The orchestrator keeps a session by role and harness, so two reviewers of a
-  group on the same harness would continue one session, in which each would read the other's review. Keeping a
-  group's sessions by the step's place in it keeps each reviewer's review its own
 
 ## Non-goals
 

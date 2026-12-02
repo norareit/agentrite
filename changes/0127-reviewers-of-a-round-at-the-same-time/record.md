@@ -13,5 +13,9 @@ timestamp: 2026-12-02T12:36:53Z
   work needs decisions. Read "The definition", "The outcome of a step", "How a run ends" and "What .orchestrator
   holds" of `ORCHESTRATOR.md`, how `SANDBOX.md` mounts `.reviews` in a unit run, and how the orchestrator keeps a
   session, by role and harness. Wrote `spec.md`. The status is `draft`
+- 2026-12-02T12:41:57Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, on `master` at `f468e69`, revised
+  `spec.md` on the human's decision that 0125 keeps a session by role, harness and model. Removed the requirement and
+  the decision that kept the sessions of a group by the step's place in it, numbered the requirements after it one
+  lower, and said in the context that 0125 keeps the sessions apart. The status stays `draft`
 
 ## Amendments
