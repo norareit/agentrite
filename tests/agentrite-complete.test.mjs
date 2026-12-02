@@ -181,6 +181,59 @@ test('lastReview refuses a last review wrapped before the end of its opening, an
   assert.equal(lastReview(wrappedAfter, null, "the unit's branch").commit, 'aaaaaaa');
 });
 
+const MERGER = '[OpenCode, openai/gpt-6.2-sol]';
+const sourceReview = (instant, commit) =>
+  `- ${instant} ${AGENT} as the reviewer, reviewed the unit at \`${commit}\` for merging. Returned \`S1\`.`;
+const merged = (instant, commit, blocking) =>
+  `- ${instant} ${MERGER} as the review-merger, merged the reviews of the unit at \`${commit}\`. ` +
+  `Blocking findings: ${blocking}.`;
+
+test('lastReview takes the entry of the review-merger after the reviewer, and passes over a source review', () => {
+  const entries = entriesOf(
+    review('2026-11-22T10:00:00Z', 'aaaaaaa', 'none'),
+    sourceReview('2026-11-22T11:00:00Z', 'bbbbbbb'),
+    sourceReview('2026-11-22T11:30:00Z', 'bbbbbbb'),
+    merged('2026-11-22T12:00:00Z', 'bbbbbbb', '`S1`'),
+  );
+  assert.deepEqual(lastReview(entries, null, "the unit's branch"), { commit: 'bbbbbbb', blocking: ['S1'], index: 3 });
+  assert.deepEqual(lastReview(entries.slice(0, 1), null, 'the run'), { commit: 'aaaaaaa', blocking: [], index: 0 });
+});
+
+test('lastReview refuses a source review that stands after the last review', () => {
+  const entries = entriesOf(
+    review('2026-11-22T10:00:00Z', 'aaaaaaa', 'none'),
+    sourceReview('2026-11-22T11:00:00Z', 'bbbbbbb'),
+  );
+  assert.throws(() => lastReview(entries, null, "the unit's branch"), {
+    message:
+      "the reviews of the unit's branch since the last review, at 2026-11-22T10:00:00Z, have not been merged, and a " +
+      'run of the review-merger lets the command go on',
+  });
+});
+
+test('lastReview refuses a run of source reviews alone, and keeps its message for a run with no review', () => {
+  const entries = entriesOf(sourceReview('2026-11-22T11:00:00Z', 'bbbbbbb'));
+  assert.throws(() => lastReview(entries, null, "the unit's branch"), {
+    message:
+      "the reviews of the unit's branch have not been merged, and a run of the review-merger lets the command go on",
+  });
+  assert.throws(() => lastReview([], null, "the unit's branch"), {
+    message: "the run of the unit's branch has no review, and the reviewer reviews the unit first",
+  });
+});
+
+test('lastReview refuses a last review of the review-merger that is not of its form', () => {
+  const entries = entriesOf(
+    `- 2026-11-22T12:00:00Z ${MERGER} as the review-merger, merged the unit. Blocking findings: none.`,
+  );
+  assert.throws(() => lastReview(entries, null, 'the run'), { message: /is not of the form the command reads/ });
+});
+
+test('reviewOpening gives the role of the entry, as the review-merger for its entry', () => {
+  const [entry] = entriesOf(merged('2026-11-22T12:00:00Z', 'bbbbbbb', 'none'));
+  assert.equal(reviewOpening(entry), `- 2026-11-22T12:00:00Z ${MERGER} as the review-merger`);
+});
+
 test('reviewOpening gives the opening of the entry, up to and including the role', () => {
   const [entry] = entriesOf(review('2026-11-22T10:00:00Z', 'aaaaaaa', 'none'));
   assert.equal(reviewOpening(entry), `- 2026-11-22T10:00:00Z ${AGENT} as the reviewer`);
@@ -641,6 +694,51 @@ test('complete passes in a fresh clone of a rebased branch, which lacks the comm
   assert.notEqual(lookup.status, 0);
   assert.match(git(given.base, clone, 'branch', '--all'), /remotes\/origin\/master/);
   assertCompleted(cloned, stateOf(cloned), runIn(cloned, [UNIT]));
+});
+
+const SOURCE_REVIEWER = '[Claude Code, anthropic/claude-opus-5-5] as the reviewer,';
+const MERGING_REVIEWER = '[OpenCode, openai/gpt-6.2-sol] as the review-merger,';
+
+function sourceReviewLine(instant, commit) {
+  return `- ${instant} ${SOURCE_REVIEWER} reviewed the unit at \`${commit}\` for merging. Returned \`S1\`.`;
+}
+
+function mergeLine(commit, blocking = 'none') {
+  return (
+    `- 2026-11-22T12:00:00Z ${MERGING_REVIEWER} merged the reviews of the unit at \`${commit}\`. ` +
+    `Blocking findings: ${blocking}.`
+  );
+}
+
+test('complete sets a unit to implemented on the entry of the review-merger after two source reviews', (t) => {
+  const given = { ...fixture(t), kind: 'feature' };
+  given.named = given.reviewed;
+  logEntry(given, sourceReviewLine('2026-11-22T10:00:00Z', given.named));
+  logEntry(given, sourceReviewLine('2026-11-22T11:00:00Z', given.named));
+  logEntry(given, mergeLine(given.named));
+  assertCompleted(given, stateOf(given), runIn(given, [UNIT]));
+});
+
+test('complete refuses a code commit after the entry of the review-merger, read by its opening', (t) => {
+  const given = fixture(t);
+  logEntry(given, sourceReviewLine('2026-11-22T10:00:00Z', given.reviewed));
+  const added = logEntry(given, mergeLine(given.reviewed));
+  write(given.project, 'tracked.txt', 'three\n');
+  commitAll(given, 'More work');
+  assertRefused(
+    given,
+    new RegExp(
+      `changed in the commits after ${shortHash(given, added)}, which added the last review, at ` +
+        '2026-11-22T12:00:00Z:\n- tracked\\.txt\n',
+    ),
+  );
+});
+
+test('complete refuses a source review committed after the entry of the review-merger', (t) => {
+  const given = fixture(t);
+  logEntry(given, mergeLine(given.reviewed));
+  logEntry(given, sourceReviewLine('2026-11-22T13:00:00Z', given.reviewed));
+  assertRefused(given, /the reviews of the unit's branch since the last review, at 2026-11-22T12:00:00Z, have not been/);
 });
 
 test('complete refuses a code commit after the review, naming the file and the commit of the review', (testContext) => {

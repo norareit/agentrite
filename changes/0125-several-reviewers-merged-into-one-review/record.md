@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: approved
+status: in-progress
 timestamp: 2026-11-30T15:46:40Z
 ---
 
@@ -101,5 +101,7 @@ timestamp: 2026-11-30T15:46:40Z
   and R17. It leaves the repository's own `agentrite.json` unchanged, since it is judged against the installed
   release, and has the row of `roles/` in "What is here" of `README.md` name the new role, which keeps that table
   true. The status stays `approved`
+- 2026-12-02T18:00:00Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, began the work on
+  `feature-0125-several-reviewers-merged-into-one-review` at `e641e92`. The status is `in-progress`
 
 ## Amendments

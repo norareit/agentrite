@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
   declineDecision,
+  isSourceReview,
   logEntries,
   proposedDecline,
   reviewForm,
@@ -210,4 +211,23 @@ test('declineDecision refuses an agent, another word and a word that only starts
   assert.equal(declineDecision(entry('human', 'decided the proposed decline of `S2`: accepted')), null);
   assert.equal(declineDecision(entry('human', 'decided the proposed decline of `S2`: to be fixedly')), null);
   assert.equal(declineDecision(entry('human', 'decided the proposed decline of `S2`: declined.')) !== null, true);
+});
+
+test('isSourceReview tells a review made for merging, which holds no sentence of blocking findings', () => {
+  assert.equal(isSourceReview('reviewed the unit at `1a2b3c4` for merging in full. Returned `S1`.'), true);
+  assert.equal(isSourceReview('reviewed the unit at `1a2b3c4` for merging as a delta review.'), true);
+  assert.equal(isSourceReview('reviewed the unit at `1a2b3c4` in full. Blocking findings: none.'), false);
+  assert.equal(isSourceReview('reviewed the unit at `1a2b3c4` for merging. Blocking findings: none.'), false);
+  assert.equal(isSourceReview('reviewed the unit at `abc123` for merging.'), false);
+});
+
+test('reviewForm reads the entry of the review-merger given its role, and no other', () => {
+  const merged = 'merged the reviews of the unit at `abc1234`. Returned `S1`. Blocking findings: `S1`.';
+  const reviewed = 'reviewed the unit at `abc1234` in full. Blocking findings: none.';
+  assert.deepEqual(reviewForm(merged, 'review-merger'), { commit: 'abc1234', blocking: ['S1'] });
+  assert.equal(reviewForm(merged, 'reviewer'), null);
+  assert.equal(reviewForm(merged), null);
+  assert.equal(reviewForm(reviewed, 'review-merger'), null);
+  assert.deepEqual(reviewForm(reviewed, 'reviewer'), { commit: 'abc1234', blocking: [] });
+  assert.equal(reviewForm('reviewed the unit at `abc1234` for merging. Returned `S1`.', 'reviewer'), null);
 });
