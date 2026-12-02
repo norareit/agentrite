@@ -197,26 +197,26 @@ Commit point: `feature-0126 Test the shape and place of WORKFLOWS.md`.
 
 ### Part 2: the document
 
-- [ ] Write the opening of `WORKFLOWS.md`, the title and the paragraph of the outline, and `## The ways` with its
+- [x] Write the opening of `WORKFLOWS.md`, the title and the paragraph of the outline, and `## The ways` with its
   table (R1, R3)
-- [ ] Write `## How the ways combine` with the sentence that the base flow is left out since every way adds to it,
+- [x] Write `## How the ways combine` with the sentence that the base flow is left out since every way adds to it,
   and the table of combinations above, its cells worded as the outline says (R3, R11)
-- [ ] Write `## The base flow` by the outline: its four subsections, the eight steps, the sentence on a harness and a
+- [x] Write `## The base flow` by the outline: its four subsections, the eight steps, the sentence on a harness and a
   model per role, the continued session of the implementer, and the paragraph naming `npx agentrite run` (R2, R4)
-- [ ] Write `## With the sandbox` (R2, R5)
-- [ ] Write `## With the orchestrator`, on the host and in the sandbox, with the resume (R2, R6)
-- [ ] Write `## With variants`, with and without the orchestrator, with the comparison, the completion, the take and
+- [x] Write `## With the sandbox` (R2, R5)
+- [x] Write `## With the orchestrator`, on the host and in the sandbox, with the resume (R2, R6)
+- [x] Write `## With variants`, with and without the orchestrator, with the comparison, the completion, the take and
   the deletion (R2, R7)
-- [ ] Write `## With several reviewers`, by hand and by a definition, with the example round of two reviewers and the
+- [x] Write `## With several reviewers`, by hand and by a definition, with the example round of two reviewers and the
   review-merger (R2, R8)
-- [ ] Write `## With roles and a definition of the project's own`, by hand and by a definition, with the example
+- [x] Write `## With roles and a definition of the project's own`, by hand and by a definition, with the example
   definition that adds `security-reviewer` as a step and sets a harness, a model and an effort per step, and the link
   to "The definition" (R2, R9)
-- [ ] Write `## Two agents on one unit`, with how it differs from variants (R2, R10)
-- [ ] Write `## The sandbox without the change process`, saying in `### Combines with` that it combines with two
+- [x] Write `## Two agents on one unit`, with how it differs from variants (R2, R10)
+- [x] Write `## The sandbox without the change process`, saying in `### Combines with` that it combines with two
   agents alone (R2, R11)
-- [ ] Write `## Combinations`, the five steps of the outline, each linking to the section of its way (R12)
-- [ ] Check every command, option, key and section the document names against the reference it links to: each
+- [x] Write `## Combinations`, the five steps of the outline, each linking to the section of its way (R12)
+- [x] Check every command, option, key and section the document names against the reference it links to: each
   option is in the table of its command in `COMMANDS.md`, each key in "The project's settings" of `SETUP.md`, each
   JSON example parses and holds only keys "The definition" of `ORCHESTRATOR.md` takes, and each example definition
   passes the form check of `npx agentrite orchestrate`: in a throwaway project in a temporary directory, with the
@@ -224,7 +224,7 @@ Commit point: `feature-0126 Test the shape and place of WORKFLOWS.md`.
   `draft`, which judges the definition first and then refuses at the status, starting nothing. A refusal that names
   the definition is a fault of the example. Remove any option,
   refusal or exit status that repeats the reference beyond the step that uses it (R2)
-- [ ] Run `npm test`: the tests of part 1 that judge the document pass, and only the entry of `files` still fails
+- [x] Run `npm test`: the tests of part 1 that judge the document pass, and only the entry of `files` still fails
 
 Commit point: `feature-0126 Describe the ways to use the kit in WORKFLOWS.md`.
 
@@ -263,5 +263,5 @@ Commit point: `feature-0126 Ship WORKFLOWS.md and name it among the documents`.
 ## Commit Points
 
 - [x] `feature-0126 Test the shape and place of WORKFLOWS.md`, after part 1
-- [ ] `feature-0126 Describe the ways to use the kit in WORKFLOWS.md`, after part 2
+- [x] `feature-0126 Describe the ways to use the kit in WORKFLOWS.md`, after part 2
 - [ ] `feature-0126 Ship WORKFLOWS.md and name it among the documents`, after part 3
