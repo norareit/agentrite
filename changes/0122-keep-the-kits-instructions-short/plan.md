@@ -38,7 +38,7 @@ component changes.
 
 ### 1. The rule in the standards
 
-- [ ] In `standards.md`, add after the subsection "Documentation changes" and before "Commits" (R2):
+- [x] In `standards.md`, add after the subsection "Documentation changes" and before "Commits" (R2):
 
   ```markdown
   ### Instruction files
@@ -50,19 +50,19 @@ component changes.
     become the rule
   ```
 
-- [ ] Check that the subsection holds each of the four kinds R2 names, a ban, a preference, a rule that holds always
+- [x] Check that the subsection holds each of the four kinds R2 names, a ban, a preference, a rule that holds always
   and an example, and that its lines are within 120 characters (R2)
-- [ ] Commit `standards.md` alone as `feature-0122 State in the standards that an instruction file says each thing
+- [x] Commit `standards.md` alone as `feature-0122 State in the standards that an instruction file says each thing
   once`
 
 ### 2. The practices and the rule on findings in `AGENTS.md`
 
-- [ ] Find the commits that wrote the text this task rewords, the paragraph that opens the section and its last
+- [x] Find the commits that wrote the text this task rewords, the paragraph that opens the section and its last
   bullet, by `git log -S` on a phrase of each, as `git log -S"so they grow only where" -- AGENTS.md`. At `4f612b3`
   that gives `37239a4`, which has no unit, so the new text is checked against the text as `37239a4` wrote it. Keep
   its meaning, its conditions and its strength but for what R4 widens, and log the commits checked against in
   `record.md` (R3, R4)
-- [ ] Replace the whole of the section "The length of the kit's instructions" of `AGENTS.md`, from the paragraph
+- [x] Replace the whole of the section "The length of the kit's instructions" of `AGENTS.md`, from the paragraph
   under its heading to the last bullet, with the text below. This drops the bullet that asks for `wc -w` and the
   bullet that has the reviewer put a growth to the human (R1), names the files in scope once (decision on the files in
   scope), states the practices (R3) and widens the rule on findings to every file in scope (R4):
@@ -92,23 +92,23 @@ component changes.
     the unit's `spec.md` as a decision or a recorded limitation, which only the unit's workers read
   ```
 
-- [ ] Check with `grep -n "wc -w\|grew\|growth" AGENTS.md` that nothing in `AGENTS.md` asks a unit to log a count or
+- [x] Check with `grep -n "wc -w\|grew\|growth" AGENTS.md` that nothing in `AGENTS.md` asks a unit to log a count or
   the reviewer to put a growth to the human (R1)
-- [ ] Check that each of the six practices of R3 is a bullet of the section, and that the last bullet keeps the rule
+- [x] Check that each of the six practices of R3 is a bullet of the section, and that the last bullet keeps the rule
   of R4 with "a file in scope" where it said "one of these files" (R3, R4)
-- [ ] Commit `AGENTS.md` alone as `feature-0122 Replace the log of word counts with the practices that keep the
+- [x] Commit `AGENTS.md` alone as `feature-0122 Replace the log of word counts with the practices that keep the
   kit's instructions short`
 
 ### 3. The count at the release
 
-- [ ] Find the commits that wrote the paragraph after the list of steps of `RELEASING.md`, by
+- [x] Find the commits that wrote the paragraph after the list of steps of `RELEASING.md`, by
   `git log -S"An agent asked only for" -- RELEASING.md`. At `4f612b3` that gives `4f6ecd8` of 0028. Check that the
   paragraph left keeps every other way through a release as 0028 and the units after it wrote it, and log the units
   and commits checked against in `record.md` (R3, R6)
-- [ ] In the paragraph after the list of steps of `RELEASING.md`, remove the sentence that opens with "An agent asked
+- [x] In the paragraph after the list of steps of `RELEASING.md`, remove the sentence that opens with "An agent asked
   only for the release notes" and ends with "and nothing else.", up to "An agent asked only to move this repository",
   which stays. Rewrap the paragraph (R6)
-- [ ] In that paragraph, after "An agent runs steps 1 and 2, stops at step 3,", add what ends the release there, so
+- [x] In that paragraph, after "An agent runs steps 1 and 2, stops at step 3,", add what ends the release there, so
   that the sentence reads (R5):
 
   ```markdown
@@ -116,9 +116,9 @@ component changes.
   human decides to trim the instructions first.
   ```
 
-- [ ] Change item 3 of the list of steps to `3. The human reads, corrects and picks the version, and decides on the
+- [x] Change item 3 of the list of steps to `3. The human reads, corrects and picks the version, and decides on the
   growth of the instructions` (R5)
-- [ ] In "3. The human reads", add as the last bullet of the list under "In your answer:" (R5):
+- [x] In "3. The human reads", add as the last bullet of the list under "In your answer:" (R5):
 
   ```markdown
   * Give the words of the instructions, for each file in scope as "The length of the kit's instructions" of
@@ -129,7 +129,7 @@ component changes.
     trim the instructions first. Otherwise give the counts and ask nothing about them
   ```
 
-- [ ] After the paragraph "The human reads the section, corrects it and picks the version, ...", add (R5):
+- [x] After the paragraph "The human reads the section, corrects it and picks the version, ...", add (R5):
 
   ```markdown
   When the human decides to trim the instructions first, the release stops here and nothing of it is committed.
@@ -137,28 +137,28 @@ component changes.
   the trimming unit too, and its notes are written again from step 1.
   ```
 
-- [ ] Check with `grep -n "only the release notes\|asked only for the release" RELEASING.md` that nothing is left of
+- [x] Check with `grep -n "only the release notes\|asked only for the release" RELEASING.md` that nothing is left of
   the way for an agent asked only for the release notes, and that the way for one asked only to move this repository
   to a release already made is still in the paragraph after the list of steps (R6)
-- [ ] Run the count of the bullet once against `v8.5.0`, the last tag at `4f612b3`, and check that it gives a number
+- [x] Run the count of the bullet once against `v8.5.0`, the last tag at `4f612b3`, and check that it gives a number
   for every file in scope at both and a total for each. Log the two totals in `record.md` as the check of the
   instruction, and not as a count for the unit's length (R5)
-- [ ] In the last paragraph of "Releasing" of `AGENTS.md`, replace "Read it when asked to make a release or to write
+- [x] In the last paragraph of "Releasing" of `AGENTS.md`, replace "Read it when asked to make a release or to write
   the release notes, and follow it. Start neither unasked." with "Read it when asked to make a release, and follow it.
   Start none unasked." The first sentence of the paragraph, which says the release notes are part of how a release is
   made, stays (R6)
-- [ ] Commit `RELEASING.md` and `AGENTS.md` together as `feature-0122 Give the words of the instructions at step 3 of
+- [x] Commit `RELEASING.md` and `AGENTS.md` together as `feature-0122 Give the words of the instructions at step 3 of
   a release, and drop the way through it for the notes alone`
 
 ### 4. Finishing
 
-- [ ] Check every requirement against the tree: R1 by task 2's grep, R2 by task 1, R3 and R4 by the section of
+- [x] Check every requirement against the tree: R1 by task 2's grep, R2 by task 1, R3 and R4 by the section of
   `AGENTS.md`, R5 by step 3 of `RELEASING.md` and the paragraph and list above it, R6 by `RELEASING.md` and
   "Releasing" of `AGENTS.md` (R1 to R6)
-- [ ] Check that no line changed by the unit is longer than 120 characters and that none holds an em dash
-- [ ] Run `npm test` and `npm run check-changes` after committing, and log in `record.md` how many tests passed and
+- [x] Check that no line changed by the unit is longer than 120 characters and that none holds an em dash
+- [x] Run `npm test` and `npm run check-changes` after committing, and log in `record.md` how many tests passed and
   that the change check exited 0
-- [ ] Commit `record.md` with the log entries of the work as `feature-0122 Record the work`
+- [x] Commit `record.md` with the log entries of the work as `feature-0122 Record the work`
 
 ## Trace
 

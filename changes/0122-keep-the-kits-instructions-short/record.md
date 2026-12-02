@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: approved
+status: in-progress
 timestamp: 2026-11-25T12:28:07Z
 ---
 
@@ -61,5 +61,24 @@ timestamp: 2026-11-25T12:28:07Z
   `AGENTS.md` rewritten for R1, R3 and R4, and step 3 of `RELEASING.md` with the count of R5 and without the way for
   the release notes alone of R6. The plan logs no `wc -w` for the unit's own length, since R1 ends that log, and adds
   no test, since the unit adds no logic. The status stays `approved`
+- 2026-12-02T12:10:00Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, began the work on the branch
+  `feature-0122-keep-the-kits-instructions-short`. The status is `in-progress`. Found no review of the unit under
+  `.reviews`, only the three spec reviews, so no finding is applied or proposed for a decline
+- 2026-12-02T12:11:00Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, built the three tasks as the plan
+  gives them, with the wording of its texts, in `0d51710` (`standards.md`), the next commit (`AGENTS.md`) and `35c66e1`
+  (`RELEASING.md` and `AGENTS.md`). The rewrapped paragraph after the steps of `RELEASING.md` keeps its words but for
+  the removed sentence and the added clause. Logged no `wc -w` of the files changed, as the plan says R1 ends it
+- 2026-12-02T12:12:00Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, checked the reworded text of
+  `AGENTS.md` against `37239a4`, which has no unit, and the paragraph of `RELEASING.md` against `4f6ecd8` of 0028. The
+  `AGENTS.md` section keeps the rule on findings of `37239a4` with its condition, widened as R4 says. `git log -S` on
+  the paragraph of `RELEASING.md` gives only `4f6ecd8`. Every other way through a release stays, `grep` finds no
+  "asked only for" left, and the way to move the repository to a release already made stays
+- 2026-12-02T12:13:00Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, ran the count of step 3 once, as
+  a check of the instruction and not as the unit's length: the files in scope total 14603 words at `HEAD` and 14672 at
+  `v8.5.0`, with a number for each file at both. The lines changed are within 120 characters and hold no em dash
+  (checked on the diff)
+- 2026-12-02T12:14:00Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, ran `npm test` on `35c66e1`: 2080
+  tests, 2046 passed, 0 failed, 34 skipped. `npm run check-changes` exited 0. The plan is ticked. The status stays
+  `in-progress`, for the review and the human
 
 ## Amendments
