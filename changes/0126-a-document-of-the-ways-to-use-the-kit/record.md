@@ -27,8 +27,8 @@ timestamp: 2026-12-01T09:50:40Z
 - 2026-12-02T23:16:01Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, on `master`, made R8 and R12 describe
   several reviewers without a condition, and removed the decision that they wait, since 0125 is `implemented`. The
   human kept the name `WORKFLOWS.md` and declined BTR3, BTR4 and BTR6 to BTR10. The status is `draft`
-- 2026-12-02T23:20:53Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, on `master`, logged that the human declined
-  BTR11. The status is `draft`
+- 2026-12-02T23:20:53Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, on `master`, logged that the human
+  declined BTR11. The status is `draft`
 - 2026-12-02T23:20:53Z [human] approved the spec. The status is `approved`
 - 2026-12-02T23:23:49Z [Claude Code, anthropic/claude-opus-5-5] as the planner, wrote `plan.md`: the tests of the
   document's shape and place first, then `WORKFLOWS.md` by an outline that fixes its sections, the table of
@@ -55,5 +55,10 @@ timestamp: 2026-12-01T09:50:40Z
   the review is `.reviews/0126-a-document-of-the-ways-to-use-the-kit/review-20261202T233801Z.md`.
   `npm test` reported 2079 passed, none failed and 34 skipped; the change and diff whitespace checks passed.
   Interactive harness sessions and actual Docker execution of the example were not verified.
+- 2026-12-02T23:53:30Z [Claude Code, anthropic/claude-opus-5-5] as the implementer, took a finding of the human's check of
+  `1d4faf6`, outside the reviews: after a unit run in the sandbox the reader is on the branch they were on, and the
+  ways that end by step 8 of the base flow ran `npx agentrite complete` without checking out the unit's branch. Added
+  part 4 to `plan.md` to fix it. Rewrapped the specifier's entry of 2026-12-02T23:20:53Z at 120 characters, its words
+  unchanged. The status is `in-progress`
 
 ## Amendments
