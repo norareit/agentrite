@@ -84,5 +84,9 @@ timestamp: 2026-11-30T15:46:40Z
   reviews that are not source reviews. F10: the limitation covers two model ids that give one name. F14: R7 defines a
   source review as one made for merging, merged or not. F15: R5 no longer joins two findings of the review before
   it, which R3 keeps as two naming each other. The status stays `draft`
+- 2026-12-02T17:39:30Z [OpenCode, openai/gpt-6.2-sol] as the spec-reviewer, reviewed `spec.md` and `record.md` at
+  `3270f9e28bde` as a delta from `41ce1fb9fa8f`. Returned F2 and F16 in
+  `.reviews/0125-several-reviewers-merged-into-one-review/spec-review-2026-12-02T173907Z.md`.
+  Human decisions were taken from the unit log. No live reviewer sessions were run.
 
 ## Amendments
