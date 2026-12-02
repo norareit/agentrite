@@ -127,3 +127,8 @@ is, that describes each way and how the ways combine.
    reader who outgrows a definition finds the parts in `COMMANDS.md` and `ORCHESTRATOR.md` and puts them together
 10. **Standards of the project's own**, replacing the kit's `standards.md` as "Replacing a role or the standards" of
     `SETUP.md` gives, as a note of R9. It costs a paragraph. Without it the reader finds it in `SETUP.md` only
+11. **A shape the website can read.** Every way's section holds the same headings, in the order R2 gives, and its
+    steps as one ordered list in which each item names who acts, where it runs, what is run or typed, and the unit's
+    status after it, each in a fixed form. The combinations table of R3 has a fixed form as well. It costs that form,
+    written down in `AGENTS.md`, and a way kept to it. Without it the website reads the steps from a copy of its own,
+    which drifts from the document, or the form is added to every section later
