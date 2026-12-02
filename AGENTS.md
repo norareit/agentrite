@@ -155,4 +155,4 @@ for all the units in it at once, and never by a unit as it is implemented: a uni
 be released in, and one summary of a whole release reads better than lines written apart.
 
 How a release is made, the release notes among it, is in [`RELEASING.md`](RELEASING.md). Read it when asked to make
-a release or to write the release notes, and follow it. Start neither unasked.
+a release, and follow it. Start none unasked.

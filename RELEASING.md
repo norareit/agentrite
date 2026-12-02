@@ -7,7 +7,7 @@ A release is made on the host, on `master`, from the repository root, in this or
 
 1. Before anything else: the branch, the working tree and the suite
 2. The release notes: a section is added to `CHANGELOG.md`
-3. The human reads, corrects and picks the version
+3. The human reads, corrects and picks the version, and decides on the growth of the instructions
 4. The commit
 5. What the human runs: `npm login`, `npm version` and `npm publish`
 6. The kit's own dependency: this repository moves to the release
@@ -15,15 +15,13 @@ A release is made on the host, on `master`, from the repository root, in this or
 8. The advisories, which the human creates and publishes in GitHub's form from the security reviewer's findings,
    only in a release that ships the fix of a finding of the security reviewer
 
-An agent runs steps 1 and 2, stops at step 3, and on the human's word runs step 4. It runs nothing of step 5: it
-ends step 4 by telling the human its three commands, and stops. On the human's word that `npm publish` succeeded it
-runs step 6, and ends by telling the human the command of step 7, which it does not run. When the human has said
-that the release ships the fix of a finding, it says, in ending step 7, that step 8 follows, and runs step 8: it
-gives the human the package, the patched version and the proposed lower bound of each advisory, and the commands of
-the alternative way, and runs nothing of it either. An agent asked only for
-the release notes runs step 2, stops at step 3, and on the human's word commits the section as step 4 gives it and
-nothing else. An agent asked only to move this repository to a release that is already made runs step 6 and nothing
-else.
+An agent runs steps 1 and 2, stops at step 3, and on the human's word runs step 4, or ends the release when the human
+decides to trim the instructions first. It runs nothing of step 5: it ends step 4 by telling the human its three
+commands, and stops. On the human's word that `npm publish` succeeded it runs step 6, and ends by telling the human the
+command of step 7, which it does not run. When the human has said that the release ships the fix of a finding, it says,
+in ending step 7, that step 8 follows, and runs step 8: it gives the human the package, the patched version and the
+proposed lower bound of each advisory, and the commands of the alternative way, and runs nothing of it either. An agent
+asked only to move this repository to a release that is already made runs step 6 and nothing else.
 
 ## 1. Before anything else
 
@@ -85,9 +83,19 @@ Stop there. Commit nothing before the human's word. In your answer:
 * Name every change in the shipped diff that has no unit, but for the one step 2 says not to name
 * Ask whether a unit of the release fixes a finding of the security reviewer, unless the human has said so already.
   Step 2 names such a unit as a security fix, and step 8, which creates and publishes its advisory, follows the push
+* Give the words of the instructions, for each file in scope as "The length of the kit's instructions" of
+  `AGENTS.md` names them: `wc -w` of the file at the release, from `git show HEAD:<path> | wc -w`, and at the last
+  version tag of step 2, from `git show <tag>:<path> | wc -w`, and the total of each column. A file under a
+  directory in scope is taken from `git ls-tree -r --name-only` of `HEAD` and of `<tag>`, and a file not there at
+  one of them counts 0 there. When the total at the release is larger than at the tag, ask whether to release or to
+  trim the instructions first. Otherwise give the counts and ask nothing about them
 
 The human reads the section, corrects it and picks the version, changing the heading when the pick differs from the
 proposal.
+
+When the human decides to trim the instructions first, the release stops here and nothing of it is committed.
+Discard the section written in step 2 with `git restore CHANGELOG.md`, since the release made after the trim holds
+the trimming unit too, and its notes are written again from step 1.
 
 ## 4. The commit
 
