@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: draft
+status: approved
 timestamp: 2026-11-30T15:46:40Z
 ---
 
@@ -94,5 +94,6 @@ timestamp: 2026-11-30T15:46:40Z
   the merger's own run. F16: R3 keeps a row of the table for each of two findings of the review before that are one
   problem, which R5 marks apart, so that one may be corrected and the other open, and R5 loses a word left from the
   removed rule. The status stays `draft`
+- 2026-12-02T17:43:51Z [human] approved the spec. The status is `approved`
 
 ## Amendments
