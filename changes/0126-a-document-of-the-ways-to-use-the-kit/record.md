@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: draft
+status: approved
 timestamp: 2026-12-01T09:50:40Z
 ---
 
@@ -29,5 +29,6 @@ timestamp: 2026-12-01T09:50:40Z
   human kept the name `WORKFLOWS.md` and declined BTR3, BTR4 and BTR6 to BTR10. The status is `draft`
 - 2026-12-02T23:20:53Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, on `master`, logged that the human declined
   BTR11. The status is `draft`
+- 2026-12-02T23:20:53Z [human] approved the spec. The status is `approved`
 
 ## Amendments
