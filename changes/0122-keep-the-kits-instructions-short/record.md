@@ -31,5 +31,16 @@ timestamp: 2026-11-25T12:28:07Z
   at `43b672638434`. Returned F1 to F9. The findings are in
   `.reviews/0122-keep-the-kits-instructions-short/spec-review-2026-12-02T104203Z.md`.
   Could not independently verify the private 0121 walkthrough, the original discussion of 0122 or a live release.
+- 2026-12-02T11:16:13Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, on `master`, revised `spec.md` on the
+  spec review, each finding by the human's decision. `F1`: requirement 6 removes the way through a release for an agent
+  asked only for the release notes, a leftover of 0025 that 0028 kept, so that step 3 has one way through it. `F2`: a
+  unit added at a refused `npm publish` is left uncounted as a recorded limitation. `F3`: settled by requirement 5
+  giving only the counts against the previous release's tag, where the growth came from being worked out when the human
+  asks. `F4`: a rule every role follows goes in `process.md` or in the standards, by what it is on. `F5`: the practice
+  of reading the part a change touches holds for reference documents, and the instruction files a role works or is
+  judged under are read whole where required. `F6`: text of a commit with no unit is checked against the text as that
+  commit wrote it. `F7`: requirement 4 widens the runtime test to every file in scope, with its reason. `F8`: the
+  example of the record template's growth is removed from the context. `F9`: the context says what 0107's growth was.
+  The status stays `draft`
 
 ## Amendments
