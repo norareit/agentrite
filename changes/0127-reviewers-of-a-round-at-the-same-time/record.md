@@ -17,5 +17,9 @@ timestamp: 2026-12-02T12:36:53Z
   `spec.md` on the human's decision that 0125 keeps a session by role, harness and model. Removed the requirement and
   the decision that kept the sessions of a group by the step's place in it, numbered the requirements after it one
   lower, and said in the context that 0125 keeps the sessions apart. The status stays `draft`
+- 2026-12-02T16:33:24Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, on `master` at `e3c4811`, revised
+  `spec.md` to follow 0125, whose R14 now refuses `stopWhen` on a reviewer step whose review the merger merges, and
+  whose R13 now tells the reviewer steps directly before a merger. R2 names the refusal of `stopWhen` in a group, R3
+  follows the wording of R13, and R7 no longer judges a step of a group by its `stopWhen`. The status stays `draft`
 
 ## Amendments

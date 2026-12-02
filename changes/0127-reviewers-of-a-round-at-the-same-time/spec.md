@@ -25,9 +25,10 @@ reviewers of a group on different models never share a session.
    steps. A group stands in `steps` of the definition or in `steps` of a repeat, and holds no repeat and no group.
 2. Every step of a group has the role `reviewer`, and a group is directly followed, in its list, by a step of the
    review-merger. A definition that breaks this is refused before anything runs, in the form of the refusals of a
-   definition that `ORCHESTRATOR.md` gives, as is a group of fewer than two steps.
-3. Every step of a group is told, in its prompt, that the review-merger merges its review, as 0125's R13 tells a
-   reviewer step followed by one.
+   definition that `ORCHESTRATOR.md` gives, as is a group of fewer than two steps, and, by 0125's R14, a step of a
+   group that holds `stopWhen`.
+3. Every step of a group is told, in its prompt, that the review-merger merges its review, as 0125's R13 tells the
+   reviewer steps directly before one.
 
 ### Running a group
 
@@ -46,7 +47,7 @@ reviewers of a group on different models never share a session.
    ends", other than by giving no outcome, gets no record turn. The other steps of the group are left to end their
    review turns and get their record turns, and the run stops once they have.
 7. After every step of a group has ended, the steps are judged in the order of the group, each by the cases of "How a
-   run ends", its `stopWhen` among them. The first that stops the run is the step that stopped it.
+   run ends". The first that stops the run is the step that stopped it.
 
 ### What a run shows and keeps
 
