@@ -44,9 +44,9 @@ is, that describes each way and how the ways combine.
    the sandbox, with a resume of a run that stopped.
 7. **With variants.** Two or more runs of one unit, each on a variant's branch, with or without the orchestrator,
    compared with git, one taken and the others deleted, as "Two implementations of one unit" of `SANDBOX.md` gives.
-8. **With several reviewers.** Reviews of more than one model in a round, merged into one review, as unit
-   `0125-several-reviewers-merged-into-one-review` gives. This section is written only when 0125 is `implemented` on the
-   commit this unit's branch is cut from. Otherwise the document holds no such way, and R15 has 0125 add it.
+8. **With several reviewers.** Reviews of more than one model in a round, merged into one review by the
+   review-merger, both by hand and by a definition of the orchestrator, as `ORCHESTRATOR.md` and "Adding a role" of
+   `SETUP.md` give since unit `0125-several-reviewers-merged-into-one-review`.
 9. **With roles and a definition of the project's own.** A project that adds roles of its own to the kit's four, as
    "Adding a role" of `SETUP.md` gives, and takes the unit through them by hand, as R4 gives, or by a definition of
    the orchestrator of its own, which `orchestrator` in `agentrite.json` names or `--definition` gives for one run.
@@ -61,9 +61,9 @@ is, that describes each way and how the ways combine.
     a harness in the sandbox on a branch rather than a unit, with no specifier, approval, roles or orchestrator, as
     "Running on a branch without the change process" of `SANDBOX.md` gives. The table of R3 marks it as combining with
     none of the other ways but R10, whose `--connect` it takes with a branch.
-12. **Combinations.** A section that runs one unit through every way R4 to R10 give that the document holds, at once:
-    in the sandbox, by a definition of the project's own, in two variants, each with several reviewers where R8 is
-    written, with a second command connected to one of the variants. It gives the commands in order and links to the
+12. **Combinations.** A section that runs one unit through every way R4 to R10 give, at once: in the sandbox, by a
+    definition of the project's own, in two variants, each with several reviewers, with a second command connected to
+    one of the variants. It gives the commands in order and links to the
     sections of the ways rather than repeating them.
 
 ### Its place among the documents
@@ -94,8 +94,6 @@ is, that describes each way and how the ways combine.
   from
 * **When a way fits is said, and why it was built is not.** The rule of `AGENTS.md` that the why of a change is
   written in its unit holds: what a way gives a reader is usage, while the reasons for a design belong to the units
-* **Several reviewers wait for 0125.** 0125 is `draft`, and its spec may still change. Writing its way here before it
-  is built would describe what does not exist. Whichever of the two is built second adds it, by R8 or R15
 * **A role is shown taken on in a session the reader opens, not by `npx agentrite run`.** That is how the kit is used
   in practice: the reader opens a harness and asks it to act as a role, and often goes on talking with it. Showing
   every step as `npx agentrite run` would teach a form few readers use, while naming the command keeps it findable

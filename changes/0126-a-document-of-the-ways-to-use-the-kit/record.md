@@ -24,5 +24,8 @@ timestamp: 2026-12-01T09:50:40Z
   status is `draft`
 - 2026-12-02T23:14:28Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, on `master`, took BTR1 and BTR2 on the
   human's decision, as R10 and R11, and renumbered the requirements after them. The status is `draft`
+- 2026-12-02T23:16:01Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, on `master`, made R8 and R12 describe
+  several reviewers without a condition, and removed the decision that they wait, since 0125 is `implemented`. The
+  human kept the name `WORKFLOWS.md` and declined BTR3, BTR4 and BTR6 to BTR10. The status is `draft`
 
 ## Amendments
