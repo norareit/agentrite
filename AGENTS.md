@@ -101,17 +101,28 @@ clone, its `.git` among them, and everything under `.reviews` and `.orchestrator
 
 ## The length of the kit's instructions
 
-`process.md` and `standards.md` are read by every session of every project that uses the kit, and a role file under
-`roles/` each time its role is taken on. Their words are paid for at every reading, so they grow only where the
-words are needed.
+The files in scope are `process.md`, `standards.md`, this `AGENTS.md`, the files under `roles/` and `extra-roles/`,
+the templates under `templates/changes/`, `templates/project/AGENTS.md`, `templates/project/CLAUDE.md` and this
+repository's `CLAUDE.md`. Their words are paid for at every reading, so they grow only where the words are needed.
+Step 3 of [`RELEASING.md`](RELEASING.md) gives the human their counts at each release.
 
-* A unit that changes one of these files logs `wc -w` of each one it changes in `record.md`, on the commit the
-  unit's branch is cut from and once the work is done. Where a file grew, the entry says what the added words are for
-* A growth is not refused and is not a finding. The reviewer puts it to the human under `**Needed from you**`, which
-  a step of the orchestrator gives as `afterwards`, and the human decides whether the words stay
-* Before a finding is settled by text in one of these files, the specifier says what goes wrong at runtime without
-  it. Where nothing that matters goes wrong, as for a rare case the text would only spell out, the finding is settled
-  in the unit's `spec.md` as a decision or a recorded limitation, which only the unit's workers read
+* A rule every role follows is stated once: in `process.md` when it is on how work is done, and in the standards
+  when it is on how text, documentation, commits, code or tests are written. A role file points to it rather than
+  restating it
+* A file does not list what a file every session loads holds. It may describe another file as the trigger to read
+  it
+* A rule carries a reason only where the reason guides how it is applied
+* An example is no longer than its form needs
+* A file asks for the parts of a reference document that a change touches to be read, as of `README.md` or
+  `COMMANDS.md`, and not the whole document. An instruction file that a role works or is judged under, as
+  `process.md`, the standards or a role file, is read whole where it is required reading
+* A unit that shortens or rewords text in a file in scope finds the commits that wrote the text by `git log -S`. It
+  checks the change against the requirements of their units, and where a commit has no unit, against the text as
+  that commit wrote it, keeping its meaning, its conditions and its strength. Its record names the units and commits
+  it checked against
+* Before a finding is settled by text in a file in scope, the specifier says what goes wrong at runtime without it.
+  Where nothing that matters goes wrong, as for a rare case the text would only spell out, the finding is settled in
+  the unit's `spec.md` as a decision or a recorded limitation, which only the unit's workers read
 
 ## Security findings
 
