@@ -45,8 +45,8 @@ is, that describes each way and how the ways combine.
 7. **With variants.** Two or more runs of one unit, each on a variant's branch, with or without the orchestrator,
    compared with git, one taken and the others deleted, as "Two implementations of one unit" of `SANDBOX.md` gives.
 8. **With several reviewers.** Reviews of more than one model in a round, merged into one review by the
-   review-merger, both by hand and by a definition of the orchestrator, as `ORCHESTRATOR.md` and "Adding a role" of
-   `SETUP.md` give since unit `0125-several-reviewers-merged-into-one-review`.
+   review-merger, both by hand and by a definition of the orchestrator, as `ORCHESTRATOR.md` and "The project's
+   settings" of `SETUP.md` give since unit `0125-several-reviewers-merged-into-one-review`.
 9. **With roles and a definition of the project's own.** A project that adds roles of its own to the kit's four, as
    "Adding a role" of `SETUP.md` gives, and takes the unit through them by hand, as R4 gives, or by a definition of
    the orchestrator of its own, which `orchestrator` in `agentrite.json` names or `--definition` gives for one run.
