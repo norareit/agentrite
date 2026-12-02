@@ -252,9 +252,9 @@ Commit point: `feature-0126 Ship WORKFLOWS.md and name it among the documents`.
 
 ### Part 4: the human's check of the finished unit
 
-- [ ] In step 8 of `## The base flow`, check out the unit's branch before `npx agentrite complete`, and say why, so
+- [x] In step 8 of `## The base flow`, check out the unit's branch before `npx agentrite complete`, and say why, so
   that every way that ends by step 8 after a unit run in the sandbox runs `complete` on the unit's branch (R2, R5)
-- [ ] Run `npm test`, and see every test pass
+- [x] Run `npm test`, and see every test pass
 
 ## Verification
 
@@ -272,4 +272,4 @@ Commit point: `feature-0126 Ship WORKFLOWS.md and name it among the documents`.
 - [x] `feature-0126 Test the shape and place of WORKFLOWS.md`, after part 1
 - [x] `feature-0126 Describe the ways to use the kit in WORKFLOWS.md`, after part 2
 - [x] `feature-0126 Ship WORKFLOWS.md and name it among the documents`, after part 3
-- [ ] `feature-0126 Check out the unit's branch before complete in WORKFLOWS.md`, after part 4
+- [x] `feature-0126 Check out the unit's branch before complete in WORKFLOWS.md`, after part 4

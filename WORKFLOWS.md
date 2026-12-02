@@ -95,9 +95,11 @@ options and the keys of `agentrite.json` are in [`SETUP.md`](SETUP.md#installing
    claude --continue
    ```
 
-8. You set the unit to `implemented` on its branch, and merge it:
+8. You set the unit to `implemented` on its branch, and merge it. Check the branch out first when you are not on it,
+   as after a unit run in the sandbox, which moves the branch but leaves you on the branch you were on:
 
    ```sh
+   git checkout feature-0007-<name>
    npx agentrite complete 0007
    git checkout master
    git merge feature-0007-<name>

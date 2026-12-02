@@ -55,10 +55,14 @@ timestamp: 2026-12-01T09:50:40Z
   the review is `.reviews/0126-a-document-of-the-ways-to-use-the-kit/review-20261202T233801Z.md`.
   `npm test` reported 2079 passed, none failed and 34 skipped; the change and diff whitespace checks passed.
   Interactive harness sessions and actual Docker execution of the example were not verified.
-- 2026-12-02T23:53:30Z [Claude Code, anthropic/claude-opus-5-5] as the implementer, took a finding of the human's check of
-  `1d4faf6`, outside the reviews: after a unit run in the sandbox the reader is on the branch they were on, and the
+- 2026-12-02T23:53:30Z [Claude Code, anthropic/claude-opus-5-5] as the implementer, took a finding of the human's check
+  of `1d4faf6`, outside the reviews: after a unit run in the sandbox the reader is on the branch they were on, and the
   ways that end by step 8 of the base flow ran `npx agentrite complete` without checking out the unit's branch. Added
   part 4 to `plan.md` to fix it. Rewrapped the specifier's entry of 2026-12-02T23:20:53Z at 120 characters, its words
   unchanged. The status is `in-progress`
+- 2026-12-02T23:53:42Z [Claude Code, anthropic/claude-opus-5-5] as the implementer, made step 8 of the base flow in
+  `WORKFLOWS.md` check out the unit's branch before `npx agentrite complete`, saying why, and rewrapped its own entry
+  above at 120 characters. `npm test` reported 2113 passing and none failing on the final tree. Not checked: the
+  commands were not run in a sandbox. The status is `in-progress`
 
 ## Amendments
