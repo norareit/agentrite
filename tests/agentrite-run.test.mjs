@@ -150,7 +150,7 @@ test(
     assert.equal(result.stdout, rolesJson(KIT_ROLES));
     assert.deepEqual(
       JSON.parse(result.stdout).roles.map((role) => role.name),
-      ROLE_NAMES,
+      [...ROLE_NAMES, 'review-merger'],
     );
   },
 );
@@ -1132,7 +1132,7 @@ test(
     assert.equal(listing.stdout, rolesListing(roles));
     assert.equal(json.status, 0, json.stderr);
     assert.equal(json.stdout, rolesJson(roles));
-    assert.ok(listing.stdout.endsWith('reviewer\n  Reviews as this project does.\n'), listing.stdout);
+    assert.ok(listing.stdout.includes('\nreviewer\n  Reviews as this project does.\n\n'), listing.stdout);
   },
 );
 
@@ -1252,7 +1252,7 @@ test(
     const roles = JSON.parse(json.stdout).roles;
     assert.deepEqual(
       roles.map((role) => role.name),
-      [...ROLE_NAMES, 'security-reviewer'],
+      [...ROLE_NAMES, 'review-merger', 'security-reviewer'],
     );
     assert.deepEqual(roles.at(-1), own);
   },
@@ -1271,7 +1271,7 @@ test('run starts the harness as a role of the projects own', (testContext) => {
 test('run refuses a role the settings do not name, naming the roles they do, and starts nothing', (testContext) => {
   const made = project(testContext);
   withSecurityReviewer(made);
-  const roles = 'specifier, planner, implementer, reviewer and security-reviewer';
+  const roles = 'specifier, planner, implementer, reviewer, review-merger and security-reviewer';
 
   for (const role of ['auditor', 'toString', 'Security-Reviewer']) {
     const result = made.agentrite(['run', role, 'claude', '0007']);

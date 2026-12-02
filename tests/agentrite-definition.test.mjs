@@ -11,7 +11,8 @@ const DEFAULT = readFileSync(new URL('../orchestrator.json', import.meta.url), '
 const PATH = 'rules/orchestrator.json';
 const CONTEXT = { path: PATH, roles: Object.keys(TEMPLATE.roles), harnesses: TEMPLATE.harnesses };
 
-const ROLES_MUST = 'a role that roles in agentrite.json names: specifier, planner, implementer and reviewer';
+const ROLES_MUST =
+  'a role that roles in agentrite.json names: specifier, planner, implementer, reviewer and review-merger';
 const HARNESS_MUST = 'a harness that harnesses in agentrite.json names: claude and opencode';
 const MODEL_MUST = "the harness's own id of a model, as a string that is not empty";
 const OBJECT_MUST = 'It must hold a JSON object with one key, steps';

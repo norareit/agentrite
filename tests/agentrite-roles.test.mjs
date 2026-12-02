@@ -14,6 +14,9 @@ import {
   wrapWords,
 } from '../scripts/agentrite-roles.mjs';
 import { installKit, KIT_SETTINGS } from './installed-kit.mjs';
+
+// The roles of the default file, which the kit's role files are for: the four it requires and the review-merger.
+const KIT_ROLE_NAMES = Object.keys(KIT_SETTINGS.roles);
 import { temporaryDirectory } from './temporary-directory.mjs';
 
 // The folded block under `description: >-`, as the string a YAML parser reads from it: its lines without their
@@ -111,7 +114,7 @@ function fixtureDescription(name) {
 }
 
 test('each kit role file opens with its description in the folded form, as its wrapper holds it', () => {
-  for (const name of ROLE_NAMES) {
+  for (const name of KIT_ROLE_NAMES) {
     const text = readFileSync(new URL(`../roles/${name}.md`, import.meta.url), 'utf-8');
     assert.equal(parseRoleDescription(text), fixtureDescription(name), name);
     const block = readFileSync(new URL(`./fixtures/claude-agents/${name}.md`, import.meta.url), 'utf-8').match(
@@ -135,12 +138,12 @@ function projectWith(testContext, files = {}) {
 const OWN_REVIEWER = '---\ndescription: Reviews as this project does.\n---\n\n# Our reviewer\n';
 
 test(
-  'readRoles reads the four kit files of a project with the kit installed, in the order of the roles',
+  'readRoles reads the kit files of a project with the kit installed, in the order of the roles',
   (testContext) => {
     const roles = readRoles(projectWith(testContext), KIT_SETTINGS.roles);
     assert.deepEqual(
       roles,
-      ROLE_NAMES.map((name) => ({
+      KIT_ROLE_NAMES.map((name) => ({
         name,
         path: `node_modules/agentrite/roles/${name}.md`,
         description: fixtureDescription(name),
@@ -169,14 +172,14 @@ test('readRoles refuses a role file without front matter, naming the file and th
 });
 
 // Unit 0056, R4, R5, R7
-test('readRoles gives the four roles and then an extra role with its path and description', (testContext) => {
+test('readRoles gives the kit roles and then an extra role with its path and description', (testContext) => {
   const base = projectWith(testContext, { 'rules/auditor.md': '---\ndescription: Audits a unit.\n---\n\n# Auditor\n' });
   const roles = readRoles(base, { ...KIT_SETTINGS.roles, auditor: 'rules/auditor.md' });
   assert.deepEqual(
     roles.map((role) => role.name),
-    [...ROLE_NAMES, 'auditor'],
+    [...KIT_ROLE_NAMES, 'auditor'],
   );
-  assert.deepEqual(roles[ROLE_NAMES.length], {
+  assert.deepEqual(roles[KIT_ROLE_NAMES.length], {
     name: 'auditor',
     path: 'rules/auditor.md',
     description: 'Audits a unit.',
@@ -209,17 +212,17 @@ function fixture(harness, name) {
   return readFileSync(new URL(`./fixtures/${harness}-agents/${name}.md`, import.meta.url), 'utf-8');
 }
 
-test('plannedFiles of both harnesses, from the kit role files, is the eight fixtures byte for byte', (testContext) => {
+test('plannedFiles of both harnesses, from the kit role files, is the ten fixtures byte for byte', (testContext) => {
   const roles = readRoles(projectWith(testContext), KIT_SETTINGS.roles);
   assert.deepEqual(
     plannedFiles(['claude', 'opencode'], roles).map(({ path, content }) => ({ path, content })),
     ['claude', 'opencode'].flatMap((harness) =>
-      ROLE_NAMES.map((name) => ({ path: `.${harness}/agents/${name}.md`, content: fixture(harness, name) })),
+      KIT_ROLE_NAMES.map((name) => ({ path: `.${harness}/agents/${name}.md`, content: fixture(harness, name) })),
     ),
   );
   assert.deepEqual(
     plannedFiles(['opencode'], roles).map((file) => file.path),
-    ROLE_NAMES.map((name) => `.opencode/agents/${name}.md`),
+    KIT_ROLE_NAMES.map((name) => `.opencode/agents/${name}.md`),
   );
 });
 

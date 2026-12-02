@@ -164,7 +164,7 @@ test('a project with the wrappers, the sandbox and no agentrite.json gets one in
 });
 
 test(
-  'a project without the sandbox and with one harness edits both keys, and refresh has its four wrappers',
+  'a project without the sandbox and with one harness edits both keys, and refresh has its five wrappers',
   (testContext) => {
     const { root, command, edit } = project(testContext, ['opencode']);
     installKit(root);
@@ -177,7 +177,7 @@ test(
 
     assert.equal(refreshed.status, 0, refreshed.stderr);
     const wrappers = plannedFiles(['opencode'], KIT_ROLES).map((file) => file.path);
-    assert.equal(wrappers.length, 4);
+    assert.equal(wrappers.length, 5);
     assert.deepEqual(linesOf(refreshed), [...wrappers.map((path) => `up to date ${path}`), `wrote ${LIST}`]);
     assert.equal(existsSync(join(root, 'sandbox.sh')), false);
     assert.equal(existsSync(join(root, '.claude')), false);

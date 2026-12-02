@@ -2278,7 +2278,7 @@ test('init of a project of codex writes its wrappers and .codex/config.toml, and
   const wrappers = plannedFiles(['codex'], KIT_ROLES);
   assert.deepEqual(
     wrappers.map((file) => file.path),
-    ['specifier', 'planner', 'implementer', 'reviewer'].map((name) => `.codex/agents/${name}.toml`),
+    ['specifier', 'planner', 'implementer', 'reviewer', 'review-merger'].map((name) => `.codex/agents/${name}.toml`),
   );
   for (const file of wrappers) {
     assert.equal(read(file.path), file.content, file.path);

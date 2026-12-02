@@ -134,7 +134,7 @@ The refusals of R17 in `complete`, where `<run>` is the run as the command names
 
 ### Part 3: `init`
 
-- [ ] Write `roles/review-merger.md`, with front matter whose description says that it merges the source reviews of
+- [x] Write `roles/review-merger.md`, with front matter whose description says that it merges the source reviews of
   a round into one review, changes nothing else under review, and is used directly after the reviewers whose reviews
   it merges. Its body says what R2 to R6 say: which source reviews it merges and which it leaves out, and that it
   reads only files of its own run; that every source finding is in exactly one merged finding, naming its sources;
@@ -146,13 +146,13 @@ The refusals of R17 in `complete`, where `<run>` is the run as the command names
   the refusals with `needs-human` for a file outside the unit that differs, and for a decision of the human of its
   run made after the oldest source review; and the outcome `failed` when there is no source review to merge (R1 to
   R6, R12)
-- [ ] In `tests/agentrite-init.test.mjs`, test that `init` with no `agentrite.json` writes `roles` with the four
+- [x] In `tests/agentrite-init.test.mjs`, test that `init` with no `agentrite.json` writes `roles` with the four
   roles and then `review-merger`, with the path `node_modules/agentrite/roles/review-merger.md`, and its wrappers; and
   that a project whose `agentrite.json` has no `review-merger` is still taken by `init` and `refresh` (R19)
-- [ ] Commit the test, and see it fail
-- [ ] Add `review-merger` to `roles` of `templates/project/agentrite.json`, after `reviewer`, and move the
+- [x] Commit the test, and see it fail
+- [x] Add `review-merger` to `roles` of `templates/project/agentrite.json`, after `reviewer`, and move the
   expectations of existing tests that the new role changes, such as the files `init` lists (R19)
-- [ ] Run `npm test`, and commit part 3
+- [x] Run `npm test`, and commit part 3
 
 ### Part 4: the documents
 
@@ -202,6 +202,6 @@ The refusals of R17 in `complete`, where `<run>` is the run as the command names
 - [x] The code of part 1
 - [x] The tests of part 2, before its code
 - [x] The code of part 2
-- [ ] The role file of the review-merger and the test of `init`, before the template
-- [ ] The template and the moved expectations of part 3
+- [x] The role file of the review-merger and the test of `init`, before the template
+- [x] The template and the moved expectations of part 3
 - [ ] The documents of part 4, with the test of `process.md`

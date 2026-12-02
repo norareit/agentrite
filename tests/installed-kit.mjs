@@ -1,6 +1,6 @@
 import { cpSync, mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { readRoles, ROLE_NAMES } from '../scripts/agentrite-roles.mjs';
+import { readRoles } from '../scripts/agentrite-roles.mjs';
 import { parseSettings, settingsText } from '../scripts/agentrite-settings.mjs';
 
 // What the suite's projects need of an installed kit: the kit's paths in `agentrite.json`, and files at those paths.
@@ -16,7 +16,7 @@ export const KIT_SETTINGS = { standards, orchestrator, roles };
 
 // The kit's roles as `readRoles` gives them in a project with the kit installed: the working tree's role files, by
 // the paths the default file names.
-const ownRoleFiles = Object.fromEntries(ROLE_NAMES.map((name) => [name, `roles/${name}.md`]));
+const ownRoleFiles = Object.fromEntries(Object.keys(roles).map((name) => [name, `roles/${name}.md`]));
 export const KIT_ROLES = readRoles(KIT_ROOT, ownRoleFiles).map((role) => ({ ...role, path: roles[role.name] }));
 
 // The text of an `agentrite.json` with the settings given and the kit's own files. The project has the process
