@@ -300,13 +300,13 @@ const STOP_MUST =
   'review is merged holds no stopWhen';
 
 test('mergedReviewerSteps gives the unbroken run of reviewer steps directly before each review-merger step', () => {
-  const [a, b, c] = [reviewer(), reviewer(), reviewer()];
-  assert.deepEqual(mergedReviewerSteps([a, b, merger()]), [0, 1]);
-  assert.deepEqual(mergedReviewerSteps([step(), a, b, merger(), c]), [1, 2]);
-  assert.deepEqual(mergedReviewerSteps([a, step(), b, merger()]), [2]);
-  assert.deepEqual(mergedReviewerSteps([a, merger(), b, merger()]), [0, 2]);
-  assert.deepEqual(mergedReviewerSteps([a, b]), []);
-  assert.deepEqual(mergedReviewerSteps([a, repeat(), merger()]), []);
+  const [firstReviewer, secondReviewer, thirdReviewer] = [reviewer(), reviewer(), reviewer()];
+  assert.deepEqual(mergedReviewerSteps([firstReviewer, secondReviewer, merger()]), [0, 1]);
+  assert.deepEqual(mergedReviewerSteps([step(), firstReviewer, secondReviewer, merger(), thirdReviewer]), [1, 2]);
+  assert.deepEqual(mergedReviewerSteps([firstReviewer, step(), secondReviewer, merger()]), [2]);
+  assert.deepEqual(mergedReviewerSteps([firstReviewer, merger(), secondReviewer, merger()]), [0, 2]);
+  assert.deepEqual(mergedReviewerSteps([firstReviewer, secondReviewer]), []);
+  assert.deepEqual(mergedReviewerSteps([firstReviewer, repeat(), merger()]), []);
 });
 
 test('two reviewers and the review-merger are taken in a repeat and at the top level', () => {

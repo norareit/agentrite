@@ -17,7 +17,8 @@ under review.
 
 Read [process.md](../process.md) and the project's standards first. A source review is one the reviewer made for
 merging, as the reviewer's role file says. You read only files of your own run, by the rule of `process.md` on
-variants, and only those that the record entries of the source reviews name.
+variants: the files that the record entries of the source reviews you merge name, and the files of the reviews of the
+run that are not source reviews, the last review among them, which you need for its findings and for the numbering.
 
 ## What you merge
 

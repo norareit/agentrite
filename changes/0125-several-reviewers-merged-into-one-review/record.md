@@ -152,5 +152,12 @@ timestamp: 2026-11-30T15:46:40Z
   `.reviews/0125-several-reviewers-merged-into-one-review/review-2026-12-02T181328Z-openai-gpt-6.1-sol.md`.
   Ran `npm test`: 2072 passed, 34 skipped, none failed; `npm run check-changes` passed. Did not verify live
   multi-model reviewer and merger sessions or the Docker-dependent tests skipped by the suite
+- 2026-12-02T18:14:35Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, accepted `S1` and `C1` of
+  `.reviews/0125-several-reviewers-merged-into-one-review/review-2026-12-02T181328Z-openai-gpt-6.1-sol.md`, as the
+  definition of the orchestrator for this step has an implementer do for a finding it agrees with, and not as a
+  decision of the human. `S1`: `roles/review-merger.md` now lets the merger read the files of the reviews of its run
+  that are not source reviews, the last review among them, besides the files its source reviews' entries name. `C1`:
+  the three reviewer steps of the test of `mergedReviewerSteps` in `tests/agentrite-definition.test.mjs` are named
+  `firstReviewer`, `secondReviewer` and `thirdReviewer`. The status stays `in-progress`
 
 ## Amendments
