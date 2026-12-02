@@ -110,17 +110,23 @@ saves it.
 ### The documents
 
 18. `ORCHESTRATOR.md` gives a definition that runs two reviewers and the review-merger in a round, and says what R13 and
-    R14 say. `COMMANDS.md` says what R16 and R17 say of `complete`. `SETUP.md` says how a project adds the review-merger
-    to `roles` of an `agentrite.json` that lacks it. Of this unit, `process.md` holds what R11 and R12 say and nothing
-    more. The role file of the review-merger says what R2 to R6 say, the reviewer's what R7 to R10 say, the
-    implementer's what R15 says, and the role files of the spec-reviewer and the security reviewer what R12 says of
-    them.
+    R14 say, and what R20 says, where it says how a step continues a session. `COMMANDS.md` says what R16 and R17 say
+    of `complete`. `SETUP.md` says how a project adds the review-merger to `roles` of an `agentrite.json` that lacks
+    it. Of this unit, `process.md` holds what R11 and R12 say and nothing more. The role file of the review-merger says
+    what R2 to R6 say, the reviewer's what R7 to R10 say, the implementer's what R15 says, and the role files of the
+    spec-reviewer and the security reviewer what R12 says of them.
 
 ### `init`
 
 19. Where `init` writes `roles` of `agentrite.json`, it writes the review-merger after the four roles, with the path of
     the kit's `roles/review-merger.md`. The review-merger is not one of the roles `roles` must hold: no command
     requires it there, and a project may take it out.
+
+### The sessions of a run
+
+20. Within one run, a step continues the session of the step of the same role, harness and model that ran before it,
+    and no other. `state.json` keeps each session with its model. A resume of a run whose `state.json` holds a
+    session without its model takes that session as the one of its role and harness, whatever the model.
 
 ## Decisions
 
@@ -167,6 +173,14 @@ saves it.
   itself with one line in `roles`, which `SETUP.md` still gives for a project set up before this unit. It stays out
   of the four roles `roles` must hold, since the default definition runs one reviewer and a project that never merges
   may take it out
+* **A session is kept by role, harness and model.** Until this unit a definition ran one step of each role in a
+  round, and a session was kept by role and harness. Two reviewers of a round on one harness, as Claude Code on Opus
+  and on Sonnet, would then continue one session, and the second would read the first's review, which R8 forbids.
+  Adding the model keeps them apart. A session belongs to one harness, so the harness stays in the key. The
+  alternative was the place of the step in the definition, which also keeps apart two reviewers on the same harness
+  and model, differing only in effort or prompt. That rule is harder to read in a definition, and such reviewers add
+  no independence. A definition that changes a role's model between rounds starts a new session at the change, as an
+  agent on another model is another agent
 * **The reviewers of a round run one after another.** The orchestrator runs steps in order, and each reviewer commits
   its own record entry. R6 allows the commits of the round to differ by those entries alone
 
