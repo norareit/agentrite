@@ -39,9 +39,10 @@ timestamp: 2026-11-30T15:46:40Z
   hold R11 and R12 alone, and names the role file that says each of the other rules on the roles. R18 no longer has
   the unit log `wc -w`, which 0122 ended. Decisions give the reasons, and the one on adding the role by hand is
   replaced. The status stays `draft`
-- 2026-12-02T12:36:53Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, on `master` at `beaa376`, corrected "Beyond the
-  request" to the form of the template: a taken item stays in its place with the line that says so, and no number
-  changes. The revision before had removed item 2 and renumbered item 3, which is 3 again. Item 1 is taken by the
-  human as unit 0127, which the non-goal on reviewers at the same time now names. The status stays `draft`
+- 2026-12-02T12:36:53Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, on `master` at `beaa376`,
+  corrected "Beyond the request" to the form of the template: a taken item stays in its place with the line that says
+  so, and no number changes. The revision before had removed item 2 and renumbered item 3, which is 3 again. Item 1
+  is taken by the human as unit 0127, which the non-goal on reviewers at the same time now names. The status stays
+  `draft`
 
 ## Amendments
