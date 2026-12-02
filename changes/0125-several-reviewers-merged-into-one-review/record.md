@@ -95,5 +95,11 @@ timestamp: 2026-11-30T15:46:40Z
   problem, which R5 marks apart, so that one may be corrected and the other open, and R5 loses a word left from the
   removed rule. The status stays `draft`
 - 2026-12-02T17:43:51Z [human] approved the spec. The status is `approved`
+- 2026-12-02T17:48:22Z [Claude Code, anthropic/claude-opus-5-5] as the planner, wrote `plan.md` against the tree
+  of the unit's branch at `8da8cfc`, in four parts: `complete`, the orchestrator, `init` and the documents, each task
+  tracing to R1 to R20. The plan fixes the texts the command adds to a prompt and the messages of the refusals of R14
+  and R17. It leaves the repository's own `agentrite.json` unchanged, since it is judged against the installed
+  release, and has the row of `roles/` in "What is here" of `README.md` name the new role, which keeps that table
+  true. The status stays `approved`
 
 ## Amendments
