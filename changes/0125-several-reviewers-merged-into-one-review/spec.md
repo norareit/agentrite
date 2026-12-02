@@ -43,8 +43,9 @@ saves it.
    each merged finding, by its label, and a column for each source review, by the name of its file. A cell holds the
    labels the finding has in that source review, with, for a delta source review, whether that source reports it
    again or says it is corrected, and `-` where the source review holds none of it.
-4. A merged finding is blocking when any source finding it holds that reports it open is blocking, with the case of `process.md` and the
-   requirement or rule that source names. The review-merger drops no finding and makes none non-blocking.
+4. A merged finding is blocking when any source finding it holds that reports it open is blocking, with the case of
+   `process.md` and the requirement or rule that source names. The review-merger drops no finding and makes none
+   non-blocking.
 5. A merged finding that a source review reports again by its label in the review before it keeps that label. When
    Any other merged finding takes the next number of its axis in the
    run, following the numbering of the reviews of the run that are not source reviews. The table marks each finding
@@ -64,10 +65,10 @@ saves it.
 
 ### The reviewer
 
-7. A source review is a review made for merging, whether or not the review-merger merges it. Its record entry is that of the reviewer,
-   with ``reviewed the unit at `<commit>` for merging`` in place of ``reviewed the unit at `<commit>` ``, and holds no
-   `Blocking findings:` sentence. A reviewer makes a source review when the human or the orchestrator, by R13, tells it
-   that the review-merger merges its review.
+7. A source review is a review made for merging, whether or not the review-merger merges it. Its record entry is that of
+   the reviewer, with ``reviewed the unit at `<commit>` for merging`` in place of ``reviewed the unit at `<commit>` ``,
+   and holds no `Blocking findings:` sentence. A reviewer makes a source review when the human or the orchestrator, by
+   R13, tells it that the review-merger merges its review.
 8. A source review reads no other source review. When the run holds no last review, as R16 defines it, the source
    review is a full review. Otherwise it is a delta review of the last review, by the rules for a delta review of the
    reviewer's role file: it verifies every finding of that review, of whichever source it came from, and reviews the
@@ -161,10 +162,10 @@ saves it.
   full review. In later rounds, each model checking all the findings is a cross-check, and checking only its own would
   let a fix nobody else looks at pass on one model's word
 * **Source labels are provisional.** Two source reviews of a round run apart and cannot agree on numbers. Giving them
-  the next numbers after the reviews of the run that are not source reviews, and having the merged review renumber, needs no new label form and no
-  new rule for the reviewer's numbering. The merger follows rules and judges no label: a new finding takes the axis of
-  the source review recorded first, and two findings of the review before stay two, so that no label that a proposed
-  decline or a decision names disappears
+  the next numbers after the reviews of the run that are not source reviews, and having the merged review renumber,
+  needs no new label form and no new rule for the reviewer's numbering. The merger follows rules and judges no label: a
+  new finding takes the axis of the source review recorded first, and two findings of the review before stay two, so
+  that no label that a proposed decline or a decision names disappears
 * **Frontmatter is for readers and the roles, not for commands.** No command of the kit reads the files under
   `.reviews`, which code on the host treats as written by an adversary. Commands go on reading `record.md`. The file
   names only have to be unique and readable
@@ -174,10 +175,11 @@ saves it.
   reviewer and any reviewer role a project adds in one form, where a form in each role file would drift apart. It costs
   words in a file every session reads. The security reviewer differs in where an audit is saved and in who reads its
   files, which its prefix and its own role file carry, and not in the form: the frontmatter tells nothing of a finding
-* **Two files of a review may get one name, which is left as a limitation.** A name holds the prefix, the instant to
-  the second and the model, so two files get one name only when two reviews of one role, on one model or on two whose
-  ids give the same name, are saved in the same second. Reviews made one after another cannot be, and reviewers on one model add no independence when they run
-  at the same time. A rule for it would cost words in `process.md`, which every session reads
+* **Two files of a review may get one name, which is left as a limitation.** A name holds the prefix, the instant to the
+  second and the model, so two files get one name only when two reviews of one role, on one model or on two whose ids
+  give the same name, are saved in the same second. Reviews made one after another cannot be, and reviewers on one model
+  add no independence when they run at the same time. A rule for it would cost words in `process.md`, which every
+  session reads
 * **The model is in the name, not after `--`.** `--` names a variant, a separate run of a unit on a branch of its own,
   whose name may be a model's but need not be. Putting the model after `--` would make every source review a variant's
   review, which the implementer of the unit's branch does not read
