@@ -193,7 +193,7 @@ The refusals of R17 in `complete`, where `<run>` is the run as the command names
 ## Verification
 
 - [x] `npm test` passes on the final tree, and its result is logged in `record.md`
-- [ ] `npm run check-changes` passes on the final tree
+- [x] `npm run check-changes` passes on the final tree
 - [x] Every requirement R1 to R20 is traced to a ticked task above, and the trace is logged in `record.md`
 
 ## Commit Points

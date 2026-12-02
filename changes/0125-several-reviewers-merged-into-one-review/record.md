@@ -144,5 +144,8 @@ timestamp: 2026-11-30T15:46:40Z
   run of two reviewers and the review-merger in a harness, and a record whose merge entry was written by a model, since
   the tests use the forms by hand and a stub harness. The repository's own `agentrite.json` is left as it is, as the
   plan says, so that this repository's wrappers for the review-merger are written when it installs a release with it
+- 2026-12-02T18:09:30Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, ran `npm run check-changes` on the commit
+  that precedes this entry, which passed, and `npm test` on the tree of that commit again after the plan and the record
+  were ticked and logged. The status stays `in-progress`
 
 ## Amendments
