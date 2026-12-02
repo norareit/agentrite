@@ -173,16 +173,15 @@ saves it.
 ## Non-goals
 
 * The kit's default `orchestrator.json` keeps one reviewer and no review-merger
-* Reviewer steps of a round running at the same time
+* Reviewer steps of a round running at the same time, which unit 0127 adds
 * Renaming or adding frontmatter to review files that already exist
 * Merging the reviews of different variants, or comparing variants
 * A command that checks that a merged review holds every source finding
 
 ## Beyond the request
 
-1. Running the reviewer steps of a round at the same time. It would cost a way to run steps in parallel in the
-   orchestrator, and record entries committed from several sessions at once. Without it a round with two reviewers
-   takes about twice as long
-2. A check, in `complete` or a command of its own, that every source finding named in a source review is in the merged
+1. BTR1: taken as the unit `0127-reviewers-of-a-round-at-the-same-time`
+2. BTR2: taken, now R19
+3. A check, in `complete` or a command of its own, that every source finding named in a source review is in the merged
    review. It would cost reading the files of `.reviews` on the host, which `AGENTS.md` treats as written by an
    adversary. Without it a dropped finding is seen by the human or by the next round's reviewers
