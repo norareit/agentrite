@@ -144,9 +144,9 @@ timestamp: 2026-11-30T15:46:40Z
   run of two reviewers and the review-merger in a harness, and a record whose merge entry was written by a model, since
   the tests use the forms by hand and a stub harness. The repository's own `agentrite.json` is left as it is, as the
   plan says, so that this repository's wrappers for the review-merger are written when it installs a release with it
-- 2026-12-02T18:09:30Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, ran `npm run check-changes` on the commit
-  that precedes this entry, which passed, and `npm test` on the tree of that commit again after the plan and the record
-  were ticked and logged. The status stays `in-progress`
+- 2026-12-02T18:09:30Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, ran `npm run check-changes` on the
+  commit that precedes this entry, which passed, and `npm test` on the tree of that commit again after the plan and the
+  record were ticked and logged. The status stays `in-progress`
 - 2026-12-02T18:13:28Z [OpenCode, openai/gpt-6.1-sol] as the reviewer, reviewed the unit at `673f421b1608` in full.
   Returned `S1` and `C1`. Blocking findings: `S1`, `C1`. The findings are in
   `.reviews/0125-several-reviewers-merged-into-one-review/review-2026-12-02T181328Z-openai-gpt-6.1-sol.md`.
