@@ -69,10 +69,8 @@ look at their growth at each release, with the means to stop a release that grew
   `extra-roles/`, the templates under `templates/changes/`, `templates/project/AGENTS.md`,
   `templates/project/CLAUDE.md` and this repository's `CLAUDE.md`. `AGENTS.md` names them once, and step 3 of
   `RELEASING.md` points to it
-- The rule of requirement 4 is widened to every file in scope, since its reason holds for each: the files under
-  `extra-roles/` are read each time their role is taken on, as those under `roles/` are; the templates are copied
-  into every unit, so a rare case spelled out there is in every spec and record; and `AGENTS.md` and `CLAUDE.md` are
-  loaded by every session of this repository
+- The rule of requirement 4 is widened to every file in scope, since the words of each are paid for at every
+  reading, as those of `process.md`, `standards.md` and `roles/` are
 - The rule of requirement 2 is in `standards.md`, since saying each thing once without weakening it holds for every
   project's instruction files, and it is short. The practices of requirement 3 are in this repository's `AGENTS.md`,
   since they name the kit's own files, as `process.md` against the role files, and would need rewording in another
@@ -87,12 +85,11 @@ look at their growth at each release, with the means to stop a release that grew
   since the last release and nothing is committed yet. The release is where growth can be stopped before it reaches
   every project that updates, and stopping it stops no orchestrator run. A count of units since the last look was the
   other candidate. It needs a record of when the human last looked, which the release tag already is
-- A unit added to a release at a refused `npm publish`, to repair a failing test, is not counted at step 3, and the
-  next release's count starts from the tag that holds it. It is left as a limitation: such a unit repairs a test and
-  rarely changes an instruction file, and the human adds it to the release notes by name
+- A change committed at a refused `npm publish` is not counted at step 3. It is left as a limitation: it is rare,
+  and the human makes it knowingly
 - The way for an agent asked only for the release notes goes. It is a leftover of 0025, when the human ran the release
-  by hand and the notes were the agent's whole part, which 0028 kept as it moved the text into `RELEASING.md`. It has
-  not been used since, and with requirement 5 it would ask the human whether to release when nobody started a
+  by hand and the notes were the agent's whole part, which 0028 kept as it moved the text into `RELEASING.md`. The human
+  does not use it, and with requirement 5 it would ask the human whether to release when nobody started a
   release, and could discard the notes asked for
 - Step 3 gives the counts and not where the growth came from. The counts are what decides whether to release or to
   trim first, and which units or commits grew the files can be worked out from git when the human asks, as 0121 did

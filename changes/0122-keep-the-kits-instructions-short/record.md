@@ -46,5 +46,11 @@ timestamp: 2026-11-25T12:28:07Z
   `dd7cc33ac9b0` as a delta from `43b672638434`. Returned F10 and F11 in
   `.reviews/0122-keep-the-kits-instructions-short/spec-review-2026-12-02T111736Z.md`.
   Could not verify whether a later session used the notes-only path. No live release was run.
+- 2026-12-02T11:29:01Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, on `master`, revised `spec.md` on the
+  delta spec review, each by the human's decision. `F10`: the limitation on a refused `npm publish` now covers any
+  change committed there, in fewer words. `F11`: the reason for widening requirement 4 is that the words of every file
+  in scope are paid for at every reading, where it named who loads each. The decision on the release notes no longer
+  claims the path was never used, which the review could not verify, but that the human does not use it. The human kept
+  the non-goal on the documents for readers and left `BTR1` out. The status stays `draft`
 
 ## Amendments
