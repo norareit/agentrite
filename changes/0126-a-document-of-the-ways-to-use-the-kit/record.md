@@ -42,5 +42,10 @@ timestamp: 2026-12-01T09:50:40Z
   passed the form check and refused only at the status. Not checked: the example commands were not run in a sandbox.
   `npm test` reported 2079 passing and none failing, `npm run check-changes` passed and `npm pack --dry-run` lists
   `WORKFLOWS.md`, on the final tree. The status is `in-progress`
+- 2026-12-02T23:33:23Z [OpenCode, openai/gpt-6.1-sol] as the reviewer, made a full review of unit 0126 at
+  `48e299283eefbb87fa95019309cf010aed72fef8`. Returned S1 in
+  `.reviews/0126-a-document-of-the-ways-to-use-the-kit/review-20261202T233323Z.md`. Ran `npm test`: 2079 passed,
+  none failed, 34 skipped; `npm run check-changes`, `npm pack --dry-run` and the diff whitespace check passed.
+  Interactive harness sessions and actual Docker execution of the examples were not verified.
 
 ## Amendments
