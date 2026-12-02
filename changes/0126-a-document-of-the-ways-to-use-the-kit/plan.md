@@ -170,12 +170,12 @@ them.
 
 ### Part 1: the tests
 
-- [ ] In `tests/package-documents.test.mjs`, add `WORKFLOWS.md` to the list of documents the loop of R19 of unit 0094
+- [x] In `tests/package-documents.test.mjs`, add `WORKFLOWS.md` to the list of documents the loop of R19 of unit 0094
   checks, with a comment naming R13 of unit 0126, and add `'WORKFLOWS.md'` after `'SETUP.md'` in the list of `files`
   that `package.json keeps the one command and the files the package holds` expects (R13)
-- [ ] In `tests/document-links.test.mjs`, add `'WORKFLOWS.md'` to `DOCUMENTS` after `'SETUP.md'`, with the comment
+- [x] In `tests/document-links.test.mjs`, add `'WORKFLOWS.md'` to `DOCUMENTS` after `'SETUP.md'`, with the comment
   naming R16 of unit 0126 beside R26 of unit 0094 (R16)
-- [ ] Write `tests/workflows-document.test.mjs`, reading `WORKFLOWS.md` from the root, with these tests, each with a
+- [x] Write `tests/workflows-document.test.mjs`, reading `WORKFLOWS.md` from the root, with these tests, each with a
   comment naming its requirement of unit 0126:
     - the `##` headings, outside fenced code, are exactly `The ways`, `How the ways combine`, the eight ways' headings
       of the outline and `Combinations`, in that order (R1, R3, R4 to R12)
@@ -190,7 +190,7 @@ them.
       document holds `npm run kit` or `node_modules/agentrite/scripts/agentrite.mjs` (R16)
     - no link of the document, by `markdownLinks` of `tests/document-links.mjs`, has a target that opens with `../`,
       `/` or `https://github.com/norareit/agentrite/blob/` (R16)
-- [ ] Run `npm test` and see the new and changed tests fail on the missing document and the missing entry of `files`,
+- [x] Run `npm test` and see the new and changed tests fail on the missing document and the missing entry of `files`,
   and nothing else fail
 
 Commit point: `feature-0126 Test the shape and place of WORKFLOWS.md`.
@@ -262,6 +262,6 @@ Commit point: `feature-0126 Ship WORKFLOWS.md and name it among the documents`.
 
 ## Commit Points
 
-- [ ] `feature-0126 Test the shape and place of WORKFLOWS.md`, after part 1
+- [x] `feature-0126 Test the shape and place of WORKFLOWS.md`, after part 1
 - [ ] `feature-0126 Describe the ways to use the kit in WORKFLOWS.md`, after part 2
 - [ ] `feature-0126 Ship WORKFLOWS.md and name it among the documents`, after part 3

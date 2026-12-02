@@ -13,7 +13,8 @@ test('the package ships the reference of the sandbox', () => {
 });
 
 // R19 of unit 0094: the references the README sends a reader to reach a project only while the package holds them.
-for (const document of ['COMMANDS.md', 'ORCHESTRATOR.md', 'SETUP.md']) {
+// R13 of unit 0126: so does the guide to the ways of using the kit.
+for (const document of ['COMMANDS.md', 'ORCHESTRATOR.md', 'SETUP.md', 'WORKFLOWS.md']) {
   test(`the package ships ${document}, as a file at the root`, () => {
     assert.ok(packageJson.files.includes(document), `files holds ${packageJson.files.join(', ')}`);
     assert.ok(existsSync(new URL(`../${document}`, import.meta.url)), `${document} is a file at the root`);
@@ -71,6 +72,7 @@ test('package.json keeps the one command and the files the package holds', () =>
     'COMMANDS.md',
     'ORCHESTRATOR.md',
     'SETUP.md',
+    'WORKFLOWS.md',
     'roles',
     'templates',
     'scripts/check-changes.mjs',

@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: approved
+status: in-progress
 timestamp: 2026-12-01T09:50:40Z
 ---
 
@@ -34,5 +34,7 @@ timestamp: 2026-12-01T09:50:40Z
   document's shape and place first, then `WORKFLOWS.md` by an outline that fixes its sections, the table of
   combinations and the commands of each way, then its place in `package.json`, `README.md` and `AGENTS.md`. The
   status is `approved`
+- 2026-12-02T23:40:00Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, began the work. The status is
+  `in-progress`
 
 ## Amendments
