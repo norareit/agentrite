@@ -75,8 +75,8 @@ timestamp: 2026-11-25T12:28:07Z
   "asked only for" left, and the way to move the repository to a release already made stays
 - 2026-12-02T12:13:00Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, ran the count of step 3 once, as
   a check of the instruction and not as the unit's length: the files in scope total 14597 words at `35c66e1` and
-  14672 at `v8.5.0`, with a number for each file at both. The lines changed are within 120 characters and hold no em dash
-  (checked on the diff)
+  14672 at `v8.5.0`, with a number for each file at both. The lines changed are within 120 characters and
+  hold no em dash (checked on the diff)
 - 2026-12-02T12:14:00Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, ran `npm test` on `35c66e1`: 2080
   tests, 2046 passed, 0 failed, 34 skipped. `npm run check-changes` exited 0. The plan is ticked. The status stays
   `in-progress`, for the review and the human
