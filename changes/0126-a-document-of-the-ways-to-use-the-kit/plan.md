@@ -134,7 +134,8 @@ them.
   `harness`, `model` and `effort` set per step, and links to [The definition](ORCHESTRATOR.md#the-definition) for its
   form
 * **Two agents on one unit** (R10): `./sandbox.sh 0007 claude` in one terminal, `./sandbox.sh --connect 0007
-  opencode` in another, as the implementer in one and the reviewer in the other; the first command ended last;
+  opencode` in another, as the planner and then the implementer in one and the reviewer in the other,
+  once the plan is committed; the first command ended last;
   then step 8 of the base flow. A paragraph says that the two share one clone and one branch, where variants have
   one each. Links to [Two agents on one unit](SANDBOX.md#two-agents-on-one-unit)
 * **The sandbox without the change process** (R11): `npx agentrite init --sandbox-only claude`, linked to

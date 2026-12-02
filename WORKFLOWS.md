@@ -390,13 +390,14 @@ The sandbox, and nothing beyond it.
 ### One unit, from approval to merge
 
 1. The specifier and the approval, as steps 1 and 2 of [the base flow](#the-base-flow)
-2. In one terminal, the unit run, with the implementer:
+2. In one terminal, the unit run, with the planner first, as step 4 of the base flow, and then, in the same session
+   or a new one, the implementer:
 
    ```sh
    ./sandbox.sh 0007 claude
    ```
 
-3. In another, a command connected to that run, with the reviewer:
+3. Once the plan is committed, in another terminal, a command connected to that run, with the reviewer:
 
    ```sh
    ./sandbox.sh --connect 0007 opencode

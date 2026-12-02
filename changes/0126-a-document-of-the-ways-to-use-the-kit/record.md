@@ -47,5 +47,8 @@ timestamp: 2026-12-01T09:50:40Z
   `.reviews/0126-a-document-of-the-ways-to-use-the-kit/review-20261202T233323Z.md`. Ran `npm test`: 2079 passed,
   none failed, 34 skipped; `npm run check-changes`, `npm pack --dry-run` and the diff whitespace check passed.
   Interactive harness sessions and actual Docker execution of the examples were not verified.
+- 2026-12-03T00:10:00Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, accepted S1 of the review of
+  `48e2992` by the definition of the orchestrator: the two-agent list of `WORKFLOWS.md` now has the planner before the
+  implementer, and the plan's outline says so. `npm test` passes on the final tree. The status is `in-progress`
 
 ## Amendments
