@@ -42,5 +42,9 @@ timestamp: 2026-11-25T12:28:07Z
   commit wrote it. `F7`: requirement 4 widens the runtime test to every file in scope, with its reason. `F8`: the
   example of the record template's growth is removed from the context. `F9`: the context says what 0107's growth was.
   The status stays `draft`
+- 2026-12-02T11:17:57Z [OpenCode, openai/gpt-6.2-sol] as the spec-reviewer, reviewed `spec.md` and `record.md` at
+  `dd7cc33ac9b0` as a delta from `43b672638434`. Returned F10 and F11 in
+  `.reviews/0122-keep-the-kits-instructions-short/spec-review-2026-12-02T111736Z.md`.
+  Could not verify whether a later session used the notes-only path. No live release was run.
 
 ## Amendments
