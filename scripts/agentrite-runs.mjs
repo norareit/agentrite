@@ -169,8 +169,8 @@ const AT_PLACE = {
 };
 const SESSION_PLACE = {
   name: 'a session',
-  keys: ['role', 'harness', 'session'],
-  holds: 'A session holds role, harness and session',
+  keys: ['role', 'harness', 'model', 'session'],
+  holds: 'A session holds role, harness and session, and may hold model',
 };
 const ENDED_PLACE = {
   name: 'ended',
@@ -222,6 +222,7 @@ function sessionsFault(value, path) {
     const fault = objectFault(session, jsonPath(path, index), SESSION_PLACE, {
       role: filledAt,
       harness: filledAt,
+      model: (model, modelPath) => (model === undefined ? undefined : filledAt(model, modelPath)),
       session: filledAt,
     });
     if (fault !== undefined) return fault;
@@ -330,7 +331,7 @@ function heartbeatInstant(text) {
  *     index: number | null,
  *     asked?: boolean,
  *   } | null,
- *   sessions: { role: string, harness: string, session: string }[],
+ *   sessions: { role: string, harness: string, model?: string, session: string }[],
  *   ended: { status: number, line: string, error?: string | null } | null,
  * }} RunState
  */

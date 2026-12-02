@@ -93,6 +93,16 @@ export function askAgainRequest(round) {
 /** What a rerun is told in the place of the human's words, when the human gave none with `--prompt`. */
 export const RESUMED = "The human resumed the run of AgentRite's orchestrator after it stopped at this step.";
 
+/** What a reviewer step whose review the review-merger merges is told, after the step's own prompt. */
+export const MERGED_REVIEW_REQUEST =
+  'The review-merger merges your review of this round, so make it a source review, a review made for merging, as ' +
+  'your role file says.';
+
+/** What a step of the review-merger is told about its outcome, after the step's own prompt. */
+export const MERGER_FINDINGS_REQUEST =
+  'Give as "findings" the open findings of the merged review, each by its label in the merged review, with whether ' +
+  'it blocks.';
+
 /**
  * What a rerun is told between its own prompt and the request of its outcome: the words of the human, or `RESUMED`
  * when the human gave none.

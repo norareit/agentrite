@@ -19,6 +19,19 @@ import { isObject, jsonFault, jsonKeyFault, jsonPath } from './agentrite-json.mj
 
 const OBJECT_MUST = 'It must hold a JSON object with one key, steps';
 
+/** The role of a step that merges the reviews of the reviewer steps directly before it. */
+export const REVIEW_MERGER = 'review-merger';
+
+/** The role of a step whose review the review-merger merges. */
+const REVIEWER = 'reviewer';
+
+const MERGER_MUST =
+  `a role other than ${REVIEW_MERGER} here, since a step of the ${REVIEW_MERGER} directly follows a ${REVIEWER} step ` +
+  'in the same list of steps';
+const MERGED_STOP_MUST =
+  `nothing here, since the ${REVIEW_MERGER} merges the review of this ${REVIEWER} step, and a ${REVIEWER} step ` +
+  'whose review is merged holds no stopWhen';
+
 /** The values `until` of a repeat takes. */
 const UNTIL_VALUES = ['no-blocking-findings', 'no-findings'];
 
@@ -67,6 +80,54 @@ function isNamed(value, names) {
  */
 function inWords(names) {
   return names.length === 1 ? names[0] : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;
+}
+
+/**
+ * @param {Step | { repeat: Repeat } | undefined} item
+ * @returns {item is Step}
+ */
+function isStepOf(item) {
+  return item !== undefined && 'role' in item;
+}
+
+/**
+ * The places, in a list of steps, of the reviewer steps of each unbroken run of them directly before a step of the
+ * review-merger. A repeat among the items breaks a run, as a step of another role does.
+ *
+ * @param {(Step | { repeat: Repeat })[]} items
+ * @returns {number[]} the places, in the order of the list
+ */
+export function mergedReviewerSteps(items) {
+  const merged = new Set();
+  for (const [place, item] of items.entries()) {
+    if (!isStepOf(item) || item.role !== REVIEW_MERGER) continue;
+    for (let before = place - 1; isStepOf(items[before]) && items[before].role === REVIEWER; before -= 1) {
+      merged.add(before);
+    }
+  }
+  return [...merged].sort((first, second) => first - second);
+}
+
+/**
+ * Throws, naming where, for the first step of the list `items` at `path` that is of the review-merger with no
+ * reviewer step directly before it, or is a reviewer step whose review is merged and holds `stopWhen`.
+ *
+ * @param {(Step | { repeat: Repeat })[]} items
+ * @param {string} path
+ */
+function checkMerging(items, path) {
+  const merged = new Set(mergedReviewerSteps(items));
+  for (const [place, item] of items.entries()) {
+    if (!isStepOf(item)) continue;
+    const itemPath = jsonPath(path, place);
+    if (merged.has(place) && item.stopWhen !== undefined) {
+      throw new Error(jsonFault(jsonPath(itemPath, 'stopWhen'), item.stopWhen, MERGED_STOP_MUST));
+    }
+    const before = items[place - 1];
+    if (item.role === REVIEW_MERGER && !(isStepOf(before) && before.role === REVIEWER)) {
+      throw new Error(jsonFault(jsonPath(itemPath, 'role'), item.role, MERGER_MUST));
+    }
+  }
 }
 
 /**
@@ -167,6 +228,7 @@ function parseRepeat(item, itemPath, names) {
     }
     return parseStep(entry, entryPath, names);
   });
+  checkMerging(steps, jsonPath(path, 'steps'));
   /** @type {Repeat} */ const repeat = { times, steps };
   if (Object.hasOwn(value, 'until')) {
     const must = '"no-blocking-findings" or "no-findings"';
@@ -226,5 +288,6 @@ function parseItems(definition, names) {
     checkKeys(item, path, PLACES.item);
     return { repeat: parseRepeat(item, path, names) };
   });
+  checkMerging(steps, 'steps');
   return { steps };
 }

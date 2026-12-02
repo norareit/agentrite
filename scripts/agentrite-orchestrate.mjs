@@ -1,4 +1,5 @@
 import { parseArgs } from 'node:util';
+import { mergedReviewerSteps } from './agentrite-definition.mjs';
 import { readOutcome } from './agentrite-outcome.mjs';
 import { optionError } from './agentrite-run.mjs';
 
@@ -19,10 +20,12 @@ import { optionError } from './agentrite-run.mjs';
  *   session: string | undefined,
  *   asked: boolean,
  *   rerun: boolean,
+ *   merged: boolean,
  * }} Planned A step about to run: its number in the order the steps run, its item of the definition, its round and
  *   its place among the steps of a repeat, the session it continues, whether it is an ask again, which asks the
- *   step before it, in its session, for the outcome its final response did not hold, and whether it is the rerun
- *   that a resume starts with, of the step that stopped the run it resumes
+ *   step before it, in its session, for the outcome its final response did not hold, whether it is the rerun
+ *   that a resume starts with, of the step that stopped the run it resumes, and whether the review-merger merges
+ *   its review
  * @typedef {{
  *   item: number,
  *   round: { at: number, of: number } | undefined,
@@ -30,7 +33,7 @@ import { optionError } from './agentrite-run.mjs';
  *   number: number,
  *   sessions: Map<string, string>,
  * }} Position Where a resume starts: the item, the round and the index of the step it reruns, the number that step
- *   takes, and the sessions of the run it resumes, by role and harness
+ *   takes, and the sessions of the run it resumes, by role, harness and model
  * @typedef {{
  *   status: number | null,
  *   signal: string | null,
@@ -41,7 +44,7 @@ import { optionError } from './agentrite-run.mjs';
  *   refused: Call[],
  *   errors: string[],
  * }} Result How the harness of a step ended, its final response, the id of its session, or `null` when the session
- *   it gave is not to be kept and none of its role and harness is to be continued, whether the command ended
+ *   it gave is not to be kept and none of its role, harness and model is to be continued, whether the command ended
  *   it for running past its time limit, and the tool calls the harness refused for lack of permission, in the order
  *   it printed them, and the errors the harness reported that ended the step, in the order it printed them
  * @typedef {'timeout'
@@ -100,14 +103,30 @@ export function judgeStep(step, { status, signal, timedOut, errors }, reading) {
 }
 
 /**
- * The key a session is kept by in a run: its role and its harness.
+ * The key a session is kept by in a run: its role, its harness and its model. A session with no model, as a run from
+ * before the model was kept has, gets a key that no step has, since the model of a step is a string.
  *
  * @param {string} role
  * @param {string} harness
+ * @param {string | undefined} model
  * @returns {string}
  */
-function sessionKey(role, harness) {
-  return JSON.stringify([role, harness]);
+function sessionKey(role, harness, model) {
+  return JSON.stringify([role, harness, model ?? null]);
+}
+
+/**
+ * The steps of `definition` whose review the review-merger merges, each of its list of steps.
+ *
+ * @param {Definition} definition
+ * @returns {Set<Step>}
+ */
+function mergedSteps(definition) {
+  const repeats = definition.steps.flatMap((item) => ('repeat' in item ? [item.repeat.steps] : []));
+  const merged = [definition.steps, ...repeats].flatMap((items) =>
+    mergedReviewerSteps(items).map((place) => /** @type {Step} */ (items[place])),
+  );
+  return new Set(merged);
 }
 
 /**
@@ -141,7 +160,7 @@ export function isSession(session) {
  *   index: number | null,
  *   asked?: boolean,
  * }} at
- * @param {{ role: string, harness: string, session: string }[]} sessions
+ * @param {{ role: string, harness: string, model?: string, session: string }[]} sessions
  * @returns {Position}
  */
 export function resumePosition(at, sessions) {
@@ -151,17 +170,20 @@ export function resumePosition(at, sessions) {
     index: at.index ?? undefined,
     // An ask again always takes the number after the step it asks.
     number: at.asked === true ? at.number - 1 : at.number,
-    sessions: new Map(sessions.map(({ role, harness, session }) => [sessionKey(role, harness), session])),
+    sessions: new Map(
+      sessions.map(({ role, harness, model, session }) => [sessionKey(role, harness, model), session]),
+    ),
   };
 }
 
 /**
  * Runs the items of `definition` in order, one step at a time, and a repeat's steps round after round, until every
- * item has run or a step or a repeat stops the run. A step of a role and a harness that already ran continues the
- * session the last of them gave. The running of a step, and what is said before and after it, are the caller's.
- * A step judged `none` whose session is known, and that is not itself an ask again, is followed by an ask again of
- * the same step in that session, whose `Ran` stands for the step's in how the run goes on and ends. `unfixed` holds,
- * in the order the repeats ran, the last step of each repeat that let the run go on with findings still open.
+ * item has run or a step or a repeat stops the run. A step of a role, a harness and a model that already ran
+ * continues the session the last of them gave. The running of a step, and what is said before and after it, are the
+ * caller's. A step judged `none` whose session is known, and that is not itself an ask again, is followed by an ask
+ * again of the same step in that session, whose `Ran` stands for the step's in how the run goes on and ends.
+ * `unfixed` holds, in the order the repeats ran, the last step of each repeat that let the run go on with findings
+ * still open.
  * With `from`, the run is a resume: it starts at the step of that position, numbered by it, as its rerun, with the
  * sessions it holds, and goes on from there as any run does.
  *
@@ -175,6 +197,7 @@ export async function orchestrate(definition, effects, from) {
   /** @type {Ran[]} */ const unfixed = [];
   /** @type {Map<string, string>} */ const sessions = new Map(from?.sessions);
   const first = from?.number ?? 0;
+  const merged = mergedSteps(definition);
 
   /**
    * @param {Step} step
@@ -185,7 +208,7 @@ export async function orchestrate(definition, effects, from) {
    * @returns {Promise<Ran>}
    */
   const runStep = async (step, item, round, index, asked = false) => {
-    const key = sessionKey(step.role, step.harness);
+    const key = sessionKey(step.role, step.harness, step.model);
     /** @type {Planned} */ const planned = {
       number: first + ran.length,
       item,
@@ -195,6 +218,7 @@ export async function orchestrate(definition, effects, from) {
       session: sessions.get(key),
       asked,
       rerun: from !== undefined && ran.length === 0,
+      merged: merged.has(step),
     };
     effects.started(planned);
     const result = await effects.run(planned);

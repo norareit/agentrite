@@ -102,35 +102,35 @@ The refusals of R17 in `complete`, where `<run>` is the run as the command names
 
 ### Part 2: the orchestrator
 
-- [ ] In `tests/agentrite-definition.test.mjs`: the reviewer steps directly before a step of the review-merger, in a
+- [x] In `tests/agentrite-definition.test.mjs`: the reviewer steps directly before a step of the review-merger, in a
   repeat and in the top-level list, are given as merged, every one of an unbroken run of them, and a reviewer step
   before another step, or in another list, is not; a definition whose review-merger step stands first in its list, or
   after a step of another role, is refused at its `role` with the must above; a merged reviewer step with `stopWhen`
   is refused at its `stopWhen`; a reviewer step with `stopWhen` that is not merged is taken (R13, R14)
-- [ ] In `tests/agentrite-orchestrate.test.mjs`: a definition of two reviewers and the review-merger in a repeat runs
+- [x] In `tests/agentrite-orchestrate.test.mjs`: a definition of two reviewers and the review-merger in a repeat runs
   with the merged sentence in the prompt of each reviewer step and the findings sentence in the prompt of the merger
   step, and in neither prompt of a step of another role; the rerun of a resume at a merged reviewer step gets the
   sentence too; `until` is judged on the merger step's outcome as the last step of its round (R13)
-- [ ] In `tests/agentrite-orchestrate.test.mjs`: two reviewer steps of one role and harness on two models start two
+- [x] In `tests/agentrite-orchestrate.test.mjs`: two reviewer steps of one role and harness on two models start two
   sessions, and each continues its own in the next round; `state.json` holds each session with `role`, `harness`,
   `model` and `session`, in that order; a resume continues the session of the step's role, harness and model; a
   resume of a `state.json` whose session has no `model` starts a new session for the step (R20)
-- [ ] In `tests/agentrite-runs.test.mjs`: a session of `state.json` with `model` is taken, one without it is taken,
+- [x] In `tests/agentrite-runs.test.mjs`: a session of `state.json` with `model` is taken, one without it is taken,
   and a `model` that is not a string that is not empty is refused at its place (R20)
-- [ ] Commit the tests of part 2, and see them fail
-- [ ] In `scripts/agentrite-definition.mjs`, export the name `review-merger`, the function that gives the merged
+- [x] Commit the tests of part 2, and see them fail
+- [x] In `scripts/agentrite-definition.mjs`, export the name `review-merger`, the function that gives the merged
   reviewer steps of a list, and refuse by R14 after each list of steps has parsed, at the top level and in a repeat
   (R13, R14)
-- [ ] In `scripts/agentrite-orchestrate.mjs`, give `Planned` a `merged` flag from that function, for the step's list
+- [x] In `scripts/agentrite-orchestrate.mjs`, give `Planned` a `merged` flag from that function, for the step's list
   (R13)
-- [ ] In `scripts/agentrite-outcome.mjs`, add the two prompt texts; in `runStep` of `scripts/agentrite.mjs`, add the
+- [x] In `scripts/agentrite-outcome.mjs`, add the two prompt texts; in `runStep` of `scripts/agentrite.mjs`, add the
   merged text to the prompt of a merged step and the findings text to the prompt of a step of the review-merger,
   after the step's own `prompt` and before the words of a resume (R13)
-- [ ] In `scripts/agentrite-orchestrate.mjs`, key a session by role, harness and model, in `sessionKey` and in
+- [x] In `scripts/agentrite-orchestrate.mjs`, key a session by role, harness and model, in `sessionKey` and in
   `resumePosition`, where a session with no model is keyed so that no step finds it; in `scripts/agentrite.mjs`, keep
   and replace a session in `ended` by role, harness and model, write `model` into `state.json`, and name the model in
   the message of `withSessionOfForm`; in `scripts/agentrite-runs.mjs`, take an optional `model` in a session (R20)
-- [ ] Run `npm test`, and commit part 2
+- [x] Run `npm test`, and commit part 2
 
 ### Part 3: `init`
 
@@ -200,8 +200,8 @@ The refusals of R17 in `complete`, where `<run>` is the run as the command names
 
 - [x] The tests of part 1, before its code
 - [x] The code of part 1
-- [ ] The tests of part 2, before its code
-- [ ] The code of part 2
+- [x] The tests of part 2, before its code
+- [x] The code of part 2
 - [ ] The role file of the review-merger and the test of `init`, before the template
 - [ ] The template and the moved expectations of part 3
 - [ ] The documents of part 4, with the test of `process.md`

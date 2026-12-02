@@ -68,7 +68,7 @@ import {
 } from './agentrite-complete.mjs';
 import { logEntries } from './agentrite-log-forms.mjs';
 import { commitPrefix, recordFields, uncommittedFiles, uncommittedRefusal, wrappedEntry } from './agentrite-record.mjs';
-import { parseDefinition } from './agentrite-definition.mjs';
+import { parseDefinition, REVIEW_MERGER } from './agentrite-definition.mjs';
 import { HARNESS_NAMES, HARNESSES, harnessNamed, plannedFiles, wrapperDirectories } from './agentrite-harness.mjs';
 import { foreignHookNotice, isKitHook, noRepositoryNotice, printedHookPath } from './agentrite-hook.mjs';
 import { formattedLike } from './agentrite-json.mjs';
@@ -93,7 +93,13 @@ import {
   stepLine,
   variantOf,
 } from './agentrite-orchestrate.mjs';
-import { askAgainRequest, outcomeRequest, resumeWords } from './agentrite-outcome.mjs';
+import {
+  askAgainRequest,
+  MERGED_REVIEW_REQUEST,
+  MERGER_FINDINGS_REQUEST,
+  outcomeRequest,
+  resumeWords,
+} from './agentrite-outcome.mjs';
 import {
   detailOf,
   isAskAgain,
@@ -2252,12 +2258,16 @@ function runGrouped(root, args, timeoutMinutes, grouped, line) {
  * @returns {Promise<import('./agentrite-orchestrate.mjs').Result>}
  */
 async function runStep(root, directory, skipPermissions, words, planned, grouped, follow) {
-  const { step, round, session, asked, rerun } = planned;
+  const { step, round, session, asked, rerun, merged } = planned;
   const { headless } = harnessNamed(step.harness);
   const start = headless.arguments(session);
   const own = step.prompt === undefined ? [] : [step.prompt];
+  const merging = [
+    ...(merged ? [MERGED_REVIEW_REQUEST] : []),
+    ...(step.role === REVIEW_MERGER ? [MERGER_FINDINGS_REQUEST] : []),
+  ];
   const resumed = rerun ? [resumeWords(words)] : [];
-  const given = [...own, ...resumed, outcomeRequest(round)].join('\n\n');
+  const given = [...own, ...merging, ...resumed, outcomeRequest(round)].join('\n\n');
   // An ask again continues the session of a step that was given its prompt already, and asks for its outcome alone.
   const prompt = asked ? askAgainRequest(round) : given;
   const args = [
@@ -2290,8 +2300,8 @@ async function runStep(root, directory, skipPermissions, words, planned, grouped
 /**
  * The result of the step `planned` with its session `null` when the session is not of the form of a session, which
  * is then said on standard error. So it is neither kept among the run's sessions nor passed to a later step, and an
- * earlier session of its role and harness is put aside with it: the next step of its role on its harness starts a
- * session of its own.
+ * earlier session of its role, harness and model is put aside with it: the next step of its role on its harness and
+ * model starts a session of its own.
  *
  * @param {import('./agentrite-orchestrate.mjs').Planned} planned
  * @param {import('./agentrite-orchestrate.mjs').Result} result
@@ -2299,11 +2309,11 @@ async function runStep(root, directory, skipPermissions, words, planned, grouped
  */
 function withSessionOfForm(planned, result) {
   if (result.session === undefined || isSession(result.session)) return result;
-  const { role, harness } = planned.step;
+  const { role, harness, model } = planned.step;
   process.stderr.write(
     `agentrite: the harness ${harness} gave step ${planned.number} a session that is not of the form of a session, ` +
-      `${SESSION_WORDS}. It is not kept, and the next step of the role ${role} on ${harness} starts a session of ` +
-      'its own\n',
+      `${SESSION_WORDS}. It is not kept, and the next step of the role ${role} on ${harness} and the model ${model} ` +
+      'starts a session of its own\n',
   );
   return { ...result, session: null };
 }
@@ -2337,7 +2347,7 @@ function passSignalsOn(running) {
  *   text: string,
  *   definition: import('./agentrite-definition.mjs').Definition,
  *   from: import('./agentrite-orchestrate.mjs').Position | undefined,
- *   sessions: { role: string, harness: string, session: string }[],
+ *   sessions: { role: string, harness: string, model?: string, session: string }[],
  *   resumes: string | null,
  *   opening: string | undefined,
  * }} Prepared
@@ -2591,13 +2601,15 @@ async function runPrepared(root, prepared, { skipPermissions, follow, prompt: wo
       },
       ended(entry) {
         const { planned, result, reading } = entry;
-        const { role, harness } = planned.step;
+        const { role, harness, model } = planned.step;
+        const isOfStep = (/** @type {{ role: string, harness: string, model?: string }} */ listed) =>
+          listed.role === role && listed.harness === harness && listed.model === model;
         if (result.session === null) {
-          const index = sessions.findIndex((listed) => listed.role === role && listed.harness === harness);
+          const index = sessions.findIndex(isOfStep);
           if (index !== -1) sessions.splice(index, 1);
         } else if (result.session !== undefined) {
-          const known = sessions.find((listed) => listed.role === role && listed.harness === harness);
-          if (known === undefined) sessions.push({ role, harness, session: result.session });
+          const known = sessions.find(isOfStep);
+          if (known === undefined) sessions.push({ role, harness, model, session: result.session });
           else known.session = result.session;
         }
         responsePath = undefined;

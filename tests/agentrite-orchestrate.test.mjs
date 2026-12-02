@@ -3372,7 +3372,9 @@ test(
       'state.json',
     ]);
     const state = JSON.parse(read(`${run.name}/state.json`));
-    assert.deepEqual(state.sessions, [{ role: 'implementer', harness: 'claude', session: calls()[0].options[8] }]);
+    assert.deepEqual(state.sessions, [
+      { role: 'implementer', harness: 'claude', model: 'claude-sonnet-5-5', session: calls()[0].options[8] },
+    ]);
     assert.match(state.sessions[0].session, UUID);
     assert.deepEqual(state.ended, { status: 3, line: LIMIT_LINE, error: null });
     const [kept, ...rest] = read(`${run.name}/00-implementer.followed.jsonl`).split('\n');
@@ -3653,8 +3655,8 @@ test('a run with --follow ends, writes its directory and exits as the same run w
   const withoutHeartbeat = (run) => run.contents.filter((content, index) => index !== heartbeatAt);
   assert.deepEqual(withoutHeartbeat(followed), withoutHeartbeat(plain));
   assert.deepEqual(JSON.parse(followed.contents.at(-1)).sessions, [
-    { role: 'implementer', harness: 'claude', session: 'claude-session' },
-    { role: 'reviewer', harness: 'opencode', session: 'ses_follow' },
+    { role: 'implementer', harness: 'claude', model: 'claude-sonnet-5-5', session: 'claude-session' },
+    { role: 'reviewer', harness: 'opencode', model: 'openai/gpt-6.1-sol', session: 'ses_follow' },
   ]);
 });
 
@@ -4222,7 +4224,7 @@ test('a resume after an ask again reruns the step asked, numbered as it, in its 
   const [before, after] = [stateOf(context, stopped), stateOf(context, resumed)];
   assert.equal(after.resumes, stopped.name);
   assert.deepEqual(after.at, { number: 2, item: 1, round: { at: 1, of: 3 }, index: 1, asked: false });
-  const reviewerSession = { role: 'reviewer', harness: 'opencode', session: 'ses_test' };
+  const reviewerSession = { role: 'reviewer', harness: 'opencode', model: 'openai/gpt-6.2-sol', session: 'ses_test' };
   assert.deepEqual(after.sessions, [...before.sessions, reviewerSession]);
   assert.deepEqual(after.ended, {
     status: 0,
@@ -4782,7 +4784,9 @@ test('a step of Codex starts in its role, is followed by its messages, and is as
   assert.ok(result.stdout.includes('No block.'), result.stdout);
   assert.ok(result.stdout.includes('Summary: Reviewed.'), result.stdout);
   const state = JSON.parse(read(`${runDirectoryOf(base).name}/state.json`));
-  assert.deepEqual(state.sessions, [{ role: 'reviewer', harness: 'codex', session: CODEX_THREAD }]);
+  assert.deepEqual(state.sessions, [
+    { role: 'reviewer', harness: 'codex', model: 'gpt-6.1-sol', session: CODEX_THREAD },
+  ]);
 });
 
 // 0112 R2, R6, R15: a step of Codex with an effort gives its harness `-c` and the key.
@@ -5124,7 +5128,7 @@ test('a session a step gives that is not of the form is not kept, and the next s
     result.stderr.includes(
       'agentrite: the harness claude gave step 0 a session that is not of the form of a session, a letter or a ' +
         'digit, followed by up to 127 letters, digits, - and _. It is not kept, and the next step of the role ' +
-        'implementer on claude starts a session of its own\n',
+        'implementer on claude and the model claude-sonnet-5-5 starts a session of its own\n',
     ),
     result.stderr,
   );
@@ -5134,7 +5138,9 @@ test('a session a step gives that is not of the form is not kept, and the next s
   assert.ok(!second.options.includes('--resume'), second.options.join(' '));
   assert.notEqual(second.options[8], first.options[8]);
   const state = JSON.parse(read(`${runDirectoryOf(base).name}/state.json`));
-  assert.deepEqual(state.sessions, [{ role: 'implementer', harness: 'claude', session: second.options[8] }]);
+  assert.deepEqual(state.sessions, [
+    { role: 'implementer', harness: 'claude', model: 'claude-sonnet-5-5', session: second.options[8] },
+  ]);
 });
 
 test('a session not of the form puts aside the one an earlier step of its role and harness gave', (t) => {
@@ -5153,7 +5159,9 @@ test('a session not of the form puts aside the one an earlier step of its role a
   assert.equal(third.options[7], '--session-id');
   assert.ok(![first.options[8], second.options[8]].includes(third.options[8]), third.options.join(' '));
   const state = JSON.parse(read(`${runDirectoryOf(base).name}/state.json`));
-  assert.deepEqual(state.sessions, [{ role: 'implementer', harness: 'claude', session: third.options[8] }]);
+  assert.deepEqual(state.sessions, [
+    { role: 'implementer', harness: 'claude', model: 'claude-sonnet-5-5', session: third.options[8] },
+  ]);
 });
 
 test('orchestrate forgets the session of a role and harness when a step gives null for it', async () => {
