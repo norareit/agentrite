@@ -156,26 +156,26 @@ The refusals of R17 in `complete`, where `<run>` is the run as the command names
 
 ### Part 4: the documents
 
-- [ ] In `process.md`, say what R11 and R12 say: the frontmatter of every file of a review and its keys, and the name
+- [x] In `process.md`, say what R11 and R12 say: the frontmatter of every file of a review and its keys, and the name
   `<prefix>-<instant>-<model>.md`, with `--<name>` before `.md` on a variant's branch, `<prefix>` from the role file,
   `<instant>` from `date -u +%Y-%m-%dT%H%M%SZ`, and `<model>` with `/` and runs of `-` written as one `-`; and in the
   rule for `implemented`, that the last review of the run is the last review entry of the run that is not a source
   review. Merge this into the existing paragraphs on `.reviews` and on a variant's file rather than adding a section
   (R11, R12, R18)
-- [ ] In `tests/process-rules.test.mjs`, test that `process.md` names the keys `harness`, `model`, `variant`,
+- [x] In `tests/process-rules.test.mjs`, test that `process.md` names the keys `harness`, `model`, `variant`,
   `commit`, `kind`, `from`, `merging` and `sources`, and the form `<prefix>-<instant>-<model>.md` (R11, R12)
-- [ ] In `roles/reviewer.md`: a source review and its record entry, with no `Blocking findings:` sentence; when a
+- [x] In `roles/reviewer.md`: a source review and its record entry, with no `Blocking findings:` sentence; when a
   reviewer makes one; that it reads no other source review, is full when the run holds no last review and otherwise a
   delta of the last review, verifying every finding of it; its labels; that any other review is made as today; and
   the prefix `review`, pointing to `process.md` for the name and the frontmatter, in place of its own rule on the name
   (R7 to R10, R12)
-- [ ] In `roles/implementer.md`: findings come from the last review as `process.md` defines it, never from a source
+- [x] In `roles/implementer.md`: findings come from the last review as `process.md` defines it, never from a source
   review, and the labels of declines and decisions are that review's (R15)
-- [ ] In `extra-roles/spec-reviewer.md`, the prefix `spec-review` in place of its name with the instant; in
+- [x] In `extra-roles/spec-reviewer.md`, the prefix `spec-review` in place of its name with the instant; in
   `extra-roles/security-reviewer.md`, the prefixes `security-review` and `security-audit` in place of the names that
   held the commit, the audit still saved in `.reviews/security-audits/`, and the record entry taking `<commit>` from
   the `commit` of the frontmatter. Both point to `process.md` for the rest (R12)
-- [ ] In `ORCHESTRATOR.md`, under "The definition": a definition that runs two reviewers and the review-merger in a
+- [x] In `ORCHESTRATOR.md`, under "The definition": a definition that runs two reviewers and the review-merger in a
   repeat; what the merged reviewers and the merger step are told (R13); the two refusals (R14); and that a session is
   continued by role, harness and model, also in what a resume continues and in what `state.json` holds of a session
   (R20). In `COMMANDS.md`: the refusals of R14 in "agentrite orchestrate"; the role `init` writes in "agentrite
@@ -183,12 +183,12 @@ The refusals of R17 in `complete`, where `<run>` is the run as the command names
   R17 in "agentrite complete"; and a row of the table at the top where its words change. In `SETUP.md`: the default
   file with `review-merger`, and under "Updating a project to a newer kit" the line a project adds to `roles` to have
   it. In `README.md`, the row of `roles/` in "What is here" names the review-merger (R18)
-- [ ] For every passage of a file in scope of "The length of the kit's instructions" that this part shortens or
+- [x] For every passage of a file in scope of "The length of the kit's instructions" that this part shortens or
   rewords, among them the reviewer's and the spec-reviewer's and the security reviewer's rules on the name of a file
   and the rule for `implemented` in `process.md`, find the commits that wrote it by `git log -S`, check the change
   against the requirements of their units, and name the units and commits in `record.md`
-- [ ] Check every changed file for the line limit of 120 characters, and that no document holds HTML
-- [ ] Run `npm test`, and commit part 4
+- [x] Check every changed file for the line limit of 120 characters, and that no document holds HTML
+- [x] Run `npm test`, and commit part 4
 
 ## Verification
 
@@ -204,4 +204,4 @@ The refusals of R17 in `complete`, where `<run>` is the run as the command names
 - [x] The code of part 2
 - [x] The role file of the review-merger and the test of `init`, before the template
 - [x] The template and the moved expectations of part 3
-- [ ] The documents of part 4, with the test of `process.md`
+- [x] The documents of part 4, with the test of `process.md`

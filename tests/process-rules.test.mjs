@@ -45,3 +45,13 @@ test('no document of the process or the roles names a place under .reviews/chang
       "unit's directory without changes/",
   );
 });
+
+// 0125 R11, R12: the form of every file of a review, in the one document every session reads.
+test('process.md gives the frontmatter and the name of the file of a review, and the last review of a run', () => {
+  const text = readFileSync(processDocument, 'utf-8').replace(/\s+/g, ' ');
+  for (const key of ['harness', 'model', 'variant', 'commit', 'kind', 'from', 'merging: true', 'sources']) {
+    assert.ok(text.includes(`\`${key}\``), `process.md does not name the frontmatter key ${key} of a review's file`);
+  }
+  assert.ok(text.includes('`<prefix>-<instant>-<model>.md`'), 'process.md does not give the name of a review file');
+  assert.ok(text.includes('that is not a source review'), 'process.md does not define the last review as no source');
+});

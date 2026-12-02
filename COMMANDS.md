@@ -57,7 +57,8 @@ In a project with no `agentrite.json`:
   when it is not, with `defaultBranch` as the name given, or `master`, with `orchestrator` as `false` when
   `--no-orchestrator` is given and as the kit's default definition, `node_modules/agentrite/orchestrator.json`, when it
   is not, with `bell` as `true` and `modelServer` as `false`, and with `standards` and `roles` naming the kit's own
-  files, as the default file does
+  files, as the default file does. `roles` holds the four roles and, after them, the review-merger, with the path of the
+  kit's `roles/review-merger.md`. No command requires the review-merger there, and a project may take it out
 * Before it writes anything, it checks that each path of `standards`, `orchestrator` and `roles` names a file. In a
   project where the kit is not installed under `node_modules`, it refuses as a command that reads an `agentrite.json`
   whose path names no file does, writes nothing and exits 1
@@ -497,14 +498,15 @@ The rule is read from the entries of `## Log`. The entries of a run are those of
 branch the entries whose text, after who made it and, for an agent in a role, after `as the <role>, `, opens with
 ``on the variant `<name>`, ``, with the variant's name, and on the unit's branch the entries with no such phrase. An
 entry wrapped over several lines is read as its lines joined, each continuation line's indent taken as one space. The
-last review of the run is the last entry of the reviewer, `as the reviewer`, of the run in the order of `## Log`.
-Whether it saw the work as it stands is read from the commits. The commit that added its entry is the newest commit
-reachable from the commit checked out at which `record.md` holds the entry's opening, up to and including
-`as the reviewer`, at the start of more lines than at each of its parents, and the commits after it are those reachable
-from the commit checked out and not from it. The commit the entry names need not exist in the repository, so that a
-rebase of the branch, or a fresh clone of it, does not change the answer. What a commit touches is read the same
-whatever the `diff.*` settings of git say, and no external diff or textconv driver runs. The command reads three forms.
-The text of each is given after the phrase of the variant on a variant's branch.
+last review of the run is the last entry of the reviewer, `as the reviewer`, or of the review-merger,
+`as the review-merger`, of the run in the order of `## Log` that is not a source review, an entry of the reviewer for
+a review made for merging. Whether it saw the work as it stands is read from the commits. The commit that added its
+entry is the newest commit reachable from the commit checked out at which `record.md` holds the entry's opening, up to
+and including its role, at the start of more lines than at each of its parents, and the commits after it are those
+reachable from the commit checked out and not from it. The commit the entry names need not exist in the repository,
+so that a rebase of the branch, or a fresh clone of it, does not change the answer. What a commit touches is read the
+same whatever the `diff.*` settings of git say, and no external diff or textconv driver runs. The command reads five
+forms. The text of each is given after the phrase of the variant on a variant's branch.
 
 The reviewer's entry opens with ``reviewed the unit at `<commit>` ``, with the commit by its hash, of 7 to 40
 lowercase hexadecimal characters, in backticks, and holds exactly one sentence that is `Blocking findings: none.` or
@@ -516,6 +518,18 @@ the entry's first line:
 - 2026-11-22T14:02:11Z [OpenCode, openai/gpt-6.2-sol] as the reviewer, reviewed the unit at `1a2b3c4` as a delta review
   from `9f8e7d6`. Returned `S3` and `C1`. Blocking findings: `S3`. The findings are in
   `.reviews/0042-a-unit/review-2026-11-22T140100Z.md`. Did not verify the behavior of the harness
+```
+
+A source review's entry is the reviewer's with ``reviewed the unit at `<commit>` for merging`` in place of its opening
+and with no `Blocking findings:` sentence. The review-merger's entry opens with
+``merged the reviews of the unit at `<commit>` ``, with the commit the newest of its source reviews names, and holds
+the one `Blocking findings:` sentence of the reviewer's entry, which lists every blocking finding of the merged review.
+Its opening, up to and including `as the review-merger`, stands whole on its first line:
+
+```text
+- 2026-11-22T14:30:00Z [Claude Code, anthropic/claude-opus-5-5] as the review-merger, merged the reviews of the unit at
+  `1a2b3c4` into one. Returned `S1` and `C1`. Blocking findings: `S1`. The merged review is
+  `.reviews/0042-a-unit/merged-2026-11-22T142900Z-anthropic-claude-opus-5-5.md`
 ```
 
 The implementer's proposal to decline a finding, one entry for each finding, opens with
@@ -591,6 +605,9 @@ for the first of these that holds, in this order:
 * the change check fails on the repository. The message gives what the check reported
 * the run of the branch checked out has no review. The message names the run, the unit's branch or the variant, and
   says that the reviewer reviews the unit first
+* a source review of the run stands after the last review, or the run holds a source review and no last review. The
+  message says that the reviews since the last review, or the reviews of the run, have not been merged, and that a run
+  of the review-merger lets the command go on
 * the last review of the run is not of the form given above. The message names the entry by its timestamp, says that it
   is not of the form the command reads, and that a review in that form, as a delta review of the commit checked out,
   lets the command go on
@@ -794,6 +811,9 @@ It refuses, starts nothing, writes nothing and exits 1 when:
 * the path of `--definition` names no file. It names the path
 * the definition is not of the form "The orchestrator" in `ORCHESTRATOR.md` gives. It names the definition's path, where
   in it the fault is, what is wrong and what it must hold
+* the definition has a step of the review-merger that no reviewer step directly precedes in its list of steps, or a
+  reviewer step that the review-merger merges and that holds `stopWhen`. It names the `role` of the step of the
+  review-merger, or the `stopWhen`, as it does any fault of the definition
 * `changes/` holds no directory for the unit, or more than one for its digits
 * the unit's status is not `approved`. It names the status, and says that a run starts the work of an approved unit.
   For a `draft` unit it also says that the record read in this checkout is `draft`, and that a unit not yet approved

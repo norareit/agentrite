@@ -79,9 +79,33 @@ non-blocking findings lets the run end, with those findings listed in the end re
   when a process of the group is left 10 seconds later. It then stops the run
 * A step in a repeat is told its round, and how many rounds the repeat has at most, so that its `prompt` can say from
   which round something holds, as the default's implementer's does
-* Within one run, a step of a role and a harness that already ran continues that step's session of the harness, so
-  that the implementer of a later round has the context of the earlier ones. A run continues no session of an earlier
-  run
+* Within one run, a step of a role, a harness and a model that already ran continues that step's session of the
+  harness, so that the implementer of a later round has the context of the earlier ones. Two steps of one role and
+  harness on two models have a session each. A run continues no session of an earlier run
+* A step of the review-merger merges the reviews of the reviewer steps directly before it in the same list of steps.
+  Each of those reviewer steps is told in its prompt, after its own `prompt`, that the review-merger merges its review,
+  so that it makes a source review. A step of the review-merger is told in its prompt to give as `findings` the open
+  findings of the merged review, each by its label in the merged review, with whether it blocks. A definition that runs
+  two reviewers and the review-merger in each round of a repeat:
+
+  ```json
+  {
+    "repeat": {
+      "times": 3,
+      "until": "no-findings",
+      "steps": [
+        { "role": "implementer", "harness": "claude", "model": "claude-sonnet-5-5" },
+        { "role": "reviewer", "harness": "opencode", "model": "openai/gpt-6.2-sol", "effort": "high" },
+        { "role": "reviewer", "harness": "claude", "model": "claude-opus-5-5", "effort": "high" },
+        { "role": "review-merger", "harness": "claude", "model": "claude-opus-5-5" }
+      ]
+    }
+  }
+  ```
+
+* A definition is refused when a step of the review-merger is not directly preceded by a reviewer step in the same
+  list of steps, and when a reviewer step whose review is merged holds `stopWhen`. The message names the `role` of the
+  step of the review-merger, or the `stopWhen` of the reviewer step
 * A definition with a key it does not take, or a value of another form, is refused before anything runs. The
   message names the definition's path, where in it the fault is, as `steps[1].repeat.steps[0].model`, what is wrong
   and what it must hold
@@ -394,9 +418,10 @@ no variant. It takes that run only when the run ended with 3 and ran on the bran
 `approved` or `in-progress`. A run that has not ended, as one a signal ended, which shows as stale, is not resumed,
 and neither is a run other than the latest of its unit and variant: the human takes over from where it stopped.
 
-A resume reruns the step that stopped the run, in the round it stopped in, continuing the session the step's role
-and harness held in the run, as a later step of the same role and harness in a run does. When the run holds no
-session for them, the rerun starts a new one. A run that stopped at an ask again is resumed at the step that was
+A resume reruns the step that stopped the run, in the round it stopped in, continuing the session the step's role,
+harness and model held in the run, as a later step of the same role, harness and model in a run does. When the run
+holds no session for them, the rerun starts a new one, as it does for a session that a run from before the model was
+kept holds without its model. A run that stopped at an ask again is resumed at the step that was
 asked: the rerun is that step, and not an ask again. The rerun's prompt is the step's own `prompt` from the
 definition, then the words of `--prompt` as they were written, then the request of "The outcome of a step", each
 apart by a blank line. Without `--prompt`, the words are replaced by the sentence `The human resumed the run of
@@ -438,13 +463,14 @@ and outside a git repository has no variant, and its directory is the instant al
   run started as `branch`, which is `null` on a detached `HEAD` and outside a git repository, is written once and never
   changes, and is missing in a run from before it was written, the name of the directory of the run it resumes as
   `resumes`, which is `null` for a run that resumes none, the step and round it is at as `at`, with `asked`, `true` for
-  an ask again and `false` for any other step, the id of each harness session, and when the run ended, its exit status,
-  how it ended and, as `error`, for a run that a failure of its harness stopped and that reported an error, the first
-  line of that error cut to its first 100 characters, and `null` for every other end. `resumes` and `asked` are missing
-  in a run from before they were written, and so is `error` of an end from before it was written, which is read as
-  `null`. A run without `resumes` is read as one that resumes none, and a resume reads whether its step is an ask again
-  from its files: it is one when the run's directory holds the followed file of the step numbered one lower, of the same
-  role, and no outcome file of it, since a run goes on after a step without an outcome only to ask it again
+  an ask again and `false` for any other step, each harness session, with its role, harness and model, and when the
+  run ended, its exit status, how it ended and, as `error`, for a run that a failure of its harness stopped and that
+  reported an error, the first line of that error cut to its first 100 characters, and `null` for every other end.
+  `resumes` and `asked` are missing in a run from before they were written, and so is `error` of an end from before it
+  was written, which is read as `null`. A run without `resumes` is read as one that resumes none, and a resume reads
+  whether its step is an ask again from its files: it is one when the run's directory holds the followed file of the
+  step numbered one lower, of the same role, and no outcome file of it, since a run goes on after a step without an
+  outcome only to ask it again
 * `heartbeat`, one instant in UTC to the second, as `2026-10-23T10:00:05Z`, followed by a line break, and nothing
   else. The command writes it when it makes the run's directory, before the first step starts, and then every 10
   seconds while the run lasts, between steps and while a step runs, with `--follow` and without it. Each write

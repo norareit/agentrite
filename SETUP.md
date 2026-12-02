@@ -345,7 +345,8 @@ The default file, which `npx agentrite config` writes, and `npx agentrite init c
     "specifier": "node_modules/agentrite/roles/specifier.md",
     "planner": "node_modules/agentrite/roles/planner.md",
     "implementer": "node_modules/agentrite/roles/implementer.md",
-    "reviewer": "node_modules/agentrite/roles/reviewer.md"
+    "reviewer": "node_modules/agentrite/roles/reviewer.md",
+    "review-merger": "node_modules/agentrite/roles/review-merger.md"
   }
 }
 ```
@@ -378,8 +379,9 @@ The default file, which `npx agentrite config` writes, and `npx agentrite init c
   copies it and names the copy, as "The orchestrator" in `ORCHESTRATOR.md` says
 * `standards` and `roles` name the kit's own files in the file `config` and `init` write. A project uses another file
   by naming its path instead, as "Replacing a role or the standards" says. `roles` holds the four names
-  `specifier`, `planner`, `implementer` and `reviewer`, each with the path of its file, and may hold roles of the
-  project's own besides, as "Adding a role" says. Two or more roles may name the same file, each role then getting its
+  `specifier`, `planner`, `implementer` and `reviewer`, each with the path of its file, and the file `config` and
+  `init` write holds the review-merger after them, which no command requires. It may hold roles of the project's own
+  besides, as "Adding a role" says. Two or more roles may name the same file, each role then getting its
   wrappers, with that file's description, and its line in the list
 * The name of a role of the project's own is one or more words of the lowercase letters `a` to `z`, joined by single
   hyphens, as `security-reviewer`. A name of another form is refused, naming the name and the form. A name that a
@@ -571,6 +573,13 @@ command that reads the file runs again: until then every such command refuses th
     "implementer": "node_modules/agentrite/roles/implementer.md",
     "reviewer": "node_modules/agentrite/roles/reviewer.md"
   }
+```
+
+A project whose `agentrite.json` lacks the review-merger, which merges the reviews of several reviewers into one,
+adds it to `roles` after the four, with the file committed and `npx agentrite refresh` run after:
+
+```json
+    "review-merger": "node_modules/agentrite/roles/review-merger.md"
 ```
 
 A project whose `agentrite.json` lacks `orchestrator` adds it before any command that reads the file runs again:

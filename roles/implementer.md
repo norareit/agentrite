@@ -56,7 +56,9 @@ description of the task in its record, and the record is where the work is accou
 The reviewer returns findings and does not edit files, so applying them is yours.
 
 * Take findings only from the files of `.reviews/<unit-directory>/` of your own run, as `process.md` says for a
-  variant's branch and for the unit's branch
+  variant's branch and for the unit's branch, and from the last review of the run, as `process.md` defines it, never
+  from a source review. The labels of your proposed declines, and of the human's decisions on them, are those of that
+  review
 * Apply a finding you agree with as part of the unit, by hand as in a step of the orchestrator, unless the human
   decided otherwise, and record its outcome
 * Answer a finding you disagree with as a proposed decline, so that pushing back is visible and argued rather than

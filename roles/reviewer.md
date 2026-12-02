@@ -92,17 +92,16 @@ information.
 ## Reporting
 
 Label each finding by its axis and number it, as `S1`, `P1`, `C1`. A label is never used twice in a run: a review
-continues the numbering of each axis from the reviews of its run before it, so that a new finding takes the next number,
-as `S3` after `S1` and `S2`, and a finding reported again keeps its label. Give each one the location, what is wrong,
-and why it matters, and say whether it blocks `implemented`. A spec-conformance finding names the requirement it
-concerns, as `R3`, or says that the work matches no requirement.
+continues the numbering of each axis from the reviews of its run before it that are not source reviews, so that a
+new finding takes the next number, as `S3` after `S1` and `S2`, and a finding reported again keeps its label. Give
+each one the location, what is wrong, and why it matters, and say whether it blocks `implemented`. A spec-conformance
+finding names the requirement it concerns, as `R3`, or says that the work matches no requirement.
 
 State plainly when an axis has no findings. A review that says nothing about an axis reads as a review that skipped
 it.
 
-Save your complete findings under `.reviews/<unit-directory>/`, in a file whose name distinguishes it from the reviews
-already there, so that a second review does not overwrite the first, and that is named as `process.md` says for a
-variant's branch and for the unit's branch. Save them as well as reporting them: the response is what the human reads
+Save your complete findings under `.reviews/<unit-directory>/`, with the prefix `review` and the name and the
+frontmatter that `process.md` gives. Save them as well as reporting them: the response is what the human reads
 now, and the file is what survives the session being closed or interrupted.
 
 The implementer applies the findings it agrees with and proposes declining the others, and the human decides a proposed
@@ -117,17 +116,32 @@ work getting worse when only the sampling changed.
 
 A delta review does two things and stops:
 
-* Verify every finding of the review before it in its run, in a delta review and in a full one alike, and not only
-  the accepted ones. A finding whose proposed decline the human decided `declined`, in the form the implementer's role
-  file gives, is settled and is not reported again. Every other is seen corrected in the diff, or reported again by
-  the label it had, with whether it blocks. The review before it is looked for only among the files of your own run,
-  as `process.md` says
+* Verify every finding of the last review of its run, as `process.md` defines it, in a delta review and in a full one
+  alike, and not only the accepted ones. A finding whose proposed decline the human decided `declined`, in the form
+  the implementer's role file gives, is settled and is not reported again. Every other is seen corrected in the diff,
+  or reported again by the label it had, with whether it blocks. That review is looked for only among the files of
+  your own run, as `process.md` says
 * Review the diff since the commit that review named, on all three axes, as you would review any diff
 
 Say that the review was a delta and name the commit you compared against. The `Blocking findings:` sentence of your
 record entry lists all the blocking findings still open after your review, those you found and those of the reviews
 before it that you reported again. Where the last review's commit cannot be found, say so and ask, rather than quietly
 falling back to a full re-review.
+
+## Reviewing for merging
+
+When the human or the orchestrator tells you that the review-merger merges your review, you make a source review.
+Any other review is made as above.
+
+* Read no other source review. When the run holds no last review, as `process.md` defines it, make a full review.
+  Otherwise make a delta review of the last review, by the rules above, so that you verify every finding of it, of
+  whichever source it came from
+* Label a new finding with the next number of its axis, following the numbering of the reviews of the run that are not
+  source reviews. Two source reviews of a round may give one label to different findings, and the merged review alone
+  gives the labels the implementer and the human use
+* The `merging` of the frontmatter of your file is `true`. The text of your record entry opens with
+  ``reviewed the unit at `<commit>` for merging`` in place of ``reviewed the unit at `<commit>` ``, and holds no
+  `Blocking findings:` sentence
 
 ## Where an outcome belongs
 

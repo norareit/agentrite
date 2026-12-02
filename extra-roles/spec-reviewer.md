@@ -79,11 +79,11 @@ Number each finding as `F1`, `F2` and on. Give each one:
 
 State plainly when you have no findings. A review that says nothing reads as a review that did not look.
 
-Save your complete findings in `.reviews/<unit-directory>/spec-review-<instant>.md`, the instant in UTC written as
-`2026-10-21T195515Z`, from `date -u +%Y-%m-%dT%H%M%SZ`. The name says that it is a review of the spec, keeps it apart
-from the reviewer's reviews in the same directory, and gives no two reviews the same name. Make the directory when it
-is not there. Save them as well as reporting them, not instead: the response is what the human reads now, and the file
-is what survives the session being closed or interrupted.
+Save your complete findings in `.reviews/<unit-directory>/`, with the prefix `spec-review` and the name and the
+frontmatter that `process.md` gives. The prefix says that it is a review of the spec and keeps it apart from the
+reviewer's reviews in the same directory. Make the directory when it is not there. Save them as well as reporting
+them, not instead: the response is what the human reads now, and the file is what survives the session being closed or
+interrupted.
 
 ## Where the findings go
 

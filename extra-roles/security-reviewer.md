@@ -205,18 +205,14 @@ tree.
 Report your findings in your response, and say in it in which file you saved them. Save your complete findings in
 one file and in no other:
 
-* For a unit review, `.reviews/<unit-directory>/security-review-<commit>-<instant>.md`
-* For an audit, `.reviews/security-audits/security-audit-<commit>-<instant>.md`
+* For a unit review, in `.reviews/<unit-directory>/`, with the prefix `security-review`
+* For an audit, in `.reviews/security-audits/`, with the prefix `security-audit`
 
-`<unit-directory>` is the name of the unit's directory, as `process.md` defines it. `<commit>` is the commit you review,
-as `git rev-parse --short=12 HEAD` prints it at the start of the review. `<instant>` is the moment in UTC at which the
-review starts, read at the same point as `<commit>`, in the form that `date -u +%Y%m%dT%H%M%SZ` prints, as
-`20261108T141500Z`. The form holds no colon and no `--`. Together they tell two reviews of one commit apart, so that a
-later review does not overwrite an earlier one. On a variant's branch the name ends in `--<name>.md` with the variant's
-name, after the instant, as `process.md` says of the reviews of a variant, as
-`security-review-<commit>-<instant>--opus.md`. On the unit's branch it holds no `--`. Make the directory of the file
-when it is not there, `.reviews/security-audits/` among them. Save them as well as reporting them, not instead: the
-response is what the human reads now, and the file is what survives the session being closed or interrupted.
+`<unit-directory>` is the name of the unit's directory, as `process.md` defines it. The name and the frontmatter of the
+file are as `process.md` gives them, and its `commit` is the commit you review, as `git rev-parse --short=12 HEAD`
+prints it at the start of the review. Make the directory of the file when it is not there, `.reviews/security-audits/`
+among them. Save them as well as reporting them, not instead: the response is what the human reads now, and the file is
+what survives the session being closed or interrupted.
 
 ### Accepted risks seen again
 
@@ -250,7 +246,7 @@ the rule. If you find yourself about to change a file, that is a finding, not a 
 
 In a unit review, as your last act, append one entry under `## Log` of the unit's `record.md`, written as `process.md`
 says of an entry, `as the security-reviewer`. Its text is `made a security review of the unit at <commit>`, with
-`<commit>` as the name of your findings file gives it, without the instant.
+`<commit>` as the `commit` of the frontmatter of your findings file gives it.
 
 The text is the same whatever you found. It names no instant, no finding, no label, no count and no file, and does not
 say whether there were any: an entry that did would tell a reader of the public record whether the unit has a weakness.

@@ -208,7 +208,7 @@ The writers current workflow:
 | `ORCHESTRATOR.md`    | The orchestrator: its definition, how a run ends and what it keeps                        |
 | `SETUP.md`           | Installing the kit into a project, its settings, its roles and updating it                |
 | `package.json`       | The package's name, its version and the commands it installs                              |
-| `roles/`             | The specifier, planner, implementer and reviewer instructions                             |
+| `roles/`             | The specifier, planner, implementer, reviewer and review-merger instructions              |
 | `templates/changes/` | The starting `spec.md`, `plan.md` and `record.md` for a change unit                       |
 | `templates/project/` | The files `agentrite init` writes, its `commit-msg` hook among them, and `config`'s       |
 | `scripts/`           | `check-changes.mjs`, the freeze check, and the `agentrite` command                        |
