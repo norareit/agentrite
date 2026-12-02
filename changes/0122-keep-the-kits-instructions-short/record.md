@@ -52,5 +52,8 @@ timestamp: 2026-11-25T12:28:07Z
   in scope are paid for at every reading, where it named who loads each. The decision on the release notes no longer
   claims the path was never used, which the review could not verify, but that the human does not use it. The human kept
   the non-goal on the documents for readers and left `BTR1` out. The status stays `draft`
+- 2026-12-02T11:29:47Z [OpenCode, openai/gpt-6.2-sol] as the spec-reviewer, reviewed `spec.md` and `record.md` at
+  `75691547b03c` as a delta from `dd7cc33ac9b0`. Returned no new findings. The review is in
+  `.reviews/0122-keep-the-kits-instructions-short/spec-review-2026-12-02T112937Z.md`. No live release was run.
 
 ## Amendments
