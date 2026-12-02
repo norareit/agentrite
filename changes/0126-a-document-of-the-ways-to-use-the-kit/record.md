@@ -16,5 +16,8 @@ timestamp: 2026-12-01T09:50:40Z
   on the human's word that a role is taken on in practice by opening a harness and asking it to act as the role, with
   `npx agentrite run` as the command that does so for one role and one unit, and recorded the decision. The status is
   `draft`
+- 2026-12-02T17:54:45Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, on `master`, added R9 on the human's
+  request that a project's own roles, taken through by a definition of the orchestrator of its own, be a way. It takes
+  BTR5. Renumbered the requirements after it, and added BTR9 and BTR10. The status is `draft`
 
 ## Amendments

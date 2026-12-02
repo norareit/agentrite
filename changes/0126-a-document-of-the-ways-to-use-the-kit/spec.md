@@ -16,7 +16,7 @@ is, that describes each way and how the ways combine.
 ### The document
 
 1. The package holds a document `WORKFLOWS.md` at its root. It describes the ways a project uses the kit, each in a
-   section of its own, and how they combine, as R2 to R9 give.
+   section of its own, and how they combine, as R2 to R10 give.
 2. Each way's section says, in this order: what the way gives the reader and when it fits; what the project sets up
    for it, as the options of `npx agentrite init` and the settings of `agentrite.json` it needs; the commands of one
    unit from its approval to its merge, in the order they are run; and which other ways it combines with. It links to
@@ -46,20 +46,26 @@ is, that describes each way and how the ways combine.
    compared with git, one taken and the others deleted, as "Two implementations of one unit" of `SANDBOX.md` gives.
 8. **With several reviewers.** Reviews of more than one model in a round, merged into one review, as unit
    `0125-several-reviewers-merged-into-one-review` gives. This section is written only when 0125 is `implemented` on the
-   commit this unit's branch is cut from. Otherwise the document holds no such way, and R12 has 0125 add it.
-9. **Combinations.** A section that runs one unit through every way R4 to R8 give that the document holds, at once: in
-   the sandbox, by the orchestrator, in two variants, each with several reviewers where R8 is written. It gives the
-   commands in order and links to the sections of the ways rather than repeating them.
+   commit this unit's branch is cut from. Otherwise the document holds no such way, and R13 has 0125 add it.
+9. **With roles and a definition of the project's own.** A project that adds roles of its own to the kit's four, as
+   "Adding a role" of `SETUP.md` gives, and takes the unit through them by hand, as R4 gives, or by a definition of
+   the orchestrator of its own, which `orchestrator` in `agentrite.json` names or `--definition` gives for one run.
+   It shows a definition that adds a role of the project's own as a step, such as a security reviewer after the
+   reviewer, and that picks a harness, a model and an effort per step, and links to "The definition" of
+   `ORCHESTRATOR.md` for its form.
+10. **Combinations.** A section that runs one unit through every way R4 to R9 give that the document holds, at once:
+    in the sandbox, by a definition of the project's own, in two variants, each with several reviewers where R8 is
+    written. It gives the commands in order and links to the sections of the ways rather than repeating them.
 
 ### Its place among the documents
 
-10. `WORKFLOWS.md` is in `files` of `package.json`, in "What is here" and in the map of the documents, "The
+11. `WORKFLOWS.md` is in `files` of `package.json`, in "What is here" and in the map of the documents, "The
     documents", of `README.md`.
-11. The table "The documents" of `AGENTS.md` holds a row for `WORKFLOWS.md`, with the question "Which way of using
+12. The table "The documents" of `AGENTS.md` holds a row for `WORKFLOWS.md`, with the question "Which way of using
     the kit fits me, and what do I run for it?" and what goes in it as R1 to R3 give.
-12. `AGENTS.md` says that a unit that adds, changes or removes a way of using the kit, or changes the commands a way
+13. `AGENTS.md` says that a unit that adds, changes or removes a way of using the kit, or changes the commands a way
     of `WORKFLOWS.md` runs, changes `WORKFLOWS.md` in the same unit.
-13. Every command `WORKFLOWS.md` gives is written as a project that installed the kit runs it, `npx agentrite`, as in
+14. Every command `WORKFLOWS.md` gives is written as a project that installed the kit runs it, `npx agentrite`, as in
     `COMMANDS.md`, and every link in it is relative to the root of the package, as those of `COMMANDS.md` are, so that
     it reads the same in the package, on GitHub and on the website.
 
@@ -80,7 +86,7 @@ is, that describes each way and how the ways combine.
 * **When a way fits is said, and why it was built is not.** The rule of `AGENTS.md` that the why of a change is
   written in its unit holds: what a way gives a reader is usage, while the reasons for a design belong to the units
 * **Several reviewers wait for 0125.** 0125 is `draft`, and its spec may still change. Writing its way here before it
-  is built would describe what does not exist. Whichever of the two is built second adds it, by R8 or R12
+  is built would describe what does not exist. Whichever of the two is built second adds it, by R8 or R13
 * **A role is shown taken on in a session the reader opens, not by `npx agentrite run`.** That is how the kit is used
   in practice: the reader opens a harness and asks it to act as a role, and often goes on talking with it. Showing
   every step as `npx agentrite run` would teach a form few readers use, while naming the command keeps it findable
@@ -108,12 +114,16 @@ is, that describes each way and how the ways combine.
    README pointing at it. Without it the two overlap, and the README keeps a section that reads as a guide
 4. **Local models**, `"modelServer": true` with OpenCode, as a way of the sandbox: a role run on a model server on the
    host. It costs a section and a row. Without it the reader finds it in "The local model server" of `SANDBOX.md` only
-5. **A project's own roles and standards**, such as a reviewer of specs before the approval or a security reviewer
-   before the merge, as a way. It costs a section that shows where an added role runs in the flow, and links to
-   "Adding a role" of `SETUP.md`. Without it the reader finds it in `SETUP.md` only
+5. BTR5: taken, now R9
 6. **Running on the tree as it is**, `./sandbox.sh --in-place` or `--workdir`, as a way. It costs a section and a
    row. Without it the reader finds it in `SANDBOX.md` only
 7. **Tasks and bugs without a plan**, as a note of the base flow that the planner is skipped for them. It costs a
    paragraph. Without it a reader of the guide expects a plan for every unit
 8. **A diagram per way**, in `diagrams/` as the README's are. It costs a Mermaid source and an SVG per way, kept with
    `npm run diagrams`. Without it the guide is text and tables
+9. **An orchestrator of the project's own**, a script that runs the roles by `npx agentrite run --headless` in an
+   order and on conditions that a definition cannot express, as a way. It costs a section with an example script and
+   what such a script must do of what the orchestrator does, such as reading the outcome of a step. Without it a
+   reader who outgrows a definition finds the parts in `COMMANDS.md` and `ORCHESTRATOR.md` and puts them together
+10. **Standards of the project's own**, replacing the kit's `standards.md` as "Replacing a role or the standards" of
+    `SETUP.md` gives, as a note of R9. It costs a paragraph. Without it the reader finds it in `SETUP.md` only
