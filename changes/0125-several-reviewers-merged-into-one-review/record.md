@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: in-progress
+status: implemented
 timestamp: 2026-11-30T15:46:40Z
 ---
 
@@ -164,5 +164,6 @@ timestamp: 2026-11-30T15:46:40Z
   `.reviews/0125-several-reviewers-merged-into-one-review/review-2026-12-02T181716Z-openai-gpt-6.1-sol.md`.
   Ran `npm test`: 2072 passed, 34 skipped, none failed; `npm run check-changes` passed. Did not verify live
   multi-model reviewer and merger sessions or the Docker-dependent tests skipped by the suite
+- 2026-12-02T23:04:37Z [human] set the unit to implemented, on the review at `5805b8c2a292`. The status is `implemented`
 
 ## Amendments
