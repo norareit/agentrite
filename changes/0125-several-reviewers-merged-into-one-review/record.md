@@ -103,5 +103,46 @@ timestamp: 2026-11-30T15:46:40Z
   true. The status stays `approved`
 - 2026-12-02T18:00:00Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, began the work on
   `feature-0125-several-reviewers-merged-into-one-review` at `e641e92`. The status is `in-progress`
+- 2026-12-02T18:09:24Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, built parts 1 to 4 of `plan.md`
+  on `feature-0125-several-reviewers-merged-into-one-review`, each part with its tests committed before its code except
+  as the next entry says. Part 1 is `complete` (`lastReview`, `reviewOpening`, `isSourceReview`, `reviewForm` by role),
+  part 2 the orchestrator (`mergedReviewerSteps`, the refusals of R14, `Planned.merged`, the two prompt texts, sessions
+  by role, harness and model in `sessionKey`, `resumePosition`, `ended` and `state.json`), part 3 `init` and the
+  template, and part 4 the documents
+- 2026-12-02T18:09:24Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, logs these departures from the
+  plan, none of which changes what is built. The role file `roles/review-merger.md` was written and committed before
+  the code of part 2 was finished, since the end-to-end test of the prompts of R13 needs a project whose `roles` holds
+  the review-merger and its file; its text is the work of part 3. The text of `process.md` for R11 and R12 was written
+  before its test in `tests/process-rules.test.mjs`, which is committed with the documents of part 4. The plan names
+  the tests of `tests/agentrite-roles.test.mjs`, `tests/agentrite-run.test.mjs`, `tests/agentrite-refresh.test.mjs`,
+  `tests/agentrite-config.test.mjs`, `tests/agentrite-instructions.test.mjs`, `tests/agentrite-settings.test.mjs`,
+  `tests/settings-update.test.mjs`, `tests/installed-kit.mjs` and the fixtures of `tests/fixtures/` only as the
+  expectations that the template moves: with `review-merger` in the default `roles`, they now count five roles and ten
+  wrappers, and `tests/fixtures/` holds a wrapper of the review-merger for Claude Code and for OpenCode
+- 2026-12-02T18:09:24Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, traced R1 to R20 to the work.
+  R1 to R6: `roles/review-merger.md`. R7 to R10: `roles/reviewer.md`. R11 and R12: `process.md`, the prefixes in
+  `roles/reviewer.md`, `roles/review-merger.md`, `extra-roles/spec-reviewer.md` and `extra-roles/security-reviewer.md`,
+  and `tests/process-rules.test.mjs`. R13: `scripts/agentrite-outcome.mjs`, `runStep` of `scripts/agentrite.mjs`,
+  `Planned.merged` of `scripts/agentrite-orchestrate.mjs`, with the tests of `tests/agentrite-orchestrate.test.mjs`.
+  R14: `scripts/agentrite-definition.mjs` and `tests/agentrite-definition.test.mjs`. R15: `roles/implementer.md`. R16
+  and R17: `scripts/agentrite-log-forms.mjs`, `scripts/agentrite-complete.mjs` and their tests, three of them end to
+  end. R18: `ORCHESTRATOR.md`, `COMMANDS.md`, `SETUP.md`, `README.md` (the row of `roles/`) and `process.md`. R19:
+  `templates/project/agentrite.json` and `tests/agentrite-init.test.mjs`. R20: `scripts/agentrite-orchestrate.mjs`,
+  `scripts/agentrite.mjs`, `scripts/agentrite-runs.mjs` and their tests
+- 2026-12-02T18:09:24Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, checked the passages of files in
+  scope that this unit rewords against the commits that wrote them, by `git log -S`. The rule for `implemented` in
+  `process.md` and the rules on the files of a variant's reviews were written by `3c005c4` (unit 0117) and `31855bd`
+  (unit 0047): the first still names the last review of the run by the same conditions and now excludes a source
+  review, the second still has a variant's review end in `--<name>.md` and a review of the unit's branch hold no `--`.
+  The reviewer's rule on labels and on the name of its file, and its delta rule, were written by `3c005c4` and
+  `31855bd`, and keep their meaning for a review that is not a source review. The spec reviewer's name was written by
+  `1d3187f` (unit 0067), the security reviewer's by `fce5e64` (unit 0101): both now take the form of R12, which
+  replaces their own forms as this unit's spec decides, and the security reviewer's name no longer holds the commit,
+  which the `commit` of the frontmatter holds. The implementer's rule on where findings come from only gains a clause
+- 2026-12-02T18:09:24Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, ran `npm test` on `a482159`,
+  which holds all the code, tests and documents: 2106 tests, 2072 passed, 34 skipped and 0 failed. Not checked: a live
+  run of two reviewers and the review-merger in a harness, and a record whose merge entry was written by a model, since
+  the tests use the forms by hand and a stub harness. The repository's own `agentrite.json` is left as it is, as the
+  plan says, so that this repository's wrappers for the review-merger are written when it installs a release with it
 
 ## Amendments
