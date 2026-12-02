@@ -185,7 +185,7 @@ const MERGER = '[OpenCode, openai/gpt-6.2-sol]';
 const sourceReview = (instant, commit) =>
   `- ${instant} ${AGENT} as the reviewer, reviewed the unit at \`${commit}\` for merging. Returned \`S1\`.`;
 const merged = (instant, commit, blocking) =>
-  `- ${instant} ${MERGER} as the review-merger, merged the reviews of the unit at \`${commit}\`. ` +
+  `- ${instant} ${MERGER} as the review-merger, merged the reviews of the unit at \`${commit}\` into one. ` +
   `Blocking findings: ${blocking}.`;
 
 test('lastReview takes the entry of the review-merger after the reviewer, and passes over a source review', () => {
@@ -705,7 +705,7 @@ function sourceReviewLine(instant, commit) {
 
 function mergeLine(commit, blocking = 'none') {
   return (
-    `- 2026-11-22T12:00:00Z ${MERGING_REVIEWER} merged the reviews of the unit at \`${commit}\`. ` +
+    `- 2026-11-22T12:00:00Z ${MERGING_REVIEWER} merged the reviews of the unit at \`${commit}\` into one. ` +
     `Blocking findings: ${blocking}.`
   );
 }

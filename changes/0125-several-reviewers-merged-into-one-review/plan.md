@@ -77,28 +77,28 @@ The refusals of R17 in `complete`, where `<run>` is the run as the command names
 
 ### Part 1: `complete`
 
-- [ ] In `tests/agentrite-log-forms.test.mjs`, test a function that tells a source review: true for a reviewer's text
+- [x] In `tests/agentrite-log-forms.test.mjs`, test a function that tells a source review: true for a reviewer's text
   that opens ``reviewed the unit at `1a2b3c4` for merging`` with no `Blocking findings:` sentence, false for a
   review's text without `for merging`. Test that `reviewForm` reads the review-merger's text, ``merged the reviews of
   the unit at `<commit>` `` with its `Blocking findings:` sentence, given the role `review-merger`, and refuses that
   text given the role `reviewer` and a reviewer's text given the role `review-merger` (R7, R16)
-- [ ] In `tests/agentrite-complete.test.mjs`, unit tests of `lastReview`: it takes an entry of the review-merger
+- [x] In `tests/agentrite-complete.test.mjs`, unit tests of `lastReview`: it takes an entry of the review-merger
   after the reviewer's; it passes over a source review of the reviewer to the review before it; it refuses, with the
   first message of R17, a run whose source review stands after the last review; it refuses, with the second, a run
   of source reviews alone; it keeps the message of a run with no review at all. `reviewOpening` gives
   `as the review-merger` for an entry of the review-merger (R16, R17)
-- [ ] In `tests/agentrite-complete.test.mjs`, end-to-end tests of the command, in the form of those already there: a
+- [x] In `tests/agentrite-complete.test.mjs`, end-to-end tests of the command, in the form of those already there: a
   run of two source reviews and a merge entry, then nothing outside the unit, is set to implemented on the merge
   entry, whose commit the completion entry names; a code commit after the merge entry is refused by the check of the
   commits, read by the opening `as the review-merger`; a source review committed after the merge entry is refused by
   R17 (R16, R17)
-- [ ] Commit the tests of part 1, and see them fail
-- [ ] In `scripts/agentrite-log-forms.mjs`, add the source review's opening and the merger's opening, export the
+- [x] Commit the tests of part 1, and see them fail
+- [x] In `scripts/agentrite-log-forms.mjs`, add the source review's opening and the merger's opening, export the
   function that tells a source review, and give `reviewForm` the role whose opening it reads (R7, R16)
-- [ ] In `scripts/agentrite-complete.mjs`, make `lastReview` take the entries of the reviewer and the review-merger,
+- [x] In `scripts/agentrite-complete.mjs`, make `lastReview` take the entries of the reviewer and the review-merger,
   the source reviews apart, refuse by R17, and give the role of the entry; make `reviewOpening` use the entry's role;
   in `scripts/agentrite.mjs`, keep `complete` reading the entry through them (R16, R17)
-- [ ] Run `npm test`, and commit part 1
+- [x] Run `npm test`, and commit part 1
 
 ### Part 2: the orchestrator
 
@@ -198,8 +198,8 @@ The refusals of R17 in `complete`, where `<run>` is the run as the command names
 
 ## Commit Points
 
-- [ ] The tests of part 1, before its code
-- [ ] The code of part 1
+- [x] The tests of part 1, before its code
+- [x] The code of part 1
 - [ ] The tests of part 2, before its code
 - [ ] The code of part 2
 - [ ] The role file of the review-merger and the test of `init`, before the template

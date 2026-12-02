@@ -1,5 +1,5 @@
 import { parseArgs } from 'node:util';
-import { declineDecision, proposedDecline, reviewForm, runEntries } from './agentrite-log-forms.mjs';
+import { declineDecision, isSourceReview, proposedDecline, reviewForm, runEntries } from './agentrite-log-forms.mjs';
 import { VARIANT_PATTERN } from './agentrite-orchestrate.mjs';
 import { commitPrefix, loggedRecord } from './agentrite-record.mjs';
 import { optionError } from './agentrite-run.mjs';
@@ -148,7 +148,9 @@ export function filesOutside(diffOutput, prefix, directory) {
 }
 
 /**
- * The last review of a run, refused when the run has none or when it is not of the form of a review.
+ * The last review of a run: its last entry of the reviewer or the review-merger that is not a source review. Refused
+ * when the run has none, when a source review stands after it or stands with none before it, and when it is not of the
+ * form of a review.
  *
  * @param {import('./agentrite-log-forms.mjs').LogEntry[]} entries every entry of `## Log`
  * @param {string | null} variant the run, `null` for the unit's branch
@@ -157,28 +159,41 @@ export function filesOutside(diffOutput, prefix, directory) {
  *   blocking and still open, and the place of its entry among `entries`
  */
 export function lastReview(entries, variant, runName) {
-  const reviews = runEntries(entries, variant).filter((entry) => entry.role === 'reviewer');
-  const last = reviews.at(-1);
-  if (last === undefined) {
+  const reviewing = runEntries(entries, variant).filter(
+    (entry) => entry.role === 'reviewer' || entry.role === 'review-merger',
+  );
+  const isSource = (/** @type {import('./agentrite-log-forms.mjs').LogEntry} */ entry) =>
+    entry.role === 'reviewer' && isSourceReview(entry.text);
+  const last = reviewing.findLast((entry) => !isSource(entry));
+  const unmerged = reviewing.slice(last === undefined ? 0 : reviewing.indexOf(last) + 1).some(isSource);
+  if (last === undefined && !unmerged) {
     throw new Error(`the run of ${runName} has no review, and the reviewer reviews the unit first`);
   }
-  const form = reviewForm(last.text);
-  // The commit that added the entry is found by its opening on one line, so an entry wrapped inside it is refused.
-  if (form === null || !last.firstLine.startsWith(reviewOpening(last))) {
+  if (unmerged) {
+    const since = last === undefined ? '' : ` since the last review, at ${last.timestamp},`;
     throw new Error(
-      `the last review of ${runName}, at ${last.timestamp}, is not of the form the command reads, and a review in ` +
-        'that form, as a delta review of the commit checked out, lets the command go on',
+      `the reviews of ${runName}${since} have not been merged, and a run of the review-merger lets the command go on`,
     );
   }
-  return { ...form, index: entries.indexOf(last) };
+  const reviewed = /** @type {import('./agentrite-log-forms.mjs').LogEntry} */ (last);
+  const form = reviewForm(reviewed.text, /** @type {'reviewer' | 'review-merger'} */ (reviewed.role));
+  // The commit that added the entry is found by its opening on one line, so an entry wrapped inside it is refused.
+  if (form === null || !reviewed.firstLine.startsWith(reviewOpening(reviewed))) {
+    throw new Error(
+      `the last review of ${runName}, at ${reviewed.timestamp}, is not of the form the command reads, and a review ` +
+        'in that form, as a delta review of the commit checked out, lets the command go on',
+    );
+  }
+  return { ...form, index: entries.indexOf(reviewed) };
 }
 
 /**
- * @param {{ timestamp: string, author: string }} entry an entry of the reviewer
+ * @param {{ timestamp: string, author: string, role: string | null }} entry an entry of the reviewer or the
+ *   review-merger
  * @returns {string} the opening of the entry, up to and including its role, as it stands on its first line
  */
 export function reviewOpening(entry) {
-  return `- ${entry.timestamp} [${entry.author}] as the reviewer`;
+  return `- ${entry.timestamp} [${entry.author}] as the ${entry.role}`;
 }
 
 /**

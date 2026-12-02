@@ -18,6 +18,8 @@ const ENTRY = /^- (\S+) \[([^\]]*)\] ?(.*)$/;
 const ROLE = /^as the ([a-z0-9]+(?:-[a-z0-9]+)*)(?:, | )/;
 const VARIANT_PHRASE = new RegExp(`^on the variant \`(${VARIANT_PATTERN})\`, `);
 const REVIEW_OPENING = /^reviewed the unit at `([0-9a-f]{7,40})` /;
+const SOURCE_REVIEW_OPENING = /^reviewed the unit at `([0-9a-f]{7,40})` for merging(?= |\.|,|$)/;
+const MERGE_OPENING = /^merged the reviews of the unit at `([0-9a-f]{7,40})` /;
 const BLOCKING_SENTENCE = /\. Blocking findings: (none|`[^\s`]+`(?:, `[^\s`]+`)*)\.(?: |$)/;
 const PROPOSED_DECLINE = /^proposed to decline `([^\s`]+)`:(?: |$)/;
 const DECLINE_DECISION = /^decided the proposed decline of `([^\s`]+)`: (declined|to be fixed)(?=$| |\.)/;
@@ -87,11 +89,21 @@ export function runEntries(entries, variant) {
 
 /**
  * @param {string} text the text of an entry of the reviewer
+ * @returns {boolean} whether it is a source review: a review made for merging, which has no sentence of blocking
+ *   findings
+ */
+export function isSourceReview(text) {
+  return SOURCE_REVIEW_OPENING.test(text) && !text.includes('Blocking findings:');
+}
+
+/**
+ * @param {string} text the text of an entry of the role
+ * @param {'reviewer' | 'review-merger'} [role] the role whose opening the text must have
  * @returns {{ commit: string, blocking: string[] } | null} the commit reviewed and the labels of the blocking findings
  *   still open, or `null` when the text is not of the form of a review
  */
-export function reviewForm(text) {
-  const opening = REVIEW_OPENING.exec(text);
+export function reviewForm(text, role = 'reviewer') {
+  const opening = (role === 'reviewer' ? REVIEW_OPENING : MERGE_OPENING).exec(text);
   if (opening === null || text.split('Blocking findings:').length !== 2) return null;
   const sentence = BLOCKING_SENTENCE.exec(text);
   if (sentence === null) return null;

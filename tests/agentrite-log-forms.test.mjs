@@ -222,7 +222,7 @@ test('isSourceReview tells a review made for merging, which holds no sentence of
 });
 
 test('reviewForm reads the entry of the review-merger given its role, and no other', () => {
-  const merged = 'merged the reviews of the unit at `abc1234`. Returned `S1`. Blocking findings: `S1`.';
+  const merged = 'merged the reviews of the unit at `abc1234` into one. Returned `S1`. Blocking findings: `S1`.';
   const reviewed = 'reviewed the unit at `abc1234` in full. Blocking findings: none.';
   assert.deepEqual(reviewForm(merged, 'review-merger'), { commit: 'abc1234', blocking: ['S1'] });
   assert.equal(reviewForm(merged, 'reviewer'), null);
