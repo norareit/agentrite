@@ -738,7 +738,7 @@ test('complete refuses a source review committed after the entry of the review-m
   const given = fixture(t);
   logEntry(given, mergeLine(given.reviewed));
   logEntry(given, sourceReviewLine('2026-11-22T13:00:00Z', given.reviewed));
-  assertRefused(given, /the reviews of the unit's branch since the last review, at 2026-11-22T12:00:00Z, have not been/);
+  assertRefused(given, /the reviews of the unit's branch since the last review, at 2026-11-22T12:00:00Z, have not/);
 });
 
 test('complete refuses a code commit after the review, naming the file and the commit of the review', (testContext) => {

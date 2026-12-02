@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { parseDefinition } from '../scripts/agentrite-definition.mjs';
+import { mergedReviewerSteps, parseDefinition } from '../scripts/agentrite-definition.mjs';
 import { parseSettings } from '../scripts/agentrite-settings.mjs';
 
 const TEMPLATE = parseSettings(
@@ -284,4 +284,67 @@ test('a definition read with its path alone takes a role and a harness that are 
   assert.deepEqual(parse(given, context), given);
   refuses({ steps: [step({ role: '' })] }, 'steps[0].role is "". It must hold a string that is not empty', context);
   refuses({ steps: [step({ harness: 3 })] }, 'steps[0].harness is 3. It must hold a string that is not empty', context);
+});
+
+// 0125 R13, R14
+
+const MERGE_CONTEXT = { ...CONTEXT, roles: [...CONTEXT.roles, 'review-merger'] };
+const reviewer = (overrides = {}) => step({ role: 'reviewer', harness: 'opencode', model: 'm', ...overrides });
+const merger = () => step({ role: 'review-merger', harness: 'opencode', model: 'm' });
+const MERGER_MUST =
+  'a role other than review-merger here, since a step of the review-merger directly follows a reviewer step in ' +
+  'the same list of steps';
+const STOP_MUST =
+  'nothing here, since the review-merger merges the review of this reviewer step, and a reviewer step whose ' +
+  'review is merged holds no stopWhen';
+
+test('mergedReviewerSteps gives the unbroken run of reviewer steps directly before each review-merger step', () => {
+  const [a, b, c] = [reviewer(), reviewer(), reviewer()];
+  assert.deepEqual(mergedReviewerSteps([a, b, merger()]), [0, 1]);
+  assert.deepEqual(mergedReviewerSteps([step(), a, b, merger(), c]), [1, 2]);
+  assert.deepEqual(mergedReviewerSteps([a, step(), b, merger()]), [2]);
+  assert.deepEqual(mergedReviewerSteps([a, merger(), b, merger()]), [0, 2]);
+  assert.deepEqual(mergedReviewerSteps([a, b]), []);
+  assert.deepEqual(mergedReviewerSteps([a, repeat(), merger()]), []);
+});
+
+test('two reviewers and the review-merger are taken in a repeat and at the top level', () => {
+  const steps = [reviewer(), reviewer({ harness: 'claude' }), merger()];
+  assert.equal(parse({ steps: [repeat({ steps })] }, MERGE_CONTEXT).steps[0].repeat.steps.length, 3);
+  assert.equal(parse({ steps }, MERGE_CONTEXT).steps.length, 3);
+  assert.ok(parse({ steps: [reviewer({ stopWhen: 'blocking-findings' })] }, MERGE_CONTEXT));
+});
+
+test('a review-merger step that no reviewer step directly precedes is refused at its role', () => {
+  const must = `It must hold ${MERGER_MUST}`;
+  refuses({ steps: [merger()] }, `steps[0].role is "review-merger". ${must}`, MERGE_CONTEXT);
+  refuses({ steps: [step(), merger()] }, `steps[1].role is "review-merger". ${must}`, MERGE_CONTEXT);
+  refuses(
+    { steps: [step(), repeat({ steps: [step(), step(), merger()] })] },
+    `steps[1].repeat.steps[2].role is "review-merger". ${must}`,
+    MERGE_CONTEXT,
+  );
+  refuses(
+    { steps: [reviewer(), repeat({ steps: [merger()] })] },
+    `steps[1].repeat.steps[0].role is "review-merger". ${must}`,
+    MERGE_CONTEXT,
+  );
+  refuses(
+    { steps: [repeat({ steps: [reviewer()] }), merger()] },
+    `steps[1].role is "review-merger". ${must}`,
+    MERGE_CONTEXT,
+  );
+});
+
+test('a reviewer step whose review is merged with stopWhen is refused at its stopWhen', () => {
+  const stop = reviewer({ stopWhen: 'blocking-findings' });
+  const must = `It must hold ${STOP_MUST}`;
+  refuses(
+    { steps: [repeat({ steps: [reviewer(), stop, merger()] })] },
+    `steps[0].repeat.steps[1].stopWhen is "blocking-findings". ${must}`,
+    MERGE_CONTEXT,
+  );
+  refuses({ steps: [stop, merger()] }, `steps[0].stopWhen is "blocking-findings". ${must}`, MERGE_CONTEXT);
+  const unmerged = [stop, step(), reviewer(), merger()];
+  assert.equal(parse({ steps: unmerged }, MERGE_CONTEXT).steps.length, 4);
 });

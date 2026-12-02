@@ -542,19 +542,106 @@ test('started and ended are called once each per step, in order, ended with the 
   assert.equal(ended.result.milliseconds, 1000);
 });
 
+// 0125 R13: the steps whose review the review-merger merges.
+
+const REVIEWER_STEP = { role: 'reviewer', harness: 'claude', model: 'opus' };
+const OTHER_REVIEWER_STEP = { role: 'reviewer', harness: 'opencode', model: 'gpt' };
+const MERGER_STEP = { role: 'review-merger', harness: 'claude', model: 'opus' };
+
+test('a planned step is marked merged when the review-merger merges its review, and no other', async () => {
+  const implementer = { role: 'implementer', harness: 'claude', model: 'm' };
+  const definition = {
+    steps: [{ repeat: { times: 1, steps: [implementer, REVIEWER_STEP, OTHER_REVIEWER_STEP, MERGER_STEP] } }],
+  };
+  const run = await runWith(definition, [done(), done(), done(), done()]);
+  assert.deepEqual(
+    run.planned.map(({ step, merged }) => [step.role, merged]),
+    [
+      ['implementer', false],
+      ['reviewer', true],
+      ['reviewer', true],
+      ['review-merger', false],
+    ],
+  );
+  const alone = await runWith({ steps: [REVIEWER_STEP] }, [done()]);
+  assert.equal(alone.planned[0].merged, false);
+});
+
+test('the rerun of a resume at a merged reviewer step is marked merged too', async () => {
+  const definition = { steps: [{ repeat: { times: 2, steps: [REVIEWER_STEP, MERGER_STEP] } }] };
+  const at = { number: 2, item: 0, round: { at: 2, of: 2 }, index: 0 };
+  const run = await runWith(definition, [done(), done()], positionAt(at));
+  assert.deepEqual(
+    run.planned.map(({ rerun, merged }) => [rerun, merged]),
+    [
+      [true, true],
+      [false, false],
+    ],
+  );
+});
+
+test('until is judged on the outcome of the review-merger step as the last step of its round', async () => {
+  const definition = {
+    steps: [{ repeat: { times: 3, until: 'no-findings', steps: [REVIEWER_STEP, OTHER_REVIEWER_STEP, MERGER_STEP] } }],
+  };
+  const clean = await runWith(definition, [blocked(), blocked(), done()]);
+  assert.equal(clean.end.kind, 'complete');
+  assert.equal(clean.planned.length, 3);
+  const open = await runWith(definition, [done(), done(), blocked(), done(), done(), done()]);
+  assert.equal(open.planned.length, 6);
+  assert.equal(open.end.kind, 'complete');
+});
+
+// 0125 R20: the sessions of a run are kept by role, harness and model.
+
+test('two steps of one role and harness on two models start two sessions, each continued in its own', async () => {
+  const [opus, sonnet] = [REVIEWER_STEP, { ...REVIEWER_STEP, model: 'sonnet' }];
+  const definition = { steps: [{ repeat: { times: 2, steps: [opus, sonnet] } }] };
+  const run = await runWith(definition, [
+    { ...done(), session: 'opus-1' },
+    { ...done(), session: 'sonnet-1' },
+    { ...done(), session: 'opus-2' },
+    { ...done(), session: 'sonnet-2' },
+  ]);
+  assert.deepEqual(
+    run.planned.map(({ session }) => session),
+    [undefined, undefined, 'opus-1', 'sonnet-1'],
+  );
+});
+
+test('a resume continues the session of the step role, harness and model, and one with no model no step', async () => {
+  const opus = { role: 'reviewer', harness: 'claude', model: 'opus', session: 'opus-1' };
+  const sonnet = { role: 'reviewer', harness: 'claude', model: 'sonnet', session: 'sonnet-1' };
+  const definition = { steps: [{ ...REVIEWER_STEP, model: 'sonnet' }, REVIEWER_STEP] };
+  const start = { number: 0, item: 0, round: null, index: null };
+  const run = await runWith(definition, [done(), done()], positionAt(start, [opus, sonnet]));
+  assert.deepEqual(
+    run.planned.map(({ session }) => session),
+    ['sonnet-1', 'opus-1'],
+  );
+  const without = { role: 'reviewer', harness: 'claude', session: 'old' };
+  const old = await runWith(definition, [done(), done()], positionAt(start, [without]));
+  assert.deepEqual(
+    old.planned.map(({ session }) => session),
+    [undefined, undefined],
+  );
+});
+
 // Unit 0089, R2, R4, R6: a run that starts at the position of the step that stopped a run.
 
-const sessionKey = (role, harness) => JSON.stringify([role, harness]);
-const IMPLEMENTER_SESSION = [{ role: 'implementer', harness: 'claude', session: 'implementer-session' }];
+const sessionKey = (role, harness, model) => JSON.stringify([role, harness, model]);
+const IMPLEMENTER_SESSION = [
+  { role: 'implementer', harness: 'claude', model: 'claude-sonnet-5-5', session: 'implementer-session' },
+];
 
 test('the position of a resume is the step at names, and for an ask again the step it asked', () => {
   const sessions = [
-    { role: 'planner', harness: 'claude', session: 'p' },
-    { role: 'reviewer', harness: 'opencode', session: 'ses_r' },
+    { role: 'planner', harness: 'claude', model: 'm1', session: 'p' },
+    { role: 'reviewer', harness: 'opencode', model: 'm2', session: 'ses_r' },
   ];
   const map = new Map([
-    [sessionKey('planner', 'claude'), 'p'],
-    [sessionKey('reviewer', 'opencode'), 'ses_r'],
+    [sessionKey('planner', 'claude', 'm1'), 'p'],
+    [sessionKey('reviewer', 'opencode', 'm2'), 'ses_r'],
   ]);
   assert.deepEqual(resumePosition({ number: 0, item: 0, round: null, index: null }, sessions), {
     item: 0,
@@ -615,8 +702,8 @@ test('a run without a position marks no step as a rerun', async () => {
 
 test('the rerun continues the session the position holds for its role and harness, and none without', async () => {
   const sessions = [
-    { role: 'implementer', harness: 'claude', session: 'implementer-session' },
-    { role: 'planner', harness: 'claude', session: 'planner-session' },
+    { role: 'implementer', harness: 'claude', model: 'claude-sonnet-5-5', session: 'implementer-session' },
+    { role: 'planner', harness: 'claude', model: 'claude-opus-5-5', session: 'planner-session' },
   ];
   const run = await runWith(DEFAULT, [done(), done()], positionAt(IMPLEMENT_ROUND_2, sessions));
   assert.deepEqual(
@@ -2235,12 +2322,107 @@ test('a run whose every item ends runs the default definition and exits 0', (tes
   assert.equal(state.branch, null);
   assert.deepEqual(state.at, { number: 2, item: 1, round: { at: 1, of: 3 }, index: 1, asked: false });
   assert.deepEqual(state.sessions, [
-    { role: 'planner', harness: 'claude', session: planner.options[9] },
-    { role: 'implementer', harness: 'claude', session: implementer.options[9] },
-    { role: 'reviewer', harness: 'opencode', session: 'ses_test' },
+    { role: 'planner', harness: 'claude', model: 'claude-opus-5-5', session: planner.options[9] },
+    { role: 'implementer', harness: 'claude', model: 'claude-sonnet-5-5', session: implementer.options[9] },
+    { role: 'reviewer', harness: 'opencode', model: 'openai/gpt-6.2-sol', session: 'ses_test' },
   ]);
   const line = 'The run ran every item of the definition to its end.';
   assert.deepEqual(state.ended, { status: 0, line, error: null });
+});
+
+// 0125 R13: what the steps of a round with the review-merger are told.
+
+const MERGED_SENTENCE =
+  'The review-merger merges your review of this round, so make it a source review, a review made for merging, as ' +
+  'your role file says.';
+const FINDINGS_SENTENCE =
+  'Give as "findings" the open findings of the merged review, each by its label in the merged review, with whether ' +
+  'it blocks.';
+
+test('the reviewers whose review is merged and the review-merger are told so in their prompts, no other step', (t) => {
+  const { write, read, agentrite, answer, calls } = project(t);
+  const settings = JSON.parse(read('agentrite.json'));
+  settings.roles['review-merger'] ??= 'node_modules/agentrite/roles/review-merger.md';
+  write('agentrite.json', JSON.stringify(settings, null, 2));
+  assert.equal(agentrite('refresh').status, 0);
+  const own = { prompt: 'Review it.' };
+  write(
+    'definitions/merging.json',
+    JSON.stringify({
+      steps: [
+        {
+          repeat: {
+            times: 1,
+            steps: [
+              { role: 'implementer', harness: 'claude', model: 'm' },
+              { role: 'reviewer', harness: 'claude', model: 'opus', ...own },
+              { role: 'reviewer', harness: 'opencode', model: 'gpt' },
+              { role: 'review-merger', harness: 'claude', model: 'opus', prompt: 'Merge them.' },
+            ],
+          },
+        },
+        { role: 'planner', harness: 'claude', model: 'm' },
+      ],
+    }),
+  );
+  answer(1, claudePrinted(responseOf(DONE)));
+  answer(2, claudePrinted(responseOf(DONE)));
+  answer(3, opencodePrinted(responseOf(DONE)));
+  answer(4, claudePrinted(responseOf(DONE)));
+  answer(5, claudePrinted(responseOf(DONE)));
+
+  const result = agentrite('orchestrate', '0029', '--definition', 'definitions/merging.json');
+
+  assert.equal(result.status, 0, result.stderr);
+  const [implementer, first, second, merger, planner] = calls().map(({ prompt }) => prompt);
+  assert.ok(first.includes(`Review it.\n\n${MERGED_SENTENCE}\n\n${REQUEST_LINE}`), first);
+  assert.ok(second.includes(`\n\n${MERGED_SENTENCE}\n\n${REQUEST_LINE}`), second);
+  assert.ok(merger.includes(`Merge them.\n\n${FINDINGS_SENTENCE}\n\n${REQUEST_LINE}`), merger);
+  assert.ok(!merger.includes(MERGED_SENTENCE));
+  for (const prompt of [implementer, planner]) {
+    assert.ok(!prompt.includes(MERGED_SENTENCE) && !prompt.includes(FINDINGS_SENTENCE), prompt);
+  }
+});
+
+test('two reviewers on one harness and two models keep their sessions apart, with the model in state.json', (t) => {
+  const { write, agentrite, answer, calls, read, base } = project(t);
+  write(
+    'definitions/two.json',
+    JSON.stringify({
+      steps: [
+        {
+          repeat: {
+            times: 2,
+            steps: [
+              { role: 'reviewer', harness: 'claude', model: 'opus' },
+              { role: 'reviewer', harness: 'claude', model: 'sonnet' },
+            ],
+          },
+        },
+      ],
+    }),
+  );
+  for (const number of [1, 2, 3, 4]) answer(number, claudePrinted(responseOf(DONE)));
+
+  const result = agentrite('orchestrate', '0029', '--definition', 'definitions/two.json');
+
+  assert.equal(result.status, 0, result.stderr);
+  const ids = calls().map(({ options }) => options[options.indexOf('--session-id') + 1]);
+  assert.equal(new Set(ids.slice(0, 2)).size, 2);
+  const resumed = calls().map(({ options }) => options[options.indexOf('--resume') + 1]);
+  assert.deepEqual(resumed.slice(2), ids.slice(0, 2));
+  const state = JSON.parse(read(`${runDirectoryOf(base).name}/state.json`));
+  assert.deepEqual(
+    state.sessions.map((session) => Object.keys(session)),
+    [
+      ['role', 'harness', 'model', 'session'],
+      ['role', 'harness', 'model', 'session'],
+    ],
+  );
+  assert.deepEqual(
+    state.sessions.map(({ model }) => model),
+    ['opus', 'sonnet'],
+  );
 });
 
 // R7, R10, R11, R14, R17 of unit 0076

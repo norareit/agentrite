@@ -265,6 +265,25 @@ test('a state.json that is not of the form the orchestrator writes is refused, n
   );
 });
 
+// 0125 R20: the model of a session
+
+test('a session of state.json may hold a model, and one from before it holds none', () => {
+  const withModel = { role: 'planner', harness: 'claude', model: 'claude-opus-5-5', session: 'abc' };
+  assert.doesNotThrow(() => read({ sessions: [withModel] }));
+  const without = { role: 'planner', harness: 'claude', session: 'abc' };
+  assert.doesNotThrow(() => read({ sessions: [without] }));
+});
+
+test('a model of a session that is not a string that is not empty is refused at its place', () => {
+  for (const model of ['', 3, null]) {
+    const sessions = [{ role: 'planner', harness: 'claude', model, session: 'abc' }];
+    refusesRun(
+      { state: stateText({ sessions }), definition: DEFAULT },
+      `${STATE_FILE}: sessions[0].model is ${JSON.stringify(model)}. It must hold a string that is not empty`,
+    );
+  }
+});
+
 // Unit 0110, R8, R9: the error of an end
 
 const HARNESS_END = { status: 3, line: 'Step 1 stopped the run: its harness exited with 1.' };
