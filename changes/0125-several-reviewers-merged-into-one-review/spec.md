@@ -34,34 +34,33 @@ saves it.
    names it. The review-merger reads the files their record entries name, and only files of its own run, by the rule
    on variants of `process.md`. When there is no such source review, it merges nothing and gives the outcome
    `failed`.
-3. Every finding of every source review it merges is in exactly one finding of the merged review. A merged finding
-   names each source finding it holds, by the file of its source review and the label it has there. New findings that
-   two sources report as the same problem are one merged finding, whose axis is that of the source review recorded
-   first. Two findings of the review before it stay two merged findings, also when they are one problem, each naming
-   the other. Findings that contradict each other are separate merged
-   findings, each naming the other. After its frontmatter, the merged review opens with a table that has a row for
-   each merged finding, by its label, and a column for each source review, by the name of its file. A cell holds the
-   labels the finding has in that source review, with, for a delta source review, whether that source reports it
-   again or says it is corrected, and `-` where the source review holds none of it.
+3. Every finding of every source review it merges is in exactly one finding of the merged review. A merged finding names
+   each source finding it holds, by the file of its source review and the label it has there. New findings that two
+   sources report as the same problem are one merged finding, whose axis is that of the source review recorded first.
+   Two findings of the review before it keep a row of the table each, also when they are one problem, each naming the
+   other, and R5 marks each of them apart. Findings that contradict each other are separate merged findings, each naming
+   the other. After its frontmatter, the merged review opens with a table that has a row for each merged finding, by its
+   label, and a column for each source review, by the name of its file. A cell holds the labels the finding has in that
+   source review, with, for a delta source review, whether that source reports it again or says it is corrected, and `-`
+   where the source review holds none of it.
 4. A merged finding is blocking when any source finding it holds that reports it open is blocking, with the case of
    `process.md` and the requirement or rule that source names. The review-merger drops no finding and makes none
    non-blocking.
-5. A merged finding that a source review reports again by its label in the review before it keeps that label. When
-   Any other merged finding takes the next number of its axis in the
-   run, following the numbering of the reviews of the run that are not source reviews. The table marks each finding
-   of the review before it as settled, when the human declined it in `record.md`, as corrected, when every source
-   review says so and none reports it again, and otherwise as open, blocking by R4. Only an open finding is a finding
-   of the merged review. A note of a late planned test in a source review is carried into the merged review as a
-   note.
+5. A merged finding that a source review reports again by its label in the review before it keeps that label. Any other
+   merged finding takes the next number of its axis in the run, following the numbering of the reviews of the run that
+   are not source reviews. The table marks each finding of the review before it as settled, when the human declined it
+   in `record.md`, as corrected, when every source review says so and none reports it again, and otherwise as open,
+   blocking by R4. Only an open finding is a finding of the merged review. A note of a late planned test in a source
+   review is carried into the merged review as a note.
 6. The review-merger saves the merged review under `.reviews/<unit-directory>/`, and records it in `record.md` with one
    entry, committed alone as the reviewer commits its entry. The text of the entry, after the variant's phrase on a
    variant's branch, opens with ``merged the reviews of the unit at `<commit>` ``, with the commit the newest of its
    source reviews names, and holds the one `Blocking findings:` sentence of the reviewer's entry, which lists every
    blocking merged finding. It names the merged file, the files of its source reviews and those R2 left out. When the
    commit checked out differs from that commit in a file outside the unit's directory under `changes/`, it merges
-   nothing, records nothing, and gives the outcome `needs-human`, saying which files differ. It does the same,
-   saying which decision, when `record.md` holds a decision of the human on a finding made after the oldest source
-   review it would merge.
+   nothing, records nothing, and gives the outcome `needs-human`, saying which files differ. It does the same, saying
+   which decision, when `record.md` holds a decision of the human on a finding, in the merger's own run, that was made
+   after the oldest source review it would merge.
 
 ### The reviewer
 

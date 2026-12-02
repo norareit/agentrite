@@ -88,5 +88,11 @@ timestamp: 2026-11-30T15:46:40Z
   `3270f9e28bde` as a delta from `41ce1fb9fa8f`. Returned F2 and F16 in
   `.reviews/0125-several-reviewers-merged-into-one-review/spec-review-2026-12-02T173907Z.md`.
   Human decisions were taken from the unit log. No live reviewer sessions were run.
+- 2026-12-02T17:43:01Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, on `master` at `cf8d5b5`, revised
+  `spec.md` on the third spec review, whose two findings each had one reading that works, which was built. F2: R6
+  says that the decision, not the finding, was made after the oldest source review, and takes only the decisions of
+  the merger's own run. F16: R3 keeps a row of the table for each of two findings of the review before that are one
+  problem, which R5 marks apart, so that one may be corrected and the other open, and R5 loses a word left from the
+  removed rule. The status stays `draft`
 
 ## Amendments
