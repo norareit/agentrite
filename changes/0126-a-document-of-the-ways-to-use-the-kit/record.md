@@ -36,5 +36,11 @@ timestamp: 2026-12-01T09:50:40Z
   status is `approved`
 - 2026-12-02T23:40:00Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, began the work. The status is
   `in-progress`
+- 2026-12-02T23:59:00Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, wrote the tests, `WORKFLOWS.md` and
+  its place in `package.json`, `README.md` and `AGENTS.md`, in three commits. Checked the two JSON examples of the document:
+  both parse, and `npx agentrite orchestrate 0007 --definition` on a throwaway project with a `draft` unit passed the
+  form check and refused only at the status. Not checked: the example commands were not run in a sandbox. `npm test`
+  reported 2079 passing and none failing, and `npm pack --dry-run` lists `WORKFLOWS.md`, on the tree before the last
+  commit. The status is `in-progress`
 
 ## Amendments

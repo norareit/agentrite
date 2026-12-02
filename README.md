@@ -184,6 +184,7 @@ The writers current workflow:
 
 ## The documents
 
+* [`WORKFLOWS.md`](WORKFLOWS.md): which way of using the kit fits me, and what do I run for it?
 * [`COMMANDS.md`](COMMANDS.md): what does a command take, what does it do and how does it exit?
 * [`ORCHESTRATOR.md`](ORCHESTRATOR.md): how does the orchestrator take a unit through its roles, and what does a run
   keep?
@@ -207,6 +208,7 @@ The writers current workflow:
 | `COMMANDS.md`        | Every command a project runs, with every argument and option, and the exit statuses       |
 | `ORCHESTRATOR.md`    | The orchestrator: its definition, how a run ends and what it keeps                        |
 | `SETUP.md`           | Installing the kit into a project, its settings, its roles and updating it                |
+| `WORKFLOWS.md`       | The ways to use the kit, what each is for, what is run for it and how they combine        |
 | `package.json`       | The package's name, its version and the commands it installs                              |
 | `roles/`             | The specifier, planner, implementer, reviewer and review-merger instructions              |
 | `templates/changes/` | The starting `spec.md`, `plan.md` and `record.md` for a change unit                       |

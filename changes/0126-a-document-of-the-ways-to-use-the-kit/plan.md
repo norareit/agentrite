@@ -230,38 +230,38 @@ Commit point: `feature-0126 Describe the ways to use the kit in WORKFLOWS.md`.
 
 ### Part 3: its place among the documents
 
-- [ ] In `package.json`, add `"WORKFLOWS.md"` to `files` after `"SETUP.md"`. `package-lock.json` does not change,
+- [x] In `package.json`, add `"WORKFLOWS.md"` to `files` after `"SETUP.md"`. `package-lock.json` does not change,
   since it holds no `files` (R13)
-- [ ] In "What is here" of `README.md`, add the row `` `WORKFLOWS.md` `` after the row of `SETUP.md`, saying that it
+- [x] In "What is here" of `README.md`, add the row `` `WORKFLOWS.md` `` after the row of `SETUP.md`, saying that it
   holds the ways to use the kit, what each is for, what is run for it and how they combine, padded to the table's
   columns (R13)
-- [ ] In "The documents" of `README.md`, add a line for [`WORKFLOWS.md`](WORKFLOWS.md) as the first item, with the
+- [x] In "The documents" of `README.md`, add a line for [`WORKFLOWS.md`](WORKFLOWS.md) as the first item, with the
   question it answers, which way of using the kit fits the reader and what they run for it, since it is the
   document read before the references (R13)
-- [ ] In the table "The documents" of `AGENTS.md`, add the row of `WORKFLOWS.md` after that of `README.md`, with the
+- [x] In the table "The documents" of `AGENTS.md`, add the row of `WORKFLOWS.md` after that of `README.md`, with the
   question `Which way of using the kit fits me, and what do I run for it?` and what goes in it: the table of the
   ways, the table of how they combine, a section per way with what it gives, what it sets up, its commands in order
   and what it combines with, and the section of combinations. Pad the table's columns to the new widest cell (R14)
-- [ ] In the list under that table in `AGENTS.md`, add a bullet after the one on `COMMANDS.md`: a unit that adds,
+- [x] In the list under that table in `AGENTS.md`, add a bullet after the one on `COMMANDS.md`: a unit that adds,
   changes or removes a way of using the kit, or changes the commands a way of `WORKFLOWS.md` runs, changes
   `WORKFLOWS.md` in the same unit (R15)
-- [ ] Run `npm test`, and see every test pass
+- [x] Run `npm test`, and see every test pass
 
 Commit point: `feature-0126 Ship WORKFLOWS.md and name it among the documents`.
 
 ## Verification
 
-- [ ] `npm test` passes, the new tests among it
-- [ ] No line of `WORKFLOWS.md`, of the tests or of the lines changed in `README.md` and `AGENTS.md` is longer than
+- [x] `npm test` passes, the new tests among it
+- [x] No line of `WORKFLOWS.md`, of the tests or of the lines changed in `README.md` and `AGENTS.md` is longer than
   120 characters, but a line of a Markdown table: `awk 'length > 120 && !/^\|/' WORKFLOWS.md`, and the same for the
   other files, prints nothing
-- [ ] `WORKFLOWS.md` holds no em dash and no HTML
-- [ ] `npm pack --dry-run` lists `WORKFLOWS.md`
-- [ ] `npm run check-changes` passes, after the last commit
-- [ ] Every requirement R1 to R16 is ticked by a task above, and every task names a requirement
+- [x] `WORKFLOWS.md` holds no em dash and no HTML
+- [x] `npm pack --dry-run` lists `WORKFLOWS.md`
+- [x] `npm run check-changes` passes, after the last commit
+- [x] Every requirement R1 to R16 is ticked by a task above, and every task names a requirement
 
 ## Commit Points
 
 - [x] `feature-0126 Test the shape and place of WORKFLOWS.md`, after part 1
 - [x] `feature-0126 Describe the ways to use the kit in WORKFLOWS.md`, after part 2
-- [ ] `feature-0126 Ship WORKFLOWS.md and name it among the documents`, after part 3
+- [x] `feature-0126 Ship WORKFLOWS.md and name it among the documents`, after part 3

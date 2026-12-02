@@ -36,6 +36,7 @@
     "COMMANDS.md",
     "ORCHESTRATOR.md",
     "SETUP.md",
+    "WORKFLOWS.md",
     "roles",
     "templates",
     "scripts/check-changes.mjs",
