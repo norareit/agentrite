@@ -19,8 +19,8 @@ timestamp: 2026-12-01T09:50:40Z
 - 2026-12-02T17:54:45Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, on `master`, added R9 on the human's
   request that a project's own roles, taken through by a definition of the orchestrator of its own, be a way. It takes
   BTR5. Renumbered the requirements after it, and added BTR9 and BTR10. The status is `draft`
-- 2026-12-02T17:59:48Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, on `master`, added BTR11, a fixed shape
-  of the sections that the website can read to walk a reader through the steps, on the human's request. The status is
-  `draft`
+- 2026-12-02T17:59:48Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, on `master`, added BTR11, a fixed
+  shape of the sections that the website can read to walk a reader through the steps, on the human's request. The
+  status is `draft`
 
 ## Amendments
