@@ -30,5 +30,9 @@ timestamp: 2026-12-01T09:50:40Z
 - 2026-12-02T23:20:53Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, on `master`, logged that the human declined
   BTR11. The status is `draft`
 - 2026-12-02T23:20:53Z [human] approved the spec. The status is `approved`
+- 2026-12-02T23:23:49Z [Claude Code, anthropic/claude-opus-5-5] as the planner, wrote `plan.md`: the tests of the
+  document's shape and place first, then `WORKFLOWS.md` by an outline that fixes its sections, the table of
+  combinations and the commands of each way, then its place in `package.json`, `README.md` and `AGENTS.md`. The
+  status is `approved`
 
 ## Amendments
