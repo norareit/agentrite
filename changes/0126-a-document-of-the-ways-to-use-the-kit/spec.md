@@ -29,11 +29,17 @@ is, that describes each way and how the ways combine.
 ### The ways
 
 4. **The base flow.** On the host, without the sandbox or the orchestrator: the specifier on the default branch, the
-   approval, the unit's branch cut by hand, then the planner, the implementer and the reviewer one at a time with
-   `npx agentrite run`, the implementer taking the reviewer's findings until none blocks, `npx agentrite complete` and
-   the merge. It says that each role may run in a harness and on a model of its own.
+   approval, the unit's branch cut by hand, then the planner, the implementer and the reviewer one at a time, the
+   implementer taking the reviewer's findings until none blocks, `npx agentrite complete` and the merge. Each role is
+   taken on in a session of a harness that the reader opens and asks to act as that role for the unit, as in
+   `claude` followed by a request to act as the planner for unit 0007, or in a harness started with the role as its
+   agent, as `claude --agent specifier` is in the quick start. The section names `npx agentrite run` as the command
+   that starts such a session for one role and one unit, and does not make it the way the flow is shown. It says that
+   each role may run in a harness and on a model of its own, and that a session may be continued, as the implementer
+   is when it takes the findings of a review.
 5. **With the sandbox.** The base flow with the planner, the implementer and the reviewer run in a unit run of
-   `./sandbox.sh`, and the work brought back to the host when it exits.
+   `./sandbox.sh`, each in a session of a harness opened in the sandbox's shell as R4 gives, and the work brought back
+   to the host when it exits.
 6. **With the orchestrator.** The roles after the approval run by `npx agentrite orchestrate`, both on the host and in
    the sandbox, with a resume of a run that stopped.
 7. **With variants.** Two or more runs of one unit, each on a variant's branch, with or without the orchestrator,
@@ -75,6 +81,9 @@ is, that describes each way and how the ways combine.
   written in its unit holds: what a way gives a reader is usage, while the reasons for a design belong to the units
 * **Several reviewers wait for 0125.** 0125 is `draft`, and its spec may still change. Writing its way here before it
   is built would describe what does not exist. Whichever of the two is built second adds it, by R8 or R12
+* **A role is shown taken on in a session the reader opens, not by `npx agentrite run`.** That is how the kit is used
+  in practice: the reader opens a harness and asks it to act as a role, and often goes on talking with it. Showing
+  every step as `npx agentrite run` would teach a form few readers use, while naming the command keeps it findable
 * **It ships in the package**, as `COMMANDS.md` does, so that a project reads the version of the guide that matches
   the kit it installed
 

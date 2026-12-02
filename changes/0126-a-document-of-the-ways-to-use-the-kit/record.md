@@ -12,5 +12,9 @@ timestamp: 2026-12-01T09:50:40Z
   for a document for the kit's users, published on the website as `COMMANDS.md` is, that describes the ways the kit
   is used and how they combine. Made it a feature, since the work needs decisions. Wrote `spec.md`. The status is
   `draft`
+- 2026-12-02T17:52:11Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, on `master`, corrected R4 and R5
+  on the human's word that a role is taken on in practice by opening a harness and asking it to act as the role, with
+  `npx agentrite run` as the command that does so for one role and one unit, and recorded the decision. The status is
+  `draft`
 
 ## Amendments
