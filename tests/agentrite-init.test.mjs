@@ -1067,6 +1067,38 @@ test('init claude opencode and init opencode claude both write the default file,
   assert.match(second.read('AGENTS.md'), /^\* `\.opencode\/agents\/`\n\* `\.claude\/agents\/`$/m);
 });
 
+// 0125 R19
+test('init with no agentrite.json writes the review-merger into roles after the four roles, with its wrappers', (t) => {
+  const { run, read } = project(t);
+
+  const result = run('init', 'claude', 'opencode');
+
+  assert.equal(result.status, 0, result.stderr);
+  const { roles } = JSON.parse(read('agentrite.json'));
+  assert.deepEqual(Object.keys(roles), ['specifier', 'planner', 'implementer', 'reviewer', 'review-merger']);
+  assert.equal(roles['review-merger'], 'node_modules/agentrite/roles/review-merger.md');
+  const lines = linesOf(result);
+  assert.ok(lines.includes('wrote .claude/agents/review-merger.md'), result.stdout);
+  assert.ok(lines.includes('wrote .opencode/agents/review-merger.md'), result.stdout);
+  const wrapper = read('.claude/agents/review-merger.md');
+  assert.match(wrapper, /^Read `node_modules\/agentrite\/roles\/review-merger\.md` in/m);
+});
+
+// 0125 R19
+test('a project whose agentrite.json has no review-merger is taken by init and by refresh', (t) => {
+  const { base, run } = project(t);
+  const settings = JSON.parse(SETTINGS_TEMPLATE);
+  delete settings.roles['review-merger'];
+  writeFileSync(join(base, 'agentrite.json'), `${JSON.stringify(settings, null, 2)}\n`);
+
+  const init = run('init');
+  const refresh = run('refresh');
+
+  assert.equal(init.status, 0, init.stderr);
+  assert.equal(refresh.status, 0, refresh.stderr);
+  assert.ok(!exists(join(base, '.claude/agents/review-merger.md')));
+});
+
 // R8
 test('init prints the file it wrote after its notices, and the notice of the default branch last', (testContext) => {
   const { base, run, read } = project(testContext);
