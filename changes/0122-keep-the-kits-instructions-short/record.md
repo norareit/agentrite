@@ -89,5 +89,10 @@ timestamp: 2026-11-25T12:28:07Z
   `review-2026-12-02T114044Z.md` by the definition of the orchestrator. The total of 14603 was counted before the last
   edit of `AGENTS.md` was committed. Corrected it in place to 14597 at `35c66e1`, which a recount gives. The status
   stays `in-progress`
+- 2026-12-02T11:43:28Z [OpenCode, openai/gpt-6.1-sol] as the reviewer, reviewed unit 0122 at `6eea27a32aa5`
+  as a delta from `5ed6d36160e4`. Verified the correction of C1 and returned no new findings on any axis.
+  The review is in `.reviews/0122-keep-the-kits-instructions-short/review-2026-12-02T114328Z.md`.
+  Ran `npm test`: 2046 passed, 0 failed, 34 skipped; `npm run check-changes` exited 0. No live release was run;
+  Docker-dependent tests and the explanation of the original miscount could not be independently verified.
 
 ## Amendments
