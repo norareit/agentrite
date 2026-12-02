@@ -49,5 +49,9 @@ timestamp: 2026-11-30T15:46:40Z
   decided, so that two reviewers of a round on one harness would continue one session. R20 now keeps a session by
   role, harness and model, with a resume of a run from before it reading its sessions by role and harness, and R18
   has `ORCHESTRATOR.md` say it. A decision gives the reasons and the alternative. The status stays `draft`
+- 2026-12-02T12:51:48Z [OpenCode, openai/gpt-6.2-sol] as the spec-reviewer, reviewed `spec.md` and `record.md` in full
+  at `cd8f17dbd240`. Returned F1 to F13. The findings are in
+  `.reviews/0125-several-reviewers-merged-into-one-review/spec-review-2026-12-02T125039Z.md`.
+  Could not verify the original discussion or the 0121 walkthrough. No live reviewer sessions were run.
 
 ## Amendments
