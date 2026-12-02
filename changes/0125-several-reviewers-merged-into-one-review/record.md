@@ -74,5 +74,15 @@ timestamp: 2026-11-30T15:46:40Z
   `41ce1fb9fa8f` as a delta from `cd8f17dbd240`. Returned F2, F4, F6, F7, F10, F14 and F15 in
   `.reviews/0125-several-reviewers-merged-into-one-review/spec-review-2026-12-02T163717Z.md`.
   Could not verify the original discussion independently of the unit log. No live reviewer sessions were run.
+- 2026-12-02T17:36:12Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, on `master` at `533292f`, revised
+  `spec.md` on the human's decisions on the delta spec review, every finding of which the human accepted. F2: R6 has
+  the merger refuse with `needs-human` when `record.md` holds a decision of the human made after the oldest source
+  review it would merge, a refusal the human accepted staying stuck. F4: R5 settles only a declined finding, and R4
+  judges whether a finding blocks by the sources that report it open. F6: the decision on `stopWhen` says the merger
+  judges the round when it is the last step, and leaves a step after it as a limitation. F7: R3 gives a new merged
+  finding the axis of the source review recorded first, and the decision on provisional labels numbers from the
+  reviews that are not source reviews. F10: the limitation covers two model ids that give one name. F14: R7 defines a
+  source review as one made for merging, merged or not. F15: R5 no longer joins two findings of the review before
+  it, which R3 keeps as two naming each other. The status stays `draft`
 
 ## Amendments
