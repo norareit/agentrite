@@ -35,7 +35,10 @@ saves it.
 3. Every finding of every source review it merges is in exactly one finding of the merged review. A merged finding
    names each source finding it holds, by the file of its source review and the label it has there. Findings that two
    sources report as the same problem are one merged finding. Findings that contradict each other are separate merged
-   findings, each naming the other.
+   findings, each naming the other. After its frontmatter, the merged review opens with a table that has a row for
+   each merged finding, by its label, and a column for each source review, by the name of its file. A cell holds the
+   labels the finding has in that source review, with, for a delta source review, whether that source reports it
+   again or says it is corrected, and `-` where the source review holds none of it.
 4. A merged finding is blocking when any source finding it holds is blocking, with the case of `process.md` and the
    requirement or rule that source names. The review-merger drops no finding and makes none non-blocking.
 5. A merged finding that a source review reports again by its merged label keeps that label. Any other merged finding
@@ -122,6 +125,11 @@ saves it.
 * **The review-merger cannot drop or soften a finding.** Its job is bookkeeping, and judging a finding belongs to the
   reviewers, the implementer's proposed declines and the human. Since every merged finding names its sources, a reader
   can check that nothing went missing
+* **The merged review opens with a table of labels.** R3 already has every merged finding name its sources, but
+  that mapping is spread over the findings. Since no command checks that nothing was dropped, the human does, and a
+  table with a column per source review lets them read each column down instead of every finding. A column per file
+  also keeps apart two source findings that share a label. The table does not show which findings contradict each
+  other, which the findings themselves name
 * **Every reviewer verifies every merged finding in a delta.** The independence that matters is that of the first,
   full review. In later rounds, each model checking all the findings is a cross-check, and checking only its own would
   let a fix nobody else looks at pass on one model's word

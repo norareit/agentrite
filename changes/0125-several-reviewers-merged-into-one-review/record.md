@@ -27,5 +27,10 @@ timestamp: 2026-11-30T15:46:40Z
   `spec.md` on the human's decision, after the walk of 0121 found that the security reviewer's record entry names the
   commit "as the name of your findings file gives it", which R12 no longer holds. R12 now says that the entry takes its
   `<commit>` from the `commit` of the file's frontmatter. The status stays `draft`
+- 2026-12-02T12:05:50Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, on `master` at `37f07fb`, revised
+  `spec.md` on the human's decision, after they asked how the labels of the source reviews map to those of the merged
+  review. R3 now has the merged review open with a table of a row per merged finding and a column per source review,
+  each cell holding that source's labels of the finding, whether a delta source reports it again or says it is
+  corrected, or `-`. A decision gives the reasons. The status stays `draft`
 
 ## Amendments
