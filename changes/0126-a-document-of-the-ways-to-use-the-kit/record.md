@@ -50,5 +50,10 @@ timestamp: 2026-12-01T09:50:40Z
 - 2026-12-03T00:10:00Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, accepted S1 of the review of
   `48e2992` by the definition of the orchestrator: the two-agent list of `WORKFLOWS.md` now has the planner before the
   implementer, and the plan's outline says so. `npm test` passes on the final tree. The status is `in-progress`
+- 2026-12-02T23:38:01Z [OpenCode, openai/gpt-6.1-sol] as the reviewer, made a delta review of unit 0126 at
+  `bfbf26c428853dfcad6176a88c8984723525cc11`, from `48e299283eefbb87fa95019309cf010aed72fef8`. Returned no findings;
+  the review is `.reviews/0126-a-document-of-the-ways-to-use-the-kit/review-20261202T233801Z.md`.
+  `npm test` reported 2079 passed, none failed and 34 skipped; the change and diff whitespace checks passed.
+  Interactive harness sessions and actual Docker execution of the example were not verified.
 
 ## Amendments
