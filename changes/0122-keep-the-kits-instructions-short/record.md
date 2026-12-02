@@ -74,7 +74,7 @@ timestamp: 2026-11-25T12:28:07Z
   the paragraph of `RELEASING.md` gives only `4f6ecd8`. Every other way through a release stays, `grep` finds no
   "asked only for" left, and the way to move the repository to a release already made stays
 - 2026-12-02T12:13:00Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, ran the count of step 3 once, as
-  a check of the instruction and not as the unit's length: the files in scope total 14603 words at `HEAD` and 14672 at
+  a check of the instruction and not as the unit's length: the files in scope total 14597 words at `35c66e1` and 14672 at
   `v8.5.0`, with a number for each file at both. The lines changed are within 120 characters and hold no em dash
   (checked on the diff)
 - 2026-12-02T12:14:00Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, ran `npm test` on `35c66e1`: 2080
@@ -85,5 +85,9 @@ timestamp: 2026-11-25T12:28:07Z
   The review is in `.reviews/0122-keep-the-kits-instructions-short/review-2026-12-02T114044Z.md`.
   Ran `npm test`: 2046 passed, 0 failed, 34 skipped; `npm run check-changes` exited 0. No live release was run,
   and Docker-dependent tests could not run in this environment.
+- 2026-12-02T12:30:00Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, accepted finding C1 of
+  `review-2026-12-02T114044Z.md` by the definition of the orchestrator. The total of 14603 was counted before the last
+  edit of `AGENTS.md` was committed. Corrected it in place to 14597 at `35c66e1`, which a recount gives. The status
+  stays `in-progress`
 
 ## Amendments
