@@ -32,5 +32,12 @@ timestamp: 2026-11-30T15:46:40Z
   review. R3 now has the merged review open with a table of a row per merged finding and a column per source review,
   each cell holding that source's labels of the finding, whether a delta source reports it again or says it is
   corrected, or `-`. A decision gives the reasons. The status stays `draft`
+- 2026-12-02T12:30:22Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, on `master` at `0cdd998`, revised
+  `spec.md` on the human's decisions. The human took the item of "Beyond the request" on `init`: R19 now has `init`
+  write the review-merger into `roles` after the four roles, without making it one `roles` must hold, and the item is
+  removed, the next one renumbered to 2. The human also decided that `process.md` holds the minimum: R18 now has it
+  hold R11 and R12 alone, and names the role file that says each of the other rules on the roles. R18 no longer has
+  the unit log `wc -w`, which 0122 ended. Decisions give the reasons, and the one on adding the role by hand is
+  replaced. The status stays `draft`
 
 ## Amendments

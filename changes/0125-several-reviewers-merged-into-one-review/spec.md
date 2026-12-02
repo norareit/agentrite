@@ -111,9 +111,16 @@ saves it.
 
 18. `ORCHESTRATOR.md` gives a definition that runs two reviewers and the review-merger in a round, and says what R13 and
     R14 say. `COMMANDS.md` says what R16 and R17 say of `complete`. `SETUP.md` says how a project adds the review-merger
-    to `roles`. `process.md` and the role files say what R2 to R15 say of each role, the role files of the spec-reviewer
-    and the security reviewer say what R11 and R12 say of them, and the unit logs `wc -w` of each kit instruction file
-    it changes or adds, as `AGENTS.md` asks.
+    to `roles` of an `agentrite.json` that lacks it. Of this unit, `process.md` holds what R11 and R12 say and nothing
+    more. The role file of the review-merger says what R2 to R6 say, the reviewer's what R7 to R10 say, the
+    implementer's what R15 says, and the role files of the spec-reviewer and the security reviewer what R12 says of
+    them.
+
+### `init`
+
+19. Where `init` writes `roles` of `agentrite.json`, it writes the review-merger after the four roles, with the path of
+    the kit's `roles/review-merger.md`. The review-merger is not one of the roles `roles` must hold: no command
+    requires it there, and a project may take it out.
 
 ## Decisions
 
@@ -143,15 +150,23 @@ saves it.
   a review's findings are saved and how the file of a variant's review is named, whichever role made it, so the form
   goes with those rules. One text keeps the files of the reviewer, the review-merger, the spec-reviewer, the security
   reviewer and any reviewer role a project adds in one form, where a form in each role file would drift apart. It costs
-  words in a file every session reads, which the unit logs. The security reviewer differs in where an audit is saved
+  words in a file every session reads. The security reviewer differs in where an audit is saved
   and in who reads its files, which its prefix and its own role file carry, and not in the form: the frontmatter tells
   nothing of a finding
 * **The model is in the name, not after `--`.** `--` names a variant, a separate run of a unit on a branch of its own,
   whose name may be a model's but need not be. Putting the model after `--` would make every source review a variant's
   review, which the implementer of the unit's branch does not read
-* **The review-merger is a kit role that a project adds when it wants it.** It ships in `roles/`, but `init` does not
-  write it into `roles` of `agentrite.json`, since the default definition runs one reviewer. A project adds it as it
-  adds any role
+* **Of the rules of merging, `process.md` holds only the form of a review's file.** `process.md` is read in every
+  session, and a role file only when its role is taken on. The rest of the unit's rules are followed by one role each,
+  so each goes in that role's file, as "The length of the kit's instructions" of `AGENTS.md` asks of the files in
+  scope. R18 names the files, because it would otherwise have `process.md` say what R2 to R15 say
+* **`init` installs the review-merger, but no command requires it.** Installed, the role costs the description in its
+  wrappers, which a harness gives every session, on top of the words this unit adds to `process.md` and to the role
+  files of the reviewer and the implementer, which every project pays whether it merges or not. Against that small
+  cost, a project that wants several reviewers finds the role in place. The alternative was a role a project adds
+  itself with one line in `roles`, which `SETUP.md` still gives for a project set up before this unit. It stays out
+  of the four roles `roles` must hold, since the default definition runs one reviewer and a project that never merges
+  may take it out
 * **The reviewers of a round run one after another.** The orchestrator runs steps in order, and each reviewer commits
   its own record entry. R6 allows the commits of the round to differ by those entries alone
 
@@ -168,8 +183,6 @@ saves it.
 1. Running the reviewer steps of a round at the same time. It would cost a way to run steps in parallel in the
    orchestrator, and record entries committed from several sessions at once. Without it a round with two reviewers
    takes about twice as long
-2. `init` writing the review-merger into `roles` of `agentrite.json`, like the four roles. It would cost a change to
-   `init`, `refresh` and the list of kit roles. Without it a project adds one line to use it
-3. A check, in `complete` or a command of its own, that every source finding named in a source review is in the merged
+2. A check, in `complete` or a command of its own, that every source finding named in a source review is in the merged
    review. It would cost reading the files of `.reviews` on the host, which `AGENTS.md` treats as written by an
    adversary. Without it a dropped finding is seen by the human or by the next round's reviewers
