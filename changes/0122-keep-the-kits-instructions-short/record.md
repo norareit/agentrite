@@ -56,5 +56,10 @@ timestamp: 2026-11-25T12:28:07Z
   `75691547b03c` as a delta from `dd7cc33ac9b0`. Returned no new findings. The review is in
   `.reviews/0122-keep-the-kits-instructions-short/spec-review-2026-12-02T112937Z.md`. No live release was run.
 - 2026-12-02T11:32:21Z [human] approved the spec. The status is `approved`
+- 2026-12-02T11:35:32Z [Claude Code, anthropic/claude-opus-5-5] as the planner, wrote `plan.md` against `4f612b3`, the head of
+  `master` the branch was cut from: the rule of R2 in `standards.md`, the section of `AGENTS.md` rewritten for R1, R3
+  and R4, and step 3 of `RELEASING.md` with the count of R5 and without the way for the release notes alone of R6.
+  The plan logs no `wc -w` for the unit's own length, since R1 ends that log, and adds no test, since the unit adds
+  no logic. The status stays `approved`
 
 ## Amendments
