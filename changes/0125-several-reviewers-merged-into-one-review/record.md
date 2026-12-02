@@ -53,5 +53,22 @@ timestamp: 2026-11-30T15:46:40Z
   at `cd8f17dbd240`. Returned F1 to F13. The findings are in
   `.reviews/0125-several-reviewers-merged-into-one-review/spec-review-2026-12-02T125039Z.md`.
   Could not verify the original discussion or the 0121 walkthrough. No live reviewer sessions were run.
+- 2026-12-02T16:33:11Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, on `master` at `73de4da`, revised
+  `spec.md` on the human's decisions on the spec review's findings, every one of which the human accepted. F1: R8
+  makes a source review full when the run holds no last review, as R16 defines it, and otherwise a delta of that
+  review. F2: R6 has the merger stop with `needs-human` when the commit checked out differs from the reviewed work
+  outside the unit's directory, and R15 says that a decision on a source label decides nothing. F3: R2 merges the
+  source reviews whose reviewed work equals the newest one's outside the unit's directory, and names those it leaves
+  out, in place of the stop for differing commits; the human chose this over one commit given to every reviewer. F4:
+  R5 marks each earlier finding as settled, corrected or open, and only open ones are findings. F5: R13 gives the
+  merger's outcome the open merged findings, and R14 refuses `stopWhen` on a reviewer whose review is merged. F6: R13
+  and R14 take the reviewers directly before the merger, which must follow a reviewer step directly. F7: R5 keeps the
+  first label of two found to be one problem, and R5 and R9 number on from every review that is not a source review.
+  F8: R17 also refuses a run with source reviews and no last review, and R18 lets `process.md` define the last review
+  as the last that is not a source review. F9: R15 has the implementer read the last review as R16 defines it. F10:
+  settled as a limitation in a decision. F11: the session decision no longer says a definition held one step of each
+  role, and R20 loses its rule for runs from before it, which the human left as a limitation. F12: R18 names the
+  sections of `orchestrate`, `init` and `complete` in `COMMANDS.md`. F13: R19 ends with `(was BTR2)`. Decisions give
+  the reasons. The status stays `draft`
 
 ## Amendments

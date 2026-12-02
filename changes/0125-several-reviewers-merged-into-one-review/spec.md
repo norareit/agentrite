@@ -28,10 +28,12 @@ saves it.
 
 1. The kit ships a role `review-merger`, in `roles/review-merger.md`. It merges the source reviews of a run, defined
    in R7, into one merged review, and changes nothing else under review.
-2. The source reviews it merges are those of its run made after the last merged review of the run, or all the source
-   reviews of the run when it holds none. It reads the files their record entries name, and only files of its own run,
-   by the rule on variants of `process.md`. When there is no such source review, it merges nothing and gives the
-   outcome `failed`.
+2. The source reviews it merges are those of its run made after the last review of the run, as R16 defines it, or
+   all the source reviews of the run when it holds none, whose reviewed commit has the same tree outside the unit's
+   directory under `changes/` as the newest of them. A source review of other work is left out, and the entry of R6
+   names it. The review-merger reads the files their record entries name, and only files of its own run, by the rule
+   on variants of `process.md`. When there is no such source review, it merges nothing and gives the outcome
+   `failed`.
 3. Every finding of every source review it merges is in exactly one finding of the merged review. A merged finding
    names each source finding it holds, by the file of its source review and the label it has there. Findings that two
    sources report as the same problem are one merged finding. Findings that contradict each other are separate merged
@@ -41,18 +43,21 @@ saves it.
    again or says it is corrected, and `-` where the source review holds none of it.
 4. A merged finding is blocking when any source finding it holds is blocking, with the case of `process.md` and the
    requirement or rule that source names. The review-merger drops no finding and makes none non-blocking.
-5. A merged finding that a source review reports again by its merged label keeps that label. Any other merged finding
-   takes the next number of its axis in the run, following the numbering of the merged reviews before it. A merged
-   finding of the review before it is corrected when every source review says so and none reports it again, and is
-   otherwise reported again, blocking by R4. A note of a late planned test in a source review is carried into the
-   merged review as a note.
+5. A merged finding that a source review reports again by its label in the review before it keeps that label. When
+   two labels of the review before it are one problem, the merged finding keeps the label that came first in the run,
+   and the table marks the other as merged into it. Any other merged finding takes the next number of its axis in the
+   run, following the numbering of the reviews of the run that are not source reviews. The table marks each finding
+   of the review before it as settled, when the human decided it in `record.md`, as corrected, when every source
+   review says so and none reports it again, and otherwise as open, blocking by R4. Only an open finding is a finding
+   of the merged review. A note of a late planned test in a source review is carried into the merged review as a
+   note.
 6. The review-merger saves the merged review under `.reviews/<unit-directory>/`, and records it in `record.md` with one
    entry, committed alone as the reviewer commits its entry. The text of the entry, after the variant's phrase on a
-   variant's branch, opens with ``merged the reviews of the unit at `<commit>` ``, with the commit the last of its
+   variant's branch, opens with ``merged the reviews of the unit at `<commit>` ``, with the commit the newest of its
    source reviews names, and holds the one `Blocking findings:` sentence of the reviewer's entry, which lists every
-   blocking merged finding. It names the merged file and the files of its source reviews. When the source reviews it
-   merges name commits whose trees differ in a file outside the unit's directory under `changes/`, it merges nothing,
-   records nothing, and gives the outcome `needs-human`, saying which commits differ.
+   blocking merged finding. It names the merged file, the files of its source reviews and those R2 left out. When the
+   commit checked out differs from that commit in a file outside the unit's directory under `changes/`, it merges
+   nothing, records nothing, and gives the outcome `needs-human`, saying which files differ.
 
 ### The reviewer
 
@@ -60,12 +65,13 @@ saves it.
    with ``reviewed the unit at `<commit>` for merging`` in place of ``reviewed the unit at `<commit>` ``, and holds no
    `Blocking findings:` sentence. A reviewer makes a source review when the human or the orchestrator, by R13, tells it
    that the review-merger merges its review.
-8. A source review reads no other source review. The first source review of a run that holds no review before it is
-   a full review. Every later one is a delta review of the last merged review of the run, or of the last review of the
-   run when it holds no merged review, by the rules for a delta review of the reviewer's role file: it verifies every
-   finding of that review, of whichever source it came from, and reviews the diff since the commit that review names.
-9. A source review labels a new finding with the next number of its axis after the last merged review of the run, so
-   that two source reviews of one round may give the same label to different findings. The merged review alone gives
+8. A source review reads no other source review. When the run holds no last review, as R16 defines it, the source
+   review is a full review. Otherwise it is a delta review of the last review, by the rules for a delta review of the
+   reviewer's role file: it verifies every finding of that review, of whichever source it came from, and reviews the
+   diff since the commit that review names.
+9. A source review labels a new finding with the next number of its axis, following the numbering of the reviews of
+   the run that are not source reviews, so that two source reviews of one round may give the same label to different
+   findings. The merged review alone gives
    the labels the implementer and the human use.
 10. A review that is not a source review is made as today.
 
@@ -89,44 +95,50 @@ saves it.
 
 ### The orchestrator
 
-13. A reviewer step that is followed by a step of the review-merger in the same list of steps is told, in its prompt,
-    that the review-merger merges its review.
-14. A definition in which a step of the review-merger is not preceded by a reviewer step in the same list of steps is
-    refused before anything runs, in the form of the refusals of a definition that `ORCHESTRATOR.md` gives.
+13. The reviewer steps of the unbroken run of reviewer steps directly before a step of the review-merger, in the same
+    list of steps, are each told in their prompt that the review-merger merges their review. The outcome of a step of
+    the review-merger holds as `findings` the open findings of the merged review, each by its label, with whether it
+    blocks.
+14. A definition is refused before anything runs, in the form of the refusals of a definition that `ORCHESTRATOR.md`
+    gives, when a step of the review-merger is not directly preceded by a reviewer step in the same list of steps, or
+    when a reviewer step that R13 tells of the review-merger holds `stopWhen`.
 
 ### The implementer
 
-15. In a run that holds a merged review, the implementer takes findings from the last merged review of its run alone,
-    and never from a source review. The labels of its proposed declines are those of the merged review.
+15. The implementer takes findings from the last review of its run, as R16 defines it, and never from a source review.
+    The labels of its proposed declines, and of the human's decisions on them, are those of that review. A decision
+    on the label of a source review decides nothing.
 
 ### `agentrite complete`
 
 16. The last review of a run is the last entry of the run of the reviewer or of the review-merger that is not a source
     review. Every check `complete` makes of the last review is made of that entry, with the opening of R6 for an entry
     of the review-merger.
-17. When a source review of the run stands after the last review, `complete` refuses. The message says that the
+17. When a source review of the run stands after the last review, or the run holds a source review and no last review,
+    `complete` refuses. The message says that the
     reviews since the last review have not been merged, and that a run of the review-merger lets the command go on.
 
 ### The documents
 
 18. `ORCHESTRATOR.md` gives a definition that runs two reviewers and the review-merger in a round, and says what R13 and
-    R14 say, and what R20 says, where it says how a step continues a session. `COMMANDS.md` says what R16 and R17 say
-    of `complete`. `SETUP.md` says how a project adds the review-merger to `roles` of an `agentrite.json` that lacks
-    it. Of this unit, `process.md` holds what R11 and R12 say and nothing more. The role file of the review-merger says
-    what R2 to R6 say, the reviewer's what R7 to R10 say, the implementer's what R15 says, and the role files of the
-    spec-reviewer and the security reviewer what R12 says of them.
+    R14 say, and what R20 says, where it says how a step continues a session. `COMMANDS.md` says, in the sections of
+    the commands and in their rows of its table where a row changes, what R14 says of `orchestrate`, what R19 says of
+    `init`, and what R16 and R17 say of `complete`. `SETUP.md` says how a project adds the review-merger to `roles` of
+    an `agentrite.json` that lacks it. Of this unit, `process.md` holds what R11 and R12 say, and in its rule for
+    `implemented` that the last review is the last that is not a source review, and nothing more. The role file of the
+    review-merger says what R2 to R6 say, the reviewer's what R7 to R10 say, the implementer's what R15 says, and the
+    role files of the spec-reviewer and the security reviewer what R12 says of them.
 
 ### `init`
 
 19. Where `init` writes `roles` of `agentrite.json`, it writes the review-merger after the four roles, with the path of
     the kit's `roles/review-merger.md`. The review-merger is not one of the roles `roles` must hold: no command
-    requires it there, and a project may take it out.
+    requires it there, and a project may take it out. (was BTR2)
 
 ### The sessions of a run
 
 20. Within one run, a step continues the session of the step of the same role, harness and model that ran before it,
-    and no other. `state.json` keeps each session with its model. A resume of a run whose `state.json` holds a
-    session without its model takes that session as the one of its role and harness, whatever the model.
+    and no other. `state.json` keeps each session with its model.
 
 ## Decisions
 
@@ -156,16 +168,32 @@ saves it.
   a review's findings are saved and how the file of a variant's review is named, whichever role made it, so the form
   goes with those rules. One text keeps the files of the reviewer, the review-merger, the spec-reviewer, the security
   reviewer and any reviewer role a project adds in one form, where a form in each role file would drift apart. It costs
-  words in a file every session reads. The security reviewer differs in where an audit is saved
-  and in who reads its files, which its prefix and its own role file carry, and not in the form: the frontmatter tells
-  nothing of a finding
+  words in a file every session reads. The security reviewer differs in where an audit is saved and in who reads its
+  files, which its prefix and its own role file carry, and not in the form: the frontmatter tells nothing of a finding
+* **Two files of a review may get one name, which is left as a limitation.** A name holds the prefix, the instant to
+  the second and the model, so two files get one name only when two reviews of one role on one model are saved in the
+  same second. Reviews made one after another cannot be, and reviewers on one model add no independence when they run
+  at the same time. A rule for it would cost words in `process.md`, which every session reads
 * **The model is in the name, not after `--`.** `--` names a variant, a separate run of a unit on a branch of its own,
   whose name may be a model's but need not be. Putting the model after `--` would make every source review a variant's
   review, which the implementer of the unit's branch does not read
 * **Of the rules of merging, `process.md` holds only the form of a review's file.** `process.md` is read in every
   session, and a role file only when its role is taken on. The rest of the unit's rules are followed by one role each,
   so each goes in that role's file, as "The length of the kit's instructions" of `AGENTS.md` asks of the files in
-  scope. R18 names the files, because it would otherwise have `process.md` say what R2 to R15 say
+  scope. R18 names the files, because it would otherwise have `process.md` say what R2 to R15 say. The one exception
+  is the sentence of `process.md` that defines the last review for `implemented`, which every role and `complete`
+  read: left as it is, a source review would be the last review, and the roles and `complete` would judge different
+  reviews
+* **The work of a review is compared outside the unit's directory.** Each reviewer commits its own record entry, so the
+  reviewers of a round, one after another, review commits that differ in `record.md` alone. Comparing the trees outside
+  the unit's directory takes them for the same work, by hand as in the orchestrator, and leaves out only a review
+  of work a later code commit changed. The alternative was one commit fixed at the start of a round and given to every
+  reviewer and the merger. It needs the orchestrator to pass it, the human to give it to a review started by hand, and
+  still the same comparison for the record entries committed on top. The check of the commit checked out at the merge
+  keeps a code commit made after the last source review from passing as reviewed, since `complete` checks only the
+  commits after the merge entry
+* **A reviewer whose review is merged holds no `stopWhen`.** Its findings carry provisional labels, and stopping the
+  run before the merge would leave reviews that `complete` refuses by R17. The merger's step judges the round
 * **`init` installs the review-merger, but no command requires it.** Installed, the role costs the description in its
   wrappers, which a harness gives every session, on top of the words this unit adds to `process.md` and to the role
   files of the reviewer and the implementer, which every project pays whether it merges or not. Against that small
@@ -173,16 +201,19 @@ saves it.
   itself with one line in `roles`, which `SETUP.md` still gives for a project set up before this unit. It stays out
   of the four roles `roles` must hold, since the default definition runs one reviewer and a project that never merges
   may take it out
-* **A session is kept by role, harness and model.** Until this unit a definition ran one step of each role in a
-  round, and a session was kept by role and harness. Two reviewers of a round on one harness, as Claude Code on Opus
+* **A session is kept by role, harness and model.** A session was kept by role and harness, which the kit's default
+  definition, with one step of each role, never had to tell apart, though a definition could already hold two
+  reviewer steps on one harness. Two reviewers of a round on one harness, as Claude Code on Opus
   and on Sonnet, would then continue one session, and the second would read the first's review, which R8 forbids.
   Adding the model keeps them apart. A session belongs to one harness, so the harness stays in the key. The
   alternative was the place of the step in the definition, which also keeps apart two reviewers on the same harness
   and model, differing only in effort or prompt. That rule is harder to read in a definition, and such reviewers add
   no independence. A definition that changes a role's model between rounds starts a new session at the change, as an
-  agent on another model is another agent
+  agent on another model is another agent. A run that stopped before the kit was updated and is resumed after it
+  holds sessions without their model, which no step continues, so its steps start new sessions. The human left this
+  case as it falls, since it is rare and costs no more than the context of the steps before the stop
 * **The reviewers of a round run one after another.** The orchestrator runs steps in order, and each reviewer commits
-  its own record entry. R6 allows the commits of the round to differ by those entries alone
+  its own record entry. R2 takes the commits of the round as the same work when they differ by those entries alone
 
 ## Non-goals
 
