@@ -20,6 +20,14 @@ and what is specific to a project is in its `AGENTS.md`.
 * When moving or paraphrasing documentation, preserve its meaning, exact commands, and requirement strength
 * After restructuring documentation, verify that every removed or relocated section is accounted for
 
+### Instruction files
+
+* An instruction file, which an agent loads and follows, says each thing once, in the fewest words that keep its
+  meaning, its context and its strength
+* Shortening a rule keeps what it applies to, its conditions and its strength: a ban stays a ban whoever it is aimed
+  at, a preference stays a preference, a rule that holds always is not made conditional, and an example does not
+  become the rule
+
 ### Commits
 
 * Add to a commit no `Co-Authored-By`, in any letter case, as the `Co-authored-by` Codex adds, no `Claude-Session`
