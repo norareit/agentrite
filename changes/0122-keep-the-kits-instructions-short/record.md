@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: draft
+status: approved
 timestamp: 2026-11-25T12:28:07Z
 ---
 
@@ -55,5 +55,6 @@ timestamp: 2026-11-25T12:28:07Z
 - 2026-12-02T11:29:47Z [OpenCode, openai/gpt-6.2-sol] as the spec-reviewer, reviewed `spec.md` and `record.md` at
   `75691547b03c` as a delta from `dd7cc33ac9b0`. Returned no new findings. The review is in
   `.reviews/0122-keep-the-kits-instructions-short/spec-review-2026-12-02T112937Z.md`. No live release was run.
+- 2026-12-02T11:32:21Z [human] approved the spec. The status is `approved`
 
 ## Amendments
