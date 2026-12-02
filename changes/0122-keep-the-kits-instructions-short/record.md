@@ -80,5 +80,10 @@ timestamp: 2026-11-25T12:28:07Z
 - 2026-12-02T12:14:00Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, ran `npm test` on `35c66e1`: 2080
   tests, 2046 passed, 0 failed, 34 skipped. `npm run check-changes` exited 0. The plan is ticked. The status stays
   `in-progress`, for the review and the human
+- 2026-12-02T11:40:44Z [OpenCode, openai/gpt-6.1-sol] as the reviewer, reviewed unit 0122 at `5ed6d36160e4`
+  in full against merge base `4f612b3abfdb`. Returned non-blocking C1; no spec-conformance or plan-fidelity findings.
+  The review is in `.reviews/0122-keep-the-kits-instructions-short/review-2026-12-02T114044Z.md`.
+  Ran `npm test`: 2046 passed, 0 failed, 34 skipped; `npm run check-changes` exited 0. No live release was run,
+  and Docker-dependent tests could not run in this environment.
 
 ## Amendments
