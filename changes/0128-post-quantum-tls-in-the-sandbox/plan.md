@@ -46,19 +46,19 @@ builds.
 
 ## Tasks
 
-- [ ] In `container/Dockerfile`, change the base stage to `FROM node:26-trixie AS base`, and rewrite the comment
+- [x] In `container/Dockerfile`, change the base stage to `FROM node:26-trixie AS base`, and rewrite the comment
   above it to name Debian 13, trixie, as the base, with its OpenSSL 3.5 as the reason curl negotiates
   `X25519MLKEM768`, keeping what it says of Alpine and of the two architectures (R1, R2, R4)
-- [ ] In `SANDBOX.md`, under "Adding software to the sandbox", change the example's package to
+- [x] In `SANDBOX.md`, under "Adding software to the sandbox", change the example's package to
   `openjdk-25-jdk-headless` and its `ENV` line to `ENV JAVA_HOME=/usr/lib/jvm/java-25-openjdk-${TARGETARCH}`, and
   change "which is Debian bookworm" in the paragraph after it to "which is Debian trixie", rewrapping the paragraph
   at 120 characters if it needs it (R4)
-- [ ] Run `git grep -n -i -E 'bookworm|trixie' -- ':!changes' ':!CHANGELOG.md' ':!node_modules'` and confirm that
+- [x] Run `git grep -n -i -E 'bookworm|trixie' -- ':!changes' ':!CHANGELOG.md' ':!node_modules'` and confirm that
   every line it gives names trixie, and `git grep -n -E 'openjdk-17|java-17'` gives nothing outside `changes/`,
   `CHANGELOG.md` and `node_modules` (R4)
-- [ ] Run `npm test` and `npm run check-changes` in the sandbox, and check that every line changed is within 120
+- [x] Run `npm test` and `npm run check-changes` in the sandbox, and check that every line changed is within 120
   characters (R3)
-- [ ] Commit point: the image and the documents
+- [x] Commit point: the image and the documents
 
 ## Verification
 

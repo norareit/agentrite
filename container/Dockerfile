@@ -25,10 +25,11 @@ ARG PLAYWRIGHT_VERSION
 FROM mcr.microsoft.com/playwright:v${PLAYWRIGHT_VERSION}-jammy AS playwright
 RUN rm -rf /ms-playwright/firefox-* /ms-playwright/webkit-*
 
-# node:26 is Debian (bookworm). Alpine cannot run Playwright's glibc-linked Chromium,
-# which the committed *-chromium-linux.png baselines were rendered with. Multi-arch:
-# this tag has linux/amd64 and linux/arm64, so no --platform is needed on either machine.
-FROM node:26-bookworm AS base
+# node:26-trixie is Debian 13. Its system OpenSSL 3.5 lets curl negotiate X25519MLKEM768.
+# Alpine cannot run Playwright's glibc-linked Chromium, which the committed
+# *-chromium-linux.png baselines were rendered with. Multi-arch: this tag has linux/amd64
+# and linux/arm64, so no --platform is needed on either machine.
+FROM node:26-trixie AS base
 
 ENV DEBIAN_FRONTEND=noninteractive
 

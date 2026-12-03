@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: approved
+status: in-progress
 timestamp: 2026-12-03T11:45:08Z
 ---
 
@@ -42,5 +42,12 @@ timestamp: 2026-12-03T11:45:08Z
 - 2026-12-03T13:09:54Z [Claude Code, anthropic/claude-opus-5-5] as the planner, at `1911196`, wrote `plan.md`
   against the revised spec. The builds, the start and the checks of the built image are made on the host, where
   Docker is. The status stays `approved`
+- 2026-12-03T14:02:00Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, began the work. The status is
+  `in-progress`
+- 2026-12-03T14:10:00Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, moved the base stage of
+  `container/Dockerfile` to `node:26-trixie` and the example of `SANDBOX.md` to JDK 25. `git grep` shows no other
+  mention of bookworm or openjdk-17 outside `changes/` and `CHANGELOG.md`. `npm test` in the sandbox reported 2079
+  passed, 0 failed, 34 skipped. Not checked: the builds, the start-up checks and the curl key exchange, which need
+  Docker on the host and are the unticked items of "Verification" in `plan.md`. The status stays `in-progress`
 
 ## Amendments

@@ -515,9 +515,9 @@ FROM ${AGENTRITE_IMAGE}
 
 ARG TARGETARCH
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends openjdk-17-jdk-headless \
+    && apt-get install -y --no-install-recommends openjdk-25-jdk-headless \
     && rm -rf /var/lib/apt/lists/*
-ENV JAVA_HOME=/usr/lib/jvm/java-17-openjdk-${TARGETARCH}
+ENV JAVA_HOME=/usr/lib/jvm/java-25-openjdk-${TARGETARCH}
 ```
 
 A project adds software to the sandbox's image with a Dockerfile of its own, at `sandbox/Dockerfile`. It opens with
@@ -532,7 +532,7 @@ The kit gives `AGENTRITE_IMAGE` the name of its own image, so the file is built 
 runs, it runs as root, and the project root is its context, as it is for the kit's own Dockerfile. A project without
 the file runs the kit's image as it is.
 
-The example above installs a JDK from the Debian packages of the image, which is Debian bookworm, and sets
+The example above installs a JDK from the Debian packages of the image, which is Debian trixie, and sets
 `JAVA_HOME`. `TARGETARCH` is `amd64` or `arm64`, as the machine is, so the path holds on both.
 
 A `PATH` that the file sets with `ENV`, as `ENV PATH=/opt/tool/bin:$PATH` for a tool installed under `/opt`, is the
