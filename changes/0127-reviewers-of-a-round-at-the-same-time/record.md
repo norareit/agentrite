@@ -80,5 +80,9 @@ timestamp: 2026-12-02T12:36:53Z
   that work: `F6` fixed in R18, which compares with the tree as it was when the group started, and `F9` fixed in a new
   R28 on "With several reviewers" of `WORKFLOWS.md`. Added the decisions behind them and widened the non-goal on other
   writers. The status stays `draft`
+- 2026-12-03T23:27:00Z [OpenCode, openai/gpt-6.2-sol] as the spec-reviewer, reviewed `spec.md` and `record.md` at
+  `3a43196` on `master` as a delta from `86f38ee`. The verification of F1 to F9 and findings F10 to F14 are in
+  `.reviews/0127-reviewers-of-a-round-at-the-same-time/spec-review-2026-12-03T232623Z-openai-gpt-6.2-sol.md`.
+  Live harness behavior under parallel execution could not be checked because the feature is not implemented.
 
 ## Amendments
