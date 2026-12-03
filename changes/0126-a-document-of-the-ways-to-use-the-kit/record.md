@@ -64,5 +64,10 @@ timestamp: 2026-12-01T09:50:40Z
   `WORKFLOWS.md` check out the unit's branch before `npx agentrite complete`, saying why, and rewrapped its own entry
   above at 120 characters. `npm test` reported 2113 passing and none failing on the final tree. Not checked: the
   commands were not run in a sandbox. The status is `in-progress`
+- 2026-12-03T00:07:09Z [OpenCode, openai/gpt-6.2-sol] as the reviewer, reviewed the unit at `ac70dd96df96` as a delta
+  review from `bfbf26c42885`. Returned `P1`. Blocking findings: none. The findings are in
+  `.reviews/0126-a-document-of-the-ways-to-use-the-kit/review-20261203T000709Z.md`. `npm test` reported 2113 passed,
+  none failed or skipped; the change, whitespace and package checks passed. Did not run the documented workflow
+  end to end with interactive harness sessions
 
 ## Amendments
