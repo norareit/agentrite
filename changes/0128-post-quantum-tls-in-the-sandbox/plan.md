@@ -64,23 +64,23 @@ builds.
 
 These are made on the host, where Docker is, and their results are logged in `record.md`.
 
-- [ ] `docker buildx build --platform linux/amd64,linux/arm64 --target base -f container/Dockerfile .` at the
+- [x] `docker buildx build --platform linux/amd64,linux/arm64 --target base -f container/Dockerfile .` at the
   repository root succeeds, with a builder that can build both platforms, such as one of the `docker-container`
   driver (R1)
-- [ ] In a new empty directory, `npm init -y` and `npm install --save-exact --no-audit --no-fund
+- [x] In a new empty directory, `npm init -y` and `npm install --save-exact --no-audit --no-fund
   @playwright/test@1.59.1` write a `package.json` and `package-lock.json`, and
   `docker buildx build --platform linux/amd64,linux/arm64 --target base-with-browsers
   --build-arg PLAYWRIGHT_VERSION=1.59.1 -f <repository>/container/Dockerfile <that directory>` succeeds, with
   `npx playwright install-deps chromium` installing its packages from trixie. Should it fail for a reason other than
   the Playwright version, stop and log it in `record.md`, since requirement 1 would not hold (R1)
-- [ ] `./sandbox-dev.sh --in-place npm test` builds the image, the start-up checks of the entrypoint pass, and the
+- [x] `./sandbox-dev.sh --in-place npm test` builds the image, the start-up checks of the entrypoint pass, and the
   suite passes in the sandbox (R1, R3)
-- [ ] `npm test` on the host passes, with the tests that need Docker run on `node:26-trixie` rather than skipped
+- [x] `npm test` on the host passes, with the tests that need Docker run on `node:26-trixie` rather than skipped
   (R3)
-- [ ] `docker run --rm --entrypoint openssl ritenoar-agentrite-sandbox-dev version` prints OpenSSL 3.5 or later, and
+- [x] `docker run --rm --entrypoint openssl ritenoar-agentrite-sandbox-dev version` prints OpenSSL 3.5 or later, and
   `docker run --rm --entrypoint curl ritenoar-agentrite-sandbox-dev -sS
   https://pq.cloudflareresearch.com/cdn-cgi/trace` prints the line `kex=X25519MLKEM768` (R2)
-- [ ] With `pq.cloudflareresearch.com` added for the check alone to the `ALLOWLIST` of `sandbox/compose.project.yml`,
+- [x] With `pq.cloudflareresearch.com` added for the check alone to the `ALLOWLIST` of `sandbox/compose.project.yml`,
   and the line removed again without being committed, `./sandbox-dev.sh --in-place curl -sS
   https://pq.cloudflareresearch.com/cdn-cgi/trace` prints `kex=X25519MLKEM768` through the egress proxy (R2)
 
@@ -88,4 +88,4 @@ These are made on the host, where Docker is, and their results are logged in `re
 
 - [x] `feature-0128` The plan, with its entry in `record.md`
 - [x] `feature-0128` The image on trixie and the documents that name it
-- [ ] `feature-0128` The record of the checks on the host
+- [x] `feature-0128` The record of the checks on the host

@@ -65,5 +65,18 @@ timestamp: 2026-12-03T11:45:08Z
   `.reviews/0128-post-quantum-tls-in-the-sandbox/review-round-2.md`. Independently ran `npm test`: 2079 passed,
   0 failed, 34 skipped; `npm run check-changes` and the delta whitespace check passed. Docker-dependent tests and
   the six host verification items remain unverified here. The status stays `in-progress`
+- 2026-12-03T16:21:43Z [Claude Code, anthropic/claude-opus-5-5] as the implementer, ran the checks of
+  "Verification" in `plan.md` at `693b3e5` and ticked them with the commit point of their record. On the Linux host, of
+  `linux/amd64`: `docker buildx build` of the `base` stage succeeded, and of the `base-with-browsers` stage with
+  `PLAYWRIGHT_VERSION=1.59.1` from a project holding only `@playwright/test@1.59.1`, with `install-deps` installing
+  its packages from trixie. `./sandbox-dev.sh --in-place npm test` built the image on Debian 13, its start-up checks
+  passed and the suite reported 2079 passed, 0 failed, 34 skipped. `npm test` on the host reported 2113 passed,
+  0 failed, 0 skipped. In the built image, `openssl version` printed OpenSSL 3.5.9 and curl printed
+  `kex=X25519MLKEM768`, directly and through the egress proxy with `pq.cloudflareresearch.com` added to the
+  `ALLOWLIST` for the check alone and removed again uncommitted. Of `linux/arm64`, the human's agent on an Apple
+  silicon Mac built both stages natively, the second with the same Playwright project, and both succeeded, with
+  `install-deps` reporting no error. The two architectures were built apart, each natively, rather than in one
+  `--platform linux/amd64,linux/arm64` build as the plan writes, since the Linux host has no arm64 emulator. The
+  status stays `in-progress`
 
 ## Amendments
