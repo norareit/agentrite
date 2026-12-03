@@ -46,11 +46,23 @@ export function recordFields(record, recordFile) {
  * @returns {string}
  */
 export function loggedRecord(record, status, entryLines) {
-  const ending = record.includes('\r\n') ? '\r\n' : '\n';
   const lines = record.split(/(?<=\n)/);
   const statusIndex = lines.findIndex((line) => /^status:[ \t]*\S/.test(line));
   lines[statusIndex] = lines[statusIndex].replace(/^(status:[ \t]*)\S.*?(\s*)$/, `$1${status}$2`);
+  return appendedEntry(lines.join(''), entryLines);
+}
 
+/**
+ * The record with the lines of the entry directly after the last entry of `## Log`, or directly after the heading
+ * when `## Log` holds none. Nothing else of the text changes.
+ *
+ * @param {string} record
+ * @param {string[]} entryLines
+ * @returns {string}
+ */
+export function appendedEntry(record, entryLines) {
+  const ending = record.includes('\r\n') ? '\r\n' : '\n';
+  const lines = record.split(/(?<=\n)/);
   const heading = lines.findIndex((line) => /^## Log\s*$/.test(line));
   const next = lines.findIndex((line, index) => index > heading && line.startsWith('## '));
   const end = next === -1 ? lines.length : next;
