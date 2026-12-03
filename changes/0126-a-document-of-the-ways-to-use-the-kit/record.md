@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: in-progress
+status: implemented
 timestamp: 2026-12-01T09:50:40Z
 ---
 
@@ -72,5 +72,6 @@ timestamp: 2026-12-01T09:50:40Z
 - 2026-12-03T00:11:29Z [Claude Code, anthropic/claude-opus-5-5] as the implementer, accepted P1 of the review of
   `ac70dd9`: the approach of `plan.md` now names part 4, and its outline of step 8 begins with the check-out of the
   unit's branch. Only `plan.md` and `record.md` changed. The status is `in-progress`
+- 2026-12-03T00:12:14Z [human] set the unit to implemented, on the review at `ac70dd96df96`. The status is `implemented`
 
 ## Amendments
