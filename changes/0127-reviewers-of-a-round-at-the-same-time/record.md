@@ -21,5 +21,47 @@ timestamp: 2026-12-02T12:36:53Z
   `spec.md` to follow 0125, whose R14 now refuses `stopWhen` on a reviewer step whose review the merger merges, and
   whose R13 now tells the reviewer steps directly before a merger. R2 names the refusal of `stopWhen` in a group, R3
   follows the wording of R13, and R7 no longer judges a step of a group by its `stopWhen`. The status stays `draft`
+- 2026-12-03T22:28:38Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, on `master` at `7fdec9b`, revised
+  `spec.md` on the human's decisions that a role says in its front matter whether it may run in a group, by
+  `parallelizable: true`, that steps of different roles may share a group, and that a merger is required only after
+  a group of two or more reviewers, since only for the reviewer did the kit decide that reviews are merged. Added the
+  role's front matter as R1 to R3, generalized the review turn to a work turn, judged a step of a group by its
+  `stopWhen` again in R10, since a step whose review is not merged may hold one, added R11 on `until` after a group
+  and R16 on `SETUP.md`, renumbered the rest, and added item 2 of "Beyond the request". The status stays `draft`
+- 2026-12-03T22:32:22Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, on `master` at `689bba3`, revised
+  `spec.md` on the human's decision that every role of the kit, and of this repository's `extra-roles/`, states
+  `parallelizable` explicitly. R3 now gives the value of each, `true` for the reviewer and `false` for the others,
+  and the first decision says that the orchestrator checks the line before anything runs but not that a role keeps
+  to it, and why the line stays optional for a project's own roles. The status stays `draft`
+- 2026-12-03T22:36:18Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, on `master` at `81908ae`, revised
+  `spec.md` on the human's decision to take item 2 of "Beyond the request" as a warning rather than a stop. R12 to R15
+  now compare the working tree after the work turns of a group with the one it started on, and show a change as a
+  warning in a frame and a color of its own, again after the end report, and in `warnings` of `state.json`, without
+  stopping the run or changing its exit status. Added the decision behind it, replaced the non-goal of checking a
+  parallelizable role, removed the item from "Beyond the request", and renumbered the requirements after R11. The status
+  stays `draft`
+- 2026-12-03T22:48:05Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, on `master` at `006935c`, revised
+  `spec.md` on the human's decision that a command of the kit makes writing a record entry safe when several steps do it
+  at once, in place of two turns per step of a group. R1 to R5 add `npx agentrite log`, which appends and commits one
+  entry under a lock, and have the reviewer and the review-merger write their entries with it everywhere. A step of a
+  group now runs in one turn, its ask again follows the group, and the check of the working tree takes commits of
+  `record.md` alone as no change. R10 again requires a merger only after two or more reviewers, R23 adds the section of
+  `COMMANDS.md`, the requirements are renumbered, and item 2 of "Beyond the request" now offers the command to the other
+  roles. The status stays `draft`
+- 2026-12-03T23:01:09Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, on `master` at `affd506`, revised
+  `spec.md` on the human's decisions that every entry of `## Log` and `## Amendments` is written with `npx agentrite
+  log`, by a rule of `process.md` and in this unit, that the command takes `--no-commit` with no exception for a step of
+  a group, and that the command adds the variant's phrase itself. The front matter stays a hand edit. R1 to R7 now give
+  the command, its `--message` and `--no-commit`, the rule of `process.md`, and role files and a template of records
+  that say nothing of how an entry is written. Added the decisions behind them, replaced the non-goal of the other
+  roles, removed item 2 of "Beyond the request", and renumbered the requirements after R7. The status stays `draft`
+- 2026-12-03T23:01:38Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, on `master` at `693efc0`, restored
+  item 2 of "Beyond the request" on the human's request, with the note that the human took it and that R6 and R7 hold it
+  in a wider form. The status stays `draft`
+- 2026-12-03T23:04:16Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, on `master` at `ad85eec`, revised
+  `spec.md` on the human's decision that `agentrite log` writes entries of `## Log` only, and that entries of `##
+  Amendments` stay written by hand. R1, R6 and R7 now name `## Log` alone, R5 refuses a frozen unit with a message that
+  points to an amendment, the context, a decision and a non-goal say so, and item 3 of "Beyond the request" offers a
+  command for amendments. The status stays `draft`
 
 ## Amendments
