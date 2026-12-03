@@ -42,9 +42,9 @@ timestamp: 2026-12-03T11:45:08Z
 - 2026-12-03T13:09:54Z [Claude Code, anthropic/claude-opus-5-5] as the planner, at `1911196`, wrote `plan.md`
   against the revised spec. The builds, the start and the checks of the built image are made on the host, where
   Docker is. The status stays `approved`
-- 2026-12-03T14:02:00Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, began the work. The status is
+- 2026-12-03T13:10:19Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, began the work. The status is
   `in-progress`
-- 2026-12-03T14:10:00Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, moved the base stage of
+- 2026-12-03T13:11:31Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, moved the base stage of
   `container/Dockerfile` to `node:26-trixie` and the example of `SANDBOX.md` to JDK 25. `git grep` shows no other
   mention of bookworm or openjdk-17 outside `changes/` and `CHANGELOG.md`. `npm test` in the sandbox reported 2079
   passed, 0 failed, 34 skipped. Not checked: the builds, the start-up checks and the curl key exchange, which need
@@ -55,7 +55,7 @@ timestamp: 2026-12-03T11:45:08Z
   `npm test`: 2079 passed, 0 failed, 34 skipped; `npm run check-changes` and `git diff --check` passed.
   Could not verify the Docker builds, startup checks, Docker-dependent tests or curl key exchange here because
   Docker is unavailable. The status stays `in-progress`
-- 2026-12-03T14:30:00Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, accepted finding P1 of
+- 2026-12-03T13:14:30Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, accepted finding P1 of
   `review-round-1.md` by the definition of the orchestrator, not as a decision of the human: ticked the commit point of
   the image and documents in `plan.md`, which `aee2cb4` holds. The host verification and the record commit of its
   results stay unticked. The status stays `in-progress`
