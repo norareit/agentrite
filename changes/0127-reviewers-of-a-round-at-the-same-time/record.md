@@ -97,5 +97,9 @@ timestamp: 2026-12-02T12:36:53Z
 - 2026-12-03T23:41:08Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, on `master` at `df723cd`, recorded
   in `spec.md`, on the human's decision, that the check of the working tree takes every commit that changes `record.md`
   alone as one of `log`, in the decision on the warning and as a non-goal. The status stays `draft`
+- 2026-12-03T23:43:10Z [OpenCode, openai/gpt-6.2-sol] as the spec-reviewer, reviewed `spec.md` and `record.md` at
+  `fd1a6b5` on `master` as a delta from `3a43196`. The verification of F8 and F10 to F14 and findings F15 to F17 are in
+  `.reviews/0127-reviewers-of-a-round-at-the-same-time/spec-review-2026-12-03T234244Z-openai-gpt-6.2-sol.md`.
+  Live harness behavior under parallel execution could not be checked because the feature is not implemented.
 
 ## Amendments
