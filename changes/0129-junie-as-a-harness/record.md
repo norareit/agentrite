@@ -1,0 +1,24 @@
+---
+kind: feature
+status: draft
+timestamp: 2026-12-03T17:40:29Z
+---
+
+# 0129 Junie as a harness
+
+## Log
+
+- 2026-12-03T17:40:29Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, on `master` at `05d0006`, on the
+  human's request to add Junie CLI and Antigravity CLI as harnesses, as two units, with 0130 for Antigravity CLI.
+  Read `scripts/agentrite-harness.mjs`, `scripts/harnesses/codex.mjs`, "Adding a harness" of `CONTRIBUTING.md`,
+  "Where things are kept on the host" and "Reaching more hosts" of `SANDBOX.md`, and unit 0100. Checked Junie on the
+  host and in throwaway containers of `node:26-trixie` as a user who is not root, with a DNS resolver that logged the
+  names looked up and with the human's token: the npm package's `postinstall` and shim, the installer pinned at
+  build 4231.3, `--help`, runs without a login, with an unknown model and an unknown agent, review runs on
+  `gemini-4-neon` in `json` and `json-stream`, a resumed session, a shell command, a run with
+  `resources.jetbrains.com` blocked, a run in an untrusted and a trusted project with instructions in `AGENTS.md`,
+  `.junie/AGENTS.md`, `.junie/guidelines.md` and an imported file, a custom agent in `.junie/agents/`, and a run
+  without the token after one with it. The human decided the pointer in `.junie/AGENTS.md` and one token for all
+  projects in a file of the developer's. Wrote `spec.md`. The status is `draft`
+
+## Amendments
