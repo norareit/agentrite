@@ -67,5 +67,18 @@ timestamp: 2026-12-02T12:36:53Z
   at `86f38ee` on `master`. Findings F1 to F9 are in
   `.reviews/0127-reviewers-of-a-round-at-the-same-time/spec-review-2026-12-03T230902Z-openai-gpt-6.2-sol.md`.
   Live harness behavior under parallel execution could not be checked because the feature is not implemented.
+- 2026-12-03T23:23:59Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, on `master` at `b8075a0`, revised
+  `spec.md` on the findings of the spec review at `86f38ee`, each of which was checked against the code and documents it
+  names and held. On the human's decisions: `F1` fixed in R12 and R14, where the look-back of a merger counts a group as
+  its reviewer steps and goes on past it; `F2` fixed in R12, which refuses two steps of a group of the same role,
+  harness and model; `F3` fixed in R24, where a resume after a repeat that ran out reruns the steps of the group whose
+  outcome kept `until` from holding; `F4` fixed in R23 and R24, where the end report gives the details of every step of
+  the group that stops the run and a resume gives its `--prompt` to every step it reruns; `F5` fixed in R24, where a
+  resume reruns the whole group when the tree outside the unit's directory changed; `F7` fixed in R4 and R25, where
+  `approve`, `cancel` and `complete` take the same lock and a call waits at most 60 seconds; `F8` fixed in R3, where a
+  commit with `--message` holds its entry alone and leaves other uncommitted changes as they were. As the only readings
+  that work: `F6` fixed in R18, which compares with the tree as it was when the group started, and `F9` fixed in a new
+  R28 on "With several reviewers" of `WORKFLOWS.md`. Added the decisions behind them and widened the non-goal on other
+  writers. The status stays `draft`
 
 ## Amendments

@@ -44,13 +44,16 @@ steps of a group on different models never share a session.
 2. With `--message`, the command commits `record.md` alone, on the branch checked out, with the prefix of the unit's
    commits, a space and `<subject>` as its message. With `--no-commit` it commits nothing, and leaves the entry to be
    committed by whoever called it, with other changes, as an edit of the status or of a spec.
-3. When `record.md` holds an uncommitted change before the command appends, a command with `--message` appends its
-   entry and commits nothing, and says so and why on standard output, since a commit would put that change under
-   its message.
-4. Calls of the command in one working tree run one after another: a call that finds another under way waits until
-   it has ended, and then appends after the entry the other appended. No entry is lost and no call fails because
-   another runs at the same time. A call that has waited 60 seconds refuses, and its message names the lock it waited
-   for and says what to do when no other call of the command runs.
+3. With `--message`, the commit holds the unit's `record.md` as the commit checked out holds it, with the entry
+   added and nothing else. A change of `record.md` that was not committed before the command, as an entry of a call
+   with `--no-commit` or an edit of the status, stays uncommitted and out of the commit, and the working tree's
+   `record.md` holds it and the entry, the entry directly after its last entry of `## Log`.
+4. Calls of the command in one working tree, and calls there of `approve`, `cancel` and `complete`, run one after
+   another under one lock: a call that finds another under way waits until it has ended, and then reads `record.md`
+   as the other left it, so that no change of one call is lost to another. A call waits at most 60 seconds: one that
+   has waited so long refuses, writes nothing and commits nothing, and its message names the lock it waited for and
+   says what to do when no other call runs. An edit of `record.md` by hand while a call runs is outside the usage
+   this supports.
 5. The command refuses, writes nothing and commits nothing, with a message that names what is wrong, when the unit is
    not found, its `record.md` has no `## Log` heading or no `kind` it has a prefix for, the unit's status is
    `implemented` or `cancelled`, in which case the message says that an entry of a frozen unit is an amendment, written
@@ -82,16 +85,21 @@ steps of a group on different models never share a session.
 
 ### The definition
 
-11. A definition may hold a group, an item `{ "parallel": { "steps": [...] } }` whose `steps` is a list of two or more
-   steps. A group stands in `steps` of the definition or in `steps` of a repeat, and holds no repeat and no group.
-   The steps of a group may be of different roles.
-12. Every step of a group has a role that is parallelizable, and a group that holds two or more steps of the role
-    `reviewer` is directly followed, in its list, by a step of the review-merger. A definition that breaks this is
-    refused before anything runs, in the form of the refusals of a definition that `ORCHESTRATOR.md` gives, as is a
-    group of fewer than two steps, and, by 0125's R14, a reviewer step whose review the merger merges that holds
-    `stopWhen`. The message of a step whose role is not parallelizable names the step's `role` and the role file, and
-    says that its front matter holds no `parallelizable: true`. The message of a group without its merger names the
-    group and says that its reviewers need a review-merger directly after it.
+11. A definition may hold a group, an item `{ "parallel": { "steps": [...] } }` whose `steps` is a list of two or
+    more steps. A group stands in `steps` of the definition or in `steps` of a repeat, and holds no repeat and no
+    group. The steps of a group may be of different roles.
+12. Every step of a group has a role that is parallelizable, no two steps of a group have the same role, harness and
+    model, and a group that holds two or more steps of the role `reviewer` is directly followed, in its list, by a
+    step of the review-merger. The reviewer steps a review-merger merges are those of the items directly before it,
+    a group counting as its reviewer steps, back to the first item that is neither a reviewer step nor a group that
+    holds one. A step of the review-merger with no such reviewer step directly before it is refused, as 0125 refuses
+    one. A definition that breaks this is refused before anything runs, in the form of the refusals of a definition
+    that `ORCHESTRATOR.md` gives, as is a group of fewer than two steps, and, by 0125's R14, a reviewer step whose
+    review the merger merges that holds `stopWhen`. The message of a step whose role is not parallelizable names the
+    step's `role` and the role file, and says that its front matter holds no `parallelizable: true`. The message of
+    two steps of a group of the same role, harness and model names both, and says that they would share one session.
+    The message of a group without its merger names the group and says that its reviewers need a review-merger
+    directly after it.
 
 ### Running a group
 
@@ -101,8 +109,8 @@ steps of a group on different models never share a session.
     every step of the group has ended.
 14. Every step of a group is told, in its prompt, that other steps run at the same time in the same working tree, and
     that it changes no file that git tracks and commits nothing, except for the commits of entries of `record.md` that
-    `npx agentrite log` makes. A reviewer step of a group directly followed by a step of the review-merger is also told
-    that the review-merger merges its review, as 0125's R13 tells the reviewer steps directly before one.
+    `npx agentrite log` makes. A reviewer step of a group that a review-merger merges, by R12, is also told that the
+    review-merger merges its review, as 0125's R13 tells the reviewer steps directly before one.
 15. A step of a group that is to be asked again for its outcome, by the cases of "How a run ends", is asked again
     once every step of the group has ended, in the order of the group, each ask again numbered after the steps of the
     group. A step of a group that stops the run lets the other steps of the group end, and their asks again run, and
@@ -116,10 +124,11 @@ steps of a group on different models never share a session.
 ### The check of the working tree
 
 18. When every step of a group has ended, and before any ask again of it, the command compares the working tree with
-    the one the group started on. It differs when a commit made since changes a file other than the unit's
-    `record.md`, or when a path that git does not ignore differs from the commit `HEAD` names. A tree that differs is
-    a warning of the group. It stops no run, changes no exit status and no outcome, and the run goes on as it would
-    without it.
+    the one the group started on, as it was when the group started. It differs when a commit made since changes a
+    file other than the unit's `record.md`, or when a path that git does not ignore has another state or content than
+    it had when the group started. A path that was changed before the group started, and that the group left as it
+    was, is no change. A tree that differs is a warning of the group. It stops no run, changes no exit status and no
+    outcome, and the run goes on as it would without it.
 19. A warning names the steps of the group, by their numbers and roles, says that their roles are parallelizable and
     the working tree changed while they ran, and gives each commit that changes another file than `record.md` and
     each path that differs, at most 20 in all, with how many more there are when there are more.
@@ -138,20 +147,31 @@ steps of a group on different models never share a session.
     `--follow` so does every message and tool call it prints of one, so that the steps can be told apart. A step's
     lines before and after it are printed when they happen.
 23. `state.json` holds, while a group runs, which steps of it are running, and the end report lists every step of
-    the group, in the order of its numbers.
-24. A resume of a run that a step of a group stopped reruns the group, every step of it that did not end without
-    stopping the run, with the same requirements as a first run of the group. A step of the group that ended without
-    stopping the run is not rerun, and its outcome stands.
+    the group, in the order of its numbers. When a step of a group stopped the run, the end report gives, in place of
+    those of the step that ran last, the summary, the questions, the proposed declines and the blocking findings
+    still open of every step of the group that stops the run by the cases of "How a run ends", each under its step's
+    number. When a repeat ran out after a group, it gives the blocking findings still open of every step of the group
+    whose outcome kept `until` from holding, each under its step's number.
+24. A resume of a run that a step of a group stopped, or that a repeat stopped by running out after a group, reruns
+    steps of the group, with the same requirements as a first run of the group, and keeps the outcomes of the others,
+    which stand as their steps' outcomes. After a stop by a step, it reruns every step that did not end without
+    stopping the run. After a repeat that ran out, it reruns every step whose outcome kept `until` from holding. When
+    the commit checked out when the resume starts has another tree outside the unit's directory under `changes/` than
+    the commit the group started on, the resume reruns every step of the group and keeps no outcome. The `--prompt`
+    of the resume goes to every step it reruns.
 
 ### The documents
 
 25. `COMMANDS.md` gives `agentrite log` a row in its table and a section, with every argument, its refusals and its
-    exit statuses by "Exit statuses".
+    exit statuses by "Exit statuses", and its sections of `approve`, `cancel` and `complete` say that they wait for
+    the lock and refuse as R4 gives.
 26. `ORCHESTRATOR.md` says what R11 to R24 say, in its sections on the definition, the outcome of a step, how a run
     ends and what `.orchestrator` holds, and gives a definition that runs two reviewers in a group followed by the
     review-merger.
 27. "Replacing a role or the standards" of `SETUP.md` says what R8 and R9 say: that the front matter may hold the
     line, what a role says by it, and that a role without it is not run in a group.
+28. "With several reviewers" of `WORKFLOWS.md` gives the reviewers of a round in a group followed by the
+    review-merger, and says that they run at the same time.
 
 ## Decisions
 
@@ -166,7 +186,8 @@ steps of a group on different models never share a session.
   in `process.md`, so no role file says how an entry is written, and a role that runs in a group needs no word of
   its own to stay out of the way of the others. The alternative was to have only the reviewer and the merger use the
   command, which put the same instruction in two role files and left every other role writing by hand. The check of
-  an uncommitted `record.md` moves out of the reviewer's role file into the command. The front matter stays a hand
+  an uncommitted `record.md` leaves the reviewer's role file, since the command commits its entry alone whatever else
+  `record.md` holds. The front matter stays a hand
   edit, so that the command needs no rules on which status may follow which, which `approve`, `cancel` and
   `complete` keep
 * **Only log entries.** Amendments are rare, written once a unit is frozen, and never by steps at the same time, so
@@ -182,6 +203,14 @@ steps of a group on different models never share a session.
   of those forms, as the `Blocking findings:` sentence. The command adds the instant, who made it and the role, which
   every entry has, and leaves the text and the subject of the commit to the role, so that no form moves out of the
   role files
+* **A commit of an entry holds that entry alone.** A call that found `record.md` changed could have appended and
+  committed nothing, but in a group one uncommitted change would then leave the entry of every later step
+  uncommitted, against the roles that require it committed. Committing the record as the commit checked out holds it,
+  with the entry added, commits every entry whatever else is uncommitted, and puts no change of another under it
+* **One lock for every command that writes `record.md`.** `approve`, `cancel` and `complete` read, change and commit
+  `record.md` as `log` does, and a cancellation may come on a unit's branch while the unit is in progress, so a lock
+  that only `log` took could let one of them overwrite an entry. They share their code with `log`, so taking the same
+  lock costs little. An edit by hand cannot take a lock, and is left outside the supported usage
 * **The lock waits and then refuses.** Entries are written in seconds, so a call that waits 60 seconds has met a lock
   that a call left behind when it was killed, and a message that names the lock lets the human clear it
 * **The role says whether it can run in a group.** Whether a role writes to the tree while it works is known to
@@ -195,6 +224,15 @@ steps of a group on different models never share a session.
   the kit and of this repository states its value, so that a reader of the file sees it rather than having to know
   the default. The line is in the role file rather than in `agentrite.json`, so that it travels with the file, and a
   project that replaces the kit's reviewer with a file of its own decides it for its own file
+* **A group counts as its reviewers for the merger.** 0125 merges the reviewer steps directly before a merger, back
+  to the first item that is not one. A group of reviewers before a merger is the same round of reviews, so the
+  look-back takes its reviewer steps and goes on past it, and a reviewer step before the group is merged with them,
+  as it would be in sequence. The alternative was to merge the group alone and refuse a reviewer step before it,
+  which made the two forms of a round mean different things
+* **No two steps of a group share a role, harness and model.** 0125 keeps one session per role, harness and model,
+  and two steps that ran at the same time cannot continue one session, nor can an ask again or a resume tell which of
+  them to continue. Running one model twice in one round adds little, so the definition is refused rather than the
+  sessions kept apart by the step's place
 * **A merger is required only after two or more reviewers.** The kit wrote the reviewer and decided in 0125 that the
   reviews of a round are merged into one, so a group of reviewers without a merger is a mistake the kit knows of,
   and it is refused. How the results of the steps of other roles go together is for whoever wrote those roles to
@@ -217,6 +255,13 @@ steps of a group on different models never share a session.
   judged on all of them, and a round ends only when none of the work done at the same time left what `until` asks
   to be gone. Judging only the last step of the group by its number would make the order of the group decide which
   findings end a round
+* **A stop of a group shows and resumes every step it concerns.** A run stopped by one step of a group may hold
+  questions, declines and findings of several, and the end report shows them all, each by its step, rather than
+  those of the step that ran last, which may have ended well. A resume reruns the steps that stopped the run, or that
+  kept `until` from holding when a repeat ran out, so that it always has work to clear the stop, and gives its
+  `--prompt` to each. A kept outcome is of the code the group saw, so when the code outside the unit's documents
+  changed before the resume, the whole group runs again, and the merger does not merge a review of other code or
+  leave one out
 * **A failed step lets the others end.** Stopping them at once would throw away work that is nearly done, which the
   resume would have to do again. They end, and the resume reruns only the steps that did not end without stopping
   the run
@@ -226,7 +271,8 @@ steps of a group on different models never share a session.
 * Setting the status, or any other field of the front matter, with `agentrite log`
 * Writing an entry of `## Amendments` with `agentrite log`, or with a command at all
 * Forbidding `--no-commit` to a step of a group
-* Making git commands other than the calls of `agentrite log` wait for one another
+* Making git commands, or edits by hand of `record.md`, wait for the calls of `log`, `approve`, `cancel` and
+  `complete`
 * Editing or removing an entry with a command
 * Stopping a run when a group changed the working tree, and telling which step of the group changed it
 * Combining the results of steps of roles other than the reviewer, or requiring anything after a group of them
