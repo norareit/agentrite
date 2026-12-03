@@ -1,0 +1,166 @@
+# 0130 Antigravity CLI as a harness
+
+## Context
+
+The kit knows three harnesses, and unit `0129-junie-as-a-harness` adds Junie as a fourth, widening the contract for a
+harness that the image installs with its vendor's installer rather than from npm. The human wants Google's Antigravity
+CLI, `agy`, added as well, so that a step of the orchestrator can run on Gemini models billed to a Google AI
+subscription rather than per token.
+
+Google's terms allow this use. The Antigravity FAQ and section 6 of its Additional Terms, as rewritten on 2026-12-01,
+permit running the unmodified CLI headless with `agy -p`, also as a tool or a subagent of another harness. They forbid
+using its credentials in other software, modifying or bypassing the CLI, using it as a raw model proxy for another
+agent loop, and sharing one subscription across users. The orchestrator gives `agy` a task and takes its result, and
+`agy` runs its own loop with its own tools, which is the use the FAQ names as allowed. Section 5 says Google uses the
+interactions to improve its products unless telemetry is turned off, which is a setting of the account and has no key
+in the CLI's settings file.
+
+The human's session checked `agy` 1.5.23 on the host and in throwaway containers of `node:26-trixie`, with a DNS
+resolver that logged every name looked up, as a user who is not root, logged in to a free Google account of the
+human's, which offers the model `gemini-4-hydrogen`:
+
+* **Installing.** `agy` is not on npm. The installer, `https://antigravity.google/cli/install.sh`, reads a manifest of
+  the latest release for the platform from a Cloud Run service, with its version, its URL on `storage.googleapis.com`
+  and its SHA-512, checks the download against the SHA-512, and places one binary of about 270 MB at
+  `~/.local/bin/agy`, or in the directory `--dir` names. It takes no version: the manifest names only the latest. An
+  undocumented list of releases on the same service names every version, and no checksum of an older one was found.
+  `agy --version` prints the version alone, as `1.5.23`
+* **Updates.** The binary updates itself in the background. `AGY_CLI_DISABLE_AUTO_UPDATE=true` turns that off
+* **Login.** Without a login, a run prints a Google OAuth URL whose callback is
+  `https://antigravity.google/oauth-callback`, which shows a code in the browser, and waits for the code to be pasted.
+  It does so with no terminal and with stdin from `/dev/null` too, contrary to its documentation, and failed after 60
+  seconds. With no keyring in the container, it keeps the login in `~/.gemini/antigravity-cli/antigravity-oauth-token`,
+  JSON of mode 600 with a refresh token, refreshes the token itself through `oauth2.googleapis.com` and writes it back
+  to the file. Its log names the account and holds no token
+* **Hosts.** Runs contacted `daily-cloudcode-pa.googleapis.com`, `aicode.googleapis.com`, `www.googleapis.com`,
+  `oauth2.googleapis.com` for the refresh, `play.googleapis.com` and `lh3.googleusercontent.com`, and worked with the
+  last two blocked
+* **Instructions.** In a directory it does not trust, `agy` read both `AGENTS.md` and `.agents/AGENTS.md`, and inlined
+  a file named by a line `@[label](path)`, relative to the file that names it. Its documentation caps a rules file at
+  24,000 bytes and all rules at 20,000 tokens. `process.md` and the kit's standards are 17,706 bytes together
+* **Agents.** A file `.agents/agents/<name>.md` with `name` and `description` in its front matter is a custom agent,
+  and `--agent <name>` starts the main session as it. Its documentation says a custom agent has the tools its `tools`
+  lists, none by default, and that an unknown tool name may make it hang. A custom agent without `tools` could not run
+  a command. Its own agents are `research`, `browser` and `self`. An unknown agent exits `1` with
+  `unknown agent "<name>" (available: ...)`
+* **Headless runs.** `agy -p <prompt>` runs headless. `--output-format json` prints one object with
+  `conversation_id`, `status`, `response`, `error` and `usage`. `--output-format stream-json` prints one object per
+  line: `{"event":"init","conversation_id":...}` first, then `step_update` objects with a `step_type` of
+  `user_input`, `agent_response`, `tool` or `checkpoint`, a `state` of `ACTIVE` or `DONE` and, for a tool, `tool_info`
+  with its `name`, `parameters`, `output` and `error`, and a `result` object with `status`, `response` and `error`.
+  `--conversation <id>` continues a conversation
+* **Permissions.** Without a mode, `agy -p` ran a command and wrote a file without asking. In `--mode plan` it refused
+  a command, and the run exited `0` with `status` `SUCCESS` and an empty response, the refusal named only on stderr.
+  `--dangerously-skip-permissions` approves every tool. In one run a command of `agy` failed with
+  `fork/exec /home/spike/.local/bin/agy: operation not permitted`, which was not explained
+* **Model and effort.** `agy models` lists a model per effort, as `gemini-4-hydrogen-high`, and the base name
+  `gemini-4-hydrogen` takes `--effort` with `low`, `medium`, `high`, `xhigh` or `max`. A model with an effort in its
+  name and a different `--effort` exits `1` naming the conflict. `agy usage` shows what is left of the quota
+* **Hook.** A `Stop` hook in `~/.gemini/config/hooks.json` runs a command when the agent's loop ends
+
+The human decided that the image installs the latest release, checked against the manifest's SHA-512, rather than the
+host's version through the undocumented list, and that a run starts in a role through the opening words of its
+prompt, as Codex does, rather than through a wrapper that lists tools.
+
+## Requirements
+
+1. A module of its own implements `HARNESS_CONTRACT` for Antigravity CLI, named `agy` and titled `Antigravity CLI`, and
+   stands in `HARNESSES` after `junie`. A project can name `agy` in `harnesses`, and every command that goes over the
+   harnesses takes it as it takes the others
+2. An `agy` wrapper is `.agents/agents/<role>.md`, Markdown with front matter that `agy` reads, with `name` the role's
+   name, `description` the role file's description, `mainAgent: false`, and a `tools` list of the tools `agy` names
+   for reading, searching and editing files and for running and following commands, each a name of the release the
+   image holds, and the body every wrapper holds. `refresh` keeps a `model:` line a project pinned in its front
+   matter. `research`, `browser` and `self` are `agy`'s own agents, which a role of a project cannot take
+3. `.agents/AGENTS.md` is `agy`'s instruction file. `init` writes it where it is missing, importing each file
+   `.agentrite/instructions.md` lists with a line `@[<label>](<path>)` relative to `.agents/`, and `init` and `refresh`
+   print for it what they print for the instruction files of the other harnesses
+4. `start.command` is `agy`, `start.skipPermissions` is `--dangerously-skip-permissions`, and the effort is given as
+   `--effort=<level>`. A run starts in a role through the opening words of its prompt, which name the role and its
+   file, as for Codex
+5. A headless run of `agy` is `agy -p` with `--output-format stream-json`. The conversation is read from the
+   `conversation_id` of the `init` line, and a later run of the same conversation continues it with
+   `--conversation <id>`. The final response is the `response` of the `result` line
+6. The errors of a headless run are the `error` of the `result` line, with its `status` when that is not `SUCCESS`,
+   and the `error` of a `tool` step that ended the run. A run that is not logged in fails within a time the kit sets,
+   with an error that says `agy` is not logged in, and does not wait for a code
+7. `--follow` shows each `tool` step of an `agy` run by its `tool_info.name` when it is `DONE`, and the final
+   response. `refused` of an `agy` run is always empty
+8. The image of a project that names `agy` holds the latest `agy` release, checked against the SHA-512 of the vendor's
+   manifest, and the build fails when the check fails. A start prints a line when the host holds another version of
+   `agy` than the image. The agent of a run starts it as `agy`, and the binary is not under a directory mounted from
+   the host
+9. In the sandbox, `agy` does not update itself. A run started with `--skip-permissions` reads and writes `/work` and
+   runs commands in it without a question
+10. `.gemini` in the agent's home is `agy`'s log directory, mounted from the project's log directory on the host as
+    the other harnesses' are, and holds its login, which survives a container and is refreshed in place
+11. A developer logs `agy` in inside the sandbox by pasting the code its login prints, with no callback from the
+    browser into the container, and `SANDBOX.md` says how
+12. The allowlist admits, for `agy`, `daily-cloudcode-pa.googleapis.com`, `aicode.googleapis.com`,
+    `www.googleapis.com` and `oauth2.googleapis.com`, each with its reason, in a project that names `agy`, and admits
+    neither `play.googleapis.com` nor `lh3.googleusercontent.com` for it
+13. With `"bell": true`, `agy` in the sandbox rings the bell through the sandbox's bell script when its loop ends
+14. The sandbox's check of a commit message's trailers refuses any trailer `agy` adds of its own to a commit message
+15. In a project that does not name `agy`, nothing changes: the files `init` and `refresh` write, the image, the
+    allowlist, the mounts and what a start prints
+16. This repository's own files at its root are as before this unit: its `agentrite.json` does not name `agy`, and the
+    root holds no `.agents/`
+17. The places of "Adding a harness" outside the module name `agy` where they name each harness, as requirement 18 of
+    unit 0129 lists them. `SETUP.md` says that Google's terms allow `agy` headless as a subagent of another harness and
+    forbid its credentials in other software and sharing a subscription, and that telemetry is turned off in the
+    account, with `/config` in an interactive `agy`. `SANDBOX.md` names `agy`'s log directory and login, its hosts,
+    and that the image holds the latest release and not the host's version
+18. The tests cover `agy` as the existing tests cover the other harnesses: its module's own readings, its command
+    lines, its wrapper as written, recognized and refreshed, its instruction file in `init` and `refresh`, its
+    headless readings of the lines printed above, its version read from `1.5.23`, the check of the download, the line
+    a start prints for another version on the host, and the sandbox's cases that go over `HARNESSES`
+
+## Decisions
+
+* **The latest release, checked, not the host's version.** The human chose it. The vendor's manifest names only the
+  latest release with its SHA-512, so the host's version could only be fetched through an undocumented list and a URL
+  pattern, without a checksum, and could break without notice. The cost is that the image's `agy` may differ from the
+  host's, which a start says, and that a rebuild may bring a newer `agy` than the one the developer tried. Unit
+  `0027-harness-versions-follow-the-host` made the other harnesses follow the host; `agy` is the exception
+* **A role through the opening words, as for Codex.** The human chose it over starting the main session as a custom
+  agent. A custom agent has only the tools its file lists, and a tool name the release does not know may make it hang,
+  so a wrapper that a run starts as would tie every run to a list of tool names that changes with the releases. The
+  main agent keeps all its tools. The wrappers are still written, for an interactive session that hands work to a
+  role as a subagent, and only there does their list of tools matter
+* **The instructions are imported in `.agents/AGENTS.md`.** `agy` inlines an import, as Claude Code does, so the kit's
+  instructions are in its context rather than read when told to. `.agents/AGENTS.md` rather than the project's
+  `AGENTS.md`, because the root `AGENTS.md` is the project's own and every harness reads it. The kit's instructions
+  fit `agy`'s limit of 24,000 bytes a file. A project whose own standards file takes the sum past it would have them
+  cut, which `agy` documents and the kit does not check
+* **A login through the pasted code.** It needs no callback into the container, as "Adding a harness" of
+  `CONTRIBUTING.md` asks of a harness's login, and `agy` keeps the login in a file of its log directory, as Codex keeps
+  its own, so it is per project
+* **A run that is not logged in is ended by the kit.** `agy` waits for a code even with no terminal, so a headless run
+  in the orchestrator would otherwise hang until the code's own timeout, with no message the kit reads
+* **`refused` is empty.** In the sandbox the kit runs `agy` with `--dangerously-skip-permissions`, and without it a
+  refusal is printed on stderr only, which the contract does not read. A run in `plan` mode that is refused a tool
+  therefore reads as successful, as a limit
+* **Telemetry is the developer's.** It is a setting of the Google account, which the kit cannot set, so the kit says
+  where it is and leaves it
+* **The adversary is the agent in the container, as for the sandbox as a whole.** This unit does not defend against a
+  compromised installer or binary of `agy`, against what `agy` does in `/work` with `--dangerously-skip-permissions`,
+  which the sandbox is for, nor against the agent reading the login in its log directory, as for every harness
+* **This unit is built after 0129**, whose widened contract it uses for a harness the vendor's installer installs
+
+## Non-goals
+
+* Pinning `agy` to a version, or to the host's version
+* `agy` with an API key, Google Cloud's application default credentials or Gemini Enterprise
+* Its remote agents, its remote control, its ACP server, its plugins and its browser tools
+* Turning off telemetry for the developer, or checking that it is off
+* A model of `agy` in the default orchestrator, or in `templates/project/agentrite.json`
+* Reading a refusal from `agy`'s stderr
+* Checking the size of the instructions against `agy`'s limits
+
+## Beyond the request
+
+1. **A start warns when `agy` is not logged in.** A start of the sandbox in a project that names `agy` prints a line
+   when the log directory holds no login file. It costs a check of a file and a test. Without it, the developer finds
+   out from the first run's error, which requirement 6 makes clear
+2. **`agy usage` in `SANDBOX.md`.** A line says that `agy usage` shows what is left of the subscription's quota. It
+   costs a line. Without it, a developer finds the command in `agy`'s help
