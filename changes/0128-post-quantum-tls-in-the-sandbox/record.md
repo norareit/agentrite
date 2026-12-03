@@ -39,5 +39,8 @@ timestamp: 2026-12-03T11:45:08Z
   older than its Debian 13 support may fail to build the image. Corrected the timestamp of the specifier's entry of
   the revision of requirement 4, which was written by hand later than the approval it preceded. The status stays
   `approved`
+- 2026-12-03T13:09:54Z [Claude Code, anthropic/claude-opus-5-5] as the planner, at `1911196`, wrote `plan.md`
+  against the revised spec. The builds, the start and the checks of the built image are made on the host, where
+  Docker is. The status stays `approved`
 
 ## Amendments
