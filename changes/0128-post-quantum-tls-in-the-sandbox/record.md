@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: draft
+status: approved
 timestamp: 2026-12-03T11:45:08Z
 ---
 
@@ -17,5 +17,6 @@ timestamp: 2026-12-03T11:45:08Z
 - 2026-12-03T12:04:10Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, on `master` at `9ff45aa`, revised
   requirement 4 on the human's decision that the example of `SANDBOX.md` installs JDK 25, the newer of the two JDKs
   trixie ships. The status stays `draft`
+- 2026-12-03T12:01:25Z [human] approved the spec. The status is `approved`
 
 ## Amendments
