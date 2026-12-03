@@ -101,5 +101,11 @@ timestamp: 2026-12-02T12:36:53Z
   `fd1a6b5` on `master` as a delta from `3a43196`. The verification of F8 and F10 to F14 and findings F15 to F17 are in
   `.reviews/0127-reviewers-of-a-round-at-the-same-time/spec-review-2026-12-03T234244Z-openai-gpt-6.2-sol.md`.
   Live harness behavior under parallel execution could not be checked because the feature is not implemented.
+- 2026-12-03T23:47:10Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, on `master` at `5e1a17c`, revised
+  `spec.md` on the findings of the delta spec review at `fd1a6b5`, each of which was checked and held. As the only
+  readings that work: the rest of `F14` fixed in R25, which requires the rows of the five commands in the table at the
+  top of `COMMANDS.md` to be true; `F15` fixed in R24, where a step of a group keeps the number of the run that first
+  ran the group through every resume; `F16` fixed in R5, where `--message` refuses unless each of the three versions of
+  `record.md` has a `## Log` heading. `F17` waits for the human's decision. The status stays `draft`
 
 ## Amendments

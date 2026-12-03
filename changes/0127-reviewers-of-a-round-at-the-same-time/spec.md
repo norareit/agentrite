@@ -61,7 +61,10 @@ steps of a group on different models never share a session.
    `implemented` or `cancelled`, in which case the message says that an entry of a frozen unit is an amendment, written
    by hand under `## Amendments`, no branch is checked out, both or neither of `--message` and `--no-commit` are given,
    or an argument is empty, holds a line break, or is an `--author` that holds `]` or a `--role` that names no role of
-   `roles` in `agentrite.json`. When the commit fails, `record.md` and the index are as they were before the command.
+   `roles` in `agentrite.json`. With `--message` it also refuses so when `record.md` with a `## Log` heading is missing
+   from any of the three versions R3 adds the entry to, as for a unit whose record is staged and not yet committed,
+   and the message names the version. With `--no-commit` only the working tree's version is read. When the commit
+   fails, `record.md` and the index are as they were before the command.
 6. `process.md` says that every entry of `## Log` is written with `npx agentrite log`, by an agent and by the human
    alike, but for those that `approve`, `cancel` and `complete` write, and that the command adds the variant's phrase
    to it. What `process.md` says of the entries of `## Amendments` stays as it is: they are written by hand, and name
@@ -165,8 +168,10 @@ steps of a group on different models never share a session.
     the commit checked out when the resume starts has another tree outside the unit's directory under `changes/` than
     the commit the group started on, the resume reruns every step of the group and keeps no outcome. A reviewer step
     before the group that a review-merger merges with it, by R12, is not rerun. The `--prompt` of the resume goes to
-    every step it reruns. A rerun step has the number it had in the run the resume resumes, and a kept step has none
-    in the resume: the resume's end report lists it by its number in that run, as kept from it. The asks again of the
+    every step it reruns. A step of a group has, through every resume of the run, the number it had in the run that
+    first ran the group: a rerun step runs under that number, and a kept step, which runs under none, is listed by
+    it in the resume's end report, as kept. A resume of a resume takes the numbers of its group's steps from there
+    too, whether the run it resumes ran a step or kept it. The asks again of the
     rerun steps, and the steps after the group, are numbered after the highest number of the group.
 
 ### The documents
@@ -174,7 +179,8 @@ steps of a group on different models never share a session.
 25. `COMMANDS.md` gives `agentrite log` a row in its table and a section, with every argument, its refusals and its
     exit statuses by "Exit statuses". Its sections and rows of `approve`, `cancel` and `complete` say that they wait
     for the lock and refuse as R4 gives, and the row of `--prompt` of `orchestrate` and its section say that the
-    words go to every step a resume reruns.
+    words go to every step a resume reruns. The rows of `log`, `approve`, `cancel`, `complete` and `orchestrate` in
+    the table at the top of `COMMANDS.md` are true of what this unit makes them do.
 26. `ORCHESTRATOR.md` says what R11 to R24 say, in its sections on the definition, the outcome of a step, how a run
     ends and what `.orchestrator` holds, and gives a definition that runs two reviewers in a group followed by the
     review-merger.
