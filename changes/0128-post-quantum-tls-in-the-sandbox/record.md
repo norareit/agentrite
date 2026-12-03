@@ -78,7 +78,7 @@ timestamp: 2026-12-03T11:45:08Z
   `install-deps` reporting no error. The two architectures were built apart, each natively, rather than in one
   `--platform linux/amd64,linux/arm64` build as the plan writes, since the Linux host has no arm64 emulator. The
   status stays `in-progress`
-- 2026-12-03T16:23:23Z [human] set the unit to implemented, on the review at `947f399` and the checks on the host recorded after
-  it. The status is `implemented`
+- 2026-12-03T16:23:23Z [human] set the unit to implemented, on the review at `947f399` and the checks on the host
+  recorded after it. The status is `implemented`
 
 ## Amendments
