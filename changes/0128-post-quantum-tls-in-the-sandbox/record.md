@@ -18,5 +18,18 @@ timestamp: 2026-12-03T11:45:08Z
   requirement 4 on the human's decision that the example of `SANDBOX.md` installs JDK 25, the newer of the two JDKs
   trixie ships. The status stays `draft`
 - 2026-12-03T12:01:25Z [human] approved the spec. The status is `approved`
+- 2026-12-03T12:23:41Z [Claude Code, anthropic/claude-opus-5-5] as the planner, at `49c7635`, stopped before
+  writing the plan, because requirement 2 does not fit the tree. Its context and requirement 2 have git use the
+  system's OpenSSL, but Debian's git reaches HTTPS through `git-remote-https`, which links `libcurl-gnutls` and so
+  GnuTLS, as `ldd` shows in the bookworm image, and Debian's git depends on `libcurl3-gnutls`. Moving to trixie
+  therefore changes git's key exchange only if trixie's GnuTLS negotiates `X25519MLKEM768` by default, which the
+  specifier's checks did not cover and which could not be checked here, with no Docker and no route to Debian's
+  archive. The spec goes back to the specifier: to check in `node:26-trixie` what git over HTTPS negotiates with a
+  server that offers the hybrid exchange, and to revise requirement 2, its context and "What it defends against" to
+  what holds. Also for the specifier: requirement 1 builds the image with `PLAYWRIGHT_VERSION`, and
+  `npx playwright install-deps chromium` resolves packages by the image's Debian release, so a project on a
+  Playwright release that predates Debian 13 support may fail to build. The spec does not say whether that is a
+  limitation like the one for a project's own `sandbox/Dockerfile`. No `plan.md` is written. The status stays
+  `approved`
 
 ## Amendments
