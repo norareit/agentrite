@@ -30,7 +30,7 @@ classical one.
    server that offers it.
 3. The sandbox starts and its start-up checks pass on the new image, and the kit's test suites pass.
 4. The documents and comments of the repository that name the image's Debian release name trixie, and the example of
-   `SANDBOX.md` installs a JDK package that trixie ships, with the `JAVA_HOME` that package installs to.
+   `SANDBOX.md` installs `openjdk-25-jdk-headless`, with `JAVA_HOME=/usr/lib/jvm/java-25-openjdk-${TARGETARCH}`.
 
 ## Decisions
 
