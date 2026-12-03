@@ -107,5 +107,9 @@ timestamp: 2026-12-02T12:36:53Z
   top of `COMMANDS.md` to be true; `F15` fixed in R24, where a step of a group keeps the number of the run that first
   ran the group through every resume; `F16` fixed in R5, where `--message` refuses unless each of the three versions of
   `record.md` has a `## Log` heading. `F17` waits for the human's decision. The status stays `draft`
+- 2026-12-03T23:48:46Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, on `master` at `7d2973e`, settled
+  `F17` of the delta spec review at `fd1a6b5` as a limitation, on the human's decision: the check of the working tree
+  reads the working tree and not the index, so that only the staging of a change that was there before the group is not
+  warned of. Recorded it in the decision on the warning and as a non-goal of `spec.md`. The status stays `draft`
 
 ## Amendments
