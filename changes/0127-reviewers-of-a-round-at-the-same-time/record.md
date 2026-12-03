@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: approved
+status: in-progress
 timestamp: 2026-12-02T12:36:53Z
 ---
 
@@ -120,5 +120,8 @@ timestamp: 2026-12-02T12:36:53Z
   `git status` and `git commit --only`, as the decision on the command says. Outside a git repository the check of the
   working tree finds no difference and a resume reruns every step of the group, since neither has a commit to compare.
   The entries of this unit are written by hand until part 1 builds `log`. The status stays `approved`
+- 2026-12-04T00:05:00Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, began the work on the unit's branch at
+  `0262e84`, read `spec.md`, `plan.md` and `record.md` in full. The entries of this unit are written by hand until part 1
+  builds `log`. The status is `in-progress`
 
 ## Amendments
