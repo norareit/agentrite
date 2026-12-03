@@ -23,8 +23,8 @@ A project's own `sandbox/Dockerfile` is built on the kit's image, and `SANDBOX.m
 
 The unit makes the TLS connections that curl opens from the sandbox resist decryption, by a future quantum
 computer, of traffic recorded now. It does not change git's HTTPS, which Debian builds on GnuTLS, the TLS stacks the
-harnesses bring of their own, SSH, signatures of any kind, or anything on the host. A server that offers no hybrid exchange is still reached with a
-classical one.
+harnesses bring of their own, SSH, signatures of any kind, or anything on the host. A server that offers no hybrid
+exchange is still reached with a classical one.
 
 ## Requirements
 
