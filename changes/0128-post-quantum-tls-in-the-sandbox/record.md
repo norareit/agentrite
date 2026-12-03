@@ -14,7 +14,7 @@ timestamp: 2026-12-03T11:45:08Z
   move affects projects' own `sandbox/Dockerfile`. Checked in the built image that Node negotiates `X25519MLKEM768`
   and curl `X25519`, and in `node:26-trixie` that its OpenSSL is 3.5.9, that curl negotiates `X25519MLKEM768`, and
   which JDK packages it ships. Wrote `spec.md`. The status is `draft`
-- 2026-12-03T12:04:10Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, on `master` at `9ff45aa`, revised
+- 2026-12-03T12:00:10Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, on `master` at `9ff45aa`, revised
   requirement 4 on the human's decision that the example of `SANDBOX.md` installs JDK 25, the newer of the two JDKs
   trixie ships. The status stays `draft`
 - 2026-12-03T12:01:25Z [human] approved the spec. The status is `approved`
@@ -30,6 +30,14 @@ timestamp: 2026-12-03T11:45:08Z
   `npx playwright install-deps chromium` resolves packages by the image's Debian release, so a project on a
   Playwright release that predates Debian 13 support may fail to build. The spec does not say whether that is a
   limitation like the one for a project's own `sandbox/Dockerfile`. No `plan.md` is written. The status stays
+  `approved`
+- 2026-12-03T13:05:43Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, at `872011a`, revised the spec on
+  the planner's two points and the human's decisions on them. Checked in `node:26-trixie` that git's
+  `git-remote-https` links `libcurl-gnutls`, and that trixie's GnuTLS 3.8.9 negotiates the classical `X25519` with a
+  server that offers `X25519MLKEM768`. Narrowed requirement 2, the context and "What it defends against" to curl,
+  and recorded git's HTTPS as a decision and a non-goal. Recorded as a decision that a project on a Playwright release
+  older than its Debian 13 support may fail to build the image. Corrected the timestamp of the specifier's entry of
+  the revision of requirement 4, which was written by hand later than the approval it preceded. The status stays
   `approved`
 
 ## Amendments
