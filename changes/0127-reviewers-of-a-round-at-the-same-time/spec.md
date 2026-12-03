@@ -44,10 +44,12 @@ steps of a group on different models never share a session.
 2. With `--message`, the command commits `record.md` alone, on the branch checked out, with the prefix of the unit's
    commits, a space and `<subject>` as its message. With `--no-commit` it commits nothing, and leaves the entry to be
    committed by whoever called it, with other changes, as an edit of the status or of a spec.
-3. With `--message`, the commit holds the unit's `record.md` as the commit checked out holds it, with the entry
-   added and nothing else. A change of `record.md` that was not committed before the command, as an entry of a call
-   with `--no-commit` or an edit of the status, stays uncommitted and out of the commit, and the working tree's
-   `record.md` holds it and the entry, the entry directly after its last entry of `## Log`.
+3. With `--message`, the command adds the entry to each of the three versions of the unit's `record.md` and to
+   nothing else of them: the commit holds `record.md` as the commit checked out holds it, with the entry added; the
+   index holds it as the index held it, with the entry added; and the working tree holds it as the working tree held
+   it, with the entry added. A change of `record.md` that was staged before the command stays staged, and one that
+   was only in the working tree stays there, and neither is in the commit. With `--no-commit` the command adds the
+   entry to the working tree's `record.md` alone.
 4. Calls of the command in one working tree, and calls there of `approve`, `cancel` and `complete`, run one after
    another under one lock: a call that finds another under way waits until it has ended, and then reads `record.md`
    as the other left it, so that no change of one call is lost to another. A call waits at most 60 seconds: one that
@@ -77,8 +79,10 @@ steps of a group on different models never share a session.
    the front matter refuses another value of `parallelizable`, and names the file and the values it takes, as it
    refuses a description of another form.
 9. By `parallelizable: true` a role says that it does its work without changing a file that git tracks, and without
-   committing, except for the commits of entries of `record.md` that `npx agentrite log` makes. It may write in paths
-   that git ignores, as its review under `.reviews`.
+   committing, except for the commits of entries of `record.md` that `npx agentrite log` makes with `--message`. It
+   may write in paths that git ignores, as its review under `.reviews`. The command takes `--no-commit` from a step
+   of a group as from any caller, and an entry it leaves uncommitted there is a change of a tracked file that the
+   role said it would not make, which R18 shows as a warning.
 10. Every role file of the kit, and every role file under `extra-roles/` of this repository, holds the line. The
     reviewer's holds `parallelizable: true`, and the specifier's, the planner's, the implementer's, the review-merger's,
     the spec-reviewer's and the security-reviewer's hold `parallelizable: false`.
@@ -125,10 +129,12 @@ steps of a group on different models never share a session.
 
 18. When every step of a group has ended, and before any ask again of it, the command compares the working tree with
     the one the group started on, as it was when the group started. It differs when a commit made since changes a
-    file other than the unit's `record.md`, or when a path that git does not ignore has another state or content than
-    it had when the group started. A path that was changed before the group started, and that the group left as it
-    was, is no change. A tree that differs is a warning of the group. It stops no run, changes no exit status and no
-    outcome, and the run goes on as it would without it.
+    file other than the unit's `record.md`, or when the uncommitted change of a path that git does not ignore,
+    between the working tree and the commit `HEAD` names, is another than the uncommitted change of that path when
+    the group started. An entry that `log` committed leaves no uncommitted change, and a path that was changed before
+    the group started, and that the group left as it was, keeps the change it had, so neither is a change of the
+    tree. A tree that differs is a warning of the group. It stops no run, changes no exit status and no outcome, and
+    the run goes on as it would without it.
 19. A warning names the steps of the group, by their numbers and roles, says that their roles are parallelizable and
     the working tree changed while they ran, and gives each commit that changes another file than `record.md` and
     each path that differs, at most 20 in all, with how many more there are when there are more.
@@ -157,14 +163,18 @@ steps of a group on different models never share a session.
     which stand as their steps' outcomes. After a stop by a step, it reruns every step that did not end without
     stopping the run. After a repeat that ran out, it reruns every step whose outcome kept `until` from holding. When
     the commit checked out when the resume starts has another tree outside the unit's directory under `changes/` than
-    the commit the group started on, the resume reruns every step of the group and keeps no outcome. The `--prompt`
-    of the resume goes to every step it reruns.
+    the commit the group started on, the resume reruns every step of the group and keeps no outcome. A reviewer step
+    before the group that a review-merger merges with it, by R12, is not rerun. The `--prompt` of the resume goes to
+    every step it reruns. A rerun step has the number it had in the run the resume resumes, and a kept step has none
+    in the resume: the resume's end report lists it by its number in that run, as kept from it. The asks again of the
+    rerun steps, and the steps after the group, are numbered after the highest number of the group.
 
 ### The documents
 
 25. `COMMANDS.md` gives `agentrite log` a row in its table and a section, with every argument, its refusals and its
-    exit statuses by "Exit statuses", and its sections of `approve`, `cancel` and `complete` say that they wait for
-    the lock and refuse as R4 gives.
+    exit statuses by "Exit statuses". Its sections and rows of `approve`, `cancel` and `complete` say that they wait
+    for the lock and refuse as R4 gives, and the row of `--prompt` of `orchestrate` and its section say that the
+    words go to every step a resume reruns.
 26. `ORCHESTRATOR.md` says what R11 to R24 say, in its sections on the definition, the outcome of a step, how a run
     ends and what `.orchestrator` holds, and gives a definition that runs two reviewers in a group followed by the
     review-merger.
@@ -195,14 +205,20 @@ steps of a group on different models never share a session.
   log entry cannot be written where an amendment belongs. A command for amendments can be added when one is needed
 * **An entry may be left to its caller to commit.** An entry often belongs in a commit with other changes, as the
   specifier's with its spec, or the implementer's with the status it sets. `--no-commit` lets the caller make that
-  commit. Nothing forbids it to a step of a group: no step has a reason to use it there, and one that did leaves
-  `record.md` changed, which the check of the working tree shows as a warning
+  commit. The command does not refuse it to a step of a group: no step has a reason to use it there, and one that
+  did breaks what its role says by `parallelizable: true`, by leaving `record.md` changed, which the check of the
+  working tree shows as a warning
 * **The command adds the variant's phrase.** It reads the branch checked out, as the roles do, so the phrase cannot
   be forgotten or misspelled, and no role file has to ask for it
 * **The command takes the text whole.** The form of an entry's text belongs to the role file, and commands read some
   of those forms, as the `Blocking findings:` sentence. The command adds the instant, who made it and the role, which
   every entry has, and leaves the text and the subject of the commit to the role, so that no form moves out of the
   role files
+* **An entry goes into every version of the record, and nothing else does.** Adding the entry to the commit, the
+  index and the working tree alike keeps a staged change staged and an unstaged one unstaged, and a later commit of
+  either keeps the entry. The alternative was to refuse while `record.md` had a staged change, as `approve`, `cancel`
+  and `complete` refuse while the unit's directory has any uncommitted change. They can, since the human runs them on
+  committed documents, but `log` is called while work is under way
 * **A commit of an entry holds that entry alone.** A call that found `record.md` changed could have appended and
   committed nothing, but in a group one uncommitted change would then leave the entry of every later step
   uncommitted, against the roles that require it committed. Committing the record as the commit checked out holds it,
@@ -260,8 +276,13 @@ steps of a group on different models never share a session.
   those of the step that ran last, which may have ended well. A resume reruns the steps that stopped the run, or that
   kept `until` from holding when a repeat ran out, so that it always has work to clear the stop, and gives its
   `--prompt` to each. A kept outcome is of the code the group saw, so when the code outside the unit's documents
-  changed before the resume, the whole group runs again, and the merger does not merge a review of other code or
-  leave one out
+  changed before the resume, the whole group runs again. A rerun step keeps its number, so that its files and its
+  row in the end report are found by the number it had, and the gap a kept step leaves is shown as that step, kept
+* **A resume does not reach past the group.** A reviewer step before the group whose review the merger merges with
+  the group's is not rerun when the code changed before the resume, and the merger then leaves its review out, as a
+  review of other code, and names it, as 0125's merger does. Rerunning from the first merged reviewer would make a
+  resume start before the step that stopped, which no resume does today, for a definition that puts a reviewer both
+  before and in a group, which nothing needs
 * **A failed step lets the others end.** Stopping them at once would throw away work that is nearly done, which the
   resume would have to do again. They end, and the resume reruns only the steps that did not end without stopping
   the run
@@ -275,6 +296,7 @@ steps of a group on different models never share a session.
   `complete`
 * Editing or removing an entry with a command
 * Stopping a run when a group changed the working tree, and telling which step of the group changed it
+* Rerunning, on a resume, a reviewer step before a group whose review the merger merges with the group's
 * Combining the results of steps of roles other than the reviewer, or requiring anything after a group of them
 * Saying `parallelizable: true` in any role file of the kit but the reviewer's
 * A working tree of its own for each step of a group

@@ -84,5 +84,15 @@ timestamp: 2026-12-02T12:36:53Z
   `3a43196` on `master` as a delta from `86f38ee`. The verification of F1 to F9 and findings F10 to F14 are in
   `.reviews/0127-reviewers-of-a-round-at-the-same-time/spec-review-2026-12-03T232623Z-openai-gpt-6.2-sol.md`.
   Live harness behavior under parallel execution could not be checked because the feature is not implemented.
+- 2026-12-03T23:39:44Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, on `master` at `925ff25`, revised
+  `spec.md` on the findings of the delta spec review at `3a43196`, each of which was checked and held. As the only
+  readings that work: the rest of `F8` fixed in R9 and the decision on `--no-commit`, which say that the command takes
+  the option from a step of a group and that an entry left uncommitted there breaks the role's word and is warned of;
+  `F10` fixed in R18, which compares the uncommitted change of each path with the one it had when the group started, so
+  that an entry `log` committed is no change; `F14` fixed in R25, which names the rows and sections of `approve`,
+  `cancel`, `complete` and the `--prompt` of `orchestrate`. On the human's decisions: `F11` fixed in R3, where the entry
+  is added to the commit, the index and the working tree alike; `F12` settled as a limitation in R24, a decision and a
+  non-goal, where a reviewer step before the group is not rerun and the merger leaves its review out and names it; `F13`
+  fixed in R24, where a rerun step keeps its number and a kept step is listed as kept. The status stays `draft`
 
 ## Amendments
