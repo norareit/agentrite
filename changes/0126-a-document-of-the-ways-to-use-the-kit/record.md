@@ -69,5 +69,8 @@ timestamp: 2026-12-01T09:50:40Z
   `.reviews/0126-a-document-of-the-ways-to-use-the-kit/review-20261203T000709Z.md`. `npm test` reported 2113 passed,
   none failed or skipped; the change, whitespace and package checks passed. Did not run the documented workflow
   end to end with interactive harness sessions
+- 2026-12-03T00:11:29Z [Claude Code, anthropic/claude-opus-5-5] as the implementer, accepted P1 of the review of
+  `ac70dd9`: the approach of `plan.md` now names part 4, and its outline of step 8 begins with the check-out of the
+  unit's branch. Only `plan.md` and `record.md` changed. The status is `in-progress`
 
 ## Amendments

@@ -4,7 +4,8 @@
 
 The unit adds one document, `WORKFLOWS.md`, at the root of the package, and wires it into the package and the
 documents that name the documents. No command, role or behavior changes. The work falls in three parts, the tests of
-each part before its text.
+each part before its text, and a fourth, added after the human's check of the finished unit, that fixes step 8 of the
+base flow.
 
 1. **The tests.** The suite already judges the documents: `tests/document-links.test.mjs` checks every link between
    the documents it lists, and `tests/package-documents.test.mjs` checks what the package ships. Both learn
@@ -89,8 +90,8 @@ them.
     6. The reviewer, in a session of another harness and model, as `opencode --agent reviewer`
     7. The implementer continued with the reviewer's findings, as `claude --continue`, and 6 and 7 repeated until no
        blocking finding is left
-    8. `npx agentrite complete 0007` on the unit's branch, then `git checkout master` and
-       `git merge feature-0007-<name>`
+    8. `git checkout feature-0007-<name>`, for a reader who is not on the unit's branch, as after a unit run in the
+       sandbox, then `npx agentrite complete 0007`, `git checkout master` and `git merge feature-0007-<name>`
 
    Around the list: that each role may run in a harness and on a model of its own, with the model given as the
    harness takes it; and a paragraph that names `npx agentrite run <role> <harness> <unit>` as the command that
