@@ -112,5 +112,13 @@ timestamp: 2026-12-02T12:36:53Z
   reads the working tree and not the index, so that only the staging of a change that was there before the group is not
   warned of. Recorded it in the decision on the warning and as a non-goal of `spec.md`. The status stays `draft`
 - 2026-12-03T23:50:36Z [human] approved the spec. The status is `approved`
+- 2026-12-03T23:57:22Z [Claude Code, anthropic/claude-opus-5-5] as the planner, wrote `plan.md` against `32d9771` on
+  the unit's branch, in six parts with a commit point each, every task traced to R1 to R28. As the only readings that
+  work: the uncommitted change of the unit's `record.md` in R18 is compared as its changed lines without line numbers,
+  so that an entry that `log` added to both the commit and the working tree is no change of an earlier hand edit; the
+  role files keep the subject of the commit of an entry and what they say of `## Amendments`, and lose the check of
+  `git status` and `git commit --only`, as the decision on the command says. Outside a git repository the check of the
+  working tree finds no difference and a resume reruns every step of the group, since neither has a commit to compare.
+  The entries of this unit are written by hand until part 1 builds `log`. The status stays `approved`
 
 ## Amendments
