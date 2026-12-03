@@ -94,5 +94,8 @@ timestamp: 2026-12-02T12:36:53Z
   is added to the commit, the index and the working tree alike; `F12` settled as a limitation in R24, a decision and a
   non-goal, where a reviewer step before the group is not rerun and the merger leaves its review out and names it; `F13`
   fixed in R24, where a rerun step keeps its number and a kept step is listed as kept. The status stays `draft`
+- 2026-12-03T23:41:08Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, on `master` at `df723cd`, recorded
+  in `spec.md`, on the human's decision, that the check of the working tree takes every commit that changes `record.md`
+  alone as one of `log`, in the decision on the warning and as a non-goal. The status stays `draft`
 
 ## Amendments

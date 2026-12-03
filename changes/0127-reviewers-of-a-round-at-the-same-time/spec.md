@@ -261,7 +261,10 @@ steps of a group on different models never share a session.
   session wrote a path. It stands in a frame and a color of its own, and again after the end report, so that it is
   not lost among the lines of a long run. Commits of `record.md` alone are what `agentrite log` makes, and paths git
   ignores are where reviews and the run's own files are written, so neither is a change. The check runs before the
-  asks again, so that it judges what the steps did while they ran at the same time
+  asks again, so that it judges what the steps did while they ran at the same time. A commit that changes
+  `record.md` alone is taken as one of `log` whatever it changes there, so that a step that edits the status by hand
+  and commits it alone is not warned of. Telling the two apart would take reading what each such commit changed, for
+  a case no role has a reason to make
 * **One working tree.** The steps of a group work on the same commit in the run's working tree. The alternative was a
   working tree of its own for each step. That needs the project's dependencies installed in each, `.reviews` of the
   project reachable from each, a stable path per step for a harness that keeps its sessions by directory, and the
@@ -296,6 +299,7 @@ steps of a group on different models never share a session.
   `complete`
 * Editing or removing an entry with a command
 * Stopping a run when a group changed the working tree, and telling which step of the group changed it
+* Warning of a commit of a group that changes `record.md` alone but is not an entry of `log`
 * Rerunning, on a resume, a reviewer step before a group whose review the merger merges with the group's
 * Combining the results of steps of roles other than the reviewer, or requiring anything after a group of them
 * Saying `parallelizable: true` in any role file of the kit but the reviewer's
