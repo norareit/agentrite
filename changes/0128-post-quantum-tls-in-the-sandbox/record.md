@@ -59,5 +59,11 @@ timestamp: 2026-12-03T11:45:08Z
   `review-round-1.md` by the definition of the orchestrator, not as a decision of the human: ticked the commit point of
   the image and documents in `plan.md`, which `aee2cb4` holds. The host verification and the record commit of its
   results stay unticked. The status stays `in-progress`
+- 2026-12-03T13:16:00Z [OpenCode, openai/gpt-6.1-sol] as the reviewer, made a delta review of unit 0128 at
+  `947f39957fc408d77c0f2a9c1b26c5703fdcc5af`, compared with `aee2cb4456b55555d15b5419a616c7272d57763e`.
+  Verified P1's correction and returned no new findings in
+  `.reviews/0128-post-quantum-tls-in-the-sandbox/review-round-2.md`. Independently ran `npm test`: 2079 passed,
+  0 failed, 34 skipped; `npm run check-changes` and the delta whitespace check passed. Docker-dependent tests and
+  the six host verification items remain unverified here. The status stays `in-progress`
 
 ## Amendments
