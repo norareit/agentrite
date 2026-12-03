@@ -63,5 +63,9 @@ timestamp: 2026-12-02T12:36:53Z
   Amendments` stay written by hand. R1, R6 and R7 now name `## Log` alone, R5 refuses a frozen unit with a message that
   points to an amendment, the context, a decision and a non-goal say so, and item 3 of "Beyond the request" offers a
   command for amendments. The status stays `draft`
+- 2026-12-03T23:10:03Z [OpenCode, openai/gpt-6.2-sol] as the spec-reviewer, reviewed `spec.md` and `record.md` in full
+  at `86f38ee` on `master`. Findings F1 to F9 are in
+  `.reviews/0127-reviewers-of-a-round-at-the-same-time/spec-review-2026-12-03T230902Z-openai-gpt-6.2-sol.md`.
+  Live harness behavior under parallel execution could not be checked because the feature is not implemented.
 
 ## Amendments
