@@ -87,5 +87,5 @@ These are made on the host, where Docker is, and their results are logged in `re
 ## Commit Points
 
 - [x] `feature-0128` The plan, with its entry in `record.md`
-- [ ] `feature-0128` The image on trixie and the documents that name it
+- [x] `feature-0128` The image on trixie and the documents that name it
 - [ ] `feature-0128` The record of the checks on the host
