@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: draft
+status: approved
 timestamp: 2026-12-02T12:36:53Z
 ---
 
@@ -111,5 +111,6 @@ timestamp: 2026-12-02T12:36:53Z
   `F17` of the delta spec review at `fd1a6b5` as a limitation, on the human's decision: the check of the working tree
   reads the working tree and not the index, so that only the staging of a change that was there before the group is not
   warned of. Recorded it in the decision on the warning and as a non-goal of `spec.md`. The status stays `draft`
+- 2026-12-03T23:50:36Z [human] approved the spec. The status is `approved`
 
 ## Amendments
