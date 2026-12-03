@@ -49,5 +49,11 @@ timestamp: 2026-12-03T11:45:08Z
   mention of bookworm or openjdk-17 outside `changes/` and `CHANGELOG.md`. `npm test` in the sandbox reported 2079
   passed, 0 failed, 34 skipped. Not checked: the builds, the start-up checks and the curl key exchange, which need
   Docker on the host and are the unticked items of "Verification" in `plan.md`. The status stays `in-progress`
+- 2026-12-03T13:13:39Z [OpenCode, openai/gpt-6.1-sol] as the reviewer, made a full review of unit 0128 at
+  `aee2cb4456b55555d15b5419a616c7272d57763e`, against merge base `49c7635` with `origin/master`. Returned
+  non-blocking P1 in `.reviews/0128-post-quantum-tls-in-the-sandbox/review-round-1.md`. Independently ran
+  `npm test`: 2079 passed, 0 failed, 34 skipped; `npm run check-changes` and `git diff --check` passed.
+  Could not verify the Docker builds, startup checks, Docker-dependent tests or curl key exchange here because
+  Docker is unavailable. The status stays `in-progress`
 
 ## Amendments
