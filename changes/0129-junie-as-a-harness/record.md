@@ -50,5 +50,10 @@ timestamp: 2026-12-03T17:40:29Z
   requirement 4 says what `init` and `refresh` each do with a missing file. F4 accepted: the first item of requirement
   19 holds for an installer that takes an exact version. F5 accepted: the context and the decision on `--brave` say that
   Junie's help gives it for a session, not that Junie refuses it headless. The status is `draft`
+- 2026-12-04T14:34:23Z [OpenCode, openai/gpt-6.2-sol] as the spec-reviewer, reviewed `spec.md` and `record.md` at
+  `059d948` as a delta from `ebb6ae2`. Finding F1 is in
+  `.reviews/0129-junie-as-a-harness/spec-review-2026-12-04T143423Z-openai-gpt-6.2-sol.md`. Checked Junie's logged-out
+  stream and argument validation. Did not verify the effective telemetry setting, authenticated tool permissions or
+  a rejected token
 
 ## Amendments
