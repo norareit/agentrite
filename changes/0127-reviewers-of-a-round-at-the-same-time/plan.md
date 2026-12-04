@@ -339,6 +339,6 @@ rule of `AGENTS.md` on what a unit run brings back.
 - [x] Read the parts of `README.md` that the map of the documents and the diagrams cover, and `diagrams/`; change a
       diagram, and generate its SVG with `npm run diagrams`, only when it shows steps running one at a time (R26)
 - [x] Check that every requirement R1 to R28 holds against the tree, each by its tests or its document
-- [ ] Run `npm test` on the final tree, check that every changed line is at most 120 characters, commit, run
+- [x] Run `npm test` on the final tree, check that every changed line is at most 120 characters, commit, run
       `npm run check-changes`, and log in `record.md` what each reported
-- [ ] Commit: `feature-0127 Record the final suites`
+- [x] Commit: `feature-0127 Record the final suites`

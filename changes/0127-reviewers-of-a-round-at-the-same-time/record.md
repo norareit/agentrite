@@ -120,9 +120,9 @@ timestamp: 2026-12-02T12:36:53Z
   `git status` and `git commit --only`, as the decision on the command says. Outside a git repository the check of the
   working tree finds no difference and a resume reruns every step of the group, since neither has a commit to compare.
   The entries of this unit are written by hand until part 1 builds `log`. The status stays `approved`
-- 2026-12-04T00:05:00Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, began the work on the unit's branch at
-  `0262e84`, read `spec.md`, `plan.md` and `record.md` in full. The entries of this unit are written by hand until part 1
-  builds `log`. The status is `in-progress`
+- 2026-12-04T00:05:00Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, began the work on the unit's branch
+  at `0262e84`, read `spec.md`, `plan.md` and `record.md` in full. The entries of this unit are written by hand until
+  part 1 builds `log`. The status is `in-progress`
 - 2026-12-04T00:50:35Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, checked the text that the unit
   rewords in process.md, the role files and the template against the units that wrote it, found with `git log -S` on the
   removed phrases: bugfix-0068 (d1243e0, the reviewer commits its own entry, whose check of git status and git commit
@@ -140,5 +140,10 @@ timestamp: 2026-12-02T12:36:53Z
   as the frames are apart; and the installed release of the kit in `node_modules` refuses a role file with
   `parallelizable:`, so the two tests that run that release against this repository fail until a release that reads the
   line is installed.
+- 2026-12-04T00:52:00Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, ran the suites on the final tree:
+  `npm test` ran 2235 tests, of which 2233 passed. The two that failed run the installed release of the kit in
+  `node_modules` against this repository, and that release, written before `parallelizable`, refuses
+  `extra-roles/spec-reviewer.md` for its front matter; they pass once a release that reads the line is installed. `npm
+  run check-changes` passed. Every changed line is at most 120 characters. The status stays `in-progress`
 
 ## Amendments
