@@ -433,6 +433,9 @@ repository, into which the working tree's kit is installed from the tarball of `
   the trailers, that where none of its own is known the check stays as it is and the unit says so. Read the rest of
   the section and change what is no longer true (R19)
 - [x] Check every changed line against the limit of 120 characters (R18, R19)
+- [x] In `tests/sandbox-project-dockerfile.test.mjs`, give the version a harness's command on the host reports after a
+  build the shape the harness takes, by `shapedVersion`, so that the case of Junie, whose build has two numbers, is
+  read as a new version. The sandbox skips the test, which needs Docker, and it failed on the host for Junie alone
 
 ## Verification
 

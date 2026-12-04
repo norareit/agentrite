@@ -13,6 +13,7 @@ import {
   harnessRecord,
   hostVersions,
   installKitPackage,
+  shapedVersion,
   standInLabel,
   versionPrinted,
   writeCommand,
@@ -39,8 +40,9 @@ const opening = 'ARG AGENTRITE_IMAGE\nFROM ${AGENTRITE_IMAGE}\n';
 // A project's file that adds the file `added` of the project root to the image, and `more` after it.
 const adding = (more = '') => `${opening}COPY added /added\n${more}`;
 
-// A version a harness's command on the host reports after an image was built, which no release has.
-const newVersion = '99.5.0';
+// A version a harness's command on the host reports after an image was built, which no release has, in the shape the
+// harness takes.
+const newVersionOf = (harness) => shapedVersion(harness, 99, 5);
 
 let images = 0;
 
@@ -247,7 +249,9 @@ test(
   "a kit's image built anew for another harness version has the project's file built on it",
   { skip },
   (testContext) => {
-    const [{ name, title, start }] = HARNESSES;
+    const [harness] = HARNESSES;
+    const { name, title, start } = harness;
+    const newVersion = newVersionOf(harness);
     const project = setUp(testContext);
     project.writeProjectFile(adding());
     assertStarted(project, project.start('--in-place', 'echo', 'hi'), builtBoth);
@@ -388,6 +392,7 @@ for (const harness of HARNESSES) {
     `a label of the harnesses in a project's file that names the host's new ${name} does not stop a build`,
     { skip },
     (testContext) => {
+      const newVersion = newVersionOf(harness);
       const project = setUp(testContext);
       const record = harnessRecord({ ...hostVersions, [name]: newVersion });
       project.writeProjectFile(adding(`LABEL ${harnessesLabel}="${record}"\n`));
