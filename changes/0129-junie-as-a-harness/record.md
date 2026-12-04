@@ -187,5 +187,12 @@ timestamp: 2026-12-03T17:40:29Z
   `.junie/sessions/` of the log directory, both of mode 600, in Junie's record of its environment;
   `secure_credentials.json` there does not hold it as written. After the specifier's correction of requirement 12,
   `SANDBOX.md` and `SETUP.md` say so, with the revoking and the removal. The status is `in-progress`
+- 2026-12-04T19:15:26Z [OpenCode, openai/gpt-6.2-sol] as the reviewer, reviewed unit 0129 at
+  `4bdf5d5c9fcf679ed0c15aac22dc58151cad5744` as a delta from `dddc2efab79a70f7594c905fc9eae0817dc4cccb`.
+  Returned P1 and C1 in `.reviews/0129-junie-as-a-harness/review-2026-12-04T191526Z-openai-gpt-6.2-sol.md`.
+  Independently ran the suite: 2373 passed, 0 failed, 2 skipped. The change and whitespace checks passed. Read the
+  live vendor installer and list, and ran Junie logged out in an existing image. Did not verify a fresh real image
+  build, paid or interactive runs, Java response encoding, trust and updates, live proxy refusals, resumption,
+  token persistence or Junie-generated commit trailers.
 
 ## Amendments
