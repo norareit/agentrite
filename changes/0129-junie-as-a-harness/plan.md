@@ -437,6 +437,9 @@ repository, into which the working tree's kit is installed from the tarball of `
 - [x] Give Junie `LANG=C.UTF-8` among the entries of `sandbox.updates`, test first: the container sets no locale, and
   Junie's Java then writes its output, a final response among it, in ASCII, with a question mark for every other
   character, which a session of the human's showed (R6, R8)
+- [x] Order the builds of Junie's list by their first number, and by their second only where the first is the same,
+  as the vendor's installer does, test first with `4231.1000001` and `4232.0`: one number made of the two put the
+  first of these after the second (R9)
 
 ## Verification
 
@@ -454,9 +457,10 @@ repository, into which the working tree's kit is installed from the tarball of `
   trust, in an `--in-place` run and a unit run (R10)
 - [x] With the human's token in the file: a start refuses the file at mode 0644 and at 0640 and names `chmod 600`;
   a start without the file prints the note and Junie's first run fails with `Cannot find authorization`; at 0600 a
-  headless run completes, and afterwards neither `ps` on the host during the run, nor the project's log directory, the
-  clone, the image's history and `docker image inspect`, nor `grep -r` of the project's root hold the token. Where no
-  token is available to the implementer, the paid checks are left to the human and recorded (R12, R13)
+  headless run completes, and afterwards neither `ps` on the host during the run, nor the clone, the image's history
+  and `docker image inspect`, nor `grep -r` of the project's root hold the token, and of the project's log directory
+  only the files of Junie's sessions under `.junie/sessions/` hold it, which Junie writes and the kit does not. Where
+  no token is available to the implementer, the paid checks are left to the human and recorded (R12, R13)
 - [x] Watch the egress proxy's refusals in a completed turn: admit a host the turn needs with its reason and none it
   does not need, and record in `record.md` what was run and what it showed (R14)
 - [x] Run one step of the orchestrator on Junie in the sandbox, with `--follow`, and one that resumes it in a new

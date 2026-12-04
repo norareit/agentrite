@@ -1135,6 +1135,7 @@ test("Junie's latest build is the greatest version of its list for Linux, and no
   // The list is not in the order of its versions: 2206.3 stands before 2144.8 in it.
   assert.equal(read(line('2206.3', 'linux-amd64') + line('2144.8', 'linux-amd64')), '2206.3');
   assert.equal(read(line('4231.3', 'linux-amd64') + line('4231.10', 'linux-amd64')), '4231.10');
+  assert.equal(read(line('4231.1000001', 'linux-amd64') + line('4232.0', 'linux-amd64')), '4232.0');
   assert.equal(read(line('4231.3', 'linux-amd64') + line('4294.1', 'macos-aarch64')), '4231.3');
   assert.equal(read(line('4231.3', 'linux-amd64') + line('4294.1', 'windows-amd64')), '4231.3');
   assert.equal(read(line('4294.1', 'macos-aarch64')), undefined);

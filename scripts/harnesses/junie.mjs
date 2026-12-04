@@ -207,20 +207,23 @@ function readLatest(text) {
     .filter((version) => typeof version === 'string' && new RegExp(BUILD_SHAPE).test(version));
   return builds.reduce(
     (/** @type {string | undefined} */ latest, build) =>
-      latest === undefined || buildNumbers(build) > buildNumbers(latest) ? build : latest,
+      latest === undefined || isLaterBuild(build, latest) ? build : latest,
     undefined,
   );
 }
 
 /**
- * A build as a number that orders builds as their two numbers do, as `4231.10` after `4231.3`.
+ * Whether a build comes after another, by its first number and by its second where the first is the same, as
+ * `4231.10` after `4231.3` and `4232.0` after `4231.1000001`.
  *
  * @param {string} build
- * @returns {number}
+ * @param {string} other
+ * @returns {boolean}
  */
-function buildNumbers(build) {
+function isLaterBuild(build, other) {
   const [major, minor] = build.split('.').map(Number);
-  return major * 1_000_000 + minor;
+  const [otherMajor, otherMinor] = other.split('.').map(Number);
+  return major === otherMajor ? minor > otherMinor : major > otherMajor;
 }
 
 /**
