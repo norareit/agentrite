@@ -431,7 +431,7 @@ from the tarball of `npm pack`, set up with `npx agentrite init` naming `claude`
 ## Verification
 
 - [x] `npm test` passes
-- [ ] `npm run check-changes` passes after the commits
+- [x] `npm run check-changes` passes after the commits
 - [ ] For a project of `claude`, `opencode`, `codex` and `junie`, a scratch project initialized with the working tree's
   kit before and after this unit gets the same files, `agentrite run` prints the same command line for each harness,
   and a start of its sandbox prints the same lines and gives `docker compose run` the same arguments (R15)
