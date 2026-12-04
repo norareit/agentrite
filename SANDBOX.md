@@ -490,7 +490,8 @@ A newer version:
   built again, whatever is published in the meantime. `./sandbox.sh --in-place --rebuild` builds it again, and is how
   such a sandbox gets a newer one. A build for another reason, such as an update of another harness on the host,
   brings the latest too
-* The latest Junie is learned from the vendor's list of releases, which `curl` reads on the host, and the image installs
+* The latest Junie is learned from the vendor's list of builds, `update-info.jsonl` in its repository
+  `jetbrains-junie/junie`, which `curl` reads on the host: the version of its last entry for Linux. The image installs
   it with the vendor's installer. The other harnesses' latest is learned from the npm registry
 
 Another set of harnesses:

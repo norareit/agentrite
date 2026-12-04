@@ -346,8 +346,9 @@ repository, into which the working tree's kit is installed from the tarball of `
   errors in order for the run without a login; no session for a stream whose first line is not `session`; nothing
   for an empty output and for lines that are no JSON; `follow` of each line; `refused` empty for every fixture (R6, R7,
   R8, R20)
-- [x] Write `scripts/harnesses/junie.mjs` as above, with the list's address taken as the tag of the latest
-  release of `JetBrains/junie` on GitHub, since the vendor's installer could not be read (see the open task below),
+- [x] Write `scripts/harnesses/junie.mjs` as above, with `latest.url` the vendor's list `update-info.jsonl` at
+  `https://raw.githubusercontent.com/jetbrains-junie/junie/main/update-info.jsonl` and `latest.read` the `version` of
+  its last line for Linux, in a form assumed since the sandbox could not fetch the list (see the open task below),
   add it to `HARNESSES` after `codex`, to `files` of `package.json` and the list of
   `tests/package-documents.test.mjs`, and `junie` to `keywords` (R1, R3 to R14)
 - [x] Write `container/harnesses/junie/install.sh` as the approach says, as the second of the three ways, read from
@@ -356,7 +357,8 @@ repository, into which the working tree's kit is installed from the tarball of `
   of its own: the build reaching the installer, the launcher keeping `HOME` and the arguments, the permissions, an
   invalid build, a failed download, a failed installer, a missing shim or build, and a mismatched version (R9, R10)
 - [ ] Read the vendor's installer at `https://junie.jetbrains.com/install.sh` and its list of builds, with the network
-  to JetBrains, and settle which of the three ways holds, the address of `latest.url` and the form `latest.read` reads.
+  to JetBrains, and settle which of the three ways holds and the form of the lines of `update-info.jsonl` that `latest.read` reads, as
+  its key for the platform.
   Where the installer or the list differs from what the module and `install.sh` assume, the unit goes back to the
   planner (R9)
 - [x] In `tests/agentrite-init.test.mjs` and `tests/agentrite-refresh.test.mjs`, add a project that names `junie`:

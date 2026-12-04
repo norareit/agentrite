@@ -186,21 +186,20 @@ function readBuild(printed) {
 }
 
 /**
- * The latest build in the list the vendor publishes, which is the `tag_name` of its latest release, and none for a
- * text that holds no such tag.
+ * The latest build in the list the vendor's installer reads, `update-info.jsonl`: one JSON object a line, and the
+ * `version` of the last line that is for Linux, and none for a text that holds no such line. A line is for Linux
+ * when some text of its values holds `linux`, whatever its key, since the key of the platform is not known to the
+ * kit: the list could not be read when this was written, and this form is assumed.
  *
  * @param {string} text
  * @returns {string | undefined}
  */
 function readLatest(text) {
-  /** @type {unknown} */ let release;
-  try {
-    release = JSON.parse(text);
-  } catch {
-    return undefined;
-  }
-  const tag = isRecord(release) ? release.tag_name : undefined;
-  return typeof tag === 'string' && new RegExp(BUILD_SHAPE).test(tag) ? tag : undefined;
+  const forLinux = jsonRecords(text).filter((entry) =>
+    Object.values(entry).some((value) => typeof value === 'string' && value.toLowerCase().includes('linux')),
+  );
+  const version = forLinux.at(-1)?.version;
+  return typeof version === 'string' && new RegExp(BUILD_SHAPE).test(version) ? version : undefined;
 }
 
 /**
@@ -311,14 +310,16 @@ export const junie = {
   sandbox: {
     // JetBrains' npm package lags the vendor's installer by months, and downloads the build into the home of the user
     // who installs it, so the image installs the build with the installer, as container/harnesses/junie/install.sh.
-    // The latest build is taken to be the tag of the latest release of the vendor's repository on GitHub. That is a
-    // guess from the form of its releases, made on 2026-12-04 without the vendor's own list, which the vendor's
-    // installer learns the latest from and whose address and form the kit does not know. It is to be checked against
-    // the installer before this address is relied on.
+    // The latest build is the version of the last entry for Linux of the list the vendor's installer reads. GitHub's
+    // latest release of the repository is not it: on 2026-12-04 it named 4294.1 while this list named 4231.3. The
+    // form of the list is assumed, since the sandbox that wrote the reader could not fetch it.
     install: {
       from: 'installer',
       shape: BUILD_SHAPE,
-      latest: { url: 'https://api.github.com/repos/JetBrains/junie/releases/latest', read: readLatest },
+      latest: {
+        url: 'https://raw.githubusercontent.com/jetbrains-junie/junie/main/update-info.jsonl',
+        read: readLatest,
+      },
     },
     versionArgument: 'JUNIE_VERSION',
     // `Junie version: 26.11.4 (4231.3)`: the build in the brackets is what the installer takes.

@@ -104,5 +104,15 @@ timestamp: 2026-12-03T17:40:29Z
   image's as defaults, chowns only as root, and quotes the paths in the launcher. `npm test` passes: 2338 passed, 0
   failed. S1 is proposed for decline: the SVG needs Chrome, which the sandbox lacks, and the human regenerates it. The
   status is `in-progress`
+- 2026-12-04T20:10:00Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, settled S1 of the review of
+  `31d4d7e` as fixed by `3f8e596`, in which the human regenerated `diagrams/components.svg`, and so the proposed decline
+  of S1 is withdrawn. On the human's decision, `latest.url` is now
+  `https://raw.githubusercontent.com/jetbrains-junie/junie/main/update-info.jsonl`, the list the vendor's installer
+  reads, and not GitHub's latest-release API, which named 4294.1 on 2026-12-04 while the list names 4231.3. The module
+  reads the `version` of the last line of the list that is for Linux, a line being for Linux when a string value of it
+  holds `linux`, whatever the key. The list could not be fetched from the sandbox, so its form is assumed: a JSON object
+  a line with a `version` and a platform. A list of another form gives no version and the wrapper says so and asks for
+  one in `sandbox/compose.project.yml`. The tests, `SANDBOX.md` and `plan.md` follow. This replaces the address the
+  earlier entry of the implementer names. The status is `in-progress`
 
 ## Amendments

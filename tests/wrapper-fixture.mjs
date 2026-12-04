@@ -67,8 +67,7 @@ export function listPrinted({ name, sandbox }, version) {
   const candidates = [
     version,
     `${name} ${version}`,
-    `{"tag_name":"${version}","prerelease":false}`,
-    `{"build":"${version}"}\n`,
+    `{"version":"${version}","platform":"linux-amd64"}\n`,
   ];
   const printed = candidates.find((candidate) => sandbox.install.latest.read(candidate) === version);
   assert.ok(printed, `the fake list of ${name} holds no text that its latest.read reads`);

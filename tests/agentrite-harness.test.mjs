@@ -1126,15 +1126,20 @@ test("Junie's install is the vendor's installer, whose build has two numbers and
   assert.equal(junie.sandbox.versionArgument, 'JUNIE_VERSION');
 });
 
-test("Junie's latest build is the tag of the latest release, and none for a text that holds no such tag", () => {
-  const { read } = junie.sandbox.install.latest;
-  assert.equal(read('{"tag_name": "4231.3", "prerelease": false}'), '4231.3');
-  assert.equal(read('{"tag_name": "v4231.3"}'), undefined);
-  assert.equal(read('{"tag_name": "4231.3.1"}'), undefined);
-  assert.equal(read('{"tag_name": 4231}'), undefined);
-  assert.equal(read('{}'), undefined);
+test("Junie's latest build is the version of the last line of its list that is for Linux, and none without one", () => {
+  const { read, url } = junie.sandbox.install.latest;
+  assert.equal(url, 'https://raw.githubusercontent.com/jetbrains-junie/junie/main/update-info.jsonl');
+  const line = (version, platform) => `${JSON.stringify({ version, platform })}\n`;
+  assert.equal(read(line('4231.3', 'linux-amd64')), '4231.3');
+  assert.equal(read(line('4200.1', 'linux-amd64') + line('4231.3', 'linux-arm64')), '4231.3');
+  assert.equal(read(line('4231.3', 'linux-amd64') + line('4294.1', 'macos-arm64')), '4231.3');
+  assert.equal(read(line('4231.3', 'Linux-x64') + line('4294.1', 'windows-x64')), '4231.3');
+  assert.equal(read(line('4294.1', 'macos-arm64')), undefined);
+  assert.equal(read(line('v4231.3', 'linux-amd64')), undefined);
+  assert.equal(read(line('4231.3.1', 'linux-amd64')), undefined);
+  assert.equal(read('{"version": 4231, "platform": "linux"}\n'), undefined);
+  assert.equal(read('{}\nnot json\n'), undefined);
   assert.equal(read('[]'), undefined);
-  assert.equal(read('not json'), undefined);
   assert.equal(read(''), undefined);
 });
 
