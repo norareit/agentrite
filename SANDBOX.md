@@ -391,7 +391,11 @@ A harness is logged in to its model provider from the sandbox's shell, and the l
 * Junie keeps no login of its own. Every run of a project that names `junie` is given the token in the developer's
   file `agentrite/junie-token` as `JUNIE_API_KEY`, so there is nothing to log in to in the sandbox. SETUP.md, in
   "Giving Junie its token", says how to make the token and where to put it. The wrapper reads the file at each start,
-  and the token is in no command line, no file of the project, its clone or its log directory, and no image
+  and puts the token in no command line, no file of the project, its clone or its log directory, and no image. Junie
+  itself writes it into the files of its sessions, as "Where things are kept on the host" says
+* Junie asks in its first session of a project's log directory whether to import the configuration of Claude Code or
+  Codex. Choose `Skip`: the kit's instructions reach Junie through `.junie/AGENTS.md` and its wrappers already, and
+  the question is not asked again
 
 Codex loads the project's `.codex/config.toml` and `.codex/agents/` in every run of the sandbox, `--in-place`,
 `--workdir` and a unit run alike, with no need to mark the project trusted: the kit's configuration of Codex in the
@@ -756,8 +760,11 @@ It holds, of each harness the project names or named before:
   sessions, the SQLite files that index them, which resuming a session needs, and its logs. Codex's login is
   `<logs>/.codex/auth.json`, a file of the host. A session is resumed in a later container of the project, since
   both its file and its index are there
-* `<logs>/.junie`, mounted at `/home/agent/.junie`: Junie's home: its sessions, its logs and its settings. Junie keeps
-  no login there, since its token is given at every run
+* `<logs>/.junie`, mounted at `/home/agent/.junie`: Junie's home: its sessions, its logs and its settings. Junie writes
+  its environment into the files of its sessions, `JUNIE_API_KEY` among it, so its token is in them, and so in every
+  project's log directory that a run of Junie has used. Junie writes those files for the developer alone, as mode 600.
+  Revoking the token at `https://junie.jetbrains.com/cli` makes every copy useless, and removing the log directory
+  removes them
 * `<logs>/claude-cleanup-period-<n>.json`, such as `claude-cleanup-period-365.json`, mounted read-only at
   `/etc/claude-code/managed-settings.d/agentrite-cleanup-period.json`: the number `<n>` of "How long Claude Code's
   sessions are kept", alone. The wrapper writes the file of a number at a start when the host holds that number

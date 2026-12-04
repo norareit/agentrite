@@ -266,7 +266,8 @@ and its standards.
 
 ### Giving Junie its token
 
-Junie is logged in by a token, which the kit gives it at every run of the sandbox and never writes anywhere:
+Junie is logged in by a token, which the kit gives it at every run of the sandbox and never writes anywhere. Junie
+itself writes it into the files of its sessions, as "Where things are kept on the host" of `SANDBOX.md` says:
 
 * Make the token at `https://junie.jetbrains.com/cli`, in the account that Junie is to be used with
 * Put it in the file `agentrite/junie-token` under `$XDG_CONFIG_HOME`, or under `~/.config` when that is not set. The

@@ -175,5 +175,17 @@ timestamp: 2026-12-03T17:40:29Z
   in no file of. Requirement 12 now says what the kit keeps the token out of and that Junie writes it there, and a
   decision records it as a limit, since Junie takes the token only from its environment or its command line. The status
   is `in-progress`
+- 2026-12-04T19:10:17Z [Claude Code, anthropic/claude-opus-5-5] as the implementer, on the host. A session of the
+  human's in the scratch project, `./sandbox.sh --in-place npx agentrite run reviewer junie 0001 --skip-permissions`,
+  started with the prompt, as the reviewer, with Brave on, and read the kit's files (R5). It showed a question mark for
+  every character not of ASCII: the container sets no locale, and Junie's Java then wrote `stdout.encoding`
+  `ANSI_X3.4-1968`, so a headless response would lose those characters too. Added `LANG=C.UTF-8` to Junie's environment
+  in the sandbox, test first, a task added to `plan.md`; in the sandbox its Java then writes `stdout.encoding` `UTF-8`.
+  The session asked once, in a new log directory, whether to import the configuration of Claude Code or Codex; the human
+  skipped it, it wrote nothing into the project and was not asked again, and `SANDBOX.md` says to skip it. With the
+  human's token, the token was found in `state.json` and a checkpoint of the orchestrator's session under
+  `.junie/sessions/` of the log directory, both of mode 600, in Junie's record of its environment;
+  `secure_credentials.json` there does not hold it as written. After the specifier's correction of requirement 12,
+  `SANDBOX.md` and `SETUP.md` say so, with the revoking and the removal. The status is `in-progress`
 
 ## Amendments
