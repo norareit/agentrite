@@ -61,5 +61,13 @@ timestamp: 2026-12-03T17:40:29Z
   stream for a run that starts, with a run that is not logged in and one refused for its arguments; requirement 5 says
   that a run with no `result` line is judged by its exit status; requirement 19 tests both. The status is `draft`
 - 2026-12-04T20:43:34Z [human] approved the spec. The status is `approved`
+- 2026-12-04T20:52:09Z [Claude Code, anthropic/claude-opus-5-5] as the planner, wrote `plan.md` against
+  `feature-0130-antigravity-cli-as-a-harness` at `f8f0ce5`. Read `scripts/agentrite-harness.mjs`, the four harness
+  modules, `scripts/agentrite-run.mjs`, `scripts/agentrite-sandbox.mjs`, `container/sandbox.sh`, `container/Dockerfile`,
+  Junie's install script, "Adding a harness" of `CONTRIBUTING.md` and unit 0129's plan. `antigravity.google` could not
+  be reached from the planner's environment, so the plan has the implementer read the manifest's address and fields,
+  the form of the download and the form of a `Stop` hook from the vendor. The plan refuses a project's compose file that
+  gives `AGY_VERSION`, as the way a project cannot hold a version, and shows a subagent's step on its `DONE` line. The
+  status is `approved`
 
 ## Amendments
