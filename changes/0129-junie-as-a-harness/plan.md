@@ -290,9 +290,9 @@ repository, into which the working tree's kit is installed from the tarball of `
 
 ### The judging of an instruction file, written once
 
-- [ ] In `tests/agentrite-instructions.test.mjs`, add cases of `pathsLacked`, `fileProblem` and `namesKitStandards`:
+- [x] In `tests/agentrite-instructions.test.mjs`, add cases of `pathsLacked`, `fileProblem` and `namesKitStandards`:
   a file missing, unreadable, naming both paths, lacking one, and holding a path only as `written` gives it (R4)
-- [ ] Move them out of `scripts/harnesses/codex.mjs` as the approach says, with Codex calling them with
+- [x] Move them out of `scripts/harnesses/codex.mjs` as the approach says, with Codex calling them with
   `tomlEscaped`, and run `npm test` with no expected output of Codex's cases changed (R4)
 
 ### The contract's widened members, for the three harnesses there are
@@ -456,7 +456,7 @@ repository, into which the working tree's kit is installed from the tarball of `
 ## Commit Points
 
 - [x] `feature-0129 Plan Junie as a harness`: `plan.md` and the planner's entry in `record.md`
-- [ ] `feature-0129 Judge an instruction file by its paths in one place`: the move out of Codex's module and its tests.
+- [x] `feature-0129 Judge an instruction file by its paths in one place`: the move out of Codex's module and its tests.
   No command's behavior changes
 - [ ] `feature-0129 Widen the harness contract for an installer, a secret and the permissions by mode`: the members
   for the three harnesses, the helper, the wrapper, the Compose file, the Dockerfile and their tests. No command's

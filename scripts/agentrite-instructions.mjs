@@ -72,6 +72,48 @@ export function isOwnStandards(standards) {
   return posix.normalize(standards) !== STANDARDS_PATH;
 }
 
+/**
+ * The paths of `instructionPaths(standards)` that a file does not name, in their order. A file names a path when its
+ * text holds the path as `written` gives it, which is how a path stands in that kind of file. A file that is missing
+ * or cannot be read names none, as the harness reads nothing from it.
+ *
+ * @param {ProjectFile} read
+ * @param {string} standards
+ * @param {(path: string) => string} written
+ * @returns {string[]}
+ */
+export function pathsLacked(read, standards, written) {
+  const wanted = instructionPaths(standards);
+  if (!('text' in read)) return wanted;
+  return wanted.filter((path) => !read.text.includes(written(path)));
+}
+
+/**
+ * Why a file that does not name `lacks` does not load the kit's instructions.
+ *
+ * @param {ProjectFile} read
+ * @param {string[]} lacks
+ * @returns {string}
+ */
+export function fileProblem(read, lacks) {
+  if (!read.found) return 'it is missing';
+  if ('error' in read) return `it cannot be read: ${read.error}`;
+  return `it does not name ${lacks.join(' or ')}`;
+}
+
+/**
+ * True when the project's standards are its own and the file names the kit's `standards.md` beside them, as
+ * `written` gives the path in that kind of file.
+ *
+ * @param {ProjectFile} read
+ * @param {string} standards
+ * @param {(path: string) => string} written
+ * @returns {boolean}
+ */
+export function namesKitStandards(read, standards, written) {
+  return isOwnStandards(standards) && 'text' in read && read.text.includes(written(STANDARDS_PATH));
+}
+
 /** The list of the instruction files a project uses, which the kit writes from `agentrite.json`. */
 export const INSTRUCTIONS_LIST = '.agentrite/instructions.md';
 

@@ -1,5 +1,12 @@
 import { isRecord, jsonRecord, jsonRecords, stringOrNone, textFollowed } from '../agentrite-headless.mjs';
-import { INSTRUCTIONS_SECTION, instructionPaths, isOwnStandards, STANDARDS_PATH } from '../agentrite-instructions.mjs';
+import {
+  fileProblem,
+  INSTRUCTIONS_SECTION,
+  instructionPaths,
+  namesKitStandards,
+  pathsLacked,
+  STANDARDS_PATH,
+} from '../agentrite-instructions.mjs';
 import { isWrapperBody, wrapperBody, wrapWords } from '../agentrite-roles.mjs';
 
 /**
@@ -171,21 +178,6 @@ function codexInstructions(standards) {
 }
 
 /**
- * The paths of `instructionPaths(standards)` that a `.codex/config.toml` does not name, in their order. It names a
- * path when its text holds the path as the kit writes it in TOML. A file that is missing or cannot be read names
- * none, as Codex reads nothing from it.
- *
- * @param {ProjectFile} read
- * @param {string} standards
- * @returns {string[]}
- */
-export function codexLacks(read, standards) {
-  const wanted = instructionPaths(standards);
-  if (!('text' in read)) return wanted;
-  return wanted.filter((path) => !read.text.includes(tomlEscaped(path)));
-}
-
-/**
  * What `init` tells a project whose `.codex/config.toml` exists and does not name `lacks`.
  *
  * @param {string[]} lacks
@@ -238,21 +230,7 @@ export function codexKitStandardsNotice(standards) {
  * @returns {string[]}
  */
 function kitStandardsNotices(read, standards) {
-  const names = isOwnStandards(standards) && 'text' in read && read.text.includes(tomlEscaped(STANDARDS_PATH));
-  return names ? [codexKitStandardsNotice(standards)] : [];
-}
-
-/**
- * Why a `.codex/config.toml` that does not name `lacks` does not load the kit's instructions.
- *
- * @param {ProjectFile} read
- * @param {string[]} lacks
- * @returns {string}
- */
-function codexProblem(read, lacks) {
-  if (!read.found) return 'it is missing';
-  if ('error' in read) return `it cannot be read: ${read.error}`;
-  return `it does not name ${lacks.join(' or ')}`;
+  return namesKitStandards(read, standards, tomlEscaped) ? [codexKitStandardsNotice(standards)] : [];
 }
 
 /**
@@ -307,7 +285,7 @@ export const codex = {
         return { content: codexInstructions(standards), line: `wrote ${CODEX_FILE}`, notices: [] };
       }
       const kitStandards = kitStandardsNotices(read, standards);
-      const lacks = codexLacks(read, standards);
+      const lacks = pathsLacked(read, standards, tomlEscaped);
       if (lacks.length === 0) {
         const line = `skipped ${CODEX_FILE}, which loads ${instructionPaths(standards).join(' and ')}`;
         return { content: undefined, line, notices: kitStandards };
@@ -319,9 +297,9 @@ export const codex = {
       };
     },
     refresh(read, standards) {
-      const lacks = codexLacks(read, standards);
+      const lacks = pathsLacked(read, standards, tomlEscaped);
       return [
-        ...(lacks.length > 0 ? [codexRefreshNotice(codexProblem(read, lacks), lacks)] : []),
+        ...(lacks.length > 0 ? [codexRefreshNotice(fileProblem(read, lacks), lacks)] : []),
         ...kitStandardsNotices(read, standards),
       ];
     },

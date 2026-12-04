@@ -5,10 +5,13 @@ import { test } from 'node:test';
 import {
   agentsListNotice,
   agentsNamesList,
+  fileProblem,
   INSTRUCTIONS_LIST,
   instructionPaths,
   instructionsList,
+  namesKitStandards,
   PROCESS_PATH,
+  pathsLacked,
   readProjectFile,
   STANDARDS_PATH,
 } from '../scripts/agentrite-instructions.mjs';
@@ -522,4 +525,49 @@ test('the list links a path with a URL delimiter or a parenthesis in a name to t
 
 test('the list follows from the settings alone', () => {
   assert.equal(instructionsList({ ...KIT_SETTINGS, defaultBranch: 'main', harnesses: ['opencode'] }), DEFAULT_LIST);
+});
+
+const OWN_STANDARDS = 'docs/standards.md';
+const keptAsIs = (/** @type {string} */ path) => path;
+const keptUpper = (/** @type {string} */ path) => path.toUpperCase();
+
+test('pathsLacked gives every path for a file that is missing or cannot be read', () => {
+  assert.deepEqual(pathsLacked({ found: false }, STANDARDS, keptAsIs), [PROCESS, STANDARDS]);
+  assert.deepEqual(pathsLacked({ found: true, error: 'EISDIR' }, STANDARDS, keptAsIs), [PROCESS, STANDARDS]);
+});
+
+test('pathsLacked gives none for a file that names both paths', () => {
+  const read = { found: true, text: `- ${PROCESS}\n- ${STANDARDS}\n` };
+  assert.deepEqual(pathsLacked(read, STANDARDS, keptAsIs), []);
+});
+
+test('pathsLacked gives the path a file lacks, in the order of the paths', () => {
+  assert.deepEqual(pathsLacked({ found: true, text: PROCESS }, STANDARDS, keptAsIs), [STANDARDS]);
+  assert.deepEqual(pathsLacked({ found: true, text: STANDARDS }, STANDARDS, keptAsIs), [PROCESS]);
+  assert.deepEqual(pathsLacked({ found: true, text: '' }, OWN_STANDARDS, keptAsIs), [PROCESS, OWN_STANDARDS]);
+});
+
+test('pathsLacked looks for each path as it is written in the file', () => {
+  const read = { found: true, text: `${PROCESS.toUpperCase()} ${STANDARDS.toUpperCase()}` };
+  assert.deepEqual(pathsLacked(read, STANDARDS, keptUpper), []);
+  assert.deepEqual(pathsLacked(read, STANDARDS, keptAsIs), [PROCESS, STANDARDS]);
+});
+
+test('fileProblem says why a file does not load the instructions', () => {
+  assert.equal(fileProblem({ found: false }, [PROCESS]), 'it is missing');
+  assert.equal(fileProblem({ found: true, error: 'EISDIR: illegal operation' }, [PROCESS]),
+    'it cannot be read: EISDIR: illegal operation');
+  assert.equal(fileProblem({ found: true, text: '' }, [PROCESS]), `it does not name ${PROCESS}`);
+  assert.equal(fileProblem({ found: true, text: '' }, [PROCESS, STANDARDS]),
+    `it does not name ${PROCESS} or ${STANDARDS}`);
+});
+
+test('namesKitStandards is true only for the project\'s own standards and a file that names the kit\'s', () => {
+  const names = { found: true, text: `see ${STANDARDS}` };
+  assert.equal(namesKitStandards(names, OWN_STANDARDS, keptAsIs), true);
+  assert.equal(namesKitStandards(names, STANDARDS, keptAsIs), false);
+  assert.equal(namesKitStandards({ found: true, text: PROCESS }, OWN_STANDARDS, keptAsIs), false);
+  assert.equal(namesKitStandards({ found: false }, OWN_STANDARDS, keptAsIs), false);
+  assert.equal(namesKitStandards({ found: true, error: 'x' }, OWN_STANDARDS, keptAsIs), false);
+  assert.equal(namesKitStandards({ found: true, text: STANDARDS.toUpperCase() }, OWN_STANDARDS, keptUpper), true);
 });
