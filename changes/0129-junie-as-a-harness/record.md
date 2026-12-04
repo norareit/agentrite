@@ -39,5 +39,10 @@ timestamp: 2026-12-03T17:40:29Z
   accepted: requirement 15 keeps the trailer check as it is. F8 accepted: "Beyond the request" keeps its numbers
   again, with BTR1 taken as requirement 5. On the human's request, requirement 19 makes "Adding a harness" say what
   these findings ask of any new harness, and requirement 20 tests what they add. The status is `draft`
+- 2026-12-04T14:14:36Z [OpenCode, openai/gpt-6.2-sol] as the spec-reviewer, reviewed `spec.md` and `record.md` at
+  `ebb6ae2` as a delta from `55f6d9c`. Findings F1 to F5 are in
+  `.reviews/0129-junie-as-a-harness/spec-review-2026-12-04T141436Z-openai-gpt-6.2-sol.md`. Checked Junie's help and
+  fresh logged-out stream. Did not verify the effective telemetry setting, authenticated tool permissions or a
+  rejected token
 
 ## Amendments
