@@ -15,7 +15,7 @@ import {
   timedItems,
 } from '../scripts/agentrite-orchestrate.mjs';
 import { spawnSync } from 'node:child_process';
-import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
   BLOCKING,
@@ -935,4 +935,18 @@ test('the refused calls of an ask again are those of the group step it asked, no
   const text = report.join('\n');
   assert.ok(text.includes('npm run a'), text);
   assert.ok(!text.includes('npm run b'), text);
+});
+
+test('a step that makes a file executable that was dirty before the run gives the warning', (testContext) => {
+  const { base, before, git, run, stateOf } = inRepository(testContext);
+  writeFileSync(join(base, 'tracked.txt'), 'edited before the run\n');
+  git('add', 'tracked.txt');
+  const chmod = spawnSync('sh', ['-c', 'command -v chmod'], { encoding: 'utf-8' }).stdout.trim();
+  symlinkSync(chmod, join(base, 'bin', 'chmod'));
+  before('a', 'chmod +x tracked.txt\n');
+
+  const result = run();
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual(stateOf().warnings.map(({ paths }) => paths), [['tracked.txt']]);
 });

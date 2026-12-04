@@ -170,5 +170,10 @@ timestamp: 2026-12-02T12:36:53Z
   from `5f6aac4`. Returned `S5` and `P2`. Blocking findings: `S5`. The findings are in
   `.reviews/0127-reviewers-of-a-round-at-the-same-time/review-2026-12-04T120446Z-openai-gpt-6.2-sol.md`. Did not verify
   live parallel harness sessions.
+- 2026-12-04T12:15:37Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, handled the delta review of
+  `6b64a8e` (`review-2026-12-04T120446Z-openai-gpt-6.2-sol.md`), each finding checked first. Fixed: S5, the tree check
+  now compares whether the working tree's file is executable beside its blob, so a change of the executable bit of an
+  already dirty file is a change of the tree, and the plan says so, with a test that fails without it; P2, the completed
+  task of the plan on the role files now says what the decision on the extra roles left. The status stays `in-progress`.
 
 ## Amendments

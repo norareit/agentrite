@@ -2803,8 +2803,9 @@ async function orchestrateCommand(root, parsed) {
  * The uncommitted change of one path that `git status` lists, as the tree check compares it: for the unit's record,
  * the lines of its diff against `HEAD` without the header and the line numbers, so that an entry `log` added to the
  * commit and the working tree leaves an earlier hand edit as it was, and for any other path the blob of its file, or
- * the kind of what is there when that is no regular file, which git is not asked to read. The status columns are left
- * out, since the staging of an edit that was there changes the index and not the working tree.
+ * the kind of what is there when that is no regular file, which git is not asked to read, with whether the working
+ * tree's file is executable. The status columns are left out, since the staging of an edit that was there changes
+ * the index and not the working tree.
  *
  * @param {string} root
  * @param {string} path
@@ -2828,7 +2829,8 @@ function changeOfPath(root, path, recordPath) {
   }
   if (kind.isSymbolicLink()) return `symbolic link ${readlinkSync(resolve(root, path))}`;
   if (!kind.isFile()) return 'not a file';
-  return gitOutput(root, ['hash-object', '--no-filters', '--', path]).trim();
+  const blob = gitOutput(root, ['hash-object', '--no-filters', '--', path]).trim();
+  return `${blob} ${(kind.mode & 0o111) === 0 ? 'plain' : 'executable'}`;
 }
 
 /**

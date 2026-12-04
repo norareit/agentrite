@@ -71,9 +71,9 @@ uncommitted change of a path is:
 * for the unit's `record.md`, the lines `git diff --no-ext-diff --no-textconv --unified=0 HEAD -- <path>` gives,
   without its header and without the line numbers of its hunk headers, so that an entry that `log` added to both the
   commit and the working tree leaves the change of an earlier hand edit as it was
-* for any other path, the blob `git hash-object --no-filters -- <path>` gives of the working tree's file, or `deleted`,
-  and no status column, so that the staging of an edit that was there is no change of the tree. Its commit's version
-  changes only by a commit, which is a difference of its own
+* for any other path, the blob `git hash-object --no-filters -- <path>` gives of the working tree's file with whether
+  the file is executable, or `deleted`, and no status column, so that the staging of an edit that was there is no
+  change of the tree. Its commit's version changes only by a commit, which is a difference of its own
 
 The tree differs when `git rev-list <start>..HEAD` holds a commit whose `git diff-tree` names a file other than the
 unit's `record.md`, a merge among them, or when a path's change at the end is not its change at the start, a path
@@ -185,9 +185,11 @@ rule of `AGENTS.md` on what a unit run brings back.
       parallelizable, or the fault; give `Role` the key `parallelizable`; update the callers in `scripts/agentrite.mjs`
       and `scripts/agentrite-harness.mjs`. The wrappers are written from the description alone and do not change (R8)
 - [x] Add `parallelizable: true` to `roles/reviewer.md` and `parallelizable: false` to `roles/specifier.md`,
-      `roles/planner.md`, `roles/implementer.md`, `roles/review-merger.md`, `extra-roles/spec-reviewer.md` and
-      `extra-roles/security-reviewer.md`, each after its description; write the test that each holds the value R10
-      gives; run `npx agentrite refresh` and check that no wrapper of `.claude/`, `.opencode/` or `.codex/` changed
+      `roles/planner.md`, `roles/implementer.md` and `roles/review-merger.md`, each after its description, and none to
+      `extra-roles/spec-reviewer.md` and `extra-roles/security-reviewer.md`, by the decision in `spec.md` on the
+      extra roles, which task 0131 reverses; write the test that each holds the value R10 gives, and that the extra
+      roles hold none; run `npx agentrite refresh` and check that no wrapper of `.claude/`, `.opencode/` or
+      `.codex/` changed
       (R9, R10)
 - [x] "Replacing a role or the standards" of `SETUP.md`: the line, what a role says by `parallelizable: true`, that a
       role without it is not run in a group, and the refusal of another value (R27)
