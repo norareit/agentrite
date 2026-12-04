@@ -201,5 +201,11 @@ timestamp: 2026-12-03T17:40:29Z
   latest build is chosen by the first number of the build, and by the second only where the first is the same, a task
   added to `plan.md`; the case of `4231.1000001` and `4232.0` failed before the change and passes after it. `npm test`
   on `863046c`: 2375 tests, 2373 passed, 0 failed, 2 skipped. The status is `in-progress`
+- 2026-12-04T20:07:54Z [OpenCode, openai/gpt-6.2-sol] as the reviewer, reviewed unit 0129 at
+  `bec5826bca0b0d77b7b82e34db5fe33cb427474f` as a delta from `4bdf5d5c9fcf679ed0c15aac22dc58151cad5744`.
+  Verified the corrections of P1 and C1; returned no new findings. The review is in
+  `.reviews/0129-junie-as-a-harness/review-2026-12-04T200754Z-openai-gpt-6.2-sol.md`. Independently ran `npm test`:
+  2373 passed, 0 failed, 2 skipped. The change and whitespace checks passed, and the vendor's live feed resolved to
+  `4231.3` for both Linux architectures. Did not repeat the authenticated run or inspect its session files
 
 ## Amendments
