@@ -1919,6 +1919,22 @@ const OPTED_OUT =
   'To use it, set orchestrator to the path of a definition, as node_modules/agentrite/orchestrator.json';
 
 /**
+ * What a definition must name in the project at `root`: its roles and harnesses, and for the steps of a group the file
+ * of a role and whether its front matter says that it is parallelizable, which is read only for such a step.
+ *
+ * @param {string} root
+ * @param {import('./agentrite-settings.mjs').Settings} settings
+ * @returns {import('./agentrite-definition.mjs').Names}
+ */
+function definitionNames(root, settings) {
+  const roleOf = (/** @type {string} */ role) => {
+    const [found] = readRoles(root, { [role]: settings.roles[role] });
+    return { path: found.path, parallelizable: found.parallelizable };
+  };
+  return { roles: Object.keys(settings.roles), harnesses: settings.harnesses, roleOf };
+}
+
+/**
  * The definition a run runs: the one `--definition` names, or else the one `orchestrator` names, with the path as
  * it was given, its text as it was read, and what it holds.
  *
@@ -1934,8 +1950,7 @@ function readDefinition(root, given, settings) {
     throw new Error(`--definition names ${given}, and there is no file at it`);
   }
   const text = readFileSync(resolve(root, path), 'utf-8');
-  const names = { roles: Object.keys(settings.roles), harnesses: settings.harnesses };
-  return { path, text, definition: parseDefinition(text, { path, ...names }) };
+  return { path, text, definition: parseDefinition(text, { path, ...definitionNames(root, settings) }) };
 }
 
 /**
@@ -2624,8 +2639,7 @@ function prepareResume(root, { unit, definition: given }) {
     );
   }
   const texts = { state: read.state.toString('utf-8'), definition: read.definition.toString('utf-8') };
-  const names = { roles: Object.keys(settings.roles), harnesses: settings.harnesses };
-  const { state, definition, step } = parseRun(directory, name, texts, names);
+  const { state, definition, step } = parseRun(directory, name, texts, definitionNames(root, settings));
   const malformed = state.sessions.find(({ session }) => !isSession(session));
   if (malformed !== undefined) {
     throw new Error(

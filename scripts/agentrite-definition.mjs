@@ -11,10 +11,18 @@ import { isObject, jsonFault, jsonKeyFault, jsonPath } from './agentrite-json.mj
  *   stopWhen?: 'blocking-findings',
  *   timeoutMinutes?: number,
  * }} Step
- * @typedef {{ times: number, until?: 'no-blocking-findings' | 'no-findings', steps: Step[] }} Repeat
- * @typedef {{ steps: (Step | { repeat: Repeat })[] }} Definition
- * @typedef {{ roles?: string[], harnesses?: string[] }} Names What `agentrite.json` names, which a step must name. A
- * definition read without them, as one a run kept, takes any role and harness that is a string that is not empty
+ * @typedef {{ parallel: { steps: Step[] } }} Group Steps that run at the same time
+ * @typedef {Step | Group} Member What a repeat holds
+ * @typedef {{ times: number, until?: 'no-blocking-findings' | 'no-findings', steps: Member[] }} Repeat
+ * @typedef {Member | { repeat: Repeat }} Item
+ * @typedef {{ steps: Item[] }} Definition
+ * @typedef {{
+ *   roles?: string[],
+ *   harnesses?: string[],
+ *   roleOf?: (role: string) => { path: string, parallelizable: boolean },
+ * }} Names What `agentrite.json` names, which a step must name. A definition read without them, as one a run kept,
+ * takes any role and harness that is a string that is not empty. `roleOf` gives the file of a role and whether its
+ * front matter says that it is parallelizable, and is called only for the steps of a group, which must be
  */
 
 const OBJECT_MUST = 'It must hold a JSON object with one key, steps';
@@ -28,6 +36,9 @@ const REVIEWER = 'reviewer';
 const MERGER_MUST =
   `a role other than ${REVIEW_MERGER} here, since a step of the ${REVIEW_MERGER} directly follows a ${REVIEWER} step ` +
   'in the same list of steps';
+const GROUP_MERGER_MUST =
+  `a ${REVIEW_MERGER} step directly after it, since two or more of its steps are of the ${REVIEWER} role, and the ` +
+  `reviews of its ${REVIEWER} steps need a ${REVIEW_MERGER} to merge them`;
 const MERGED_STOP_MUST =
   `nothing here, since the ${REVIEW_MERGER} merges the review of this ${REVIEWER} step, and a ${REVIEWER} step ` +
   'whose review is merged holds no stopWhen';
@@ -38,7 +49,10 @@ const UNTIL_VALUES = ['no-blocking-findings', 'no-findings'];
 /**
  * The keys each kind of object takes, in the order they are judged in, and the sentence that says so.
  *
- * @type {Record<'definition' | 'step' | 'item' | 'repeat', { name: string, keys: string[], holds: string }>}
+ * @type {Record<
+ *   'definition' | 'step' | 'item' | 'group' | 'parallel' | 'repeat',
+ *   { name: string, keys: string[], holds: string }
+ * >}
  */
 const PLACES = {
   definition: { name: 'a definition', keys: ['steps'], holds: 'A definition holds one key, steps' },
@@ -48,6 +62,12 @@ const PLACES = {
     holds: 'A step holds role, harness and model, and may hold effort, prompt, stopWhen and timeoutMinutes',
   },
   item: { name: 'a repeat', keys: ['repeat'], holds: 'A repeat holds one key, repeat' },
+  group: { name: 'a group', keys: ['parallel'], holds: 'A group holds one key, parallel' },
+  parallel: {
+    name: 'the object of parallel',
+    keys: ['steps'],
+    holds: 'The object of parallel holds one key, steps',
+  },
   repeat: {
     name: 'the object of repeat',
     keys: ['times', 'steps', 'until'],
@@ -83,7 +103,7 @@ function inWords(names) {
 }
 
 /**
- * @param {Step | { repeat: Repeat } | undefined} item
+ * @param {Item | undefined} item
  * @returns {item is Step}
  */
 function isStepOf(item) {
@@ -91,41 +111,89 @@ function isStepOf(item) {
 }
 
 /**
- * The places, in a list of steps, of the reviewer steps of each unbroken run of them directly before a step of the
- * review-merger. A repeat among the items breaks a run, as a step of another role does.
+ * @param {Item | undefined} item
+ * @returns {item is Group}
+ */
+function isGroupOf(item) {
+  return item !== undefined && 'parallel' in item;
+}
+
+/**
+ * The reviewer steps an item stands for in a round of reviews: itself when it is a reviewer step, its reviewer steps
+ * when it is a group, and none for any other item, which breaks a run of reviewers.
  *
- * @param {(Step | { repeat: Repeat })[]} items
- * @returns {number[]} the places, in the order of the list
+ * @param {Item | undefined} item
+ * @returns {Step[]}
+ */
+function reviewerStepsOf(item) {
+  if (isStepOf(item)) return item.role === REVIEWER ? [item] : [];
+  return isGroupOf(item) ? item.parallel.steps.filter((step) => step.role === REVIEWER) : [];
+}
+
+/**
+ * The reviewer steps of each unbroken run of them directly before a step of the review-merger in a list of items,
+ * those of a group among them. A group counts as its reviewer steps and a run goes on past it, so that the reviewer
+ * steps before a group are merged with those in it. A repeat among the items breaks a run, as a step of another role
+ * does, and so does a group with no reviewer step.
+ *
+ * @param {Item[]} items
+ * @returns {Step[]} the steps, in the order of the list
  */
 export function mergedReviewerSteps(items) {
   const merged = new Set();
   for (const [place, item] of items.entries()) {
     if (!isStepOf(item) || item.role !== REVIEW_MERGER) continue;
-    for (let before = place - 1; isStepOf(items[before]) && items[before].role === REVIEWER; before -= 1) {
-      merged.add(before);
+    for (let before = place - 1; reviewerStepsOf(items[before]).length > 0; before -= 1) {
+      for (const step of reviewerStepsOf(items[before])) merged.add(step);
     }
   }
-  return [...merged].sort((first, second) => first - second);
+  return items.flatMap((item) => (isGroupOf(item) ? item.parallel.steps : [item])).filter((step) => merged.has(step));
 }
 
 /**
  * Throws, naming where, for the first step of the list `items` at `path` that is of the review-merger with no
- * reviewer step directly before it, or is a reviewer step whose review is merged and holds `stopWhen`.
+ * reviewer step directly before it, or is a reviewer step whose review is merged and holds `stopWhen`, and for the
+ * first group of two or more reviewer steps that no step of the review-merger directly follows.
  *
- * @param {(Step | { repeat: Repeat })[]} items
+ * @param {Item[]} items
  * @param {string} path
  */
 function checkMerging(items, path) {
   const merged = new Set(mergedReviewerSteps(items));
   for (const [place, item] of items.entries()) {
-    if (!isStepOf(item)) continue;
     const itemPath = jsonPath(path, place);
-    if (merged.has(place) && item.stopWhen !== undefined) {
+    if (isGroupOf(item)) {
+      checkGroupMerging(item, items[place + 1], itemPath, merged);
+      continue;
+    }
+    if (!isStepOf(item)) continue;
+    if (merged.has(item) && item.stopWhen !== undefined) {
       throw new Error(jsonFault(jsonPath(itemPath, 'stopWhen'), item.stopWhen, MERGED_STOP_MUST));
     }
-    const before = items[place - 1];
-    if (item.role === REVIEW_MERGER && !(isStepOf(before) && before.role === REVIEWER)) {
+    if (item.role === REVIEW_MERGER && reviewerStepsOf(items[place - 1]).length === 0) {
       throw new Error(jsonFault(jsonPath(itemPath, 'role'), item.role, MERGER_MUST));
+    }
+  }
+}
+
+/**
+ * Throws, naming where, for a group with two or more reviewer steps that the step `after` is not of the
+ * review-merger, and for a reviewer step of the group that is merged and holds `stopWhen`.
+ *
+ * @param {Group} group
+ * @param {Item | undefined} after the item directly after the group
+ * @param {string} groupPath the path of the group
+ * @param {Set<Step>} merged the steps whose review is merged
+ */
+function checkGroupMerging(group, after, groupPath, merged) {
+  const reviewers = group.parallel.steps.filter((step) => step.role === REVIEWER);
+  const hasMerger = isStepOf(after) && after.role === REVIEW_MERGER;
+  if (reviewers.length >= 2 && !hasMerger) throw new Error(jsonFault(groupPath, group, GROUP_MERGER_MUST));
+  const stepsPath = jsonPath(jsonPath(groupPath, 'parallel'), 'steps');
+  for (const [index, step] of group.parallel.steps.entries()) {
+    if (merged.has(step) && step.stopWhen !== undefined) {
+      const stopPath = jsonPath(jsonPath(stepsPath, index), 'stopWhen');
+      throw new Error(jsonFault(stopPath, step.stopWhen, MERGED_STOP_MUST));
     }
   }
 }
@@ -203,6 +271,78 @@ function parseStep(value, path, { roles, harnesses }) {
 }
 
 /**
+ * Throws, naming where, when the step at `path` has a role whose file does not say that it is parallelizable. A
+ * definition read without `roleOf` is not judged.
+ *
+ * @param {Step} step
+ * @param {string} path
+ * @param {Names} names
+ */
+function checkParallelizable(step, path, { roleOf }) {
+  if (roleOf === undefined) return;
+  const { path: file, parallelizable } = roleOf(step.role);
+  if (parallelizable) return;
+  const must =
+    `a role that runs beside other steps, since this step is in a group. The front matter of ${file}, the file of ` +
+    `the role ${step.role}, holds no parallelizable: true`;
+  throw new Error(jsonFault(jsonPath(path, 'role'), step.role, must));
+}
+
+/**
+ * Throws, naming where, for the first step of a group that has the role, harness and model of an earlier step of it,
+ * since the two would share one session.
+ *
+ * @param {Step[]} steps
+ * @param {string} stepsPath
+ */
+function checkDistinct(steps, stepsPath) {
+  for (const [index, step] of steps.entries()) {
+    const earlier = steps.findIndex(
+      (other) => other.role === step.role && other.harness === step.harness && other.model === step.model,
+    );
+    if (earlier === index) continue;
+    const must =
+      `a step that differs in role, harness or model from the step at ${jsonPath(stepsPath, earlier)}, since the two ` +
+      'would share one session';
+    throw new Error(jsonFault(jsonPath(stepsPath, index), step, must));
+  }
+}
+
+/**
+ * The group that the object of `parallel` at `itemPath` holds.
+ *
+ * @param {Record<string, unknown>} item
+ * @param {string} itemPath
+ * @param {Names} names
+ * @returns {Group}
+ */
+function parseGroup(item, itemPath, names) {
+  checkKeys(item, itemPath, PLACES.group);
+  const object = valueAt(item, itemPath, 'parallel', isObject, 'an object with steps');
+  const path = jsonPath(itemPath, 'parallel');
+  const value = /** @type {Record<string, unknown>} */ (object);
+  checkKeys(value, path, PLACES.parallel);
+  const stepsMust = 'a list of two or more steps';
+  const list = /** @type {unknown[]} */ (
+    valueAt(value, path, 'steps', (steps) => Array.isArray(steps) && steps.length >= 2, stepsMust)
+  );
+  const stepsPath = jsonPath(path, 'steps');
+  const steps = list.map((entry, index) => {
+    const entryPath = jsonPath(stepsPath, index);
+    if (!isObject(entry)) throw new Error(jsonFault(entryPath, entry, 'a step'));
+    if (Object.hasOwn(entry, 'repeat')) throw new Error(jsonFault(entryPath, entry, 'a step. A group holds no repeat'));
+    if (Object.hasOwn(entry, 'parallel')) {
+      throw new Error(jsonFault(entryPath, entry, 'a step. A group holds no group'));
+    }
+    const step = parseStep(entry, entryPath, names);
+    checkParallelizable(step, entryPath, names);
+    return step;
+  });
+  checkDistinct(steps, stepsPath);
+  return { parallel: { steps } };
+}
+
+/**
  * The repeat that the object of `repeat` at `path` holds.
  *
  * @param {Record<string, unknown>} item
@@ -218,14 +358,21 @@ function parseRepeat(item, itemPath, names) {
   const isCount = (/** @type {unknown} */ count) => Number.isInteger(count) && Number(count) >= 1;
   const times = /** @type {number} */ (valueAt(value, path, 'times', isCount, 'a whole number of one or more'));
   const list = /** @type {unknown[]} */ (
-    valueAt(value, path, 'steps', (steps) => Array.isArray(steps) && steps.length > 0, 'a list of one or more steps')
+    valueAt(
+      value,
+      path,
+      'steps',
+      (steps) => Array.isArray(steps) && steps.length > 0,
+      'a list of one or more steps or groups',
+    )
   );
   const steps = list.map((entry, index) => {
     const entryPath = jsonPath(jsonPath(path, 'steps'), index);
-    if (!isObject(entry)) throw new Error(jsonFault(entryPath, entry, 'a step'));
+    if (!isObject(entry)) throw new Error(jsonFault(entryPath, entry, 'a step or a group'));
     if (Object.hasOwn(entry, 'repeat')) {
-      throw new Error(jsonFault(entryPath, entry, 'a step. A repeat holds no repeat'));
+      throw new Error(jsonFault(entryPath, entry, 'a step or a group. A repeat holds no repeat'));
     }
+    if (Object.hasOwn(entry, 'parallel')) return parseGroup(entry, entryPath, names);
     return parseStep(entry, entryPath, names);
   });
   checkMerging(steps, jsonPath(path, 'steps'));
@@ -278,15 +425,17 @@ function parseItems(definition, names) {
       '',
       'steps',
       (steps) => Array.isArray(steps) && steps.length > 0,
-      'a list of one or more items, each a step or a repeat',
+      'a list of one or more items, each a step, a group or a repeat',
     )
   );
   const steps = list.map((item, index) => {
     const path = jsonPath('steps', index);
-    if (!isObject(item)) throw new Error(jsonFault(path, item, 'a step or a repeat, as an object'));
-    if (!Object.hasOwn(item, 'repeat')) return parseStep(item, path, names);
-    checkKeys(item, path, PLACES.item);
-    return { repeat: parseRepeat(item, path, names) };
+    if (!isObject(item)) throw new Error(jsonFault(path, item, 'a step, a group or a repeat, as an object'));
+    if (Object.hasOwn(item, 'repeat')) {
+      checkKeys(item, path, PLACES.item);
+      return { repeat: parseRepeat(item, path, names) };
+    }
+    return Object.hasOwn(item, 'parallel') ? parseGroup(item, path, names) : parseStep(item, path, names);
   });
   checkMerging(steps, 'steps');
   return { steps };

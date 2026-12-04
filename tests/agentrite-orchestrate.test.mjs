@@ -3014,6 +3014,19 @@ test('the refusals of requirement 11 exit 1, start nothing and make no .orchestr
       'bad.json: steps[0].repeat.steps[0].model is "". It must hold the harness\'s own id of a model, as a string ' +
         'that is not empty',
     ],
+    [
+      ({ write }) => {
+        const steps = [
+          { role: 'reviewer', harness: 'opencode', model: 'm' },
+          { role: 'implementer', harness: 'claude', model: 'm' },
+        ];
+        write('group.json', JSON.stringify({ steps: [{ parallel: { steps } }] }));
+      },
+      ['0029', '--definition', 'group.json'],
+      'group.json: steps[0].parallel.steps[1].role is "implementer". It must hold a role that runs beside other ' +
+        'steps, since this step is in a group. The front matter of node_modules/agentrite/roles/implementer.md, the ' +
+        'file of the role implementer, holds no parallelizable: true',
+    ],
     [() => {}, ['0042'], 'changes/ holds no directory for the unit 0042'],
     [
       ({ write }) => write('changes/0029-another/record.md', APPROVED),
@@ -4690,7 +4703,7 @@ test('a resume refuses a latest run of no branch or another, and files not of th
     ],
     [
       (context) => writeRun(context, 0, { texts: { definition: '{}' } }),
-      `${DEFINITION}: steps is missing. It must hold a list of one or more items, each a step or a repeat`,
+      `${DEFINITION}: steps is missing. It must hold a list of one or more items, each a step, a group or a repeat`,
     ],
   ]) {
     resumeRefused(testContext, prepare, [], message);

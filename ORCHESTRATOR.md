@@ -52,15 +52,24 @@ non-blocking findings lets the run end, with those findings listed in the end re
 }
 ```
 
-* A definition is a JSON object with one key, `steps`, a list of one or more items. An item is a step or a repeat,
-  and the items run in the order of the list
+* A definition is a JSON object with one key, `steps`, a list of one or more items. An item is a step, a group or a
+  repeat, and the items run in the order of the list
 * A step holds `role`, a role that `roles` in `agentrite.json` names, `harness`, one that `harnesses` names, and
   `model`, the harness's own id of a model, each a string that is not empty. It may hold `effort`, the harness's own
   level of reasoning for the model, a string that is not empty, which the step's `agentrite run` gets as `--effort`,
   `prompt`, a string that is not empty, which the step's prompt gets after the unit, `stopWhen` and `timeoutMinutes`
 * A repeat is an object with one key, `repeat`, an object that holds `times`, a whole number of one or more, and
-  `steps`, a list of one or more steps, and may hold `until`. It runs its steps in order, round after round. A repeat
-  holds no repeat
+  `steps`, a list of one or more steps or groups, and may hold `until`. It runs its items in order, round after round. A
+  repeat holds no repeat
+* A group is an object with one key, `parallel`, an object with one key, `steps`, a list of two or more steps. Its steps
+  run at the same time, in the working tree of the run, and the item after the group starts once every step of the group
+  has ended. A group stands in `steps` of the definition or of a repeat, and holds no repeat and no group. Its steps may
+  be of different roles. A step of a group is told in its prompt that other steps run at the same time in the same
+  working tree, and that it changes no file that git tracks and commits nothing, except for the commits of entries of
+  `record.md` that `npx agentrite log` makes
+* The role of every step of a group must say, in its front matter, that it is parallelizable, as "Replacing a role or
+  the standards" of [SETUP.md](SETUP.md) gives, and no two steps of a group have the same role, harness and model,
+  since they would share one session
 * `until` says when the repeat ends, and holds `"no-blocking-findings"` or `"no-findings"`. When it holds for the
   outcome of the last step of a round, the repeat ends, and the run goes on with the item after the repeat. A repeat
   without `until` runs all its rounds, and never stops the run by itself
@@ -82,11 +91,13 @@ non-blocking findings lets the run end, with those findings listed in the end re
 * Within one run, a step of a role, a harness and a model that already ran continues that step's session of the
   harness, so that the implementer of a later round has the context of the earlier ones. Two steps of one role and
   harness on two models have a session each. A run continues no session of an earlier run
-* A step of the review-merger merges the reviews of the reviewer steps directly before it in the same list of steps.
-  Each of those reviewer steps is told in its prompt, after its own `prompt`, that the review-merger merges its review,
-  so that it makes a source review. A step of the review-merger is told in its prompt to give as `findings` the open
-  findings of the merged review, each by its label in the merged review, with whether it blocks. A definition that runs
-  two reviewers and the review-merger in each round of a repeat:
+* A step of the review-merger merges the reviews of the reviewer steps directly before it in the same list of steps,
+  back to the first item that is neither a reviewer step nor a group that holds one. A group counts as its reviewer
+  steps, so that the reviewer steps before a group are merged with those in it. Each of those reviewer steps is told in
+  its prompt, after its own `prompt`, that the review-merger merges its review, so that it makes a source review. A step
+  of the review-merger is told in its prompt to give as `findings` the open findings of the merged review, each by its
+  label in the merged review, with whether it blocks. A definition that runs two reviewers and the review-merger in each
+  round of a repeat:
 
   ```json
   {
@@ -103,9 +114,37 @@ non-blocking findings lets the run end, with those findings listed in the end re
   }
   ```
 
-* A definition is refused when a step of the review-merger is not directly preceded by a reviewer step in the same
-  list of steps, and when a reviewer step whose review is merged holds `stopWhen`. The message names the `role` of the
-  step of the review-merger, or the `stopWhen` of the reviewer step
+  The reviewers of a round can run at the same time, in a group followed by the review-merger:
+
+  ```json
+  {
+    "repeat": {
+      "times": 3,
+      "until": "no-findings",
+      "steps": [
+        { "role": "implementer", "harness": "claude", "model": "claude-sonnet-5-5" },
+        {
+          "parallel": {
+            "steps": [
+              { "role": "reviewer", "harness": "opencode", "model": "openai/gpt-6.2-sol", "effort": "high" },
+              { "role": "reviewer", "harness": "claude", "model": "claude-opus-5-5", "effort": "high" }
+            ]
+          }
+        },
+        { "role": "review-merger", "harness": "claude", "model": "claude-opus-5-5" }
+      ]
+    }
+  }
+  ```
+
+* A definition is refused when a step of the review-merger is not directly preceded by a reviewer step or by a group
+  that holds one, in the same list of steps, and when a reviewer step whose review is merged holds `stopWhen`. The
+  message names the `role` of the step of the review-merger, or the `stopWhen` of the reviewer step. It is refused when
+  a group of two or more reviewer steps is not directly followed by a step of the review-merger, and the message names
+  the group. A group of steps of other roles, and a group with one reviewer step beside them, needs no step after it
+* A definition is refused when a group holds fewer than two steps, a repeat or a group, when a step of a group has a
+  role whose front matter holds no `parallelizable: true`, and when two steps of a group have the same role, harness and
+  model. The message names the place of the fault, and for the role the `role` of the step and the role file
 * A definition with a key it does not take, or a value of another form, is refused before anything runs. The
   message names the definition's path, where in it the fault is, as `steps[1].repeat.steps[0].model`, what is wrong
   and what it must hold

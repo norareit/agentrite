@@ -357,7 +357,7 @@ test('asked of at is accepted as true, false and missing, and refused otherwise'
   }
   refusesRun(
     texts({ ...STEP_AT, extra: 1 }),
-    `${STATE_FILE}: at.extra is no key of at. at holds number, item, round, index and asked`,
+    `${STATE_FILE}: at.extra is no key of at. at holds number, item, round, index, place and asked`,
   );
 });
 
@@ -372,6 +372,27 @@ test('parseRun gives the state, the definition and the step at names, or null be
   assert.throws(() => parseRun('0029-x', INSTANT, { state: elsewhere, definition: DEFAULT }), {
     message: `${STATE_FILE}: at names a step that ${DEFINITION_FILE} does not have`,
   });
+});
+
+test('parseRun finds a step of a group by the place in at, and refuses a place that names no step', () => {
+  const steps = [
+    { role: 'reviewer', harness: 'opencode', model: 'a' },
+    { role: 'reviewer', harness: 'claude', model: 'b' },
+  ];
+  const merger = { role: 'review-merger', harness: 'claude', model: 'c' };
+  const definition = JSON.stringify({ steps: [{ parallel: { steps } }, merger] });
+  const at = { number: 1, item: 0, round: null, index: null, asked: false };
+  const parsedAt = (position) =>
+    parseRun('0029-x', INSTANT, { state: stateText({ at: { ...at, ...position } }), definition });
+  const stepAt = (place) => parsedAt({ place });
+  assert.equal(stepAt(1).step?.model, 'b');
+  assert.equal(stepAt(0).step?.model, 'a');
+  for (const place of [2, null]) {
+    const message = `${STATE_FILE}: at names a step that ${DEFINITION_FILE} does not have`;
+    assert.throws(() => stepAt(place), { message });
+  }
+  assert.equal(parsedAt({ item: 1, place: null }).step?.model, 'c');
+  assert.throws(() => parsedAt({ item: 1, place: 0 }));
 });
 
 // Unit 0089, review finding S1: whether the step of a run written without asked is an ask again, by its files.
@@ -397,7 +418,9 @@ test('a definition.json that is not of the form is refused, naming the file', ()
     message: new RegExp(`^${DEFINITION_FILE.replaceAll('.', '\\.')} is not JSON: `),
   });
   assert.throws(() => runFrom('0029-x', INSTANT, { state, definition: '{}', heartbeat: undefined }), {
-    message: `${DEFINITION_FILE}: steps is missing. It must hold a list of one or more items, each a step or a repeat`,
+    message:
+      `${DEFINITION_FILE}: steps is missing. ` +
+      'It must hold a list of one or more items, each a step, a group or a repeat',
   });
 });
 

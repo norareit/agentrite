@@ -123,10 +123,7 @@ function sessionKey(role, harness, model) {
  */
 function mergedSteps(definition) {
   const repeats = definition.steps.flatMap((item) => ('repeat' in item ? [item.repeat.steps] : []));
-  const merged = [definition.steps, ...repeats].flatMap((items) =>
-    mergedReviewerSteps(items).map((place) => /** @type {Step} */ (items[place])),
-  );
-  return new Set(merged);
+  return new Set([definition.steps, ...repeats].flatMap((items) => mergedReviewerSteps(items)));
 }
 
 /**

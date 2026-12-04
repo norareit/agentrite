@@ -126,7 +126,7 @@ test('JSON that is no object is refused, with what it holds', () => {
 });
 
 test('steps that is missing, empty or not a list is refused', () => {
-  const must = 'It must hold a list of one or more items, each a step or a repeat';
+  const must = 'It must hold a list of one or more items, each a step, a group or a repeat';
   refuses({}, `steps is missing. ${must}`);
   refuses({ steps: [] }, `steps is []. ${must}`);
   refuses({ steps: step() }, `steps is ${JSON.stringify(step())}. ${must}`);
@@ -135,7 +135,7 @@ test('steps that is missing, empty or not a list is refused', () => {
 
 test('an item that is no object is refused', () => {
   for (const value of [5, 'planner', null, [step()]]) {
-    const must = 'It must hold a step or a repeat, as an object';
+    const must = 'It must hold a step, a group or a repeat, as an object';
     refuses({ steps: [step(), value] }, `steps[1] is ${JSON.stringify(value)}. ${must}`);
   }
 });
@@ -232,18 +232,18 @@ test('a repeat whose object or steps is not of the form is refused', () => {
   for (const value of [5, [], null, 'twice']) {
     refuses({ steps: [{ repeat: value }] }, `steps[0].repeat is ${JSON.stringify(value)}. ${objectMust}`);
   }
-  const stepsMust = 'It must hold a list of one or more steps';
+  const stepsMust = 'It must hold a list of one or more steps or groups';
   refuses({ steps: [repeat({ steps: [] })] }, `steps[0].repeat.steps is []. ${stepsMust}`);
   refuses({ steps: [repeat({ steps: undefined })] }, `steps[0].repeat.steps is missing. ${stepsMust}`);
   refuses({ steps: [repeat({ steps: 'all' })] }, `steps[0].repeat.steps is "all". ${stepsMust}`);
-  refuses({ steps: [repeat({ steps: [5] })] }, 'steps[0].repeat.steps[0] is 5. It must hold a step');
+  refuses({ steps: [repeat({ steps: [5] })] }, 'steps[0].repeat.steps[0] is 5. It must hold a step or a group');
 });
 
 test('a repeat inside a repeat is refused, saying that a repeat holds no repeat', () => {
   const inner = repeat();
   refuses(
     { steps: [repeat({ steps: [step(), inner] })] },
-    `steps[0].repeat.steps[1] is ${JSON.stringify(inner)}. It must hold a step. A repeat holds no repeat`,
+    `steps[0].repeat.steps[1] is ${JSON.stringify(inner)}. It must hold a step or a group. A repeat holds no repeat`,
   );
 });
 
@@ -300,13 +300,14 @@ const STOP_MUST =
   'review is merged holds no stopWhen';
 
 test('mergedReviewerSteps gives the unbroken run of reviewer steps directly before each review-merger step', () => {
-  const [firstReviewer, secondReviewer, thirdReviewer] = [reviewer(), reviewer(), reviewer()];
-  assert.deepEqual(mergedReviewerSteps([firstReviewer, secondReviewer, merger()]), [0, 1]);
-  assert.deepEqual(mergedReviewerSteps([step(), firstReviewer, secondReviewer, merger(), thirdReviewer]), [1, 2]);
-  assert.deepEqual(mergedReviewerSteps([firstReviewer, step(), secondReviewer, merger()]), [2]);
-  assert.deepEqual(mergedReviewerSteps([firstReviewer, merger(), secondReviewer, merger()]), [0, 2]);
-  assert.deepEqual(mergedReviewerSteps([firstReviewer, secondReviewer]), []);
-  assert.deepEqual(mergedReviewerSteps([firstReviewer, repeat(), merger()]), []);
+  const [firstReviewer, secondReviewer, thirdReviewer] = ['a', 'b', 'c'].map((model) => reviewer({ model }));
+  const merged = (items) => mergedReviewerSteps(items).map((found) => found.model);
+  assert.deepEqual(merged([firstReviewer, secondReviewer, merger()]), ['a', 'b']);
+  assert.deepEqual(merged([step(), firstReviewer, secondReviewer, merger(), thirdReviewer]), ['a', 'b']);
+  assert.deepEqual(merged([firstReviewer, step(), secondReviewer, merger()]), ['b']);
+  assert.deepEqual(merged([firstReviewer, merger(), secondReviewer, merger()]), ['a', 'b']);
+  assert.deepEqual(merged([firstReviewer, secondReviewer]), []);
+  assert.deepEqual(merged([firstReviewer, repeat(), merger()]), []);
 });
 
 test('two reviewers and the review-merger are taken in a repeat and at the top level', () => {
@@ -348,4 +349,119 @@ test('a reviewer step whose review is merged with stopWhen is refused at its sto
   refuses({ steps: [stop, merger()] }, `steps[0].stopWhen is "blocking-findings". ${must}`, MERGE_CONTEXT);
   const unmerged = [stop, step(), reviewer(), merger()];
   assert.equal(parse({ steps: unmerged }, MERGE_CONTEXT).steps.length, 4);
+});
+
+// 0127 R11, R12
+
+const PARALLEL_ROLES = { reviewer: true, 'review-merger': false, implementer: false, 'qa-checker': true };
+const GROUP_CONTEXT = {
+  ...CONTEXT,
+  roles: [...CONTEXT.roles, 'qa-checker'],
+  roleOf: (role) => ({ path: `rules/${role}.md`, parallelizable: PARALLEL_ROLES[role] ?? false }),
+};
+const group = (...steps) => ({ parallel: { steps } });
+const qa = (overrides = {}) => step({ role: 'qa-checker', harness: 'claude', model: 'm', ...overrides });
+const reviewerBy = (model) => reviewer({ model });
+
+test('a group of two or more steps is taken in steps of the definition and of a repeat', () => {
+  const steps = [group(reviewerBy('a'), reviewerBy('b'), qa()), merger()];
+  assert.deepEqual(parse({ steps }, GROUP_CONTEXT), { steps });
+  assert.deepEqual(parse({ steps: [repeat({ steps })] }, GROUP_CONTEXT).steps[0].repeat.steps, steps);
+  assert.ok(parse({ steps: [group(reviewerBy('a'), qa())] }, GROUP_CONTEXT));
+});
+
+for (const [name, definition, message] of [
+  [
+    'a group of one step',
+    { steps: [group(qa())] },
+    'steps[0].parallel.steps is [' + JSON.stringify(qa()) + ']. It must hold a list of two or more steps',
+  ],
+  [
+    'a group with a key beside parallel',
+    { steps: [{ ...group(qa(), reviewerBy('a')), times: 2 }] },
+    'steps[0].times is no key of a group. A group holds one key, parallel',
+  ],
+  [
+    'a group with a key beside steps',
+    { steps: [{ parallel: { steps: [qa(), reviewerBy('a')], times: 2 } }] },
+    'steps[0].parallel.times is no key of the object of parallel. The object of parallel holds one key, steps',
+  ],
+  [
+    'a repeat in a group',
+    { steps: [group(qa(), repeat())] },
+    `steps[0].parallel.steps[1] is ${JSON.stringify(repeat())}. It must hold a step. A group holds no repeat`,
+  ],
+  [
+    'a group in a group',
+    { steps: [group(qa(), group(qa(), reviewerBy('a')))] },
+    `steps[0].parallel.steps[1] is ${JSON.stringify(group(qa(), reviewerBy('a')))}. ` +
+      'It must hold a step. A group holds no group',
+  ],
+  [
+    'a step whose role is not parallelizable',
+    { steps: [group(qa(), step())] },
+    'steps[0].parallel.steps[1].role is "implementer". It must hold a role that runs beside other steps, since this ' +
+      'step is in a group. The front matter of rules/implementer.md, the file of the role implementer, holds no ' +
+      'parallelizable: true',
+  ],
+  [
+    'two steps of the same role, harness and model',
+    { steps: [group(qa(), reviewerBy('a'), qa())] },
+    `steps[0].parallel.steps[2] is ${JSON.stringify(qa())}. It must hold a step that differs in role, harness or ` +
+      'model from the step at steps[0].parallel.steps[0], since the two would share one session',
+  ],
+  [
+    'a group of two reviewers with no merger',
+    { steps: [group(reviewerBy('a'), reviewerBy('b'))] },
+    `steps[0] is ${JSON.stringify(group(reviewerBy('a'), reviewerBy('b')))}. It must hold a review-merger step ` +
+      'directly after it, since two or more of its steps are of the reviewer role, and the reviews of its reviewer ' +
+      'steps need a review-merger to merge them',
+  ],
+  [
+    'a merged reviewer step of a group with stopWhen',
+    { steps: [group(reviewerBy('a'), reviewer({ model: 'b', stopWhen: 'blocking-findings' })), merger()] },
+    'steps[0].parallel.steps[1].stopWhen is "blocking-findings". It must hold ' + STOP_MUST,
+  ],
+  [
+    'a reviewer step before a group that holds stopWhen',
+    { steps: [reviewer({ model: 'z', stopWhen: 'blocking-findings' }), group(reviewerBy('a'), qa()), merger()] },
+    'steps[0].stopWhen is "blocking-findings". It must hold ' + STOP_MUST,
+  ],
+]) {
+  test(`${name} is refused, before anything runs and naming where`, () => {
+    refuses(definition, message, GROUP_CONTEXT);
+  });
+}
+
+test('a review-merger directly after a group with a reviewer step is taken, with a reviewer step before it', () => {
+  const steps = [reviewerBy('z'), group(reviewerBy('a'), qa()), merger()];
+  assert.equal(parse({ steps }, GROUP_CONTEXT).steps.length, 3);
+});
+
+test('a review-merger that only a group with no reviewer step precedes is refused at its role', () => {
+  refuses(
+    { steps: [group(qa(), qa({ harness: 'opencode' })), merger()] },
+    `steps[1].role is "review-merger". It must hold ${MERGER_MUST}`,
+    GROUP_CONTEXT,
+  );
+});
+
+test('mergedReviewerSteps counts a group as its reviewer steps and goes on past it', () => {
+  const [before, first, second, other] = ['z', 'a', 'b', 'c'].map(reviewerBy);
+  const merged = (items) => mergedReviewerSteps(items).map((found) => found.model);
+  assert.deepEqual(merged([before, group(first, qa()), merger()]), ['z', 'a']);
+  assert.deepEqual(merged([group(first, second), merger()]), ['a', 'b']);
+  assert.deepEqual(merged([other, group(first, second), step(), merger()]), []);
+  assert.deepEqual(merged([other, group(qa(), qa({ harness: 'opencode' })), merger()]), []);
+  assert.deepEqual(merged([group(first, qa()), group(second, qa({ harness: 'opencode' })), merger()]), ['a', 'b']);
+});
+
+test('a group of steps of other roles, and a group with one reviewer beside them, need no merger', () => {
+  assert.ok(parse({ steps: [group(qa(), qa({ harness: 'opencode' }))] }, GROUP_CONTEXT));
+  assert.ok(parse({ steps: [group(reviewerBy('a'), qa())] }, GROUP_CONTEXT));
+});
+
+test('a group read without the roles of the project is not judged by their front matter', () => {
+  const context = { path: PATH };
+  assert.ok(parse({ steps: [group(step(), step({ harness: 'opencode' }))] }, context));
 });

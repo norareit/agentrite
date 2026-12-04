@@ -164,8 +164,8 @@ const countAt = (/** @type {number} */ least) => (/** @type {unknown} */ value, 
 const ROUND_PLACE = { name: 'a round', keys: ['at', 'of'], holds: 'A round holds at and of' };
 const AT_PLACE = {
   name: 'at',
-  keys: ['number', 'item', 'round', 'index', 'asked'],
-  holds: 'at holds number, item, round, index and asked',
+  keys: ['number', 'item', 'round', 'index', 'place', 'asked'],
+  holds: 'at holds number, item, round, index, place and asked',
 };
 const SESSION_PLACE = {
   name: 'a session',
@@ -206,6 +206,7 @@ function atFault(value, path) {
     item: countAt(0),
     round: (round, roundPath) => (round === null ? undefined : roundFault(round, roundPath)),
     index: (index, indexPath) => (index === null ? undefined : countAt(0)(index, indexPath)),
+    place: (place, placePath) => (place === undefined || place === null ? undefined : countAt(0)(place, placePath)),
     asked: (asked, askedPath) =>
       asked === undefined ? undefined : valueFault(askedPath, asked, isBoolean, 'true or false'),
   });
@@ -290,19 +291,35 @@ function parseState(text, file) {
 }
 
 /**
- * The step of `definition` that `at` names, or `undefined` when it names none: an item of the definition, and for a
- * repeat a round of its times and a step of its steps.
+ * The step of `definition` that `at` names, or `undefined` when it names none: an item of the definition, for a repeat
+ * a round of its times and an item of its steps, and for a group the place of a step in it. A run from before groups
+ * has no `place`, which is read as `null`.
  *
  * @param {import('./agentrite-definition.mjs').Definition} definition
- * @param {{ item: number, round: { at: number, of: number } | null, index: number | null }} at
+ * @param {{ item: number, round: { at: number, of: number } | null, index: number | null, place?: number | null }} at
  * @returns {import('./agentrite-definition.mjs').Step | undefined}
  */
-function stepNamedBy(definition, { item, round, index }) {
+function stepNamedBy(definition, { item, round, index, place = null }) {
   const entry = definition.steps[item];
   if (entry === undefined) return undefined;
-  if (!('repeat' in entry)) return round === null && index === null ? entry : undefined;
-  if (round === null || index === null || round.of !== entry.repeat.times) return undefined;
-  return entry.repeat.steps[index];
+  if ('repeat' in entry) {
+    if (round === null || index === null || round.of !== entry.repeat.times) return undefined;
+    return stepOfItem(entry.repeat.steps[index], place);
+  }
+  return round === null && index === null ? stepOfItem(entry, place) : undefined;
+}
+
+/**
+ * The step that `place` names in `item`: the item itself for `null`, and for a group the step at `place`.
+ *
+ * @param {import('./agentrite-definition.mjs').Member | undefined} item
+ * @param {number | null} place
+ * @returns {import('./agentrite-definition.mjs').Step | undefined}
+ */
+function stepOfItem(item, place) {
+  if (item === undefined) return undefined;
+  if ('parallel' in item) return place === null ? undefined : item.parallel.steps[place];
+  return place === null ? item : undefined;
 }
 
 /**
