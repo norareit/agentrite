@@ -514,7 +514,8 @@ test('a step that commits an entry of the record with log gives no warning', (te
   const { base, before, run, stateOf, git } = inRepository(testContext);
   before(
     'a',
-    `"${process.execPath}" "${SCRIPT}" log 0029 --author x --text "An entry." --message "Record it" >"$FAKE_DIR/log.out" 2>&1\n`,
+    `"${process.execPath}" "${SCRIPT}" log 0029 --author x --text "An entry." --message "Record it" ` +
+      '>"$FAKE_DIR/log.out" 2>&1\n',
   );
 
   const result = run();
