@@ -46,9 +46,8 @@ that logged every name looked up, as a user who is not root, with a token of the
   object with `sessionId`, `result`, `changes`, `llmUsage` and, on failure, `errors`. `--output-format json-stream`
   prints one object per line: `{"type":"session","sessionId":...}` first, then `step` objects with `name`, `details`
   and, for a command, `output`, an `error` object with `message` on failure, and a `result` object with `status`,
-  `result` and `errors`. A run that fails before its session starts, as one without a login, prints an `error` line and
-  a failed `result` line and no `session` line. `--session-id <id> --resume` continues a session. Junie ran a shell
-  command headless without asking
+  `result` and `errors`. A run without a login prints an `error` line and a failed `result` line and no `session` line.
+  `--session-id <id> --resume` continues a session. Junie ran a shell command headless without asking
 * **Options.** `--model <name>`, `--effort <level>` (its help lists `low`, `medium` and `high`), `--project <dir>`,
   `--agent <name>`, `--system-prompt`, `--allowed-tools` and `--share-anonymous-statistics`. `list-models` prints the
   models as JSON. An unknown model exits `1` and lists the models the account can use

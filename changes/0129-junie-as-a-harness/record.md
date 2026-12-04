@@ -55,5 +55,8 @@ timestamp: 2026-12-03T17:40:29Z
   `.reviews/0129-junie-as-a-harness/spec-review-2026-12-04T143423Z-openai-gpt-6.2-sol.md`. Checked Junie's logged-out
   stream and argument validation. Did not verify the effective telemetry setting, authenticated tool permissions or
   a rejected token
+- 2026-12-04T14:40:46Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, settled the second delta spec review's
+  finding on the human's decision. F1 accepted: the context says that a run without a login prints an `error` and a
+  failed `result` line, rather than every run that fails before its session starts. The status is `draft`
 
 ## Amendments
