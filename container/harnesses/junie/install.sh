@@ -26,13 +26,16 @@ case "$build" in
     ;;
 esac
 
-home=/opt/junie
+# The three defaults are the image's, and are set by the tests of this script alone.
+home="${JUNIE_INSTALL_HOME:-/opt/junie}"
+launcher="${JUNIE_INSTALL_LAUNCHER:-/usr/local/bin/junie}"
+url="${JUNIE_INSTALLER_URL:-https://junie.jetbrains.com/install.sh}"
 data="$home/.local/share/junie"
 installer="$(mktemp)"
 mkdir -p "$home"
 
 # Downloaded to a file first, so that a failed download fails the build and no half of a script runs.
-curl -fsSL --max-time 120 -o "$installer" https://junie.jetbrains.com/install.sh
+curl -fsSL --max-time 120 -o "$installer" "$url"
 HOME="$home" JUNIE_VERSION="$build" bash "$installer"
 rm -f "$installer"
 
@@ -42,21 +45,22 @@ if [ ! -x "$shim" ] || [ ! -d "$data/versions/$build" ]; then
   exit 1
 fi
 
-cat > /usr/local/bin/junie <<SCRIPT
+cat > "$launcher" <<SCRIPT
 #!/bin/sh
-JUNIE_DATA=$data
+JUNIE_DATA="$data"
 export JUNIE_DATA
-exec $shim "\$@"
+exec "$shim" "\$@"
 SCRIPT
-chmod 755 /usr/local/bin/junie
+chmod 755 "$launcher"
 
 # Nothing under the install is writable by anyone but root, and all of it is readable and runnable by the agent.
-chown -R root:root "$home"
+# The image builds as root, and a run of the tests is not.
+[ "$(id -u)" -ne 0 ] || chown -R root:root "$home"
 chmod -R go-w "$home"
 chmod -R a+rX "$home"
 
 # The build the agent will run reports the build it was given, or the image is not the one asked for.
-printed="$(HOME=/tmp JUNIE_SKIP_UPDATE_CHECK=1 /usr/local/bin/junie --version </dev/null 2>/dev/null | head -n 1)"
+printed="$(HOME=/tmp JUNIE_SKIP_UPDATE_CHECK=1 "$launcher" --version </dev/null 2>/dev/null | head -n 1)"
 case "$printed" in
   *"($build)") ;;
   *)

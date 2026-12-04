@@ -346,11 +346,19 @@ repository, into which the working tree's kit is installed from the tarball of `
   errors in order for the run without a login; no session for a stream whose first line is not `session`; nothing
   for an empty output and for lines that are no JSON; `follow` of each line; `refused` empty for every fixture (R6, R7,
   R8, R20)
-- [x] Write `scripts/harnesses/junie.mjs` as above, reading the address and the form of the list from the vendor's
-  installer, add it to `HARNESSES` after `codex`, to `files` of `package.json` and the list of
+- [x] Write `scripts/harnesses/junie.mjs` as above, with the list's address taken as the tag of the latest
+  release of `JetBrains/junie` on GitHub, since the vendor's installer could not be read (see the open task below),
+  add it to `HARNESSES` after `codex`, to `files` of `package.json` and the list of
   `tests/package-documents.test.mjs`, and `junie` to `keywords` (R1, R3 to R14)
-- [x] Write `container/harnesses/junie/install.sh` as the approach says, reading from the vendor's installer and its
-  shim which of the three ways holds (R9, R10)
+- [x] Write `container/harnesses/junie/install.sh` as the approach says, as the second of the three ways, read from
+  the shim of the npm package `@jetbrains/junie`, since the vendor's installer could not be read (R9, R10)
+- [x] Test `install.sh` in `tests/junie-install.test.mjs` with a fake `curl` and a fake vendor installer, in directories
+  of its own: the build reaching the installer, the launcher keeping `HOME` and the arguments, the permissions, an
+  invalid build, a failed download, a failed installer, a missing shim or build, and a mismatched version (R9, R10)
+- [ ] Read the vendor's installer at `https://junie.jetbrains.com/install.sh` and its list of builds, with the network
+  to JetBrains, and settle which of the three ways holds, the address of `latest.url` and the form `latest.read` reads.
+  Where the installer or the list differs from what the module and `install.sh` assume, the unit goes back to the
+  planner (R9)
 - [x] In `tests/agentrite-init.test.mjs` and `tests/agentrite-refresh.test.mjs`, add a project that names `junie`:
   `init` writes the wrappers into `.junie/agents/` and `.junie/AGENTS.md` and prints their lines; `init` leaves an
   existing `.junie/AGENTS.md` and prints its notice; `refresh` of a project with `.junie/AGENTS.md` removed writes

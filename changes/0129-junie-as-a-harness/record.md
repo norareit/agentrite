@@ -92,5 +92,17 @@ timestamp: 2026-12-03T17:40:29Z
   verify the vendor installer or latest endpoint, a real Docker build, authenticated or interactive Junie runs,
   update and trust behavior, proxy refusals, cross-container resume, token persistence or Junie's commit trailers.
   The status stays `in-progress`
+- 2026-12-04T19:05:00Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, took the findings of the review of
+  `31d4d7e` in round 2. P1 accepted by the definition of the orchestrator: the plan's tasks for the module and
+  `install.sh` now say that the list's address is the tag of the latest release on GitHub and that the install is the
+  second way, read from the npm shim, an open task keeps the reading of the vendor's installer and list, and the
+  comment of the module says the address is a guess. C1 accepted by the definition of the orchestrator: added
+  `tests/junie-install.test.mjs`, which runs `install.sh` with a fake `curl` and a fake vendor installer, in
+  directories of its own, for the success, the launcher, the permissions, invalid builds, a failed download, a failed
+  installer, a missing shim or build and a mismatched version. For that `install.sh` takes its home, its launcher and
+  the installer's address from `JUNIE_INSTALL_HOME`, `JUNIE_INSTALL_LAUNCHER` and `JUNIE_INSTALLER_URL`, with the
+  image's as defaults, chowns only as root, and quotes the paths in the launcher. `npm test` passes: 2338 passed, 0
+  failed. S1 is proposed for decline: the SVG needs Chrome, which the sandbox lacks, and the human regenerates it. The
+  status is `in-progress`
 
 ## Amendments

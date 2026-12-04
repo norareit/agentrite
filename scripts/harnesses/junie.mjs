@@ -311,9 +311,10 @@ export const junie = {
   sandbox: {
     // JetBrains' npm package lags the vendor's installer by months, and downloads the build into the home of the user
     // who installs it, so the image installs the build with the installer, as container/harnesses/junie/install.sh.
-    // The latest build is the tag of the latest release of the vendor's repository on GitHub, read on 2026-12-04
-    // from the form of its releases. The vendor's installer learns it from a file of its own, whose address and form
-    // are not known to the kit.
+    // The latest build is taken to be the tag of the latest release of the vendor's repository on GitHub. That is a
+    // guess from the form of its releases, made on 2026-12-04 without the vendor's own list, which the vendor's
+    // installer learns the latest from and whose address and form the kit does not know. It is to be checked against
+    // the installer before this address is relied on.
     install: {
       from: 'installer',
       shape: BUILD_SHAPE,
