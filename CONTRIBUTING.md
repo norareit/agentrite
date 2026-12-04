@@ -301,7 +301,7 @@ the harness contract. Add:
   `scripts/agentrite-harness.mjs`: its name and title, its role wrappers, its start, its headless run, how the
   kit's instructions reach it, and what the sandbox knows of it. The JSDoc type `Harness` beside the contract says
   what each member takes and returns, and `scripts/harnesses/claude.mjs`, `scripts/harnesses/opencode.mjs`,
-  `scripts/harnesses/codex.mjs` and `scripts/harnesses/junie.mjs` are the four to follow
+  `scripts/harnesses/codex.mjs`, `scripts/harnesses/junie.mjs` and `scripts/harnesses/agy.mjs` are the five to follow
 * Its place in `HARNESSES` of `scripts/agentrite-harness.mjs`, the kit's only list of its harnesses. Every command
   that goes over the harnesses takes them from it, in its order, and so does the sandbox, through
   `scripts/agentrite-sandbox.mjs`, which the wrapper runs at each start
@@ -313,8 +313,9 @@ How a run starts in a role, and the format of the role wrappers, are the module'
 
 * `start.role`: how a run starts in a role, given the role's name and the path of its file. It gives either options,
   as `--agent <role>` for Claude Code and OpenCode, or words that the prompt opens with, before an empty line, as
-  Codex, which has no option that starts a session as an agent, is told its role and the file to read. The command
-  that starts the harness names no option of its own for the role
+  Codex and Antigravity CLI, which have no option that starts a session as an agent, are told their role and the file
+  to read, by `openingWords` of `scripts/agentrite-roles.mjs`. The command that starts the harness names no option of
+  its own for the role
 * `start.interactive` and `start.headless`: the command line of a session and of a headless run, from the options and
   the prompt. They also carry an option the kit gives every run, as Junie's `--share-anonymous-statistics=false`, and
   where the prompt is joined to an option of the harness, as Junie's `--prompt=` and `--task=`, no `--` stands before it
@@ -347,7 +348,14 @@ The member group `sandbox` asks of a new harness:
   address of the vendor's list, which the wrapper reads with `curl` on the host, with the function that reads the latest
   version from it. Its script is `container/harnesses/<name>/install.sh`, which the Dockerfile runs with the version.
   The version of a harness the installer takes exactly is chosen in the order of "Holding a harness version" in
-  `SANDBOX.md` and rebuilt by the label as that of an npm one
+  `SANDBOX.md` and rebuilt by the label as that of an npm one. `{ from: 'latest', shape, latest }` is a harness whose
+  vendor publishes the latest release and no other, as Antigravity CLI: `latest` holds `url`, the address of the
+  vendor's manifest for an architecture, or none for one it has no release for, and `read`, which reads the version
+  from the manifest. The image holds the latest release when it is built, and no project or host version holds it. The
+  wrapper builds only when the image records no version, and refuses a project's version argument
+* `start.inLogs`: whether a regular file is at a path in the project's log directory, found without following a link,
+  which the harness's login file needs. The wrapper makes the mount point of a file under a log directory and refuses
+  a link or a directory there
 * `versionArgument`: the build argument by which a project's compose file gives the version the image holds, as
   `CLAUDE_CODE_VERSION`
 * `readVersion`: the version read from what its command on the host printed for `--version`, or none. The wrapper
@@ -389,9 +397,9 @@ list. Each says what a new harness takes there.
   OpenCode's colours: a new harness may need others
 * **This repository's own files**: the default `harnesses` of `templates/project/agentrite.json`, this repository's
   `agentrite.json`, its wrappers and instruction files (`CLAUDE.md`, `opencode.json`, `.claude/`, `.opencode/`,
-  `.codex/`), its `sandbox/compose.project.yml`, and the table "What the repository holds besides the package"
-  above, which lists them. The root is a project of the installed release, so it names a new harness, and holds its
-  files, only once the repository moves to the release that holds the harness, as "The kit's own copy of the kit"
+  `.codex/`), its `sandbox/compose.project.yml`, and the table "What the repository holds besides the
+  package" above, which lists them. The root is a project of the installed release, so it names a new harness, and holds
+  its files, only once the repository moves to the release that holds the harness, as "The kit's own copy of the kit"
   says
 * **The `CLAUDE.md` that `init` writes into every project**, from `templates/project/CLAUDE.md` in `processFiles` of
   `scripts/agentrite.mjs`, whatever the harnesses. A new harness's instruction file is written only by its module's

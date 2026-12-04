@@ -37,12 +37,14 @@ of them:
 | `.opencode/agents/*.md`       | For `opencode`: the same for OpenCode                                                                  | Not written               |
 | `.codex/agents/*.toml`        | For `codex`: the same for Codex, as its custom agents                                                  | Not written               |
 | `.junie/agents/*.md`          | For `junie`: the same for Junie, as its custom agents                                                  | Not written               |
+| `.agents/agents/*.md`         | For `agy`: the same for Antigravity CLI, as its custom agents                                          | Not written               |
 | `.agentrite/instructions.md`  | The list of the instruction files in use, which the kit writes from `agentrite.json`                   | Not written               |
 | `AGENTS.md`                   | The project's agent instructions, pointing at the list of the files in use                             | Not written               |
 | `CLAUDE.md`                   | Imports the kit's `process.md`, the project's standards and `AGENTS.md`                                | Not written               |
 | `opencode.json`               | For `opencode`: loads `process.md` and the standards. Amended if present                               | Not written               |
 | `.codex/config.toml`          | For `codex`: tells Codex to read `process.md` and the standards. Written only when missing             | Not written               |
 | `.junie/AGENTS.md`            | For `junie`: tells Junie to read `process.md` and the standards. Written only when missing             | Not written               |
+| `.agents/AGENTS.md`           | For `agy`: tells Antigravity CLI to read `process.md` and the standards. Written only when missing     | Not written               |
 | `sandbox.sh`                  | The shim that runs the kit's sandbox from the project root. See "Before the first run" in `SANDBOX.md` | Written                   |
 | `sandbox/compose.project.yml` | The project's half of the sandbox configuration                                                        | Written                   |
 | `.git/hooks/commit-msg`       | The hook that refuses a commit message the standards forbid. See "Git hooks"                           | Not written               |
@@ -58,11 +60,11 @@ of them:
 * A project that uses the sandbox alone, without the change process in `changes/`, the roles or the orchestrator, is a
   sandbox-only project, and runs `npx agentrite init --sandbox-only claude opencode`. It gets `agentrite.json`,
   `sandbox.sh`, `sandbox/compose.project.yml` and `.dockerignore`, and nothing of the process: no wrapper, no list, no
-  `AGENTS.md`, `CLAUDE.md`, `opencode.json`, `.codex/config.toml` or `.junie/AGENTS.md`, no `check-changes` script in
-  `package.json` and no hook. `init` writes `process` as `false`, `sandbox` as `true` and `orchestrator` as `false` in
-  `agentrite.json`, and the harnesses as `harnesses`. Its sandbox runs on a branch given by its name, as "Running on a
-  branch without the change process" in `SANDBOX.md` says. The whole package is installed, the commands of the process
-  among them
+  `AGENTS.md`, `CLAUDE.md`, `opencode.json`, `.codex/config.toml`, `.junie/AGENTS.md` or `.agents/AGENTS.md`, no
+  `check-changes` script in `package.json` and no hook. `init` writes `process` as `false`, `sandbox` as `true` and
+  `orchestrator` as `false` in `agentrite.json`, and the harnesses as `harnesses`. Its sandbox runs on a branch given by
+  its name, as "Running on a branch without the change process" in `SANDBOX.md` says. The whole package is installed,
+  the commands of the process among them
 * `init` never regenerates one: a file it would create that already exists is left as it is and reported as skipped, so
   running it again only adds what is missing. In a project that has its `agentrite.json`, that is `npx agentrite init`
   with no argument
@@ -74,6 +76,9 @@ of them:
   pinned in a Codex wrapper holds for such a subagent alone, and not for the run that `agentrite run` starts
 * The Junie wrappers are custom agents of Junie, which `agentrite run` and the orchestrator start a run as, with
   `--agent <role>`
+* The Antigravity CLI wrappers are custom agents of Antigravity CLI, in `.agents/agents/`. `agentrite run` and the
+  orchestrator tell a run of it its role in its prompt, which opens with the role and the path of its file, as for
+  Codex, and the wrappers serve the subagents a session of it spawns
 * `init` refuses to run, writing nothing, when `package.json` has no `name`, unless the project is without the sandbox:
   `--no-sandbox`, or `sandbox` `false` in its `agentrite.json`
 
@@ -111,6 +116,9 @@ A file that already exists:
   a notice when its text does not name `node_modules/agentrite/process.md` and the path of the project's standards.
   See "How the kit's instructions reach an agent"
 * When `.junie/AGENTS.md` already exists, with `junie` among the harnesses, it is left untouched, and `init` prints a
+  notice when its text does not name `node_modules/agentrite/process.md` and the path of the project's standards.
+  See "How the kit's instructions reach an agent"
+* When `.agents/AGENTS.md` already exists, with `agy` among the harnesses, it is left untouched, and `init` prints a
   notice when its text does not name `node_modules/agentrite/process.md` and the path of the project's standards.
   See "How the kit's instructions reach an agent"
 * An existing `sandbox/compose.project.yml` is left as it is
@@ -168,10 +176,10 @@ files from `AGENTS.md`, because of what four files of the project hold. The stan
 in `agentrite.json` names, which is `node_modules/agentrite/standards.md` unless the project replaced it, and the
 paths below are those of a project that did not. Each file, what it must hold, and the harness that reads it:
 
-* `AGENTS.md`, read by Claude Code, OpenCode, Codex and Junie: the sections Development Guidelines, Roles and Changes in
-  this project, as `init` writes them. They call the files that `.agentrite/instructions.md` names required reading,
-  link that list, and name no role file and no standards file themselves. `init` and `refresh` print a notice for an
-  `AGENTS.md` that is missing or does not hold the text `.agentrite/instructions.md`
+* `AGENTS.md`, read by Claude Code, OpenCode, Codex, Junie and Antigravity CLI: the sections Development Guidelines,
+  Roles and Changes in this project, as `init` writes them. They call the files that `.agentrite/instructions.md` names
+  required reading, link that list, and name no role file and no standards file themselves. `init` and `refresh` print a
+  notice for an `AGENTS.md` that is missing or does not hold the text `.agentrite/instructions.md`
 * `CLAUDE.md`, read by Claude Code: the lines `@node_modules/agentrite/process.md`,
   `@node_modules/agentrite/standards.md` and `@AGENTS.md`, each on a line of its own and outside a code span or a fenced
   block. From them Claude Code loads `process.md`, the standards and `AGENTS.md` into every session. With standards of
@@ -201,6 +209,11 @@ paths below are those of a project that did not. Each file, what it must hold, a
   and never changed. Junie loads `.junie/AGENTS.md`, `AGENTS.md` and `.junie/agents/` only in a project it trusts, which
   on the host is the developer's to grant. The kit does not check the trust. In the sandbox the project is trusted for
   every run, as "Logging in" in `SANDBOX.md` says
+
+* `.agents/AGENTS.md`, read by Antigravity CLI, and needed only with `agy` among the harnesses: a Markdown file that
+  imports `node_modules/agentrite/process.md` and `node_modules/agentrite/standards.md`, each as
+  `@[label](../path)`, relative to the file. Antigravity CLI reads the project's `AGENTS.md` too. With standards of the
+  project's own, their path stands in the place of the second. One that exists is judged by its text and never changed
 
 The list `.agentrite/instructions.md`, which the kit writes from `agentrite.json` with `init` and `refresh`, names by
 their paths from the project root, each linked: the kit's `process.md`, the standards, and the file of each role, the
@@ -243,6 +256,9 @@ its standards.
 - node_modules/agentrite/standards.md
 ```
 
+The `.agents/AGENTS.md` that `init` writes into a project that has none names the same two files, each imported with
+the form `@[label](../path)` that Antigravity CLI reads, as `@[process](../node_modules/agentrite/process.md)`.
+
 The `.codex/config.toml` that `init` writes into a project that has none:
 
 ```toml
@@ -256,13 +272,13 @@ and its standards.
 ```
 
 * `init` puts these into each of the files it writes, and into an `opencode.json` it can amend. For an `AGENTS.md`, a
-  `CLAUDE.md`, a `.codex/config.toml` or a `.junie/AGENTS.md` that exists, and for an `opencode.json` it cannot amend,
-  it only prints a notice of what is missing. The project then adds that by hand
+  `CLAUDE.md`, a `.codex/config.toml`, a `.junie/AGENTS.md` or a `.agents/AGENTS.md` that exists, and for an
+  `opencode.json` it cannot amend, it only prints a notice of what is missing. The project then adds that by hand
 * No harness reports a file that lacks them. There is no error: a session starts without the kit's instructions in its
   context, and reads them only if the model follows the link to the list in `AGENTS.md`, and from it to the files
-* `refresh` never adds them to `CLAUDE.md`, `opencode.json`, `.codex/config.toml` or `.junie/AGENTS.md`. It prints a
-  notice on each run for as long as one of them lacks them, so a project that leaves them out on purpose gets that
-  notice on every `refresh`
+* `refresh` never adds them to `CLAUDE.md`, `opencode.json`, `.codex/config.toml`, `.junie/AGENTS.md` or
+  `.agents/AGENTS.md`. It prints a notice on each run for as long as one of them lacks them, so a project that leaves
+  them out on purpose gets that notice on every `refresh`
 
 ### Giving Junie its token
 
@@ -278,6 +294,15 @@ itself writes it into the files of its sessions, as "Where things are kept on th
 * The kit's runs of Junie share no anonymous statistics, unless the developer passes the option after `--`. A session
   the developer starts without the kit follows `shareAnonymousStatistics` of Junie's own settings
 * A run of Junie rings no bell, whatever `bell` says
+
+### Logging in to Antigravity CLI
+
+Antigravity CLI, `agy`, is logged in by the developer's own Google login, which the sandbox mounts. See "Logging in" in
+`SANDBOX.md` for the file and how to make it:
+
+* Google's terms allow a headless run of `agy`, also as a subagent of another harness, and forbid using its credentials
+  in other software and sharing a subscription between people
+* Telemetry is turned off in the account, with `/config` in an interactive `agy`. The kit does not turn it off
 
 ### On a fresh clone
 
@@ -399,8 +424,8 @@ The default file, which `npx agentrite config` writes, and `npx agentrite init c
   default branch is `master` unless `--default-branch` or an edit says otherwise
 * The file is committed
 * All nine keys are required. `defaultBranch` is a string that is not empty, `harnesses` is a list of one or more of
-  `claude`, `opencode`, `codex` and `junie`, in which a name given more than once counts once, and `process`, `sandbox`,
-  `bell` and `modelServer` are each `true` or `false`, not a string. A key the kit does not know is ignored
+  `claude`, `opencode`, `codex`, `junie` and `agy`, in which a name given more than once counts once, and `process`,
+  `sandbox`, `bell` and `modelServer` are each `true` or `false`, not a string. A key the kit does not know is ignored
 * `process` says whether the project uses the change process in `changes/`, with its roles and its orchestrator. It is
   `true` in the file `config` writes and in the one `init` writes without `--sandbox-only`, and `false` in a
   sandbox-only project, which `init --sandbox-only` writes. A file whose `process` and `sandbox` are both `false` is
@@ -432,12 +457,13 @@ The default file, which `npx agentrite config` writes, and `npx agentrite init c
   harness has for an agent of its own is refused too, whichever harnesses `harnesses` names and without regard to case,
   because a wrapper of that name and the harness's agent would take each other's place. The names are:
 
-  | Harness     | Its own agents                                                                                  |
-  |-------------|-------------------------------------------------------------------------------------------------|
-  | Claude Code | `Explore`, `Plan`, `general-purpose`, `claude`, `statusline-setup`, `claude-code-guide`, `fork` |
-  | OpenCode    | `build`, `plan`, `general`, `explore`, `scout`, `compaction`, `title`, `summary`                |
-  | Codex       | `default`, `worker`, `explorer`                                                                 |
-  | Junie       | `junie-cli-docs`                                                                                |
+  | Harness         | Its own agents                                                                                  |
+  |-----------------|-------------------------------------------------------------------------------------------------|
+  | Claude Code     | `Explore`, `Plan`, `general-purpose`, `claude`, `statusline-setup`, `claude-code-guide`, `fork` |
+  | OpenCode        | `build`, `plan`, `general`, `explore`, `scout`, `compaction`, `title`, `summary`                |
+  | Codex           | `default`, `worker`, `explorer`                                                                 |
+  | Junie           | `junie-cli-docs`                                                                                |
+  | Antigravity CLI | `research`, `browser`, `self`                                                                   |
 
   The message names the name and the harness. `agentrite roles` and the list `.agentrite/instructions.md` give the
   four first and then the roles of the project's own, in the order of the file
@@ -485,8 +511,9 @@ A setting is changed by editing the file by hand. What to run afterwards:
 * `process` set to `true`: `npx agentrite init` with no argument writes the files of the process that are missing, and
   `npx agentrite refresh` then rewrites `sandbox.sh` as the shim of a project with the process
 * `standards` or a file in `roles` changed: `npx agentrite refresh` rewrites the wrappers and the list, and prints the
-  notices of "agentrite refresh" on a `CLAUDE.md`, an `opencode.json`, a `.codex/config.toml` and a `.junie/AGENTS.md`
-  that do not load the new standards, or still load the kit's beside them. The project changes those files by hand
+  notices of "agentrite refresh" on a `CLAUDE.md`, an `opencode.json`, a `.codex/config.toml`, a `.junie/AGENTS.md` and
+  a `.agents/AGENTS.md` that do not load the new standards, or still load the kit's beside them. The project changes
+  those files by hand
 
 ## Replacing a role or the standards
 
@@ -700,13 +727,13 @@ project it writes `sandbox.sh` alone.
 * Everything else in a wrapper, and all of the list and of `sandbox.sh`, is replaced, other keys a project added to the
   frontmatter among them. The wrappers are tracked files, so `git diff` shows what a refresh changed, and git has what
   it replaced
-* `AGENTS.md`, `CLAUDE.md`, `opencode.json`, `.codex/config.toml`, `.junie/AGENTS.md`, `sandbox/compose.project.yml`,
-  `package.json` and `.dockerignore` are never written, and never created
+* `AGENTS.md`, `CLAUDE.md`, `opencode.json`, `.codex/config.toml`, `.junie/AGENTS.md`, `.agents/AGENTS.md`,
+  `sandbox/compose.project.yml`, `package.json` and `.dockerignore` are never written, and never created
 * It reads `CLAUDE.md` with `claude` among the harnesses, `opencode.json` with `opencode`, `.codex/config.toml` with
-  `codex`, and `.junie/AGENTS.md` with `junie`, and after its lines prints a notice for each that does not load the
-  kit's instructions, as "agentrite refresh" in `COMMANDS.md` says. A project set up before the release that loads them
-  runs `npx agentrite init` with no argument, which writes or amends its `opencode.json`, and adds what the notices
-  still name by hand. See "How the kit's instructions reach an agent"
+  `codex`, `.junie/AGENTS.md` with `junie`, and `.agents/AGENTS.md` with `agy`, and after its lines prints a notice for
+  each that does not load the kit's instructions, as "agentrite refresh" in `COMMANDS.md` says. A project set up before
+  the release that loads them runs `npx agentrite init` with no argument, which writes or amends its `opencode.json`,
+  and adds what the notices still name by hand. See "How the kit's instructions reach an agent"
 * It reads `AGENTS.md` and prints a notice for one that does not name `.agentrite/instructions.md`. An `AGENTS.md` that
   `init` wrote before the list existed lists the kit's `standards.md` and role files itself. Its sections Development
   Guidelines and Roles are replaced by those that `npx agentrite init` with no argument prints, which link the list, so

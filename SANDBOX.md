@@ -393,6 +393,11 @@ A harness is logged in to its model provider from the sandbox's shell, and the l
   "Giving Junie its token", says how to make the token and where to put it. The wrapper reads the file at each start,
   and puts the token in no command line, no file of the project, its clone or its log directory, and no image. Junie
   itself writes it into the files of its sessions, as "Where things are kept on the host" says
+* Antigravity CLI is logged in once per log directory, as Codex is, with the code its login prints, which needs no
+  browser to reach the sandbox: run `./sandbox.sh --in-place agy`, open the address it prints on the host, and paste the
+  code the page shows into the session. Its login is kept in the log directory, and is refreshed there. A start of a
+  project that names `agy` says when the log directory holds no login. `agy usage` shows what is left of the quota of
+  the subscription
 * Junie asks in its first session of a project's log directory whether to import the configuration of Claude Code or
   Codex. Choose `Skip`: the kit's instructions reach Junie through `.junie/AGENTS.md` and its wrappers already, and
   the question is not asked again
@@ -424,18 +429,22 @@ hosts of each harness the project's `agentrite.json` names under `harnesses`, wh
 They need no listing in a project, and a kit release that needs another host adds it, with no change to any project.
 A harness's hosts are admitted only in a project that names that harness:
 
-| Host                              | Admitted                 | What it is for                                                      |
-|-----------------------------------|--------------------------|---------------------------------------------------------------------|
-| The npm registry                  | Always                   | The probe host, and `npm ci` and `npm install` inside the container |
-| `api.anthropic.com`               | When it names `claude`   | The API Claude Code uses                                            |
-| `platform.claude.com`             | When it names `claude`   | Claude Code contacts it at start-up when it holds no saved login    |
-| `models.opencode.ai`              | When it names `opencode` | OpenCode fetches its model catalog from it                          |
-| `auth.openai.com`                 | When it names `opencode` | OpenCode logged in with a ChatGPT account signs in there            |
-| `chatgpt.com`                     | When it names `opencode` | OpenCode logged in with a ChatGPT account sends its prompts there   |
-| `api.openai.com`                  | When it names `codex`    | Codex logged in with an API key sends its prompts there             |
-| `chatgpt.com`                     | When it names `codex`    | Codex logged in with a ChatGPT account sends its prompts there      |
-| `auth.openai.com`                 | When it names `codex`    | Codex logs in with a ChatGPT account there, by a device code too    |
-| `ingrazzio-cloud-prod.labs.jb.gg` | When it names `junie`    | Junie sends its prompts and the code it reads there                 |
+| Host                                | Admitted                 | What it is for                                                      |
+|-------------------------------------|--------------------------|---------------------------------------------------------------------|
+| The npm registry                    | Always                   | The probe host, and `npm ci` and `npm install` inside the container |
+| `api.anthropic.com`                 | When it names `claude`   | The API Claude Code uses                                            |
+| `platform.claude.com`               | When it names `claude`   | Claude Code contacts it at start-up when it holds no saved login    |
+| `models.opencode.ai`                | When it names `opencode` | OpenCode fetches its model catalog from it                          |
+| `auth.openai.com`                   | When it names `opencode` | OpenCode logged in with a ChatGPT account signs in there            |
+| `chatgpt.com`                       | When it names `opencode` | OpenCode logged in with a ChatGPT account sends its prompts there   |
+| `api.openai.com`                    | When it names `codex`    | Codex logged in with an API key sends its prompts there             |
+| `chatgpt.com`                       | When it names `codex`    | Codex logged in with a ChatGPT account sends its prompts there      |
+| `auth.openai.com`                   | When it names `codex`    | Codex logs in with a ChatGPT account there, by a device code too    |
+| `ingrazzio-cloud-prod.labs.jb.gg`   | When it names `junie`    | Junie sends its prompts and the code it reads there                 |
+| `daily-cloudcode-pa.googleapis.com` | When it names `agy`      | Antigravity CLI sends its prompts and the code it reads there       |
+| `aicode.googleapis.com`             | When it names `agy`      | Antigravity CLI contacts it in every run                            |
+| `www.googleapis.com`                | When it names `agy`      | Antigravity CLI reads the account it is logged in with from it      |
+| `oauth2.googleapis.com`             | When it names `agy`      | Antigravity CLI's login, and every refresh of its token             |
 
 A project's `sandbox/compose.project.yml` does not set `KIT_ALLOWLIST`, nor the build arguments `HARNESS_PACKAGES`,
 `HARNESS_RECORD` and `HARNESS_DIRECTORIES`, which are the kit's to set, and a start refuses a file that sets one.
@@ -464,16 +473,18 @@ services:
 ```
 
 A project holds a version by adding the build argument to its `sandbox/compose.project.yml`, for any of its
-harnesses. Give an exact version. The argument of a harness the project does not name is ignored.
+harnesses but Antigravity CLI, which is always the latest release and whose argument, `AGY_VERSION`, a start refuses.
+Give an exact version. The argument of a harness the project does not name is ignored.
 
 The image holds the harnesses the project's `agentrite.json` names under `harnesses`, and no other: of Claude Code,
-OpenCode, Codex and Junie, any one or more. A harness the project does not name is not in the sandbox, and its command
-is not found there. For each harness on its own, the version is the first of these that exists:
+OpenCode, Codex, Junie and Antigravity CLI, any one or more. A harness the project does not name is not in the sandbox,
+and its command is not found there. For each harness on its own, the version is the first of these that exists:
 
 1. the version the project's `sandbox/compose.project.yml` gives
 2. the version installed on the host
 
-With neither of the two, the image gets the latest published version at the time it is built.
+With neither of the two, the image gets the latest published version at the time it is built. Antigravity CLI is the
+exception: neither the project nor the host chooses its version, as "Antigravity CLI" below says.
 
 The host's version:
 
@@ -481,6 +492,8 @@ The host's version:
   the `PATH` of whoever runs `./sandbox.sh`. Of what Codex prints, as `codex-cli 0.167.0`, the version is the word after
   `codex-cli`. Of what Junie prints, as `Junie version: 26.11.4 (4231.3)`, the version is the build in the brackets,
   `4231.3`, which is what `JUNIE_VERSION` gives too. Only the harnesses the project names are asked
+* Antigravity CLI's host version is not a source: of what `agy --version` prints, as `1.5.23`, a start only compares it
+  with the image's and says when they differ
 * A harness that is not there, or that is reached only through a shell alias, counts as not installed
 * So does one whose command is there and prints no version, and the wrapper says so at each start
 
@@ -498,6 +511,17 @@ A newer version:
   `jetbrains-junie/junie`, which `curl` reads on the host: the greatest version among its entries for Linux, as the
   vendor's installer takes it. The image installs it with the vendor's installer. The other harnesses' latest is learned
   from the npm registry
+
+Antigravity CLI:
+
+* The image holds the latest release of `agy` at the time it is built, which is read from the vendor's manifest on the
+  host, installed by the image's build and checked against the manifest's SHA-512. Its vendor publishes only the latest
+  release, so neither a project nor the host chooses a version, and a project's `sandbox/compose.project.yml` that gives
+  `AGY_VERSION` is refused
+* A start builds nothing for a newer release. `./sandbox.sh --in-place --rebuild` builds the image with the release the
+  manifest then names, and the label of the image records it as `agy@<version>`
+* A start prints a line when the host holds another version of `agy` than the image, and goes on. The sandbox's `agy`
+  does not update itself
 
 Another set of harnesses:
 
@@ -624,13 +648,16 @@ The harnesses in the sandbox ring the terminal's bell when they need the develop
   ends a turn
 * OpenCode each time a session goes idle and each time it asks for a permission
 * Codex each time it ends a turn
+* Antigravity CLI each time its loop ends, by a `Stop` hook
 * Junie rings none: it has no hook that runs a command when a turn ends
 
 It rings in every project whose `agentrite.json` holds `"bell": true`, which the file `init` and `config` write
 holds. Nothing is set in the home volume or on the host: the wrapper mounts the kit's `container/bell/ring-bell.sh`
 read-only at each start, and for each harness the project names its file of `container/harnesses/<name>/`, Claude
 Code's hooks as managed settings, OpenCode's plugin named in its configuration and Codex's `notify` command in its
-system configuration, `/etc/codex/config.toml`. With `"bell": false` that file is not mounted. A `notify` the project's
+system configuration, `/etc/codex/config.toml`, and Antigravity CLI's `Stop` hook in its hooks file under its log
+directory, `.gemini/config/hooks.json`, which the wrapper makes empty in the log directory first when it is missing, so
+that Docker does not make it as root. With `"bell": false` that file is not mounted. A `notify` the project's
 `.codex/config.toml` or the home sets stands above the kit's, and Codex then runs that one instead.
 
 * The bell is the one byte BEL, written to the session's terminal. It comes out on the terminal the sandbox was
@@ -735,10 +762,10 @@ back".
 
 **The project's log directory**
 
-Claude Code, OpenCode, Codex and Junie each keep a log of every session on disk: what was asked, what was answered and
-how many tokens it took. In the sandbox those logs are on the host and not in the home volume. In every run, whatever is
-mounted at `/work`, the wrapper mounts a directory of the host over each directory in the agent's home that holds the
-logs of a harness the project names.
+Claude Code, OpenCode, Codex, Junie and Antigravity CLI each keep a log of every session on disk: what was asked, what
+was answered and how many tokens it took. In the sandbox those logs are on the host and not in the home volume. In every
+run, whatever is mounted at `/work`, the wrapper mounts a directory of the host over each directory in the agent's home
+that holds the logs of a harness the project names.
 
 Every run of one project root uses that directory: a unit run of any branch, `--in-place` and `--workdir` alike.
 The wrapper makes it, with the directories of the project's harnesses in it, as the developer, before the container
@@ -765,6 +792,11 @@ It holds, of each harness the project names or named before:
   project's log directory that a run of Junie has used. Junie writes those files for the developer alone, as mode 600.
   Revoking the token at `https://junie.jetbrains.com/cli` makes every copy useless, and removing the log directory
   removes them
+* `<logs>/.gemini`, mounted at `/home/agent/.gemini`: Antigravity CLI's home: its login, its settings, its
+  conversations and its logs. Its login is `<logs>/.gemini/antigravity-cli/antigravity-oauth-token`, a file of the host
+  that holds a refresh token and is the developer's alone, as mode 600. With `"bell": true` it holds
+  `<logs>/.gemini/config/hooks.json` too, the hooks file of the bell, which the wrapper mounts read-only over the empty
+  file it makes
 * `<logs>/claude-cleanup-period-<n>.json`, such as `claude-cleanup-period-365.json`, mounted read-only at
   `/etc/claude-code/managed-settings.d/agentrite-cleanup-period.json`: the number `<n>` of "How long Claude Code's
   sessions are kept", alone. The wrapper writes the file of a number at a start when the host holds that number
@@ -1098,6 +1130,13 @@ opencode auth login -p openai -m "ChatGPT Pro/Plus (headless)"
 * The kit admits the two hosts this login needs itself, so the project adds nothing for it. See "Reaching more
   hosts"
 * A login with an API key needs `api.openai.com` in the project's `ALLOWLIST` instead
+
+**A headless run of Antigravity CLI waits about a minute and ends with `authentication failed or timed out`.**
+
+Why: `agy` is not logged in in this project's log directory, and it waits for the code of a login even with no
+terminal, then gives up with that message, which does not say what to do. A start of the project says that there is no
+login, and a step of the orchestrator names the missing login.
+What to do: log in as "Logging in" says, with `./sandbox.sh --in-place agy`, and run again.
 
 **A start prints that Junie will not be logged in, and goes on.**
 

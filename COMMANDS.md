@@ -38,13 +38,14 @@ npx agentrite init
 Sets a project up, from its root: writes `agentrite.json`, the wrappers of every role `roles` names, the list of the
 instruction files in use, the project's agent instructions, the sandbox's files and the `commit-msg` hook, writes or
 amends `opencode.json` with `opencode`, writes a missing `.codex/config.toml` with `codex`, writes a missing
-`.junie/AGENTS.md` with `junie`, and prints each file it wrote, changed or skipped. The hook is written as
-[Git hooks](SETUP.md#git-hooks) says. The first form is for a project with no `agentrite.json`, and writes that file
-from its arguments. The second is for a project that has one, and takes the harnesses and the sandbox setting from it.
+`.junie/AGENTS.md` with `junie`, writes a missing `.agents/AGENTS.md` with `agy`, and prints each file it wrote, changed
+or skipped. The hook is written as [Git hooks](SETUP.md#git-hooks) says. The first form is for a project with no
+`agentrite.json`, and writes that file from its arguments. The second is for a project that has one, and takes the
+harnesses and the sandbox setting from it.
 
 | Argument or option        | What it is                                                                              |
 |---------------------------|-----------------------------------------------------------------------------------------|
-| `<harness>...`            | `claude`, `opencode`, `codex` or `junie`, one or more, for the harnesses the project uses |
+| `<harness>...`            | `claude`, `opencode`, `codex`, `junie` or `agy`, one or more, for the harnesses the project uses |
 | `--sandbox-only`          | For a project that uses the sandbox without the change process, as said below           |
 | `--no-sandbox`            | For a project without the sandbox. Leaves out what is only for it, as said below        |
 | `--no-orchestrator`       | For a project without the orchestrator. Writes `orchestrator` as `false`                |
@@ -52,13 +53,13 @@ from its arguments. The second is for a project that has one, and takes the harn
 
 In a project with no `agentrite.json`:
 
-* `init` writes the file with the harnesses given, each once and in the order `claude`, `opencode`, `codex`, `junie`
-  whatever order they were given in, with `process` as `true`, with `sandbox` as `false` when `--no-sandbox` is given
-  and `true` when it is not, with `defaultBranch` as the name given, or `master`, with `orchestrator` as `false` when
-  `--no-orchestrator` is given and as the kit's default definition, `node_modules/agentrite/orchestrator.json`, when it
-  is not, with `bell` as `true` and `modelServer` as `false`, and with `standards` and `roles` naming the kit's own
-  files, as the default file does. `roles` holds the four roles and, after them, the review-merger, with the path of the
-  kit's `roles/review-merger.md`. No command requires the review-merger there, and a project may take it out
+* `init` writes the file with the harnesses given, each once and in the order `claude`, `opencode`, `codex`, `junie`,
+  `agy` whatever order they were given in, with `process` as `true`, with `sandbox` as `false` when `--no-sandbox` is
+  given and `true` when it is not, with `defaultBranch` as the name given, or `master`, with `orchestrator` as `false`
+  when `--no-orchestrator` is given and as the kit's default definition, `node_modules/agentrite/orchestrator.json`,
+  when it is not, with `bell` as `true` and `modelServer` as `false`, and with `standards` and `roles` naming the kit's
+  own files, as the default file does. `roles` holds the four roles and, after them, the review-merger, with the path of
+  the kit's `roles/review-merger.md`. No command requires the review-merger there, and a project may take it out
 * Before it writes anything, it checks that each path of `standards`, `orchestrator` and `roles` names a file. In a
   project where the kit is not installed under `node_modules`, it refuses as a command that reads an `agentrite.json`
   whose path names no file does, writes nothing and exits 1
@@ -80,11 +81,11 @@ In a project with an `agentrite.json`:
   changed by editing it, and that `npx agentrite init` with no argument then writes what is missing
 
 The wrappers, the list `.agentrite/instructions.md`, `CLAUDE.md`, `opencode.json`, `.codex/config.toml` and
-`.junie/AGENTS.md` follow `standards` and `roles` in `agentrite.json`. Below, the standards path is the one `standards`
-names, which in the default file is `node_modules/agentrite/standards.md`. Each role's wrappers carry the description of
-the role file `roles` gives and point at that file, and `init` refuses, writing nothing, a role file that does not open
-with the front matter that "Replacing a role or the standards" in `SETUP.md` gives, naming the file and the form it must
-have.
+`.junie/AGENTS.md` and `.agents/AGENTS.md` follow `standards` and `roles` in `agentrite.json`. Below, the standards path
+is the one `standards` names, which in the default file is `node_modules/agentrite/standards.md`. Each role's wrappers
+carry the description of the role file `roles` gives and point at that file, and `init` refuses, writing nothing, a role
+file that does not open with the front matter that "Replacing a role or the standards" in `SETUP.md` gives, naming the
+file and the form it must have.
 
 With `opencode` among the harnesses, `init` writes `opencode.json` when nothing is at its path, naming OpenCode's
 schema `https://opencode.ai/config.json` and holding both paths in its `instructions` list, and prints
@@ -116,6 +117,14 @@ text holds both paths it prints
 that cannot be read, it prints `skipped .junie/AGENTS.md, which does not name the kit's instructions` and a notice that
 names the paths to add by hand. Without `junie`, `init` does not read `.junie/AGENTS.md` and prints nothing of it.
 
+With `agy` among the harnesses, `init` writes `.agents/AGENTS.md` when nothing is at its path, a Markdown file that
+imports `node_modules/agentrite/process.md` and the standards path, each with a line `@[<file name>](../<path>)`, which
+Antigravity CLI inlines, and prints `wrote .agents/AGENTS.md`. One that exists it never changes, since the developer may
+keep their own text in it. When its text imports both paths it prints
+`skipped .agents/AGENTS.md, which loads node_modules/agentrite/process.md and <standards path>`. Otherwise, also for one
+that cannot be read, it prints `skipped .agents/AGENTS.md, which does not name the kit's instructions` and a notice that
+names the lines to add by hand. Without `agy`, `init` does not read `.agents/AGENTS.md` and prints nothing of it.
+
 `CLAUDE.md` that exists is left as it is. With `claude` among the harnesses, and only when it lacks one of the lines
 `@node_modules/agentrite/process.md`, `@<standards path>` and `@AGENTS.md`, `init` prints a notice that names the
 lines it lacks. A line counts when it is exactly that text, ending in LF or CRLF.
@@ -123,9 +132,9 @@ lines it lacks. A line counts when it is exactly that text, ending in LF or CRLF
 When `standards` names another file than `node_modules/agentrite/standards.md`, `init` also prints a notice for a
 `CLAUDE.md` that still holds the line `@node_modules/agentrite/standards.md`, with `claude` among the harnesses, and for
 an `opencode.json` that still holds `node_modules/agentrite/standards.md` in its `instructions` list, or in quotes in a
-file that is not JSON, with `opencode`, and for a `.codex/config.toml` or a `.junie/AGENTS.md` whose text still holds
-it, with `codex` or `junie`. The harness then loads both sets of rules. The notice names the line or the entry to
-remove, and `init` removes neither.
+file that is not JSON, with `opencode`, and for a `.codex/config.toml`, a `.junie/AGENTS.md` or a `.agents/AGENTS.md`
+whose text still holds it, with `codex`, `junie` or `agy`. The harness then loads both sets of rules. The notice names
+the line or the entry to remove, and `init` removes neither.
 
 An `AGENTS.md` that exists is left as it is, and `init` prints the sections it would have written, as "Installing it
 into a project" says. When that `AGENTS.md` does not hold the text `.agentrite/instructions.md`, a notice follows: that
@@ -136,11 +145,13 @@ agents then do not learn from it which role and standards files the project uses
 The notices come in this order: the sections of `AGENTS.md`, the notice of `AGENTS.md` and the list, the lines
 `CLAUDE.md` lacks, the kit's standards in `CLAUDE.md`, an `opencode.json` that cannot be amended, the kit's standards in
 `opencode.json`, the paths `.codex/config.toml` lacks, the kit's standards in it, the paths `.junie/AGENTS.md` lacks,
-the kit's standards in it, and last that no hook was written, outside a git repository.
+the kit's standards in it, the lines `.agents/AGENTS.md` lacks, the kit's standards in it, and last that no hook was
+written, outside a git repository.
 
 With `--no-sandbox`, or with `sandbox` `false` in the file, `init` writes the role wrappers, the list, `AGENTS.md`,
 `CLAUDE.md` and the hook, amends `package.json`, writes or amends `opencode.json` with `opencode`, writes a missing
-`.codex/config.toml` with `codex`, writes a missing `.junie/AGENTS.md` with `junie`, and prints the same lines and
+`.codex/config.toml` with `codex`, writes a missing `.junie/AGENTS.md` with `junie`, writes a missing
+`.agents/AGENTS.md` with `agy`, and prints the same lines and
 notices for them. It does not write, change or read `sandbox.sh`, `sandbox/compose.project.yml` or `.dockerignore`,
 prints no line for any of the three, and leaves one that exists as it is. It runs when `package.json` has no `name`, and
 does not read `package-lock.json`. It still refuses, writing nothing, when `package.json` is missing or cannot be read.
@@ -224,9 +235,9 @@ hooks](SETUP.md#git-hooks) says.
 In a sandbox-only project, one whose `agentrite.json` holds `"process": false`, `refresh` writes `sandbox.sh` as the
 shim of a sandbox-only project, which passes `--sandbox-only` to the kit's wrapper, and writes or reads nothing else. It
 reads no role file, writes no wrapper, no list and no hook, removes no wrapper, and prints no notice of `CLAUDE.md`,
-`opencode.json`, `.codex/config.toml`, `.junie/AGENTS.md`, `AGENTS.md` or the hook. It prints the line of `sandbox.sh`
-alone. In a project with the process it writes `sandbox.sh` as the shim of a project with the process, so that a project
-that changes `process` runs `refresh` to have the shim of the other.
+`opencode.json`, `.codex/config.toml`, `.junie/AGENTS.md`, `.agents/AGENTS.md`, `AGENTS.md` or the hook. It prints the
+line of `sandbox.sh` alone. In a project with the process it writes `sandbox.sh` as the shim of a project with the
+process, so that a project that changes `process` runs `refresh` to have the shim of the other.
 
 After the lines of the files and before the notices, `refresh` removes the wrapper of a role that `roles` no longer
 names, as a role taken out or renamed leaves one. In the wrapper directory of each harness that `harnesses` names, it
@@ -238,24 +249,27 @@ removes. A file with another body, such as an agent of the project's own, a symb
 they are, and `refresh` says nothing of them. `init` removes nothing.
 
 It reads `CLAUDE.md` with `claude` among the harnesses, `opencode.json` with `opencode`, and `.codex/config.toml` with
-`codex` and `.junie/AGENTS.md` with `junie`, and never writes or creates any of them. After the lines of the files, it
-prints a notice, after an empty line, for each that does not load the kit's instructions: a `CLAUDE.md` that is missing
-or lacks one of the lines `@node_modules/agentrite/process.md`, `@` and the path that `standards` names, and
-`@AGENTS.md`, and an `opencode.json` that is missing or does not hold both `node_modules/agentrite/process.md` and the
-path that `standards` names in its `instructions` list, judged as `init` judges it, and a `.codex/config.toml` that is
-missing, cannot be read, or whose text does not hold both paths, and a `.junie/AGENTS.md` that is missing, cannot be
-read, or whose text does not hold both paths. The notice says why the file does not load them, names the lines or paths
-that are missing, and says that `refresh` does not add them. When `standards` names another file than
-`node_modules/agentrite/standards.md`, it prints the notices `init` prints for a `CLAUDE.md`, an `opencode.json`, a
-`.codex/config.toml` and a `.junie/AGENTS.md` that still load the kit's `standards.md`.
+`codex`, `.junie/AGENTS.md` with `junie` and `.agents/AGENTS.md` with `agy`, and never writes or creates any of them.
+After the lines of the files, it prints a notice, after an empty line, for each that does not load the kit's
+instructions: a `CLAUDE.md` that is missing or lacks one of the lines `@node_modules/agentrite/process.md`, `@` and the
+path that `standards` names, and `@AGENTS.md`, and an `opencode.json` that is missing or does not hold both
+`node_modules/agentrite/process.md` and the path that `standards` names in its `instructions` list, judged as `init`
+judges it, and a `.codex/config.toml` that is missing, cannot be read, or whose text does not hold both paths, and a
+`.junie/AGENTS.md` that is missing, cannot be read, or whose text does not hold both paths, and a `.agents/AGENTS.md`
+that is missing, cannot be read, or whose text does not import both paths. The notice says why the file does not load
+them, names the lines or paths that are missing, and says that `refresh` does not add them. When `standards` names
+another file than `node_modules/agentrite/standards.md`, it prints the notices `init` prints for a `CLAUDE.md`, an
+`opencode.json`, a `.codex/config.toml`, a `.junie/AGENTS.md` and a `.agents/AGENTS.md` that still load the kit's
+`standards.md`.
 
 It reads `AGENTS.md` too, whatever the harnesses, and never writes it. For one that is missing, or does not hold the
 text `.agentrite/instructions.md`, it prints a notice: that agents then do not learn from `AGENTS.md` which role and
 standards files the project uses, that `refresh` does not change `AGENTS.md`, and where `SETUP.md` says what it must
 hold. The notices come in this order: the lines `CLAUDE.md` lacks, the kit's standards in it, what `opencode.json`
 lacks, the kit's standards in it, what `.codex/config.toml` lacks, the kit's standards in it, what `.junie/AGENTS.md`
-lacks, the kit's standards in it, `AGENTS.md`, then the hook's: a hook of the project's own at its path, or none written
-outside a git repository. None of them changes what `refresh` writes or its exit status.
+lacks, the kit's standards in it, what `.agents/AGENTS.md` lacks, the kit's standards in it, `AGENTS.md`, then the
+hook's: a hook of the project's own at its path, or none written outside a git repository. None of them changes what
+`refresh` writes or its exit status.
 
 It exits with `0`, `1` when it refuses or fails, and `2` for an argument, as [Exit statuses](#exit-statuses) says.
 
@@ -761,7 +775,7 @@ the project has, starts nothing and exits 1.
 | Argument or option          | What it is                                                                          |
 |-----------------------------|-------------------------------------------------------------------------------------|
 | `<role>`                    | A role that `agentrite.json` names, as `agentrite roles` lists them                 |
-| `<harness>`                 | `claude`, `opencode`, `codex` or `junie`                                            |
+| `<harness>`                 | `claude`, `opencode`, `codex`, `junie` or `agy`                                     |
 | `<unit>`                    | A directory of `changes/`, by its name or by the four digits its name opens with    |
 | `--prompt <text>`           | Adds its text to the prompt, as it is written. Also `--prompt="<text>"`             |
 | `--model <id>`              | The harness's own id of a model, passed on as `--model=<id>`. Also `--model=<id>`   |
@@ -770,17 +784,17 @@ the project has, starts nothing and exits 1.
 | `--skip-permissions`        | Ends the harness's questions about permissions. The option belongs in the sandbox   |
 | `-- <harness arguments...>` | Ends the command's own arguments. What follows goes to the harness as it is written |
 
-`agentrite run` starts the harness in the directory the command is run from, with the role as its agent and one
-prompt: `The unit is changes/<directory>/.` Codex has no option that starts it as an agent, so its prompt opens with
-`` You act as the <role>. Read `<role file>` in the project root and follow it: it is the instruction of your
-role. ``
-and an empty line, before the unit. A unit run by its number, in each harness:
+`agentrite run` starts the harness in the directory the command is run from, with the role as its agent and one prompt:
+`The unit is changes/<directory>/.` Codex and Antigravity CLI have no option that starts them as an agent, so their
+prompt opens with `` You act as the <role>. Read `<role file>` in the project root and follow it: it is the instruction
+of your role. `` and an empty line, before the unit. A unit run by its number, in each harness:
 
 ```sh
 npx agentrite run implementer claude 0032
 npx agentrite run reviewer opencode 0032
 npx agentrite run reviewer codex 0032
 npx agentrite run reviewer junie 0032
+npx agentrite run reviewer agy 0032
 ```
 
 * The unit is given by its directory's name, with or without `changes/` before it and a slash after it, or by the
@@ -804,14 +818,16 @@ The options, which may stand anywhere among the arguments before a `--`:
 * `--headless` chooses between the two modes. Without it the harness opens a session on the terminal the command was run
   on, with the prompt as its first. With it the harness is run without a session
 * `--model` takes an id such as `claude-sonnet-5-5` for Claude Code, `openai/gpt-6.2-sol` for OpenCode or `gpt-6.2-sol`
-  for Codex. Junie takes the ids of its own list. The kit has no names of its own for models. The harness gets the id as
-  it is written, joined to its option as one argument, `--model=<id>`, so an id that opens with a dash is not taken for
-  an option of the harness. Without `--model` the harness gets no model and decides by itself. For Claude Code and
-  OpenCode, a model pinned in the role's wrapper is what such a run is expected to use. Codex does not start its run as
-  the wrapper's agent, so a model pinned in a Codex wrapper holds only for a subagent of that role that the run spawns,
-  and the run itself uses `--model` or the model Codex chooses by its own configuration
+  for Codex, and `gemini-4-hydrogen` for Antigravity CLI. Junie takes the ids of its own list. The kit has no names of
+  its own for models. The harness gets the id as it is written, joined to its option as one argument, `--model=<id>`, so
+  an id that opens with a dash is not taken for an option of the harness. Without `--model` the harness gets no model
+  and decides by itself. For Claude Code and OpenCode, a model pinned in the role's wrapper is what such a run is
+  expected to use. Codex does not start its run as the wrapper's agent, so a model pinned in a Codex wrapper holds only
+  for a subagent of that role that the run spawns, and the run itself uses `--model` or the model Codex chooses by its
+  own configuration
 * `--effort` takes the harness's own word for a level of reasoning, such as `high`, and the command does not judge it:
-  the harness refuses a level it does not know, with its own message. Claude Code and Junie get `--effort=<level>`,
+  the harness refuses a level it does not know, with its own message. Claude Code, Junie and Antigravity CLI get
+  `--effort=<level>`,
   OpenCode gets `--variant=<level>`, a variant of the model, which is the provider's own reasoning effort, and Codex
   gets `-c` and `model_reasoning_effort=<level>`, which sets that configuration key for the run. Each level is joined to
   its option or its key in one argument, so a level that opens with a dash is not taken for an option of the harness.
@@ -821,7 +837,8 @@ The options, which may stand anywhere among the arguments before a `--`:
 * `--skip-permissions` holds in both modes. Claude Code gets `--dangerously-skip-permissions`, which bypasses every
   check, OpenCode gets `--auto`, which approves what is not explicitly denied, and Codex gets
   `--dangerously-bypass-approvals-and-sandbox`, which skips every approval and Codex's own sandbox, and Junie gets
-  `--brave` in a session, which runs its tools without asking, so the four do not do the same. A headless run of Junie
+  `--brave` in a session, which runs its tools without asking, and Antigravity CLI gets `--dangerously-skip-permissions`
+  in a session and in a headless run, which approves every tool, so the five do not do the same. A headless run of Junie
   asks no question, so it is given none. The command does not look where it runs, and on the host the flag does what its
   name says
 
@@ -830,8 +847,9 @@ What the harness is given, in this order:
 1. The role, as an option for Claude Code, OpenCode and Junie, the model as `--model=<id>`, the effort as the harness
    takes it, and the permission flag
 2. Every argument after the `--`, as it is written and in the order given
-3. The prompt, which is the last argument the harness gets, opening with the role for Codex. Where the harness takes it
-   as an argument of its own, the command puts a `--` in front of it
+3. The prompt, which is the last argument the harness gets, opening with the role for Codex and Antigravity CLI. Where
+   the harness takes it as an argument of its own, the command puts a `--` in front of it, except Antigravity CLI, whose
+   prompt is joined to its option, `--prompt-interactive=<prompt>` in a session and `--print=<prompt>` headless
 
 The command reads none of the arguments it passes on: it does not look whether one repeats or undoes an argument of
 its own, such as a second `--model`, and what the harness makes of that is the harness's. With no `--`, or with
@@ -867,6 +885,14 @@ prints, and resume it by that:
 ```sh
 npx agentrite run reviewer junie 0032 --headless -- --output-format json-stream
 npx agentrite run reviewer junie 0032 --headless --prompt "go on" -- --session-id <id> --resume
+```
+
+In Antigravity CLI, read the conversation from the `conversation_id` of the first line of what
+`agy --print --output-format stream-json` prints, and continue it with `--conversation`:
+
+```sh
+npx agentrite run reviewer agy 0032 --headless -- --output-format stream-json
+npx agentrite run reviewer agy 0032 --headless --prompt "go on" -- --conversation <id>
 ```
 
 In Codex, read the id of the thread from what `codex exec --json` prints, the `thread_id` of its `thread.started`
