@@ -17,6 +17,7 @@ import { test } from 'node:test';
 import { agentsListNotice, instructionsList } from '../scripts/agentrite-instructions.mjs';
 import { claudeInitNotice, claudeKitStandardsNotice, claudeLacks } from '../scripts/harnesses/claude.mjs';
 import { codex, codexInitNotice } from '../scripts/harnesses/codex.mjs';
+import { junie, junieInitNotice } from '../scripts/harnesses/junie.mjs';
 import { opencodeInitNotice, opencodeKitStandardsNotice, opencodeVerdict } from '../scripts/harnesses/opencode.mjs';
 import { noRepositoryNotice } from '../scripts/agentrite-hook.mjs';
 import { plannedFiles } from '../scripts/agentrite-harness.mjs';
@@ -88,7 +89,7 @@ const NO_ORCHESTRATOR = '--no-orchestrator';
 const BRANCH = '--default-branch';
 const INIT_USAGE =
   'usage: agentrite init [--sandbox-only] [--no-sandbox] [--no-orchestrator] [--default-branch <name>]\n' +
-  '                      claude | opencode | codex\n       agentrite init';
+  '                      claude | opencode | codex | junie\n       agentrite init';
 
 function parsedInit(overrides) {
   return {
@@ -235,7 +236,7 @@ test('parseArgs gives roles and run what they print for an argument they do not 
 test('parseArgs gives the usage of every command for no command and for one that is none of them', () => {
   const usage =
     'usage: agentrite init [--sandbox-only] [--no-sandbox] [--no-orchestrator] [--default-branch <name>]\n' +
-    '                      claude | opencode | codex\n' +
+    '                      claude | opencode | codex | junie\n' +
     '       agentrite init\n' +
     '       agentrite config\n' +
     '       agentrite refresh\n' +
@@ -2315,4 +2316,53 @@ test('init of a project of claude and opencode writes nothing of Codex', (contex
   assert.equal(result.status, 0, result.stderr);
   assert.equal(exists(join(base, '.codex')), false);
   assert.doesNotMatch(result.stdout, /codex/);
+});
+
+// Unit 0129, R3, R4, R16: a project that names Junie
+
+test('init of a project of junie writes its wrappers and .junie/AGENTS.md, and prints their lines', (context) => {
+  const { run, read } = project(context);
+
+  const result = run('init', 'junie');
+
+  assert.equal(result.status, 0, result.stderr);
+  const wrappers = plannedFiles(['junie'], KIT_ROLES);
+  assert.deepEqual(
+    wrappers.map((file) => file.path),
+    ['specifier', 'planner', 'implementer', 'reviewer', 'review-merger'].map((name) => `.junie/agents/${name}.md`),
+  );
+  for (const file of wrappers) {
+    assert.equal(read(file.path), file.content, file.path);
+    assert.match(result.stdout, new RegExp(`^wrote ${file.path.replaceAll('.', '\\.')}$`, 'm'));
+  }
+  const { content } = junie.instructions.init({ found: false }, KIT_SETTINGS.standards);
+  assert.equal(read('.junie/AGENTS.md'), content);
+  assert.match(result.stdout, /^wrote \.junie\/AGENTS\.md$/m);
+  assert.doesNotMatch(result.stdout, /\.junie\/AGENTS\.md[^\n]*\n[^\n]*notice/);
+  assert.match(read('AGENTS.md'), /\.junie\/agents/);
+  assert.equal(JSON.parse(read('agentrite.json')).harnesses.join(), 'junie');
+});
+
+test('init leaves a .junie/AGENTS.md that exists, and prints its notice', (context) => {
+  const { base, run, read } = project(context);
+  mkdirSync(join(base, '.junie'));
+  writeFileSync(join(base, '.junie', 'AGENTS.md'), 'Be kind.\n');
+
+  const result = run('init', 'claude', 'junie');
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(read('.junie/AGENTS.md'), 'Be kind.\n');
+  assert.match(result.stdout, /^skipped \.junie\/AGENTS\.md, which does not name the kit's instructions$/m);
+  const lacks = ['node_modules/agentrite/process.md', KIT_SETTINGS.standards];
+  assert.ok(result.stdout.includes(junieInitNotice(lacks)), result.stdout);
+});
+
+test('init of a project of claude, opencode and codex writes nothing of Junie', (context) => {
+  const { base, run } = project(context);
+
+  const result = run('init', 'claude', 'opencode', 'codex');
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(exists(join(base, '.junie')), false);
+  assert.doesNotMatch(result.stdout, /junie/i);
 });

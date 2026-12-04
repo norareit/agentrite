@@ -162,19 +162,21 @@ usage: agentrite run <role> <harness> <unit> [--prompt <text>] [--model <id>] [-
                      [--headless] [--skip-permissions] [-- <harness arguments...>]
 
   <role>              a role that agentrite.json names, as agentrite roles lists them
-  <harness>           claude | opencode | codex
+  <harness>           claude | opencode | codex | junie
   <unit>              a directory of changes/, by its name or by the four digits its name opens with
   --prompt <text>     added to the prompt, after the unit, as it is written
-  --model <id>        the harness's own id of a model, such as claude-sonnet-5-5, openai/gpt-6.2-sol or
-                      gpt-6.2-sol. Without it the harness decides: the role's wrapper may pin one
+  --model <id>        the harness's own id of a model, such as claude-sonnet-5-5, openai/gpt-6.2-sol,
+                      gpt-6.2-sol or gemini-4-neon. Without it the harness decides: the role's wrapper may pin
+                      one
   --effort <level>    the level of reasoning, as the harness's own word, such as high, given only with --model:
-                      --effort=<level> for claude, --variant=<level> for opencode and
+                      --effort=<level> for claude and junie, --variant=<level> for opencode and
                       -c model_reasoning_effort=<level> for codex
   --headless          run without a session: the harness works on the prompt and ends
   --skip-permissions  the harness asks no permission: --dangerously-skip-permissions for claude, which
-                      bypasses every check, --auto for opencode, which approves what is not denied, and
+                      bypasses every check, --auto for opencode, which approves what is not denied,
                       --dangerously-bypass-approvals-and-sandbox for codex, which skips every approval
-                      and Codex's own sandbox. Meant for the sandbox
+                      and Codex's own sandbox, and --brave for junie in a session. A headless run of junie
+                      asks no question, so it is given none. Meant for the sandbox
   -- <harness arguments...>
                       given to the harness as written, before the prompt. The command reads none of
                       them`.slice(1);
@@ -477,6 +479,14 @@ const ROWS = {
     interactive: (options, extra) => [...options, ...extra, '--prompt', PROMPT],
     headless: (options, extra) => ['run', ...options, ...extra, '--', PROMPT],
   },
+  junie: {
+    command: 'junie',
+    // A session is given `--brave` and a headless run nothing, so each mode has its own.
+    skip: { interactive: ['--brave'], headless: [] },
+    role: ['--agent', 'reviewer'],
+    interactive: (options, extra) => ['--share-anonymous-statistics=false', ...options, ...extra, `--prompt=${PROMPT}`],
+    headless: (options, extra) => ['--share-anonymous-statistics=false', ...options, ...extra, `--task=${PROMPT}`],
+  },
   codex: {
     command: 'codex',
     skip: '--dangerously-bypass-approvals-and-sandbox',
@@ -485,6 +495,8 @@ const ROWS = {
     headless: (options, extra) => ['exec', ...options, ...extra, '--', CODEX_OPENED('reviewer', ROLE_FILE, PROMPT)],
   },
 };
+// The options a row gives for `--skip-permissions` in a mode: its one option, or what it gives for the mode.
+const skipOf = (row, mode) => (typeof row.skip === 'string' ? [row.skip] : row.skip[mode]);
 const EXTRA = ['--resume', 'an id', '--allowedTools', 'Read', 'Grep'];
 const ROLE_FILE = 'node_modules/agentrite/roles/reviewer.md';
 const START = {
@@ -510,6 +522,7 @@ const EFFORTS = {
   claude: ['--effort=high'],
   opencode: ['--variant=high'],
   codex: ['-c', 'model_reasoning_effort=high'],
+  junie: ['--effort=high'],
 };
 const EFFORT_CASES = [undefined, 'high'].flatMap((effort) =>
   [false, true].flatMap((skipPermissions) =>
@@ -526,7 +539,7 @@ test('the argument list of each harness in each mode is the row of the table, op
             ...(row.role ?? ['--agent', 'reviewer']),
             ...(model === undefined ? [] : [`--model=${model}`]),
             ...(effort === undefined ? [] : EFFORTS[harness]),
-            ...(skipPermissions ? [row.skip] : []),
+            ...(skipPermissions ? skipOf(row, mode) : []),
           ];
           assert.deepEqual(
             harnessCommand({
@@ -565,7 +578,8 @@ test('the prompt is last in every row, and what the caller gave stands in front 
       const at = args.indexOf(EXTRA[0]);
       assert.ok(args.at(-1).endsWith(PROMPT), `${harness} ${headless}`);
       assert.deepEqual(args.slice(at, at + EXTRA.length), EXTRA, `${harness} ${headless}`);
-      assert.equal(args.length, at + EXTRA.length + 2, `${harness} ${headless}`);
+      // The prompt is an argument of its own, after a `--` or the option of the prompt, or joined to its option.
+      assert.ok([1, 2].includes(args.length - (at + EXTRA.length)), `${harness} ${headless}`);
       assert.ok(args.indexOf('--model=m') < at && args.indexOf('--agent') < at, `${harness} ${headless}`);
     }
   }
@@ -742,6 +756,12 @@ const STARTED = {
   'opencode --headless': (before, prompt) => ['run', '--agent', 'reviewer', ...before, '--', prompt],
   codex: (before, prompt) => [...before, '--', CODEX_OPENED('reviewer', REVIEWER_FILE, prompt)],
   'codex --headless': (before, prompt) => ['exec', ...before, '--', CODEX_OPENED('reviewer', REVIEWER_FILE, prompt)],
+  junie: (before, prompt) => [
+    '--share-anonymous-statistics=false', '--agent', 'reviewer', ...before, `--prompt=${prompt}`,
+  ],
+  'junie --headless': (before, prompt) => [
+    '--share-anonymous-statistics=false', '--agent', 'reviewer', ...before, `--task=${prompt}`,
+  ],
 };
 
 // The arguments of `run` for one of the keys of STARTED.
@@ -770,6 +790,7 @@ test('run specifier starts each harness as the specifier, in a project that has 
     claude: ['--agent', 'specifier', '--', UNIT_PROMPT],
     opencode: ['--agent', 'specifier', '--prompt', UNIT_PROMPT],
     codex: ['--', CODEX_OPENED('specifier', 'node_modules/agentrite/roles/specifier.md', UNIT_PROMPT)],
+    junie: ['--share-anonymous-statistics=false', '--agent', 'specifier', `--prompt=${UNIT_PROMPT}`],
   };
   assert.deepEqual(Object.keys(expected), HARNESS_NAMES);
   for (const harness of HARNESS_NAMES) {
@@ -1080,7 +1101,7 @@ test(
     const { agentrite } = project(testContext);
     const usage =
       'usage: agentrite init [--sandbox-only] [--no-sandbox] [--no-orchestrator] [--default-branch <name>]\n' +
-      '                      claude | opencode | codex\n' +
+      '                      claude | opencode | codex | junie\n' +
       '       agentrite init\n' +
       '       agentrite config\n' +
       '       agentrite refresh\n' +

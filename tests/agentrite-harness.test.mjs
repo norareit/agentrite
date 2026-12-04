@@ -2,7 +2,13 @@ import assert from 'node:assert/strict';
 import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { HARNESS_CONTRACT, HARNESS_NAMES, HARNESSES, harnessNamed } from '../scripts/agentrite-harness.mjs';
+import {
+  HARNESS_CONTRACT,
+  HARNESS_NAMES,
+  HARNESSES,
+  harnessesWithAgent,
+  harnessNamed,
+} from '../scripts/agentrite-harness.mjs';
 import {
   claude,
   claudeInitNotice,
@@ -15,6 +21,12 @@ import {
   codexKitStandardsNotice,
   codexRefreshNotice,
 } from '../scripts/harnesses/codex.mjs';
+import {
+  junie,
+  junieInitNotice,
+  junieKitStandardsNotice,
+  junieRefreshNotice,
+} from '../scripts/harnesses/junie.mjs';
 import {
   opencode,
   opencodeInitNotice,
@@ -230,7 +242,8 @@ test('a harness that lacks a member, or has one of another kind, is named with t
     shape: '^1$',
     latest: { url: 'https://example.test', read: () => undefined },
   };
-  assert.deepEqual(contractFaults({ ...claude, sandbox: { ...claude.sandbox, install: installer } }, HARNESS_CONTRACT), []);
+  const withInstaller = { ...claude, sandbox: { ...claude.sandbox, install: installer } };
+  assert.deepEqual(contractFaults(withInstaller, HARNESS_CONTRACT), []);
 
   const stringSkip = { ...claude, start: { ...claude.start, skipPermissions: { interactive: '--x', headless: [] } } };
   assert.deepEqual(contractFaults(stringSkip, HARNESS_CONTRACT), [
@@ -331,9 +344,11 @@ test('a module the list lacks, and an entry of the list without its module, are 
 
 // R3
 
-test('the list holds claude, opencode and then codex, and each is found by its name', () => {
-  assert.deepEqual(HARNESS_NAMES, ['claude', 'opencode', 'codex']);
-  assert.deepEqual(HARNESSES, [claude, opencode, codex]);
+test('the list holds claude, opencode, codex and then junie, and each is found by its name', () => {
+  assert.deepEqual(HARNESS_NAMES, ['claude', 'opencode', 'codex', 'junie']);
+  assert.deepEqual(HARNESSES, [claude, opencode, codex, junie]);
+  assert.equal(harnessNamed('junie'), junie);
+  assert.equal(junie.title, 'Junie');
   assert.equal(harnessNamed('claude'), claude);
   assert.equal(harnessNamed('opencode'), opencode);
   assert.equal(harnessNamed('codex'), codex);
@@ -532,7 +547,7 @@ for (const harness of HARNESSES) {
     }
   });
 
-  test(`${harness.name}: its install is of npm or of an installer, and its version argument a build argument's name`, () => {
+  test(`${harness.name}: its install is of npm or an installer, and its version argument a name of a build`, () => {
     const { install } = harness.sandbox;
     if (install.from === 'npm') {
       assert.match(install.package, /^(@[a-z0-9-]+\/)?[a-z0-9][a-z0-9._-]*$/);
@@ -552,7 +567,9 @@ for (const harness of HARNESSES) {
 
 test('no two harnesses share an install, a version argument or a log directory', () => {
   for (const pick of [
-    (harness) => [JSON.stringify(harness.sandbox.install, (_key, value) => (typeof value === 'function' ? 'f' : value))],
+    (harness) => [
+      JSON.stringify(harness.sandbox.install, (_key, member) => (typeof member === 'function' ? 0 : member)),
+    ],
     (harness) => [harness.sandbox.versionArgument],
     (harness) => harness.sandbox.logDirectories,
   ]) {
@@ -667,7 +684,7 @@ const LOCAL_PROVIDER = JSON.stringify({
 /** The start of a project with `modelServer`, whose reader of the kit's files gives the kit's OpenCode file. */
 function opencodeStart(/** @type {boolean} */ modelServer) {
   const readKit = (/** @type {string} */ path) => (path === 'opencode.json' ? found(KIT_OPENCODE) : MISSING);
-  return { modelServer, readKit };
+  return { modelServer, readKit, config: '/home/developer/.config', readPrivate: () => MISSING };
 }
 
 /** A reader that fails the test when it is called. */
@@ -800,7 +817,12 @@ function kitFileFaults(directories, harnesses) {
     const host = sandbox.host('/home/developer', () => ({ found: true, text: '{}' }), opencodeStart(false));
     kitMounts.push(...host.mounts.filter((mount) => mount.from === 'kit'));
     const files = directories.get(harness.name) ?? [];
-    const named = kitMounts.map((mount) => mount.path);
+    // The script that installs a harness its vendor's installer installs is a file of its own directory, which no mount
+    // names: the image's build runs it.
+    const named = [
+      ...kitMounts.map((mount) => mount.path),
+      ...(sandbox.install.from === 'installer' ? ['install.sh'] : []),
+    ];
     for (const path of named.filter((file) => !files.includes(file))) {
       faults.push(`${harness.name} mounts ${path}, which container/harnesses/${harness.name}/ lacks`);
     }
@@ -861,6 +883,7 @@ test('each harness gives an effort as one argument joined to its option, and Cod
     claude: (level) => [`--effort=${level}`],
     opencode: (level) => [`--variant=${level}`],
     codex: (level) => ['-c', `model_reasoning_effort=${level}`],
+    junie: (level) => [`--effort=${level}`],
   };
   for (const harness of HARNESSES) {
     for (const level of ['high', '-x']) {
@@ -1074,4 +1097,266 @@ test("every notice of Codex's instruction file ends with the line that names the
     assert.ok(notice.endsWith(`\n\n${SECTION}`), notice);
     for (const line of notice.split('\n')) assert.ok(line.length <= 120, line);
   }
+});
+
+// 0129: what Junie reads and starts of its own
+
+const JUNIE_FILE_TEXT = (paths) => `# The kit's instructions\n\n${paths.map((path) => `- ${path}\n`).join('')}`;
+
+test("Junie's build is the one in brackets on the first line of what it printed, and none otherwise", () => {
+  assert.equal(junie.sandbox.readVersion('Junie version: 26.11.4 (4231.3)\n'), '4231.3');
+  assert.equal(junie.sandbox.readVersion('Junie version: 26.11.4 (4231.3)\nmore\n'), '4231.3');
+  assert.equal(junie.sandbox.readVersion('Junie version: 26.11.4 (4231.3)'), '4231.3');
+  assert.equal(junie.sandbox.readVersion('Junie 26.11.4 (4231.3)\n'), undefined);
+  assert.equal(junie.sandbox.readVersion('warning\nJunie version: 26.11.4 (4231.3)\n'), undefined);
+  assert.equal(junie.sandbox.readVersion('Junie version: 26.11.4 ()\n'), undefined);
+  assert.equal(junie.sandbox.readVersion('Junie version: 26.11.4\n'), undefined);
+  assert.equal(junie.sandbox.readVersion('Junie version: 26.11.4 (4231.3; id)\n'), undefined);
+  assert.equal(junie.sandbox.readVersion(''), undefined);
+});
+
+test("Junie's install is the vendor's installer, whose build has two numbers and no more", () => {
+  const { install } = junie.sandbox;
+  assert.equal(install.from, 'installer');
+  const shape = new RegExp(install.shape);
+  for (const build of ['4231.3', '3110.7', '1.0']) assert.ok(shape.test(build), build);
+  for (const build of ['4231', '4231.3.1', '-1.2', '4231.3 x', '4231.3\nx', '', 'latest']) {
+    assert.ok(!shape.test(build), build);
+  }
+  assert.equal(junie.sandbox.versionArgument, 'JUNIE_VERSION');
+});
+
+test("Junie's latest build is the tag of the latest release, and none for a text that holds no such tag", () => {
+  const { read } = junie.sandbox.install.latest;
+  assert.equal(read('{"tag_name": "4231.3", "prerelease": false}'), '4231.3');
+  assert.equal(read('{"tag_name": "v4231.3"}'), undefined);
+  assert.equal(read('{"tag_name": "4231.3.1"}'), undefined);
+  assert.equal(read('{"tag_name": 4231}'), undefined);
+  assert.equal(read('{}'), undefined);
+  assert.equal(read('[]'), undefined);
+  assert.equal(read('not json'), undefined);
+  assert.equal(read(''), undefined);
+});
+
+test('Junie starts in a role by its option, and gives an effort joined to its option', () => {
+  assert.deepEqual(junie.start.role('reviewer', 'rules/our reviewer.md'), {
+    options: ['--agent', 'reviewer'],
+    opening: undefined,
+  });
+  assert.deepEqual(junie.start.effort('high'), ['--effort=high']);
+});
+
+test("Junie's session and headless run give the statistics option first and join the prompt to its option", () => {
+  assert.equal(junie.start.command, 'junie');
+  const STATISTICS = '--share-anonymous-statistics=false';
+  assert.deepEqual(junie.start.interactive(['--agent', 'reviewer', '--', '--share-anonymous-statistics=true'], '-p'), [
+    STATISTICS,
+    '--agent',
+    'reviewer',
+    '--',
+    '--share-anonymous-statistics=true',
+    '--prompt=-p',
+  ]);
+  assert.deepEqual(junie.start.headless(['--model=m'], 'the prompt'), [STATISTICS, '--model=m', '--task=the prompt']);
+  assert.deepEqual(junie.start.interactive([], 'x'), [STATISTICS, '--prompt=x']);
+  assert.deepEqual(junie.start.headless([], 'x'), [STATISTICS, '--task=x']);
+});
+
+test('Junie is given --brave to skip permissions in a session and nothing in a headless run', () => {
+  assert.deepEqual(junie.start.skipPermissions, { interactive: ['--brave'], headless: [] });
+});
+
+test("Junie's own agent is junie-cli-docs, and harnessesWithAgent names Junie for it in any case", () => {
+  assert.deepEqual(junie.wrappers.ownAgents, ['junie-cli-docs']);
+  assert.deepEqual(harnessesWithAgent('junie-cli-docs'), ['Junie']);
+  assert.deepEqual(harnessesWithAgent('Junie-CLI-Docs'), ['Junie']);
+});
+
+test('the Junie wrapper of planner is Markdown with a name and a description, written as a role file is read', () => {
+  assert.equal(junie.wrappers.directory, '.junie/agents');
+  assert.equal(junie.wrappers.extension, '.md');
+  const wrapper = junie.wrappers.render(PLANNER);
+  assert.match(wrapper, /^---\nname: planner\ndescription: /);
+  assert.ok(wrapper.includes('Read `node_modules/agentrite/roles/planner.md` in the project root and follow it.'));
+  assert.equal(wrapper, claude.wrappers.render(PLANNER));
+  for (const line of wrapper.split('\n')) assert.ok(line.length <= 120, line);
+});
+
+test('a Junie wrapper is recognized, and refreshing it keeps the model line pinned in its front matter', () => {
+  const wrapper = junie.wrappers.render(PLANNER);
+  assert.equal(junie.wrappers.isKit(wrapper), true);
+  assert.equal(junie.wrappers.isKit('# my own agent\n'), false);
+  const pinned = wrapper.replace('\n---\n\n', '\nmodel: gemini-4-neon\n---\n\n');
+  assert.ok(pinned.includes('model: gemini-4-neon'));
+  assert.equal(junie.wrappers.isKit(pinned), true);
+  const stale = pinned.replace('Writes the plan', 'Wrote the plan');
+  assert.equal(junie.wrappers.refreshed(stale, wrapper), pinned);
+  assert.equal(junie.wrappers.refreshed(wrapper, wrapper), wrapper);
+});
+
+test("Junie's init writes a missing .junie/AGENTS.md that names the process and the standards, with no notice", () => {
+  assert.equal(junie.instructions.file, '.junie/AGENTS.md');
+  const done = junie.instructions.init(MISSING, STANDARDS);
+  assert.equal(done.line, 'wrote .junie/AGENTS.md');
+  assert.deepEqual(done.notices, []);
+  assert.equal(
+    done.content,
+    "# The kit's instructions\n\n" +
+      'Before anything else, read the files below in the project root and follow them. ' +
+      "They hold the project's process and\nits standards.\n\n" +
+      `- ${PROCESS}\n- ${STANDARDS}\n`,
+  );
+  assert.ok(done.content.includes(`- ${PROCESS}\n- ${STANDARDS}\n`));
+  assert.ok(done.content.startsWith("# The kit's instructions\n\nBefore anything else, read the files below"));
+  for (const line of done.content.split('\n')) assert.ok(line.length <= 120, line);
+  const own = junie.instructions.init(MISSING, HOUSE);
+  assert.ok(own.content.includes(`- ${PROCESS}\n- ${HOUSE}\n`));
+  assert.ok(!own.content.includes(STANDARDS));
+});
+
+test("Junie's init leaves a .junie/AGENTS.md that names both paths, with no notice", () => {
+  assert.deepEqual(junie.instructions.init(found(JUNIE_FILE_TEXT([PROCESS, STANDARDS])), STANDARDS), {
+    content: undefined,
+    line: `skipped .junie/AGENTS.md, which loads ${PROCESS} and ${STANDARDS}`,
+    notices: [],
+  });
+});
+
+test("Junie's init leaves a .junie/AGENTS.md that lacks a path, or is unreadable, with its notice", () => {
+  const skipped = "skipped .junie/AGENTS.md, which does not name the kit's instructions";
+  assert.deepEqual(junie.instructions.init(found(`- ${PROCESS}\n`), STANDARDS), {
+    content: undefined,
+    line: skipped,
+    notices: [junieInitNotice([STANDARDS])],
+  });
+  assert.deepEqual(junie.instructions.init(found('Be kind.\n'), STANDARDS), {
+    content: undefined,
+    line: skipped,
+    notices: [junieInitNotice([PROCESS, STANDARDS])],
+  });
+  assert.deepEqual(junie.instructions.init(UNREADABLE, STANDARDS), {
+    content: undefined,
+    line: skipped,
+    notices: [junieInitNotice([PROCESS, STANDARDS])],
+  });
+});
+
+test("Junie's init and refresh add the notice of the kit's standards named beside the project's own", () => {
+  const both = found(JUNIE_FILE_TEXT([PROCESS, HOUSE, STANDARDS]));
+  assert.deepEqual(junie.instructions.init(both, HOUSE), {
+    content: undefined,
+    line: `skipped .junie/AGENTS.md, which loads ${PROCESS} and ${HOUSE}`,
+    notices: [junieKitStandardsNotice(HOUSE)],
+  });
+  assert.deepEqual(junie.instructions.refresh(both, HOUSE), [junieKitStandardsNotice(HOUSE)]);
+  assert.deepEqual(junie.instructions.refresh(found(JUNIE_FILE_TEXT([PROCESS, STANDARDS])), STANDARDS), []);
+});
+
+test("Junie's refresh names a .junie/AGENTS.md that is missing, unreadable or lacks paths, and writes nothing", () => {
+  assert.deepEqual(junie.instructions.refresh(found(JUNIE_FILE_TEXT([PROCESS, STANDARDS])), STANDARDS), []);
+  assert.deepEqual(junie.instructions.refresh(MISSING, STANDARDS), [
+    junieRefreshNotice('it is missing', [PROCESS, STANDARDS]),
+  ]);
+  assert.deepEqual(junie.instructions.refresh(UNREADABLE, STANDARDS), [
+    junieRefreshNotice(`it cannot be read: ${UNREADABLE.error}`, [PROCESS, STANDARDS]),
+  ]);
+  assert.deepEqual(junie.instructions.refresh(found(JUNIE_FILE_TEXT([PROCESS])), STANDARDS), [
+    junieRefreshNotice(`it does not name ${STANDARDS}`, [STANDARDS]),
+  ]);
+});
+
+test("every notice of Junie's instruction file names the file and ends with the line that names the section", () => {
+  const SECTION = 'See "How the kit\'s instructions reach an agent" in node_modules/agentrite/SETUP.md.\n';
+  for (const notice of [
+    junieInitNotice([PROCESS]),
+    junieRefreshNotice('it is missing', [PROCESS]),
+    junieKitStandardsNotice(HOUSE),
+  ]) {
+    assert.ok(notice.includes('.junie/AGENTS.md'), notice);
+    assert.ok(notice.endsWith(`\n\n${SECTION}`), notice);
+    for (const line of notice.split('\n')) assert.ok(line.length <= 120, line);
+  }
+});
+
+// 0129 R12, R13: the token
+
+const TOKEN_FILE = '/config/agentrite/junie-token';
+const TOKEN_START = (read) => ({
+  modelServer: false,
+  readKit: () => MISSING,
+  config: '/config',
+  readPrivate: (path) => {
+    assert.equal(path, TOKEN_FILE);
+    return read;
+  },
+});
+const NO_TOKEN_NOTE =
+  `Junie will not be logged in: there is no token in ${TOKEN_FILE}. ` +
+  'SETUP.md says how to make one and put it there';
+const junieHost = (read) => junie.sandbox.host(HOME, unread, TOKEN_START(read));
+
+test('Junie is given the token of the file, with the white space around it taken off, as JUNIE_API_KEY', () => {
+  for (const text of ['the-token', 'the-token\n', '  \tthe-token \r\n\n']) {
+    assert.deepEqual(junieHost({ found: true, text, shared: false }), {
+      environment: [],
+      mounts: [],
+      files: [],
+      secrets: [{ name: 'JUNIE_API_KEY', value: 'the-token' }],
+      notes: [],
+    });
+  }
+});
+
+test('Junie is given no token, and a note says where the file belongs, for no file and for white space only', () => {
+  const nothingGiven = { environment: [], mounts: [], files: [], secrets: [], notes: [NO_TOKEN_NOTE] };
+  const blank = (text) => ({ found: true, text, shared: false });
+  for (const read of [MISSING, blank(''), blank(' \n\t\n')]) assert.deepEqual(junieHost(read), nothingGiven);
+});
+
+test('a token file that the group or others can read is refused, with the command to make it yours alone', () => {
+  assert.throws(() => junieHost({ found: true, text: 'the-token\n', shared: true }), {
+    message:
+      `${TOKEN_FILE} can be read by users other than you, and it holds Junie's token. ` +
+      `Make it yours alone with: chmod 600 '${TOKEN_FILE}'`,
+  });
+  assert.throws(
+    () => junieHost({ found: true, text: 'the-token\n', shared: true }),
+    (error) => !error.message.includes('the-token'),
+  );
+});
+
+test('a token file that cannot be read is refused, naming the file and why', () => {
+  assert.throws(() => junieHost({ found: true, error: 'EACCES: permission denied' }), {
+    message: `${TOKEN_FILE} cannot be read: EACCES: permission denied. Junie's token is read from it`,
+  });
+  assert.throws(() => junieHost({ found: true, error: 'EISDIR: illegal operation on a directory' }), {
+    message: `${TOKEN_FILE} cannot be read: EISDIR: illegal operation on a directory. Junie's token is read from it`,
+  });
+});
+
+test('a token with a tab or a line break inside it is refused, naming the file and not the token', () => {
+  for (const text of ['alpha\tbeta', 'alpha\nbeta\n']) {
+    assert.throws(
+      () => junieHost({ found: true, text, shared: false }),
+      (error) => {
+        assert.ok(error.message.startsWith(`${TOKEN_FILE} holds a token with a tab or a line break`), error.message);
+        assert.ok(!error.message.includes('alpha') && !error.message.includes('beta'), error.message);
+        return true;
+      },
+    );
+  }
+});
+
+test('Junie is given the hook-less sandbox: updates off, the project trusted, its log directory and its host', () => {
+  const { sandbox } = junie;
+  assert.deepEqual(sandbox.updates, {
+    environment: ['JUNIE_SKIP_UPDATE_CHECK=1', 'JUNIE_TRUST_PROJECT=true'],
+    mounts: [],
+  });
+  assert.deepEqual(sandbox.logDirectories, ['.junie']);
+  assert.deepEqual(
+    sandbox.hosts.map(({ host }) => host),
+    ['ingrazzio-cloud-prod.labs.jb.gg'],
+  );
+  assert.deepEqual(sandbox.bell, { environment: [], mounts: [] });
 });

@@ -4637,6 +4637,70 @@ test('a step of Codex with an effort is given -c and model_reasoning_effort afte
   assert.ok(stepLines(result.stdout)[0].startsWith('step 0, reviewer, codex, gpt-6.1-sol, effort high: started'));
 });
 
+// Unit 0129: a step of Junie, which is given its role by `--agent` and resumes its session by id.
+
+const JUNIE_SESSION = '7f3c1a52-0b6e-4d0e-9a41-5c2d8e9b1a07';
+
+// What Junie prints for `--output-format json-stream`: its session, a step, and a result.
+function juniePrinted(response, errors = []) {
+  return [
+    { type: 'session', sessionId: JUNIE_SESSION },
+    { type: 'step', name: 'Read', output: 'I read the unit.' },
+    { type: 'result', result: response, ...(errors.length > 0 ? { errors } : {}) },
+  ]
+    .map((event) => `${JSON.stringify(event)}\n`)
+    .join('');
+}
+
+function junieProject(context) {
+  const made = project(context);
+  made.write('bin/junie', FAKE_HARNESS);
+  chmodSync(join(made.base, 'bin', 'junie'), 0o755);
+  made.write('agentrite.json', SETTINGS.replace('["claude", "opencode"]', '["claude", "opencode", "junie"]'));
+  assert.equal(made.agentrite('refresh').status, 0);
+  made.write('junie.json', JSON.stringify({ steps: [{ role: 'reviewer', harness: 'junie', model: 'some-model' }] }));
+  return made;
+}
+
+test('a step of Junie starts in its role, is followed by its steps, and is asked again in its session', (context) => {
+  const { base, agentrite, answer, calls, read } = junieProject(context);
+  answer(1, juniePrinted('No block.'));
+  answer(2, juniePrinted(responseOf({ ...DONE, summary: 'Reviewed.' })));
+
+  const result = agentrite('orchestrate', '0029', '--definition', 'junie.json', '--follow');
+
+  assert.equal(result.status, 0, result.stderr);
+  const [first, again] = calls();
+  assert.equal(calls().length, 2);
+  assert.equal(first.harness, 'junie');
+  assert.deepEqual(first.options.slice(0, 4), [
+    '--share-anonymous-statistics=false',
+    '--agent',
+    'reviewer',
+    '--model=some-model',
+  ]);
+  assert.ok(first.options.includes('--output-format'), first.options.join(' '));
+  assert.ok(!first.options.includes('--resume'));
+  assert.ok(again.options.includes('--resume'), again.options.join(' '));
+  assert.equal(again.options[again.options.indexOf('--session-id') + 1], JUNIE_SESSION);
+  assert.ok(result.stdout.includes('I read the unit.'), result.stdout);
+  assert.ok(result.stdout.includes('Summary: Reviewed.'), result.stdout);
+  const state = JSON.parse(read(`${runDirectoryOf(base).name}/state.json`));
+  assert.deepEqual(state.sessions, [
+    { role: 'reviewer', harness: 'junie', model: 'some-model', session: JUNIE_SESSION },
+  ]);
+});
+
+test('a step of Junie that exits 0 with an error line fails with the message Junie gave', (context) => {
+  const { agentrite, answer } = junieProject(context);
+  answer(1, juniePrinted('', ['Not logged in.']));
+
+  const result = agentrite('orchestrate', '0029', '--definition', 'junie.json');
+
+  assert.notEqual(result.status, 0);
+  assert.ok(`${result.stdout}${result.stderr}`.includes('Not logged in.'), result.stdout + result.stderr);
+});
+
 // Unit 0103, R3, R4, R7, R16: what `agentrite orchestrate` writes under `.orchestrator`, and where.
 
 // What stands at each path under `relative` of `base`, by `lstat`: a link by its target, a file by its text, and a

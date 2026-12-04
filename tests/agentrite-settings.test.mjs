@@ -143,7 +143,7 @@ test('JSON that is no object is refused with the file and what the file must hol
 });
 
 const BRANCH_MUST = 'It must hold the name of a branch, as a string that is not empty';
-const HARNESSES_MUST = 'It must hold a list of one or more of "claude", "opencode" and "codex"';
+const HARNESSES_MUST = 'It must hold a list of one or more of "claude", "opencode", "codex" and "junie"';
 const SANDBOX_MUST = 'It must hold true or false';
 
 const PATH_MUST =
@@ -375,8 +375,9 @@ test('the name of an agent that a harness has of its own is refused with the har
     ['default', 'Codex', 'has'],
     ['worker', 'Codex', 'has'],
     ['explorer', 'Codex', 'has'],
+    ['junie-cli-docs', 'Junie', 'has'],
   ]) {
-    for (const harnesses of [['claude'], ['opencode'], ['codex']]) {
+    for (const harnesses of [['claude'], ['opencode'], ['codex'], ['junie']]) {
       assert.throws(() => parseSettings(textOf({ ...VALID, harnesses, roles: { ...VALID.roles, [name]: 'x.md' } })), {
         message:
           `agentrite.json: roles holds "${name}", which is the name of an agent that ${who} ${verb} of its own. ` +

@@ -9,6 +9,10 @@ import { temporaryDirectory } from './temporary-directory.mjs';
 
 const script = join(import.meta.dirname, '..', 'scripts', 'agentrite-sandbox.mjs');
 
+// The helper reads the developer's configuration directory from $XDG_CONFIG_HOME, so that no test depends on the
+// token of whoever runs the suite: it is a directory that holds nothing.
+process.env.XDG_CONFIG_HOME = join(import.meta.dirname, 'no-such-configuration-directory');
+
 const USAGE =
   'usage: node agentrite-sandbox.mjs start <project root> <home> | version <harness> | latest <harness>\n';
 
@@ -68,8 +72,16 @@ function startOf(name, modelServer, home) {
   };
 }
 
-// What a harness is given of a home that gives it nothing.
+// What a harness is given when the helper asks nothing of the host, which is what it does for an empty home.
 const NOTHING = () => ({ environment: [], mounts: [], files: [], secrets: [], notes: [] });
+
+// What a harness is given of a home that holds none of the files it reads, as its own module gives it.
+const EMPTY_HOME = (name) =>
+  HARNESSES.find((harness) => harness.name === name).sandbox.host(
+    '/home',
+    () => ({ found: false }),
+    startOf(name, false, '/home'),
+  );
 
 // What the helper prints for the harnesses named `names`, built from the list, with what each is given of a home
 // that is `given` of its name, and with `modelServer`. A mount of a harness's updates whose target a file it is given
@@ -122,7 +134,7 @@ for (const names of subsets(HARNESS_NAMES)) {
       const result = helper(['start', root, home]);
       assert.equal(result.stderr, '');
       assert.equal(result.status, 0);
-      assert.equal(result.stdout, expected(names, bell));
+      assert.equal(result.stdout, expected(names, bell, EMPTY_HOME));
     });
   }
 
@@ -130,7 +142,7 @@ for (const names of subsets(HARNESS_NAMES)) {
     const { root, home } = setUp(context, { bell: true, harnesses: [...names].reverse().concat(names) });
     const result = helper(['start', root, home]);
     assert.equal(result.status, 0, result.stderr);
-    assert.equal(result.stdout, expected(names, true));
+    assert.equal(result.stdout, expected(names, true, EMPTY_HOME));
   });
 }
 
@@ -181,7 +193,8 @@ test("start refuses with the reader's message, on standard error alone, and exit
     ['{"bell": true, "harnesses": ["claude"]}', 'agentrite.json: modelServer is missing. It must hold true or false'],
     [
       '{"bell": true, "modelServer": false}',
-      'agentrite.json: harnesses is missing. It must hold a list of one or more of "claude", "opencode" and "codex"',
+      'agentrite.json: harnesses is missing. ' +
+        'It must hold a list of one or more of "claude", "opencode", "codex" and "junie"',
     ],
     [
       '{"bell": true, "modelServer": false, "harnesses": ["nothing"]}',
@@ -252,6 +265,7 @@ test("start gives OpenCode the kit's configuration with the host's local provide
   assert.ok(linesOf(result.stdout, 'env').includes('OPENCODE_CONFIG=/etc/opencode/opencode.json'));
   assert.deepEqual(linesOf(result.stdout, 'note'), [
     `OpenCode is given the local provider "ollama" of ${home}/.config/opencode/opencode.json`,
+    ...EMPTY_HOME('junie').notes,
   ]);
   assert.doesNotMatch(result.stdout, /secret|qwen3/);
 });
@@ -269,7 +283,7 @@ for (const [modelServer, harnesses] of [
     const result = helper(['start', root, home]);
     assert.equal(result.stderr, '');
     assert.equal(result.status, 0);
-    assert.equal(result.stdout, expected(harnesses, false, undefined, modelServer));
+    assert.equal(result.stdout, expected(harnesses, false, EMPTY_HOME, modelServer));
   });
 }
 

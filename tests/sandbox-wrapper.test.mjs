@@ -21,6 +21,7 @@ import {
   bellEnvironment,
   bellMounts,
   fakeHost,
+  harnessInstalls,
   harnessPackages,
   harnessRecord,
   hostVersions,
@@ -29,14 +30,19 @@ import {
   kitAllowlist,
   kitVersion,
   latestVersions,
+  listPrinted,
   logDirectories,
   logDirectoriesOf,
   logDirectory,
   logMounts,
+  secretEnvironment,
+  shapedVersion,
   updateEnvironment,
   updateMounts,
   versionPrinted,
   writeCommand,
+  junieToken,
+  writeJunieToken,
   writeStartSettings,
 } from './wrapper-fixture.mjs';
 import { parseCleanupPeriod } from '../scripts/agentrite-cleanup-period.mjs';
@@ -50,7 +56,12 @@ const kitPath = 'project/node_modules/agentrite/container';
 
 // What an image built earlier holds, where a test needs it to differ from what the fake host has and from what
 // the fake `npm` gives as the latest: a version of each harness of the list that no release has.
-const builtBefore = Object.fromEntries(HARNESSES.map(({ name }, index) => [name, `0.${index + 1}.0`]));
+const builtBefore = Object.fromEntries(
+  HARNESSES.map((harness, index) => [harness.name, shapedVersion(harness, 0, index + 1)]),
+);
+
+// An exact version of the harness that a project's compose file gives, which no host and no image holds.
+const projectVersionOf = (harness) => shapedVersion(harness, 1, 18);
 
 // The harnesses of the list other than `harness`, which a test that varies one harness keeps as they are.
 const othersOf = (harness) => HARNESSES.filter((other) => other !== harness);
@@ -65,7 +76,8 @@ function composeCalls(root, container, versions, ...commands) {
   const names = HARNESS_NAMES.filter((name) => versions[name] !== undefined);
   const opening =
     'AGENTRITE_CONTAINER=node_modules/agentrite/container ' +
-    `SANDBOX_HARNESS_PACKAGES=${harnessPackages(versions)} SANDBOX_HARNESS_RECORD=${harnessRecord(versions)} ` +
+    `SANDBOX_HARNESS_PACKAGES=${harnessPackages(versions)} SANDBOX_HARNESS_INSTALLS=${harnessInstalls(versions)} ` +
+    `SANDBOX_HARNESS_RECORD=${harnessRecord(versions)} ` +
     `SANDBOX_HARNESS_DIRECTORIES=${logDirectoriesOf(names).join(' ')} ` +
     `SANDBOX_AGENTRITE_VERSION=${kitVersion} docker compose ` +
     `--project-directory ${root} -f ${container}/compose.yml -f ${root}/sandbox/compose.project.yml`;
@@ -91,7 +103,7 @@ const runCommand = (
   environment = '',
   names = HARNESS_NAMES,
 ) =>
-  `run --rm ${terminal}${updateEnvironment(names)}${environment}--volume ${mounted}:/work ` +
+  `run --rm ${terminal}${updateEnvironment(names)}${environment}${secretEnvironment(names)}--volume ${mounted}:/work ` +
   `${updateMounts(containerOf(root), names)}${mounts}${logMounts(logs, names)}sandbox echo hi`;
 
 // A project with the kit's wrapper installed at `kitPath` under `root`, the kit's readers of agentrite.json and of the
@@ -146,9 +158,11 @@ function setUp(
   writeStartSettings(root);
   const home = join(base, 'home');
   mkdirSync(home);
+  writeJunieToken(home);
   const host = fakeHost(base, [
     'AGENTRITE_CONTAINER',
     'SANDBOX_HARNESS_PACKAGES',
+    'SANDBOX_HARNESS_INSTALLS',
     'SANDBOX_HARNESS_RECORD',
     'SANDBOX_HARNESS_DIRECTORIES',
     'SANDBOX_AGENTRITE_VERSION',
@@ -276,12 +290,27 @@ const latestLine = (harness, version) =>
   `sandbox.sh: neither the project nor the host gives a version of ${harness}, so the image is built with the ` +
   `latest published, ${version}.\n`;
 const notFoundLines = ({ title, sandbox }) =>
-  `sandbox.sh: could not find the latest published version of ${title}: 'npm view ${sandbox.install.package} version' gave ` +
-  'none.\n' +
+  (sandbox.install.from === 'npm'
+    ? `sandbox.sh: could not find the latest published version of ${title}: ` +
+      `'npm view ${sandbox.install.package} version' gave none.\n`
+    : `sandbox.sh: could not find the latest version of ${title}: '${sandbox.install.latest.url}' gave none.\n`) +
   `Give a version in sandbox/compose.project.yml, under services.sandbox.build.args as ${sandbox.versionArgument}, ` +
   `or install ${title} on the host.\n`;
-const askedOf = (npmPackage) => `npm view ${npmPackage} version --fetch-retries=0`;
-const askedOfAll = HARNESSES.map(({ sandbox }) => askedOf(sandbox.install.package));
+
+// What the wrapper asks of the registry and of the vendors' lists for the harnesses `harnesses`, in their order, as
+// the fake `npm` and the fake `curl` record it.
+const asked = (...harnesses) => ({
+  npm: harnesses
+    .filter(({ sandbox }) => sandbox.install.from === 'npm')
+    .map(({ sandbox }) => `npm view ${sandbox.install.package} version --fetch-retries=0`),
+  curl: harnesses
+    .filter(({ sandbox }) => sandbox.install.from === 'installer')
+    .map(({ sandbox }) => `curl -fsSL --max-time 30 -- ${sandbox.install.latest.url}`),
+});
+const assertAsked = ({ npmCalls, curlCalls }, ...harnesses) => {
+  assert.deepEqual(npmCalls(), asked(...harnesses).npm);
+  assert.deepEqual(curlCalls(), asked(...harnesses).curl);
+};
 
 // Removes the command of every harness of the list from the fake host.
 const removeAllHarnesses = (bin) => {
@@ -314,7 +343,10 @@ test(
 for (const harness of HARNESSES) {
   const { name, title, start, sandbox } = harness;
 
-  test(`the wrapper keeps a pre-release version the image records of ${name}, which is not on the PATH`, (context) => {
+  // A pre-release version is a shape of npm's, which a harness its vendor's installer installs has none of.
+  const preRelease = sandbox.install.from === 'npm' ? test : test.skip;
+
+  preRelease(`the wrapper keeps a pre-release version the image records of ${name}, not on the PATH`, (context) => {
     const { root, container, bin, imageLabels, run, dockerCalls, npmCalls } = setUp(context, kitPath);
     rmSync(join(bin, start.command));
     const versions = withVersion(hostVersions, name, '0.0.0-dev-202610030456');
@@ -338,7 +370,7 @@ for (const harness of HARNESSES) {
     assert.deepEqual(npmCalls(), []);
   });
 
-  test(`the wrapper passes a pre-release version of ${name} on the host on`, (testContext) => {
+  preRelease(`the wrapper passes a pre-release version of ${name} on the host on`, (testContext) => {
     const { root, container, bin, run, dockerCalls } = setUp(testContext, kitPath);
     writeCommand(bin, start.command, `echo ${versionPrinted(harness, '0.0.0-dev-202610030456')}`);
     const result = run(root, '--in-place', '--rebuild', 'echo', 'hi');
@@ -371,19 +403,19 @@ for (const harness of HARNESSES) {
   }
 
   test(`the wrapper builds with the latest published ${name} when the host's prints no version`, (testContext) => {
-    const { root, container, bin, run, dockerCalls, npmCalls } = setUp(testContext, kitPath);
+    const { root, container, bin, run, dockerCalls, npmCalls, curlCalls } = setUp(testContext, kitPath);
     writeCommand(bin, start.command, 'exit 1');
     const result = run(root, '--in-place', '--rebuild', 'echo', 'hi');
     assert.equal(result.status, 0, result.stderr);
     assert.equal(result.stderr, noVersionLine(start.command, title) + latestLine(title, latestVersions[name]));
     const versions = withVersion(hostVersions, name, latestVersions[name]);
     assert.deepEqual(dockerCalls(), buildAndRun(root, container, versions));
-    assert.deepEqual(npmCalls(), [askedOf(sandbox.install.package)]);
+    assertAsked({ npmCalls, curlCalls }, harness);
   });
 
   test(`the wrapper gives the host's ${name} no input`, (testContext) => {
     const { root, container, home, bin, dockerCalls } = setUp(testContext, kitPath);
-    writeCommand(bin, start.command, `cat; echo ${versionPrinted(harness, hostVersions[name])}`);
+    writeCommand(bin, start.command, `cat; echo '${versionPrinted(harness, hostVersions[name])}'`);
     const result = spawnSync(join(container, 'sandbox.sh'), [root, '--in-place', 'echo', 'hi'], {
       encoding: 'utf-8',
       env: { HOME: home, PATH: bin },
@@ -405,9 +437,9 @@ for (const harness of HARNESSES) {
 
   test(`the wrapper builds nothing when the image holds the project's ${name} and the host's others`, (context) => {
     const { root, container, imageLabels, run, dockerCalls } = setUp(context, kitPath, {
-      [sandbox.versionArgument]: '1.18.20',
+      [sandbox.versionArgument]: projectVersionOf(harness),
     });
-    const versions = withVersion(hostVersions, name, '1.18.20');
+    const versions = withVersion(hostVersions, name, projectVersionOf(harness));
     writeFileSync(imageLabels, imageLabelsText(versions));
     const result = run(root, '--in-place', 'echo', 'hi');
     assert.equal(result.status, 0, result.stderr);
@@ -417,12 +449,14 @@ for (const harness of HARNESSES) {
 
   test(`the wrapper rebuilds for the project's version of ${name}, whatever the host has`, (testContext) => {
     const { root, container, run, dockerCalls, npmCalls } = setUp(testContext, kitPath, {
-      [sandbox.versionArgument]: '1.18.20',
+      [sandbox.versionArgument]: projectVersionOf(harness),
     });
     const result = run(root, '--in-place', 'echo', 'hi');
     assert.equal(result.status, 0, result.stderr);
-    assert.equal(result.stderr, holdsLine(title, hostVersions[name], '1.18.20', "the project's compose file"));
-    assert.deepEqual(dockerCalls(), buildAndRun(root, container, withVersion(hostVersions, name, '1.18.20')));
+    const held = holdsLine(title, hostVersions[name], projectVersionOf(harness), "the project's compose file");
+    assert.equal(result.stderr, held);
+    const built = withVersion(hostVersions, name, projectVersionOf(harness));
+    assert.deepEqual(dockerCalls(), buildAndRun(root, container, built));
     assert.deepEqual(npmCalls(), []);
   });
 
@@ -440,7 +474,11 @@ for (const harness of HARNESSES) {
   });
 
   // 0097 R6: a version of the project's file is installed as root, so one of another shape is refused first.
-  for (const value of ['latest', '1.2', '1.2.3; id', '', '1.2.3\nid']) {
+  const refused =
+    sandbox.install.from === 'npm'
+      ? ['latest', '1.2', '1.2.3; id', '', '1.2.3\nid']
+      : ['latest', '1.2.3', '1.2; id', '', '1.2\nid'];
+  for (const value of refused) {
     test(`the wrapper refuses ${JSON.stringify(value)} as the project's version of ${name}`, (testContext) => {
       const { root, run, dockerCalls, npmCalls } = setUp(testContext, kitPath, { [sandbox.versionArgument]: value });
       const result = run(root, '--in-place', 'echo', 'hi');
@@ -449,7 +487,10 @@ for (const harness of HARNESSES) {
       assert.equal(
         result.stderr,
         `sandbox.sh: sandbox/compose.project.yml gives ${sandbox.versionArgument} as '${shown}', which is not a ` +
-          'version.\nGive an exact version, as 1.2.3.\n',
+          'version.\n' +
+          (sandbox.install.from === 'npm'
+            ? 'Give an exact version, as 1.2.3.\n'
+            : `Give an exact version of the shape ${sandbox.install.shape}.\n`),
       );
       assert.deepEqual(dockerCalls(), []);
       assert.deepEqual(npmCalls(), []);
@@ -458,7 +499,7 @@ for (const harness of HARNESSES) {
   }
 
   test(`the wrapper takes the latest of an absent ${name} when another differs from the image`, (testContext) => {
-    const { root, container, bin, imageLabels, run, dockerCalls, npmCalls } = setUp(testContext, kitPath);
+    const { root, container, bin, imageLabels, run, dockerCalls, npmCalls, curlCalls } = setUp(testContext, kitPath);
     rmSync(join(bin, start.command));
     writeFileSync(imageLabels, imageLabelsText(builtBefore));
     const result = run(root, '--in-place', 'echo', 'hi');
@@ -469,16 +510,16 @@ for (const harness of HARNESSES) {
     assert.equal(result.stderr, lines + latestLine(title, latestVersions[name]));
     const versions = withVersion(hostVersions, name, latestVersions[name]);
     assert.deepEqual(dockerCalls(), buildAndRun(root, container, versions));
-    assert.deepEqual(npmCalls(), [askedOf(sandbox.install.package)]);
+    assertAsked({ npmCalls, curlCalls }, harness);
   });
 
   for (const [what, label] of [
     ['no version', ''],
     ['a tag', 'latest'],
-    ['two numbers', '1.2'],
+    sandbox.install.from === 'npm' ? ['two numbers', '1.2'] : ['three numbers', '1.2.3'],
   ]) {
     test(`the wrapper builds when the image records ${what} of ${name}, which has no other source`, (context) => {
-      const { root, container, bin, imageLabels, run, dockerCalls, npmCalls } = setUp(context, kitPath);
+      const { root, container, bin, imageLabels, run, dockerCalls, npmCalls, curlCalls } = setUp(context, kitPath);
       rmSync(join(bin, start.command));
       const record = harnessRecord(hostVersions).replace(`${name}@${hostVersions[name]}`, label && `${name}@${label}`);
       writeFileSync(imageLabels, `${record}|${kitVersion}\n`);
@@ -496,7 +537,7 @@ for (const harness of HARNESSES) {
       assert.equal(result.stderr, holds + latestLine(title, latestVersions[name]));
       const versions = withVersion(hostVersions, name, latestVersions[name]);
       assert.deepEqual(dockerCalls(), buildAndRun(root, container, versions));
-      assert.deepEqual(npmCalls(), [askedOf(sandbox.install.package)]);
+      assertAsked({ npmCalls, curlCalls }, harness);
     });
   }
 
@@ -505,10 +546,18 @@ for (const harness of HARNESSES) {
   test(`the wrapper says nothing of the latest of the others when that of ${name} cannot be found`, (context) => {
     const { root, bin, run, dockerCalls } = setUp(context, kitPath);
     removeAllHarnesses(bin);
-    const others = othersOf(harness)
+    const others = (from) => othersOf(harness).filter((other) => other.sandbox.install.from === from);
+    const published = others('npm')
       .map((other) => `  ${other.sandbox.install.package}) echo '${latestVersions[other.name]}' ;;`)
       .join('\n');
-    writeCommand(bin, 'npm', `case "$2" in\n${others}\n  *) exit 1 ;;\nesac`);
+    writeCommand(bin, 'npm', `case "$2" in\n${published}\n  *) exit 1 ;;\nesac`);
+    const listed = others('installer')
+      .map((other) => {
+        const list = listPrinted(other, latestVersions[other.name]);
+        return `  *"${other.sandbox.install.latest.url}"*) printf '%s' '${list}' ;;`;
+      })
+      .join('\n');
+    writeCommand(bin, 'curl', `case "$*" in\n${listed}\n  *) exit 22 ;;\nesac`);
     const result = run(root, '--in-place', '--rebuild', 'echo', 'hi');
     assert.equal(result.status, 1);
     assert.equal(result.stderr, notFoundLines(harness));
@@ -598,14 +647,16 @@ test(
   'the wrapper asks npm nothing on --rebuild when the project gives every version and the host has none',
   (testContext) => {
     const buildArgs = Object.fromEntries(
-      HARNESSES.map(({ sandbox }, index) => [sandbox.versionArgument, `2.${index}.0`]),
+      HARNESSES.map((harness, index) => [harness.sandbox.versionArgument, shapedVersion(harness, 2, index)]),
     );
     const { root, container, bin, run, dockerCalls, npmCalls } = setUp(testContext, kitPath, buildArgs);
     removeAllHarnesses(bin);
     const result = run(root, '--in-place', '--rebuild', 'echo', 'hi');
     assert.equal(result.status, 0, result.stderr);
     assert.equal(result.stderr, '');
-    const versions = Object.fromEntries(HARNESSES.map(({ name }, index) => [name, `2.${index}.0`]));
+    const versions = Object.fromEntries(
+      HARNESSES.map((harness, index) => [harness.name, shapedVersion(harness, 2, index)]),
+    );
     assert.deepEqual(dockerCalls(), buildAndRun(root, container, versions));
     assert.deepEqual(npmCalls(), []);
   },
@@ -616,27 +667,32 @@ const allLatestLines = HARNESSES.map(({ name, title }) => latestLine(title, late
 test(
   'the wrapper builds a missing image with the latest published versions when the host has no harness',
   (testContext) => {
-    const { root, container, bin, run, dockerCalls, npmCalls } = setUp(testContext, kitPath, undefined, false);
+    const { root, container, bin, run, dockerCalls, npmCalls, curlCalls } = setUp(
+      testContext,
+      kitPath,
+      undefined,
+      false,
+    );
     removeAllHarnesses(bin);
     const result = run(root, '--in-place', 'echo', 'hi');
     assert.equal(result.status, 0, result.stderr);
     assert.equal(result.stderr, allLatestLines);
     assert.deepEqual(dockerCalls(), buildAndRun(root, container, latestVersions));
-    assert.deepEqual(npmCalls(), askedOfAll);
+    assertAsked({ npmCalls, curlCalls }, ...HARNESSES);
   },
 );
 
 test(
   'the wrapper builds with the latest on --rebuild with no harness, whatever the image records',
   (testContext) => {
-    const { root, container, bin, imageLabels, run, dockerCalls, npmCalls } = setUp(testContext, kitPath);
+    const { root, container, bin, imageLabels, run, dockerCalls, npmCalls, curlCalls } = setUp(testContext, kitPath);
     removeAllHarnesses(bin);
     writeFileSync(imageLabels, imageLabelsText(builtBefore));
     const result = run(root, '--in-place', '--rebuild', 'echo', 'hi');
     assert.equal(result.status, 0, result.stderr);
     assert.equal(result.stderr, allLatestLines);
     assert.deepEqual(dockerCalls(), buildAndRun(root, container, latestVersions));
-    assert.deepEqual(npmCalls(), askedOfAll);
+    assertAsked({ npmCalls, curlCalls }, ...HARNESSES);
   },
 );
 
@@ -860,7 +916,15 @@ test('the wrapper mounts the directory of --workdir, and makes no clone', (testC
 // root. The stand-in mounts nothing, so that what a harness writes there is the developer's is left to the check on
 // a host with Docker.
 const everythingIn = (directory) => readdirSync(directory, { recursive: true }).sort();
-const logDirectoryHolds = ['.claude', '.claude/projects', '.codex', '.local', '.local/share', '.local/share/opencode'];
+const logDirectoryHolds = [
+  '.claude',
+  '.claude/projects',
+  '.codex',
+  '.junie',
+  '.local',
+  '.local/share',
+  '.local/share/opencode',
+];
 
 for (const [form, formArgs] of [
   ['--in-place', () => ['--in-place']],
@@ -1201,7 +1265,7 @@ function writeHostOpencode(home, name, text) {
 function opencodeRun(root, container, form, workdir, file, bellMounting = '', bellEnvironmentFlags = '') {
   const mounted = form === '--in-place' ? root : workdir;
   const run =
-    `run --rm ${updateEnvironment()}${bellEnvironmentFlags}--volume ${mounted}:/work ` +
+    `run --rm ${updateEnvironment()}${bellEnvironmentFlags}${secretEnvironment()}--volume ${mounted}:/work ` +
     `${updateMounts(container, ['claude', 'codex'])}${bellMounting}--volume ${file}:${OPENCODE_TARGET}:ro ` +
     `${logMounts(homeLogs(root))}sandbox echo hi`;
   return composeCalls(root, container, hostVersions, run);
@@ -1430,6 +1494,29 @@ function writeHostSettings(home, text) {
   writeFileSync(hostSettingsPath(home), text);
 }
 
+test('a start gives Junie its token by the name of the variable alone, never the token', (testContext) => {
+  const { root, run, dockerCalls } = setUp(testContext, kitPath);
+
+  const result = run(root, '--in-place', 'echo', 'hi');
+
+  assert.equal(result.status, 0, result.stderr);
+  const runs = dockerCalls().filter((call) => call.includes('run --rm '));
+  assert.ok(runs.length > 0);
+  assert.ok(runs.every((call) => call.includes('--env JUNIE_API_KEY ')));
+  assert.ok(dockerCalls().every((call) => !call.includes(junieToken)));
+});
+
+test('a start refuses a token file of Junie that others can read, and starts no container', (testContext) => {
+  const { root, home, run, dockerCalls } = setUp(testContext, kitPath);
+  chmodSync(join(home, '.config', 'agentrite', 'junie-token'), 0o644);
+
+  const result = run(root, '--in-place', 'echo', 'hi');
+
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /junie-token/);
+  assert.ok(dockerCalls().every((call) => !call.includes(' run ')));
+});
+
 const hostSettingsWithNumber = (days) => JSON.stringify({ cleanupPeriodDays: days, env: { TOKEN: 'secret' } });
 
 for (const [form, formArgs] of startForms) {
@@ -1591,6 +1678,7 @@ test('the file of the number can be read by every user, which the agent of the s
   assert.deepEqual(readdirSync(homeLogs(root)).sort(), [
     '.claude',
     '.codex',
+    '.junie',
     '.local',
     'claude-cleanup-period-365.json',
   ]);
@@ -1684,7 +1772,7 @@ test('the run of a project of claude and opencode, with everything a run can be 
   assert.equal(result.stderr, '');
   assert.deepEqual(dockerCalls(), [
     'AGENTRITE_CONTAINER=node_modules/agentrite/container ' +
-      'SANDBOX_HARNESS_PACKAGES=@anthropic-ai/claude-code@99.1.0 opencode-ai@98.2.0 ' +
+      'SANDBOX_HARNESS_PACKAGES=@anthropic-ai/claude-code@99.1.0 opencode-ai@98.2.0 SANDBOX_HARNESS_INSTALLS= ' +
       'SANDBOX_HARNESS_RECORD=claude@99.1.0 opencode@98.2.0 ' +
       'SANDBOX_HARNESS_DIRECTORIES=.claude/projects .local/share/opencode ' +
       `SANDBOX_AGENTRITE_VERSION=${kitVersion} docker compose ` +
@@ -1768,7 +1856,12 @@ for (const harness of HARNESSES) {
   });
 
   test(`a project of ${name} alone asks npm only of its package when a build is due`, (testContext) => {
-    const { root, container, bin, run, dockerCalls, npmCalls } = setUp(testContext, kitPath, undefined, false);
+    const { root, container, bin, run, dockerCalls, npmCalls, curlCalls } = setUp(
+      testContext,
+      kitPath,
+      undefined,
+      false,
+    );
     writeStartSettings(root, { harnesses: [name] });
     rmSync(join(bin, harness.start.command));
     const result = run(root, '--in-place', 'echo', 'hi');
@@ -1779,7 +1872,7 @@ for (const harness of HARNESSES) {
       dockerCalls(),
       composeCalls(root, container, latest, 'build', runCommand(root, root, '', homeLogs(root), '', '', [name])),
     );
-    assert.deepEqual(npmCalls(), [askedOf(sandbox.install.package)]);
+    assertAsked({ npmCalls, curlCalls }, harness);
   });
 
   if (HARNESSES.length > 1) {
@@ -1841,7 +1934,7 @@ for (const [form, formArgs] of startForms) {
   test(`a start with ${form} and harnesses at fault is refused with the reader's message, asking nothing`, (
     testContext,
   ) => {
-    const HARNESSES_MUST = 'It must hold a list of one or more of "claude", "opencode" and "codex"';
+    const HARNESSES_MUST = 'It must hold a list of one or more of "claude", "opencode", "codex" and "junie"';
     for (const [text, message] of [
       ['{"bell": false, "modelServer": false}', `agentrite.json: harnesses is missing. ${HARNESSES_MUST}`],
       ['{"bell": false, "modelServer": false, "harnesses": []}', `agentrite.json: harnesses is []. ${HARNESSES_MUST}`],
@@ -1890,7 +1983,7 @@ test('a start judges nothing of agentrite.json but bell, modelServer and harness
 });
 
 // 0097 R13: the harnesses' build arguments and KIT_ALLOWLIST are the kit's to set.
-for (const argument of ['HARNESS_PACKAGES', 'HARNESS_RECORD', 'HARNESS_DIRECTORIES']) {
+for (const argument of ['HARNESS_PACKAGES', 'HARNESS_INSTALLS', 'HARNESS_RECORD', 'HARNESS_DIRECTORIES']) {
   test(`the wrapper refuses a project's file that sets ${argument}, before anything is built`, (testContext) => {
     const { root, run, dockerCalls, npmCalls } = setUp(testContext, kitPath, { [argument]: 'evil@1.0.0' });
     const result = run(root, '--in-place', '--rebuild', 'echo', 'hi');

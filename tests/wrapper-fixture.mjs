@@ -24,19 +24,20 @@ export const isInstalled = ({ sandbox }) => sandbox.install.from === 'installer'
 
 // A version of the shape the harness takes: three numbers for a package of npm, and the two of a build for a harness
 // its vendor's installer installs.
-const versionOf = (harness, major, minor) => (isInstalled(harness) ? `${major}.${minor}` : `${major}.${minor}.0`);
+export const shapedVersion = (harness, major, minor) =>
+  isInstalled(harness) ? `${major}.${minor}` : `${major}.${minor}.0`;
 
 // The version each fake harness prints, by its name, for every harness of the list. The versions are ones no release
 // of a harness has, so that no test comes to depend on what the registry holds.
 export const hostVersions = Object.fromEntries(
-  HARNESSES.map((harness, index) => [harness.name, versionOf(harness, 99 - index, index + 1)]),
+  HARNESSES.map((harness, index) => [harness.name, shapedVersion(harness, 99 - index, index + 1)]),
 );
 
 // What the fake `npm` gives as the latest published version of each harness's package, and the fake `curl` the list
 // of each harness's vendor reads it from. They differ from `hostVersions`, so that the tests tell the two sources
 // apart by their values.
 export const latestVersions = Object.fromEntries(
-  HARNESSES.map((harness, index) => [harness.name, versionOf(harness, 97 - index, index + 3)]),
+  HARNESSES.map((harness, index) => [harness.name, shapedVersion(harness, 97 - index, index + 3)]),
 );
 
 // What a fake harness prints for --version: the first of the bare version, its name and the version, its command and
@@ -151,6 +152,19 @@ export function bellEnvironment(names = HARNESS_NAMES) {
     .join('');
 }
 
+// The flags of the environment a run is given for the secrets of the harnesses named `names`, by name alone, each
+// followed by a space, as the wrapper gives them with the token file of `writeJunieToken` in the home. Read from the
+// harnesses' modules, which are asked with a reader that finds a token, so that a harness that takes a secret is
+// found without an edit here.
+export function secretEnvironment(names = HARNESS_NAMES) {
+  const found = { found: true, text: junieToken, shared: false };
+  const start = { modelServer: false, readKit: () => ({ found: false }), config: '/config', readPrivate: () => found };
+  return harnessesNamed(names)
+    .flatMap(({ sandbox }) => sandbox.host('/home', () => ({ found: false }), start).secrets)
+    .map(({ name }) => `--env ${name} `)
+    .join('');
+}
+
 // The flag of a file of the kit at `container` that a harness mounts of its own directory.
 const kitMount = (container, name) => ({ path, target }) =>
   `--volume ${container}/harnesses/${name}/${path}:${target}:ro `;
@@ -184,6 +198,15 @@ export function assertFormsListed(stderr) {
   assert.match(stderr, /sandbox\.sh --in-place /);
   assert.match(stderr, /sandbox\.sh --workdir DIR /);
   assert.match(stderr, /sandbox\.sh --connect UNIT /);
+}
+
+// The token of Junie in the developer's configuration directory under `home`, where a start of the sandbox reads it,
+// mode 0600 as it must be, so that the start of a project that names Junie prints nothing of it.
+export const junieToken = 'a-token-of-the-suite';
+export function writeJunieToken(home, text = `${junieToken}\n`) {
+  const directory = join(home, '.config', 'agentrite');
+  mkdirSync(directory, { recursive: true });
+  writeFileSync(join(directory, 'junie-token'), text, { mode: 0o600 });
 }
 
 // The log directory of the project at `root` on a host whose data directory is `data`.

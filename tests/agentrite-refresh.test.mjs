@@ -17,6 +17,7 @@ import { test } from 'node:test';
 import { agentsListNotice, instructionsList } from '../scripts/agentrite-instructions.mjs';
 import { claudeKitStandardsNotice, claudeRefreshNotice } from '../scripts/harnesses/claude.mjs';
 import { codexRefreshNotice } from '../scripts/harnesses/codex.mjs';
+import { junieRefreshNotice } from '../scripts/harnesses/junie.mjs';
 import { opencodeKitStandardsNotice, opencodeRefreshNotice } from '../scripts/harnesses/opencode.mjs';
 import { foreignHookNotice, HOOK_MARK, noRepositoryNotice } from '../scripts/agentrite-hook.mjs';
 import { plannedFiles } from '../scripts/agentrite-harness.mjs';
@@ -1587,4 +1588,61 @@ test('refresh of a project of claude and opencode touches nothing of Codex', (te
     linesOf(result).filter((printed) => printed.startsWith('wrote ')),
     [...WRAPPERS.map((file) => `wrote ${file.path}`), `wrote ${LIST}`, 'wrote sandbox.sh'],
   );
+});
+
+// Unit 0129: the wrappers and the instruction file of Junie
+
+const JUNIE_INSTRUCTIONS =
+  '# Instructions\n\nRead node_modules/agentrite/process.md and node_modules/agentrite/standards.md.\n';
+
+test('refresh keeps a model line of a Junie wrapper, and leaves it up to date the next time', (testContext) => {
+  const { refresh, read, write } = project(testContext);
+  write('.junie/AGENTS.md', JUNIE_INSTRUCTIONS);
+  assert.equal(refresh(['junie']).status, 0);
+  const path = '.junie/agents/reviewer.md';
+  const pinned = read(path).replace('\n---\n\n', '\nmodel: some/model\n---\n\n');
+  write(path, pinned.replace('Reviews', 'Reviewed'));
+
+  const result = refresh(['junie']);
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, line('refreshed', path));
+  assert.equal(read(path), pinned);
+  assert.match(refresh(['junie']).stdout, line('up to date', path));
+});
+
+test('refresh removes a Junie wrapper the kit wrote for a role gone, and leaves one of its own', (context) => {
+  const { refresh, read, write, base } = project(context);
+  write('.junie/AGENTS.md', JUNIE_INSTRUCTIONS);
+  assert.equal(refresh(['junie']).status, 0);
+  write('.junie/agents/auditor.md', read('.junie/agents/reviewer.md').replace('name: reviewer', 'name: auditor'));
+  write('.junie/agents/ours.md', '---\nname: ours\ndescription: Ours.\n---\n\nDo it.\n');
+
+  const result = refresh(['junie']);
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /^removed \.junie\/agents\/auditor\.md$/m);
+  assert.equal(exists(join(base, '.junie/agents/auditor.md')), false);
+  assert.ok(exists(join(base, '.junie/agents/ours.md')));
+});
+
+test('refresh writes no missing .junie/AGENTS.md and gives its notice', (context) => {
+  const { refresh, base } = project(context);
+
+  const result = refresh(['junie']);
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(exists(join(base, '.junie/AGENTS.md')), false);
+  const lacks = ['node_modules/agentrite/process.md', 'node_modules/agentrite/standards.md'];
+  assert.ok(noticesOf(result).includes(junieRefreshNotice('it is missing', lacks)));
+});
+
+test('refresh of a project of claude and opencode touches nothing of Junie', (testContext) => {
+  const { base, refresh } = project(testContext);
+
+  const result = refresh(['claude', 'opencode']);
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(exists(join(base, '.junie')), false);
+  assert.doesNotMatch(result.stdout, /junie/i);
 });

@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { claude as claudeHarness } from '../scripts/harnesses/claude.mjs';
 import { codex as codexHarness } from '../scripts/harnesses/codex.mjs';
+import { junie as junieHarness } from '../scripts/harnesses/junie.mjs';
 import { opencode as opencodeHarness } from '../scripts/harnesses/opencode.mjs';
 import {
   askAgainRequest,
@@ -847,4 +848,108 @@ test('the text of an outcome block reads as the block does, and a text that is n
   assert.equal(malformed.kind, 'malformed');
   assert.match(malformed.fault, /^the block is not JSON: /);
   assert.equal(readOutcomeText('[]').kind, 'malformed');
+});
+
+// 0129 R6, R7, R8: what `junie --output-format json-stream` prints, as the unit records it: a session line first,
+// then a line for each step, and a result line last, and for a run without a login an error line and a failed result
+// line.
+
+const JUNIE_SESSION = 'e6a1c1f2-3b8d-4c5e-9f7a-1d2e3f4a5b6c';
+const JUNIE_RUN = [
+  `{"type":"session","sessionId":"${JUNIE_SESSION}"}`,
+  '{"type":"step","name":"Run command","details":"npm test","output":"ok 1 - passes"}',
+  '{"type":"step","name":"Read file","details":"README.md"}',
+  '{"type":"result","status":"success","result":"The unit is done.","errors":[]}',
+];
+const JUNIE_NO_LOGIN = [
+  '{"type":"error","message":"Cannot find authorization. Please authenticate before running Junie."}',
+  '{"type":"result","status":"failure","result":"","errors":["Cannot find authorization. Please authenticate ' +
+    'before running Junie."]}',
+];
+const junieOf = (run) => `${run.join('\n')}\n`;
+
+test('junie: a new run chooses no session, and a resumed run continues the one it is given', () => {
+  assert.deepEqual(junieHarness.headless.arguments(undefined), {
+    args: ['--output-format', 'json-stream'],
+    session: undefined,
+  });
+  assert.deepEqual(junieHarness.headless.arguments(JUNIE_SESSION), {
+    args: ['--output-format', 'json-stream', '--session-id', JUNIE_SESSION, '--resume'],
+    session: JUNIE_SESSION,
+  });
+});
+
+test('junie: the session is the first line\'s and the response is the result of the last result line', () => {
+  assert.deepEqual(junieHarness.headless.read(junieOf(JUNIE_RUN)), {
+    response: 'The unit is done.',
+    session: JUNIE_SESSION,
+  });
+  const later = [...JUNIE_RUN, '{"type":"result","status":"success","result":"Later.","errors":[]}'];
+  assert.equal(junieHarness.headless.read(junieOf(later)).response, 'Later.');
+});
+
+test('junie: a run that printed no session line has no session, and a failed run has no response', () => {
+  assert.deepEqual(junieHarness.headless.read(junieOf(JUNIE_NO_LOGIN)), { response: undefined, session: undefined });
+  const notFirst = [JUNIE_RUN[1], ...JUNIE_RUN.slice(0, 1), JUNIE_RUN[3]];
+  assert.deepEqual(junieHarness.headless.read(junieOf(notFirst)), {
+    response: 'The unit is done.',
+    session: undefined,
+  });
+  assert.deepEqual(junieHarness.headless.read(JUNIE_RUN.slice(1).join('\n')), {
+    response: 'The unit is done.',
+    session: undefined,
+  });
+});
+
+test('junie: nothing is read of no output, of text that is no JSON and of a session line with no id', () => {
+  assert.deepEqual(junieHarness.headless.read(''), { response: undefined, session: undefined });
+  const nothing = { response: undefined, session: undefined };
+  assert.deepEqual(junieHarness.headless.read('Loading...\nnot json\n'), nothing);
+  assert.deepEqual(junieHarness.headless.read('{"type":"session"}\n'), nothing);
+  assert.deepEqual(junieHarness.headless.errors(''), []);
+  assert.deepEqual(junieHarness.headless.errors('Loading...\nnot json\n'), []);
+});
+
+test('junie: the errors are the message of each error line and each entry of the errors of each result line', () => {
+  const MESSAGE = 'Cannot find authorization. Please authenticate before running Junie.';
+  assert.deepEqual(junieHarness.headless.errors(junieOf(JUNIE_RUN)), []);
+  assert.deepEqual(junieHarness.headless.errors(junieOf(JUNIE_NO_LOGIN)), [MESSAGE, MESSAGE]);
+  const several = [
+    '{"type":"error","message":"First."}',
+    '{"type":"error","message":""}',
+    '{"type":"result","status":"failure","result":"","errors":["Second.","", 3, "Third."]}',
+  ];
+  assert.deepEqual(junieHarness.headless.errors(junieOf(several)), ['First.', 'Second.', 'Third.']);
+  const unknownAgent = ['{"type":"result","status":"failure","result":"","errors":["Unknown custom agent \'x\'."]}'];
+  assert.deepEqual(junieHarness.headless.errors(junieOf(unknownAgent)), ["Unknown custom agent 'x'."]);
+});
+
+test('junie: a step is followed as a call of the tool it names, with its output, and the result as a text', () => {
+  const call = (tool) => ({
+    kind: 'call',
+    time: undefined,
+    tool,
+    description: undefined,
+    path: undefined,
+    pattern: undefined,
+    command: undefined,
+  });
+  const text = (words) => ({ kind: 'text', time: undefined, text: words });
+  assert.deepEqual(junieHarness.headless.follow(JUNIE_RUN[0]), []);
+  assert.deepEqual(junieHarness.headless.follow(JUNIE_RUN[1]), [call('Run command'), text('ok 1 - passes')]);
+  assert.deepEqual(junieHarness.headless.follow(JUNIE_RUN[2]), [call('Read file')]);
+  assert.deepEqual(junieHarness.headless.follow(JUNIE_RUN[3]), [text('The unit is done.')]);
+  assert.deepEqual(junieHarness.headless.follow('{"type":"step","name":"Run command","output":"\\n\\n"}'), [
+    call('Run command'),
+  ]);
+  assert.deepEqual(junieHarness.headless.follow(JUNIE_NO_LOGIN[1]), []);
+  for (const line of ['', 'not json', '[]', '{"type":"step"}', '{"type":"other","name":"x"}', JUNIE_NO_LOGIN[0]]) {
+    assert.deepEqual(junieHarness.headless.follow(line), [], line);
+  }
+});
+
+test('junie: nothing is refused of any run', () => {
+  for (const run of [JUNIE_RUN, JUNIE_NO_LOGIN, []]) {
+    assert.deepEqual(junieHarness.headless.refused(junieOf(run)), []);
+  }
 });
