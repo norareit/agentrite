@@ -34,8 +34,8 @@ export const MINOR = { id: 'C1', blocking: false, summary: 'A name could be clea
 
 // Takes the number of its call by creating the file slot-<n> that no other call has created, which only one of
 // several harnesses that start at once can, writes its name and arguments to call-<n>, prints out-<n>, then the lines
-// of err-<n> on standard error, and exits with the status in status-<n>, or 0. With wait-<n>, it writes its process id to
-// pid-<n> and becomes a sleep of that many seconds. With linger-<n>, it leaves a sleep of that many seconds in the
+// of err-<n> on standard error, and exits with the status in status-<n>, or 0. With wait-<n>, it writes its process id
+// to pid-<n> and becomes a sleep of that many seconds. With linger-<n>, it leaves a sleep of that many seconds in the
 // background, holding its standard output, writes its process id to linger-pid-<n>, and exits. With ignore-term-<n>,
 // it ignores SIGTERM from its start, and so does the sleep it becomes or leaves. With seen-<n>, it writes to
 // seen-<n>.out, before it prints, a line for each followed file of the runs, its name and empty or holding. With
