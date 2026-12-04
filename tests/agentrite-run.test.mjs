@@ -1084,6 +1084,8 @@ test(
       '       agentrite refresh\n' +
       '       agentrite roles [--json]\n' +
       '       agentrite units [<number>] [--open | --status <status>] [--kind <kind>] [--limit <count>] [--json]\n' +
+      '       agentrite log <unit> --author <author> [--role <role>] --text <text> ' +
+      '(--message <subject> | --no-commit)\n' +
       '       agentrite approve <unit>\n' +
       '       agentrite cancel <unit> --reason <text> [--by <unit>]\n' +
       '       agentrite complete <unit>\n' +
@@ -1139,7 +1141,7 @@ test(
 const FRONT_MATTER_REFUSAL =
   'agentrite: rules/reviewer.md has no front matter that a role file must open with. It must be a line ---, then ' +
   'either the line description: <text>, or the line description: >- followed by the text on lines indented by two ' +
-  'spaces, then a line ---\n';
+  'spaces, then optionally the line parallelizable: true or parallelizable: false, then a line ---\n';
 
 // Each project a command that reads the settings refuses, with what it says on standard error.
 const REFUSED = [

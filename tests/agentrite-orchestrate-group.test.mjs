@@ -1,0 +1,469 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { setTimeout as delay } from 'node:timers/promises';
+import {
+  CLOSING_RULE,
+  endReport,
+  followedText,
+  framedOutput,
+  OPENING_RULE,
+  orchestrate,
+  plainOutput,
+  timedItems,
+} from '../scripts/agentrite-orchestrate.mjs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import {
+  BLOCKING,
+  claudePrinted,
+  DONE,
+  MINOR,
+  opencodePrinted,
+  project,
+  responseOf,
+  UNIT,
+} from './orchestrate-project.mjs';
+
+// 0127 R13 to R17: the steps of a group, with effects whose `run` settles when the test says.
+
+const reviewer = (model, overrides = {}) => ({ role: 'reviewer', harness: 'opencode', model, ...overrides });
+const merger = () => ({ role: 'review-merger', harness: 'claude', model: 'm' });
+const group = (...steps) => ({ parallel: { steps } });
+
+const result = (overrides = {}) => ({
+  status: 0,
+  signal: null,
+  response: undefined,
+  session: undefined,
+  milliseconds: 1000,
+  timedOut: false,
+  refused: [],
+  errors: [],
+  ...overrides,
+});
+const done = (overrides = {}) => result({ response: responseOf({ ...DONE, ...overrides }) });
+const withFindings = (...findings) => done({ findings });
+
+// Effects that note what happens and let a test settle each step by its number, whenever it likes.
+function controlled() {
+  const events = [];
+  const waiting = new Map();
+  const effects = {
+    started: ({ number, asked }) => events.push(`started ${number}${asked ? ' again' : ''}`),
+    run: ({ number }) => new Promise((settle) => waiting.set(number, settle)),
+    ended: ({ planned }) => events.push(`ended ${planned.number}`),
+    groupEnded: (ran) => events.push(`group ended ${ran.map(({ planned }) => planned.number).join(',')}`),
+  };
+  const settle = async (number, value) => {
+    waiting.get(number)(value);
+    await delay(5);
+  };
+  return { events, effects, settle, isWaiting: (number) => waiting.has(number) };
+}
+
+async function started(definition) {
+  const control = controlled();
+  const finished = orchestrate(definition, control.effects);
+  await delay(5);
+  return { ...control, finished };
+}
+
+test('the steps of a group start before any of them ends, numbered in the order of the group', async () => {
+  const run = await started({ steps: [group(reviewer('a'), reviewer('b')), merger()] });
+  assert.deepEqual(run.events, ['started 0', 'started 1']);
+  assert.equal(run.isWaiting(2), false);
+  await run.settle(1, done());
+  assert.deepEqual(run.events.slice(2), ['ended 1']);
+  assert.equal(run.isWaiting(2), false, 'the item after the group waits for every step of it');
+  await run.settle(0, done());
+  assert.deepEqual(run.events.slice(3), ['ended 0', 'group ended 0,1', 'started 2']);
+  await run.settle(2, done());
+  const { ran, end } = await run.finished;
+  assert.deepEqual(end, { kind: 'complete' });
+  assert.deepEqual(
+    ran.map(({ planned }) => planned.number),
+    [0, 1, 2],
+    'the steps are listed in the order of their numbers',
+  );
+});
+
+test('a step of a group is marked as in a group with its place, and a merged reviewer as merged', async () => {
+  const run = await started({ steps: [group(reviewer('a'), reviewer('b')), merger()] });
+  await run.settle(0, done());
+  await run.settle(1, done());
+  await run.settle(2, done());
+  const { ran } = await run.finished;
+  assert.deepEqual(
+    ran.map(({ planned }) => [planned.number, planned.grouped, planned.place, planned.merged]),
+    [
+      [0, true, 0, true],
+      [1, true, 1, true],
+      [2, false, undefined, false],
+    ],
+  );
+});
+
+test('the ask again of a step of a group runs once every step has ended, in the order of the group', async () => {
+  const noBlock = result({ response: 'No block.', session: 'session-a' });
+  const noBlockToo = result({ response: 'No block either.', session: 'session-b' });
+  const run = await started({ steps: [group(reviewer('a'), reviewer('b', { harness: 'claude' }))] });
+  await run.settle(1, noBlockToo);
+  assert.deepEqual(run.events, ['started 0', 'started 1', 'ended 1']);
+  await run.settle(0, noBlock);
+  assert.deepEqual(run.events.slice(3), ['ended 0', 'group ended 0,1', 'started 2 again']);
+  await run.settle(2, done());
+  assert.deepEqual(run.events.slice(-2), ['ended 2', 'started 3 again']);
+  await run.settle(3, done());
+  const { ran, end } = await run.finished;
+  assert.deepEqual(end, { kind: 'complete' });
+  assert.deepEqual(
+    ran.map(({ planned }) => [planned.number, planned.asked, planned.place]),
+    [
+      [0, false, 0],
+      [1, false, 1],
+      [2, true, 0],
+      [3, true, 1],
+    ],
+  );
+});
+
+test('a step that stops the run lets the others end and be asked again, and nothing after the group runs', async () => {
+  const run = await started({ steps: [group(reviewer('a'), reviewer('b'), reviewer('c')), merger()] });
+  await run.settle(0, done({ outcome: 'failed', summary: 'Could not.' }));
+  assert.equal(run.isWaiting(3), false);
+  await run.settle(1, result({ response: 'No block.', session: 'session-b' }));
+  await run.settle(2, done());
+  assert.ok(run.isWaiting(3), 'the ask again of step 1 runs after every step of the group ended');
+  await run.settle(3, done({ outcome: 'needs-human', summary: 'Asks.' }));
+  const { ran, end } = await run.finished;
+  assert.equal(end.kind, 'stopped');
+  assert.equal(end.by, 'failed');
+  assert.deepEqual(
+    end.stoppers.map(({ planned }) => planned.number),
+    [0, 3],
+  );
+  assert.equal(end.ran.planned.number, 0, 'the first step of the group that stops the run is the one that stopped it');
+  assert.equal(ran.length, 4);
+  assert.equal(
+    ran.some(({ planned }) => planned.role === 'review-merger'),
+    false,
+  );
+});
+
+test('the steps are judged in the order of the group, and the first that stops the run stopped it', async () => {
+  const run = await started({ steps: [group(reviewer('a'), reviewer('b')), merger()] });
+  await run.settle(1, done({ outcome: 'failed', summary: 'Second.' }));
+  await run.settle(0, done({ questions: ['Which?'] }));
+  const { end } = await run.finished;
+  assert.equal(end.by, 'questions');
+  assert.equal(end.ran.planned.number, 0);
+  assert.deepEqual(
+    end.stoppers.map(({ stop }) => stop),
+    ['questions', 'failed'],
+  );
+});
+
+test('stopWhen of a step of a group whose review is not merged stops the run', async () => {
+  const stopping = reviewer('a', { stopWhen: 'blocking-findings' });
+  const run = await started({ steps: [group(stopping, { role: 'qa', harness: 'claude', model: 'q' })] });
+  await run.settle(0, withFindings(BLOCKING));
+  await run.settle(1, done());
+  const { end } = await run.finished;
+  assert.equal(end.kind, 'stopped');
+  assert.equal(end.by, 'stopWhen');
+  assert.deepEqual(
+    end.stoppers.map(({ planned }) => planned.number),
+    [0],
+  );
+});
+
+test('until after a group as the last item of a round holds only when it holds for every step of it', async () => {
+  const steps = [group(reviewer('a'), reviewer('b'))];
+  const lastGroup = { steps: [{ repeat: { times: 2, until: 'no-findings', steps } }] };
+  const run = await started(lastGroup);
+  await run.settle(0, done());
+  await run.settle(1, withFindings(MINOR));
+  assert.ok(run.isWaiting(2), 'a step of the group that holds a finding keeps until from holding, so round 2 runs');
+  await run.settle(2, done());
+  await run.settle(3, done());
+  const { ran, end } = await run.finished;
+  assert.deepEqual(end, { kind: 'complete' });
+  assert.equal(ran.length, 4);
+});
+
+test('a repeat that runs out after a group names every step whose outcome kept until from holding', async () => {
+  const lastGroup = {
+    steps: [{ repeat: { times: 1, until: 'no-blocking-findings', steps: [group(reviewer('a'), reviewer('b'))] } }],
+  };
+  const run = await started(lastGroup);
+  await run.settle(0, withFindings(BLOCKING));
+  await run.settle(1, withFindings({ ...BLOCKING, id: 'S2' }));
+  const { end } = await run.finished;
+  assert.equal(end.kind, 'ran-out');
+  assert.deepEqual(
+    end.unheld.map(({ planned }) => planned.number),
+    [0, 1],
+  );
+  assert.equal(end.ran.planned.number, 0);
+});
+
+test('a repeat that runs out with only non-blocking findings after a group goes on, leaving them open', async () => {
+  const lastGroup = {
+    steps: [{ repeat: { times: 1, until: 'no-findings', steps: [group(reviewer('a'), reviewer('b'))] } }],
+  };
+  const run = await started(lastGroup);
+  await run.settle(0, withFindings(MINOR));
+  await run.settle(1, done());
+  const { end, unfixed } = await run.finished;
+  assert.deepEqual(end, { kind: 'complete' });
+  assert.deepEqual(
+    unfixed.map(({ planned }) => planned.number),
+    [0],
+  );
+});
+
+// 0127 R22: what a group shows while it runs.
+
+const NOW = () => Date.UTC(2026, 9, 22, 9, 0, 0);
+const text = (words) => ({ kind: 'text', time: undefined, text: words });
+const call = (command) => ({ kind: 'call', time: undefined, tool: 'Bash', command });
+
+test('followedText names the step of a group before the time, and a step outside a group as it did', () => {
+  assert.equal(followedText(text('Done.\n'), '14:03:27', 2), 'step 2 14:03:27 Done.');
+  assert.equal(followedText(call('ls'), '14:03:31', 2), '\x1b[2mstep 2 14:03:31 → Bash ls\x1b[22m');
+  assert.equal(followedText(text('Done.\n'), '14:03:27'), '14:03:27 Done.');
+  assert.equal(followedText(call('ls'), '14:03:31'), '\x1b[2m14:03:31 → Bash ls\x1b[22m');
+});
+
+test('framedOutput puts the line each step of a group starts and ends with in a frame of its own', () => {
+  const written = [];
+  const output = framedOutput((chunk) => written.push(chunk));
+  output.started('step 0: started', true);
+  output.started('step 1: started', true);
+  output.items(timedItems([text('First.')], NOW), 0);
+  output.items(timedItems([call('ls'), text('Second.')], NOW), 1);
+  output.ended('step 1: done', true);
+  output.ended('step 0: done', true);
+  output.report('The report.\n');
+  const frame = (line) => `${OPENING_RULE}\n${line}\n${CLOSING_RULE}\n\n`;
+  assert.equal(
+    written.join(''),
+    frame('step 0: started') +
+      frame('step 1: started') +
+      'step 0 09:00:00 First.\n\n' +
+      '\x1b[2mstep 1 09:00:00 → Bash ls\x1b[22m\n' +
+      '\nstep 1 09:00:00 Second.\n\n' +
+      frame('step 1: done') +
+      frame('step 0: done') +
+      `${OPENING_RULE}\n\nThe report.\n${CLOSING_RULE}\n`,
+  );
+});
+
+test('plainOutput writes the lines of the steps of a group as it does those of any step, and no item', () => {
+  const written = [];
+  const output = plainOutput((chunk) => written.push(chunk));
+  output.started('step 0: started', true);
+  output.items(timedItems([text('First.')], NOW), 0);
+  output.ended('step 0: done', true);
+  assert.equal(written.join(''), 'step 0: started\nstep 0: done\n');
+});
+
+// 0127 R23: what the end report gives of a group.
+
+const WHERE = {
+  runDirectory: '.orchestrator/0029-x/2026-10-21T10:00:00Z',
+  unitDirectory: '0029-x',
+  responsePath: undefined,
+  skipPermissions: false,
+};
+
+async function reportOf(definition, results) {
+  const run = await started(definition);
+  for (const [number, value] of results.entries()) await run.settle(number, value);
+  const { ran, end, unfixed } = await run.finished;
+  return { ran, end, report: endReport(ran, end, unfixed, WHERE).split('\n') };
+}
+
+test('the end report lists every step of a group in the order of its numbers', async () => {
+  const { report } = await reportOf({ steps: [group(reviewer('a'), reviewer('b', { harness: 'claude' }))] }, [
+    done(),
+    done(),
+  ]);
+  assert.deepEqual(report.slice(0, 2), [
+    '0  reviewer  opencode  a  0m 01s',
+    '1  reviewer  claude    b  0m 01s',
+  ]);
+});
+
+test('a stop by a step of a group gives the details of every step that stops the run, each by its number', async () => {
+  const { end, report } = await reportOf({ steps: [group(reviewer('a'), reviewer('b'), reviewer('c')), merger()] }, [
+    done({ summary: 'First.', questions: ['Which one?'] }),
+    done({ summary: 'Second fine.' }),
+    done({
+      summary: 'Third.',
+      declines: [{ finding: 'C2', reason: 'Its steps change together.' }],
+    }),
+  ]);
+  assert.equal(end.by, 'questions');
+  const line = 'Step 0 stopped the run: its outcome is done, but holds questions, which the human answers.';
+  assert.ok(report.includes(line));
+  assert.deepEqual(report.slice(report.indexOf('Step 0:')), [
+    'Step 0:',
+    'Summary: First.',
+    'Questions:',
+    '  - Which one?',
+    'Step 2:',
+    'Summary: Third.',
+    'Proposed declines:',
+    '  C2: Its steps change together.',
+    '',
+    "The run's directory: .orchestrator/0029-x/2026-10-21T10:00:00Z/",
+    "The reviewer's findings are under .reviews/0029-x/.",
+    '',
+  ]);
+});
+
+test('a stop by stopWhen of a step of a group gives its blocking findings, another step its summary', async () => {
+  const stopping = reviewer('a', { stopWhen: 'blocking-findings' });
+  const { report } = await reportOf({ steps: [group(stopping, reviewer('b', { harness: 'claude' }))] }, [
+    withFindings(BLOCKING, MINOR),
+    done({ outcome: 'failed', summary: 'Broke.' }),
+  ]);
+  assert.deepEqual(report.slice(report.indexOf('Step 0:'), report.indexOf('Step 1:') + 2), [
+    'Step 0:',
+    'Summary: Did it.',
+    'Blocking findings still open:',
+    '  S1: R1 is not met',
+    'Step 1:',
+    'Summary: Broke.',
+  ]);
+});
+
+test('a repeat that ran out after a group gives the blocking findings of each step that kept until', async () => {
+  const steps = [group(reviewer('a'), reviewer('b', { harness: 'claude' }), reviewer('c', { harness: 'x' }))];
+  const { end, report } = await reportOf({ steps: [{ repeat: { times: 1, until: 'no-blocking-findings', steps } }] }, [
+    withFindings(BLOCKING),
+    done(),
+    withFindings({ ...BLOCKING, id: 'S2', summary: 'R2 is not met' }),
+  ]);
+  assert.equal(end.kind, 'ran-out');
+  const line = 'Step 0 stopped the run: the repeat ran its 1 rounds, and its until did not hold after the last.';
+  assert.ok(report.includes(line));
+  assert.deepEqual(report.slice(report.indexOf('Step 0:')), [
+    'Step 0:',
+    'Blocking findings still open:',
+    '  S1: R1 is not met',
+    'Step 2:',
+    'Blocking findings still open:',
+    '  S2: R2 is not met',
+    '',
+    "The run's directory: .orchestrator/0029-x/2026-10-21T10:00:00Z/",
+    "The reviewer's findings are under .reviews/0029-x/.",
+    '',
+  ]);
+});
+
+// 0127 R13 to R17 end to end: a group of two reviewers run by the command, each fake told its own slot, because the
+// order in which concurrent steps start is not fixed.
+
+const GROUP_DEFINITION = {
+  steps: [
+    {
+      parallel: {
+        steps: [
+          { role: 'reviewer', harness: 'claude', model: 'opus', prompt: 'Review it, slot=a.' },
+          { role: 'reviewer', harness: 'opencode', model: 'gpt', prompt: 'Review it, slot=b.' },
+        ],
+      },
+    },
+    { role: 'review-merger', harness: 'claude', model: 'opus', prompt: 'Merge them, slot=m.' },
+  ],
+};
+
+function groupProject(testContext) {
+  const control = project(testContext);
+  const settings = JSON.parse(control.read('agentrite.json'));
+  settings.roles['review-merger'] ??= 'node_modules/agentrite/roles/review-merger.md';
+  control.write('agentrite.json', JSON.stringify(settings, null, 2));
+  assert.equal(control.agentrite('refresh').status, 0);
+  control.write('definitions/group.json', JSON.stringify(GROUP_DEFINITION));
+  return control;
+}
+
+async function untilIt(condition) {
+  for (let tries = 0; tries < 500 && !condition(); tries += 1) await delay(20);
+  assert.ok(condition(), 'the condition did not come true');
+}
+
+const runOf = (base) => {
+  const directory = join(base, '.orchestrator', UNIT);
+  const [name] = readdirSync(directory);
+  return join(directory, name);
+};
+
+test('both steps of a group start before either ends, and state.json lists them', async (testContext) => {
+  const { base, started, answer, waits, pidOf } = groupProject(testContext);
+  answer('a', claudePrinted(responseOf(DONE)));
+  answer('b', opencodePrinted(responseOf(DONE)));
+  answer('m', claudePrinted(responseOf(DONE)));
+  waits('a', 2);
+  waits('b', 2);
+
+  const { ended } = started('orchestrate', '0029', '--definition', 'definitions/group.json');
+  await Promise.all([pidOf('a'), pidOf('b')]);
+
+  const run = runOf(base);
+  const running = JSON.parse(readFileSync(join(run, 'state.json'), 'utf-8')).running;
+  assert.deepEqual(running.map(({ number }) => number).sort(), [0, 1]);
+  for (const name of ['00-reviewer.followed.jsonl', '01-reviewer.followed.jsonl']) {
+    await untilIt(() => existsSync(join(run, name)));
+  }
+
+  const result = await ended;
+  assert.equal(result.status, 0, result.stderr);
+  const state = JSON.parse(readFileSync(join(run, 'state.json'), 'utf-8'));
+  assert.deepEqual(state.running, []);
+  assert.ok(existsSync(join(run, '02-review-merger.followed.jsonl')));
+  assert.match(result.stdout, /step 0, reviewer, claude, opus/);
+  assert.match(result.stdout, /step 1, reviewer, opencode, gpt/);
+});
+
+test('a signal to the command ends both steps of a group', async (testContext) => {
+  const { started, answer, waits, pidOf } = groupProject(testContext);
+  answer('a', claudePrinted(responseOf(DONE)));
+  answer('b', opencodePrinted(responseOf(DONE)));
+  waits('a', 60);
+  waits('b', 60);
+
+  const { child, exited } = started('orchestrate', '0029', '--definition', 'definitions/group.json');
+  const harnesses = await Promise.all([pidOf('a'), pidOf('b')]);
+  process.kill(child.pid, 'SIGTERM');
+
+  const result = await exited;
+  assert.equal(result.signal, 'SIGTERM', result.stderr);
+  await delay(300);
+  for (const harness of harnesses) {
+    assert.throws(() => process.kill(harness, 0), { code: 'ESRCH' }, `the harness ${harness} is left`);
+  }
+});
+
+test('a step of a group past its time limit is ended while the other ends on its own', async (testContext) => {
+  const { base, write, started, answer, waits, pidOf } = groupProject(testContext);
+  const definition = structuredClone(GROUP_DEFINITION);
+  definition.steps[0].parallel.steps[0].timeoutMinutes = 0.02;
+  write('definitions/group.json', JSON.stringify(definition));
+  answer('a', claudePrinted(responseOf(DONE)));
+  answer('b', opencodePrinted(responseOf(DONE)));
+  waits('a', 60);
+  waits('b', 2);
+
+  const { ended } = started('orchestrate', '0029', '--definition', 'definitions/group.json');
+  const [slow] = await Promise.all([pidOf('a'), pidOf('b')]);
+  const result = await ended;
+
+  assert.equal(result.status, 3, result.stderr);
+  assert.match(result.stdout, /Step 0 stopped the run: it ran past its time limit of 0.02 minutes\./);
+  assert.match(result.stdout, /step 1, reviewer, opencode, gpt: /);
+  assert.throws(() => process.kill(slow, 0), { code: 'ESRCH' });
+  assert.ok(!existsSync(join(runOf(base), '02-review-merger.followed.jsonl')));
+});

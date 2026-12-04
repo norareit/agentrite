@@ -1,10 +1,11 @@
 # The orchestrator
 
 `agentrite orchestrate` takes an approved unit through its roles, so that the human does not start each one: it runs
-the steps of a definition one at a time, each as `agentrite run` with `--headless`, and ends when every step has run
-or a step needs the human. A run starts the work of a unit whose `record.md` has the status `approved`, as the human
-leaves it after approving the spec, and refuses a unit of any other status. A resume of a run that stopped takes a unit
-that is `approved` or `in-progress`, as "How a run ends" gives.
+the steps of a definition one at a time, except those of a group, which it runs at the same time, each as
+`agentrite run` with `--headless`, and ends when every step has run or a step needs the human. A run starts the work of
+a unit whose `record.md` has the status `approved`, as the human leaves it after approving the spec, and refuses a unit
+of any other status. A resume of a run that stopped takes a unit that is `approved` or `in-progress`, as "How a run
+ends" gives.
 
 ```sh
 npx agentrite orchestrate 0029
@@ -234,9 +235,9 @@ The outcome of a review with one blocking finding, as it stands in the final res
 ## How a run ends
 
 Before and after each step the command prints a line with the step's number, counted from 0 in the order the steps
-run, its round in a repeat, its role, its harness and its model, and after the model, `, effort` and its effort for a
-step that has one. The line after it adds the outcome, or that the step
-ran out of time, and how long the step took:
+run, or for the steps of a group in the order the group lists them, its round in a repeat, its role, its harness and
+its model, and after the model, `, effort` and its effort for a step that has one. The line after it adds the outcome,
+or that the step ran out of time, and how long the step took:
 
 ```
 step 2, round 1 of 3, reviewer, opencode, openai/gpt-6.2-sol, effort high: started
@@ -501,8 +502,10 @@ and outside a git repository has no variant, and its directory is the instant al
 * `state.json`, the state of the run: the unit, the definition's path as it was given, the branch checked out when the
   run started as `branch`, which is `null` on a detached `HEAD` and outside a git repository, is written once and never
   changes, and is missing in a run from before it was written, the name of the directory of the run it resumes as
-  `resumes`, which is `null` for a run that resumes none, the step and round it is at as `at`, with `asked`, `true` for
-  an ask again and `false` for any other step, each harness session, with its role, harness and model, and when the
+  `resumes`, which is `null` for a run that resumes none, the step and round it is at as `at`, which is the step last
+  started, with `asked`, `true` for an ask again and `false` for any other step, and `place`, the index of that step
+  in its group, or `null` for a step outside one, the steps of a group that run as `running`, a list that is empty when
+  none does, each harness session, with its role, harness and model, and when the
   run ended, its exit status, how it ended and, as `error`, for a run that a failure of its harness stopped and that
   reported an error, the first line of that error cut to its first 100 characters, and `null` for every other end.
   `resumes` and `asked` are missing in a run from before they were written, and so is `error` of an end from before it
