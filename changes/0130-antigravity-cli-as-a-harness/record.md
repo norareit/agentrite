@@ -129,5 +129,11 @@ timestamp: 2026-12-03T17:40:29Z
   reported as that option's value with exit status 2. This settles the assumption of the entry of
   2026-12-04T23:02:00Z about those forms, and the comment of the module now says they were checked. The status is
   `in-progress`
+- 2026-12-04T23:58:00Z [OpenCode, openai/gpt-6.1-sol] as the reviewer, reviewed unit 0130 at `035664c` in full
+  against merge base `f8f0ce5` with `origin/master`. Findings S1, S2, C1 and C2 are in
+  `.reviews/0130-antigravity-cli-as-a-harness/review-2026-12-04T235800Z-openai-gpt-6.1-sol.md`. Ran `npm test`:
+  2,449 passed, 0 failed, 38 skipped; `npm run check-changes` passed. Could not verify the vendor download, image
+  build, login and refresh, permissions, updates, bell, egress, live stream, cross-container resume or trailers:
+  this environment has neither Docker nor `agy`. The status remains `in-progress`
 
 ## Amendments
