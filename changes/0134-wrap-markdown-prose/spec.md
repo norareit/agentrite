@@ -25,7 +25,8 @@ are extended, not replaced.
    stages nothing. A file that is already as it would be written is not written, so its modification time is kept.
    With no file left to change it prints nothing and exits `0`
 3. With `--check` it writes nothing. It prints `would change <path>` for each file that would change and then a line
-   that says to run `npx agentrite wrap` on them, and exits `1`. It exits `0` and prints nothing when no file would change.
+   that says to run `npx agentrite wrap` on them, and exits `1`. It exits `0` and prints nothing when no file
+   would change.
    With no file named, `--check` reads each staged file as it is in the index, not in the work tree, so that it judges
    what the commit holds. Without `--check` and with no file named, the work tree's file is read and written
 4. A file named that does not end in `.md`, an option the command does not take, and `--check` or a file given twice
