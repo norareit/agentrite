@@ -29,12 +29,12 @@ export const DONE = { outcome: 'done', summary: 'Did it.', questions: [], afterw
 export const BLOCKING = { id: 'S1', blocking: true, summary: 'R1 is not met' };
 export const MINOR = { id: 'C1', blocking: false, summary: 'A name could be clearer' };
 
-
 // R10 to R24, R30: `agentrite orchestrate` as a command, in a project with the kit installed, the wrappers refresh
 // writes, an approved unit, and a PATH that holds nothing but one fake that stands for both harnesses.
 
-// Counts its calls in $FAKE_DIR, writes its name and arguments to call-<n>, prints out-<n>, then the lines of err-<n>
-// on standard error, and exits with the status in status-<n>, or 0. With wait-<n>, it writes its process id to
+// Takes the number of its call by creating the file slot-<n> that no other call has created, which only one of
+// several harnesses that start at once can, writes its name and arguments to call-<n>, prints out-<n>, then the lines
+// of err-<n> on standard error, and exits with the status in status-<n>, or 0. With wait-<n>, it writes its process id to
 // pid-<n> and becomes a sleep of that many seconds. With linger-<n>, it leaves a sleep of that many seconds in the
 // background, holding its standard output, writes its process id to linger-pid-<n>, and exits. With ignore-term-<n>,
 // it ignores SIGTERM from its start, and so does the sleep it becomes or leaves. With seen-<n>, it writes to
@@ -42,14 +42,18 @@ export const MINOR = { id: 'C1', blocking: false, summary: 'A name could be clea
 // before-<n>, it reads that file as commands of sh before it prints. Nothing but the builtins of sh and the sleep
 // linked into the PATH, since it holds no other command, and what before-<n> runs by its absolute path. The sleep is
 // exec'd, so that the harness stays one process whose id the test knows: a job started in the background would
-// ignore SIGINT, where the harness would not.
+// ignore SIGINT, where the harness would not. Steps that run at the same time start in no fixed order, so a prompt
+// that holds slot=<name> makes the call take <name> for the number in the names of every file but call-<n>.
 export const FAKE_HARNESS = `#!/bin/sh
 count=0
-if [ -f "$FAKE_DIR/count" ]; then read -r count < "$FAKE_DIR/count"; fi
-count=$((count + 1))
-printf '%s\\n' "$count" > "$FAKE_DIR/count"
-if [ -f "$FAKE_DIR/ignore-term-$count" ]; then trap '' TERM; fi
+while :; do
+  count=$((count + 1))
+  if (set -C; : > "$FAKE_DIR/slot-$count") 2>/dev/null; then break; fi
+done
 printf '%s\\n' "\${0##*/}" "$@" > "$FAKE_DIR/call-$count"
+for last in "$@"; do :; done
+case "$last" in *slot=*) rest=\${last#*slot=}; count=\${rest%%[!A-Za-z0-9]*} ;; esac
+if [ -f "$FAKE_DIR/ignore-term-$count" ]; then trap '' TERM; fi
 if [ -f "$FAKE_DIR/seen-$count" ]; then
   for file in .orchestrator/*/*/*.followed.jsonl; do
     if [ -f "$file" ]; then
