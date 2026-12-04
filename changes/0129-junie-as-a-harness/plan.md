@@ -297,23 +297,23 @@ repository, into which the working tree's kit is installed from the tarball of `
 
 ### The contract's widened members, for the three harnesses there are
 
-- [ ] In `tests/agentrite-harness.test.mjs`, update the list of members to `start.skipPermissions.interactive`,
+- [x] In `tests/agentrite-harness.test.mjs`, update the list of members to `start.skipPermissions.interactive`,
   `start.skipPermissions.headless` and `sandbox.install` in place of `start.skipPermissions` and `sandbox.package`,
   teach `kindOf` the kind `install`, and add faults for an `install` of an unknown `from`, of `npm` without `package`,
   and of `installer` without `latest.read` (R2)
-- [ ] In `tests/agentrite-run.test.mjs`, add for each harness that `--skip-permissions` gives
+- [x] In `tests/agentrite-run.test.mjs`, add for each harness that `--skip-permissions` gives
   `skipPermissions.interactive` in a session and `.headless` in a headless run, keeping every expected command line of
   today (R5)
-- [ ] Change `Harness`, `HARNESS_CONTRACT`, the three modules and `harnessCommand` as the approach says (R2, R5)
-- [ ] In `tests/agentrite-sandbox.test.mjs`, change the expected line of each harness to the new one with `npm
+- [x] Change `Harness`, `HARNESS_CONTRACT`, the three modules and `harnessCommand` as the approach says (R2, R5)
+- [x] In `tests/agentrite-sandbox.test.mjs`, change the expected line of each harness to the new one with `npm
   <package>`, and add: a fake module of `installer` gives its line with its shape and address; `latest <harness>`
   prints what its reader gives and nothing for a text it cannot read; a `secret` line is printed for a secret given,
   and a secret whose value holds a tab or a line break is refused with a message that holds neither the value nor a
   part of it; `config` is `$XDG_CONFIG_HOME` when set and `<home>/.config` when not or empty; `readPrivate` of a file
   of mode 0600, 0640 and 0604, of a missing file and of a directory (R2, R12)
-- [ ] Give the line of a harness its install, the `latest` form, `config`, `readPrivate`, `secrets` and the `secret`
+- [x] Give the line of a harness its install, the `latest` form, `config`, `readPrivate`, `secrets` and the `secret`
   line in `scripts/agentrite-sandbox.mjs`, with `secrets: []` in the three `host` members (R2, R12)
-- [ ] In `tests/harness-versions.test.mjs`, `tests/wrapper-fixture.mjs` and `tests/sandbox-wrapper.test.mjs`: the
+- [x] In `tests/harness-versions.test.mjs`, `tests/wrapper-fixture.mjs` and `tests/sandbox-wrapper.test.mjs`: the
   Compose file gives `HARNESS_PACKAGES` and `HARNESS_INSTALLS` by `?` and not `:?`; the last stage runs
   `npm install -g` only with packages, and the script of each word of `HARNESS_INSTALLS` from a bind mount of the
   kit's `harnesses/`; a fake module of `installer`, added to the list the fixture goes over for the test alone, is
@@ -321,14 +321,14 @@ repository, into which the working tree's kit is installed from the tarball of `
   another shape than its own, its label word read, and a start that names no such harness with an image whose label
   names one builds again; the fixture's fake `docker` records the environment of `compose run`, and a secret reaches
   it there with no value on its command line (R2, R9, R12, R16)
-- [ ] Change `container/sandbox.sh`, `container/compose.yml` and `container/Dockerfile` as the approach says,
+- [x] Change `container/sandbox.sh`, `container/compose.yml` and `container/Dockerfile` as the approach says,
   updating the comment of the lines the helper prints (R2, R9, R12)
-- [ ] Run `npm test`, and check that no expected command line of `docker compose`, no expected output of a start,
+- [x] Run `npm test`, and check that no expected command line of `docker compose`, no expected output of a start,
   and no expected output of `agentrite run`, `init` or `refresh` for the three harnesses changed in this commit (R16)
 
 ### Junie's module
 
-- [ ] Write Junie's own cases in `tests/agentrite-harness.test.mjs`: `readVersion` of `Junie version: 26.11.4
+- [x] Write Junie's own cases in `tests/agentrite-harness.test.mjs`: `readVersion` of `Junie version: 26.11.4
   (4231.3)`, of the same with a second line, of another first line, of brackets that hold no build and of an empty
   output; the shape accepting `4231.3` and refusing `4231`, `4231.3.1`, `-1.2` and `4231.3 x`; `latest.read` of a
   text of the form the installer reads and of one it cannot read; `start.role`; the command lines of a session and of
@@ -337,62 +337,62 @@ repository, into which the working tree's kit is installed from the tarball of `
   and refreshed with a `model:` line kept; the instruction file in `init` and `refresh`, missing, naming both paths,
   lacking one, unreadable, and with the kit's standards beside the project's own, every notice ending with
   `INSTRUCTIONS_SECTION` (R3, R4, R5, R9, R20)
-- [ ] Write Junie's `host` cases there: no file, a file of white space only, a file the group can read, one others
+- [x] Write Junie's `host` cases there: no file, a file of white space only, a file the group can read, one others
   can read, a directory at its place, a file the developer cannot read (skipped, with its reason, when the suite runs
   as root), and a token with white space around it given trimmed as `JUNIE_API_KEY`, each with its note or the text
   of its refusal (R12, R13, R20)
-- [ ] Write Junie's headless cases in `tests/agentrite-outcome.test.mjs`, from the fixture lines above: the arguments
+- [x] Write Junie's headless cases in `tests/agentrite-outcome.test.mjs`, from the fixture lines above: the arguments
   without and with a session; the session and the response of the first fixture; no session, no response and the two
   errors in order for the run without a login; no session for a stream whose first line is not `session`; nothing
   for an empty output and for lines that are no JSON; `follow` of each line; `refused` empty for every fixture (R6, R7,
   R8, R20)
-- [ ] Write `scripts/harnesses/junie.mjs` as above, reading the address and the form of the list from the vendor's
+- [x] Write `scripts/harnesses/junie.mjs` as above, reading the address and the form of the list from the vendor's
   installer, add it to `HARNESSES` after `codex`, to `files` of `package.json` and the list of
   `tests/package-documents.test.mjs`, and `junie` to `keywords` (R1, R3 to R14)
-- [ ] Write `container/harnesses/junie/install.sh` as the approach says, reading from the vendor's installer and its
+- [x] Write `container/harnesses/junie/install.sh` as the approach says, reading from the vendor's installer and its
   shim which of the three ways holds (R9, R10)
-- [ ] In `tests/agentrite-init.test.mjs` and `tests/agentrite-refresh.test.mjs`, add a project that names `junie`:
+- [x] In `tests/agentrite-init.test.mjs` and `tests/agentrite-refresh.test.mjs`, add a project that names `junie`:
   `init` writes the wrappers into `.junie/agents/` and `.junie/AGENTS.md` and prints their lines; `init` leaves an
   existing `.junie/AGENTS.md` and prints its notice; `refresh` of a project with `.junie/AGENTS.md` removed writes
   none and prints its notice; `refresh` keeps a `model:` line of a Junie wrapper and removes a Junie wrapper of a role
   the project no longer has. Keep a case of a project of the three other harnesses whose files and lines are today's
   (R3, R4, R16)
-- [ ] In `tests/agentrite-settings.test.mjs`, add that a role named `junie-cli-docs` or `Junie-CLI-Docs` is refused
+- [x] In `tests/agentrite-settings.test.mjs`, add that a role named `junie-cli-docs` or `Junie-CLI-Docs` is refused
   with the message that names Junie, in a project that names `claude` alone (R16, R20)
-- [ ] In `tests/agentrite-run.test.mjs`, add `agentrite run` on a fake `junie`, for a session and a headless run, with
+- [x] In `tests/agentrite-run.test.mjs`, add `agentrite run` on a fake `junie`, for a session and a headless run, with
   and without `--skip-permissions` and with arguments after `--`: the arguments it was given, and the refusal of a
   missing or changed Junie wrapper as for the others (R5, R20)
-- [ ] In `tests/agentrite-orchestrate.test.mjs`, add a step of Junie with its fake harness printing the first
+- [x] In `tests/agentrite-orchestrate.test.mjs`, add a step of Junie with its fake harness printing the first
   fixture, one that resumes its session, and one printing the run without a login: the arguments of each, the response
   and session read, the errors of the third and the step failed with Junie's message, and what `--follow` shows
   (R6, R7, R8, R20)
-- [ ] Change the usage of `run`: the model ids name one of Junie's, `gemini-4-neon`; `--effort` gives
+- [x] Change the usage of `run`: the model ids name one of Junie's, `gemini-4-neon`; `--effort` gives
   `--effort=<level>` for junie; `--skip-permissions` gives `--brave` for junie in a session and nothing in a headless
   run, which asks no question. Update its expected text in `tests/agentrite-run.test.mjs`, every line at most 120
   characters (R18)
-- [ ] Make the texts that list the harnesses read right for four within 120 characters, as the message of a
+- [x] Make the texts that list the harnesses read right for four within 120 characters, as the message of a
   `harnesses` at fault and the usage of `init`, and give the fake harness of `tests/wrapper-fixture.mjs` Junie's form
   of `--version` (R1)
-- [ ] Leave `container/check-commit-message.mjs`, `tests/check-commit-message.test.mjs` and `standards.md` as they are:
+- [x] Leave `container/check-commit-message.mjs`, `tests/check-commit-message.test.mjs` and `standards.md` as they are:
   `git diff master` of the three shows nothing (R15)
-- [ ] Run `npm test` and correct until it passes, the tests that go over `HARNESSES` now covering Junie. Where one of
+- [x] Run `npm test` and correct until it passes, the tests that go over `HARNESSES` now covering Junie. Where one of
   them assumed a harness of npm, make it go over the install's `from` (R20)
 
 ### This repository's own files
 
-- [ ] Leave the root's own files as they are: `git diff master -- agentrite.json .claude .opencode CLAUDE.md
+- [x] Leave the root's own files as they are: `git diff master -- agentrite.json .claude .opencode CLAUDE.md
   opencode.json sandbox` shows nothing, the root holds no `.junie/`, `tests/repository-own-files.test.mjs` passes
   unchanged, and `npm run kit -- refresh` at the root prints `up to date` for every file (R17)
 
 ### The documents
 
-- [ ] `README.md`: Junie, `junie`, in "The harnesses" and wherever the harnesses are listed; `diagrams/components.mmd`
+- [x] `README.md`: Junie, `junie`, in "The harnesses" and wherever the harnesses are listed; `diagrams/components.mmd`
   with Junie and `.junie/agents`, and its SVG by `npm run diagrams` (R18)
-- [ ] `COMMANDS.md`: the harnesses `run`, `init` and the orchestrator take, the row of `run` if it names them, what
+- [x] `COMMANDS.md`: the harnesses `run`, `init` and the orchestrator take, the row of `run` if it names them, what
   `--effort` and `--skip-permissions` give junie, and every other sentence that lists the harnesses (R18)
-- [ ] `ORCHESTRATOR.md`: a step of Junie is followed by its steps' names, the output of its commands and its final
+- [x] `ORCHESTRATOR.md`: a step of Junie is followed by its steps' names, the output of its commands and its final
   response, and never stops for a refused permission, since a headless run of Junie asks none (R18)
-- [ ] `SETUP.md`: `junie` among the harnesses; in "How the kit's instructions reach an agent", `.junie/AGENTS.md`,
+- [x] `SETUP.md`: `junie` among the harnesses; in "How the kit's instructions reach an agent", `.junie/AGENTS.md`,
   which `init` writes where it is missing, and that Junie reads it, `AGENTS.md` and `.junie/agents/` only in a
   project it trusts, which on the host is the developer's to grant; how to make the token at
   `https://junie.jetbrains.com/cli`, that the file `agentrite/junie-token` under `$XDG_CONFIG_HOME` or `~/.config`
@@ -400,7 +400,7 @@ repository, into which the working tree's kit is installed from the tarball of `
   kit's runs of Junie share no anonymous statistics unless the developer passes the option after `--`, and that a
   session started without the kit follows `shareAnonymousStatistics` of Junie's own settings; that a Junie run rings
   no bell (R18)
-- [ ] `SANDBOX.md`, each in the section of what the reader is doing: "Logging in" says Junie is logged in from the
+- [x] `SANDBOX.md`, each in the section of what the reader is doing: "Logging in" says Junie is logged in from the
   token file at every start, with no login of its own; the host admitted for Junie in the allowlist's table, and that
   Junie sends what it reads to a helper model of another provider besides the model chosen; "Holding a harness
   version" gives `JUNIE_VERSION` as a build, as `4231.3`, the build `junie --version` prints in brackets, and the
@@ -409,9 +409,9 @@ repository, into which the working tree's kit is installed from the tarball of `
   "When something goes wrong" holds the start that goes on with the note that Junie will not be logged in, whose
   line does not say what to do in the sandbox, and a curl that cannot reach the vendor's list, with what is seen, why
   and what to do (R18)
-- [ ] `pointers/agentrite-roles/README.md` and `pointer.mjs`: name Junie where they name the harnesses, and update
+- [x] `pointers/agentrite-roles/README.md` and `pointer.mjs`: name Junie where they name the harnesses, and update
   `tests/pointers.test.mjs` if it holds the text (R18)
-- [ ] "Adding a harness" of `CONTRIBUTING.md`: `scripts/harnesses/junie.mjs` among the modules to follow; `install` in
+- [x] "Adding a harness" of `CONTRIBUTING.md`: `scripts/harnesses/junie.mjs` among the modules to follow; `install` in
   place of `package`, with what a harness of the vendor's installer asks, its script in
   `container/harnesses/<name>/install.sh`, the shape of its version and the vendor's list, and that one whose
   installer takes an exact version is chosen in the order of "Holding a harness version" and rebuilt by the label as
@@ -422,11 +422,11 @@ repository, into which the working tree's kit is installed from the tarball of `
   every run from a file of the developer's on the host as an environment variable that is in no command line; under
   the trailers, that where none of its own is known the check stays as it is and the unit says so. Read the rest of
   the section and change what is no longer true (R19)
-- [ ] Check every changed line against the limit of 120 characters (R18, R19)
+- [x] Check every changed line against the limit of 120 characters (R18, R19)
 
 ## Verification
 
-- [ ] `npm test` passes
+- [x] `npm test` passes
 - [ ] `npm run check-changes` passes after the commits
 - [ ] For a project of `claude`, `opencode` and `codex`, a scratch project initialized with the working tree's kit
   before and after this unit gets the same files, `agentrite run` prints the same command line for each harness, and
@@ -458,10 +458,10 @@ repository, into which the working tree's kit is installed from the tarball of `
 - [x] `feature-0129 Plan Junie as a harness`: `plan.md` and the planner's entry in `record.md`
 - [x] `feature-0129 Judge an instruction file by its paths in one place`: the move out of Codex's module and its tests.
   No command's behavior changes
-- [ ] `feature-0129 Widen the harness contract for an installer, a secret and the permissions by mode`: the members
+- [x] `feature-0129 Widen the harness contract for an installer, a secret and the permissions by mode`: the members
   for the three harnesses, the helper, the wrapper, the Compose file, the Dockerfile and their tests. No command's
   behavior changes for a project of the three, and the tree passes `npm test`
-- [ ] `feature-0129 Add Junie as a harness`: the module, its install script, the usage of `run`, `package.json` and the
+- [x] `feature-0129 Add Junie as a harness`: the module, its install script, the usage of `run`, `package.json` and the
   tests. The tree passes `npm test`
-- [ ] `feature-0129 Describe Junie as a harness`: the documents, the pointer package and the diagram
-- [ ] `feature-0129 Record the implementation and the verification`: the implementer's entries in `record.md`
+- [x] `feature-0129 Describe Junie as a harness`: the documents, the pointer package and the diagram
+- [x] `feature-0129 Record the implementation and the verification`: the implementer's entries in `record.md`

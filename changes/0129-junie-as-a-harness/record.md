@@ -70,5 +70,20 @@ timestamp: 2026-12-03T17:40:29Z
   of an instruction file out of Codex's module into `scripts/agentrite-instructions.mjs` as `pathsLacked`, `fileProblem`
   and `namesKitStandards`, with tests first, in `5f7b6b1`. The unit tests and the end-to-end suite, `npm test`, passed
   on that tree: 2213 passed, 0 failed, 34 skipped. The status is `in-progress`
+- 2026-12-04T17:30:00Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, finished the implementation in
+  `97da553`, `60daa05` and `8a48d10`. Added `scripts/harnesses/junie.mjs`, `container/harnesses/junie/install.sh`, the
+  `install` kind, the split of `start.skipPermissions` by mode, secrets, the usage of `run`, the documents and the
+  pointer package, with the tests of each. `npm test` passes on the tree: 2330 passed, 0 failed. Decisions taken where
+  the plan left room. The latest build is read from the `tag_name` of the vendor's releases on GitHub,
+  `https://api.github.com/repos/JetBrains/junie/releases/latest`, a guess from what the sandbox could reach, and the
+  vendor's own installer and list were not read, so `install.sh` takes the exact build through its documented
+  variable. The logged-in note of a start was dropped, and the no-token note is the only one. The suite uses the real
+  `junie` module with a fake `junie` command and no fake installer module. The token is validated in the module's
+  `host`, at the start. `SANDBOX.md` has no entry for a curl that cannot reach the vendor's list, since the wrapper's
+  message names why and what to do. `pointers/agentrite-roles` names Junie and keeps its version, which the registry
+  holds once, so a publish needs a new one. The SVG of the components diagram was not regenerated, since the sandbox
+  has no Chrome for it. Not verified, for want of Docker, the network to JetBrains and a token: the image build and the
+  installer, the paid runs, the session form, the orchestrator in the sandbox, the egress proxy's refusals, and the
+  commit trailers of Junie. The status is `in-progress`
 
 ## Amendments
