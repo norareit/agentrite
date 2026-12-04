@@ -145,5 +145,9 @@ timestamp: 2026-12-02T12:36:53Z
   `node_modules` against this repository, and that release, written before `parallelizable`, refuses
   `extra-roles/spec-reviewer.md` for its front matter; they pass once a release that reads the line is installed. `npm
   run check-changes` passed. Every changed line is at most 120 characters. The status stays `in-progress`
+- 2026-12-04T10:33:29Z [OpenCode, openai/gpt-6.2-sol] as the reviewer, reviewed the unit at `5f6aac4` in full. Returned
+  `S1` to `S4`, `P1` and `C1` to `C4`. Blocking findings: `S1`, `S2`, `S3`, `S4`, `C1`, `C4`. The findings are in
+  `.reviews/0127-reviewers-of-a-round-at-the-same-time/review-2026-12-04T103241Z-openai-gpt-6.2-sol.md`. Did not verify
+  live parallel harness sessions.
 
 ## Amendments
