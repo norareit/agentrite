@@ -123,5 +123,22 @@ timestamp: 2026-12-02T12:36:53Z
 - 2026-12-04T00:05:00Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, began the work on the unit's branch at
   `0262e84`, read `spec.md`, `plan.md` and `record.md` in full. The entries of this unit are written by hand until part 1
   builds `log`. The status is `in-progress`
+- 2026-12-04T00:50:35Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, checked the text that the unit
+  rewords in process.md, the role files and the template against the units that wrote it, found with `git log -S` on the
+  removed phrases: bugfix-0068 (d1243e0, the reviewer commits its own entry, whose check of git status and git commit
+  --only the unit removes as its decision on log says), feature-0086 (76fa6c3, the security reviewer role and its
+  entry), feature-0117 (3c005c4) and feature-0125 (70fbcb3, the entry of the review-merger and the source review). The
+  subject of each commit, the form of each text and what each file says of `## Amendments` are kept, and the timestamp
+  rule of process.md is kept in the words unit 0108 tests.
+- 2026-12-04T00:50:40Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, took readings of the spec and plan
+  that are the only ones that work: the fault of `parseRoleFrontMatter` names `parallelizable: true` and
+  `parallelizable: false` as the optional line after the description; `End` gains `stoppers` and `unheld`, the steps of
+  a group that stop the run and that kept `until` from holding; `endReport` is given the response paths of every step by
+  number, since a group has more than one step to point to; the `until` of a step in `group` of `state.json` is judged
+  only for a repeat that ran out, and is `null` for any other end; a resume of a group takes the commit of its own start
+  as the commit the kept outcomes stand on; the warning of the tree check is followed by a blank line with `--follow`,
+  as the frames are apart; and the installed release of the kit in `node_modules` refuses a role file with
+  `parallelizable:`, so the two tests that run that release against this repository fail until a release that reads the
+  line is installed.
 
 ## Amendments

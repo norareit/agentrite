@@ -309,7 +309,34 @@ one list of findings. It fits a unit whose review you want to hear from more tha
    }
    ```
 
-6. Step 8 of the base flow
+6. By a definition, the reviewers of the round can run at the same time, as a group followed by the review-merger:
+
+   ```json
+   {
+     "repeat": {
+       "times": 3,
+       "until": "no-findings",
+       "steps": [
+         { "role": "implementer", "harness": "claude", "model": "claude-sonnet-5-5" },
+         {
+           "parallel": {
+             "steps": [
+               { "role": "reviewer", "harness": "opencode", "model": "openai/gpt-6.2-sol", "effort": "high" },
+               { "role": "reviewer", "harness": "claude", "model": "claude-opus-5-5", "effort": "high" }
+             ]
+           }
+         },
+         { "role": "review-merger", "harness": "claude", "model": "claude-opus-5-5" }
+       ]
+     }
+   }
+   ```
+
+   The orchestrator starts both reviewers together and the review-merger once both have ended. A run that stopped at
+   one of them is resumed with `--resume`, which reruns the reviewer that stopped and keeps the other's review, as in
+   [How a run ends](ORCHESTRATOR.md#how-a-run-ends)
+
+7. Step 8 of the base flow
 
 ### Combines with
 

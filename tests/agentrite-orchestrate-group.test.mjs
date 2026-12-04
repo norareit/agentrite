@@ -876,3 +876,18 @@ test('a repeat that ran out after a group is resumed by rerunning the steps that
   assert.match(result.stdout, /^0 +checker +claude +opus +kept$/m);
   assert.ok(existsSync(join(runOf(base), '01-checker.outcome.json')));
 });
+
+test('with --follow the warning is printed between the frames of the steps, apart by a blank line', (t) => {
+  const { before, agentriteAt } = inRepository(t);
+  before('a', 'echo two >> tracked.txt\n');
+
+  const result = agentriteAt(FIRST_RUN, 'orchestrate', '0029', '--definition', 'definitions/group.json', '--follow');
+
+  assert.equal(result.status, 0, result.stderr);
+  const lines = result.stdout.split('\n');
+  const opening = lines.indexOf(OPENING);
+  assert.ok(lines[opening - 1].startsWith('=====') || lines[opening - 1] === '', result.stdout);
+  const closing = lines.indexOf(RULE, opening);
+  assert.equal(lines[closing + 1], '', 'a blank line follows the closing rule');
+  assert.ok(lines[closing + 2].startsWith('==== agentrite'), 'the frame of the next step follows');
+});

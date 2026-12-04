@@ -2939,7 +2939,8 @@ async function runPrepared(root, prepared, { skipPermissions, follow, prompt: wo
         warnings.push(warning);
         warningFrames.push(frame);
         writeState(null);
-        process.stdout.write(frame);
+        // With `--follow` a blank line separates it from the frame of the next line, as the frames are apart.
+        process.stdout.write(follow ? `${frame}\n` : frame);
       },
       started(planned) {
         const { number, item, round, index, place, asked } = planned;
