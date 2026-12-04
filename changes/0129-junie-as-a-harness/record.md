@@ -169,5 +169,11 @@ timestamp: 2026-12-03T17:40:29Z
   Not checked: a session of Junie in a terminal, with `--prompt=` and `--brave`, whose command line the fake harness
   showed; and the proxy's log of the turn with tools, whose container was gone, though that turn completed. Every task
   of `plan.md` is ticked. The status is `in-progress`
+- 2026-12-04T19:09:52Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, on the unit's branch, corrected
+  requirement 12 on the human's decision: the runs with the human's token showed that Junie writes its environment,
+  `JUNIE_API_KEY` among it, into the files of its sessions in the log directory, which the requirement said the token is
+  in no file of. Requirement 12 now says what the kit keeps the token out of and that Junie writes it there, and a
+  decision records it as a limit, since Junie takes the token only from its environment or its command line. The status
+  is `in-progress`
 
 ## Amendments

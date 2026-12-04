@@ -102,9 +102,10 @@ a project's log directory, where the other harnesses keep their logins.
     other harnesses' are
 12. The token is read from one file of the developer's on the host, `agentrite/junie-token` under `$XDG_CONFIG_HOME`,
     or under `~/.config` when that is not set, and is given to Junie in every sandbox run of a project that names
-    `junie` as `JUNIE_API_KEY`. The token is the file's text with the white space at its start and end removed. It
-    appears in no command line, in no file of the project, its clone or its log
-    directory, and in no image
+    `junie` as `JUNIE_API_KEY`. The token is the file's text with the white space at its start and end removed. The
+    kit puts it in no command line, in no file of the project, its clone or its log directory, and in no image. Junie
+    itself writes its environment, the token among it, into the files of its sessions in its log directory, and
+    `SANDBOX.md` says so where it says what the log directory holds
 13. A start of the sandbox in a project that names `junie` refuses a token file that a user other than the developer
     can read, naming the file and the command that makes it the developer's alone, and refuses a token file that the
     developer cannot read, naming the file and why it cannot be read. A start without the file, or with
@@ -168,6 +169,12 @@ a project's log directory, where the other harnesses keep their logins.
   token is not in the environment of every program the developer starts. Junie keeps no login of its own, so the
   token must be given on every run. Every project that names `junie` gets the same token, so the agent of any such
   project can read it, as the agent of a run can read the login of any harness of its project
+* **The token in Junie's sessions, as a limit.** Junie records its environment in the files of a session, so the token
+  given as `JUNIE_API_KEY` is in the session files under the project's log directory on the host, for as long as they
+  are kept. Junie takes the token only from its environment or from `--auth` on its command line, which every user of
+  the host can read, so the kit cannot keep it out. The files are the developer's, under `<data>`, and the agent of
+  the project can read the token in its environment anyway. Revoking the token at JetBrains makes every copy useless,
+  and removing the log directory removes them
 * **`--trust-project` only in the sandbox.** `/work` cannot be trusted from the host, and the project's `.junie/` is a
   file the agent can write anyway, so trusting it there gives the agent nothing. On the host, trusting a project is
   the developer's, as for Codex
