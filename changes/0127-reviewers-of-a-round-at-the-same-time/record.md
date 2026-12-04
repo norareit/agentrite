@@ -166,5 +166,9 @@ timestamp: 2026-12-02T12:36:53Z
   it, as before. The decision is in `spec.md`, and the test of the front matter of the role files checks the extra roles
   for the absence of the line. The two tests of the installed release pass, and `npm test` passes in full. This replaces
   what the entry of the final suites says of them. The status stays `in-progress`.
+- 2026-12-04T12:05:16Z [OpenCode, openai/gpt-6.2-sol] as the reviewer, reviewed the unit at `6b64a8e` as a delta review
+  from `5f6aac4`. Returned `S5` and `P2`. Blocking findings: `S5`. The findings are in
+  `.reviews/0127-reviewers-of-a-round-at-the-same-time/review-2026-12-04T120446Z-openai-gpt-6.2-sol.md`. Did not verify
+  live parallel harness sessions.
 
 ## Amendments
