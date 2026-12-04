@@ -1,0 +1,233 @@
+import assert from 'node:assert/strict';
+import { spawn, spawnSync } from 'node:child_process';
+import {
+  chmodSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs';
+import { dirname, join } from 'node:path';
+import { setTimeout as delay } from 'node:timers/promises';
+import { installKit } from './installed-kit.mjs';
+import { temporaryDirectory } from './temporary-directory.mjs';
+
+// What the end-to-end tests of the orchestrator share: a project with the kit installed, an approved unit, and a fake
+// harness, and what the fake prints.
+
+export const FENCE = '```';
+export const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+
+// The final response of a step that gives `outcome`, with prose around it.
+export function responseOf(outcome) {
+  return `I did the work.\n\n${FENCE}json\n${JSON.stringify(outcome, null, 2)}\n${FENCE}\n`;
+}
+
+export const DONE = { outcome: 'done', summary: 'Did it.', questions: [], afterwards: [], findings: [], declines: [] };
+export const BLOCKING = { id: 'S1', blocking: true, summary: 'R1 is not met' };
+export const MINOR = { id: 'C1', blocking: false, summary: 'A name could be clearer' };
+
+
+// R10 to R24, R30: `agentrite orchestrate` as a command, in a project with the kit installed, the wrappers refresh
+// writes, an approved unit, and a PATH that holds nothing but one fake that stands for both harnesses.
+
+// Counts its calls in $FAKE_DIR, writes its name and arguments to call-<n>, prints out-<n>, then the lines of err-<n>
+// on standard error, and exits with the status in status-<n>, or 0. With wait-<n>, it writes its process id to
+// pid-<n> and becomes a sleep of that many seconds. With linger-<n>, it leaves a sleep of that many seconds in the
+// background, holding its standard output, writes its process id to linger-pid-<n>, and exits. With ignore-term-<n>,
+// it ignores SIGTERM from its start, and so does the sleep it becomes or leaves. With seen-<n>, it writes to
+// seen-<n>.out, before it prints, a line for each followed file of the runs, its name and empty or holding. With
+// before-<n>, it reads that file as commands of sh before it prints. Nothing but the builtins of sh and the sleep
+// linked into the PATH, since it holds no other command, and what before-<n> runs by its absolute path. The sleep is
+// exec'd, so that the harness stays one process whose id the test knows: a job started in the background would
+// ignore SIGINT, where the harness would not.
+export const FAKE_HARNESS = `#!/bin/sh
+count=0
+if [ -f "$FAKE_DIR/count" ]; then read -r count < "$FAKE_DIR/count"; fi
+count=$((count + 1))
+printf '%s\\n' "$count" > "$FAKE_DIR/count"
+if [ -f "$FAKE_DIR/ignore-term-$count" ]; then trap '' TERM; fi
+printf '%s\\n' "\${0##*/}" "$@" > "$FAKE_DIR/call-$count"
+if [ -f "$FAKE_DIR/seen-$count" ]; then
+  for file in .orchestrator/*/*/*.followed.jsonl; do
+    if [ -f "$file" ]; then
+      state=empty
+      if [ -s "$file" ]; then state=holding; fi
+      printf '%s %s\\n' "\${file##*/}" "$state"
+    fi
+  done > "$FAKE_DIR/seen-$count.out"
+fi
+if [ -f "$FAKE_DIR/before-$count" ]; then . "$FAKE_DIR/before-$count"; fi
+if [ -f "$FAKE_DIR/out-$count" ]; then
+  while IFS= read -r line || [ -n "$line" ]; do printf '%s\\n' "$line"; done < "$FAKE_DIR/out-$count"
+fi
+if [ -f "$FAKE_DIR/err-$count" ]; then
+  while IFS= read -r line || [ -n "$line" ]; do printf '%s\\n' "$line" >&2; done < "$FAKE_DIR/err-$count"
+fi
+if [ -f "$FAKE_DIR/linger-$count" ]; then
+  read -r seconds < "$FAKE_DIR/linger-$count"
+  sleep "$seconds" &
+  printf '%s\\n' "$!" > "$FAKE_DIR/linger-pid-$count"
+fi
+if [ -f "$FAKE_DIR/wait-$count" ]; then
+  read -r seconds < "$FAKE_DIR/wait-$count"
+  printf '%s\\n' "$$" > "$FAKE_DIR/pid-$count"
+  exec sleep "$seconds"
+fi
+status=0
+if [ -f "$FAKE_DIR/status-$count" ]; then read -r status < "$FAKE_DIR/status-$count"; fi
+exit "$status"
+`;
+
+const script = join(import.meta.dirname, '..', 'scripts', 'agentrite.mjs');
+const SLEEP = spawnSync('sh', ['-c', 'command -v sleep'], { encoding: 'utf-8' }).stdout.trim();
+const GIT = spawnSync('sh', ['-c', 'command -v git'], { encoding: 'utf-8' }).stdout.trim();
+export const [MV, LN] = ['mv', 'ln'].map((name) =>
+  spawnSync('sh', ['-c', `command -v ${name}`], { encoding: 'utf-8' }).stdout.trim(),
+);
+export const SETTINGS = readFileSync(new URL('../templates/project/agentrite.json', import.meta.url), 'utf-8');
+export const UNIT = '0029-try-the-orchestrator';
+export const APPROVED = '---\nkind: feature\nstatus: approved\ntimestamp: 2026-10-21T10:00:00Z\n---\n\n# 0029\n';
+
+export function project(testContext) {
+  const base = temporaryDirectory(testContext, 'agentrite-orchestrate-');
+  installKit(base);
+  const fakes = join(base, 'fakes');
+  mkdirSync(fakes);
+  const write = (path, content) => {
+    mkdirSync(dirname(join(base, path)), { recursive: true });
+    writeFileSync(join(base, path), content);
+  };
+  const read = (path) => readFileSync(join(base, path), 'utf-8');
+  for (const harness of ['claude', 'opencode']) {
+    write(`bin/${harness}`, FAKE_HARNESS);
+    chmodSync(join(base, 'bin', harness), 0o755);
+  }
+  symlinkSync(SLEEP, join(base, 'bin', 'sleep'));
+  symlinkSync(GIT, join(base, 'bin', 'git'));
+  // The records of the runs go to a state directory of the test's own, outside the project.
+  const state = temporaryDirectory(testContext, 'agentrite-state-');
+  const options = { cwd: base, env: { PATH: join(base, 'bin'), FAKE_DIR: fakes, XDG_STATE_HOME: state } };
+  const agentrite = (...args) => spawnSync(process.execPath, [script, ...args], { ...options, encoding: 'utf-8' });
+  // The command run as if it was `time` milliseconds after the epoch, so that runs start at an instant of the test's
+  // choosing.
+  const agentriteAt = (time, ...args) => {
+    const clock = encodeURIComponent(`Date.now = () => ${time};`);
+    const env = { ...options.env, NODE_OPTIONS: `--import=data:text/javascript,${clock}` };
+    return spawnSync(process.execPath, [script, ...args], { ...options, env, encoding: 'utf-8' });
+  };
+  // The command started and not waited on, with a promise of how it ended and what it printed, one of how it exited,
+  // which does not wait for whatever process it left holding its output, and what it printed on standard output so
+  // far.
+  const started = (...args) => {
+    const child = spawn(process.execPath, [script, ...args], { ...options, stdio: ['ignore', 'pipe', 'pipe'] });
+    let stdout = '';
+    let stderr = '';
+    child.stdout.on('data', (chunk) => (stdout += chunk));
+    child.stderr.on('data', (chunk) => (stderr += chunk));
+    const ended = new Promise((settle) =>
+      child.on('close', (status, signal) => settle({ status, signal, stdout, stderr })),
+    );
+    const exited = new Promise((settle) => child.on('exit', (status, signal) => settle({ status, signal, stderr })));
+    return { child, ended, exited, output: () => stdout };
+  };
+  write('agentrite.json', SETTINGS);
+  assert.equal(agentrite('refresh').status, 0);
+  write(`changes/${UNIT}/record.md`, APPROVED);
+  // What the fake prints, and the status it exits with, at its call `number`, counted from 1.
+  const answer = (number, printed, status) => {
+    writeFileSync(join(fakes, `out-${number}`), printed);
+    if (status !== undefined) writeFileSync(join(fakes, `status-${number}`), `${status}\n`);
+  };
+  // What the fake prints on standard error at its call `number`, after what it prints on standard output.
+  const complains = (number, printed) => writeFileSync(join(fakes, `err-${number}`), printed);
+  // That the fake waits `seconds` at its call `number`, after it printed, and ignores SIGTERM with `ignoreTerm`.
+  const waits = (number, seconds, ignoreTerm = false) => {
+    writeFileSync(join(fakes, `wait-${number}`), `${seconds}\n`);
+    if (ignoreTerm) writeFileSync(join(fakes, `ignore-term-${number}`), '');
+  };
+  // That the fake leaves a sleep of `seconds` holding its output at its call `number`, and exits, both ignoring
+  // SIGTERM with `ignoreTerm`.
+  const lingers = (number, seconds, ignoreTerm = false) => {
+    writeFileSync(join(fakes, `linger-${number}`), `${seconds}\n`);
+    if (ignoreTerm) writeFileSync(join(fakes, `ignore-term-${number}`), '');
+  };
+  // That the fake at its call `number` records which followed files exist and whether they hold anything.
+  const sees = (number) => writeFileSync(join(fakes, `seen-${number}`), '');
+  // That the fake at its call `number` runs the commands of sh `commands` before it prints.
+  const before = (number, commands) => writeFileSync(join(fakes, `before-${number}`), commands);
+  // The process id of the fake at its call `number`, once it wrote it.
+  const pidOf = async (number) => {
+    const path = join(fakes, `pid-${number}`);
+    for (let tries = 0; tries < 500 && !existsSync(path); tries += 1) await delay(20);
+    return Number(readFileSync(path, 'utf-8'));
+  };
+  const calls = () =>
+    readdirSync(fakes)
+      .filter((name) => name.startsWith('call-'))
+      .sort((first, second) => Number(first.slice(5)) - Number(second.slice(5)))
+      .map((name) => callOf(readFileSync(join(fakes, name), 'utf-8')));
+  return {
+    base,
+    state,
+    write,
+    read,
+    agentrite,
+    agentriteAt,
+    started,
+    answer,
+    complains,
+    waits,
+    lingers,
+    sees,
+    before,
+    pidOf,
+    calls,
+  };
+}
+
+// Checks out `branch` in the project at `base`, making it a git repository when it is none yet. The branch has no
+// commit, which is all the command reads of it.
+export function onBranch(base, branch) {
+  const git = (...args) => {
+    const result = spawnSync('git', args, { cwd: base, encoding: 'utf-8' });
+    assert.equal(result.status, 0, result.stderr);
+  };
+  if (!existsSync(join(base, '.git'))) git('init', '--quiet');
+  git('symbolic-ref', 'HEAD', `refs/heads/${branch}`);
+}
+
+// A call of the fake: its name, the arguments before the prompt, and the prompt, which is the last argument and may
+// hold line breaks.
+function callOf(text) {
+  const lines = text.slice(0, -1).split('\n');
+  const end = lines.indexOf('--');
+  return { harness: lines[0], options: lines.slice(1, end), prompt: lines.slice(end + 1).join('\n') };
+}
+
+// What Claude Code prints headless with `stream-json` for a final response, an event a line, with the session's id
+// when one is given.
+export function claudePrinted(response, session) {
+  const id = session === undefined ? {} : { session_id: session };
+  return [
+    { type: 'system', subtype: 'init', ...id },
+    { type: 'assistant', message: { content: [{ type: 'text', text: response }] }, parent_tool_use_id: null, ...id },
+    { type: 'result', subtype: 'success', is_error: false, result: response, ...id },
+  ]
+    .map((event) => `${JSON.stringify(event)}\n`)
+    .join('');
+}
+
+// What OpenCode prints headless for a final response: its text event and the step_finish of its message.
+export function opencodePrinted(response) {
+  const part = { messageID: 'msg_1', sessionID: 'ses_test' };
+  return [
+    { type: 'step_start', sessionID: 'ses_test', part: { ...part, id: 'prt_0', type: 'step-start' } },
+    { type: 'text', sessionID: 'ses_test', part: { ...part, id: 'prt_1', type: 'text', text: response } },
+    { type: 'step_finish', sessionID: 'ses_test', part: { ...part, id: 'prt_2', type: 'step-finish', reason: 'stop' } },
+  ]
+    .map((event) => `${JSON.stringify(event)}\n`)
+    .join('');
+}
