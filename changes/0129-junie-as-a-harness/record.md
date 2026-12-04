@@ -154,5 +154,20 @@ timestamp: 2026-12-03T17:40:29Z
   without `--skip-permissions`, the same lines of a start but the address of the npm registry, and the same arguments of
   `docker compose build` and `docker compose run`. Not checked yet: the runs with the human's token, the proxy's
   refusals in a turn, an orchestrator step and its resume, and Junie's trailers. The status is `in-progress`
+- 2026-12-04T19:01:00Z [Claude Code, anthropic/claude-opus-5-5] as the implementer, on the host, made the checks that
+  need the human's token, with the token in `~/.config/agentrite/junie-token` at 0600, in the scratch project of
+  `claude` and `junie`, whose kit is now a tarball inside it so that a unit run's clone installs it. An `--in-place`
+  headless run on `gemini-4-neon` printed a `session` line, a `step` line and a `result` line with `status` `completed`,
+  and the proxy refused only `example.com`, the entrypoint's canary, and `resources.jetbrains.com`, which the turn did
+  not need, so no host of an update was reached and none is admitted besides `ingrazzio-cloud-prod.labs.jb.gg` (R10,
+  R14). In a unit run of an approved task, `npx agentrite orchestrate --skip-permissions --follow` with one step of the
+  implementer on Junie showed Junie's steps and response and stopped at the `needs-human` its prompt asked for, with the
+  session `session-261204-185846-1n16`, which `isSession` takes. A resume in a new container with `--prompt` continued
+  that session, made no other in the log directory, and completed the task: Junie read the kit's instructions with no
+  question of trust, set the status with `npx agentrite log`, made three commits with the prefix `task-0001`, and ran
+  the change check (R6, R8, R10, R11). Its commit messages held no trailer, so the trailer check stays as it is (R15).
+  Not checked: a session of Junie in a terminal, with `--prompt=` and `--brave`, whose command line the fake harness
+  showed; and the proxy's log of the turn with tools, whose container was gone, though that turn completed. Every task
+  of `plan.md` is ticked. The status is `in-progress`
 
 ## Amendments

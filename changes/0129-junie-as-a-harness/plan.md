@@ -446,22 +446,22 @@ repository, into which the working tree's kit is installed from the tarball of `
   the build the host's `junie --version` prints, or the latest without one, and in it, as the agent, `junie --version`
   prints the build of the label, `command -v junie` is outside `/home/agent`, and the agent cannot write the build's
   directory. With `JUNIE_VERSION` in `sandbox/compose.project.yml` the next start builds again, with that build (R9)
-- [ ] In the sandbox, a run of Junie neither checks for an update nor applies one, which the egress proxy's log shows
+- [x] In the sandbox, a run of Junie neither checks for an update nor applies one, which the egress proxy's log shows
   as no refused host of an update, and reads `/work/.junie/AGENTS.md` and `/work/.junie/agents/` with no question of
   trust, in an `--in-place` run and a unit run (R10)
-- [ ] With the human's token in the file: a start refuses the file at mode 0644 and at 0640 and names `chmod 600`;
+- [x] With the human's token in the file: a start refuses the file at mode 0644 and at 0640 and names `chmod 600`;
   a start without the file prints the note and Junie's first run fails with `Cannot find authorization`; at 0600 a
   headless run completes, and afterwards neither `ps` on the host during the run, nor the project's log directory, the
   clone, the image's history and `docker image inspect`, nor `grep -r` of the project's root hold the token. Where no
   token is available to the implementer, the paid checks are left to the human and recorded (R12, R13)
-- [ ] Watch the egress proxy's refusals in a completed turn: admit a host the turn needs with its reason and none it
+- [x] Watch the egress proxy's refusals in a completed turn: admit a host the turn needs with its reason and none it
   does not need, and record in `record.md` what was run and what it showed (R14)
-- [ ] Run one step of the orchestrator on Junie in the sandbox, with `--follow`, and one that resumes it in a new
+- [x] Run one step of the orchestrator on Junie in the sandbox, with `--follow`, and one that resumes it in a new
   container: the step starts as its role's agent, `--follow` shows its steps and response, the session Junie prints
   is of the form `isSession` accepts, and the resumed run continues it. Where the session is of another form, or the
   resume does not find it, stop and log what was seen in `record.md`, and the unit goes back to the specifier (R6, R8,
   R11)
-- [ ] Have Junie make a commit in the sandbox, and record in `record.md` whether its message held a trailer and
+- [x] Have Junie make a commit in the sandbox, and record in `record.md` whether its message held a trailer and
   whether the hook refused it (R15)
 
 ## Commit Points
