@@ -253,7 +253,10 @@ export const codex = {
   },
   start: {
     command: 'codex',
-    skipPermissions: '--dangerously-bypass-approvals-and-sandbox',
+    skipPermissions: {
+      interactive: ['--dangerously-bypass-approvals-and-sandbox'],
+      headless: ['--dangerously-bypass-approvals-and-sandbox'],
+    },
     interactive: (options, prompt) => [...options, '--', prompt],
     headless: (options, prompt) => ['exec', ...options, '--', prompt],
     // Codex has no option that starts a session as one of its agents, so the prompt opens with the role.
@@ -305,7 +308,7 @@ export const codex = {
     },
   },
   sandbox: {
-    package: '@openai/codex',
+    install: { from: 'npm', package: '@openai/codex' },
     versionArgument: 'CODEX_VERSION',
     // `codex-cli 0.167.0`: the version is the word after the name on the first line.
     readVersion(printed) {
@@ -336,6 +339,6 @@ export const codex = {
       environment: [],
       mounts: [{ from: 'kit', path: 'bell-config.toml', target: '/etc/codex/config.toml' }],
     },
-    host: () => ({ environment: [], mounts: [], files: [], notes: [] }),
+    host: () => ({ environment: [], mounts: [], files: [], secrets: [], notes: [] }),
   },
 };

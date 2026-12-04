@@ -51,6 +51,30 @@ function isRecordOf(item, fields) {
 }
 
 /**
+ * True for an install as the contract describes it: `npm` with exactly a string `package`, or `installer` with exactly
+ * a string `shape` and a `latest` of exactly a string `url` and a function `read`.
+ *
+ * @param {unknown} value
+ * @returns {boolean}
+ */
+function isInstall(value) {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) return false;
+  const keys = Object.keys(value).sort().join();
+  if (value.from === 'npm') return keys === 'from,package' && typeof value.package === 'string';
+  if (value.from !== 'installer') return false;
+  const { latest } = value;
+  return (
+    keys === 'from,latest,shape' &&
+    typeof value.shape === 'string' &&
+    typeof latest === 'object' &&
+    latest !== null &&
+    Object.keys(latest).sort().join() === 'read,url' &&
+    typeof latest.url === 'string' &&
+    typeof latest.read === 'function'
+  );
+}
+
+/**
  * The kind of a value as the contract names kinds, or what it is otherwise, for the message of a fault. A list is
  * `records` when `fields` is given and every item holds exactly those fields, each a string, so that an empty list
  * is of either kind of list.
@@ -60,6 +84,7 @@ function isRecordOf(item, fields) {
  * @returns {string}
  */
 function kindOf(value, fields) {
+  if (isInstall(value)) return 'install';
   if (typeof value === 'string') return 'string';
   if (typeof value === 'function') return 'function';
   if (Array.isArray(value)) {
@@ -188,6 +213,30 @@ test('a harness that lacks a member, or has one of another kind, is named with t
     'claude has sandbox.hosts as array, and the contract makes it records of host and reason',
   ]);
 
+  for (const install of [
+    { from: 'brew', package: 'x' },
+    { from: 'npm' },
+    { from: 'npm', package: 'x', shape: 'y' },
+    { from: 'installer', shape: '^1$', latest: { url: 'https://example.test' } },
+    { from: 'installer', shape: '^1$', latest: { read: () => undefined } },
+    { from: 'installer', latest: { url: 'https://example.test', read: () => undefined } },
+    'x',
+  ]) {
+    const faulty = { ...claude, sandbox: { ...claude.sandbox, install } };
+    assert.equal(contractFaults(faulty, HARNESS_CONTRACT).length, 1, JSON.stringify(install));
+  }
+  const installer = {
+    from: 'installer',
+    shape: '^1$',
+    latest: { url: 'https://example.test', read: () => undefined },
+  };
+  assert.deepEqual(contractFaults({ ...claude, sandbox: { ...claude.sandbox, install: installer } }, HARNESS_CONTRACT), []);
+
+  const stringSkip = { ...claude, start: { ...claude.start, skipPermissions: { interactive: '--x', headless: [] } } };
+  assert.deepEqual(contractFaults(stringSkip, HARNESS_CONTRACT), [
+    'claude has start.skipPermissions.interactive as string, and the contract makes it strings',
+  ]);
+
   const withoutHeadless = { ...opencode, headless: undefined };
   assert.deepEqual(
     contractFaults(withoutHeadless, HARNESS_CONTRACT).filter((fault) => fault.includes('headless')),
@@ -197,7 +246,7 @@ test('a harness that lacks a member, or has one of another kind, is named with t
 
 // R2
 
-test('the contract holds its thirty-two members, each with a kind and a purpose', () => {
+test('the contract holds its thirty-three members, each with a kind and a purpose', () => {
   assert.deepEqual(
     HARNESS_CONTRACT.map(({ member }) => member),
     [
@@ -210,7 +259,8 @@ test('the contract holds its thirty-two members, each with a kind and a purpose'
       'wrappers.isKit',
       'wrappers.refreshed',
       'start.command',
-      'start.skipPermissions',
+      'start.skipPermissions.interactive',
+      'start.skipPermissions.headless',
       'start.interactive',
       'start.headless',
       'start.role',
@@ -223,7 +273,7 @@ test('the contract holds its thirty-two members, each with a kind and a purpose'
       'instructions.file',
       'instructions.init',
       'instructions.refresh',
-      'sandbox.package',
+      'sandbox.install',
       'sandbox.versionArgument',
       'sandbox.readVersion',
       'sandbox.updates.environment',
@@ -236,7 +286,7 @@ test('the contract holds its thirty-two members, each with a kind and a purpose'
     ],
   );
   for (const { member, kind, purpose, fields } of HARNESS_CONTRACT) {
-    assert.ok(['string', 'function', 'strings', 'records'].includes(kind), `${member} has the kind ${kind}`);
+    assert.ok(['string', 'function', 'strings', 'records', 'install'].includes(kind), `${member} has the kind ${kind}`);
     assert.equal(typeof purpose, 'string', member);
     assert.notEqual(purpose.trim(), '', member);
     if (kind === 'records') {
@@ -407,7 +457,7 @@ function sandboxFields(harness) {
       Object.entries(mount).map(([field, value]) => [`${group}.mounts[${index}].${field}`, value]),
     );
   return [
-    ['package', sandbox.package],
+    ...installFields(sandbox.install),
     ['versionArgument', sandbox.versionArgument],
     ...sandbox.updates.environment.map((entry, index) => [`updates.environment[${index}]`, entry]),
     ...mountFields('updates', sandbox.updates.mounts),
@@ -418,6 +468,20 @@ function sandboxFields(harness) {
     ]),
     ...sandbox.bell.environment.map((entry, index) => [`bell.environment[${index}]`, entry]),
     ...mountFields('bell', sandbox.bell.mounts),
+  ];
+}
+
+/**
+ * The fields of an install that are printed to the wrapper, with where each is from.
+ *
+ * @param {import('../scripts/agentrite-harness.mjs').Install} install
+ * @returns {[string, string][]}
+ */
+function installFields(install) {
+  if (install.from === 'npm') return [['install.package', install.package]];
+  return [
+    ['install.shape', install.shape],
+    ['install.latest.url', install.latest.url],
   ];
 }
 
@@ -468,8 +532,15 @@ for (const harness of HARNESSES) {
     }
   });
 
-  test(`${harness.name}: its package is an npm package, and its version argument a build argument's name`, () => {
-    assert.match(harness.sandbox.package, /^(@[a-z0-9-]+\/)?[a-z0-9][a-z0-9._-]*$/);
+  test(`${harness.name}: its install is of npm or of an installer, and its version argument a build argument's name`, () => {
+    const { install } = harness.sandbox;
+    if (install.from === 'npm') {
+      assert.match(install.package, /^(@[a-z0-9-]+\/)?[a-z0-9][a-z0-9._-]*$/);
+    } else {
+      assert.equal(install.from, 'installer');
+      assert.doesNotThrow(() => new RegExp(install.shape));
+      assert.match(install.latest.url, /^https:\/\/[a-z0-9.-]+\/[^\s'"$`\\]*$/);
+    }
     assert.match(harness.sandbox.versionArgument, /^[A-Z][A-Z0-9_]*_VERSION$/);
   });
 
@@ -479,9 +550,9 @@ for (const harness of HARNESSES) {
   });
 }
 
-test('no two harnesses share a package, a version argument or a log directory', () => {
+test('no two harnesses share an install, a version argument or a log directory', () => {
   for (const pick of [
-    (harness) => [harness.sandbox.package],
+    (harness) => [JSON.stringify(harness.sandbox.install, (_key, value) => (typeof value === 'function' ? 'f' : value))],
     (harness) => [harness.sandbox.versionArgument],
     (harness) => harness.sandbox.logDirectories,
   ]) {
@@ -520,6 +591,7 @@ const STATUS_LINE = {
     { from: 'kit', path: 'managed-settings.json', target: '/etc/claude-code/managed-settings.json' },
   ],
   files: [],
+  secrets: [],
   notes: [],
 };
 
@@ -529,7 +601,7 @@ test("Claude Code is given the host's status line when the script is a file that
 });
 
 test('Claude Code is given no status line for a script that is missing, a directory or unreadable', () => {
-  const nothing = { environment: [], mounts: [], files: [], notes: [] };
+  const nothing = { environment: [], mounts: [], files: [], secrets: [], notes: [] };
   assert.deepEqual(claude.sandbox.host(HOME, hostReader({})), nothing);
   assert.deepEqual(claude.sandbox.host(HOME, hostReader({ '.claude/statusline-command.sh': UNREADABLE })), nothing);
 });
@@ -549,12 +621,13 @@ test("Claude Code is given the host's cleanupPeriodDays as a file of managed set
         target: '/etc/claude-code/managed-settings.d/agentrite-cleanup-period.json',
       },
     ],
+    secrets: [],
     notes: [],
   });
 });
 
 test('Claude Code is given no cleanup period for settings that are missing or lack the key', () => {
-  const nothing = { environment: [], mounts: [], files: [], notes: [] };
+  const nothing = { environment: [], mounts: [], files: [], secrets: [], notes: [] };
   assert.deepEqual(claude.sandbox.host(HOME, hostReader({})), nothing);
   const withoutKey = hostReader({ '.claude/settings.json': found('{"model": "x"}') });
   assert.deepEqual(claude.sandbox.host(HOME, withoutKey), nothing);
@@ -603,7 +676,7 @@ function unread(/** @type {string} */ path) {
 }
 
 test('with "modelServer": false OpenCode reads nothing of the host and is given nothing', () => {
-  const nothing = { environment: [], mounts: [], files: [], notes: [] };
+  const nothing = { environment: [], mounts: [], files: [], secrets: [], notes: [] };
   assert.deepEqual(opencode.sandbox.host(HOME, unread, { modelServer: false, readKit: unread }), nothing);
   const notJson = hostReader({ '.config/opencode/opencode.json': found('not json') });
   assert.deepEqual(opencode.sandbox.host(HOME, notJson, opencodeStart(false)), nothing);
@@ -647,6 +720,7 @@ test('with no file, or no local provider, OpenCode is given no file and the line
     environment: [],
     mounts: [],
     files: [],
+    secrets: [],
     notes: [
       `there is no opencode.json or opencode.jsonc in ${OPENCODE_DIRECTORY}/, so OpenCode is given no local provider`,
     ],
@@ -657,6 +731,7 @@ test('with no file, or no local provider, OpenCode is given no file and the line
     environment: [],
     mounts: [],
     files: [],
+    secrets: [],
     notes: [`${OPENCODE_DIRECTORY}/opencode.json holds no local provider on port 11434, so OpenCode is given none`],
   });
 });
@@ -694,6 +769,7 @@ test('OpenCode is given nothing of the files of other harnesses', () => {
     environment: [],
     mounts: [],
     files: [],
+    secrets: [],
     notes: [],
   });
 });
@@ -768,7 +844,7 @@ test("Codex's version is the word after codex-cli on the first line of what it p
 
 test('Codex is given nothing of the host', () => {
   const read = hostReader({ '.codex/config.toml': found('model = "x"\n') });
-  assert.deepEqual(codex.sandbox.host(HOME, read), { environment: [], mounts: [], files: [], notes: [] });
+  assert.deepEqual(codex.sandbox.host(HOME, read), { environment: [], mounts: [], files: [], secrets: [], notes: [] });
 });
 
 test('Codex starts in a role by no option, and by words that name the role and its file', () => {
@@ -795,7 +871,10 @@ test('each harness gives an effort as one argument joined to its option, and Cod
 
 test("Codex's session and headless run put a -- before the prompt, and the headless run is exec", () => {
   assert.equal(codex.start.command, 'codex');
-  assert.equal(codex.start.skipPermissions, '--dangerously-bypass-approvals-and-sandbox');
+  assert.deepEqual(codex.start.skipPermissions, {
+    interactive: ['--dangerously-bypass-approvals-and-sandbox'],
+    headless: ['--dangerously-bypass-approvals-and-sandbox'],
+  });
   assert.deepEqual(codex.start.interactive(['--model', 'm'], 'the prompt'), ['--model', 'm', '--', 'the prompt']);
   assert.deepEqual(codex.start.headless(['--model', 'm'], 'the prompt'), [
     'exec',

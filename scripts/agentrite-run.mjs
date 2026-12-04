@@ -227,7 +227,7 @@ export function harnessCommand(run) {
     // Joined to its option, so that a model that opens with a dash is not taken for an option of the harness.
     ...(model === undefined ? [] : [`--model=${model}`]),
     ...(effort === undefined ? [] : start.effort(effort)),
-    ...(skipPermissions ? [start.skipPermissions] : []),
+    ...(skipPermissions ? start.skipPermissions[headless ? 'headless' : 'interactive'] : []),
     ...harnessArguments,
   ];
   const opened = started.opening === undefined ? prompt : `${started.opening}\n\n${prompt}`;

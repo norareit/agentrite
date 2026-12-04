@@ -239,7 +239,7 @@ function claudeHost(home, read) {
             target: '/etc/claude-code/managed-settings.d/agentrite-cleanup-period.json',
           },
         ];
-  return { environment: [], mounts: statusLine, files: cleanupPeriod, notes: [] };
+  return { environment: [], mounts: statusLine, files: cleanupPeriod, secrets: [], notes: [] };
 }
 
 export const claude = {
@@ -257,7 +257,10 @@ export const claude = {
   },
   start: {
     command: 'claude',
-    skipPermissions: '--dangerously-skip-permissions',
+    skipPermissions: {
+      interactive: ['--dangerously-skip-permissions'],
+      headless: ['--dangerously-skip-permissions'],
+    },
     interactive: (options, prompt) => [...options, '--', prompt],
     headless: (options, prompt) => ['--print', ...options, '--', prompt],
     role: (role) => ({ options: ['--agent', role], opening: undefined }),
@@ -305,7 +308,7 @@ export const claude = {
     },
   },
   sandbox: {
-    package: '@anthropic-ai/claude-code',
+    install: { from: 'npm', package: '@anthropic-ai/claude-code' },
     versionArgument: 'CLAUDE_CODE_VERSION',
     // `2.1.288 (Claude Code)`: the version is the first word of the first line.
     readVersion(printed) {

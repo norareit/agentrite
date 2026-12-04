@@ -276,12 +276,12 @@ const latestLine = (harness, version) =>
   `sandbox.sh: neither the project nor the host gives a version of ${harness}, so the image is built with the ` +
   `latest published, ${version}.\n`;
 const notFoundLines = ({ title, sandbox }) =>
-  `sandbox.sh: could not find the latest published version of ${title}: 'npm view ${sandbox.package} version' gave ` +
+  `sandbox.sh: could not find the latest published version of ${title}: 'npm view ${sandbox.install.package} version' gave ` +
   'none.\n' +
   `Give a version in sandbox/compose.project.yml, under services.sandbox.build.args as ${sandbox.versionArgument}, ` +
   `or install ${title} on the host.\n`;
 const askedOf = (npmPackage) => `npm view ${npmPackage} version --fetch-retries=0`;
-const askedOfAll = HARNESSES.map(({ sandbox }) => askedOf(sandbox.package));
+const askedOfAll = HARNESSES.map(({ sandbox }) => askedOf(sandbox.install.package));
 
 // Removes the command of every harness of the list from the fake host.
 const removeAllHarnesses = (bin) => {
@@ -378,7 +378,7 @@ for (const harness of HARNESSES) {
     assert.equal(result.stderr, noVersionLine(start.command, title) + latestLine(title, latestVersions[name]));
     const versions = withVersion(hostVersions, name, latestVersions[name]);
     assert.deepEqual(dockerCalls(), buildAndRun(root, container, versions));
-    assert.deepEqual(npmCalls(), [askedOf(sandbox.package)]);
+    assert.deepEqual(npmCalls(), [askedOf(sandbox.install.package)]);
   });
 
   test(`the wrapper gives the host's ${name} no input`, (testContext) => {
@@ -469,7 +469,7 @@ for (const harness of HARNESSES) {
     assert.equal(result.stderr, lines + latestLine(title, latestVersions[name]));
     const versions = withVersion(hostVersions, name, latestVersions[name]);
     assert.deepEqual(dockerCalls(), buildAndRun(root, container, versions));
-    assert.deepEqual(npmCalls(), [askedOf(sandbox.package)]);
+    assert.deepEqual(npmCalls(), [askedOf(sandbox.install.package)]);
   });
 
   for (const [what, label] of [
@@ -484,10 +484,11 @@ for (const harness of HARNESSES) {
       writeFileSync(imageLabels, `${record}|${kitVersion}\n`);
       const result = run(root, '--in-place', 'echo', 'hi');
       assert.equal(result.status, 0, result.stderr);
-      // A harness the record does not hold is named among the image's harnesses, unless the record holds none.
+      // A harness the record does not hold is named among the image's harnesses, unless the record holds none. A tag
+      // and two numbers are words the label records, which are not a version the harness's shape accepts.
       const held = HARNESSES.filter((each) => each !== harness).map((each) => each.name);
       const holds =
-        held.length > 0
+        label === '' && held.length > 0
           ? `sandbox.sh: the image holds the harnesses ${held.join(', ').replace(/, ([^,]*)$/, ' and $1')}, ` +
             'and agentrite.json names ' +
             `${HARNESS_NAMES.join(', ').replace(/, ([^,]*)$/, ' and $1')}. Rebuilding.\n`
@@ -495,7 +496,7 @@ for (const harness of HARNESSES) {
       assert.equal(result.stderr, holds + latestLine(title, latestVersions[name]));
       const versions = withVersion(hostVersions, name, latestVersions[name]);
       assert.deepEqual(dockerCalls(), buildAndRun(root, container, versions));
-      assert.deepEqual(npmCalls(), [askedOf(sandbox.package)]);
+      assert.deepEqual(npmCalls(), [askedOf(sandbox.install.package)]);
     });
   }
 
@@ -505,7 +506,7 @@ for (const harness of HARNESSES) {
     const { root, bin, run, dockerCalls } = setUp(context, kitPath);
     removeAllHarnesses(bin);
     const others = othersOf(harness)
-      .map((other) => `  ${other.sandbox.package}) echo '${latestVersions[other.name]}' ;;`)
+      .map((other) => `  ${other.sandbox.install.package}) echo '${latestVersions[other.name]}' ;;`)
       .join('\n');
     writeCommand(bin, 'npm', `case "$2" in\n${others}\n  *) exit 1 ;;\nesac`);
     const result = run(root, '--in-place', '--rebuild', 'echo', 'hi');
@@ -1778,7 +1779,7 @@ for (const harness of HARNESSES) {
       dockerCalls(),
       composeCalls(root, container, latest, 'build', runCommand(root, root, '', homeLogs(root), '', '', [name])),
     );
-    assert.deepEqual(npmCalls(), [askedOf(sandbox.package)]);
+    assert.deepEqual(npmCalls(), [askedOf(sandbox.install.package)]);
   });
 
   if (HARNESSES.length > 1) {

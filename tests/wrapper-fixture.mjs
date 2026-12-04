@@ -19,28 +19,58 @@ import { HARNESS_NAMES, HARNESSES } from '../scripts/agentrite-harness.mjs';
 import { copyKitInstructions, kitSettingsText } from './installed-kit.mjs';
 import { temporaryDirectory } from './temporary-directory.mjs';
 
+// Whether the image installs a harness with its vendor's installer, and not from npm.
+export const isInstalled = ({ sandbox }) => sandbox.install.from === 'installer';
+
+// A version of the shape the harness takes: three numbers for a package of npm, and the two of a build for a harness
+// its vendor's installer installs.
+const versionOf = (harness, major, minor) => (isInstalled(harness) ? `${major}.${minor}` : `${major}.${minor}.0`);
+
 // The version each fake harness prints, by its name, for every harness of the list. The versions are ones no release
 // of a harness has, so that no test comes to depend on what the registry holds.
 export const hostVersions = Object.fromEntries(
-  HARNESSES.map(({ name }, index) => [name, `${99 - index}.${index + 1}.0`]),
+  HARNESSES.map((harness, index) => [harness.name, versionOf(harness, 99 - index, index + 1)]),
 );
 
-// What the fake `npm` gives as the latest published version of each harness's package. They differ from
-// `hostVersions`, so that the tests tell the two sources apart by their values.
+// What the fake `npm` gives as the latest published version of each harness's package, and the fake `curl` the list
+// of each harness's vendor reads it from. They differ from `hostVersions`, so that the tests tell the two sources
+// apart by their values.
 export const latestVersions = Object.fromEntries(
-  HARNESSES.map(({ name }, index) => [name, `${97 - index}.${index + 3}.0`]),
+  HARNESSES.map((harness, index) => [harness.name, versionOf(harness, 97 - index, index + 3)]),
 );
 
 // What a fake harness prints for --version: the first of the bare version, its name and the version, its command and
 // the version, and its command with -cli and the version, as Codex prints it, that its module reads as the version.
 // A harness whose module reads none of them fails here, naming it, so that a harness added to the list gets a fake
 // of its own.
-export function versionPrinted({ name, start, sandbox }, version) {
-  const candidates = [version, `${name} ${version}`, `${start.command} ${version}`, `${start.command}-cli ${version}`];
+export function versionPrinted({ name, title, start, sandbox }, version) {
+  const candidates = [
+    version,
+    `${name} ${version}`,
+    `${start.command} ${version}`,
+    `${start.command}-cli ${version}`,
+    `${title} version: 26.1.0 (${version})`,
+  ];
   const printed = candidates.find(
     (candidate) => sandbox.readVersion(`${candidate}\n`) === version,
   );
   assert.ok(printed, `the fake ${name} prints no version that its readVersion reads`);
+  return printed;
+}
+
+// What a fake `curl` prints for the address of the list of a harness its vendor's installer installs, so that the
+// harness's module reads `version` of it: the first of some forms of a list that its `latest.read` reads that
+// version of. A harness whose reader reads none of them fails here, naming it, so that a harness added to the list
+// gets a list of its own.
+export function listPrinted({ name, sandbox }, version) {
+  const candidates = [
+    version,
+    `${name} ${version}`,
+    `{"tag_name":"${version}","prerelease":false}`,
+    `{"build":"${version}"}\n`,
+  ];
+  const printed = candidates.find((candidate) => sandbox.install.latest.read(candidate) === version);
+  assert.ok(printed, `the fake list of ${name} holds no text that its latest.read reads`);
   return printed;
 }
 
@@ -63,10 +93,19 @@ export function harnessRecord(versions) {
     .join(' ');
 }
 
-// The packages of the harnesses of `versions` at their versions, as the wrapper hands them to the build.
+// The packages of the harnesses of npm among those of `versions`, at their versions, as the wrapper hands them to the
+// build.
 export function harnessPackages(versions) {
-  return HARNESSES.filter(({ name }) => versions[name])
-    .map(({ name, sandbox }) => `${sandbox.package}@${versions[name]}`)
+  return HARNESSES.filter(({ name, sandbox }) => versions[name] && sandbox.install.from === 'npm')
+    .map(({ name, sandbox }) => `${sandbox.install.package}@${versions[name]}`)
+    .join(' ');
+}
+
+// The words <name>@<version> of the harnesses their vendor's installer installs among those of `versions`, as the
+// wrapper hands them to the build.
+export function harnessInstalls(versions) {
+  return HARNESSES.filter(({ name, sandbox }) => versions[name] && sandbox.install.from === 'installer')
+    .map(({ name }) => `${name}@${versions[name]}`)
     .join(' ');
 }
 
@@ -219,6 +258,7 @@ const mergedConfiguration = `
       const env = process.env;
       const args = {
         HARNESS_PACKAGES: env.SANDBOX_HARNESS_PACKAGES,
+        HARNESS_INSTALLS: env.SANDBOX_HARNESS_INSTALLS,
         HARNESS_RECORD: env.SANDBOX_HARNESS_RECORD,
         HARNESS_DIRECTORIES: env.SANDBOX_HARNESS_DIRECTORIES,
         AGENTRITE_VERSION: env.SANDBOX_AGENTRITE_VERSION,
@@ -241,18 +281,23 @@ const mergedConfiguration = `
   `;
 
 // The variables that the kit's base Compose file requires with `${NAME:?...}`, which Compose refuses to read the file
-// without, whatever it is asked.
-const requiredVariables = [
-  ...readFileSync(new URL('../container/compose.yml', import.meta.url), 'utf-8').matchAll(/\$\{(\w+):\?/g),
-].map((match) => match[1]);
+// without, or with an empty value, and with `${NAME?...}`, which it refuses to read it without, whatever it is asked.
+const composeText = readFileSync(new URL('../container/compose.yml', import.meta.url), 'utf-8');
+const requiredVariables = [...composeText.matchAll(/\$\{(\w+):\?/g)].map((match) => match[1]);
+const settableVariables = [...composeText.matchAll(/\$\{(\w+)\?/g)].map((match) => match[1]);
 
 // The lines of a fake `docker` that answer `config --format json` with the build arguments of the file
 // `projectBuildArgs` and the environment of the file `projectEnvironment`, as `fakeHost` describes. As Compose does,
 // it refuses when a variable of `requiredVariables` is missing a value.
 function configAnswer(projectBuildArgs, projectEnvironment) {
-  const required = requiredVariables
-    .map((name) => `  [ -n "\${${name}:-}" ] || { echo "required variable ${name} is missing a value" >&2; exit 15; }`)
-    .join('\n');
+  const required = [
+    ...requiredVariables.map(
+      (name) => `  [ -n "\${${name}:-}" ] || { echo "required variable ${name} is missing a value" >&2; exit 15; }`,
+    ),
+    ...settableVariables.map(
+      (name) => `  [ -n "\${${name}+x}" ] || { echo "required variable ${name} is missing a value" >&2; exit 15; }`,
+    ),
+  ].join('\n');
   const allowlistText = JSON.stringify(kitAllowlist('\u0000')).replaceAll("'", "'\\''");
   return `if [[ " $* " == *" config --format json "* ]]; then
 ${required}
@@ -297,12 +342,41 @@ if [ -f "${npmFails}" ]; then echo "npm error code ECONNREFUSED" >&2; exit 1; fi
 if [ -f "${npmPrints}" ]; then cat "${npmPrints}"; exit 0; fi
 [ "$1 $3" = "view version" ] || exit 64
 case "$2" in
-${HARNESSES.map(({ name, sandbox }) => `  ${sandbox.package}) echo '${latestVersions[name]}' ;;`).join('\n')}
+${HARNESSES.filter(({ sandbox }) => sandbox.install.from === 'npm')
+  .map(({ name, sandbox }) => `  ${sandbox.install.package}) echo '${latestVersions[name]}' ;;`)
+  .join('\n')}
   *) echo "npm error code E404" >&2; exit 1 ;;
 esac`,
   );
 
-  return { bin, npmPrints, npmFails, npmCalls: linesOf(npmRecord) };
+  const curlRecord = join(base, 'curl-calls');
+  const curlPrints = join(base, 'curl-prints');
+  const curlFails = join(base, 'curl-fails');
+  const lists = HARNESSES.filter(isInstalled).map((harness) => {
+    const list = listPrinted(harness, latestVersions[harness.name]);
+    return `  *"${harness.sandbox.install.latest.url}"*) printf '%s' '${list}' ;;`;
+  });
+  writeCommand(
+    bin,
+    'curl',
+    `echo "curl $*" >> "${curlRecord}"
+if [ -f "${curlFails}" ]; then echo "curl: (7) Failed to connect" >&2; exit 7; fi
+if [ -f "${curlPrints}" ]; then cat "${curlPrints}"; exit 0; fi
+case "$*" in
+${lists.join('\n')}
+  *) echo "curl: (22) The requested URL returned error: 404" >&2; exit 22 ;;
+esac`,
+  );
+
+  return {
+    bin,
+    npmPrints,
+    npmFails,
+    npmCalls: linesOf(npmRecord),
+    curlPrints,
+    curlFails,
+    curlCalls: linesOf(curlRecord),
+  };
 }
 
 // Creates `bin` under `base` and returns what a test needs of it:
@@ -333,9 +407,13 @@ esac`,
 //   `agentScript` is there: it runs that file with `bash` in the directory the call mounts at `/work`, and exits with
 //   its status
 // * an `npm` that records each call, which `npmCalls` reads, and answers `view <package> version` for the package of
-//   each harness of the list with the harness's version of `latestVersions`. It prints the content of the file
-//   `npmPrints` instead when that is there, and fails, as the real one does with no registry to reach, when the
+//   each harness of npm among the list with the harness's version of `latestVersions`. It prints the content of the
+//   file `npmPrints` instead when that is there, and fails, as the real one does with no registry to reach, when the
 //   file `npmFails` is. A test that wants a host without `npm` removes its file
+// * a `curl` that records each call, which `curlCalls` reads, and answers the address of the list of each harness its
+//   vendor's installer installs with a list that gives the harness's version of `latestVersions`. It prints the
+//   content of the file `curlPrints` instead when that is there, and fails, as the real one does with no vendor to
+//   reach, when the file `curlFails` is
 export function fakeHost(base, recorded) {
   const host = hostBin(base);
   const { bin } = host;

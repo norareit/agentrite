@@ -327,7 +327,7 @@ const HOST_DIRECTORY = '.config/opencode';
  * @returns {Given}
  */
 function opencodeHost(home, read, { modelServer, readKit }) {
-  /** @type {Given} */ const nothing = { environment: [], mounts: [], files: [], notes: [] };
+  /** @type {Given} */ const nothing = { environment: [], mounts: [], files: [], secrets: [], notes: [] };
   if (!modelServer) return nothing;
   const directory = join(home, HOST_DIRECTORY);
   const json = read(`${HOST_DIRECTORY}/opencode.json`);
@@ -365,7 +365,7 @@ export const opencode = {
   },
   start: {
     command: 'opencode',
-    skipPermissions: '--auto',
+    skipPermissions: { interactive: ['--auto'], headless: ['--auto'] },
     interactive: (options, prompt) => [...options, '--prompt', prompt],
     headless: (options, prompt) => ['run', ...options, '--', prompt],
     role: (role) => ({ options: ['--agent', role], opening: undefined }),
@@ -411,7 +411,7 @@ export const opencode = {
     },
   },
   sandbox: {
-    package: 'opencode-ai',
+    install: { from: 'npm', package: 'opencode-ai' },
     versionArgument: 'OPENCODE_VERSION',
     // `1.18.33`, or a pre-release as `0.0.0-dev-202610030456`: the version is the first word of the first line.
     readVersion(printed) {

@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: approved
+status: in-progress
 timestamp: 2026-12-03T17:40:29Z
 ---
 
@@ -65,5 +65,10 @@ timestamp: 2026-12-03T17:40:29Z
   `container/compose.yml`, "Adding a harness" of `CONTRIBUTING.md` and unit 0100's plan. Junie's site could not be
   reached from the planner's environment, so the plan has the implementer read the address and the form of the
   vendor's list of builds, and where the shim finds the build, from the vendor's installer. The status is `approved`
+- 2026-12-04T15:05:00Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, began the work on
+  `feature-0129-junie-as-a-harness` at `6d29cae`. Read `spec.md`, `plan.md` and `record.md` in full. Moved the judging
+  of an instruction file out of Codex's module into `scripts/agentrite-instructions.mjs` as `pathsLacked`, `fileProblem`
+  and `namesKitStandards`, with tests first, in `5f7b6b1`. The unit tests and the end-to-end suite, `npm test`, passed
+  on that tree: 2213 passed, 0 failed, 34 skipped. The status is `in-progress`
 
 ## Amendments

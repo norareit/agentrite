@@ -13,7 +13,9 @@
 # directories of their logs, gives each run what turns off each harness's own updates,
 # the harnesses' bell when agentrite.json holds "bell": true, and what a harness's
 # module takes from the host, such as Claude Code's status line and the
-# cleanupPeriodDays of the host's ~/.claude/settings.json.
+# cleanupPeriodDays of the host's ~/.claude/settings.json, and a secret of the host that
+# a harness is logged in with, which it gives the command by name, as an exported
+# variable that is in no command line.
 # It sets nothing that confines the container; every such setting is in
 # container/compose.yml and the project's sandbox/compose.project.yml, and the firewall
 # is in container/entrypoint.sh. It hands that firewall, through
@@ -72,7 +74,8 @@
 # harnesses than the project's, or with another version than that, it builds the image
 # again before it runs, and says why. The kit names no version of its own: a harness
 # with neither keeps the version the image holds, and gets the latest published one,
-# which the wrapper asks npm for and names, whenever the image is built.
+# which the wrapper asks npm for, or for a harness its vendor's installer installs reads
+# from the vendor's list, and names, whenever the image is built.
 # It builds the image again, too, when the image records a version of the kit other
 # than the installed kit's, or none, and says so: compose.yml, which is read from the
 # installed kit at every start, names files that the image holds.
@@ -427,8 +430,10 @@ fi
 #
 #   bell         true or false
 #   modelServer  true or false
-#   harness      the name, the title, the command, the npm package and the build
-#                argument of the version of one harness
+#   harness      the name, the title, the command, the build argument of the version
+#                and how the image installs one harness: npm and its package, or
+#                installer, the shape of its versions and the address of the
+#                vendor's list of them
 #   directory    a directory of a harness's logs, relative to the home
 #   allow        a host the egress allowlist admits for a harness, and why
 #   env          an entry NAME=value of the command's environment
@@ -436,6 +441,8 @@ fi
 #                and where it is mounted read-only in the container
 #   file         the name, the content and the place in the container of a file that
 #                is written into the project's log directory and mounted read-only
+#   secret       the name and the value of a secret of the host, which the wrapper
+#                gives the command as an environment variable by its name
 #   note         a line of what a harness was given of the host, which the wrapper
 #                prints to standard error
 #
@@ -450,8 +457,11 @@ model_server=false
 harness_names=()
 harness_titles=()
 harness_commands=()
-harness_packages=()
 harness_arguments=()
+harness_installs=()
+harness_details=()
+harness_lists=()
+harness_shapes=()
 log_directories=()
 allowed_hosts=()
 allowed_reasons=()
@@ -459,9 +469,11 @@ harness_environment=()
 file_names=()
 file_contents=()
 file_targets=()
+secret_names=()
+secret_values=()
 if [ "$connect" -eq 0 ]; then
   start_lines="$(node "$here/../scripts/agentrite-sandbox.mjs" start "$root" "${HOME:-}")" || exit 1
-  while IFS=$'\t' read -r kind first second third fourth fifth; do
+  while IFS=$'\t' read -r kind first second third fourth fifth sixth seventh; do
     case "$kind" in
       bell) bell="$first" ;;
       modelServer) model_server="$first" ;;
@@ -469,8 +481,11 @@ if [ "$connect" -eq 0 ]; then
         harness_names+=("$first")
         harness_titles+=("$second")
         harness_commands+=("$third")
-        harness_packages+=("$fourth")
-        harness_arguments+=("$fifth")
+        harness_arguments+=("$fourth")
+        harness_installs+=("$fifth")
+        harness_details+=("$sixth")
+        harness_lists+=("${seventh:-}")
+        if [ "$fifth" = installer ]; then harness_shapes+=("$sixth"); else harness_shapes+=(""); fi
         ;;
       directory) log_directories+=("$first") ;;
       allow)
@@ -487,6 +502,10 @@ if [ "$connect" -eq 0 ]; then
         file_names+=("$first")
         file_contents+=("$second")
         file_targets+=("$third")
+        ;;
+      secret)
+        secret_names+=("$first")
+        secret_values+=("$second")
         ;;
       note) echo "sandbox.sh: $first" >&2 ;;
     esac
@@ -581,6 +600,21 @@ is_version() {
   [[ "$1" =~ $shape ]]
 }
 
+# Whether a word is a version of the harness at an index: one of the shape of an npm
+# version, or for a harness its vendor's installer installs, one of the shape its module
+# gives. A version becomes part of an install that runs as root in the build, so nothing
+# of another shape is passed on.
+version_fits() {
+  local index="$1" shape="${harness_shapes[$1]}"
+  if [ -z "$shape" ]; then
+    is_version "$2"
+    return
+  fi
+  # The ranges of the shape are those of ASCII only in this locale.
+  local LC_ALL=C
+  [[ "$2" =~ $shape ]]
+}
+
 # The first word of the first line of what npm printed, when that is a version. Fails
 # when it is not.
 version_printed() {
@@ -596,11 +630,11 @@ version_printed() {
 # own. Prints nothing for a command that is not on the PATH, and fails for one that is
 # there and gave no version.
 host_version() {
-  local harness_command="$1" name="$2" output version
+  local harness_command="$1" name="$2" index="$3" output version
   type -P "$harness_command" >/dev/null || return 0
   output="$("$harness_command" --version </dev/null 2>/dev/null)" || return 1
   version="$(node "$here/../scripts/agentrite-sandbox.mjs" version "$name" <<< "$output")" || return 1
-  is_version "$version" || return 1
+  version_fits "$index" "$version" || return 1
   echo "$version"
 }
 
@@ -608,8 +642,8 @@ host_version() {
 # command that is there and gives no version counts as not installed, and is named: the
 # sandbox would otherwise be unaccountably not on the host's version.
 installed_version() {
-  local harness_command="$1" harness="$2" name="$3" version
-  if ! version="$(host_version "$harness_command" "$name")"; then
+  local harness_command="$1" harness="$2" name="$3" index="$4" version
+  if ! version="$(host_version "$harness_command" "$name" "$index")"; then
     echo "sandbox.sh: '$harness_command --version' printed no version," \
       "so $harness counts as not installed on the host." >&2
     return 0
@@ -634,6 +668,24 @@ latest_published() {
   echo "$version"
 }
 
+# Prints the latest version of a harness its vendor's installer installs, as the vendor's
+# list gives it: the list is read with curl on the host, and the harness's module reads
+# the version in it. Without a long wait for a vendor that does not answer. Fails, saying
+# how to get past it, when there is none to be had: no curl on the PATH, an address that
+# does not answer, or a list the module reads no version of.
+latest_listed() {
+  local harness="$1" name="$2" list="$3" argument="$4" index="$5" output version
+  output="$(curl -fsSL --max-time 30 -- "$list" </dev/null 2>/dev/null)" || output=""
+  version="$(node "$here/../scripts/agentrite-sandbox.mjs" latest "$name" <<< "$output")" || version=""
+  if ! version_fits "$index" "$version"; then
+    echo "sandbox.sh: could not find the latest version of $harness: '$list' gave none." >&2
+    echo "Give a version in sandbox/compose.project.yml, under services.sandbox.build.args as $argument," \
+      "or install $harness on the host." >&2
+    return 1
+  fi
+  echo "$version"
+}
+
 # Says, for one harness, that the image is built again and why, when the version the
 # image holds is not the wanted one. Fails when it is.
 differs_from_image() {
@@ -650,9 +702,9 @@ differs_from_image() {
 # when the image holds another. With neither, which an empty origin says, only when the
 # image records no version of it: the sandbox otherwise keeps the one it has.
 needs_build() {
-  local harness="$1" held="$2" wanted="$3" origin="$4"
+  local harness="$1" held="$2" wanted="$3" origin="$4" index="$5"
   if [ -z "$origin" ]; then
-    ! is_version "$held"
+    ! version_fits "$index" "$held"
     return
   fi
   differs_from_image "$harness" "$held" "$wanted" "$origin"
@@ -696,8 +748,8 @@ unit_container_running() {
 unheld="sandbox.sh/no-version-from-the-project"
 read_merged_configuration() {
   local config merged line
-  config="$(SANDBOX_HARNESS_PACKAGES="$unheld" SANDBOX_HARNESS_RECORD="$unheld" \
-    SANDBOX_HARNESS_DIRECTORIES="$unheld" SANDBOX_HARNESS_ALLOWLIST="$unheld" \
+  config="$(SANDBOX_HARNESS_PACKAGES="$unheld" SANDBOX_HARNESS_INSTALLS="$unheld" \
+    SANDBOX_HARNESS_RECORD="$unheld" SANDBOX_HARNESS_DIRECTORIES="$unheld" SANDBOX_HARNESS_ALLOWLIST="$unheld" \
     SANDBOX_MODEL_SERVER_ADMITTED="$unheld" SANDBOX_AGENTRITE_VERSION="$unheld" \
     "${compose[@]}" config --format json)"
   merged="$(node -e '
@@ -713,7 +765,7 @@ read_merged_configuration() {
       const sandbox = merged.services.sandbox;
       const args = sandbox.build?.args ?? {};
       const environment = sandbox.environment ?? {};
-      const builds = ["HARNESS_PACKAGES", "HARNESS_RECORD", "HARNESS_DIRECTORIES"];
+      const builds = ["HARNESS_PACKAGES", "HARNESS_INSTALLS", "HARNESS_RECORD", "HARNESS_DIRECTORIES"];
       const kitSet = builds.find((name) => args[name] !== marker);
       if (kitSet !== undefined) {
         console.log(`kit-set ${kitSet}`);
@@ -925,7 +977,7 @@ fi
 harness_hosts=()
 for ((index = 0; index < ${#harness_names[@]}; index++)); do
   harness_hosts+=("$(installed_version "${harness_commands[$index]}" "${harness_titles[$index]}" \
-    "${harness_names[$index]}")")
+    "${harness_names[$index]}" "$index")")
 done
 
 read_merged_configuration
@@ -969,8 +1021,8 @@ fi
 
 # The wanted version of each harness and where it comes from. An origin left empty says
 # that neither the project nor the host gives one. A version the project's file gives
-# becomes part of an `npm install` that runs as root in the build, so one of another
-# shape than a version is refused here, before anything is built.
+# becomes part of an install that runs as root in the build, so one of another shape than
+# its harness's version is refused here, before anything is built.
 harness_wanted=()
 harness_origins=()
 for ((index = 0; index < ${#harness_names[@]}; index++)); do
@@ -979,15 +1031,28 @@ for ((index = 0; index < ${#harness_names[@]}; index++)); do
   if [ "$wanted" = "$unheld" ]; then
     wanted="${harness_hosts[$index]}"
     origin="${wanted:+the host}"
-  elif ! is_version "$wanted"; then
+  elif ! version_fits "$index" "$wanted"; then
     echo "sandbox.sh: sandbox/compose.project.yml gives ${harness_arguments[$index]} as '$wanted'," \
       "which is not a version." >&2
-    echo "Give an exact version, as 1.2.3." >&2
+    if [ -z "${harness_shapes[$index]}" ]; then
+      echo "Give an exact version, as 1.2.3." >&2
+    else
+      echo "Give an exact version of the shape ${harness_shapes[$index]}." >&2
+    fi
     exit 1
   fi
   harness_wanted+=("$wanted")
   harness_origins+=("$origin")
 done
+
+# Whether a word of the image's label is a version it records: not empty, and holding
+# nothing but letters, digits, dots and hyphens.
+is_recorded_version() {
+  local shape='^[0-9A-Za-z.-]+$'
+  # The ranges of the shape are those of ASCII only in this locale.
+  local LC_ALL=C
+  [[ "$1" =~ $shape ]]
+}
 
 # The names of a list of harnesses as a message writes them: claude, opencode and codex.
 names_joined() {
@@ -1008,9 +1073,11 @@ names_joined() {
 # not the project's, when a harness needs it, or when the image was built from another
 # kit than the installed one or records none, which the two labels of the kit's image
 # say, and, without a project's file, when the image was built from one. The label of
-# the harnesses holds the words <name>@<version>, and a word whose version has another
-# shape counts as a harness not recorded. A build that fails ends the wrapper: the image
-# that exists holds versions nobody asked for.
+# the harnesses holds the words <name>@<version>, and a word whose version is empty or
+# holds a character other than a letter, a digit, a dot and a hyphen counts as a harness
+# not recorded. Whether a version it holds is the one wanted is judged by the shape of its
+# harness. A build that fails ends the wrapper: the image that exists holds versions
+# nobody asked for.
 build="$rebuild"
 harness_held=()
 if [ "$build" -eq 0 ]; then
@@ -1023,7 +1090,7 @@ if [ "$build" -eq 0 ]; then
     held_names=()
     held_versions=()
     for word in ${record_words[@]+"${record_words[@]}"}; do
-      [[ "$word" == *@* ]] && is_version "${word#*@}" || continue
+      [[ "$word" == *@* ]] && is_recorded_version "${word#*@}" || continue
       held_names+=("${word%%@*}")
       held_versions+=("${word#*@}")
     done
@@ -1039,7 +1106,7 @@ if [ "$build" -eq 0 ]; then
       done
       harness_held+=("$held_version")
       if needs_build "${harness_titles[$index]}" "$held_version" "${harness_wanted[$index]}" \
-        "${harness_origins[$index]}"; then
+        "${harness_origins[$index]}" "$index"; then
         build=1
       fi
     done
@@ -1074,8 +1141,8 @@ if [ -n "$project_dockerfile_digest" ]; then
 fi
 
 # A harness with a version from neither the project nor the host keeps the one the image
-# holds, and gets the latest published one when a build is due. The registry is asked
-# only then: a start that builds nothing needs no network. When the latest cannot be
+# holds, and gets the latest published one when a build is due. The registry, or the
+# vendor's list, is asked only then: a start that builds nothing needs no network. When the latest cannot be
 # found the wrapper stops, rather than run the image that exists, which would be a build
 # that silently did not happen. Every harness is asked before any is named, so that no
 # line says what an image is built with that is then not built.
@@ -1084,8 +1151,12 @@ for ((index = 0; index < ${#harness_names[@]}; index++)); do
   latest=""
   if [ -z "${harness_origins[$index]}" ]; then
     harness_wanted[$index]="${harness_held[$index]:-}"
-    if [ "$build" -eq 1 ]; then
-      latest="$(latest_published "${harness_titles[$index]}" "${harness_packages[$index]}" \
+    if [ "$build" -eq 1 ] && [ "${harness_installs[$index]}" = installer ]; then
+      latest="$(latest_listed "${harness_titles[$index]}" "${harness_names[$index]}" \
+        "${harness_lists[$index]}" "${harness_arguments[$index]}" "$index")" || exit 1
+      harness_wanted[$index]="$latest"
+    elif [ "$build" -eq 1 ]; then
+      latest="$(latest_published "${harness_titles[$index]}" "${harness_details[$index]}" \
         "${harness_arguments[$index]}")" || exit 1
       harness_wanted[$index]="$latest"
     fi
@@ -1100,16 +1171,22 @@ for ((index = 0; index < ${#harness_names[@]}; index++)); do
 done
 
 # What the base compose file takes from the wrapper for the harnesses and the kit: the
-# packages at their versions, the record of the harnesses and versions the image holds,
+# npm packages at their versions, the words <name>@<version> of the harnesses their
+# vendor's installer installs, the record of the harnesses and versions the image holds,
 # the directories of their logs, the hosts the allowlist admits for them, each after a
 # comment that says why, and the kit's version. Assigned whatever the caller's
 # environment holds, so that nothing there is a source. The names are the wrapper's own:
 # a harness may export variables of names of its own into the shells it starts, as
 # Claude Code does those named CLAUDE_CODE_..., and agents run the wrapper from those.
 harness_packages_wanted=()
+harness_installs_wanted=()
 harness_record=()
 for ((index = 0; index < ${#harness_names[@]}; index++)); do
-  harness_packages_wanted+=("${harness_packages[$index]}@${harness_wanted[$index]}")
+  if [ "${harness_installs[$index]}" = installer ]; then
+    harness_installs_wanted+=("${harness_names[$index]}@${harness_wanted[$index]}")
+  else
+    harness_packages_wanted+=("${harness_details[$index]}@${harness_wanted[$index]}")
+  fi
   harness_record+=("${harness_names[$index]}@${harness_wanted[$index]}")
 done
 newline=$'\n'
@@ -1118,9 +1195,10 @@ for ((index = 0; index < ${#allowed_hosts[@]}; index++)); do
   harness_allowlist="$harness_allowlist${harness_allowlist:+$newline}# ${allowed_reasons[$index]}"
   harness_allowlist="$harness_allowlist$newline${allowed_hosts[$index]}"
 done
-export SANDBOX_HARNESS_PACKAGES SANDBOX_HARNESS_RECORD SANDBOX_HARNESS_DIRECTORIES SANDBOX_HARNESS_ALLOWLIST
-export SANDBOX_AGENTRITE_VERSION SANDBOX_MODEL_SERVER_ADMITTED
-SANDBOX_HARNESS_PACKAGES="${harness_packages_wanted[*]}"
+export SANDBOX_HARNESS_PACKAGES SANDBOX_HARNESS_INSTALLS SANDBOX_HARNESS_RECORD SANDBOX_HARNESS_DIRECTORIES
+export SANDBOX_HARNESS_ALLOWLIST SANDBOX_AGENTRITE_VERSION SANDBOX_MODEL_SERVER_ADMITTED
+SANDBOX_HARNESS_PACKAGES="${harness_packages_wanted[*]-}"
+SANDBOX_HARNESS_INSTALLS="${harness_installs_wanted[*]-}"
 SANDBOX_HARNESS_RECORD="${harness_record[*]}"
 SANDBOX_HARNESS_DIRECTORIES="${log_directories[*]}"
 SANDBOX_HARNESS_ALLOWLIST="$harness_allowlist"
@@ -1193,10 +1271,33 @@ terminal_environment=()
 ! from_environment TERM || terminal_environment+=(--env "TERM=$TERM")
 ! from_environment COLORTERM || terminal_environment+=(--env "COLORTERM=$COLORTERM")
 
+# The secrets the harnesses' modules took from the host are given to the command by name:
+# --env NAME takes the value from the environment of the call, which the shell's builtin
+# export puts them in right before it, so that no value is in a command line, which any
+# user of the host can read.
+secret_environment=()
+for ((index = 0; index < ${#secret_names[@]}; index++)); do
+  secret_environment+=(--env "${secret_names[$index]}")
+done
+export_secrets() {
+  local index
+  for ((index = 0; index < ${#secret_names[@]}; index++)); do
+    export "${secret_names[$index]}=${secret_values[$index]}"
+  done
+}
+unexport_secrets() {
+  local name
+  for name in ${secret_names[@]+"${secret_names[@]}"}; do
+    unset "$name"
+  done
+}
+
 if [ -z "$branch" ]; then
+  export_secrets
   exec "${compose[@]}" run --rm \
     ${terminal_environment[@]+"${terminal_environment[@]}"} \
     ${harness_environment[@]+"${harness_environment[@]}"} \
+    ${secret_environment[@]+"${secret_environment[@]}"} \
     --volume "$workdir:/work" \
     ${mounts[@]+"${mounts[@]}"} \
     sandbox "$@"
@@ -1235,13 +1336,16 @@ docker rm "$container_name" >/dev/null 2>&1 || true
 # process would inherit.
 trap : INT TERM HUP
 status=0
+export_secrets
 "${compose[@]}" run --rm --name "$container_name" \
   ${terminal_environment[@]+"${terminal_environment[@]}"} \
   ${harness_environment[@]+"${harness_environment[@]}"} \
+  ${secret_environment[@]+"${secret_environment[@]}"} \
   --volume "$clone:/work" \
   ${process_mounts[@]+"${process_mounts[@]}"} \
   ${mounts[@]+"${mounts[@]}"} \
   sandbox "$@" || status=$?
+unexport_secrets
 
 # A container that outlived its `run`, as one does whose terminal was closed, still
 # writes the clone, so nothing is fetched or removed under it, and neither when Docker

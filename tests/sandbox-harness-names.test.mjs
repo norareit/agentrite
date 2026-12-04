@@ -78,7 +78,7 @@ function wordsOf(harness) {
     harness.name,
     harness.title,
     harness.start.command,
-    sandbox.package,
+    ...(sandbox.install.from === 'npm' ? [sandbox.install.package] : []),
     sandbox.versionArgument,
     ...sandbox.hosts.map(({ host: name }) => name),
     ...sandbox.logDirectories,

@@ -1,4 +1,4 @@
-import { readFileSync, realpathSync } from 'node:fs';
+import { readFileSync, realpathSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { HARNESS_NAMES, HARNESSES, harnessNamed } from './agentrite-harness.mjs';
@@ -9,6 +9,7 @@ import { readStart } from './agentrite-settings.mjs';
  * @typedef {import('./agentrite-harness.mjs').Harness} Harness
  * @typedef {import('./agentrite-harness.mjs').Given} Given
  * @typedef {import('./agentrite-harness.mjs').Mount} Mount
+ * @typedef {import('./agentrite-harness.mjs').Private} Private
  * @typedef {import('./agentrite-instructions.mjs').ProjectFile} ProjectFile
  */
 
@@ -18,7 +19,8 @@ const RING_BELL = { path: 'bell/ring-bell.sh', target: '/etc/agentrite/bell/ring
 /** The directory of the harnesses' own files of the kit, `container/harnesses/`. */
 const KIT_HARNESSES = fileURLToPath(new URL('../container/harnesses/', import.meta.url));
 
-const USAGE = 'usage: node agentrite-sandbox.mjs start <project root> <home> | version <harness>';
+const USAGE =
+  'usage: node agentrite-sandbox.mjs start <project root> <home> | version <harness> | latest <harness>';
 
 /**
  * A reader of the files under `home`, of the host or of the kit, by a path relative to it. A file that is not there
@@ -40,6 +42,48 @@ function hostReader(home) {
 }
 
 /**
+ * The developer's configuration directory: `$XDG_CONFIG_HOME` when it is set and not empty, and otherwise
+ * `<home>/.config`.
+ *
+ * @param {string} home
+ * @param {string | undefined} xdgConfigHome
+ * @returns {string}
+ */
+export function configDirectory(home, xdgConfigHome) {
+  return xdgConfigHome !== undefined && xdgConfigHome !== '' ? xdgConfigHome : join(home, '.config');
+}
+
+/**
+ * What is at the absolute `path` of the host: nothing, the message of what kept something there from being read, or
+ * its text, with whether its mode lets its group or others read it.
+ *
+ * @param {string} path
+ * @returns {Private}
+ */
+export function readPrivate(path) {
+  try {
+    const { mode } = statSync(path);
+    return { found: true, text: readFileSync(path, 'utf-8'), shared: (mode & 0o044) !== 0 };
+  } catch (error) {
+    if (/** @type {NodeJS.ErrnoException} */ (error).code === 'ENOENT') return { found: false };
+    return { found: true, error: messageOf(error) };
+  }
+}
+
+/**
+ * The line of a harness: its name, title, command and build argument, and how the image installs it, as `npm` and the
+ * package, or `installer`, the shape of its versions and the address of the vendor's list.
+ *
+ * @param {Harness} harness
+ * @returns {string[]}
+ */
+function harnessLine({ name, title, start, sandbox }) {
+  const { install } = sandbox;
+  const how = install.from === 'npm' ? ['npm', install.package] : ['installer', install.shape, install.latest.url];
+  return ['harness', name, title, start.command, sandbox.versionArgument, ...how];
+}
+
+/**
  * The line of a mount, with a path of a harness's own directory made relative to the kit's `container/`.
  *
  * @param {string} name
@@ -54,9 +98,10 @@ function mountLine(name, { from, path, target }) {
  * The lines a start of the sandbox prints, each as its fields, for the harnesses `harnesses`: whether the bell
  * rings; whether the local model server is admitted; each harness; the directories of their logs; the hosts the
  * allowlist admits for them; the environment, the mounts and the files of a run, those that turn off each
- * harness's updates, then those of the host, then, with `bell`, those of the bell; and the notes of what the
- * harnesses were given of the host. A file a harness is given of the host stands in the place of a mount of the same
- * harness's updates at its target, since Docker takes one mount for each target.
+ * harness's updates, then those of the host, then, with `bell`, those of the bell; the secrets the harnesses are
+ * given of the host; and the notes of what the harnesses were given of the host. A file a harness is given of the
+ * host stands in the place of a mount of the same harness's updates at its target, since Docker takes one mount for
+ * each target.
  *
  * @param {boolean} bell
  * @param {boolean} modelServer
@@ -64,14 +109,12 @@ function mountLine(name, { from, path, target }) {
  * @param {(harness: Harness) => Given} given what each harness is given of the host
  * @returns {string[][]}
  */
-function startLines(bell, modelServer, harnesses, given) {
+export function startLines(bell, modelServer, harnesses, given) {
   /** @type {string[][]} */ const lines = [
     ['bell', String(bell)],
     ['modelServer', String(modelServer)],
   ];
-  for (const { name, title, start, sandbox } of harnesses) {
-    lines.push(['harness', name, title, start.command, sandbox.package, sandbox.versionArgument]);
-  }
+  lines.push(...harnesses.map(harnessLine));
   for (const { sandbox } of harnesses) lines.push(...sandbox.logDirectories.map((path) => ['directory', path]));
   for (const { sandbox } of harnesses) {
     lines.push(...sandbox.hosts.map(({ host, reason }) => ['allow', host, reason]));
@@ -93,6 +136,7 @@ function startLines(bell, modelServer, harnesses, given) {
   for (const group of hosts) {
     lines.push(...group.files.map(({ name, content, target }) => ['file', name, content, target]));
   }
+  for (const group of hosts) lines.push(...group.secrets.map(({ name, value }) => ['secret', name, value]));
   for (const group of hosts) lines.push(...group.notes.map((note) => ['note', note]));
   return lines;
 }
@@ -104,10 +148,17 @@ function startLines(bell, modelServer, harnesses, given) {
  * @param {string[][]} lines
  * @returns {string}
  */
-function linesText(lines) {
+export function linesText(lines) {
   for (const line of lines) {
     const faulty = line.find((field) => field === '' || /[\t\n\r]/.test(field));
     if (faulty === undefined) continue;
+    // A secret's value is not in the message, nor any part of it.
+    if (line[0] === 'secret') {
+      throw new Error(
+        `the secret ${line[1]} the sandbox gives a harness is empty or holds a tab or a line break, ` +
+          'which the wrapper cannot read',
+      );
+    }
     throw new Error(
       `the sandbox's ${line[0]} ${JSON.stringify(line.slice(1))} holds a field that is empty or holds a tab or a ` +
         'line break, which the wrapper cannot read',
@@ -128,12 +179,13 @@ function linesText(lines) {
 function startText(root, home) {
   const { bell, modelServer, harnesses } = readStart(root);
   const chosen = HARNESSES.filter((harness) => harnesses.includes(harness.name));
-  const nothing = { environment: [], mounts: [], files: [], notes: [] };
+  const nothing = { environment: [], mounts: [], files: [], secrets: [], notes: [] };
+  const config = configDirectory(home, process.env.XDG_CONFIG_HOME);
   const read = hostReader(home);
   const given = (/** @type {Harness} */ harness) => {
     if (home === '') return nothing;
     const readKit = hostReader(join(KIT_HARNESSES, harness.name));
-    return harness.sandbox.host(home, read, { modelServer, readKit });
+    return harness.sandbox.host(home, read, { modelServer, readKit, config, readPrivate });
   };
   return linesText(startLines(bell, modelServer, chosen, given));
 }
@@ -155,16 +207,21 @@ if (isMain()) {
   const [form, ...rest] = process.argv.slice(2);
   const isStart = form === 'start' && rest.length === 2;
   const isVersion = form === 'version' && rest.length === 1 && HARNESS_NAMES.includes(rest[0]);
-  if (!isStart && !isVersion) {
+  const isLatest = form === 'latest' && rest.length === 1 && HARNESS_NAMES.includes(rest[0]);
+  if (!isStart && !isVersion && !isLatest) {
     console.error(USAGE);
     process.exit(2);
   }
   try {
     if (isStart) {
       process.stdout.write(startText(rest[0], rest[1]));
-    } else {
+    } else if (isVersion) {
       const version = harnessNamed(rest[0]).sandbox.readVersion(readFileSync(0, 'utf-8'));
       if (version !== undefined) process.stdout.write(`${version}\n`);
+    } else {
+      const { install } = harnessNamed(rest[0]).sandbox;
+      const latest = install.from === 'installer' ? install.latest.read(readFileSync(0, 'utf-8')) : undefined;
+      if (latest !== undefined) process.stdout.write(`${latest}\n`);
     }
   } catch (error) {
     console.error(`agentrite: ${messageOf(error)}`);

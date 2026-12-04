@@ -6,8 +6,8 @@
 
 # The harnesses. The image names none: container/sandbox.sh reads them from the kit's
 # module of each harness, of scripts/harnesses/, and hands the last stage the three build
-# arguments HARNESS_PACKAGES, HARNESS_RECORD and HARNESS_DIRECTORIES, which have no
-# default. The version of each is the version the project's compose file gives, or else
+# arguments HARNESS_PACKAGES, HARNESS_INSTALLS, HARNESS_RECORD and HARNESS_DIRECTORIES,
+# which have no default. The version of each is the version the project's compose file gives, or else
 # the one the host has, or else the latest published at the time of the build, which the
 # wrapper asks the registry for and hands over as an exact version.
 
@@ -76,15 +76,31 @@ ARG AGENT_UID=1000
 ARG AGENT_GID=1000
 
 # The harnesses' npm packages, as the words <package>@<version>, each at exactly the
-# version the wrapper wants, installed globally as root in one install. The shell splits
+# version the wrapper wants, installed globally as root in one install, when there are
+# any: a project of a harness its vendor's installer installs has none. The shell splits
 # the words: a package comes from a module of the kit and a version has the shape the
 # wrapper accepts, so no word holds a space. Nothing self-updates, so a read-only root
 # filesystem can protect the install. What turns off each harness's own updates is given
 # to every run by container/sandbox.sh, from the harness's module, rather than left to
 # fail against the firewall.
 ARG HARNESS_PACKAGES
-RUN npm install -g --no-audit --no-fund ${HARNESS_PACKAGES} \
-    && rm -rf /root/.npm
+RUN if [ -n "${HARNESS_PACKAGES}" ]; then \
+      npm install -g --no-audit --no-fund ${HARNESS_PACKAGES} \
+      && rm -rf /root/.npm; \
+    fi
+
+# The harnesses their vendor's installer installs, as the words <name>@<version>. The
+# kit's script container/harnesses/<name>/install.sh of each installs it as root at that
+# version, and the build fails on the first that fails. The kit's harnesses/ directory is
+# mounted into the step and left nothing of in the image, and with no word the step adds
+# nothing to it. KIT_CONTAINER is the kit's container directory relative to the build
+# context, which container/sandbox.sh supplies.
+ARG KIT_CONTAINER
+ARG HARNESS_INSTALLS
+RUN --mount=type=bind,source=${KIT_CONTAINER}/harnesses,target=/tmp/agentrite-harnesses \
+    for word in ${HARNESS_INSTALLS}; do \
+      sh "/tmp/agentrite-harnesses/${word%%@*}/install.sh" "${word#*@}" || exit 1; \
+    done
 
 # The harnesses and the versions this image was built with, as the words
 # <name>@<version>. container/sandbox.sh reads them at each start and builds again when
@@ -154,12 +170,12 @@ WORKDIR /work
 # egress proxy; the entrypoint drops to the agent user before running the command. Every
 # confinement setting other than the firewall lives in the compose files.
 # KIT_CONTAINER is this directory relative to the build context, the project root. It
-# depends on where the kit is installed, so container/sandbox.sh supplies it.
+# depends on where the kit is installed, so container/sandbox.sh supplies it, and the last
+# stage declares it above, before the installs that read it.
 # known-terminal.sh is what the entrypoint, and a command of --connect, run the command
 # through, so that its TERM is one the image holds a description of.
 # install-dependencies.sh is what container/sandbox.sh puts before the command of a unit
 # run's new clone, so that its dependencies are installed with npm ci first.
-ARG KIT_CONTAINER
 COPY ${KIT_CONTAINER}/entrypoint.sh /usr/local/bin/entrypoint.sh
 COPY ${KIT_CONTAINER}/known-terminal.sh /usr/local/bin/known-terminal.sh
 COPY ${KIT_CONTAINER}/install-dependencies.sh /usr/local/bin/install-dependencies.sh

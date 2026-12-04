@@ -39,9 +39,12 @@ services:
         # wanted versions, the record of the harnesses and versions the image holds, and
         # the directories of their logs. A version is the one the project's compose file
         # gives under the harness's own build argument, or else the one the host has, or
-        # else the latest published when the image is built. These three are the kit's to
-        # set, and the wrapper refuses a project's file that sets one.
-        HARNESS_PACKAGES: ${SANDBOX_HARNESS_PACKAGES:?run the sandbox through the project's sandbox.sh}
+        # else the latest published when the image is built. The packages and the
+        # installs are each empty for a project that has no harness of that kind, which
+        # ? takes and :? would refuse. These four are the kit's to set, and the wrapper
+        # refuses a project's file that sets one.
+        HARNESS_PACKAGES: ${SANDBOX_HARNESS_PACKAGES?run the sandbox through the project's sandbox.sh}
+        HARNESS_INSTALLS: ${SANDBOX_HARNESS_INSTALLS?run the sandbox through the project's sandbox.sh}
         HARNESS_RECORD: ${SANDBOX_HARNESS_RECORD:?run the sandbox through the project's sandbox.sh}
         HARNESS_DIRECTORIES: ${SANDBOX_HARNESS_DIRECTORIES:?run the sandbox through the project's sandbox.sh}
         # The version of the installed kit, which the image records, so that

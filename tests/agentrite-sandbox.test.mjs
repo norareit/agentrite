@@ -1,14 +1,16 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { chmodSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { HARNESS_NAMES, HARNESSES } from '../scripts/agentrite-harness.mjs';
+import { configDirectory, linesText, readPrivate, startLines } from '../scripts/agentrite-sandbox.mjs';
 import { temporaryDirectory } from './temporary-directory.mjs';
 
 const script = join(import.meta.dirname, '..', 'scripts', 'agentrite-sandbox.mjs');
 
-const USAGE = 'usage: node agentrite-sandbox.mjs start <project root> <home> | version <harness>\n';
+const USAGE =
+  'usage: node agentrite-sandbox.mjs start <project root> <home> | version <harness> | latest <harness>\n';
 
 function helper(args, input = '') {
   return spawnSync(process.execPath, [script, ...args], { encoding: 'utf-8', input });
@@ -56,13 +58,18 @@ function mountLine(name, { from, path, target }) {
 
 // What the start of a project with `modelServer` tells a harness's host member besides the home, with the reader
 // of the kit's own files of the harness named `name`.
-function startOf(name, modelServer) {
+function startOf(name, modelServer, home) {
   const directory = join(import.meta.dirname, '..', 'container', 'harnesses', name);
-  return { modelServer, readKit: (path) => ({ found: true, text: readFileSync(join(directory, path), 'utf-8') }) };
+  return {
+    modelServer,
+    readKit: (path) => ({ found: true, text: readFileSync(join(directory, path), 'utf-8') }),
+    config: configDirectory(home, process.env.XDG_CONFIG_HOME),
+    readPrivate,
+  };
 }
 
 // What a harness is given of a home that gives it nothing.
-const NOTHING = () => ({ environment: [], mounts: [], files: [], notes: [] });
+const NOTHING = () => ({ environment: [], mounts: [], files: [], secrets: [], notes: [] });
 
 // What the helper prints for the harnesses named `names`, built from the list, with what each is given of a home
 // that is `given` of its name, and with `modelServer`. A mount of a harness's updates whose target a file it is given
@@ -71,7 +78,9 @@ function expected(names, bell, given = NOTHING, modelServer = false) {
   const harnesses = HARNESSES.filter((harness) => names.includes(harness.name));
   const lines = [`bell\t${bell}`, `modelServer\t${modelServer}`];
   for (const { name, title, start, sandbox } of harnesses) {
-    lines.push(['harness', name, title, start.command, sandbox.package, sandbox.versionArgument].join('\t'));
+    const { install } = sandbox;
+    const how = install.from === 'npm' ? ['npm', install.package] : ['installer', install.shape, install.latest.url];
+    lines.push(['harness', name, title, start.command, sandbox.versionArgument, ...how].join('\t'));
   }
   for (const { sandbox } of harnesses) lines.push(...sandbox.logDirectories.map((path) => `directory\t${path}`));
   for (const { sandbox } of harnesses) {
@@ -99,6 +108,7 @@ function expected(names, bell, given = NOTHING, modelServer = false) {
   for (const group of groups) {
     lines.push(...(group.files ?? []).map(({ name, content, target }) => ['file', name, content, target].join('\t')));
   }
+  for (const group of hosts) lines.push(...group.secrets.map(({ name, value }) => `secret\t${name}\t${value}`));
   for (const group of hosts) lines.push(...group.notes.map((note) => `note\t${note}`));
   return `${lines.join('\n')}\n`;
 }
@@ -145,7 +155,7 @@ test('start gives a harness what its host member reads of the home', (testContex
   const given = (name) => {
     const harness = HARNESSES.find((entry) => entry.name === name);
     const reader = (path) => (path in homeFiles ? read(path) : { found: false });
-    return harness.sandbox.host(home, reader, startOf(name, false));
+    return harness.sandbox.host(home, reader, startOf(name, false, home));
   };
   const result = helper(['start', root, home]);
   assert.equal(result.status, 0, result.stderr);
@@ -226,7 +236,7 @@ test("start gives OpenCode the kit's configuration with the host's local provide
   const given = (name) => {
     const harness = HARNESSES.find((entry) => entry.name === name);
     const reader = (path) => (path in homeFiles ? { found: true, text: homeFiles[path] } : { found: false });
-    return harness.sandbox.host(home, reader, startOf(name, true));
+    return harness.sandbox.host(home, reader, startOf(name, true, home));
   };
   assert.equal(result.stdout, expected(HARNESS_NAMES, true, given, true));
   const files = linesOf(result.stdout, 'file').map((line) => line.split('\t'));
@@ -381,7 +391,7 @@ for (const harness of HARNESSES) {
 
 test('with arguments it does not take, it prints its usage and exits 2', () => {
   for (const args of [[], ['start'], ['start', '/x'], ['start', '/x', '/y', 'z'], ['version'], ['version', 'nothing'],
-    ['version', 'claude', 'more'], ['other']]) {
+    ['version', 'claude', 'more'], ['latest'], ['latest', 'nothing'], ['latest', 'claude', 'more'], ['other']]) {
     const result = helper(args);
     assert.equal(result.status, 2, args.join(' '));
     assert.equal(result.stdout, '');
@@ -394,4 +404,96 @@ test('imported, the module prints nothing', () => {
   const result = spawnSync(process.execPath, ['--input-type=module', '--eval', importing], { encoding: 'utf-8' });
   assert.equal(result.status, 0, result.stderr);
   assert.equal(result.stdout + result.stderr, '');
+});
+
+// 0129 R2: a harness the image installs with its vendor's installer, beside one of npm
+
+const FAKE_LATEST = { url: 'https://example.test/builds', read: (text) => text.match(/^build (\d+\.\d+)$/m)?.[1] };
+const FAKE_INSTALLER = {
+  name: 'fake',
+  title: 'Fake',
+  start: { command: 'fake' },
+  sandbox: {
+    install: { from: 'installer', shape: '^[0-9]+\\.[0-9]+$', latest: FAKE_LATEST },
+    versionArgument: 'FAKE_VERSION',
+    logDirectories: [],
+    hosts: [],
+    updates: { environment: [], mounts: [] },
+    bell: { environment: [], mounts: [] },
+  },
+};
+const FAKE_GIVEN = { environment: [], mounts: [], files: [], secrets: [], notes: [] };
+
+test('the line of a harness of an installer holds its shape and the address of its list', () => {
+  const lines = startLines(false, false, [FAKE_INSTALLER], () => FAKE_GIVEN);
+  assert.deepEqual(lines[2], ['harness', 'fake', 'Fake', 'fake', 'FAKE_VERSION', 'installer', '^[0-9]+\\.[0-9]+$',
+    'https://example.test/builds']);
+});
+
+for (const harness of HARNESSES.filter(({ sandbox }) => sandbox.install.from === 'installer')) {
+  test(`latest prints what ${harness.name}'s reader finds in its input, or nothing`, () => {
+    for (const text of ['', 'nothing here\n', '{"build": "x"}\n']) {
+      const result = helper(['latest', harness.name], text);
+      assert.equal(result.status, 0, result.stderr);
+      const latest = harness.sandbox.install.latest.read(text);
+      assert.equal(result.stdout, latest === undefined ? '' : `${latest}\n`);
+    }
+  });
+}
+
+for (const harness of HARNESSES.filter(({ sandbox }) => sandbox.install.from === 'npm')) {
+  test(`latest prints nothing for ${harness.name}, which is installed from npm`, () => {
+    const result = helper(['latest', harness.name], '1.2.3\n');
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(result.stdout, '');
+  });
+}
+
+test('the reader of a fake list finds the build in its text and none in another', () => {
+  assert.equal(FAKE_LATEST.read('x\nbuild 12.3\n'), '12.3');
+  assert.equal(FAKE_LATEST.read('nothing'), undefined);
+});
+
+// 0129 R12: a secret of the host
+
+test('a secret a harness is given is printed as a line of its own, after the files and before the notes', () => {
+  const given = { ...FAKE_GIVEN, secrets: [{ name: 'FAKE_KEY', value: 'a token' }], notes: ['a note'] };
+  const lines = startLines(false, false, [FAKE_INSTALLER], () => given);
+  assert.deepEqual(lines.slice(-2), [['secret', 'FAKE_KEY', 'a token'], ['note', 'a note']]);
+  assert.equal(linesText([['secret', 'FAKE_KEY', 'a token']]), 'secret\tFAKE_KEY\ta token\n');
+});
+
+for (const value of ['zqx\twvy', 'zqx\nwvy', 'zqx\rwvy', '']) {
+  test(`a secret whose value is ${JSON.stringify(value)} is refused, without the value in the message`, () => {
+    const refused = () => linesText([['secret', 'FAKE_KEY', value]]);
+    assert.throws(refused, (error) => {
+      assert.match(error.message, /FAKE_KEY/);
+      for (const part of value.split(/[\t\n\r]/).filter((word) => word !== '')) {
+        assert.ok(!error.message.includes(part), error.message);
+      }
+      return true;
+    });
+  });
+}
+
+test('the configuration directory is $XDG_CONFIG_HOME when set and not empty, and <home>/.config otherwise', () => {
+  assert.equal(configDirectory('/home/me', '/etc/me'), '/etc/me');
+  assert.equal(configDirectory('/home/me', undefined), '/home/me/.config');
+  assert.equal(configDirectory('/home/me', ''), '/home/me/.config');
+});
+
+test('a private file is read with whether its group or others can read it, and its absence or fault is said', (
+  testContext,
+) => {
+  const directory = temporaryDirectory(testContext, 'agentrite-private-');
+  const file = join(directory, 'token');
+  writeFileSync(file, ' text \n');
+  for (const [mode, shared] of [[0o600, false], [0o400, false], [0o640, true], [0o604, true], [0o644, true]]) {
+    chmodSync(file, mode);
+    assert.deepEqual(readPrivate(file), { found: true, text: ' text \n', shared }, mode.toString(8));
+  }
+  assert.deepEqual(readPrivate(join(directory, 'missing')), { found: false });
+  const faulty = readPrivate(directory);
+  assert.equal(faulty.found, true);
+  assert.match(faulty.error, /EISDIR/);
 });

@@ -9,9 +9,13 @@ const repository = fileURLToPath(new URL('..', import.meta.url));
 const dockerfile = readFileSync(join(repository, 'container', 'Dockerfile'), 'utf-8');
 const compose = readFileSync(join(repository, 'container', 'compose.yml'), 'utf-8');
 
-// The three build arguments by which the wrapper hands the image the project's harnesses, and the variable of the
+// The four build arguments by which the wrapper hands the image the project's harnesses, and the variable of the
 // wrapper each comes from.
-const ARGUMENTS = ['HARNESS_PACKAGES', 'HARNESS_RECORD', 'HARNESS_DIRECTORIES'];
+const ARGUMENTS = ['HARNESS_PACKAGES', 'HARNESS_INSTALLS', 'HARNESS_RECORD', 'HARNESS_DIRECTORIES'];
+
+// What of a harness's install the image's files must not name: its package, or the address of its vendor's list.
+const installWord = ({ sandbox }) =>
+  sandbox.install.from === 'npm' ? sandbox.install.package : sandbox.install.latest.url;
 
 const lastStage = dockerfile.slice(dockerfile.lastIndexOf('\nFROM '));
 
@@ -22,7 +26,7 @@ function filesUnder(directory) {
 }
 
 // 0097 R4
-test('the last stage takes the harnesses as three build arguments, none with a default', () => {
+test('the last stage takes the harnesses as four build arguments, none with a default', () => {
   const lines = dockerfile.split('\n');
   for (const argument of ARGUMENTS) {
     assert.deepEqual(
@@ -33,9 +37,31 @@ test('the last stage takes the harnesses as three build arguments, none with a d
   }
 });
 
-test('the last stage installs the packages of HARNESS_PACKAGES in one npm install', () => {
-  const installs = lastStage.split('\n').filter((line) => line.includes('npm install -g'));
-  assert.deepEqual(installs, ['RUN npm install -g --no-audit --no-fund ${HARNESS_PACKAGES} \\']);
+test('the last stage installs the packages of HARNESS_PACKAGES in one npm install, when there are any', () => {
+  const lines = lastStage.split('\n');
+  const installs = lines.filter((line) => line.includes('npm install -g'));
+  assert.deepEqual(installs, ['      npm install -g --no-audit --no-fund ${HARNESS_PACKAGES} \\']);
+  assert.equal(lines[lines.indexOf(installs[0]) - 1], 'RUN if [ -n "${HARNESS_PACKAGES}" ]; then \\');
+});
+
+// 0129 R2, R9, R16: the harnesses their vendor's installer installs
+test("the last stage runs the script of each word of HARNESS_INSTALLS from a mount of the kit's harnesses/", () => {
+  const lines = lastStage.split('\n');
+  const run = lines.findIndex((line) => line.startsWith('RUN --mount='));
+  assert.notEqual(run, -1, 'a step mounts the kit');
+  assert.equal(
+    lines[run],
+    'RUN --mount=type=bind,source=${KIT_CONTAINER}/harnesses,target=/tmp/agentrite-harnesses \\',
+  );
+  assert.equal(lines[run + 1], '    for word in ${HARNESS_INSTALLS}; do \\');
+  assert.equal(
+    lines[run + 2],
+    '      sh "/tmp/agentrite-harnesses/${word%%@*}/install.sh" "${word#*@}" || exit 1; \\',
+  );
+  assert.ok(lines.indexOf('ARG KIT_CONTAINER') < run, 'KIT_CONTAINER is declared before the step');
+  assert.ok(lines.indexOf('ARG HARNESS_INSTALLS') < run, 'HARNESS_INSTALLS is declared before the step');
+  assert.ok(lines.findIndex((line) => line.includes('npm install -g')) < run, 'the packages are installed first');
+  assert.equal(lastStage.split('\n').filter((line) => line === 'ARG KIT_CONTAINER').length, 1);
 });
 
 test("the last stage records the harnesses as a label from HARNESS_RECORD, after it installed them", () => {
@@ -49,16 +75,19 @@ test("the last stage records the harnesses as a label from HARNESS_RECORD, after
 
 test('the last stage names no harness: no package, version argument or label of one', () => {
   for (const { name, sandbox } of HARNESSES) {
-    assert.ok(!dockerfile.includes(sandbox.package), sandbox.package);
+    assert.ok(!dockerfile.includes(installWord({ sandbox })), installWord({ sandbox }));
     assert.ok(!dockerfile.includes(sandbox.versionArgument), sandbox.versionArgument);
     assert.ok(!dockerfile.includes(`com.ritenoar.agentrite.${name}`), name);
   }
 });
 
-test("the base Compose file gives the three from the wrapper's own variables, and no version of a harness", () => {
+test("the base Compose file gives the four from the wrapper's own variables, and no version of a harness", () => {
   const lines = compose.split('\n').map((line) => line.trim());
+  // The packages and the installs may be empty, which ? takes and :? refuses, and the other two may not.
+  const mayBeEmpty = ['HARNESS_PACKAGES', 'HARNESS_INSTALLS'];
   for (const argument of ARGUMENTS) {
-    const given = lines.filter((line) => line.startsWith(`${argument}: \${SANDBOX_${argument}:?`));
+    const operator = mayBeEmpty.includes(argument) ? '?' : ':?';
+    const given = lines.filter((line) => line.startsWith(`${argument}: \${SANDBOX_${argument}${operator}`));
     assert.equal(given.length, 1, `${argument} comes from SANDBOX_${argument}`);
   }
   for (const { sandbox } of HARNESSES) {
@@ -103,7 +132,7 @@ const harnessNames = HARNESSES.flatMap(({ name, title, start, sandbox }) => [
   name,
   title,
   start.command,
-  sandbox.package,
+  ...(sandbox.install.from === 'npm' ? [sandbox.install.package] : []),
   sandbox.versionArgument,
 ]);
 const versionOfAHarness = new RegExp(

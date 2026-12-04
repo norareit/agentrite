@@ -649,8 +649,9 @@ test('each harness is given an effort after the model, before the permission fla
         const given = harnessNamed(harness).start.effort(level);
         const at = args.indexOf('--model=m') + 1;
         assert.deepEqual(args.slice(at, at + given.length), given, `${harness} ${headless} ${level}`);
-        assert.equal(args[at + given.length], harnessNamed(harness).start.skipPermissions);
-        assert.equal(args[at + given.length + 1], EXTRA[0]);
+        const skipped = harnessNamed(harness).start.skipPermissions[headless ? 'headless' : 'interactive'];
+        assert.deepEqual(args.slice(at + given.length, at + given.length + skipped.length), skipped);
+        assert.equal(args[at + given.length + skipped.length], EXTRA[0]);
         assert.ok(!args.includes(level), `${harness} ${headless} ${level}`);
       }
     }
@@ -838,7 +839,8 @@ test('run gives each harness in each mode the effort after the model, before the
       'which word',
     ]);
 
-    const before = ['--model=the-model', ...EFFORTS[harness], harnessNamed(harness).start.skipPermissions];
+    const mode = key.split(' ')[1] === '--headless' ? 'headless' : 'interactive';
+    const before = ['--model=the-model', ...EFFORTS[harness], ...harnessNamed(harness).start.skipPermissions[mode]];
     assert.equal(result.status, 0, result.stderr);
     assert.equal(result.stdout, started(harness, expected(before, `${UNIT_PROMPT}\n\nwhich word`)), key);
   }

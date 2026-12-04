@@ -25,17 +25,59 @@ import { opencode } from './harnesses/opencode.mjs';
  */
 
 /**
- * What a run of the sandbox gives a harness: entries `NAME=value` of the command's environment, mounts and files, and
- * the lines a start prints of what it gave.
+ * A secret of the host that a run of the sandbox gives the command as the environment variable `name`. It is given
+ * by name to `docker compose run`, so that its `value` is in no command line.
  *
- * @typedef {{ environment: string[], mounts: Mount[], files: SandboxFile[], notes: string[] }} Given
+ * @typedef {{ name: string, value: string }} Secret
+ */
+
+/**
+ * What a run of the sandbox gives a harness: entries `NAME=value` of the command's environment, mounts and files,
+ * secrets, and the lines a start prints of what it gave.
+ *
+ * @typedef {{
+ *   environment: string[],
+ *   mounts: Mount[],
+ *   files: SandboxFile[],
+ *   secrets: Secret[],
+ *   notes: string[],
+ * }} Given
+ */
+
+/**
+ * What `readPrivate` finds at an absolute path of the host: nothing, the message of what kept something there from
+ * being read, or its text, with whether the file's mode lets its group or others read it.
+ *
+ * @typedef {{ found: false } | { found: true, error: string } | { found: true, text: string, shared: boolean }} Private
  */
 
 /**
  * What a start tells a harness's `host` member besides the home: whether the project admits the local model server,
- * and a reader of the harness's own files in `container/harnesses/<name>/`, by a path relative to that directory.
+ * a reader of the harness's own files in `container/harnesses/<name>/`, by a path relative to that directory, the
+ * developer's configuration directory, and a reader of a file of the host that is meant for the developer alone.
  *
- * @typedef {{ modelServer: boolean, readKit: (path: string) => ProjectFile }} Start
+ * @typedef {{
+ *   modelServer: boolean,
+ *   readKit: (path: string) => ProjectFile,
+ *   config: string,
+ *   readPrivate: (path: string) => Private,
+ * }} Start
+ */
+
+/**
+ * How the image gets a harness. `npm` installs the package, which the registry is asked the latest version of.
+ * `installer` is a harness that its vendor's installer installs: the kit's script
+ * `container/harnesses/<name>/install.sh` installs it, given the version as its one argument. `shape` is the shape of
+ * an exact version, a regular expression that JavaScript and bash read alike, which every version given to the script
+ * is checked against first. `latest.url` is the address of the vendor's list, which the host reads with `curl`, and
+ * `latest.read` gives the latest version in its text, or none.
+ *
+ * @typedef {{ from: 'npm', package: string }
+ *   | {
+ *       from: 'installer',
+ *       shape: string,
+ *       latest: { url: string, read: (text: string) => string | undefined },
+ *     }} Install
  */
 
 /**
@@ -43,7 +85,9 @@ import { opencode } from './harnesses/opencode.mjs';
  * same members as a value, which the test that every harness implements them reads, so the two change together.
  *
  * In `start`, the prompt is the last argument. Where it is an argument of its own, a `--` stands before it, so that no
- * option before it takes it for a value.
+ * option before it takes it for a value, and where it is joined to its option, none is needed. An option the harness
+ * gives every run, as an anonymous statistics switch, is put by `interactive` and `headless` before `options`, which
+ * end with what the developer gives after `--`.
  *
  * @typedef {{
  *   name: string,
@@ -58,7 +102,7 @@ import { opencode } from './harnesses/opencode.mjs';
  *   },
  *   start: {
  *     command: string,
- *     skipPermissions: string,
+ *     skipPermissions: { interactive: string[], headless: string[] },
  *     interactive: (options: string[], prompt: string) => string[],
  *     headless: (options: string[], prompt: string) => string[],
  *     role: (role: string, file: string) => { options: string[], opening: string | undefined },
@@ -80,7 +124,7 @@ import { opencode } from './harnesses/opencode.mjs';
  *     refresh: (read: ProjectFile, standards: string) => string[],
  *   },
  *   sandbox: {
- *     package: string,
+ *     install: Install,
  *     versionArgument: string,
  *     readVersion: (printed: string) => string | undefined,
  *     updates: { environment: string[], mounts: Mount[] },
@@ -96,10 +140,15 @@ const MOUNT_FIELDS = ['from', 'path', 'target'];
 
 /**
  * The members of `Harness`, each by its path, its kind, and what it is for. A kind is `string`, `function`,
- * `strings` for a list of strings, or `records` for a list of objects that each hold exactly the string fields
- * `fields`.
+ * `strings` for a list of strings, `records` for a list of objects that each hold exactly the string fields
+ * `fields`, or `install` for an `Install`.
  *
- * @type {{ member: string, kind: 'string' | 'function' | 'strings' | 'records', purpose: string, fields?: string[] }[]}
+ * @type {{
+ *   member: string,
+ *   kind: 'string' | 'function' | 'strings' | 'records' | 'install',
+ *   purpose: string,
+ *   fields?: string[],
+ * }[]}
  */
 export const HARNESS_CONTRACT = [
   { member: 'name', kind: 'string', purpose: 'the name the commands and agentrite.json take the harness by' },
@@ -128,9 +177,14 @@ export const HARNESS_CONTRACT = [
   },
   { member: 'start.command', kind: 'string', purpose: 'the command that starts the harness' },
   {
-    member: 'start.skipPermissions',
-    kind: 'string',
-    purpose: 'the flag that ends the questions of the harness about permissions',
+    member: 'start.skipPermissions.interactive',
+    kind: 'strings',
+    purpose: 'the options that end the questions of the harness about permissions in a session',
+  },
+  {
+    member: 'start.skipPermissions.headless',
+    kind: 'strings',
+    purpose: 'the options that end them in a headless run, none for a harness that asks none there',
   },
   {
     member: 'start.interactive',
@@ -181,9 +235,11 @@ export const HARNESS_CONTRACT = [
   },
   { member: 'instructions.refresh', kind: 'function', purpose: 'the notices refresh prints for that file' },
   {
-    member: 'sandbox.package',
-    kind: 'string',
-    purpose: 'the npm package the image installs, and that the registry is asked the latest version of',
+    member: 'sandbox.install',
+    kind: 'install',
+    purpose:
+      'how the image installs the harness: an npm package, which the registry is asked the latest version of, or ' +
+      "the vendor's installer, with the shape of a version and where the latest is learned",
   },
   {
     member: 'sandbox.versionArgument',
