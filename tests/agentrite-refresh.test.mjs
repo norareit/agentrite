@@ -1209,7 +1209,8 @@ test('refresh refuses a role file without front matter, and writes nothing', (te
     result.stderr,
     'agentrite: rules/reviewer.md has no front matter that a role file must open with. It must be a line ---, ' +
       'then either the line description: <text>, or the line description: >- followed by the text on lines ' +
-      'indented by two spaces, then a line ---\n',
+      'indented by two spaces, then optionally the line parallelizable: true or parallelizable: false, ' +
+      'then a line ---\n',
   );
   for (const path of KIT_OWNED) assert.equal(read(path), before[path], path);
 });
