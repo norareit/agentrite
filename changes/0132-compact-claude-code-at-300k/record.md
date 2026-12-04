@@ -1,0 +1,31 @@
+---
+kind: task
+status: draft
+timestamp: 2026-12-04T18:34:51Z
+---
+
+# Compact Claude Code at 300k
+
+Claude Code runs Sonnet with a context window of a million tokens and compacts only near its end. The implementer runs
+of 0127 and 0129 in the sandbox let the context grow to about 365k, and every call re-reads the whole context: the run
+of 0127 processed 73M input tokens in 369 calls and that of 0129 42M in 234 calls. What the implementer needs to go on
+is on disk, in the ticked tasks of `plan.md`, the commits and `record.md`, so a summary loses little that matters.
+
+This task makes every Claude Code session in this repository, on the host and in a unit run of the sandbox, compact as
+if its window held 300k tokens. Claude Code reads the variable `CLAUDE_CODE_AUTO_COMPACT_WINDOW` for that, which
+version 2.1.336 was checked to hold. The sandbox restricts no source of settings, so the project's settings reach a
+unit run through its clone. The setting is this repository's own and not the kit's: no project that installs the kit
+gets it.
+
+The work:
+
+* add `.claude/settings.json`, holding `"CLAUDE_CODE_AUTO_COMPACT_WINDOW": "300000"` under `env` and nothing else
+* change the row of `.claude/` in "What the repository holds besides the package" of `CONTRIBUTING.md` so that it
+  names the project's settings of Claude Code beside the role wrappers and the `/release` skill
+
+## Log
+
+- 2026-12-04T18:34:51Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, wrote the record. The status is
+  `draft`
+
+## Amendments
