@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: draft
+status: approved
 timestamp: 2026-12-03T17:40:29Z
 ---
 
@@ -58,5 +58,6 @@ timestamp: 2026-12-03T17:40:29Z
 - 2026-12-04T14:40:46Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, settled the second delta spec review's
   finding on the human's decision. F1 accepted: the context says that a run without a login prints an `error` and a
   failed `result` line, rather than every run that fails before its session starts. The status is `draft`
+- 2026-12-04T14:40:46Z [human] approved the spec. The status is `approved`
 
 ## Amendments
