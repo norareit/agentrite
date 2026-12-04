@@ -427,7 +427,7 @@ repository, into which the working tree's kit is installed from the tarball of `
 ## Verification
 
 - [x] `npm test` passes
-- [ ] `npm run check-changes` passes after the commits
+- [x] `npm run check-changes` passes after the commits
 - [ ] For a project of `claude`, `opencode` and `codex`, a scratch project initialized with the working tree's kit
   before and after this unit gets the same files, `agentrite run` prints the same command line for each harness, and
   a start of its sandbox prints the same lines and gives `docker compose run` the same arguments (R16)
