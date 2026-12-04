@@ -155,6 +155,21 @@ export function wrapperBody(path) {
 }
 
 /**
+ * The opening words of a prompt that starts a run in a role, for a harness with no option that starts a session as
+ * one of its agents: they name the role and its file.
+ *
+ * @param {string} role
+ * @param {string} file
+ * @returns {string}
+ */
+export function openingWords(role, file) {
+  return (
+    `You act as the ${role}. Read \`${file}\` in the project root and follow it: ` +
+    'it is the instruction of your role.'
+  );
+}
+
+/**
  * True when `text` is `opening`, then the body the kit writes for the path its first backtick opens, then
  * `closing`. A path that holds a space may be wrapped at it, so a line break in the path is read as a space.
  *

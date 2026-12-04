@@ -7,7 +7,7 @@ import {
   pathsLacked,
   STANDARDS_PATH,
 } from '../agentrite-instructions.mjs';
-import { isWrapperBody, wrapperBody, wrapWords } from '../agentrite-roles.mjs';
+import { isWrapperBody, openingWords, wrapperBody, wrapWords } from '../agentrite-roles.mjs';
 
 /**
  * @typedef {import('../agentrite-headless.mjs').Followed} Followed
@@ -260,12 +260,7 @@ export const codex = {
     interactive: (options, prompt) => [...options, '--', prompt],
     headless: (options, prompt) => ['exec', ...options, '--', prompt],
     // Codex has no option that starts a session as one of its agents, so the prompt opens with the role.
-    role: (role, file) => ({
-      options: [],
-      opening:
-        `You act as the ${role}. Read \`${file}\` in the project root and follow it: ` +
-        'it is the instruction of your role.',
-    }),
+    role: (role, file) => ({ options: [], opening: openingWords(role, file) }),
     // Codex has no option for the effort: `-c` sets its configuration key for the one run.
     effort: (level) => ['-c', `model_reasoning_effort=${level}`],
   },

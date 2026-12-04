@@ -286,9 +286,9 @@ from the tarball of `npm pack`, set up with `npx agentrite init` naming `claude`
 
 ### The opening words, written once
 
-- [ ] In `tests/agentrite-roles.test.mjs`, add a case of `openingWords('planner', 'roles/planner.md')` giving the
+- [x] In `tests/agentrite-roles.test.mjs`, add a case of `openingWords('planner', 'roles/planner.md')` giving the
   text Codex's `start.role` gives today, and keep Codex's case of `start.role` as it is (R4)
-- [ ] Move the text into `openingWords` of `scripts/agentrite-roles.mjs`, with Codex calling it, and run `npm test`
+- [x] Move the text into `openingWords` of `scripts/agentrite-roles.mjs`, with Codex calling it, and run `npm test`
   with no expected output of Codex's changed (R4)
 
 ### The contract and the sandbox, for the four harnesses there are
@@ -460,7 +460,7 @@ from the tarball of `npm pack`, set up with `npx agentrite init` naming `claude`
 ## Commit Points
 
 - [x] `feature-0130 Plan Antigravity CLI as a harness`: `plan.md` and the planner's entry in `record.md`
-- [ ] `feature-0130 Write the opening words of a run in a role once`: the move out of Codex's module and its test. No
+- [x] `feature-0130 Write the opening words of a run in a role once`: the move out of Codex's module and its test. No
   command's behavior changes
 - [ ] `feature-0130 Widen the harness contract for a harness of its latest release`: the form `latest`, `inLogs`, the
   mount points under a log directory, the helper, the wrapper and their tests. No command's behavior changes for a

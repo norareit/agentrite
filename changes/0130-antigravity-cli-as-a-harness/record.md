@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: approved
+status: in-progress
 timestamp: 2026-12-03T17:40:29Z
 ---
 
@@ -69,5 +69,7 @@ timestamp: 2026-12-03T17:40:29Z
   the form of the download and the form of a `Stop` hook from the vendor. The plan refuses a project's compose file that
   gives `AGY_VERSION`, as the way a project cannot hold a version, and shows a subagent's step on its `DONE` line. The
   status is `approved`
+- 2026-12-04T21:05:00Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, began the work on
+  `feature-0130-antigravity-cli-as-a-harness`. The status is `in-progress`
 
 ## Amendments

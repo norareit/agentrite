@@ -7,6 +7,7 @@ import { harnessesWithAgent, plannedFiles, wrapperDirectories } from '../scripts
 import {
   isKitWrapper,
   isWrapperBody,
+  openingWords,
   parseRoleFrontMatter,
   readRoles,
   ROLE_NAMES,
@@ -465,4 +466,14 @@ test('each role file of the kit holds parallelizable, true for the reviewer alon
     assert.equal(parseRoleFrontMatter(text).parallelizable, false, file);
     assert.ok(!text.includes('parallelizable'), file);
   }
+});
+
+// R4 of unit 0130: the opening words of a run in a role are written once, for the harnesses that have no option
+// that starts a session as an agent.
+test('openingWords names the role and its file', () => {
+  assert.equal(
+    openingWords('planner', 'roles/planner.md'),
+    'You act as the planner. Read `roles/planner.md` in the project root and follow it: it is the instruction of ' +
+      'your role.',
+  );
 });
