@@ -887,16 +887,17 @@ npx agentrite orchestrate <unit> [--definition <file>] [--resume [--prompt <text
 ```
 
 Takes an approved unit through its roles, from the project root, by the definition that `orchestrator` in
-`agentrite.json` names: it runs each step as `agentrite run` with `--headless`, one at a time, and ends when every
-item of the definition has run or a step stops the run. With `--resume`, it resumes the latest run of the unit, which
-stopped for the human, as "How a run ends" in `ORCHESTRATOR.md` gives. Run with no argument, it prints its usage.
+`agentrite.json` names: it runs each step as `agentrite run` with `--headless`, one at a time, except the steps of a
+group, which it runs at the same time, and ends when every item of the definition has run or a step stops the run.
+With `--resume`, it resumes the latest run of the unit, which stopped for the human, as "How a run ends" in
+`ORCHESTRATOR.md` gives. Run with no argument, it prints its usage.
 
 | Argument or option    | What it is                                                                                                 |
 |-----------------------|------------------------------------------------------------------------------------------------------------|
 | `<unit>`              | A directory of `changes/`, by its name or by the four digits its name opens with                           |
 | `--definition <file>` | Runs this definition, relative to the project root or absolute. Also `--definition=<file>`                 |
 | `--resume`            | Resumes the latest run of the unit, which stopped for the human. See "How a run ends" in `ORCHESTRATOR.md` |
-| `--prompt <text>`     | With `--resume`, the human's words to the step it reruns. Also `--prompt="<text>"`                         |
+| `--prompt <text>`     | With `--resume`, the human's words to every step it reruns. Also `--prompt="<text>"`                       |
 | `--skip-permissions`  | Passed to the `agentrite run` of every step. The option belongs in the sandbox                             |
 | `--follow`            | Prints each step's messages and tool calls while it runs. See "How a run ends" in `ORCHESTRATOR.md`        |
 
@@ -910,6 +911,10 @@ It refuses, starts nothing, writes nothing and exits 1 when:
 * the definition has a step of the review-merger that no reviewer step directly precedes in its list of steps, or a
   reviewer step that the review-merger merges and that holds `stopWhen`. It names the `role` of the step of the
   review-merger, or the `stopWhen`, as it does any fault of the definition
+* the definition has a group of fewer than two steps, a group that holds a repeat or a group, a step of a group whose
+  role does not say that it is parallelizable, two steps of a group with the same role, harness and model, or a group
+  of two or more reviewer steps that no step of the review-merger directly follows. It names the group, as it does
+  any fault of the definition
 * `changes/` holds no directory for the unit, or more than one for its digits
 * the unit's status is not `approved`. It names the status, and says that a run starts the work of an approved unit.
   For a `draft` unit it also says that the record read in this checkout is `draft`, and that a unit not yet approved

@@ -4,7 +4,14 @@ import { test } from 'node:test';
 import { claude as claudeHarness } from '../scripts/harnesses/claude.mjs';
 import { codex as codexHarness } from '../scripts/harnesses/codex.mjs';
 import { opencode as opencodeHarness } from '../scripts/harnesses/opencode.mjs';
-import { askAgainRequest, outcomeRequest, readOutcome, RESUMED, resumeWords } from '../scripts/agentrite-outcome.mjs';
+import {
+  askAgainRequest,
+  outcomeRequest,
+  readOutcome,
+  readOutcomeText,
+  RESUMED,
+  resumeWords,
+} from '../scripts/agentrite-outcome.mjs';
 
 // R15
 
@@ -832,4 +839,12 @@ test('codex: a retry it recovered from gives no error, and the failed run of the
   assert.deepEqual(codexHarness.headless.errors(recovered), []);
   assert.deepEqual(codexHarness.headless.errors(FAILED_RUN.join('\n')), ['unexpected status 401 Unauthorized: ...']);
   assert.deepEqual(codexHarness.headless.errors(''), []);
+});
+
+test('the text of an outcome block reads as the block does, and a text that is not of the form says why', () => {
+  assert.deepEqual(readOutcomeText(EXAMPLE_BLOCK), { kind: 'outcome', outcome: EXAMPLE, text: EXAMPLE_BLOCK });
+  const malformed = readOutcomeText('{');
+  assert.equal(malformed.kind, 'malformed');
+  assert.match(malformed.fault, /^the block is not JSON: /);
+  assert.equal(readOutcomeText('[]').kind, 'malformed');
 });

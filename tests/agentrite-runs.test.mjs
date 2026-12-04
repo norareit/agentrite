@@ -239,7 +239,7 @@ test('a state.json that is not of the form the orchestrator writes is refused, n
   refuses(
     JSON.stringify({ ...withKey('extra', 1) }),
     `${STATE_FILE}: extra is no key of state.json. state.json holds unit, definition, branch, resumes, at, running, ` +
-      'warnings, sessions and ended',
+      'warnings, group, sessions and ended',
   );
   const { unit, ...withoutUnit } = withKey('at', null);
   refuses(JSON.stringify(withoutUnit), `${STATE_FILE}: unit is missing. It must hold a string that is not empty`);
@@ -309,6 +309,38 @@ test('warnings that are not of the form are refused at their place', () => {
     [{ steps: [0], commits: [''], paths: [], more: 0 }],
     'warnings[0].commits[0] is "". It must hold a string that is not empty',
   );
+});
+
+// 0127 R24: the last group a run ran
+
+const GROUP_STATE = {
+  item: 0,
+  round: null,
+  index: null,
+  commit: 'a'.repeat(40),
+  steps: [
+    { number: 0, ran: true, stop: 'questions', until: null, outcome: '{}' },
+    { number: 1, ran: false, stop: null, until: false, outcome: null },
+  ],
+};
+
+test('the group of state.json is accepted as written, as null, and as missing in a run from before it', () => {
+  assert.doesNotThrow(() => read({ group: GROUP_STATE }));
+  assert.doesNotThrow(() => read({ group: { ...GROUP_STATE, commit: null, round: { at: 1, of: 2 }, index: 0 } }));
+  assert.doesNotThrow(() => read({ group: null }));
+  assert.doesNotThrow(() => read({}));
+});
+
+test('a group that is not of the form is refused at its place', () => {
+  const refused = (group, message) =>
+    refusesRun({ state: stateText({ group }), definition: DEFAULT }, `${STATE_FILE}: ${message}`);
+  refused('x', 'group is "x". It must hold an object of item, round, index, commit, steps');
+  refused({ ...GROUP_STATE, commit: '' }, 'group.commit is "". It must hold a string that is not empty');
+  refused(
+    { ...GROUP_STATE, steps: [{ ...GROUP_STATE.steps[0], ran: 'yes' }] },
+    'group.steps[0].ran is "yes". It must hold true or false',
+  );
+  refused({ ...GROUP_STATE, steps: 'x' }, 'group.steps is "x". It must hold a list of the steps of the group');
 });
 
 // Unit 0110, R8, R9: the error of an end

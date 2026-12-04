@@ -90,6 +90,8 @@ import {
   exitStatus,
   followedLine,
   framedOutput,
+  groupResume,
+  groupState,
   isSession,
   openingLine,
   plainOutput,
@@ -2610,6 +2612,73 @@ function checkRunBranch(run, ran, checked) {
   throw new Error(`the latest run, ${run}/, ${was}, and ${now}. A resume runs on the branch of the run it resumes`);
 }
 
+/** The form of a commit that is passed to git from a `state.json`, which keeps an option out of its arguments. */
+const COMMIT_FORM = /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/;
+
+/**
+ * Whether a file outside the unit's directory differs between the commit a group started on and `HEAD`, which is also
+ * so when that commit cannot be read: a commit that is missing, not of the form of one, or not found, and a project
+ * that is no git repository.
+ *
+ * @param {string} root
+ * @param {string} directory the unit's directory name in `changes/`
+ * @param {string | null} commit
+ * @returns {boolean}
+ */
+function codeChangedSince(root, directory, commit) {
+  if (commit === null || !COMMIT_FORM.test(commit)) return true;
+  try {
+    const prefix = repositoryPrefix(root);
+    if (prefix === null) return true;
+    const changed = gitOutput(root, [
+      'diff-tree',
+      '-r',
+      '-z',
+      '--name-only',
+      '--no-commit-id',
+      '--no-renames',
+      '--no-relative',
+      '--ignore-submodules=none',
+      '--no-ext-diff',
+      '--no-textconv',
+      commit,
+      'HEAD',
+    ]);
+    return filesOutside(changed, prefix, directory).length > 0;
+  } catch {
+    return true;
+  }
+}
+
+/**
+ * What a resume of a run that stopped at a step of a group reruns, or `undefined` when the run did not stop at one: the
+ * group's resume, which steps it keeps and the numbers of all, and the steps it reruns, for the opening line.
+ *
+ * @param {string} root
+ * @param {string} directory
+ * @param {import('./agentrite-runs.mjs').RunState} state
+ * @param {import('./agentrite-definition.mjs').Definition} definition
+ * @returns {{
+ *   resume: import('./agentrite-orchestrate.mjs').GroupResume,
+ *   reruns: Pick<import('./agentrite-orchestrate.mjs').Planned, 'number' | 'round' | 'step'>[],
+ * } | undefined}
+ */
+function groupResumeOf(root, directory, state, definition) {
+  const { at, group } = state;
+  if (at === null || at.place === undefined || at.place === null || group === undefined || group === null) {
+    return undefined;
+  }
+  if (group.item !== at.item || group.index !== at.index || group.round?.at !== at.round?.at) return undefined;
+  const resume = groupResume(group.steps, codeChangedSince(root, directory, group.commit));
+  const entry = definition.steps[group.item];
+  const member = 'repeat' in entry ? entry.repeat.steps[group.index ?? 0] : entry;
+  if (!('parallel' in member)) return undefined;
+  const reruns = member.parallel.steps.flatMap((step, place) =>
+    resume.kept.has(place) ? [] : [{ number: resume.numbers[place], round: at.round ?? undefined, step }],
+  );
+  return { resume, reruns };
+}
+
 /**
  * Prepares the resume of the latest run of the unit on the variant of the branch checked out, which must have
  * stopped for the human, refusing what a resume refuses, and writing nothing. The resume runs the stopped run's
@@ -2661,6 +2730,20 @@ function prepareResume(root, { unit, definition: given }) {
     throw new Error(`the latest run, ${run}/, is ${runState}: ${detail}\n${RESUME_TAKES}`);
   }
   checkRunBranch(run, state.branch ?? null, branch);
+  const resumedGroup = groupResumeOf(root, directory, state, definition);
+  if (resumedGroup !== undefined) {
+    return {
+      directory,
+      branch,
+      path: state.definition,
+      text: texts.definition,
+      definition,
+      from: resumePosition({ ...state.at, asked: false }, state.sessions, resumedGroup.resume),
+      sessions: state.sessions,
+      resumes: name,
+      opening: openingLine(run, resumedGroup.reruns),
+    };
+  }
   const asked = isAskAgain(definition, state.at, step.role, readdirSync(resolve(root, run)));
   const from = resumePosition({ ...state.at, asked }, state.sessions);
   return {
@@ -2816,12 +2899,13 @@ async function runPrepared(root, prepared, { skipPermissions, follow, prompt: wo
   /** @type {string[]} */ const warningFrames = [];
   const recordPath = `changes/${directory}/record.md`;
   /** @type {import('./agentrite-tree-check.mjs').Snapshot | null} */ let groupStart = null;
+  /** @type {import('./agentrite-orchestrate.mjs').GroupState | null} */ let group = null;
   // The place of each step of a group that runs, by its number, in the form of `at`.
   /** @type {Map<number, object>} */ const runningAt = new Map();
   // The record holds the digests of the bytes written, taken of what is written and not of a file read back.
   const writeState = (/** @type {object | null} */ ended) => {
     const running = [...runningAt.values()];
-    const held = { unit: directory, definition: path, branch, resumes, at, running, warnings, sessions, ended };
+    const held = { unit: directory, definition: path, branch, resumes, at, running, warnings, group, sessions, ended };
     const content = `${JSON.stringify(held, null, 2)}\n`;
     write('state.json', content);
     mkdirSync(records, { recursive: true });
@@ -2930,6 +3014,7 @@ async function runPrepared(root, prepared, { skipPermissions, follow, prompt: wo
     if (failure !== undefined) throw failure;
     const status = exitStatus(end);
     stopHeartbeat();
+    group = groupState(ran, end, groupStart?.head ?? null);
     writeState({ status, line: endLine(end), error: endError(end) });
     const last = /** @type {number} */ (ran.at(-1)?.planned.number);
     const stopped = end.kind === 'complete' ? last : end.ran.planned.number;

@@ -6,9 +6,12 @@ import {
   endReport,
   followedText,
   framedOutput,
+  groupResume,
+  groupState,
   OPENING_RULE,
   orchestrate,
   plainOutput,
+  ranTable,
   timedItems,
 } from '../scripts/agentrite-orchestrate.mjs';
 import { spawnSync } from 'node:child_process';
@@ -408,8 +411,7 @@ async function untilIt(condition) {
 
 const runOf = (base) => {
   const directory = join(base, '.orchestrator', UNIT);
-  const [name] = readdirSync(directory);
-  return join(directory, name);
+  return join(directory, readdirSync(directory).sort().at(-1));
 };
 
 test('both steps of a group start before either ends, and state.json lists them', async (testContext) => {
@@ -483,6 +485,7 @@ test('a step of a group past its time limit is ended while the other ends on its
 
 const SCRIPT = join(import.meta.dirname, '..', 'scripts', 'agentrite.mjs');
 const RULE = '!'.repeat(80);
+const FIRST_RUN = Date.parse('2026-10-21T10:00:00Z');
 const OPENING = `!!!! agentrite warning ${'!'.repeat(80 - '!!!! agentrite warning '.length)}`;
 
 function inRepository(testContext) {
@@ -504,8 +507,11 @@ function inRepository(testContext) {
     control.answer(slot, slot === 'b' ? opencodePrinted(responseOf(DONE)) : claudePrinted(responseOf(DONE)));
   }
   const stateOf = () => JSON.parse(readFileSync(join(runOf(control.base), 'state.json'), 'utf-8'));
-  const run = () => control.agentrite('orchestrate', '0029', '--definition', 'definitions/group.json');
-  return { ...control, git, stateOf, run };
+  const run = () => control.agentriteAt(FIRST_RUN, 'orchestrate', '0029', '--definition', 'definitions/group.json');
+  // A resume that starts `minute` minutes after the first run, since runs of one second share a directory.
+  const resume = (minute, ...words) =>
+    control.agentriteAt(FIRST_RUN + minute * 60_000, 'orchestrate', '0029', '--resume', ...words);
+  return { ...control, git, stateOf, run, resume };
 }
 
 const occurrences = (text, part) => text.split(part).length - 1;
@@ -575,4 +581,298 @@ test('a file written under .reviews gives no warning, and nor does a path change
   assert.equal(result.status, 0, result.stderr);
   assert.ok(!result.stdout.includes(RULE), result.stdout);
   assert.deepEqual(stateOf().warnings, []);
+});
+
+// 0127 R24: which steps of a group a resume reruns, and how it runs them.
+
+const outcomeText = (overrides = {}) => JSON.stringify({ ...DONE, ...overrides }, null, 2);
+const groupStep = (number, overrides = {}) => ({
+  number,
+  ran: true,
+  stop: null,
+  until: null,
+  outcome: outcomeText(),
+  ...overrides,
+});
+
+test('after a stop by a step the resume reruns the steps that stopped the run and keeps the others', () => {
+  const steps = [groupStep(4, { outcome: 'kept 4' }), groupStep(5, { stop: 'questions' }), groupStep(6)];
+  assert.deepEqual(groupResume(steps, false), {
+    numbers: [4, 5, 6],
+    kept: new Map([
+      [0, 'kept 4'],
+      [2, steps[2].outcome],
+    ]),
+  });
+});
+
+test('after a repeat ran out the resume reruns the steps whose outcome kept until from holding', () => {
+  const steps = [
+    groupStep(0, { until: true, outcome: 'zero' }),
+    groupStep(1, { until: false }),
+    groupStep(2, { until: true }),
+  ];
+  const { numbers, kept } = groupResume(steps, false);
+  assert.deepEqual(numbers, [0, 1, 2]);
+  assert.deepEqual([...kept.keys()], [0, 2]);
+});
+
+test('the resume keeps nothing when the code changed, and none when no step is one to rerun', () => {
+  const stopped = [groupStep(0), groupStep(1, { stop: 'questions' })];
+  assert.equal(groupResume(stopped, true).kept.size, 0);
+  assert.equal(groupResume([groupStep(0), groupStep(1)], false).kept.size, 0);
+});
+
+test('a step with no outcome to keep is rerun', () => {
+  const steps = [groupStep(0, { outcome: null }), groupStep(1, { stop: 'none', outcome: null })];
+  assert.equal(groupResume(steps, false).kept.size, 0);
+});
+
+test('groupState gives the places of the last group with each its own number, stop, until and outcome', async () => {
+  const noBlock = result({ response: 'No block.', session: 'session-a' });
+  const run = await started({ steps: [group(reviewer('a'), reviewer('b')), merger()] });
+  await run.settle(0, noBlock);
+  await run.settle(1, withFindings(MINOR));
+  await run.settle(2, done({ questions: ['Which?'] }));
+  const { ran, end } = await run.finished;
+  assert.equal(end.by, 'questions');
+  const state = groupState(ran, end, 'f'.repeat(40));
+  assert.equal(state.commit, 'f'.repeat(40));
+  assert.deepEqual([state.item, state.round, state.index], [0, null, null]);
+  assert.deepEqual(
+    state.steps.map(({ number, ran: didRun, stop, until }) => [number, didRun, stop, until]),
+    [
+      [0, true, 'questions', null],
+      [1, true, null, null],
+    ],
+  );
+  assert.equal(JSON.parse(state.steps[1].outcome).findings.length, 1);
+});
+
+test('a resume reruns the steps of a group under their numbers and keeps the others, the group judged', async () => {
+  const kept = outcomeText({ summary: 'Kept.' });
+  const position = {
+    item: 0,
+    round: undefined,
+    index: undefined,
+    number: 2,
+    sessions: new Map(),
+    group: { numbers: [0, 1], kept: new Map([[0, kept]]) },
+  };
+  const control = controlled();
+  const finished = orchestrate({ steps: [group(reviewer('a'), reviewer('b')), merger()] }, control.effects, position);
+  await delay(5);
+  assert.deepEqual(control.events, ['started 1']);
+  await control.settle(1, done());
+  await control.settle(2, done());
+  const { ran, end } = await finished;
+  assert.deepEqual(end, { kind: 'complete' });
+  assert.deepEqual(
+    ran.map(({ planned, kept: isKept }) => [planned.number, planned.rerun, isKept === true]),
+    [
+      [0, false, true],
+      [1, true, false],
+      [2, false, false],
+    ],
+  );
+  assert.equal(ran[0].reading.outcome.summary, 'Kept.');
+  assert.match(ranTable(ran), /^0 +reviewer +opencode +a +kept$/m);
+  assert.deepEqual(control.events, ['started 1', 'ended 1', 'group ended 1', 'started 2', 'ended 2']);
+});
+
+test('a kept step stands with its outcome in the judging of the group and in until', async () => {
+  const kept = outcomeText({ findings: [BLOCKING] });
+  const position = {
+    item: 0,
+    round: { at: 1, of: 1 },
+    index: 0,
+    number: 2,
+    sessions: new Map(),
+    group: { numbers: [0, 1], kept: new Map([[0, kept]]) },
+  };
+  const control = controlled();
+  const definition = {
+    steps: [{ repeat: { times: 1, until: 'no-blocking-findings', steps: [group(reviewer('a'), reviewer('b'))] } }],
+  };
+  const finished = orchestrate(definition, control.effects, position);
+  await delay(5);
+  await control.settle(1, done());
+  const { end } = await finished;
+  assert.equal(end.kind, 'ran-out');
+  assert.deepEqual(
+    end.unheld.map(({ planned }) => planned.number),
+    [0],
+  );
+});
+
+test('the asks again of the rerun steps are numbered after the highest number of the group', async () => {
+  const position = {
+    item: 0,
+    round: undefined,
+    index: undefined,
+    number: 3,
+    sessions: new Map(),
+    group: { numbers: [0, 1, 2], kept: new Map([[0, outcomeText()]]) },
+  };
+  const control = controlled();
+  const finished = orchestrate(
+    { steps: [group(reviewer('a'), reviewer('b'), reviewer('c'))] },
+    control.effects,
+    position,
+  );
+  await delay(5);
+  await control.settle(1, result({ response: 'No block.', session: 'session-b' }));
+  await control.settle(2, done());
+  assert.deepEqual(control.events.slice(-2), ['group ended 1,2', 'started 3 again']);
+  await control.settle(3, done());
+  const { ran } = await finished;
+  assert.deepEqual(
+    ran.map(({ planned }) => [planned.number, planned.asked]),
+    [
+      [0, false],
+      [1, false],
+      [2, false],
+      [3, true],
+    ],
+  );
+});
+
+// 0127 R24 end to end: a run stopped at a step of a group, resumed.
+
+const QUESTIONS = { ...DONE, questions: ['Which one?'] };
+const WORDS = 'Take the second reading.';
+
+const answers = (answer, { a = DONE, b = DONE, m = DONE }) => {
+  answer('a', claudePrinted(responseOf(a)));
+  answer('b', opencodePrinted(responseOf(b)));
+  answer('m', claudePrinted(responseOf(m)));
+};
+
+const callCount = (calls) => calls().length;
+
+test('a resume reruns the step that stopped the run under its number, keeps the other and runs the merger', (t) => {
+  const { base, answer, calls, stateOf, run, resume } = inRepository(t);
+  answers(answer, { b: QUESTIONS });
+  assert.equal(run().status, 3);
+  const stopped = stateOf();
+  assert.equal(stopped.group.steps[0].ran, true);
+  assert.equal(stopped.group.steps[1].stop, 'questions');
+  assert.match(stopped.group.commit, /^[0-9a-f]{40}$/);
+  answers(answer, {});
+
+  const result = resume(1, '--prompt', WORDS);
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(callCount(calls), 4, 'step 1 and the merger ran, step 0 did not');
+  const [, , rerun, merger] = calls();
+  assert.ok(rerun.prompt.includes(`slot=b`) && rerun.prompt.includes(WORDS), rerun.prompt);
+  assert.ok(merger.prompt.includes('slot=m') && !merger.prompt.includes(WORDS));
+  const lines = result.stdout.split('\n');
+  assert.match(lines[0], /^Resuming the run \.orchestrator\/.+\/ at step 1, reviewer, opencode, gpt$/);
+  assert.ok(lines.includes('step 1, reviewer, opencode, gpt: started'), result.stdout);
+  assert.ok(!lines.some((line) => line.startsWith('step 0, ')), 'a kept step prints no line of its own');
+  assert.match(result.stdout, /^0 +reviewer +claude +opus +kept$/m);
+  assert.match(result.stdout, /^2 +review-merger +claude +opus +\d+m \d\ds$/m);
+  const { group, resumes } = stateOf();
+  assert.ok(resumes.startsWith('2'), 'the run names the one it resumes');
+  assert.deepEqual(
+    group.steps.map(({ number, ran }) => [number, ran]),
+    [
+      [0, false],
+      [1, true],
+    ],
+  );
+  assert.ok(existsSync(join(runOf(base), '01-reviewer.outcome.json')));
+  assert.ok(!existsSync(join(runOf(base), '00-reviewer.outcome.json')));
+});
+
+test('a commit outside the unit directory before the resume reruns every step of the group', (t) => {
+  const { base, answer, calls, git, run, resume } = inRepository(t);
+  answers(answer, { b: QUESTIONS });
+  assert.equal(run().status, 3);
+  writeFileSync(join(base, 'other.txt'), 'changed code\n');
+  git('add', 'other.txt');
+  git('commit', '--quiet', '-m', 'Change the code');
+  answers(answer, {});
+
+  const result = resume(1, '--prompt', WORDS);
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(callCount(calls), 5, 'both steps of the group and the merger ran again');
+  const [, , first, second] = calls();
+  assert.ok(first.prompt.includes(WORDS) && second.prompt.includes(WORDS));
+  const [opening] = result.stdout.split('\n');
+  assert.match(opening, / at step 0, reviewer, claude, opus; step 1, reviewer, opencode, gpt$/);
+  assert.ok(!result.stdout.includes('kept'), result.stdout);
+});
+
+test('a resume that stops at the group again is resumed in turn with the same numbers', (t) => {
+  const { base, answer, calls, stateOf, run, resume } = inRepository(t);
+  answers(answer, { b: QUESTIONS });
+  assert.equal(run().status, 3);
+  const firstResume = resume(1);
+  assert.equal(firstResume.status, 3, firstResume.stderr);
+  assert.equal(callCount(calls), 3, 'only the step that stopped ran again');
+  assert.deepEqual(
+    stateOf().group.steps.map(({ number, ran }) => [number, ran]),
+    [
+      [0, false],
+      [1, true],
+    ],
+  );
+  answers(answer, {});
+
+  const result = resume(2);
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(callCount(calls), 5);
+  assert.match(result.stdout.split('\n')[0], / at step 1, reviewer, opencode, gpt$/);
+  assert.match(result.stdout, /^0 +reviewer +claude +opus +kept$/m);
+  assert.ok(existsSync(join(runOf(base), '01-reviewer.outcome.json')));
+  assert.ok(existsSync(join(runOf(base), '02-review-merger.outcome.json')));
+});
+
+test('a repeat that ran out after a group is resumed by rerunning the steps that kept until from holding', (t) => {
+  const { base, write, read, agentrite, answer, calls, stateOf, git, run, resume } = inRepository(t);
+  const settings = JSON.parse(read('agentrite.json'));
+  settings.roles.checker = 'rules/checker.md';
+  write('agentrite.json', JSON.stringify(settings, null, 2));
+  write('rules/checker.md', '---\ndescription: Checks one thing.\nparallelizable: true\n---\n\n# Checker\n');
+  assert.equal(agentrite('refresh').status, 0);
+  git('add', '-A');
+  git('commit', '--quiet', '-m', 'Add the checker');
+  const checker = (harness, model, slot) => ({ role: 'checker', harness, model, prompt: `Check, slot=${slot}.` });
+  const definition = {
+    steps: [
+      {
+        repeat: {
+          times: 1,
+          until: 'no-blocking-findings',
+          steps: [{ parallel: { steps: [checker('claude', 'opus', 'a'), checker('opencode', 'gpt', 'b')] } }],
+        },
+      },
+    ],
+  };
+  write('definitions/group.json', JSON.stringify(definition));
+  answers(answer, { b: { ...DONE, findings: [BLOCKING] } });
+
+  const stopped = run();
+
+  assert.equal(stopped.status, 3, stopped.stderr);
+  assert.deepEqual(
+    stateOf().group.steps.map(({ stop, until }) => [stop, until]),
+    [
+      [null, true],
+      [null, false],
+    ],
+  );
+  answers(answer, {});
+
+  const result = resume(1, '--prompt', WORDS);
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(callCount(calls), 3, 'only the step whose outcome kept until from holding ran again');
+  assert.ok(calls()[2].prompt.includes('slot=b') && calls()[2].prompt.includes(WORDS));
+  assert.match(result.stdout, /^0 +checker +claude +opus +kept$/m);
+  assert.ok(existsSync(join(runOf(base), '01-checker.outcome.json')));
 });

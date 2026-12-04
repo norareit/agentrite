@@ -209,7 +209,17 @@ export function readOutcome(response) {
   const marked = fencedBlocks(response).filter((block) => block.info.split(/\s/)[0] === 'json');
   if (marked.length === 0) return { kind: 'none' };
   if (marked.length > 1) return { kind: 'several', count: marked.length };
-  const text = marked[0].content;
+  return readOutcomeText(marked[0].content);
+}
+
+/**
+ * How the text of an outcome block reads, as a run keeps it in an outcome file or in its `state.json`: JSON of the form
+ * of an outcome, or the fault that says it is not.
+ *
+ * @param {string} text
+ * @returns {Reading}
+ */
+export function readOutcomeText(text) {
   /** @type {unknown} */ let value;
   try {
     value = JSON.parse(text);

@@ -1,6 +1,6 @@
 import { parseArgs } from 'node:util';
 import { mergedReviewerSteps } from './agentrite-definition.mjs';
-import { readOutcome } from './agentrite-outcome.mjs';
+import { readOutcome, readOutcomeText } from './agentrite-outcome.mjs';
 import { optionError } from './agentrite-run.mjs';
 
 /**
@@ -28,14 +28,20 @@ import { optionError } from './agentrite-run.mjs';
  *   whether it is an ask again, which asks the step before it, in its session, for the outcome its final response did
  *   not hold, whether it is the rerun that a resume starts with, of the step that stopped the run it resumes, and
  *   whether the review-merger merges its review
+ * @typedef {{ numbers: number[], kept: Map<number, string> }} GroupResume The group a resume starts at: the number of
+ *   each of its steps by place, and the text of the outcome block of each step it keeps by place, the others being
+ *   rerun
  * @typedef {{
  *   item: number,
  *   round: { at: number, of: number } | undefined,
  *   index: number | undefined,
  *   number: number,
  *   sessions: Map<string, string>,
+ *   group?: GroupResume,
  * }} Position Where a resume starts: the item, the round and the index of the step it reruns, the number that step
- *   takes, and the sessions of the run it resumes, by role, harness and model
+ *   takes, and the sessions of the run it resumes, by role, harness and model. At a group, the item, round and index
+ *   are those of the group, `number` is the first number after those of the group, and `group` tells which steps are
+ *   rerun under their own numbers
  * @typedef {{
  *   status: number | null,
  *   signal: string | null,
@@ -59,7 +65,8 @@ import { optionError } from './agentrite-run.mjs';
  *   | 'questions'
  *   | 'declines'
  *   | 'stopWhen'} Stop
- * @typedef {{ planned: Planned, result: Result, reading: Reading, stop: Stop | undefined }} Ran
+ * @typedef {{ planned: Planned, result: Result, reading: Reading, stop: Stop | undefined, kept?: boolean }} Ran A step
+ *   that ran, or with `kept` a step of a group that a resume did not run, which stands with the outcome it had
  * @typedef {{ kind: 'complete' }
  *   | { kind: 'stopped', by: Stop, ran: Ran, stoppers: Ran[] }
  *   | { kind: 'ran-out', rounds: number, ran: Ran, unheld: Ran[] }} End How a run ended. `ran` is the step the end
@@ -156,7 +163,8 @@ export function isSession(session) {
 
 /**
  * Where a resume of a stopped run starts, from the `at` and the `sessions` of its `state.json`: at the step `at`
- * names, with its number, and for an ask again at the step it asked, whose number is the one before it.
+ * names, with its number, and for an ask again at the step it asked, whose number is the one before it. At a group
+ * it is at the group, as `group` gives.
  *
  * @param {{
  *   number: number,
@@ -166,18 +174,103 @@ export function isSession(session) {
  *   asked?: boolean,
  * }} at
  * @param {{ role: string, harness: string, model?: string, session: string }[]} sessions
+ * @param {GroupResume} [group] for a resume at a group, which steps of it are rerun, and under which numbers
  * @returns {Position}
  */
-export function resumePosition(at, sessions) {
+export function resumePosition(at, sessions, group) {
   return {
     item: at.item,
     round: at.round ?? undefined,
     index: at.index ?? undefined,
-    // An ask again always takes the number after the step it asks.
-    number: at.asked === true ? at.number - 1 : at.number,
+    // An ask again always takes the number after the step it asks, and the steps after a group those after the group.
+    number: group === undefined ? (at.asked === true ? at.number - 1 : at.number) : Math.max(...group.numbers) + 1,
     sessions: new Map(
       sessions.map(({ role, harness, model, session }) => [sessionKey(role, harness, model), session]),
     ),
+    ...(group === undefined ? {} : { group }),
+  };
+}
+
+/**
+ * @typedef {{
+ *   number: number,
+ *   ran: boolean,
+ *   stop: Stop | null,
+ *   until: boolean | null,
+ *   outcome: string | null,
+ * }} GroupStep
+ * @typedef {{
+ *   item: number,
+ *   round: { at: number, of: number } | null,
+ *   index: number | null,
+ *   commit: string | null,
+ *   steps: GroupStep[],
+ * }} GroupState What a run keeps of the last group it ran, in its `state.json`
+ */
+
+/**
+ * Which steps of a group a resume reruns and which it keeps. After a stop by steps, it reruns those that stopped the
+ * run, after a repeat that ran out those whose outcome kept `until` from holding, and every step when the code
+ * changed, when a step to keep has no outcome to keep, or when no step is one to rerun. The numbers are those the group
+ * has in the run that first ran it.
+ *
+ * @param {GroupStep[]} steps
+ * @param {boolean} treeChanged whether the code outside the unit's directory changed since the group started
+ * @returns {GroupResume}
+ */
+export function groupResume(steps, treeChanged) {
+  const numbers = steps.map(({ number }) => number);
+  const stoppers = steps.filter(({ stop }) => stop !== null);
+  const rerun = new Set(
+    (stoppers.length > 0 ? stoppers : steps.filter(({ until }) => until === false)).map(({ number }) => number),
+  );
+  const kept = new Map();
+  if (!treeChanged && rerun.size > 0) {
+    for (const [place, { number, outcome }] of steps.entries()) {
+      if (!rerun.has(number) && outcome !== null) kept.set(place, outcome);
+    }
+  }
+  return { numbers, kept };
+}
+
+/**
+ * What a run keeps of the last group it ran, or `null` when it ran none: each place's number, whether this run ran the
+ * step, the case that stopped the run, whether `until` held for it when a repeat ran out, and its outcome block.
+ *
+ * @param {Ran[]} ran every step that ran or was kept
+ * @param {End} end
+ * @param {string | null} commit the commit checked out when the group started
+ * @returns {GroupState | null}
+ */
+export function groupState(ran, end, commit) {
+  const grouped = ran.filter(({ planned }) => planned.grouped);
+  const last = grouped.at(-1)?.planned;
+  if (last === undefined) return null;
+  const ofGroup = grouped.filter(
+    ({ planned }) =>
+      planned.item === last.item && planned.round?.at === last.round?.at && planned.index === last.index,
+  );
+  const places = [...new Set(ofGroup.map(({ planned }) => /** @type {number} */ (planned.place)))].sort(
+    (first, second) => first - second,
+  );
+  const steps = places.map((place) => {
+    const own = ofGroup.filter(({ planned }) => planned.place === place);
+    const final = /** @type {Ran} */ (own.at(-1));
+    const first = /** @type {Ran} */ (own.find(({ planned }) => !planned.asked));
+    return {
+      number: first.planned.number,
+      ran: final.kept !== true,
+      stop: final.stop ?? null,
+      until: end.kind === 'ran-out' ? !end.unheld.includes(final) : null,
+      outcome: final.reading.kind === 'outcome' ? final.reading.text : null,
+    };
+  });
+  return {
+    item: last.item,
+    round: last.round ?? null,
+    index: last.index ?? null,
+    commit,
+    steps,
   };
 }
 
@@ -205,6 +298,8 @@ export async function orchestrate(definition, effects, from) {
   // The number of the next step to start, so that steps that start together are numbered in their order.
   let counter = from?.number ?? 0;
   let started = 0;
+  // The group a resume starts at, until the run reaches it.
+  let resuming = from?.group;
 
   /**
    * @param {Step} step
@@ -213,11 +308,12 @@ export async function orchestrate(definition, effects, from) {
    * @param {number | undefined} index
    * @param {number | undefined} place
    * @param {boolean} asked
+   * @param {number} [own] the number a rerun step of a group has, which is not the next
    * @returns {Planned}
    */
-  const plan = (step, item, round, index, place, asked) => {
+  const plan = (step, item, round, index, place, asked, own) => {
     /** @type {Planned} */ const planned = {
-      number: counter,
+      number: own ?? counter,
       item,
       round,
       index,
@@ -226,10 +322,10 @@ export async function orchestrate(definition, effects, from) {
       step,
       session: sessions.get(sessionKey(step.role, step.harness, step.model)),
       asked,
-      rerun: from !== undefined && started === 0,
+      rerun: own !== undefined || (from !== undefined && from.group === undefined && started === 0),
       merged: merged.has(step),
     };
-    counter += 1;
+    if (own === undefined) counter += 1;
     started += 1;
     return planned;
   };
@@ -281,15 +377,67 @@ export async function orchestrate(definition, effects, from) {
    * @returns {Promise<Ran[]>} the step each place of the group ends with, in the order of the group
    */
   const runGroup = async ({ parallel: { steps } }, item, round, index) => {
-    const planned = steps.map((step, place) => plan(step, item, round, index, place, false));
+    const resume = resuming;
+    resuming = undefined;
+    const kept = steps.map((step, place) => keptStep(step, place, item, round, index, resume));
+    const planned = steps.flatMap((step, place) =>
+      kept[place] === undefined ? [plan(step, item, round, index, place, false, resume?.numbers[place])] : [],
+    );
     effects.groupStarted?.(planned);
     const first = await Promise.all(planned.map(execute));
     effects.groupEnded?.(first.map(({ entry }) => entry));
     /** @type {Ran[]} */ const finals = [];
-    for (const [place, { entry, askAgain }] of first.entries()) {
-      finals.push(askAgain ? (await execute(plan(steps[place], item, round, index, place, true))).entry : entry);
+    for (const [place, step] of steps.entries()) {
+      const keptRan = kept[place];
+      if (keptRan !== undefined) {
+        finals.push(keptRan);
+        continue;
+      }
+      const { entry, askAgain } = /** @type {{ entry: Ran, askAgain: boolean }} */ (
+        first[planned.findIndex((one) => one.place === place)]
+      );
+      finals.push(askAgain ? (await execute(plan(step, item, round, index, place, true))).entry : entry);
     }
     return finals;
+  };
+
+  /**
+   * The step of a place of the group a resume starts at that the resume keeps, which runs nothing and stands with the
+   * outcome it had, or `undefined` for a step that runs.
+   *
+   * @param {Step} step
+   * @param {number} place
+   * @param {number} item
+   * @param {{ at: number, of: number } | undefined} round
+   * @param {number | undefined} index
+   * @param {GroupResume | undefined} resume
+   * @returns {Ran | undefined}
+   */
+  const keptStep = (step, place, item, round, index, resume) => {
+    const text = resume?.kept.get(place);
+    if (resume === undefined || text === undefined) return undefined;
+    /** @type {Planned} */ const planned = {
+      number: resume.numbers[place],
+      item,
+      round,
+      index,
+      place,
+      grouped: true,
+      step,
+      session: undefined,
+      asked: false,
+      rerun: false,
+      merged: merged.has(step),
+    };
+    /** @type {Ran} */ const entry = {
+      planned,
+      result: KEPT_RESULT,
+      reading: readOutcomeText(text),
+      stop: undefined,
+      kept: true,
+    };
+    ran.push(entry);
+    return entry;
   };
 
   /**
@@ -320,6 +468,18 @@ export async function orchestrate(definition, effects, from) {
   }
   return { ran: byNumber(ran), end: { kind: 'complete' }, unfixed };
 }
+
+/** What a step a resume kept has for a result: nothing ran. */
+const KEPT_RESULT = {
+  status: 0,
+  signal: null,
+  response: undefined,
+  session: undefined,
+  milliseconds: 0,
+  timedOut: false,
+  refused: [],
+  errors: [],
+};
 
 /**
  * The steps in the order of their numbers, which the steps of a group that end at different times are not in.
@@ -519,14 +679,15 @@ export function stepHead({ number, round, step }) {
 }
 
 /**
- * The line a resume prints first, before its first step: the directory of the run it resumes and the step it reruns.
+ * The line a resume prints first, before its first step: the directory of the run it resumes and the step it reruns,
+ * or each step of a group it reruns, apart by `; `.
  *
  * @param {string} resumed the directory of the run resumed, from the project root
- * @param {Pick<Planned, 'number' | 'round' | 'step'>} rerun
+ * @param {Pick<Planned, 'number' | 'round' | 'step'> | Pick<Planned, 'number' | 'round' | 'step'>[]} rerun
  * @returns {string}
  */
 export function openingLine(resumed, rerun) {
-  return `Resuming the run ${resumed}/ at ${stepHead(rerun)}`;
+  return `Resuming the run ${resumed}/ at ${[rerun].flat().map(stepHead).join('; ')}`;
 }
 
 /**
@@ -576,19 +737,20 @@ export function stepLine(planned, ended) {
 
 /**
  * The list of every step that ran, one line each: its number, role, harness, model and effort, how long it took and,
- * for an ask again, `asked again`, each column as wide as its widest entry and two spaces apart, the duration aligned
+ * for an ask again, `asked again`, and `kept` in place of the duration for a step of a group that a resume did not
+ * run, each column as wide as its widest entry and two spaces apart, the duration aligned
  * right, and no line ending in a space.
  *
  * @param {Ran[]} ran
  * @returns {string}
  */
 export function ranTable(ran) {
-  const rows = ran.map(({ planned, result }) => [
+  const rows = ran.map(({ planned, result, kept }) => [
     String(planned.number),
     planned.step.role,
     planned.step.harness,
     modelText(planned.step),
-    duration(result.milliseconds),
+    kept === true ? 'kept' : duration(result.milliseconds),
     planned.asked ? 'asked again' : '',
   ]);
   const widths = rows[0].map((_cell, column) => Math.max(...rows.map((row) => row[column].length)));

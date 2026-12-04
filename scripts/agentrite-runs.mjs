@@ -179,8 +179,8 @@ const ENDED_PLACE = {
 };
 const STATE_PLACE = {
   name: 'state.json',
-  keys: ['unit', 'definition', 'branch', 'resumes', 'at', 'running', 'warnings', 'sessions', 'ended'],
-  holds: 'state.json holds unit, definition, branch, resumes, at, running, warnings, sessions and ended',
+  keys: ['unit', 'definition', 'branch', 'resumes', 'at', 'running', 'warnings', 'group', 'sessions', 'ended'],
+  holds: 'state.json holds unit, definition, branch, resumes, at, running, warnings, group, sessions and ended',
 };
 
 /**
@@ -264,6 +264,49 @@ function warningsFault(value, path) {
   return listOf(warningFault, 'a list of the warnings of the run')(value, path);
 }
 
+const GROUP_PLACE = {
+  name: 'group',
+  keys: ['item', 'round', 'index', 'commit', 'steps'],
+  holds: 'group holds item, round, index, commit and steps',
+};
+const GROUP_STEP_PLACE = {
+  name: 'a step of group',
+  keys: ['number', 'ran', 'stop', 'until', 'outcome'],
+  holds: 'A step of group holds number, ran, stop, until and outcome',
+};
+
+/**
+ * @param {(value: unknown, path: string) => string | undefined} check
+ * @returns {(value: unknown, path: string) => string | undefined}
+ */
+const nullOr = (check) => (value, path) => (value === null ? undefined : check(value, path));
+
+/**
+ * @param {unknown} value
+ * @param {string} path
+ * @returns {string | undefined}
+ */
+function groupFault(value, path) {
+  if (value === undefined || value === null) return undefined;
+  return objectFault(value, path, GROUP_PLACE, {
+    item: countAt(0),
+    round: nullOr(roundFault),
+    index: nullOr(countAt(0)),
+    commit: nullOr(filledAt),
+    steps: listOf(
+      (step, stepPath) =>
+        objectFault(step, stepPath, GROUP_STEP_PLACE, {
+          number: countAt(0),
+          ran: (ran, ranPath) => valueFault(ranPath, ran, isBoolean, 'true or false'),
+          stop: nullOr(filledAt),
+          until: nullOr((until, untilPath) => valueFault(untilPath, until, isBoolean, 'true or false')),
+          outcome: nullOr(filledAt),
+        }),
+      'a list of the steps of the group',
+    ),
+  });
+}
+
 /**
  * @param {unknown} value
  * @param {string} path
@@ -304,8 +347,8 @@ function endedFault(value, path) {
  * The first fault of the `state.json` the orchestrator writes, in the order of its keys, or `undefined`. A `branch`
  * that is missing is no fault, since a run from before unit 0081 has none, and neither is a `resumes` or an `asked` of
  * `at` that is missing, since a run from before unit 0089 has neither, nor an `error` of `ended`, since an end from
- * before unit 0110 has none, nor a `running`, a `warnings` or a `place` of `at`, since a run from before groups has
- * none.
+ * before unit 0110 has none, nor a `running`, a `warnings`, a `group` or a `place` of `at`, since a run from before
+ * groups has none.
  *
  * @param {unknown} state
  * @returns {string | undefined}
@@ -319,6 +362,7 @@ function stateFault(state) {
     at: atFault,
     running: runningFault,
     warnings: warningsFault,
+    group: groupFault,
     sessions: sessionsFault,
     ended: endedFault,
   });
@@ -401,8 +445,10 @@ function heartbeatInstant(text) {
  *     item: number,
  *     round: { at: number, of: number } | null,
  *     index: number | null,
+ *     place?: number | null,
  *     asked?: boolean,
  *   } | null,
+ *   group?: import('./agentrite-orchestrate.mjs').GroupState | null,
  *   sessions: { role: string, harness: string, model?: string, session: string }[],
  *   ended: { status: number, line: string, error?: string | null } | null,
  * }} RunState

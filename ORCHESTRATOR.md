@@ -504,6 +504,24 @@ Its steps are numbered on from the run it resumes, so the rerun has the number i
 gives the steps the resume ran: the non-blocking findings still open and the items of `afterwards` of the steps of the
 run it resumes stay in that run's report. A resume that stops is resumed in turn, as any run that stopped is.
 
+A run that a step of a group stopped, or that a repeat stopped by running out after a group, is resumed at the group.
+The resume reruns steps of the group, each as a first run of the group runs it, at the same time, and keeps the
+outcomes of the others, which stand as their steps' outcomes when the group is judged and when `until` is. After a stop
+by a step, it reruns every step that stopped the run, and after a repeat that ran out, every step whose outcome kept
+`until` from holding. It reruns every step of the group when the commit checked out has another tree than the commit
+the group started on in any file outside the unit's directory under `changes/`, and when that commit is not known. A
+reviewer step before the group, whose review the review-merger merges with the group's, is not rerun. The words of
+`--prompt` go to every step the resume reruns, and the first line the resume prints names each of them, apart by `; `:
+
+```
+Resuming the run .orchestrator/0029-x/2026-10-21T10:00:00Z/ at step 1, reviewer, opencode, openai/gpt-6.2-sol
+```
+
+A step of a group has, through every resume, the number it had in the run that first ran the group, so a rerun step
+has its number and its files are named by it. A step the resume keeps runs nothing, prints no line and has no files in
+the resume's directory, and the end report lists it by its number with `kept` in place of its duration. The asks again
+of the rerun steps and the steps after the group are numbered after the highest number of the group.
+
 ## What .orchestrator holds
 
 The command keeps each run in `.orchestrator/<unit-directory>/<run>/` of the project root, where `<run>` is the
@@ -523,7 +541,12 @@ and outside a git repository has no variant, and its directory is the instant al
   in its group, or `null` for a step outside one, the steps of a group that run as `running`, a list that is empty when
   none does, the warnings of the run as `warnings`, each `{ "steps", "commits", "paths", "more" }`, the numbers of the
   steps of the group, the commits as `<short hash> <subject>`, the paths and how many more there were, an empty list
-  for a run with none, and missing in a run from before it, each harness session, with its role, harness and model,
+  for a run with none, and missing in a run from before it, the last group the run ran as `group`, `null` when it ran
+  none and missing in a run from before it, `{ "item", "round", "index", "commit", "steps" }`, with the commit `HEAD`
+  named when the group started, or `null` outside a git repository, and for each place of the group
+  `{ "number", "ran", "stop", "until", "outcome" }`: the step's number, whether the run ran it or kept it, the case
+  that stopped the run or `null`, whether `until` held for it or `null` when it was not judged, and the text of its
+  outcome block or `null`, each harness session, with its role, harness and model,
   and when the run ended, its exit status, how it ended and, as `error`, for a run that a failure of its harness
   stopped and that reported an error, the first line of that error cut to its first 100 characters, and `null` for
   every other end.
