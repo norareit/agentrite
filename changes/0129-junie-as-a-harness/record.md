@@ -20,5 +20,9 @@ timestamp: 2026-12-03T17:40:29Z
   `.junie/AGENTS.md`, `.junie/guidelines.md` and an imported file, a custom agent in `.junie/agents/`, and a run
   without the token after one with it. The human decided the pointer in `.junie/AGENTS.md` and one token for all
   projects in a file of the developer's. Wrote `spec.md`. The status is `draft`
+- 2026-12-04T12:50:50Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, took in the first item of "Beyond
+  the request" on the human's decision, widened to every run of Junie the kit starts on the host and in the sandbox:
+  added it to requirement 5, the documents of requirement 18 and the decisions, and renumbered the rest. The status is
+  `draft`
 
 ## Amendments

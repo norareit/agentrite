@@ -71,7 +71,8 @@ a project's log directory, where the other harnesses keep their logins.
    instruction files of the other harnesses: a notice where an existing file does not point at the instructions
 5. `start.command` is `junie`. A run starts in a role with `--agent <role>`. The effort is given as `--effort=<level>`.
    Junie has no option that ends its questions about permissions, since a headless run asks none, and
-   `--skip-permissions` adds nothing to its command line
+   `--skip-permissions` adds nothing to its command line. Every run of Junie the kit starts, on the host and in the
+   sandbox, headless and in a session, passes `--share-anonymous-statistics=false`
 6. A headless run of Junie prints JSON lines with `--output-format json-stream`. The session is read from the first
    line's `sessionId`, and a later run of the same session continues it with `--session-id <id> --resume`. The final
    response is the `result` of the `result` line
@@ -104,7 +105,9 @@ a project's log directory, where the other harnesses keep their logins.
     `agentrite run`, `README.md`, `COMMANDS.md`, `ORCHESTRATOR.md`, `SETUP.md`, `SANDBOX.md`, the `keywords` of
     `package.json`, the pointer package and the components diagram. `SETUP.md` says how to make the token and where
     to put it, and `SANDBOX.md` names the token file in "Where things are kept on the host", Junie's log directory,
-    its host, and that Junie sends what it reads to a helper model of another provider besides the model chosen
+    its host, and that Junie sends what it reads to a helper model of another provider besides the model chosen.
+    `SETUP.md` says that the kit's runs of Junie share no anonymous statistics, and that a session the developer
+    starts themselves follows `shareAnonymousStatistics` in Junie's own settings
 19. "Adding a harness" of `CONTRIBUTING.md` says what the contract asks of a harness the image installs with its
     vendor's installer
 20. The tests cover Junie as the existing tests cover the other three harnesses: its module's own readings, its
@@ -134,6 +137,10 @@ a project's log directory, where the other harnesses keep their logins.
 * **`--trust-project` only in the sandbox.** `/work` cannot be trusted from the host, and the project's `.junie/` is a
   file the agent can write anyway, so trusting it there gives the agent nothing. On the host, trusting a project is
   the developer's, as for Codex
+* **Anonymous statistics off in every run the kit starts.** The human wants them off on the host and in the sandbox
+  alike. The option is given on the command line rather than written into Junie's settings, because the settings in
+  the sandbox live in the log directory, which the agent can write, and on the host they are the developer's own. A
+  session the developer starts without the kit is outside it, and Junie's own setting decides there
 * **No bell for Junie.** Junie has no hook that runs a command when a turn ends. With `"bell": true` a Junie run rings
   no bell, as a limit
 * **`refused` is empty.** A headless run of Junie asks no question and refuses no tool for lack of a permission, so
@@ -155,13 +162,10 @@ a project's log directory, where the other harnesses keep their logins.
 
 ## Beyond the request
 
-1. **Anonymous statistics off in the sandbox.** Every run passes `--share-anonymous-statistics=false`. It costs an
-   argument and a test. Without it, Junie shares the anonymous usage statistics its settings default to, as it does on
-   the host
-2. **`agentrite run` warns when Junie does not trust the project on the host.** It reads Junie's notice on stderr and
+1. **`agentrite run` warns when Junie does not trust the project on the host.** It reads Junie's notice on stderr and
    says that the kit's instructions and wrappers were not read. It costs reading a message Junie does not document
    and a test. Without it, a headless run on the host in an untrusted project works without the kit's instructions,
    and the developer finds out from what the agent does
-3. **`list-models` behind the usage of `agentrite run`.** The usage names `junie list-models` as the way to see the
+2. **`list-models` behind the usage of `agentrite run`.** The usage names `junie list-models` as the way to see the
    models of an account. It costs a line. Without it, a developer finds the models from Junie's own error on an
    unknown model, which lists them
