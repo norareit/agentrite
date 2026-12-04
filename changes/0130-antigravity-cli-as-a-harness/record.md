@@ -26,5 +26,10 @@ timestamp: 2026-12-03T17:40:29Z
   version, requirement 14 keeps the trailer check as it is, requirement 15 makes `agy`'s own agents an exception,
   requirement 18 is new for "Adding a harness", and requirement 19 tests what they add. The human decided that a version
   a project holds is a limit. The status is `draft`
+- 2026-12-04T14:27:39Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, on the human's request brought the
+  spec in line with how the delta spec review of 0129 was settled: requirement 3 says what `init` and `refresh` each do
+  with a missing file, requirement 5 allows a run with no `init` line and names the headless run `agy --print` as
+  requirement 4 does, and the context says that `--dangerously-skip-permissions` was tried in a headless run only. The
+  status is `draft`
 
 ## Amendments

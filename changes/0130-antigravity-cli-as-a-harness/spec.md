@@ -43,14 +43,14 @@ human's, which offers the model `gemini-4-hydrogen`:
   lists, none by default, and that an unknown tool name may make it hang. A custom agent without `tools` could not run
   a command. Its own agents are `research`, `browser` and `self`. An unknown agent exits `1` with
   `unknown agent "<name>" (available: ...)`
-* **Sessions and headless runs.** `agy` alone starts a session, and `--prompt-interactive`, or `-i`, starts one with
-  a prompt already sent. `--print`, or `-p`, runs one prompt headless, and `--prompt` is another name for `--print`,
-  not for a session. `--dangerously-skip-permissions` approves every tool, by its help in both. `--print-timeout`
-  limits a headless turn. `agy -p <prompt>` runs headless. `--output-format json` prints one object with
-  `conversation_id`, `status`, `response`, `error` and `usage`. `--output-format stream-json` prints one object per
-  line: `{"event":"init","conversation_id":...}` first, then `step_update` objects with a `step_type` of
-  `user_input`, `agent_response`, `tool` or `checkpoint`, a `state` of `ACTIVE` or `DONE` and, for a tool, `tool_info`
-  with its `name`, `parameters`, `output` and `error`, and a `result` object with `status`, `response` and `error`.
+* **Sessions and headless runs.** `agy` alone starts a session, and `--prompt-interactive`, or `-i`, starts one with a
+  prompt already sent. `--print`, or `-p`, runs one prompt headless, and `--prompt` is another name for `--print`, not
+  for a session. By its help `--dangerously-skip-permissions` approves every tool, and it was tried in a headless run
+  only. `--print-timeout` limits a headless turn. `--output-format json` prints one object with `conversation_id`,
+  `status`, `response`, `error` and `usage`. `--output-format stream-json` prints one object per line:
+  `{"event":"init","conversation_id":...}` first, then `step_update` objects with a `step_type` of `user_input`,
+  `agent_response`, `tool` or `checkpoint`, a `state` of `ACTIVE` or `DONE` and, for a tool, `tool_info` with its
+  `name`, `parameters`, `output` and `error`, and a `result` object with `status`, `response` and `error`.
   `--conversation <id>` continues a conversation
 * **Permissions.** Without a mode, `agy -p` ran a command and wrote a file without asking. In `--mode plan` it refused
   a command, and the run exited `0` with `status` `SUCCESS` and an empty response, the refusal named only on stderr.
@@ -77,17 +77,19 @@ prompt, as Codex does, rather than through a wrapper that lists tools.
    matter. `research`, `browser` and `self` are `agy`'s own agents, which a role of a project cannot take
 3. `.agents/AGENTS.md` is `agy`'s instruction file. `init` writes it where it is missing, importing the process and
    the standards in use, by the paths the kit gives the other harnesses, each with a line `@[<label>](<path>)`
-   relative to `.agents/`. `init` and `refresh` print for it the notices they print for the instruction files of the
-   other harnesses: where the file is missing or does not import those paths, and where it imports the kit's
-   standards while the project uses standards of its own
+   relative to `.agents/`, and prints that it wrote it, with no notice. `refresh` does not write a missing file and
+   prints a notice that it is missing. Both print a notice where an existing file does not import those paths, and
+   where it imports the kit's standards while the project uses standards of its own, as for the instruction files of
+   the other harnesses
 4. `start.command` is `agy`, and the effort is given as `--effort=<level>`. A session starts with the prompt through
    `--prompt-interactive`, and a headless run with it through `--print`, in both so that `agy` cannot take the prompt
    for an option. The option for `--skip-permissions` is `--dangerously-skip-permissions` in a session and in a
    headless run alike. A run starts in a role through the opening words of its prompt, which name the role and its
    file, as for Codex
-5. A headless run of `agy` is `agy -p` with `--output-format stream-json`. The conversation is read from the
+5. A headless run of `agy` is `agy --print` with `--output-format stream-json`. The conversation is read from the
    `conversation_id` of the `init` line, and a later run of the same conversation continues it with
-   `--conversation <id>`. The final response is the `response` of the `result` line
+   `--conversation <id>`. The final response is the `response` of the `result` line. A run that prints no `init` line
+   has no conversation to record, and its errors are read as requirement 6 says
 6. The errors of a headless run are the `error` of the `result` line, with its `status` when that is not `SUCCESS`,
    and the `error` of a `tool` step that ended the run. A run that is not logged in fails within a time the kit sets,
    with an error that says `agy` is not logged in, and does not wait for a code
