@@ -179,8 +179,8 @@ const ENDED_PLACE = {
 };
 const STATE_PLACE = {
   name: 'state.json',
-  keys: ['unit', 'definition', 'branch', 'resumes', 'at', 'running', 'sessions', 'ended'],
-  holds: 'state.json holds unit, definition, branch, resumes, at, running, sessions and ended',
+  keys: ['unit', 'definition', 'branch', 'resumes', 'at', 'running', 'warnings', 'sessions', 'ended'],
+  holds: 'state.json holds unit, definition, branch, resumes, at, running, warnings, sessions and ended',
 };
 
 /**
@@ -227,6 +227,43 @@ function runningFault(value, path) {
   return undefined;
 }
 
+const WARNING_PLACE = {
+  name: 'a warning',
+  keys: ['steps', 'commits', 'paths', 'more'],
+  holds: 'A warning holds steps, commits, paths and more',
+};
+
+/**
+ * @param {(item: unknown, path: string) => string | undefined} itemFault
+ * @param {string} holds what the list is a list of, for the fault
+ * @returns {(value: unknown, path: string) => string | undefined}
+ */
+const listOf = (itemFault, holds) => (value, path) => {
+  if (!Array.isArray(value)) return jsonFault(path, value, holds);
+  for (const [index, item] of value.entries()) {
+    const fault = itemFault(item, jsonPath(path, index));
+    if (fault !== undefined) return fault;
+  }
+  return undefined;
+};
+
+/**
+ * @param {unknown} value
+ * @param {string} path
+ * @returns {string | undefined}
+ */
+function warningsFault(value, path) {
+  if (value === undefined) return undefined;
+  const warningFault = (/** @type {unknown} */ warning, /** @type {string} */ warningPath) =>
+    objectFault(warning, warningPath, WARNING_PLACE, {
+      steps: listOf(countAt(0), 'a list of step numbers'),
+      commits: listOf(filledAt, 'a list of commits'),
+      paths: listOf(filledAt, 'a list of paths'),
+      more: countAt(0),
+    });
+  return listOf(warningFault, 'a list of the warnings of the run')(value, path);
+}
+
 /**
  * @param {unknown} value
  * @param {string} path
@@ -267,7 +304,8 @@ function endedFault(value, path) {
  * The first fault of the `state.json` the orchestrator writes, in the order of its keys, or `undefined`. A `branch`
  * that is missing is no fault, since a run from before unit 0081 has none, and neither is a `resumes` or an `asked` of
  * `at` that is missing, since a run from before unit 0089 has neither, nor an `error` of `ended`, since an end from
- * before unit 0110 has none, nor a `running` or a `place` of `at`, since a run from before groups has neither.
+ * before unit 0110 has none, nor a `running`, a `warnings` or a `place` of `at`, since a run from before groups has
+ * none.
  *
  * @param {unknown} state
  * @returns {string | undefined}
@@ -280,6 +318,7 @@ function stateFault(state) {
     resumes: nullableFilledAt,
     at: atFault,
     running: runningFault,
+    warnings: warningsFault,
     sessions: sessionsFault,
     ended: endedFault,
   });

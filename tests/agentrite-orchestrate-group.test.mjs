@@ -11,7 +11,8 @@ import {
   plainOutput,
   timedItems,
 } from '../scripts/agentrite-orchestrate.mjs';
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
   BLOCKING,
@@ -22,6 +23,7 @@ import {
   project,
   responseOf,
   UNIT,
+  APPROVED,
 } from './orchestrate-project.mjs';
 
 // 0127 R13 to R17: the steps of a group, with effects whose `run` settles when the test says.
@@ -85,6 +87,18 @@ test('the steps of a group start before any of them ends, numbered in the order 
     [0, 1, 2],
     'the steps are listed in the order of their numbers',
   );
+});
+
+test('groupStarted is given the steps of a group before any starts, and none for a step outside a group', async () => {
+  const events = [];
+  const effects = {
+    groupStarted: (planned) => events.push(`group started ${planned.map(({ number }) => number).join(',')}`),
+    started: ({ number }) => events.push(`started ${number}`),
+    run: async () => done(),
+    ended: () => {},
+  };
+  await orchestrate({ steps: [merger(), group(reviewer('a'), reviewer('b')), merger()] }, effects);
+  assert.deepEqual(events, ['started 0', 'group started 1,2', 'started 1', 'started 2', 'started 3']);
 });
 
 test('a step of a group is marked as in a group with its place, and a merged reviewer as merged', async () => {
@@ -289,10 +303,7 @@ test('the end report lists every step of a group in the order of its numbers', a
     done(),
     done(),
   ]);
-  assert.deepEqual(report.slice(0, 2), [
-    '0  reviewer  opencode  a  0m 01s',
-    '1  reviewer  claude    b  0m 01s',
-  ]);
+  assert.deepEqual(report.slice(0, 2), ['0  reviewer  opencode  a  0m 01s', '1  reviewer  claude    b  0m 01s']);
 });
 
 test('a stop by a step of a group gives the details of every step that stops the run, each by its number', async () => {
@@ -466,4 +477,101 @@ test('a step of a group past its time limit is ended while the other ends on its
   assert.match(result.stdout, /step 1, reviewer, opencode, gpt: /);
   assert.throws(() => process.kill(slow, 0), { code: 'ESRCH' });
   assert.ok(!existsSync(join(runOf(base), '02-review-merger.followed.jsonl')));
+});
+
+// 0127 R18 to R21: the warning when the working tree changed while a group ran, on a git repository.
+
+const SCRIPT = join(import.meta.dirname, '..', 'scripts', 'agentrite.mjs');
+const RULE = '!'.repeat(80);
+const OPENING = `!!!! agentrite warning ${'!'.repeat(80 - '!!!! agentrite warning '.length)}`;
+
+function inRepository(testContext) {
+  const control = groupProject(testContext);
+  const git = (...args) => {
+    const result = spawnSync('git', args, { cwd: control.base, encoding: 'utf-8' });
+    assert.equal(result.status, 0, result.stderr);
+    return result.stdout;
+  };
+  control.write('.gitignore', '/fakes/\n/bin/\n/node_modules/\n/.orchestrator/\n/.reviews/\n');
+  control.write(`changes/${UNIT}/record.md`, `${APPROVED}\n## Log\n`);
+  control.write('tracked.txt', 'one\n');
+  git('init', '--quiet');
+  git('config', 'user.name', 'Tester');
+  git('config', 'user.email', 'tester@example.com');
+  git('add', '-A');
+  git('commit', '--quiet', '-m', 'Begin');
+  for (const slot of ['a', 'b', 'm']) {
+    control.answer(slot, slot === 'b' ? opencodePrinted(responseOf(DONE)) : claudePrinted(responseOf(DONE)));
+  }
+  const stateOf = () => JSON.parse(readFileSync(join(runOf(control.base), 'state.json'), 'utf-8'));
+  const run = () => control.agentrite('orchestrate', '0029', '--definition', 'definitions/group.json');
+  return { ...control, git, stateOf, run };
+}
+
+const occurrences = (text, part) => text.split(part).length - 1;
+
+test('a step that commits an entry of the record with log gives no warning', (testContext) => {
+  const { base, before, run, stateOf, git } = inRepository(testContext);
+  before(
+    'a',
+    `"${process.execPath}" "${SCRIPT}" log 0029 --author x --text "An entry." --message "Record it" >"$FAKE_DIR/log.out" 2>&1\n`,
+  );
+
+  const result = run();
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.ok(!result.stdout.includes(RULE), result.stdout);
+  assert.deepEqual(stateOf().warnings, []);
+  const logged = readFileSync(join(base, 'fakes', 'log.out'), 'utf-8');
+  assert.equal(git('log', '-1', '--format=%s').trim(), 'feature-0029 Record it', logged);
+});
+
+test('a step that edits a tracked file gives the warning at once and again after the report, run unchanged', (t) => {
+  const { before, run, stateOf } = inRepository(t);
+  before('a', 'echo two >> tracked.txt\n');
+
+  const result = run();
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(occurrences(result.stdout, OPENING), 2, result.stdout);
+  assert.equal(occurrences(result.stdout, `${RULE}\n`), 2, result.stdout);
+  assert.ok(!result.stdout.includes('\x1b[1;33m'), 'a pipe gets plain characters');
+  const lines = result.stdout.split('\n');
+  const first = lines.indexOf(OPENING);
+  const last = lines.lastIndexOf(OPENING);
+  const mergerDone = lines.findIndex((line) => line.startsWith('step 2, review-merger') && line.includes(': done'));
+  assert.ok(first < mergerDone && mergerDone < last, 'once found, and again after the end report');
+  assert.deepEqual(lines.slice(first + 1, first + 4), [
+    'The working tree changed while steps 0 (reviewer), 1 (reviewer) ran at the same time, although their roles ' +
+      'are parallelizable.',
+    'Paths whose uncommitted change differs:',
+    '  tracked.txt',
+  ]);
+  assert.deepEqual(stateOf().warnings, [{ steps: [0, 1], commits: [], paths: ['tracked.txt'], more: 0 }]);
+});
+
+test('a step that commits a file other than the record gives the warning naming the commit', (testContext) => {
+  const { before, run, stateOf } = inRepository(testContext);
+  before('b', 'echo x > other.txt && git add other.txt && git commit -q -m "Add other"\n');
+
+  const result = run();
+
+  assert.equal(result.status, 0, result.stderr);
+  const [warning] = stateOf().warnings;
+  assert.deepEqual(warning.steps, [0, 1]);
+  assert.match(warning.commits[0], /^[0-9a-f]{7} Add other$/);
+  assert.deepEqual([warning.paths, warning.more], [[], 0]);
+  assert.ok(result.stdout.includes(`Commits that change a file other than record.md:\n  ${warning.commits[0]}\n`));
+});
+
+test('a file written under .reviews gives no warning, and nor does a path changed before and left as it was', (t) => {
+  const { base, before, run, stateOf } = inRepository(t);
+  writeFileSync(join(base, 'tracked.txt'), 'edited before the run\n');
+  before('a', 'mkdir -p .reviews/0029 && echo finding > .reviews/0029/review.md\n');
+
+  const result = run();
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.ok(!result.stdout.includes(RULE), result.stdout);
+  assert.deepEqual(stateOf().warnings, []);
 });

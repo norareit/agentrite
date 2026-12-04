@@ -239,7 +239,7 @@ test('a state.json that is not of the form the orchestrator writes is refused, n
   refuses(
     JSON.stringify({ ...withKey('extra', 1) }),
     `${STATE_FILE}: extra is no key of state.json. state.json holds unit, definition, branch, resumes, at, running, ` +
-      'sessions and ended',
+      'warnings, sessions and ended',
   );
   const { unit, ...withoutUnit } = withKey('at', null);
   refuses(JSON.stringify(withoutUnit), `${STATE_FILE}: unit is missing. It must hold a string that is not empty`);
@@ -282,6 +282,33 @@ test('a model of a session that is not a string that is not empty is refused at 
       `${STATE_FILE}: sessions[0].model is ${JSON.stringify(model)}. It must hold a string that is not empty`,
     );
   }
+});
+
+// 0127 R21: the warnings of a run
+
+test('the warnings of state.json are accepted as written, and a state.json without them is read as it was', () => {
+  const warning = { steps: [0, 1], commits: ['abc1234 Edit x'], paths: ['x'], more: 0 };
+  assert.doesNotThrow(() => read({ warnings: [warning] }));
+  assert.doesNotThrow(() => read({ warnings: [] }));
+  assert.doesNotThrow(() => read({}));
+});
+
+test('warnings that are not of the form are refused at their place', () => {
+  const refused = (warnings, message) =>
+    refusesRun({ state: stateText({ warnings }), definition: DEFAULT }, `${STATE_FILE}: ${message}`);
+  refused('x', 'warnings is "x". It must hold a list of the warnings of the run');
+  refused(
+    [{ steps: [0], commits: [], paths: [] }],
+    'warnings[0].more is missing. It must hold a whole number of 0 or more',
+  );
+  refused(
+    [{ steps: [-1], commits: [], paths: [], more: 0 }],
+    'warnings[0].steps[0] is -1. It must hold a whole number of 0 or more',
+  );
+  refused(
+    [{ steps: [0], commits: [''], paths: [], more: 0 }],
+    'warnings[0].commits[0] is "". It must hold a string that is not empty',
+  );
 });
 
 // Unit 0110, R8, R9: the error of an end

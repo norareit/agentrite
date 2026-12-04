@@ -4009,6 +4009,7 @@ test('a run writes resumes as null, and at with asked, true at an ask again', (t
     'resumes',
     'at',
     'running',
+    'warnings',
     'sessions',
     'ended',
   ]);
@@ -4505,7 +4506,7 @@ test('a resume refuses a latest run of no branch or another, and files not of th
     [
       (context) => writeRun(context, 0, { state: { extra: 1 } }),
       `${STATE}: extra is no key of state.json. state.json holds unit, definition, branch, resumes, at, running, ` +
-        'sessions and ended',
+        'warnings, sessions and ended',
     ],
     [
       (context) => writeRun(context, 0, { state: { at: null } }),

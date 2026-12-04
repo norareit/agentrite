@@ -94,6 +94,7 @@ test('package.json keeps the one command and the files the package holds', () =>
     'scripts/agentrite-log-forms.mjs',
     'scripts/agentrite-log.mjs',
     'scripts/agentrite-record-lock.mjs',
+    'scripts/agentrite-tree-check.mjs',
     'scripts/agentrite-complete.mjs',
     'scripts/agentrite-runs.mjs',
     'scripts/agentrite-run-records.mjs',

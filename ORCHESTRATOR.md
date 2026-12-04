@@ -339,6 +339,22 @@ step 2, implementer, claude, claude-sonnet-5-5, effort medium, asked again for i
 step 2, implementer, claude, claude-sonnet-5-5, effort medium, asked again for its outcome: done after 0m 12s
 ```
 
+The steps of a group start together, so their lines are not in the order of their numbers: each line names its step's
+number, and with `--follow` each text message and tool call is printed with the number of its step, in a frame of its
+own that closes before the next line of another step. The ask again of a step of a group runs once every step of the
+group has ended, in the order of the group.
+
+When every step of a group has ended, and before any ask again of it, the command compares the working tree with the
+one the group started on, since the roles of the group are parallelizable and so change none. The tree differs when a
+commit made since changes a file other than the unit's `record.md`, or when the uncommitted change of a path that git
+does not ignore is another than it was when the group started. An entry that `agentrite log` committed is no
+difference, and neither is a path changed before the group and left as it was. A tree that differs is a warning: the
+command prints it when it finds it, with `--follow` and without, and again after the end report, in a frame of an
+opening rule `!!!! agentrite warning ` filled with `!` to 80 characters and a closing rule of 80 `!`, in bold yellow on
+a terminal and plain on a pipe. It names the steps of the group by number and role, each commit that changes another
+file and each path that differs, at most 20 in all, and how many more there are. A warning stops no run and changes no
+exit status and no outcome.
+
 When the run ends, the command prints last: a list of every step that ran, with its number, role, harness, model and
 how long it took, the model followed by `, effort` and the effort in the same cell for a step that has one, and
 `asked again` after an ask again; how the run ended, and for a stop which step stopped it and
@@ -505,9 +521,12 @@ and outside a git repository has no variant, and its directory is the instant al
   `resumes`, which is `null` for a run that resumes none, the step and round it is at as `at`, which is the step last
   started, with `asked`, `true` for an ask again and `false` for any other step, and `place`, the index of that step
   in its group, or `null` for a step outside one, the steps of a group that run as `running`, a list that is empty when
-  none does, each harness session, with its role, harness and model, and when the
-  run ended, its exit status, how it ended and, as `error`, for a run that a failure of its harness stopped and that
-  reported an error, the first line of that error cut to its first 100 characters, and `null` for every other end.
+  none does, the warnings of the run as `warnings`, each `{ "steps", "commits", "paths", "more" }`, the numbers of the
+  steps of the group, the commits as `<short hash> <subject>`, the paths and how many more there were, an empty list
+  for a run with none, and missing in a run from before it, each harness session, with its role, harness and model,
+  and when the run ended, its exit status, how it ended and, as `error`, for a run that a failure of its harness
+  stopped and that reported an error, the first line of that error cut to its first 100 characters, and `null` for
+  every other end.
   `resumes` and `asked` are missing in a run from before they were written, and so is `error` of an end from before it
   was written, which is read as `null`. A run without `resumes` is read as one that resumes none, and a resume reads
   whether its step is an ask again from its files: it is one when the run's directory holds the followed file of the

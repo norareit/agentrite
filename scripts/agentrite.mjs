@@ -10,6 +10,7 @@ import {
   openSync,
   readdirSync,
   readFileSync,
+  readlinkSync,
   realpathSync,
   renameSync,
   rmSync,
@@ -69,6 +70,7 @@ import {
 import { logEntries } from './agentrite-log-forms.mjs';
 import { LOG_FORM, logEntry, logMessage, logRefusal, parseLogArgs } from './agentrite-log.mjs';
 import { takeLock } from './agentrite-record-lock.mjs';
+import { treeDifference, warningFrame, warningOf, warningText } from './agentrite-tree-check.mjs';
 import {
   appendedEntry,
   commitPrefix,
@@ -2693,6 +2695,86 @@ async function orchestrateCommand(root, parsed) {
 }
 
 /**
+ * The uncommitted change of one path that `git status` lists, as the tree check compares it: for the unit's record,
+ * the lines of its diff against `HEAD` without the header and the line numbers, so that an entry `log` added to the
+ * commit and the working tree leaves an earlier hand edit as it was, and for any other path its status columns with
+ * the blob of its file, or the kind of what is there when that is no regular file, which git is not asked to read.
+ *
+ * @param {string} root
+ * @param {string} columns the two status columns of the path
+ * @param {string} path
+ * @param {string} recordPath
+ * @returns {string}
+ */
+function changeOfPath(root, columns, path, recordPath) {
+  if (path === recordPath) {
+    const diff = gitOutput(root, ['diff', '--no-ext-diff', '--no-textconv', '--unified=0', 'HEAD', '--', path]);
+    const lines = diff.split('\n');
+    return lines
+      .slice(lines.findIndex((line) => line.startsWith('@@')) + 1)
+      .filter((line) => !line.startsWith('@@'))
+      .join('\n');
+  }
+  let kind;
+  try {
+    kind = lstatSync(resolve(root, path));
+  } catch {
+    return `${columns} deleted`;
+  }
+  if (kind.isSymbolicLink()) return `${columns} symbolic link ${readlinkSync(resolve(root, path))}`;
+  if (!kind.isFile()) return `${columns} not a file`;
+  return `${columns} ${gitOutput(root, ['hash-object', '--no-filters', '--', path]).trim()}`;
+}
+
+/**
+ * What the tree check reads of the project when a group starts and when it has ended: the commit `HEAD` names and the
+ * uncommitted change of every path that git does not ignore. A project that is no git repository, or has no commit,
+ * has none, and nothing is compared.
+ *
+ * @param {string} root
+ * @param {string} recordPath the unit's record.md, from the root
+ * @returns {import('./agentrite-tree-check.mjs').Snapshot | null}
+ */
+function treeSnapshot(root, recordPath) {
+  /** @type {string} */ let head;
+  try {
+    head = gitOutput(root, ['rev-parse', '--verify', 'HEAD']).trim();
+  } catch {
+    return null;
+  }
+  const listed = gitOutput(root, ['status', '--porcelain=v1', '-z', '--untracked-files=all', '--no-renames']);
+  /** @type {Map<string, string>} */ const changes = new Map();
+  for (const entry of listed.split('\0').filter((line) => line !== '')) {
+    const path = entry.slice(3);
+    changes.set(path, changeOfPath(root, entry.slice(0, 2), path, recordPath));
+  }
+  return { head, changes };
+}
+
+/**
+ * @param {string} root
+ * @param {string} since the commit a group started on, as the tree check read it
+ * @returns {import('./agentrite-tree-check.mjs').Commit[]} the commits made since, oldest first
+ */
+function commitsSince(root, since) {
+  const listed = gitOutput(root, ['rev-list', '--reverse', '--parents', `${since}..HEAD`]);
+  return listed
+    .split('\n')
+    .filter((line) => line !== '')
+    .map((line) => {
+      const [hash, ...parents] = line.split(' ');
+      const subject = gitOutput(root, ['log', '-1', '--format=%s', hash]).trim();
+      const files =
+        parents.length > 1
+          ? null
+          : gitOutput(root, ['diff-tree', '--no-commit-id', '--name-only', '-r', '-z', '--no-renames', hash])
+              .split('\0')
+              .filter((file) => file !== '');
+      return { hash: hash.slice(0, 7), subject, files };
+    });
+}
+
+/**
  * Runs what was prepared: makes the run's directory, writes its files, prints the opening line of a resume, runs the
  * steps from where the preparation says, and prints the end report.
  *
@@ -2730,12 +2812,16 @@ async function runPrepared(root, prepared, { skipPermissions, follow, prompt: wo
     stepFileName(definition, planned.number, planned.step.role, kind);
   const sessions = prepared.sessions.map((session) => ({ ...session }));
   /** @type {object | null} */ let at = null;
+  /** @type {import('./agentrite-tree-check.mjs').Warning[]} */ const warnings = [];
+  /** @type {string[]} */ const warningFrames = [];
+  const recordPath = `changes/${directory}/record.md`;
+  /** @type {import('./agentrite-tree-check.mjs').Snapshot | null} */ let groupStart = null;
   // The place of each step of a group that runs, by its number, in the form of `at`.
   /** @type {Map<number, object>} */ const runningAt = new Map();
   // The record holds the digests of the bytes written, taken of what is written and not of a file read back.
   const writeState = (/** @type {object | null} */ ended) => {
     const running = [...runningAt.values()];
-    const held = { unit: directory, definition: path, branch, resumes, at, running, sessions, ended };
+    const held = { unit: directory, definition: path, branch, resumes, at, running, warnings, sessions, ended };
     const content = `${JSON.stringify(held, null, 2)}\n`;
     write('state.json', content);
     mkdirSync(records, { recursive: true });
@@ -2751,6 +2837,26 @@ async function runPrepared(root, prepared, { skipPermissions, follow, prompt: wo
     /** @type {Map<number, string>} */ const errorPaths = new Map();
     if (opening !== undefined) output.opening(opening);
     /** @type {import('./agentrite-orchestrate.mjs').Effects} */ const effects = {
+      groupStarted() {
+        groupStart = treeSnapshot(root, recordPath);
+      },
+      groupEnded(ran) {
+        const end = groupStart === null ? null : treeSnapshot(root, recordPath);
+        if (groupStart === null || end === null) return;
+        const commits = groupStart.head === null ? [] : commitsSince(root, /** @type {string} */ (groupStart.head));
+        const difference = treeDifference(groupStart, end, commits, recordPath);
+        if (difference.commits.length + difference.paths.length === 0) return;
+        const warning = warningOf(
+          ran.map(({ planned }) => planned.number),
+          difference,
+        );
+        const roles = new Map(ran.map(({ planned }) => [planned.number, planned.step.role]));
+        const frame = warningFrame(warningText(warning, roles), process.stdout.isTTY === true);
+        warnings.push(warning);
+        warningFrames.push(frame);
+        writeState(null);
+        process.stdout.write(frame);
+      },
       started(planned) {
         const { number, item, round, index, place, asked } = planned;
         at = { number, item, round: round ?? null, index: index ?? null, place: place ?? null, asked };
@@ -2837,6 +2943,8 @@ async function runPrepared(root, prepared, { skipPermissions, follow, prompt: wo
         skipPermissions,
       }),
     );
+    // Printed again after the report, in the order found, so that the report does not bury them.
+    process.stdout.write(warningFrames.join(''));
     return status;
   } finally {
     stopHeartbeat();

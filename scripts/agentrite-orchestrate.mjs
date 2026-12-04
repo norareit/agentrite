@@ -70,8 +70,10 @@ import { optionError } from './agentrite-run.mjs';
  *   started: (planned: Planned) => void,
  *   run: (planned: Planned) => Promise<Result>,
  *   ended: (ran: Ran) => void,
+ *   groupStarted?: (planned: Planned[]) => void,
  *   groupEnded?: (ran: Ran[]) => void,
- * }} Effects `groupEnded` is given the steps of a group once every one of them has ended, before any ask again
+ * }} Effects `groupStarted` is given the steps of a group before any of them starts, and `groupEnded` the steps of
+ *   it once every one of them has ended, before any ask again
  */
 
 /**
@@ -280,6 +282,7 @@ export async function orchestrate(definition, effects, from) {
    */
   const runGroup = async ({ parallel: { steps } }, item, round, index) => {
     const planned = steps.map((step, place) => plan(step, item, round, index, place, false));
+    effects.groupStarted?.(planned);
     const first = await Promise.all(planned.map(execute));
     effects.groupEnded?.(first.map(({ entry }) => entry));
     /** @type {Ran[]} */ const finals = [];
