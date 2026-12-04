@@ -59,5 +59,11 @@ timestamp: 2026-12-03T17:40:29Z
   finding on the human's decision. F1 accepted: the context says that a run without a login prints an `error` and a
   failed `result` line, rather than every run that fails before its session starts. The status is `draft`
 - 2026-12-04T14:40:46Z [human] approved the spec. The status is `approved`
+- 2026-12-04T14:49:04Z [Claude Code, anthropic/claude-opus-5-5] as the planner, wrote `plan.md` against
+  `feature-0129-junie-as-a-harness` at `a792844`. Read `scripts/agentrite-harness.mjs`, the three harness modules,
+  `scripts/agentrite-run.mjs`, `scripts/agentrite-sandbox.mjs`, `container/sandbox.sh`, `container/Dockerfile`,
+  `container/compose.yml`, "Adding a harness" of `CONTRIBUTING.md` and unit 0100's plan. Junie's site could not be
+  reached from the planner's environment, so the plan has the implementer read the address and the form of the
+  vendor's list of builds, and where the shim finds the build, from the vendor's installer. The status is `approved`
 
 ## Amendments
