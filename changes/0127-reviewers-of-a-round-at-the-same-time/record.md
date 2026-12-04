@@ -184,5 +184,9 @@ timestamp: 2026-12-02T12:36:53Z
   check read any execute bit of the file as executable, where git reads the owner bit alone; it now reads the owner bit,
   the plan says so, and a test with two files, one given the owner bit and one the group bit alone, fails without it.
   The status stays `in-progress`.
+- 2026-12-04T12:33:28Z [OpenCode, openai/gpt-6.2-sol] as the reviewer, reviewed the unit at `2676ffc` as a delta review
+  from `117e10c`. Returned no findings. Blocking findings: none. The review is in
+  `.reviews/0127-reviewers-of-a-round-at-the-same-time/review-2026-12-04T123310Z-openai-gpt-6.2-sol.md`. Did not verify
+  live parallel harness sessions.
 
 ## Amendments
