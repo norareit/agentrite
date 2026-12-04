@@ -54,13 +54,15 @@ human's, which offers the model `gemini-4-hydrogen`:
   only. `--print-timeout` limits a headless turn. `--output-format json` prints one object with `conversation_id`,
   `status`, `response`, `error` and `usage`. `--output-format stream-json` prints one object per line, whose `event`
   names its kind and whose fields are under a key of the same name, as its documentation shows and the runs of the spec
-  review printed. `{"event":"init","conversation_id":...,"init":{...}}` comes first, with the conversation at the top.
-  Then come objects `{"event":"step_update","step_update":{...}}`, with a `step_type` of `user_input`, `agent_response`,
-  `tool` or `checkpoint` and a `state` of `ACTIVE` or `DONE`. A `tool` step has `tool_info` with its `name`,
-  `parameters` and `output`, and when the tool failed an `error` object with `type` and `message`; a step that starts
-  subagents has `subagent_info` instead, with each subagent's `type_name` under `subagents`. Last comes
-  `{"event":"result","result":{...}}` with `status`, `response` and, on a failure, `error`. Nothing in a step says
-  whether its error ended the run. `--conversation <id>` continues a conversation
+  review printed. In a run that starts, `{"event":"init","conversation_id":...,"init":{...}}` comes first, with the
+  conversation at the top. Then come objects `{"event":"step_update","step_update":{...}}`, with a `step_type` of
+  `user_input`, `agent_response`, `tool` or `checkpoint` and a `state` of `ACTIVE` or `DONE`. A `tool` step has
+  `tool_info` with its `name`, `parameters` and `output`, and when the tool failed an `error` object with `type` and
+  `message`; a step that starts subagents has `subagent_info` instead, with each subagent's `type_name` under
+  `subagents`. Last comes `{"event":"result","result":{...}}` with `status`, `response` and, on a failure, `error`.
+  Nothing in a step says whether its error ended the run. A run that is not logged in prints a `result` line and no
+  `init` line, and one that `agy` refuses for its arguments, as an unknown option, exits `2` with its message on stderr
+  and nothing on stdout. `--conversation <id>` continues a conversation
 * **Permissions.** Without a mode, `agy -p` ran a command and wrote a file without asking. In `--mode plan` it refused
   a command, and the run exited `0` with `status` `SUCCESS` and an empty response, the refusal named only on stderr.
   `--dangerously-skip-permissions` approves every tool. In one run a command of `agy` failed with
@@ -95,17 +97,20 @@ prompt, as Codex does, rather than through a wrapper that lists tools.
    for an option. The option for `--skip-permissions` is `--dangerously-skip-permissions` in a session and in a
    headless run alike. A run starts in a role through the opening words of its prompt, which name the role and its
    file, as for Codex
-5. A step of the orchestrator runs `agy` headless as `agy --print` with `--output-format stream-json`, which the
-   step gives after `--`, as it gives the other harnesses' output options. `agentrite run --headless` adds no output
-   option of its own, and passes what the developer gives after `--` unchanged, as for the other harnesses. The
-   conversation is read from the `conversation_id` at the top of the `init` line, and a later run of the same
-   conversation continues it with `--conversation <id>`. The final response is the `response` under `result` of the
-   `result` line. A run that prints no `init` line gives no conversation, so a step that resumed a conversation keeps
-   the one it resumed, as for the other harnesses, and its errors are read as requirement 6 says
-6. The errors of a headless run are the `error` under `result` of the `result` line, with its `status` when that is not
-   `SUCCESS`. The `error` of a `tool` step is not one of them. A run whose error holds `authentication failed or timed
-   out` is read as failed with an error that says `agy` is not logged in and how to log it in. The kit sets no time
-   limit of its own on such a run, which `agy` ends itself when it stops waiting for a code
+5. A step of the orchestrator runs `agy` headless as `agy --print` with `--output-format stream-json`, which the step
+   gives after `--`, as it gives the other harnesses' output options. `agentrite run --headless` adds no output option
+   of its own, and passes what the developer gives after `--` unchanged, as for the other harnesses. The conversation is
+   read from the `conversation_id` at the top of the `init` line, and a later run of the same conversation continues it
+   with `--conversation <id>`. The final response is the `response` under `result` of the `result` line. A run that
+   prints no `init` line gives no conversation, so a step that resumed a conversation keeps the one it resumed, as for
+   the other harnesses, and its errors are read as requirement 6 says. A run that prints no `result` line gives no final
+   response and no error from its output, and the step is judged by its exit status, as for the other harnesses
+6. The errors of a step of the orchestrator on `agy` are the `error` under `result` of the `result` line, with its
+   `status` when that is not `SUCCESS`. The `error` of a `tool` step is not one of them. A step whose error holds
+   `authentication failed or timed out` is read as failed with an error that says `agy` is not logged in and how to log
+   it in. The kit reads the output of no other run of `agy`, so a direct `agentrite run --headless` that is not logged
+   in shows `agy`'s own message. The kit sets no time limit of its own for a login: `agy` ends its wait for a code
+   itself, and a `timeoutMinutes` the developer gave the step ends it as for any harness, also before `agy` does
 7. `--follow` shows each `tool` step of an `agy` run that is `DONE` by the `name` of its `tool_info`, a step that
    starts subagents by the `type_name` of each in its `subagent_info`, and the final response. A step with neither is
    not shown. `refused` of an `agy` run is always empty
@@ -147,12 +152,13 @@ prompt, as Codex does, rather than through a wrapper that lists tools.
     or the host's, and what the contract asks of such a harness
 19. The tests cover `agy` as the existing tests cover the other harnesses: its module's own readings, its command lines,
     its wrapper as written, recognized and refreshed, its instruction file in `init` and `refresh`, its headless
-    readings of the lines its documentation and the runs above print, a subagent's step and a run that is not logged in
-    among them, its version read from `1.5.23`, the check of the download, a build that fails when the manifest names
-    another version than the one given, a `--rebuild` after the manifest names a newer release that gives an image and a
-    label of it, the warning of requirement 20, the line a start prints for another version on the host, the option of
-    `--skip-permissions` in a session and in a headless run, the refusal of `research`, `browser` and `self` as a role's
-    name in a project that does not name `agy`, and the sandbox's cases that go over `HARNESSES`, the label among them
+    readings of the lines its documentation and the runs above print, a subagent's step, a step that is not logged in
+    and a run that prints no `result` line among them, its version read from `1.5.23`, the check of the download, a
+    build that fails when the manifest names another version than the one given, a `--rebuild` after the manifest names
+    a newer release that gives an image and a label of it, the warning of requirement 20, the line a start prints for
+    another version on the host, the option of `--skip-permissions` in a session and in a headless run, the refusal of
+    `research`, `browser` and `self` as a role's name in a project that does not name `agy`, and the sandbox's cases
+    that go over `HARNESSES`, the label among them
 20. A start of the sandbox in a project that names `agy` prints a line when the project's log directory holds no login
     of `agy`, `antigravity-cli/antigravity-oauth-token` under its `.gemini`, which says how to log `agy` in (was BTR1)
 
@@ -186,11 +192,13 @@ prompt, as Codex does, rather than through a wrapper that lists tools.
   `CONTRIBUTING.md` asks of a harness's login, and `agy` keeps the login in a file of its log directory, as Codex keeps
   its own, so it is per project
 * **A run that is not logged in ends by `agy`'s own wait, as a limit.** `agy` waits for a code even with no terminal,
-  and gives up after about a minute with an error the kit reads and names as a missing login. A time limit of the
-  kit's own was rejected: it cannot tell a wait for a code from a slow start, and would cut off a logged-in run that is
-  slow, while `--print-timeout` does not end the wait. A check for the login file before each run was rejected: on the
-  host `agy` may keep its login in a keyring, so the check would refuse a login that works. The warning of a start,
-  requirement 20, says so before the first run in the sandbox, and a step that waits loses about a minute
+  and gives up after about a minute with an error that a step of the orchestrator reads and names as a missing login. A
+  direct headless run is left to `agy`'s own message, since `agentrite run` passes a run's output through unread for
+  every harness. A time limit of the kit's own was rejected: it cannot tell a wait for a code from a slow start, and
+  would cut off a logged-in run that is slow, while `--print-timeout` does not end the wait. A check for the login file
+  before each run was rejected: on the host `agy` may keep its login in a keyring, so the check would refuse a login
+  that works. The warning of a start, requirement 20, says so before the first run in the sandbox, and a step that waits
+  loses about a minute
 * **A tool's error is not a run's error.** The stream marks a failed tool call but not whether it ended the run, and
   `agy` may go on after it and succeed. Counting it would fail a step that recovered, so the run is judged by its
   `result` alone

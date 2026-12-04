@@ -54,5 +54,11 @@ timestamp: 2026-12-03T17:40:29Z
   `.reviews/0130-antigravity-cli-as-a-harness/spec-review-2026-12-04T203528Z-openai-gpt-6.2-sol.md`. Checked the natural
   login timeout in text and `stream-json` and an argument failure. Did not verify authenticated behavior, the custom
   subagent tool names or a latest-release sandbox build
+- 2026-12-04T20:42:48Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, settled the delta spec review's
+  findings with the human. F1: requirement 6 gives the message of a missing login for a step of the orchestrator only,
+  the one run whose output the kit reads, a direct headless run showing `agy`'s own message, and a step's
+  `timeoutMinutes` ends it as for any harness; the decision on the login says so. F2: the context gives the order of the
+  stream for a run that starts, with a run that is not logged in and one refused for its arguments; requirement 5 says
+  that a run with no `result` line is judged by its exit status; requirement 19 tests both. The status is `draft`
 
 ## Amendments
