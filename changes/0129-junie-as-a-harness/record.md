@@ -85,5 +85,12 @@ timestamp: 2026-12-03T17:40:29Z
   has no Chrome for it. Not verified, for want of Docker, the network to JetBrains and a token: the image build and the
   installer, the paid runs, the session form, the orchestrator in the sandbox, the egress proxy's refusals, and the
   commit trailers of Junie. The status is `in-progress`
+- 2026-12-04T18:28:04Z [OpenCode, openai/gpt-6.1-sol] as the reviewer, reviewed unit 0129 in full at
+  `31d4d7e708436af4c8c8451517f1a5f02759fe0f`, against merge base `a792844` with `origin/master`. Returned S1, P1
+  and C1 in `.reviews/0129-junie-as-a-harness/review-2026-12-04T182711Z-openai-gpt-6.1-sol.md`. Independently ran
+  `npm test`: 2330 passed, 0 failed, 37 skipped; `npm run check-changes` and `git diff --check` passed. Could not
+  verify the vendor installer or latest endpoint, a real Docker build, authenticated or interactive Junie runs,
+  update and trust behavior, proxy refusals, cross-container resume, token persistence or Junie's commit trailers.
+  The status stays `in-progress`
 
 ## Amendments
