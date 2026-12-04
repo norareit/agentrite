@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
+  appendedEntry,
   commitPrefix,
   loggedRecord,
   recordFields,
@@ -123,4 +124,25 @@ test('wrappedEntry fills a line to exactly 120 characters', () => {
 test('wrappedEntry leaves a word longer than a line alone and unbroken', () => {
   const long = 'x'.repeat(130);
   assert.deepEqual(wrappedEntry(`- one ${long} two`), ['- one', `  ${long}`, '  two']);
+});
+
+test('appendedEntry puts the entry after the last entry and changes nothing else', () => {
+  const text = record({ log: ['- one', '  more'], after: ['## Amendments', '- later'] });
+  const appended = appendedEntry(text, ['- two']);
+  assert.equal(appended, record({ log: ['- one', '  more', '- two'], after: ['## Amendments', '- later'] }));
+  assert.equal(appended.includes('status: draft'), true);
+});
+
+test('appendedEntry puts the entry after the heading of an empty log, and keeps a blank line after it', () => {
+  const head = ['# 0082 A title', '', '## Log', ''];
+  assert.equal(
+    appendedEntry([...head, '## Amendments', ''].join('\n'), ['- one']),
+    [...head, '- one', '', '## Amendments', ''].join('\n'),
+  );
+});
+
+test('appendedEntry keeps the line ending of a record with carriage returns', () => {
+  const text = record({ log: ['- one'], lineEnd: '\r\n' });
+  const expected = record({ log: ['- one', '- two', '  more'], lineEnd: '\r\n' });
+  assert.equal(appendedEntry(text, ['- two', '  more']), expected);
 });

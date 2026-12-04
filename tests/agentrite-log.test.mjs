@@ -1,0 +1,374 @@
+import assert from 'node:assert/strict';
+import { spawn, spawnSync } from 'node:child_process';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { test } from 'node:test';
+import { installKit, kitSettingsText } from './installed-kit.mjs';
+import { commitRecord, environment, git, installHook, write } from './record-command.mjs';
+import { temporaryDirectory } from './temporary-directory.mjs';
+import { LOG_FORM, logEntry, logMessage, logRefusal, parseLogArgs } from '../scripts/agentrite-log.mjs';
+
+const INSTANT = '2026-12-04T10:00:00Z';
+
+test('parseLogArgs takes the unit and every option, each as `--name value` or `--name=value`', () => {
+  const expected = { unit: '0127', author: 'Ada', role: 'reviewer', text: 'did it', message: 'Review' };
+  assert.deepEqual(
+    parseLogArgs(['0127', '--author', 'Ada', '--role', 'reviewer', '--text', 'did it', '--message', 'Review']),
+    expected,
+  );
+  assert.deepEqual(
+    parseLogArgs(['--author=Ada', '--role=reviewer', '--text=did it', '--message=Review', '0127']),
+    expected,
+  );
+});
+
+test('parseLogArgs takes --no-commit in place of --message, and no role', () => {
+  assert.deepEqual(parseLogArgs(['0127', '--author', 'Ada', '--text', 'did it', '--no-commit']), {
+    unit: '0127',
+    author: 'Ada',
+    role: undefined,
+    text: 'did it',
+    message: undefined,
+  });
+});
+
+const GOOD = ['0127', '--author', 'Ada', '--text', 'did it', '--message', 'Log'];
+
+for (const [name, args, line] of [
+  ['no argument', [], 'no unit given'],
+  ['no unit', GOOD.slice(1), 'no unit given'],
+  ['a word after the unit', [...GOOD, 'more'], 'unexpected argument: more'],
+  ['a --', [...GOOD, '--'], 'unexpected argument: --'],
+  ['an option it does not take', [...GOOD, '--json'], 'unknown option: --json'],
+  ['an option given twice', [...GOOD, '--text', 'again'], '--text was given twice'],
+  ['no --author', ['0127', '--text', 'x', '--message', 'Log'], '--author is required, and gives who made the entry'],
+  ['no --text', ['0127', '--author', 'Ada', '--message', 'Log'], '--text is required, and gives the text of the entry'],
+  [
+    'neither --message nor --no-commit',
+    ['0127', '--author', 'Ada', '--text', 'x'],
+    'one of --message and --no-commit is required',
+  ],
+  [
+    'both --message and --no-commit',
+    [...GOOD, '--no-commit'],
+    '--message and --no-commit were both given, and the command takes one',
+  ],
+  ['an empty text', [...GOOD.slice(0, 3), '--text=', '--message', 'Log'], '--text takes a text, and none was given'],
+  [
+    'a line break',
+    [...GOOD.slice(0, 3), '--text', 'a\nb', '--message', 'Log'],
+    '--text holds a line break, and it is one line',
+  ],
+  [
+    'a ] in the author',
+    ['0127', '--author', 'A]da', '--text', 'x', '--message', 'Log'],
+    '--author holds a ], and the entry puts it in square brackets',
+  ],
+]) {
+  test(`parseLogArgs refuses ${name} with the line and the form`, () => {
+    assert.throws(() => parseLogArgs(args), { message: `${line}\n${LOG_FORM}` });
+  });
+}
+
+test('logEntry gives the instant, the author, the role, the variant and the text, each part given', () => {
+  const entry = { author: 'Ada', role: 'reviewer', variant: 'opus', text: 'did it' };
+  assert.deepEqual(logEntry(INSTANT, entry), [`- ${INSTANT} [Ada] as the reviewer, on the variant \`opus\`, did it`]);
+  assert.deepEqual(logEntry(INSTANT, { ...entry, variant: null }), [`- ${INSTANT} [Ada] as the reviewer, did it`]);
+  assert.deepEqual(logEntry(INSTANT, { ...entry, role: undefined, variant: null }), [`- ${INSTANT} [Ada] did it`]);
+  const variantOnly = { ...entry, role: undefined };
+  assert.deepEqual(logEntry(INSTANT, variantOnly), [`- ${INSTANT} [Ada] on the variant \`opus\`, did it`]);
+});
+
+test('logEntry wraps the entry at 120 characters', () => {
+  const lines = logEntry(INSTANT, { author: 'Ada', role: undefined, variant: null, text: 'word '.repeat(60).trim() });
+  assert.ok(lines.length > 1);
+  assert.ok(lines.every((line) => line.length <= 120));
+  assert.ok(lines.slice(1).every((line) => line.startsWith('  ')));
+});
+
+test('logRefusal refuses a frozen unit, naming its status and saying that an entry of one is an amendment', () => {
+  for (const status of ['implemented', 'cancelled']) {
+    assert.equal(
+      logRefusal('0127-x', status),
+      `the unit changes/0127-x/ is ${status}, and an entry of a frozen unit is an amendment, ` +
+        'written by hand under ## Amendments',
+    );
+  }
+  for (const status of ['draft', 'approved', 'in-progress']) assert.equal(logRefusal('0127-x', status), undefined);
+});
+
+test('logMessage is the prefix of the unit commits, a space and the subject', () => {
+  assert.equal(logMessage('feature', '0127-x', 'Review the unit'), 'feature-0127 Review the unit');
+  assert.equal(logMessage('bug', '0128-x', 'Review'), 'bugfix-0128 Review');
+  assert.equal(logMessage('task', '0129-x', 'Review'), 'task-0129 Review');
+});
+
+// The command, in a git repository.
+
+const script = join(import.meta.dirname, '..', 'scripts', 'agentrite.mjs');
+const FEATURE = '0010-a-feature';
+const RECORD_PATH = `changes/${FEATURE}/record.md`;
+const INSTANT_FORM = /\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z/;
+
+function recordText(status = 'in-progress', log = ['- 2026-10-23T10:00:00Z [human] began']) {
+  const front = `---\nkind: feature\nstatus: ${status}\ntimestamp: 2026-10-23T10:00:00Z\n---\n`;
+  const entries = log.length === 0 ? '' : `${log.join('\n')}\n\n`;
+  return `${front}\n# A unit\n\n## Log\n\n${entries}## Amendments\n`;
+}
+
+// A project made by `git init`, with an in-progress feature committed on the branch `feature-0010-a-feature`.
+function fixture(testContext) {
+  const base = temporaryDirectory(testContext, 'agentrite-log-');
+  const project = join(base, 'project');
+  mkdirSync(join(base, 'home'));
+  writeFileSync(join(base, 'home', '.gitconfig'), '[user]\n\tname = Ada Lovelace\n\temail = ada@example.com\n');
+  mkdirSync(project);
+  git(base, project, 'init', '--quiet', '--initial-branch', `feature-${FEATURE}`);
+  installKit(project);
+  write(project, 'agentrite.json', kitSettingsText({ defaultBranch: 'master', harnesses: ['claude'], sandbox: false }));
+  write(project, '.gitignore', 'node_modules\n');
+  write(project, `changes/${FEATURE}/spec.md`, '# A feature\n');
+  write(project, RECORD_PATH, recordText());
+  write(project, 'tracked.txt', 'one\n');
+  git(base, project, 'add', '-A');
+  git(base, project, 'commit', '--quiet', '-m', 'Start');
+  return { base, project };
+}
+
+function logIn({ base, project }, ...args) {
+  const env = environment(base);
+  return spawnSync(process.execPath, [script, 'log', ...args], { cwd: project, encoding: 'utf-8', env });
+}
+
+const ENTRY_ARGS = ['0010', '--author', 'Ada', '--text', 'did the work'];
+
+function workingRecord({ project }) {
+  return readFileSync(join(project, RECORD_PATH), 'utf-8');
+}
+
+function entryPattern(phrase) {
+  return new RegExp(`- ${INSTANT_FORM.source} \\[Ada\\] ${phrase}did the work\\n`);
+}
+
+test('log commits the entry with --message, alone, and prints one line', (context) => {
+  const given = fixture(context);
+  const { base, project } = given;
+  const result = logIn(given, ...ENTRY_ARGS, '--message', 'Log the work');
+
+  assert.equal(result.status, 0, result.stderr);
+  const hash = git(base, project, 'rev-parse', '--short', 'HEAD').trim();
+  const message = 'feature-0010 Log the work';
+  assert.equal(result.stdout, `${RECORD_PATH}: logged on feature-${FEATURE}, in ${hash} ${message}\n`);
+  assert.equal(git(base, project, 'log', '-1', '--format=%B').trim(), message);
+  assert.equal(git(base, project, 'show', '--name-only', '--format=').trim(), RECORD_PATH);
+  assert.equal(git(base, project, 'status', '--porcelain'), '');
+  assert.match(workingRecord(given), entryPattern(''));
+  assert.equal(workingRecord(given), git(base, project, 'show', `HEAD:${RECORD_PATH}`));
+});
+
+test('log writes the role, and on a variant branch the variant, into the entry', (context) => {
+  const given = fixture(context);
+  const { base, project } = given;
+  git(base, project, 'checkout', '--quiet', '-b', `feature-${FEATURE}--opus`);
+  const result = logIn(given, ...ENTRY_ARGS, '--role', 'reviewer', '--message', 'Log');
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(workingRecord(given), entryPattern('as the reviewer, on the variant `opus`, '));
+});
+
+test('log writes the first entry of an empty log', (context) => {
+  const given = fixture(context);
+  const { base, project } = given;
+  write(project, RECORD_PATH, recordText('in-progress', []));
+  git(base, project, 'commit', '--quiet', '-am', 'Empty log');
+  const result = logIn(given, ...ENTRY_ARGS, '--message', 'Log');
+  assert.equal(result.status, 0, result.stderr);
+  const first = `## Log\\n\\n- ${INSTANT_FORM.source} \\[Ada\\] did the work\\n\\n## Amendments`;
+  assert.match(workingRecord(given), new RegExp(first));
+});
+
+test('log with --no-commit writes the working tree alone and commits nothing', (context) => {
+  const given = fixture(context);
+  const { base, project } = given;
+  const head = git(base, project, 'rev-parse', 'HEAD');
+  const result = logIn(given, ...ENTRY_ARGS, '--no-commit');
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.stdout, `${RECORD_PATH}: logged on feature-${FEATURE}, not committed\n`);
+  assert.equal(git(base, project, 'rev-parse', 'HEAD'), head);
+  assert.equal(git(base, project, 'diff', '--cached'), '');
+  assert.match(workingRecord(given), entryPattern(''));
+});
+
+test('log keeps a staged change staged and out of the commit, and each version gains the entry', (context) => {
+  const given = fixture(context);
+  const { base, project } = given;
+  const staged = recordText().replace('began', 'began, then staged');
+  write(project, RECORD_PATH, staged);
+  git(base, project, 'add', RECORD_PATH);
+  write(project, 'other.txt', 'staged other\n');
+  git(base, project, 'add', 'other.txt');
+
+  const result = logIn(given, ...ENTRY_ARGS, '--message', 'Log');
+
+  assert.equal(result.status, 0, result.stderr);
+  const committed = git(base, project, 'show', `HEAD:${RECORD_PATH}`);
+  assert.doesNotMatch(committed, /then staged/);
+  assert.match(committed, entryPattern(''));
+  const index = git(base, project, 'show', `:${RECORD_PATH}`);
+  assert.match(index, /then staged/);
+  assert.match(index, entryPattern(''));
+  const stagedFiles = git(base, project, 'diff', '--cached', '--name-only').trim().split('\n').sort();
+  assert.deepEqual(stagedFiles, [RECORD_PATH, 'other.txt']);
+  assert.equal(workingRecord(given), index);
+});
+
+test('log with --message keeps a change that is only in the working tree there, and out of the commit', (context) => {
+  const given = fixture(context);
+  const { base, project } = given;
+  write(project, RECORD_PATH, recordText().replace('began', 'began, then edited'));
+
+  const result = logIn(given, ...ENTRY_ARGS, '--message', 'Log');
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.doesNotMatch(git(base, project, 'show', `HEAD:${RECORD_PATH}`), /then edited/);
+  assert.doesNotMatch(git(base, project, 'show', `:${RECORD_PATH}`), /then edited/);
+  assert.match(workingRecord(given), /then edited/);
+  assert.match(workingRecord(given), entryPattern(''));
+  assert.equal(git(base, project, 'diff', '--cached'), '');
+});
+
+const REFUSALS = [
+  ['an unknown unit', ['0099', '--author', 'Ada', '--text', 'x', '--message', 'Log'], () => {}, /holds no directory/],
+  [
+    'a role the project does not name',
+    [...ENTRY_ARGS, '--role', 'tester', '--message', 'Log'],
+    () => {},
+    /--role was given tester, which is no role of roles in agentrite\.json/,
+  ],
+  [
+    'a frozen unit',
+    [...ENTRY_ARGS, '--message', 'Log'],
+    (given) => commitRecord(given, FEATURE, (text) => text.replace('in-progress', 'implemented')),
+    /is implemented, and an entry of a frozen unit is an amendment, written by hand under ## Amendments/,
+  ],
+  [
+    'a record without ## Log',
+    [...ENTRY_ARGS, '--message', 'Log'],
+    (given) => commitRecord(given, FEATURE, (text) => text.replace('## Log', '## Notes')),
+    /missing a ## Log heading/,
+  ],
+  [
+    'a detached HEAD',
+    [...ENTRY_ARGS, '--message', 'Log'],
+    (given) => git(given.base, given.project, 'checkout', '--quiet', '--detach'),
+    /no branch is checked out/,
+  ],
+  [
+    'a record without ## Log in the commit',
+    [...ENTRY_ARGS, '--message', 'Log'],
+    (given) => {
+      commitRecord(given, FEATURE, (text) => text.replace('## Log', '## Notes'));
+      write(given.project, RECORD_PATH, recordText());
+    },
+    /missing a ## Log heading in the commit checked out/,
+  ],
+  [
+    'a record without ## Log in the index',
+    [...ENTRY_ARGS, '--message', 'Log'],
+    (given) => {
+      write(given.project, RECORD_PATH, recordText().replace('## Log', '## Notes'));
+      git(given.base, given.project, 'add', RECORD_PATH);
+      write(given.project, RECORD_PATH, recordText());
+    },
+    /missing a ## Log heading in the index/,
+  ],
+  [
+    'a record that is staged and not yet committed',
+    ['0011', '--author', 'Ada', '--text', 'x', '--message', 'Log'],
+    (given) => {
+      write(given.project, 'changes/0011-new/record.md', recordText());
+      git(given.base, given.project, 'add', 'changes/0011-new/record.md');
+    },
+    /changes\/0011-new\/record\.md is missing from the commit checked out/,
+  ],
+];
+
+for (const [name, args, prepare, pattern] of REFUSALS) {
+  test(`log refuses ${name}, and writes and commits nothing`, (context) => {
+    const given = fixture(context);
+    const { base, project } = given;
+    prepare(given);
+    const before = {
+      head: git(base, project, 'rev-parse', 'HEAD'),
+      status: git(base, project, 'status', '--porcelain'),
+      record: workingRecord(given),
+    };
+    const result = logIn(given, ...args);
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, pattern);
+    assert.deepEqual(
+      {
+        head: git(base, project, 'rev-parse', 'HEAD'),
+        status: git(base, project, 'status', '--porcelain'),
+        record: workingRecord(given),
+      },
+      before,
+    );
+  });
+}
+
+test('log refuses an unreadable form with exit 2 and the form', (context) => {
+  const given = fixture(context);
+  const result = logIn(given, '0010');
+  assert.equal(result.status, 2);
+  assert.match(result.stderr, /--author is required/);
+});
+
+test('a commit refused by a hook leaves the record and the index as they were', (context) => {
+  const given = fixture(context);
+  const { base, project } = given;
+  installHook(given, 'echo "refused by the hook" >&2\nexit 1');
+  write(project, 'other.txt', 'staged\n');
+  git(base, project, 'add', 'other.txt');
+  const before = {
+    head: git(base, project, 'rev-parse', 'HEAD'),
+    staged: git(base, project, 'diff', '--cached'),
+    record: workingRecord(given),
+  };
+
+  const result = logIn(given, ...ENTRY_ARGS, '--message', 'Log');
+
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /^refused by the hook$/m);
+  assert.match(result.stderr, /the commit failed, and changes\/0010-a-feature\/record\.md and the index are as/);
+  assert.deepEqual(
+    {
+      head: git(base, project, 'rev-parse', 'HEAD'),
+      staged: git(base, project, 'diff', '--cached'),
+      record: workingRecord(given),
+    },
+    before,
+  );
+});
+
+test('five calls started at once each commit their entry, and the record holds all five', async (context) => {
+  const given = fixture(context);
+  const { base, project } = given;
+  const children = [1, 2, 3, 4, 5].map(
+    (number) =>
+      new Promise((done) => {
+        const args = ['--author', `Author${number}`, '--text', `entry ${number}`, '--message', `Log ${number}`];
+        const child = spawn(process.execPath, [script, 'log', '0010', ...args], {
+          cwd: project,
+          env: environment(base),
+        });
+        child.on('close', (status) => done(status));
+      }),
+  );
+  assert.deepEqual(await Promise.all(children), [0, 0, 0, 0, 0]);
+
+  const record = workingRecord(given);
+  for (const number of [1, 2, 3, 4, 5]) assert.equal(record.split(`entry ${number}\n`).length, 2);
+  assert.equal(git(base, project, 'status', '--porcelain'), '');
+  assert.equal(git(base, project, 'log', '--format=%s', '-5').trim().split('\n').length, 5);
+  assert.equal(record, git(base, project, 'show', `HEAD:${RECORD_PATH}`));
+});

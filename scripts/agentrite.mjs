@@ -67,7 +67,16 @@ import {
   statusRefusal,
 } from './agentrite-complete.mjs';
 import { logEntries } from './agentrite-log-forms.mjs';
-import { commitPrefix, recordFields, uncommittedFiles, uncommittedRefusal, wrappedEntry } from './agentrite-record.mjs';
+import { LOG_FORM, logEntry, logMessage, logRefusal, parseLogArgs } from './agentrite-log.mjs';
+import { takeLock } from './agentrite-record-lock.mjs';
+import {
+  appendedEntry,
+  commitPrefix,
+  recordFields,
+  uncommittedFiles,
+  uncommittedRefusal,
+  wrappedEntry,
+} from './agentrite-record.mjs';
 import { parseDefinition, REVIEW_MERGER } from './agentrite-definition.mjs';
 import { HARNESS_NAMES, HARNESSES, harnessNamed, plannedFiles, wrapperDirectories } from './agentrite-harness.mjs';
 import { foreignHookNotice, isKitHook, noRepositoryNotice, printedHookPath } from './agentrite-hook.mjs';
@@ -1494,15 +1503,162 @@ function cancel(root, { unit, reason, by }) {
 }
 
 /**
+ * Runs `work` while this working tree's lock on the records is held, which `log`, `approve`, `cancel` and `complete`
+ * share, and gives the lock back however `work` ends.
+ *
+ * @template Result
+ * @param {string} root
+ * @param {() => Result} work
+ * @returns {Result}
+ */
+function underRecordLock(root, work) {
+  const release = takeLock(resolve(root, gitOutput(root, ['rev-parse', '--git-path', 'agentrite-record.lock']).trim()));
+  try {
+    return work();
+  } finally {
+    release();
+  }
+}
+
+/**
+ * Throws unless the record is in the version of it that `where` names, and has a `## Log` heading there, and returns
+ * its text.
+ *
+ * @param {string | null} text the text of the version, or `null` when there is none
+ * @param {string} recordFile
+ * @param {string} where
+ * @returns {string}
+ */
+function versionHoldingLog(text, recordFile, where) {
+  if (text === null) throw new Error(`${recordFile} is missing from ${where}`);
+  if (!text.split('\n').some((line) => /^## Log\s*$/.test(line))) {
+    throw new Error(`${recordFile} is missing a ## Log heading in ${where}`);
+  }
+  return text;
+}
+
+/**
+ * The text of a file of the commit checked out, or of the index, and its mode, or `null` when there is none.
+ *
+ * @param {string} root
+ * @param {string} recordFile
+ * @param {'commit' | 'index'} version
+ * @returns {{ text: string, mode: string } | null}
+ */
+function storedRecord(root, recordFile, version) {
+  const listing = gitOutput(
+    root,
+    version === 'commit'
+      ? ['ls-tree', 'HEAD', '--', recordFile]
+      : ['ls-files', '--stage', '--', `:(literal)${recordFile}`],
+  );
+  const line = listing.split('\n').find((candidate) => candidate !== '');
+  if (line === undefined) return null;
+  // `ls-tree` prints `mode type object`, and `ls-files --stage` prints `mode object stage`, then a tab and the path.
+  const [mode, second, third] = line.split(/[ \t]/);
+  if (version === 'index' && third !== '0') throw new Error(`${recordFile} has a merge conflict in the index`);
+  return { text: gitOutput(root, ['cat-file', 'blob', version === 'commit' ? third : second]), mode };
+}
+
+/**
+ * Commits the entry to `record.md` alone, from an index of its own, so that the commit holds the record as the commit
+ * checked out holds it with the entry, and nothing the index or the working tree holds besides. Then adds the entry to
+ * the index and to the working tree. When the commit fails, nothing of the index or the working tree was touched.
+ *
+ * @param {string} root
+ * @param {{ recordFile: string, indexPath: string, entry: string[], message: string }} commit `indexPath` is the
+ *   path of the record from the top of the repository
+ * @param {string} working the text of the working tree's record
+ * @returns {string} the short hash of the commit
+ */
+function commitEntryAlone(root, { recordFile, indexPath, entry, message }, working) {
+  const committed = storedRecord(root, recordFile, 'commit');
+  const staged = storedRecord(root, recordFile, 'index');
+  const committedText = versionHoldingLog(committed?.text ?? null, recordFile, 'the commit checked out');
+  const stagedText = versionHoldingLog(staged?.text ?? null, recordFile, 'the index');
+  versionHoldingLog(working, recordFile, 'the working tree');
+
+  const temporary = resolve(root, gitOutput(root, ['rev-parse', '--git-path', 'agentrite-log.index']).trim());
+  const environment = { GIT_INDEX_FILE: temporary };
+  const stage = (/** @type {Record<string, string> | undefined} */ index, /** @type {string} */ text, mode) => {
+    const blob = gitOutput(root, ['hash-object', '-w', '--stdin'], text, index).trim();
+    gitOutput(root, ['update-index', '--cacheinfo', `${mode},${blob},${indexPath}`], undefined, index);
+  };
+  try {
+    rmSync(temporary, { force: true });
+    gitOutput(root, ['read-tree', 'HEAD'], undefined, environment);
+    stage(environment, appendedEntry(committedText, entry), /** @type {{ mode: string }} */ (committed).mode);
+    const commit = spawnSync('git', ['commit', '--quiet', '--message', message], {
+      cwd: root,
+      encoding: 'utf-8',
+      env: { ...process.env, ...environment },
+    });
+    if (commit.error !== undefined || commit.status !== 0) {
+      const printed = commit.error === undefined ? `${commit.stdout}${commit.stderr}` : `${commit.error.message}\n`;
+      process.stderr.write(printed);
+      throw new Error(`the commit failed, and ${recordFile} and the index are as they were`);
+    }
+  } finally {
+    rmSync(temporary, { force: true });
+  }
+  stage(undefined, appendedEntry(stagedText, entry), /** @type {{ mode: string }} */ (staged).mode);
+  writeFileSync(resolve(root, recordFile), appendedEntry(working, entry));
+  return gitOutput(root, ['rev-parse', '--short', 'HEAD']).trim();
+}
+
+/**
+ * Appends one entry to a unit's `record.md`, with its instant and who made it, and with `--message` commits it alone
+ * on the branch checked out. The commands that write a record share one lock, so that entries written at the same time
+ * are none lost.
+ *
+ * @param {string} root
+ * @param {ReturnType<typeof parseLogArgs>} parsed
+ * @returns {number}
+ */
+function log(root, { unit, author, role, text, message }) {
+  const { roles: roleFiles } = readSettings(root);
+  if (role !== undefined && !Object.hasOwn(roleFiles, role)) {
+    throw new Error(`--role was given ${role}, which is no role of roles in ${SETTINGS_FILE}`);
+  }
+  const { branch } = branchCommittedOn(root, 'an entry is written on a branch');
+  const directory = resolveUnit(unit, changeDirectories(root));
+  const recordFile = `changes/${directory}/record.md`;
+  underRecordLock(root, () => {
+    if (!isRegularFile(resolve(root, recordFile))) throw new Error(`${recordFile} does not exist`);
+    const working = readFileSync(resolve(root, recordFile), 'utf-8');
+    const { status, kind } = recordFields(working, recordFile);
+    const refusal = logRefusal(directory, status);
+    if (refusal !== undefined) throw new Error(refusal);
+    const entry = logEntry(instantOf(Date.now()), { author, role, variant: variantOf(branch), text });
+    if (message === undefined) {
+      writeFileSync(resolve(root, recordFile), appendedEntry(working, entry));
+      console.log(`${recordFile}: logged on ${branch}, not committed`);
+      return;
+    }
+    const subject = logMessage(kind, directory, message);
+    const indexPath = `${repositoryPrefix(root)}${recordFile}`;
+    const hash = commitEntryAlone(root, { recordFile, indexPath, entry, message: subject }, working);
+    console.log(`${recordFile}: logged on ${branch}, in ${hash} ${subject}`);
+  });
+  return 0;
+}
+
+/**
  * Runs `git` in `root` with its arguments as a list, and returns its output. Throws when git cannot be run or fails.
  *
  * @param {string} root
  * @param {string[]} args
  * @param {string} [input] what is given to its standard input
+ * @param {Record<string, string>} [added] environment variables that git is given besides those of the process
  * @returns {string}
  */
-function gitOutput(root, args, input) {
-  const result = spawnSync('git', args, { cwd: root, encoding: 'utf-8', input: input ?? '' });
+function gitOutput(root, args, input, added) {
+  const result = spawnSync('git', args, {
+    cwd: root,
+    encoding: 'utf-8',
+    input: input ?? '',
+    env: { ...process.env, ...added },
+  });
   if (result.error !== undefined) throw new Error(`git could not be run: ${result.error.message}`);
   if (result.status !== 0) throw new Error(`git could not be run: ${result.stderr.trim()}`);
   return result.stdout;
@@ -2869,6 +3025,7 @@ const COMMANDS = {
   roles: { form: ROLES_FORM, parse: parseRoles, run: roles },
   units: { form: UNITS_FORM, parse: parseUnitsArgs, run: units },
   approve: { form: APPROVE_FORM, parse: parseApproveArgs, run: approve },
+  log: { form: LOG_FORM, parse: parseLogArgs, run: log },
   cancel: { form: CANCEL_FORM, parse: parseCancelArgs, run: cancel },
   complete: { form: COMPLETE_FORM, parse: parseCompleteArgs, run: complete },
   run: { form: RUN_FORM, parse: parseRunArgs, run },
