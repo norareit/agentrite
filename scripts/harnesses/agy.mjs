@@ -312,9 +312,9 @@ export const agy = {
       interactive: ['--dangerously-skip-permissions'],
       headless: ['--dangerously-skip-permissions'],
     },
-    // The prompt is joined to its option, so `agy` cannot take it for an option. Not checked against `agy --help`,
-    // which this environment cannot run: where `--print` or `--prompt-interactive` takes no value, the prompt goes
-    // after `--` instead.
+    // The prompt is joined to its option, so `agy` cannot take it for an option. Checked on `agy` 1.5.23, which
+    // parses its options with Go's flag package: `--print=<prompt>`, `--prompt-interactive=<prompt>` and
+    // `--model=<id>` are accepted.
     interactive: (options, prompt) => [...options, `--prompt-interactive=${prompt}`],
     headless: (options, prompt) => [...options, `--print=${prompt}`],
     // A custom agent has only the tools its file lists, so a run opens with the role's words and keeps all its tools.

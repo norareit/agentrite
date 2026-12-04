@@ -123,5 +123,11 @@ timestamp: 2026-12-03T17:40:29Z
   are not here, so the source `diagrams/components.mmd` is changed and its SVG is not. The tasks of the verification in
   the sandbox, the scratch project builds, the login, the bell, the egress proxy, a step of the orchestrator on `agy`
   and the commit trailer, are not done, and stay open in `plan.md`. The status is `in-progress`
+- 2026-12-05T00:00:00Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, logs that the human checked `agy`
+  1.5.23 on the host: it parses its options with Go's flag package, so the joined forms `--print=<prompt>`,
+  `--prompt-interactive=<prompt>` and `--model=<id>` are accepted, and a bad value given as `--print-timeout=bogus` is
+  reported as that option's value with exit status 2. This settles the assumption of the entry of
+  2026-12-04T23:02:00Z about those forms, and the comment of the module now says they were checked. The status is
+  `in-progress`
 
 ## Amendments
