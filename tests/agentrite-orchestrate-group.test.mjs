@@ -15,7 +15,7 @@ import {
   timedItems,
 } from '../scripts/agentrite-orchestrate.mjs';
 import { spawnSync } from 'node:child_process';
-import { existsSync, readdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, readdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
   BLOCKING,
@@ -949,4 +949,22 @@ test('a step that makes a file executable that was dirty before the run gives th
 
   assert.equal(result.status, 0, result.stderr);
   assert.deepEqual(stateOf().warnings.map(({ paths }) => paths), [['tracked.txt']]);
+});
+
+test('the executable bit is the owner bit, as git reads the mode, and no other', (testContext) => {
+  const { base, before, git, run, stateOf } = inRepository(testContext);
+  for (const name of ['owner.txt', 'group.txt']) writeFileSync(join(base, name), 'one\n');
+  git('add', 'owner.txt', 'group.txt');
+  git('commit', '--quiet', '--no-verify', '-m', 'Add two files');
+  for (const name of ['owner.txt', 'group.txt']) writeFileSync(join(base, name), 'edited before the run\n');
+  git('add', 'owner.txt', 'group.txt');
+  chmodSync(join(base, 'owner.txt'), 0o654);
+  const chmod = spawnSync('sh', ['-c', 'command -v chmod'], { encoding: 'utf-8' }).stdout.trim();
+  symlinkSync(chmod, join(base, 'bin', 'chmod'));
+  before('a', 'chmod 754 owner.txt\nchmod 654 group.txt\n');
+
+  const result = run();
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual(stateOf().warnings.map(({ paths }) => paths), [['owner.txt']]);
 });

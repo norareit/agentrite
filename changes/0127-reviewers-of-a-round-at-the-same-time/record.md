@@ -179,5 +179,10 @@ timestamp: 2026-12-02T12:36:53Z
   from `6b64a8e`. Returned `S5`. Blocking findings: `S5`. The findings are in
   `.reviews/0127-reviewers-of-a-round-at-the-same-time/review-2026-12-04T121917Z-openai-gpt-6.2-sol.md`. Did not verify
   live parallel harness sessions.
+- 2026-12-04T12:27:22Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, handled the delta review of
+  `117e10c` (`review-2026-12-04T121917Z-openai-gpt-6.2-sol.md`), its one finding checked first. Fixed: S5, the tree
+  check read any execute bit of the file as executable, where git reads the owner bit alone; it now reads the owner bit,
+  the plan says so, and a test with two files, one given the owner bit and one the group bit alone, fails without it.
+  The status stays `in-progress`.
 
 ## Amendments
