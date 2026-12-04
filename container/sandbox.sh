@@ -431,9 +431,10 @@ fi
 #   bell         true or false
 #   modelServer  true or false
 #   harness      the name, the title, the command, the build argument of the version
-#                and how the image installs one harness: npm and its package, or
+#                and how the image installs one harness: npm and its package,
 #                installer, the shape of its versions and the address of the
-#                vendor's list of them
+#                vendor's list of them, or latest, the shape of its versions and the
+#                address of the vendor's manifest of its latest release
 #   directory    a directory of a harness's logs, relative to the home
 #   allow        a host the egress allowlist admits for a harness, and why
 #   env          an entry NAME=value of the command's environment
@@ -452,6 +453,9 @@ fi
 # nothing and reads nothing: the command it connects has the harnesses, the bell and the
 # environment of the run it joins, whose mounts and environment docker exec inherits, and
 # the firewall its start set up.
+# The project's log directory, named after the project root's directory. Only the path is
+# made here, for the module to look in; the directory is made further down.
+logs="${XDG_DATA_HOME:-${HOME:?}/.local/share}/agentrite/$(basename "$root")"
 bell=false
 model_server=false
 harness_names=()
@@ -462,6 +466,7 @@ harness_installs=()
 harness_details=()
 harness_lists=()
 harness_shapes=()
+mount_targets=()
 log_directories=()
 allowed_hosts=()
 allowed_reasons=()
@@ -472,7 +477,7 @@ file_targets=()
 secret_names=()
 secret_values=()
 if [ "$connect" -eq 0 ]; then
-  start_lines="$(node "$here/../scripts/agentrite-sandbox.mjs" start "$root" "${HOME:-}")" || exit 1
+  start_lines="$(node "$here/../scripts/agentrite-sandbox.mjs" start "$root" "${HOME:-}" "$logs")" || exit 1
   while IFS=$'\t' read -r kind first second third fourth fifth sixth seventh; do
     case "$kind" in
       bell) bell="$first" ;;
@@ -485,7 +490,7 @@ if [ "$connect" -eq 0 ]; then
         harness_installs+=("$fifth")
         harness_details+=("$sixth")
         harness_lists+=("${seventh:-}")
-        if [ "$fifth" = installer ]; then harness_shapes+=("$sixth"); else harness_shapes+=(""); fi
+        if [ "$fifth" = npm ]; then harness_shapes+=(""); else harness_shapes+=("$sixth"); fi
         ;;
       directory) log_directories+=("$first") ;;
       allow)
@@ -497,6 +502,7 @@ if [ "$connect" -eq 0 ]; then
         mount_source="$second"
         [ "$first" != kit ] || mount_source="$here/$second"
         mounts+=(--volume "$mount_source:$third:ro")
+        mount_targets+=("$third")
         ;;
       file)
         file_names+=("$first")
@@ -601,7 +607,7 @@ is_version() {
 }
 
 # Whether a word is a version of the harness at an index: one of the shape of an npm
-# version, or for a harness its vendor's installer installs, one of the shape its module
+# version, or for a harness its vendor installs, one of the shape its module
 # gives. A version becomes part of an install that runs as root in the build, so nothing
 # of another shape is passed on.
 version_fits() {
@@ -668,16 +674,24 @@ latest_published() {
   echo "$version"
 }
 
-# Prints the latest version of a harness its vendor's installer installs, as the vendor's
-# list gives it: the list is read with curl on the host, and the harness's module reads
-# the version in it. Without a long wait for a vendor that does not answer. Fails, saying
-# how to get past it, when there is none to be had: no curl on the PATH, an address that
-# does not answer, or a list the module reads no version of.
+# Prints the latest version of a harness its vendor installs, as the vendor's list or
+# manifest gives it: it is read with curl on the host, and the harness's module reads the
+# version in it. Without a long wait for a vendor that does not answer. Fails, saying how
+# to get past it, when there is none to be had: no curl on the PATH, an address that does
+# not answer, or a text the module reads no version of. A harness of its latest release
+# has no version of a project's or the host's to give instead, so it says to check the
+# address.
 latest_listed() {
-  local harness="$1" name="$2" list="$3" argument="$4" index="$5" output version
+  local harness="$1" name="$2" list="$3" argument="$4" index="$5" install="$6" output version
   output="$(curl -fsSL --max-time 30 -- "$list" </dev/null 2>/dev/null)" || output=""
   version="$(node "$here/../scripts/agentrite-sandbox.mjs" latest "$name" <<< "$output")" || version=""
   if ! version_fits "$index" "$version"; then
+    if [ "$install" = latest ]; then
+      echo "sandbox.sh: could not find the latest release of $harness: '$list' gave none." >&2
+      echo "The image holds the release the vendor's manifest names when it is built." \
+        "Check that the host reaches that address, and start again." >&2
+      return 1
+    fi
     echo "sandbox.sh: could not find the latest version of $harness: '$list' gave none." >&2
     echo "Give a version in sandbox/compose.project.yml, under services.sandbox.build.args as $argument," \
       "or install $harness on the host." >&2
@@ -1028,7 +1042,20 @@ harness_origins=()
 for ((index = 0; index < ${#harness_names[@]}; index++)); do
   wanted="${project_versions[$index]}"
   origin="the project's compose file"
-  if [ "$wanted" = "$unheld" ]; then
+  if [ "${harness_installs[$index]}" = latest ]; then
+    # The image holds the latest release its vendor publishes when it is built, so no
+    # version of a project's or the host's is wanted, and a project's is refused rather
+    # than ignored.
+    if [ "$wanted" != "$unheld" ]; then
+      echo "sandbox.sh: sandbox/compose.project.yml gives ${harness_arguments[$index]}, and" \
+        "${harness_titles[$index]} is installed at its latest release when the image is built," \
+        "so no version of it can be held." >&2
+      echo "Remove ${harness_arguments[$index]} from sandbox/compose.project.yml." >&2
+      exit 1
+    fi
+    wanted=""
+    origin=""
+  elif [ "$wanted" = "$unheld" ]; then
     wanted="${harness_hosts[$index]}"
     origin="${wanted:+the host}"
   elif ! version_fits "$index" "$wanted"; then
@@ -1151,9 +1178,9 @@ for ((index = 0; index < ${#harness_names[@]}; index++)); do
   latest=""
   if [ -z "${harness_origins[$index]}" ]; then
     harness_wanted[$index]="${harness_held[$index]:-}"
-    if [ "$build" -eq 1 ] && [ "${harness_installs[$index]}" = installer ]; then
+    if [ "$build" -eq 1 ] && [ "${harness_installs[$index]}" != npm ]; then
       latest="$(latest_listed "${harness_titles[$index]}" "${harness_names[$index]}" \
-        "${harness_lists[$index]}" "${harness_arguments[$index]}" "$index")" || exit 1
+        "${harness_lists[$index]}" "${harness_arguments[$index]}" "$index" "${harness_installs[$index]}")" || exit 1
       harness_wanted[$index]="$latest"
     elif [ "$build" -eq 1 ]; then
       latest="$(latest_published "${harness_titles[$index]}" "${harness_details[$index]}" \
@@ -1164,9 +1191,22 @@ for ((index = 0; index < ${#harness_names[@]}; index++)); do
   harness_latest+=("$latest")
 done
 for ((index = 0; index < ${#harness_names[@]}; index++)); do
-  if [ -n "${harness_latest[$index]}" ]; then
+  if [ -z "${harness_latest[$index]}" ]; then
+    :
+  elif [ "${harness_installs[$index]}" = latest ]; then
+    echo "sandbox.sh: the image is built with the latest release of ${harness_titles[$index]}," \
+      "${harness_latest[$index]}, which its vendor's manifest names." >&2
+  else
     echo "sandbox.sh: neither the project nor the host gives a version of ${harness_titles[$index]}," \
       "so the image is built with the latest published, ${harness_latest[$index]}." >&2
+  fi
+  # The host's version is no source for such a harness, so a start that finds another one
+  # says that the image holds what it holds. It is said whether or not a build follows.
+  if [ "${harness_installs[$index]}" = latest ] && [ -n "${harness_hosts[$index]}" ] &&
+    [ "${harness_hosts[$index]}" != "${harness_wanted[$index]}" ]; then
+    echo "sandbox.sh: the host has ${harness_titles[$index]} ${harness_hosts[$index]} and the image" \
+      "${harness_wanted[$index]}. The image holds the latest release when it was built, whatever the" \
+      "host has, and --rebuild builds it with the latest." >&2
   fi
 done
 
@@ -1182,7 +1222,7 @@ harness_packages_wanted=()
 harness_installs_wanted=()
 harness_record=()
 for ((index = 0; index < ${#harness_names[@]}; index++)); do
-  if [ "${harness_installs[$index]}" = installer ]; then
+  if [ "${harness_installs[$index]}" != npm ]; then
     harness_installs_wanted+=("${harness_names[$index]}@${harness_wanted[$index]}")
   else
     harness_packages_wanted+=("${harness_details[$index]}@${harness_wanted[$index]}")
@@ -1235,7 +1275,6 @@ fi
 # because Docker reads a source that is not absolute as the name of a volume. Nothing
 # above the directories is mounted. A harness that keeps its login in such a directory,
 # as OpenCode does in its data directory, has it as a file of the host too.
-logs="${XDG_DATA_HOME:-${HOME:?}/.local/share}/agentrite/$(basename "$root")"
 mkdir -p "$logs" "${log_directories[@]/#/$logs/}"
 logs="$(cd "$logs" && pwd)"
 
@@ -1263,6 +1302,40 @@ done
 
 for directory in "${log_directories[@]}"; do
   mounts+=(--volume "$logs/$directory:/home/agent/$directory")
+done
+
+# Makes the mount point of a file the kit mounts at a place inside a log directory, since
+# Docker would make it as root on the host, in the developer's log directory. The
+# directories above it are made as the developer, and the file, empty, when it is
+# missing; a file there is left as it is, and the mount stands over it. The agent writes
+# this directory, so nothing is followed: a link, or a place that holds anything but a
+# directory or a file, refuses the start. $1 is the log directory on the host, $2 the
+# path of the file below it.
+make_mount_point() {
+  local current="$1" remaining="$2" component
+  while [[ "$remaining" == */* ]]; do
+    component="${remaining%%/*}"
+    remaining="${remaining#*/}"
+    current="$current/$component"
+    if [ ! -L "$current" ] && [ ! -e "$current" ]; then mkdir -- "$current"; fi
+    if [ -L "$current" ] || [ ! -d "$current" ]; then refuse_mount_point "$current"; fi
+  done
+  current="$current/$remaining"
+  if [ -L "$current" ] || { [ -e "$current" ] && [ ! -f "$current" ]; }; then refuse_mount_point "$current"; fi
+  [ -e "$current" ] || : >"$current"
+}
+
+refuse_mount_point() {
+  echo "sandbox.sh: $1 is a symbolic link or not a file, and the sandbox mounts a file of the kit's there." >&2
+  echo "Remove it and start again." >&2
+  exit 1
+}
+
+for target in ${mount_targets[@]+"${mount_targets[@]}"}; do
+  for directory in "${log_directories[@]}"; do
+    [[ "$target" == "/home/agent/$directory/"* ]] || continue
+    make_mount_point "$logs/$directory" "${target#"/home/agent/$directory/"}"
+  done
 done
 
 # The run's own terminal: each of the two that the wrapper's shell has, and nothing of

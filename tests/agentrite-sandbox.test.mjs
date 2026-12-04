@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { chmodSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { chmodSync, mkdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { HARNESS_NAMES, HARNESSES } from '../scripts/agentrite-harness.mjs';
-import { configDirectory, linesText, readPrivate, startLines } from '../scripts/agentrite-sandbox.mjs';
+import { configDirectory, linesText, logsReader, readPrivate, startLines } from '../scripts/agentrite-sandbox.mjs';
 import { temporaryDirectory } from './temporary-directory.mjs';
 
 const script = join(import.meta.dirname, '..', 'scripts', 'agentrite-sandbox.mjs');
@@ -14,7 +14,11 @@ const script = join(import.meta.dirname, '..', 'scripts', 'agentrite-sandbox.mjs
 process.env.XDG_CONFIG_HOME = join(import.meta.dirname, 'no-such-configuration-directory');
 
 const USAGE =
-  'usage: node agentrite-sandbox.mjs start <project root> <home> | version <harness> | latest <harness>\n';
+  'usage: node agentrite-sandbox.mjs start <project root> <home> <log directory> | version <harness> | ' +
+  'latest <harness>\n';
+
+// A project's log directory that holds nothing.
+const LOGS = join(import.meta.dirname, 'no-such-log-directory');
 
 function helper(args, input = '') {
   return spawnSync(process.execPath, [script, ...args], { encoding: 'utf-8', input });
@@ -69,6 +73,7 @@ function startOf(name, modelServer, home) {
     readKit: (path) => ({ found: true, text: readFileSync(join(directory, path), 'utf-8') }),
     config: configDirectory(home, process.env.XDG_CONFIG_HOME),
     readPrivate,
+    inLogs: () => false,
   };
 }
 
@@ -91,7 +96,10 @@ function expected(names, bell, given = NOTHING, modelServer = false) {
   const lines = [`bell\t${bell}`, `modelServer\t${modelServer}`];
   for (const { name, title, start, sandbox } of harnesses) {
     const { install } = sandbox;
-    const how = install.from === 'npm' ? ['npm', install.package] : ['installer', install.shape, install.latest.url];
+    const how =
+      install.from === 'npm'
+        ? ['npm', install.package]
+        : [install.from, install.shape, install.from === 'latest' ? install.latest.url(process.arch) : install.latest.url];
     lines.push(['harness', name, title, start.command, sandbox.versionArgument, ...how].join('\t'));
   }
   for (const { sandbox } of harnesses) lines.push(...sandbox.logDirectories.map((path) => `directory\t${path}`));
@@ -131,7 +139,7 @@ for (const names of subsets(HARNESS_NAMES)) {
   for (const bell of [true, false]) {
     test(`start prints what the sandbox needs of ${names.join(' and ')}, with "bell": ${bell}`, (testContext) => {
       const { root, home } = setUp(testContext, { bell, harnesses: names });
-      const result = helper(['start', root, home]);
+      const result = helper(['start', root, home, LOGS]);
       assert.equal(result.stderr, '');
       assert.equal(result.status, 0);
       assert.equal(result.stdout, expected(names, bell, EMPTY_HOME));
@@ -140,7 +148,7 @@ for (const names of subsets(HARNESS_NAMES)) {
 
   test(`start of ${names.join(' and ')} named in another order, and twice, keeps the order of the list`, (context) => {
     const { root, home } = setUp(context, { bell: true, harnesses: [...names].reverse().concat(names) });
-    const result = helper(['start', root, home]);
+    const result = helper(['start', root, home, LOGS]);
     assert.equal(result.status, 0, result.stderr);
     assert.equal(result.stdout, expected(names, true, EMPTY_HOME));
   });
@@ -150,7 +158,7 @@ for (const names of subsets(HARNESS_NAMES)) {
 for (const modelServer of [true, false]) {
   test(`start prints "modelServer\\t${modelServer}" on the line after bell`, (testContext) => {
     const { root, home } = setUp(testContext, { bell: true, modelServer, harnesses: ['claude'] });
-    const result = helper(['start', root, home]);
+    const result = helper(['start', root, home, LOGS]);
     assert.equal(result.status, 0, result.stderr);
     assert.deepEqual(result.stdout.split('\n').slice(0, 2), ['bell\ttrue', `modelServer\t${modelServer}`]);
     assert.equal(result.stdout, expected(['claude'], true, undefined, modelServer));
@@ -169,7 +177,7 @@ test('start gives a harness what its host member reads of the home', (testContex
     const reader = (path) => (path in homeFiles ? read(path) : { found: false });
     return harness.sandbox.host(home, reader, startOf(name, false, home));
   };
-  const result = helper(['start', root, home]);
+  const result = helper(['start', root, home, LOGS]);
   assert.equal(result.status, 0, result.stderr);
   assert.equal(result.stdout, expected(HARNESS_NAMES, true, given));
   assert.match(result.stdout, /^mount\thost\t.*\/\.claude\/statusline-command\.sh\t/m);
@@ -182,7 +190,7 @@ test('start with an empty home asks no harness of the host', (testContext) => {
     '.claude/settings.json': '{"cleanupPeriodDays": 9}',
   };
   const { root } = setUp(testContext, { bell: false, harnesses: HARNESS_NAMES, homeFiles });
-  const result = helper(['start', root, '']);
+  const result = helper(['start', root, '', LOGS]);
   assert.equal(result.status, 0, result.stderr);
   assert.equal(result.stdout, expected(HARNESS_NAMES, false));
 });
@@ -203,7 +211,7 @@ test("start refuses with the reader's message, on standard error alone, and exit
   ]) {
     const { root, home } = setUp(testContext, { bell: true, harnesses: ['claude'] });
     writeFileSync(join(root, 'agentrite.json'), text);
-    const result = helper(['start', root, home]);
+    const result = helper(['start', root, home, LOGS]);
     assert.equal(result.status, 1, text);
     assert.equal(result.stdout, '', text);
     assert.ok(result.stderr.startsWith(`agentrite: ${message}`), result.stderr);
@@ -213,7 +221,7 @@ test("start refuses with the reader's message, on standard error alone, and exit
 test("start refuses a home whose Claude Code settings are at fault, with the reader's message", (testContext) => {
   const homeFiles = { '.claude/settings.json': '{"cleanupPeriodDays": 0}' };
   const { root, home } = setUp(testContext, { bell: false, harnesses: HARNESS_NAMES, homeFiles });
-  const result = helper(['start', root, home]);
+  const result = helper(['start', root, home, LOGS]);
   assert.equal(result.status, 1);
   assert.equal(result.stdout, '');
   assert.equal(
@@ -243,7 +251,7 @@ test("start gives OpenCode the kit's configuration with the host's local provide
 ) => {
   const homeFiles = { '.config/opencode/opencode.json': LOCAL_PROVIDER };
   const { root, home } = setUp(testContext, { bell: true, modelServer: true, harnesses: HARNESS_NAMES, homeFiles });
-  const result = helper(['start', root, home]);
+  const result = helper(['start', root, home, LOGS]);
   assert.equal(result.stderr, '');
   assert.equal(result.status, 0);
   const given = (name) => {
@@ -280,7 +288,7 @@ for (const [modelServer, harnesses] of [
   ) => {
     const homeFiles = { '.config/opencode/opencode.json': 'not json' };
     const { root, home } = setUp(testContext, { bell: false, modelServer, harnesses, homeFiles });
-    const result = helper(['start', root, home]);
+    const result = helper(['start', root, home, LOGS]);
     assert.equal(result.stderr, '');
     assert.equal(result.status, 0);
     assert.equal(result.stdout, expected(harnesses, false, EMPTY_HOME, modelServer));
@@ -307,7 +315,7 @@ for (const [homeFiles, note] of [
     testContext,
   ) => {
     const { root, home } = setUp(testContext, { bell: false, modelServer: true, harnesses: ['opencode'], homeFiles });
-    const result = helper(['start', root, home]);
+    const result = helper(['start', root, home, LOGS]);
     assert.equal(result.stderr, '');
     assert.equal(result.status, 0);
     assert.deepEqual(linesOf(result.stdout, 'mount'), [
@@ -350,7 +358,7 @@ test("start refuses each fault of the host's OpenCode configuration, on standard
     ],
   ]) {
     const { root, home } = setUp(testContext, { bell: false, modelServer: true, harnesses: HARNESS_NAMES, homeFiles });
-    const result = helper(['start', root, home]);
+    const result = helper(['start', root, home, LOGS]);
     assert.equal(result.status, 1, result.stdout);
     assert.equal(result.stdout, '');
     assert.equal(result.stderr, `agentrite: ${message(join(home, '.config', 'opencode'))}\n`);
@@ -360,7 +368,7 @@ test("start refuses each fault of the host's OpenCode configuration, on standard
 test('start refuses a host OpenCode configuration that cannot be read', (testContext) => {
   const { root, home } = setUp(testContext, { bell: false, modelServer: true, harnesses: ['opencode'] });
   mkdirSync(join(home, '.config', 'opencode', 'opencode.json'), { recursive: true });
-  const result = helper(['start', root, home]);
+  const result = helper(['start', root, home, LOGS]);
   assert.equal(result.status, 1);
   assert.equal(result.stdout, '');
   assert.match(
@@ -372,7 +380,7 @@ test('start refuses a host OpenCode configuration that cannot be read', (testCon
 test('start with an empty home and "modelServer": true asks no harness of the host', (testContext) => {
   const homeFiles = { '.config/opencode/opencode.json': 'not json' };
   const { root } = setUp(testContext, { bell: false, modelServer: true, harnesses: HARNESS_NAMES, homeFiles });
-  const result = helper(['start', root, '']);
+  const result = helper(['start', root, '', LOGS]);
   assert.equal(result.status, 0, result.stderr);
   assert.equal(result.stdout, expected(HARNESS_NAMES, false, undefined, true));
 });
@@ -386,7 +394,7 @@ test('start refuses a field that would hold a tab or a line break', (testContext
   const settings = { bell: false, modelServer: false, harnesses: HARNESS_NAMES };
   writeFileSync(join(root, 'agentrite.json'), JSON.stringify(settings));
   writeFileSync(join(home, '.claude', 'statusline-command.sh'), 'echo status\n');
-  const result = helper(['start', root, home]);
+  const result = helper(['start', root, home, LOGS]);
   assert.equal(result.status, 1);
   assert.equal(result.stdout, '');
   assert.match(result.stderr, /^agentrite: .*holds a tab or a line break/);
@@ -404,7 +412,8 @@ for (const harness of HARNESSES) {
 }
 
 test('with arguments it does not take, it prints its usage and exits 2', () => {
-  for (const args of [[], ['start'], ['start', '/x'], ['start', '/x', '/y', 'z'], ['version'], ['version', 'nothing'],
+  for (const args of [[], ['start'], ['start', '/x'], ['start', '/x', '/y'],
+    ['start', '/x', '/y', 'z', 'w'], ['version'], ['version', 'nothing'],
     ['version', 'claude', 'more'], ['latest'], ['latest', 'nothing'], ['latest', 'claude', 'more'], ['other']]) {
     const result = helper(args);
     assert.equal(result.status, 2, args.join(' '));
@@ -511,3 +520,65 @@ test('a private file is read with whether its group or others can read it, and i
   assert.equal(faulty.found, true);
   assert.match(faulty.error, /EISDIR/);
 });
+
+// 0130 R8: a harness whose vendor publishes only its latest release
+
+const FAKE_MANIFEST = {
+  url: (architecture) => ({ x64: 'https://example.test/x64.json', arm64: 'https://example.test/arm64.json' })[architecture],
+  read: (text) => text.match(/"version":"(\d+\.\d+\.\d+)"/)?.[1],
+};
+const FAKE_LATEST_ONLY = {
+  ...FAKE_INSTALLER,
+  name: 'latest-only',
+  title: 'Latest Only',
+  sandbox: {
+    ...FAKE_INSTALLER.sandbox,
+    install: { from: 'latest', shape: '^[0-9]+\\.[0-9]+\\.[0-9]+$', latest: FAKE_MANIFEST },
+  },
+};
+
+test('the line of a harness of the latest release holds its shape and the manifest of the architecture', () => {
+  for (const [architecture, url] of [
+    ['x64', 'https://example.test/x64.json'],
+    ['arm64', 'https://example.test/arm64.json'],
+  ]) {
+    const lines = startLines(false, false, [FAKE_LATEST_ONLY], () => FAKE_GIVEN, architecture);
+    assert.deepEqual(lines[2], [
+      'harness', 'latest-only', 'Latest Only', 'fake', 'FAKE_VERSION', 'latest', '^[0-9]+\\.[0-9]+\\.[0-9]+$', url,
+    ]);
+  }
+});
+
+test('a harness of the latest release with no manifest for the architecture refuses the start', () => {
+  assert.throws(() => startLines(false, false, [FAKE_LATEST_ONLY], () => FAKE_GIVEN, 'ia32'), {
+    message:
+      'Latest Only publishes no release for the architecture ia32, so the sandbox cannot hold it',
+  });
+});
+
+test('the reader of a fake manifest finds its version and none in another text', () => {
+  assert.equal(FAKE_MANIFEST.read('{"version":"1.5.23"}'), '1.5.23');
+  assert.equal(FAKE_MANIFEST.read('nothing'), undefined);
+});
+
+// 0130 R20: whether a file is in the project's log directory, with no link followed
+
+test('inLogs finds a regular file, and no missing file, directory or link', (testContext) => {
+  const base = temporaryDirectory(testContext, 'agentrite-logs-');
+  const logs = join(base, 'logs');
+  const elsewhere = join(base, 'elsewhere');
+  mkdirSync(join(logs, '.gemini', 'directory'), { recursive: true });
+  mkdirSync(elsewhere);
+  writeFileSync(join(logs, '.gemini', 'token'), 'x');
+  writeFileSync(join(elsewhere, 'token'), 'x');
+  symlinkSync(join(logs, '.gemini', 'token'), join(logs, '.gemini', 'link'));
+  symlinkSync(elsewhere, join(logs, 'linked'));
+  const inLogs = logsReader(logs);
+  assert.equal(inLogs('.gemini/token'), true);
+  assert.equal(inLogs('.gemini/missing'), false);
+  assert.equal(inLogs('.gemini/directory'), false);
+  assert.equal(inLogs('.gemini/link'), false);
+  assert.equal(inLogs('linked/token'), false);
+  assert.equal(logsReader(join(base, 'no-logs'))('.gemini/token'), false);
+});
+

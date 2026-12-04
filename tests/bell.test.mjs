@@ -221,7 +221,7 @@ function bellMounts(testContext) {
   const settings = { bell: true, modelServer: false, harnesses: HARNESS_NAMES };
   writeFileSync(join(root, 'agentrite.json'), JSON.stringify(settings));
   const helper = fileURLToPath(new URL('../scripts/agentrite-sandbox.mjs', import.meta.url));
-  const result = spawnSync(process.execPath, [helper, 'start', root, ''], { encoding: 'utf-8' });
+  const result = spawnSync(process.execPath, [helper, 'start', root, '', root], { encoding: 'utf-8' });
   assert.equal(result.status, 0, result.stderr);
   const mounts = result.stdout
     .split('\n')

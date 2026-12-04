@@ -1,4 +1,4 @@
-import { readFileSync, realpathSync, statSync } from 'node:fs';
+import { lstatSync, readFileSync, realpathSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { HARNESS_NAMES, HARNESSES, harnessNamed } from './agentrite-harness.mjs';
@@ -20,7 +20,8 @@ const RING_BELL = { path: 'bell/ring-bell.sh', target: '/etc/agentrite/bell/ring
 const KIT_HARNESSES = fileURLToPath(new URL('../container/harnesses/', import.meta.url));
 
 const USAGE =
-  'usage: node agentrite-sandbox.mjs start <project root> <home> | version <harness> | latest <harness>';
+  'usage: node agentrite-sandbox.mjs start <project root> <home> <log directory> | version <harness> | ' +
+  'latest <harness>';
 
 /**
  * A reader of the files under `home`, of the host or of the kit, by a path relative to it. A file that is not there
@@ -38,6 +39,31 @@ function hostReader(home) {
       if (/** @type {NodeJS.ErrnoException} */ (error).code === 'ENOENT') return { found: false };
       return { found: true, error: messageOf(error) };
     }
+  };
+}
+
+/**
+ * A reader of whether a regular file is at a path relative to the project's log directory `logs`. The agent writes
+ * that directory, so every component of the path is read with `lstat` and none is followed: a link, a missing
+ * component or anything but a regular file at the end is no file.
+ *
+ * @param {string} logs
+ * @returns {(path: string) => boolean}
+ */
+export function logsReader(logs) {
+  return (path) => {
+    let current = logs;
+    let status;
+    for (const component of path.split('/')) {
+      current = join(current, component);
+      try {
+        status = lstatSync(current);
+      } catch {
+        return false;
+      }
+      if (status.isSymbolicLink()) return false;
+    }
+    return status !== undefined && status.isFile();
   };
 }
 
@@ -72,15 +98,27 @@ export function readPrivate(path) {
 
 /**
  * The line of a harness: its name, title, command and build argument, and how the image installs it, as `npm` and the
- * package, or `installer`, the shape of its versions and the address of the vendor's list.
+ * package, `installer`, the shape of its versions and the address of the vendor's list, or `latest`, the shape and the
+ * address of the vendor's manifest for `architecture`. Throws for a harness of `latest` whose vendor publishes nothing
+ * for the architecture, which the sandbox cannot hold.
  *
- * @param {Harness} harness
- * @returns {string[]}
+ * @param {string} architecture
+ * @returns {(harness: Harness) => string[]}
  */
-function harnessLine({ name, title, start, sandbox }) {
-  const { install } = sandbox;
-  const how = install.from === 'npm' ? ['npm', install.package] : ['installer', install.shape, install.latest.url];
-  return ['harness', name, title, start.command, sandbox.versionArgument, ...how];
+function harnessLine(architecture) {
+  return ({ name, title, start, sandbox }) => {
+    const { install } = sandbox;
+    const head = ['harness', name, title, start.command, sandbox.versionArgument];
+    if (install.from === 'npm') return [...head, 'npm', install.package];
+    if (install.from === 'installer') return [...head, 'installer', install.shape, install.latest.url];
+    const url = install.latest.url(architecture);
+    if (url === undefined) {
+      throw new Error(
+        `${title} publishes no release for the architecture ${architecture}, so the sandbox cannot hold it`,
+      );
+    }
+    return [...head, 'latest', install.shape, url];
+  };
 }
 
 /**
@@ -107,14 +145,15 @@ function mountLine(name, { from, path, target }) {
  * @param {boolean} modelServer
  * @param {Harness[]} harnesses
  * @param {(harness: Harness) => Given} given what each harness is given of the host
+ * @param {string} [architecture] the image's architecture, as Node names the host's
  * @returns {string[][]}
  */
-export function startLines(bell, modelServer, harnesses, given) {
+export function startLines(bell, modelServer, harnesses, given, architecture = process.arch) {
   /** @type {string[][]} */ const lines = [
     ['bell', String(bell)],
     ['modelServer', String(modelServer)],
   ];
-  lines.push(...harnesses.map(harnessLine));
+  lines.push(...harnesses.map(harnessLine(architecture)));
   for (const { sandbox } of harnesses) lines.push(...sandbox.logDirectories.map((path) => ['directory', path]));
   for (const { sandbox } of harnesses) {
     lines.push(...sandbox.hosts.map(({ host, reason }) => ['allow', host, reason]));
@@ -170,22 +209,25 @@ export function linesText(lines) {
 /**
  * What a start of the sandbox prints for the project at `root`: its `bell`, its `modelServer` and its harnesses, read
  * from its `agentrite.json`, and what each harness is given of the host's home `home`, with the project's
- * `modelServer` and a reader of the harness's own files of the kit, or nothing of it when `home` is empty.
+ * `modelServer`, a reader of the harness's own files of the kit and a reader of the project's log directory `logs`,
+ * or nothing of it when `home` is empty.
  *
  * @param {string} root
  * @param {string} home
+ * @param {string} logs
  * @returns {string}
  */
-function startText(root, home) {
+function startText(root, home, logs) {
   const { bell, modelServer, harnesses } = readStart(root);
   const chosen = HARNESSES.filter((harness) => harnesses.includes(harness.name));
   const nothing = { environment: [], mounts: [], files: [], secrets: [], notes: [] };
   const config = configDirectory(home, process.env.XDG_CONFIG_HOME);
   const read = hostReader(home);
+  const inLogs = logsReader(logs);
   const given = (/** @type {Harness} */ harness) => {
     if (home === '') return nothing;
     const readKit = hostReader(join(KIT_HARNESSES, harness.name));
-    return harness.sandbox.host(home, read, { modelServer, readKit, config, readPrivate });
+    return harness.sandbox.host(home, read, { modelServer, readKit, config, readPrivate, inLogs });
   };
   return linesText(startLines(bell, modelServer, chosen, given));
 }
@@ -205,7 +247,7 @@ function isMain() {
 
 if (isMain()) {
   const [form, ...rest] = process.argv.slice(2);
-  const isStart = form === 'start' && rest.length === 2;
+  const isStart = form === 'start' && rest.length === 3;
   const isVersion = form === 'version' && rest.length === 1 && HARNESS_NAMES.includes(rest[0]);
   const isLatest = form === 'latest' && rest.length === 1 && HARNESS_NAMES.includes(rest[0]);
   if (!isStart && !isVersion && !isLatest) {
@@ -214,13 +256,13 @@ if (isMain()) {
   }
   try {
     if (isStart) {
-      process.stdout.write(startText(rest[0], rest[1]));
+      process.stdout.write(startText(rest[0], rest[1], rest[2]));
     } else if (isVersion) {
       const version = harnessNamed(rest[0]).sandbox.readVersion(readFileSync(0, 'utf-8'));
       if (version !== undefined) process.stdout.write(`${version}\n`);
     } else {
       const { install } = harnessNamed(rest[0]).sandbox;
-      const latest = install.from === 'installer' ? install.latest.read(readFileSync(0, 'utf-8')) : undefined;
+      const latest = install.from !== 'npm' ? install.latest.read(readFileSync(0, 'utf-8')) : undefined;
       if (latest !== undefined) process.stdout.write(`${latest}\n`);
     }
   } catch (error) {

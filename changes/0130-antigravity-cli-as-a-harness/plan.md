@@ -293,14 +293,14 @@ from the tarball of `npm pack`, set up with `npx agentrite init` naming `claude`
 
 ### The contract and the sandbox, for the four harnesses there are
 
-- [ ] In `tests/agentrite-harness.test.mjs`, teach the kind `install` the form `latest`, and add faults for a `latest`
+- [x] In `tests/agentrite-harness.test.mjs`, teach the kind `install` the form `latest`, and add faults for a `latest`
   without `shape`, with a `url` that is a string, and without `latest.read` (R8)
-- [ ] In `tests/agentrite-sandbox.test.mjs`, add: a fake module of `latest` gives its line with its shape and the
+- [x] In `tests/agentrite-sandbox.test.mjs`, add: a fake module of `latest` gives its line with its shape and the
   address its `url` gives for the architecture `startLines` is given; one whose `url` gives none is refused with the
   message above; `latest <harness>` of it prints what its reader gives and nothing for a text it cannot read;
   `inLogs` of a regular file, a missing file, a directory, a link to a file, and a file under a directory that is a
   link, the last two `false`; the third argument reaches `inLogs`. Give every `Start` of the tests an `inLogs` (R8, R20)
-- [ ] Change `Install`, the kinds' check, `Start`, `startLines`, the helper's forms and its usage as the approach says
+- [x] Change `Install`, the kinds' check, `Start`, `startLines`, the helper's forms and its usage as the approach says
   (R8, R20)
 - [ ] In `tests/harness-versions.test.mjs`, `tests/wrapper-fixture.mjs` and `tests/sandbox-wrapper.test.mjs`, with a
   fake module of `latest` added to the list the fixture goes over for the test alone: a start with no image builds with
@@ -315,7 +315,7 @@ from the tarball of `npm pack`, set up with `npx agentrite init` naming `claude`
   there kept; a link at a component of the path, or a directory at the file's place, refuses the start before the run,
   and nothing is written through the link; a start of the four harnesses makes no such file and gives
   `docker compose run` the arguments of today (R13, R15)
-- [ ] Change `container/sandbox.sh` as the approach says, updating the comments of the lines the helper prints, of the
+- [x] Change `container/sandbox.sh` as the approach says, updating the comments of the lines the helper prints, of the
   versions chosen and of the log directories, and with no word in its code lines that holds `agy` (R8, R13, R20)
 - [ ] Run `npm test`, and check that no expected command line of `docker compose`, no expected output of a start, and
   no expected output of `agentrite run`, `init` or `refresh` for the four harnesses changed in this commit (R15)

@@ -63,8 +63,9 @@ function isRecordOf(item, fields) {
 }
 
 /**
- * True for an install as the contract describes it: `npm` with exactly a string `package`, or `installer` with exactly
- * a string `shape` and a `latest` of exactly a string `url` and a function `read`.
+ * True for an install as the contract describes it: `npm` with exactly a string `package`, `installer` with exactly
+ * a string `shape` and a `latest` of exactly a string `url` and a function `read`, or `latest` with exactly a string
+ * `shape` and a `latest` of exactly a function `url` and a function `read`.
  *
  * @param {unknown} value
  * @returns {boolean}
@@ -73,7 +74,7 @@ function isInstall(value) {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) return false;
   const keys = Object.keys(value).sort().join();
   if (value.from === 'npm') return keys === 'from,package' && typeof value.package === 'string';
-  if (value.from !== 'installer') return false;
+  if (value.from !== 'installer' && value.from !== 'latest') return false;
   const { latest } = value;
   return (
     keys === 'from,latest,shape' &&
@@ -81,7 +82,7 @@ function isInstall(value) {
     typeof latest === 'object' &&
     latest !== null &&
     Object.keys(latest).sort().join() === 'read,url' &&
-    typeof latest.url === 'string' &&
+    typeof latest.url === (value.from === 'latest' ? 'function' : 'string') &&
     typeof latest.read === 'function'
   );
 }
@@ -232,6 +233,10 @@ test('a harness that lacks a member, or has one of another kind, is named with t
     { from: 'installer', shape: '^1$', latest: { url: 'https://example.test' } },
     { from: 'installer', shape: '^1$', latest: { read: () => undefined } },
     { from: 'installer', latest: { url: 'https://example.test', read: () => undefined } },
+    { from: 'installer', shape: '^1$', latest: { url: () => 'https://example.test', read: () => undefined } },
+    { from: 'latest', shape: '^1$', latest: { url: 'https://example.test', read: () => undefined } },
+    { from: 'latest', shape: '^1$', latest: { url: () => 'https://example.test' } },
+    { from: 'latest', latest: { url: () => 'https://example.test', read: () => undefined } },
     'x',
   ]) {
     const faulty = { ...claude, sandbox: { ...claude.sandbox, install } };
@@ -244,6 +249,9 @@ test('a harness that lacks a member, or has one of another kind, is named with t
   };
   const withInstaller = { ...claude, sandbox: { ...claude.sandbox, install: installer } };
   assert.deepEqual(contractFaults(withInstaller, HARNESS_CONTRACT), []);
+  const latest = { from: 'latest', shape: '^1$', latest: { url: () => undefined, read: () => undefined } };
+  const withLatest = { ...claude, sandbox: { ...claude.sandbox, install: latest } };
+  assert.deepEqual(contractFaults(withLatest, HARNESS_CONTRACT), []);
 
   const stringSkip = { ...claude, start: { ...claude.start, skipPermissions: { interactive: '--x', headless: [] } } };
   assert.deepEqual(contractFaults(stringSkip, HARNESS_CONTRACT), [
@@ -494,9 +502,10 @@ function sandboxFields(harness) {
  */
 function installFields(install) {
   if (install.from === 'npm') return [['install.package', install.package]];
+  const url = install.from === 'latest' ? install.latest.url('x64') : install.latest.url;
   return [
     ['install.shape', install.shape],
-    ['install.latest.url', install.latest.url],
+    ...(url === undefined ? [] : [['install.latest.url', url]]),
   ];
 }
 
@@ -821,7 +830,7 @@ function kitFileFaults(directories, harnesses) {
     // names: the image's build runs it.
     const named = [
       ...kitMounts.map((mount) => mount.path),
-      ...(sandbox.install.from === 'installer' ? ['install.sh'] : []),
+      ...(sandbox.install.from === 'npm' ? [] : ['install.sh']),
     ];
     for (const path of named.filter((file) => !files.includes(file))) {
       faults.push(`${harness.name} mounts ${path}, which container/harnesses/${harness.name}/ lacks`);

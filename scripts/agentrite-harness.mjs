@@ -55,13 +55,15 @@ import { opencode } from './harnesses/opencode.mjs';
 /**
  * What a start tells a harness's `host` member besides the home: whether the project admits the local model server,
  * a reader of the harness's own files in `container/harnesses/<name>/`, by a path relative to that directory, the
- * developer's configuration directory, and a reader of a file of the host that is meant for the developer alone.
+ * developer's configuration directory, a reader of a file of the host that is meant for the developer alone, and
+ * whether a regular file is at a path relative to the project's log directory, found with no symbolic link followed.
  *
  * @typedef {{
  *   modelServer: boolean,
  *   readKit: (path: string) => ProjectFile,
  *   config: string,
  *   readPrivate: (path: string) => Private,
+ *   inLogs: (path: string) => boolean,
  * }} Start
  */
 
@@ -72,12 +74,21 @@ import { opencode } from './harnesses/opencode.mjs';
  * an exact version, a regular expression that JavaScript and bash read alike, which every version given to the script
  * is checked against first. `latest.url` is the address of the vendor's list, which the host reads with `curl`, and
  * `latest.read` gives the latest version in its text, or none.
+ * `latest` is a harness whose vendor publishes only its latest release with a checksum: its script, given the version
+ * in the same way, is run with the version the vendor's manifest names when the image is built, and no version a
+ * project or the host holds is wanted. `latest.url` is the address of the manifest for an architecture, given as
+ * Node names the host's, `x64` or `arm64`, or none for an architecture the vendor publishes nothing for.
  *
  * @typedef {{ from: 'npm', package: string }
  *   | {
  *       from: 'installer',
  *       shape: string,
  *       latest: { url: string, read: (text: string) => string | undefined },
+ *     }
+ *   | {
+ *       from: 'latest',
+ *       shape: string,
+ *       latest: { url: (architecture: string) => string | undefined, read: (text: string) => string | undefined },
  *     }} Install
  */
 
@@ -240,7 +251,8 @@ export const HARNESS_CONTRACT = [
     kind: 'install',
     purpose:
       'how the image installs the harness: an npm package, which the registry is asked the latest version of, or ' +
-      "the vendor's installer, with the shape of a version and where the latest is learned",
+      "the vendor's installer, with the shape of a version and where the latest is learned, or the latest " +
+      "release the vendor's manifest names when the image is built",
   },
   {
     member: 'sandbox.versionArgument',
