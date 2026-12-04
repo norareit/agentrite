@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: draft
+status: approved
 timestamp: 2026-12-03T17:40:29Z
 ---
 
@@ -60,5 +60,6 @@ timestamp: 2026-12-03T17:40:29Z
   `timeoutMinutes` ends it as for any harness; the decision on the login says so. F2: the context gives the order of the
   stream for a run that starts, with a run that is not logged in and one refused for its arguments; requirement 5 says
   that a run with no `result` line is judged by its exit status; requirement 19 tests both. The status is `draft`
+- 2026-12-04T20:43:34Z [human] approved the spec. The status is `approved`
 
 ## Amendments
