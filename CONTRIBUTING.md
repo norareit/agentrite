@@ -300,8 +300,8 @@ the harness contract. Add:
 * A module `scripts/harnesses/<name>.mjs` that exports an object implementing `HARNESS_CONTRACT` of
   `scripts/agentrite-harness.mjs`: its name and title, its role wrappers, its start, its headless run, how the
   kit's instructions reach it, and what the sandbox knows of it. The JSDoc type `Harness` beside the contract says
-  what each member takes and returns, and `scripts/harnesses/claude.mjs`, `scripts/harnesses/opencode.mjs` and
-  `scripts/harnesses/codex.mjs` are the three to follow
+  what each member takes and returns, and `scripts/harnesses/claude.mjs`, `scripts/harnesses/opencode.mjs`,
+  `scripts/harnesses/codex.mjs` and `scripts/harnesses/junie.mjs` are the four to follow
 * Its place in `HARNESSES` of `scripts/agentrite-harness.mjs`, the kit's only list of its harnesses. Every command
   that goes over the harnesses takes them from it, in its order, and so does the sandbox, through
   `scripts/agentrite-sandbox.mjs`, which the wrapper runs at each start
@@ -315,11 +315,18 @@ How a run starts in a role, and the format of the role wrappers, are the module'
   as `--agent <role>` for Claude Code and OpenCode, or words that the prompt opens with, before an empty line, as
   Codex, which has no option that starts a session as an agent, is told its role and the file to read. The command
   that starts the harness names no option of its own for the role
+* `start.interactive` and `start.headless`: the command line of a session and of a headless run, from the options and
+  the prompt. They also carry an option the kit gives every run, as Junie's `--share-anonymous-statistics=false`, and
+  where the prompt is joined to an option of the harness, as Junie's `--prompt=` and `--task=`, no `--` stands before it
+* `start.skipPermissions`: the options for `--skip-permissions`, given for a session as `interactive` and for a headless
+  run as `headless`, since a harness may take one in a session and none headless, as Junie's `--brave`
 * `start.effort`: the arguments that give the harness an effort, from the level as it was given. The level is joined to
   its option or its key in one argument, so that a level that opens with a dash is not taken for an option of the
   harness: `--effort=<level>` for Claude Code, `--variant=<level>` for OpenCode, and `-c` with
   `model_reasoning_effort=<level>` for Codex, which has no option for it. The command that starts the harness names no
   option of its own for the effort
+* `wrappers.ownAgents`: the names of the agents the harness has of its own, which a role is refused in every project,
+  whatever harnesses it names, since a wrapper of that name and the harness's agent would take each other's place
 * `wrappers.extension`: what the name of a wrapper ends with after the role's name, as `.md`, or `.toml` for Codex
 * `wrappers.render`: the wrapper of a role, in the harness's format, holding the role file's description and the body
   that every wrapper holds, `wrapperBody` of `scripts/agentrite-roles.mjs`, which says to read the role's file
@@ -334,7 +341,13 @@ How a run starts in a role, and the format of the role wrappers, are the module'
 
 The member group `sandbox` asks of a new harness:
 
-* `package`: its npm package, which the image installs, and which the registry is asked the latest version of
+* `install`: how the image gets it, and where the latest version is learned. `{ from: 'npm', package }` is a package
+  of the npm registry, which the registry is asked the latest version of. `{ from: 'installer', shape, latest }` is a
+  harness that its vendor's installer installs: `shape` is the form of its version, as `4231.3`, and `latest` the
+  address of the vendor's list, which the wrapper reads with `curl` on the host, with the function that reads the latest
+  version from it. Its script is `container/harnesses/<name>/install.sh`, which the Dockerfile runs with the version.
+  The version of a harness the installer takes exactly is chosen in the order of "Holding a harness version" in
+  `SANDBOX.md` and rebuilt by the label as that of an npm one
 * `versionArgument`: the build argument by which a project's compose file gives the version the image holds, as
   `CLAUDE_CODE_VERSION`
 * `readVersion`: the version read from what its command on the host printed for `--version`, or none. The wrapper
@@ -348,7 +361,8 @@ The member group `sandbox` asks of a new harness:
 * `bell`: the environment entries and the files that make it run `container/bell/ring-bell.sh` when it waits for the
   developer or stops, given with `"bell": true`
 * `host`: what a run gives it besides from the host's home, as Claude Code's status line and how long it keeps its
-  sessions, or nothing
+  sessions, or nothing. It may give secrets: an environment variable whose value is in no command line, since the
+  wrapper passes it to the run by its name alone, as Junie's token from a file of the developer's
 
 A file it needs in the sandbox that is not code of the kit's commands, such as a hook or a configuration, is in its
 own directory `container/harnesses/<name>/`, and a mount of `kit` names it by its path in that directory. The image,
@@ -366,9 +380,11 @@ The rest of what the kit knows of a harness is outside its module, in the places
 list. Each says what a new harness takes there.
 
 * **Its login**: where the harness keeps it, which must survive a container in the home volume or in a directory of
-  its logs, and a way to log in that needs no callback from a browser on the host into the sandbox
+  its logs, and a way to log in that needs no callback from a browser on the host into the sandbox. A harness that keeps
+  none is given its credential at every run, from a file of the developer's on the host, as an environment variable
 * **The trailers it adds to a commit message**, which `container/check-commit-message.mjs` refuses, and the rule on
-  them in `standards.md`
+  them in `standards.md`. Where none of its own is known the check stays as it is, and the unit that adds the harness
+  says so, as unit 0129 does for Junie
 * **The terminal variables** that `container/sandbox.sh` passes on into the container, which were added for
   OpenCode's colours: a new harness may need others
 * **This repository's own files**: the default `harnesses` of `templates/project/agentrite.json`, this repository's
@@ -379,7 +395,8 @@ list. Each says what a new harness takes there.
   says
 * **The `CLAUDE.md` that `init` writes into every project**, from `templates/project/CLAUDE.md` in `processFiles` of
   `scripts/agentrite.mjs`, whatever the harnesses. A new harness's instruction file is written only by its module's
-  `instructions.init`
+  `instructions.init`, which names the process and the standards in use, with the notices `init` and `refresh` print for
+  a file that lacks them
 * **The default orchestrator**, `orchestrator.json`, whose steps each name a harness, a model of it and an effort
 * **The help texts that name harnesses**, in the usage of `agentrite run` in `scripts/agentrite-run.mjs`: a model id
   of each harness, and what `--effort` and `--skip-permissions` give each

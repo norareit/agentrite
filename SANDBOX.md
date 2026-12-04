@@ -388,11 +388,16 @@ A harness is logged in to its model provider from the sandbox's shell, and the l
   browser to reach the sandbox: run `codex login --device-auth`, open the address it prints on the host and enter the
   code there. With an API key, run `codex login --with-api-key`, which reads the key from its standard input: paste
   the key, press Enter and then Ctrl-D
+* Junie keeps no login of its own. Every run of a project that names `junie` is given the token in the developer's
+  file `agentrite/junie-token` as `JUNIE_API_KEY`, so there is nothing to log in to in the sandbox. SETUP.md, in
+  "Giving Junie its token", says how to make the token and where to put it. The wrapper reads the file at each start,
+  and the token is in no command line, no file of the project, its clone or its log directory, and no image
 
 Codex loads the project's `.codex/config.toml` and `.codex/agents/` in every run of the sandbox, `--in-place`,
 `--workdir` and a unit run alike, with no need to mark the project trusted: the kit's configuration of Codex in the
 sandbox trusts `/work`. It also turns Codex's check for an update off, and neither the project nor the home can turn
-it back on.
+it back on. Junie reads the project's `AGENTS.md`, `.junie/AGENTS.md` and `.junie/agents/` in every run likewise, with
+no question of trust, and neither checks for an update nor applies one.
 
 Where each harness keeps its login is in "Where things are kept on the host". For a login that cannot complete, and
 for a login or a prompt that fails, see "When something goes wrong".
@@ -415,17 +420,18 @@ hosts of each harness the project's `agentrite.json` names under `harnesses`, wh
 They need no listing in a project, and a kit release that needs another host adds it, with no change to any project.
 A harness's hosts are admitted only in a project that names that harness:
 
-| Host                  | Admitted                 | What it is for                                                      |
-|-----------------------|--------------------------|---------------------------------------------------------------------|
-| The npm registry      | Always                   | The probe host, and `npm ci` and `npm install` inside the container |
-| `api.anthropic.com`   | When it names `claude`   | The API Claude Code uses                                            |
-| `platform.claude.com` | When it names `claude`   | Claude Code contacts it at start-up when it holds no saved login    |
-| `models.opencode.ai`  | When it names `opencode` | OpenCode fetches its model catalog from it                          |
-| `auth.openai.com`     | When it names `opencode` | OpenCode logged in with a ChatGPT account signs in there            |
-| `chatgpt.com`         | When it names `opencode` | OpenCode logged in with a ChatGPT account sends its prompts there   |
-| `api.openai.com`      | When it names `codex`    | Codex logged in with an API key sends its prompts there             |
-| `chatgpt.com`         | When it names `codex`    | Codex logged in with a ChatGPT account sends its prompts there      |
-| `auth.openai.com`     | When it names `codex`    | Codex logs in with a ChatGPT account there, by a device code too    |
+| Host                              | Admitted                 | What it is for                                                      |
+|-----------------------------------|--------------------------|---------------------------------------------------------------------|
+| The npm registry                  | Always                   | The probe host, and `npm ci` and `npm install` inside the container |
+| `api.anthropic.com`               | When it names `claude`   | The API Claude Code uses                                            |
+| `platform.claude.com`             | When it names `claude`   | Claude Code contacts it at start-up when it holds no saved login    |
+| `models.opencode.ai`              | When it names `opencode` | OpenCode fetches its model catalog from it                          |
+| `auth.openai.com`                 | When it names `opencode` | OpenCode logged in with a ChatGPT account signs in there            |
+| `chatgpt.com`                     | When it names `opencode` | OpenCode logged in with a ChatGPT account sends its prompts there   |
+| `api.openai.com`                  | When it names `codex`    | Codex logged in with an API key sends its prompts there             |
+| `chatgpt.com`                     | When it names `codex`    | Codex logged in with a ChatGPT account sends its prompts there      |
+| `auth.openai.com`                 | When it names `codex`    | Codex logs in with a ChatGPT account there, by a device code too    |
+| `ingrazzio-cloud-prod.labs.jb.gg` | When it names `junie`    | Junie sends its prompts and the code it reads there                 |
 
 A project's `sandbox/compose.project.yml` does not set `KIT_ALLOWLIST`, nor the build arguments `HARNESS_PACKAGES`,
 `HARNESS_RECORD` and `HARNESS_DIRECTORIES`, which are the kit's to set, and a start refuses a file that sets one.
@@ -450,14 +456,15 @@ services:
         CLAUDE_CODE_VERSION: 2.1.288
         OPENCODE_VERSION: 1.18.33
         CODEX_VERSION: 0.167.0
+        JUNIE_VERSION: 4231.3
 ```
 
 A project holds a version by adding the build argument to its `sandbox/compose.project.yml`, for any of its
 harnesses. Give an exact version. The argument of a harness the project does not name is ignored.
 
 The image holds the harnesses the project's `agentrite.json` names under `harnesses`, and no other: of Claude Code,
-OpenCode and Codex, any one or more. A harness the project does not name is not in the sandbox, and its command is not
-found there. For each harness on its own, the version is the first of these that exists:
+OpenCode, Codex and Junie, any one or more. A harness the project does not name is not in the sandbox, and its command
+is not found there. For each harness on its own, the version is the first of these that exists:
 
 1. the version the project's `sandbox/compose.project.yml` gives
 2. the version installed on the host
@@ -466,9 +473,10 @@ With neither of the two, the image gets the latest published version at the time
 
 The host's version:
 
-* It is what `claude --version`, `opencode --version` and `codex --version` print, for the command on the `PATH` of
-  whoever runs `./sandbox.sh`. Of what Codex prints, as `codex-cli 0.167.0`, the version is the word after
-  `codex-cli`. Only the harnesses the project names are asked
+* It is what `claude --version`, `opencode --version`, `codex --version` and `junie --version` print, for the command on
+  the `PATH` of whoever runs `./sandbox.sh`. Of what Codex prints, as `codex-cli 0.167.0`, the version is the word after
+  `codex-cli`. Of what Junie prints, as `Junie version: 26.11.4 (4231.3)`, the version is the build in the brackets,
+  `4231.3`, which is what `JUNIE_VERSION` gives too. Only the harnesses the project names are asked
 * A harness that is not there, or that is reached only through a shell alias, counts as not installed
 * So does one whose command is there and prints no version, and the wrapper says so at each start
 
@@ -482,6 +490,8 @@ A newer version:
   built again, whatever is published in the meantime. `./sandbox.sh --in-place --rebuild` builds it again, and is how
   such a sandbox gets a newer one. A build for another reason, such as an update of another harness on the host,
   brings the latest too
+* The latest Junie is learned from the vendor's list of releases, which `curl` reads on the host, and the image installs
+  it with the vendor's installer. The other harnesses' latest is learned from the npm registry
 
 Another set of harnesses:
 
@@ -608,6 +618,7 @@ The harnesses in the sandbox ring the terminal's bell when they need the develop
   ends a turn
 * OpenCode each time a session goes idle and each time it asks for a permission
 * Codex each time it ends a turn
+* Junie rings none: it has no hook that runs a command when a turn ends
 
 It rings in every project whose `agentrite.json` holds `"bell": true`, which the file `init` and `config` write
 holds. Nothing is set in the home volume or on the host: the wrapper mounts the kit's `container/bell/ring-bell.sh`
@@ -693,6 +704,15 @@ What the sandbox keeps on the host, where it is and how it is removed:
 | The home volume   | `<project>_agent-home`                                | `docker volume rm <project>_agent-home` |
 | The image         | `<image>`                                             | `docker image rm <image>`               |
 | The kit's image   | `<image>-base`                                        | `docker image rm <image>-base`          |
+| Junie's token     | `<config>/agentrite/junie-token`                      | `rm` of the file                        |
+
+**Junie's token**
+
+The file of the developer's that Junie's token is read from, in a project that names `junie`. `<config>` is
+`$XDG_CONFIG_HOME` when that is set and `~/.config` when it is not. The file holds the token alone, with white space
+around it allowed, and is the developer's alone, as `chmod 600`. The wrapper only reads it, at each start, and never
+writes, copies or moves it. SETUP.md, in "Giving Junie its token", says how it is made. Junie sends what it reads of the
+project to its service with each prompt, to the model chosen and to a helper model of another provider besides.
 
 **The clone of a unit run**
 
@@ -709,10 +729,10 @@ back".
 
 **The project's log directory**
 
-Claude Code, OpenCode and Codex each keep a log of every session on disk: what was asked, what was answered and how many
-tokens it took. In the sandbox those logs are on the host and not in the home volume. In every run, whatever is
-mounted at `/work`, the wrapper mounts a directory of the host over each directory in the agent's home that holds
-the logs of a harness the project names.
+Claude Code, OpenCode, Codex and Junie each keep a log of every session on disk: what was asked, what was answered and
+how many tokens it took. In the sandbox those logs are on the host and not in the home volume. In every run, whatever is
+mounted at `/work`, the wrapper mounts a directory of the host over each directory in the agent's home that holds the
+logs of a harness the project names.
 
 Every run of one project root uses that directory: a unit run of any branch, `--in-place` and `--workdir` alike.
 The wrapper makes it, with the directories of the project's harnesses in it, as the developer, before the container
@@ -734,6 +754,8 @@ It holds, of each harness the project names or named before:
   sessions, the SQLite files that index them, which resuming a session needs, and its logs. Codex's login is
   `<logs>/.codex/auth.json`, a file of the host. A session is resumed in a later container of the project, since
   both its file and its index are there
+* `<logs>/.junie`, mounted at `/home/agent/.junie`: Junie's home: its sessions, its logs and its settings. Junie keeps
+  no login there, since its token is given at every run
 * `<logs>/claude-cleanup-period-<n>.json`, such as `claude-cleanup-period-365.json`, mounted read-only at
   `/etc/claude-code/managed-settings.d/agentrite-cleanup-period.json`: the number `<n>` of "How long Claude Code's
   sessions are kept", alone. The wrapper writes the file of a number at a start when the host holds that number
@@ -1067,6 +1089,13 @@ opencode auth login -p openai -m "ChatGPT Pro/Plus (headless)"
 * The kit admits the two hosts this login needs itself, so the project adds nothing for it. See "Reaching more
   hosts"
 * A login with an API key needs `api.openai.com` in the project's `ALLOWLIST` instead
+
+**A start prints that Junie will not be logged in, and goes on.**
+
+Why: the project names `junie` and the file `agentrite/junie-token` is missing, or holds nothing but white space. The
+first run of Junie then fails with `Cannot find authorization`, and the orchestrator ends the step with Junie's message.
+What to do: make the token and put it in the file as "Giving Junie its token" in `SETUP.md` says, and start again.
+The next start reads the file again, with no rebuild.
 
 **A login or a prompt fails. A refused client fails with a TLS `unrecognized_name` alert.**
 
