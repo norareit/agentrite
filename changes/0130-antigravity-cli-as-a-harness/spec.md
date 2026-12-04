@@ -2,10 +2,11 @@
 
 ## Context
 
-The kit knows three harnesses, and unit `0129-junie-as-a-harness` adds Junie as a fourth, widening the contract for a
-harness that the image installs with its vendor's installer rather than from npm. The human wants Google's Antigravity
-CLI, `agy`, added as well, so that a step of the orchestrator can run on Gemini models billed to a Google AI
-subscription rather than per token.
+The kit knows four harnesses: Claude Code, OpenCode, Codex and Junie. Unit `0129-junie-as-a-harness`, implemented, added
+Junie and widened the contract for a harness that the image installs with its vendor's installer rather than from npm,
+with the exact version the wrapper gives the build and the label made from it. The human wants Google's Antigravity CLI,
+`agy`, added as well, so that a step of the orchestrator can run on Gemini models billed to a Google AI subscription
+rather than per token.
 
 Google's terms allow this use. The Antigravity FAQ and section 6 of its Additional Terms, as rewritten on 2026-12-01,
 permit running the unmodified CLI headless with `agy -p`, also as a tool or a subagent of another harness. They forbid
@@ -29,29 +30,37 @@ human's, which offers the model `gemini-4-hydrogen`:
 * **Login.** Without a login, a run prints a Google OAuth URL whose callback is
   `https://antigravity.google/oauth-callback`, which shows a code in the browser, and waits for the code to be pasted.
   It does so with no terminal and with stdin from `/dev/null` too, contrary to its documentation, and failed after 60
-  seconds. With no keyring in the container, it keeps the login in `~/.gemini/antigravity-cli/antigravity-oauth-token`,
-  JSON of mode 600 with a refresh token, refreshes the token itself through `oauth2.googleapis.com` and writes it back
-  to the file. Its log names the account and holds no token
+  seconds. The spec review found that `--print-timeout=2s` does not end that wait, and that a headless run that gives up
+  prints no `init` line and a `result` of `status` `ERROR` with the error `authentication failed or timed out`. With no
+  keyring in the container, it keeps the login in `~/.gemini/antigravity-cli/antigravity-oauth-token`, JSON of mode 600
+  with a refresh token, refreshes the token itself through `oauth2.googleapis.com` and writes it back to the file. Its
+  log names the account and holds no token
 * **Hosts.** Runs contacted `daily-cloudcode-pa.googleapis.com`, `aicode.googleapis.com`, `www.googleapis.com`,
   `oauth2.googleapis.com` for the refresh, `play.googleapis.com` and `lh3.googleusercontent.com`, and worked with the
   last two blocked
 * **Instructions.** In a directory it does not trust, `agy` read both `AGENTS.md` and `.agents/AGENTS.md`, and inlined
   a file named by a line `@[label](path)`, relative to the file that names it. Its documentation caps a rules file at
   24,000 bytes and all rules at 20,000 tokens. `process.md` and the kit's standards are 17,706 bytes together
-* **Agents.** A file `.agents/agents/<name>.md` with `name` and `description` in its front matter is a custom agent,
-  and `--agent <name>` starts the main session as it. Its documentation says a custom agent has the tools its `tools`
-  lists, none by default, and that an unknown tool name may make it hang. A custom agent without `tools` could not run
-  a command. Its own agents are `research`, `browser` and `self`. An unknown agent exits `1` with
-  `unknown agent "<name>" (available: ...)`
+* **Agents.** A file `.agents/agents/<name>.md` with `name` and `description` in its front matter is a custom agent, and
+  `--agent <name>` starts the main session as it. Its documentation says a custom agent has the tools its `tools` lists,
+  none by default, and that an unknown tool name may make it hang. A custom agent without `tools` could not run a
+  command. Its documentation of custom agents names `read_file`, `write_file`, `edit_file` and `run_command` as tools,
+  and its documentation of hooks calls `view_file`, `write_to_file` and `replace_file_content` retired legacy names,
+  which the stream of 1.5.23 still showed. It documents no tool for searching files, which `run_command` does. Its own
+  agents are `research`, `browser` and `self`. An unknown agent exits `1` with `unknown agent "<name>" (available: ...)`
 * **Sessions and headless runs.** `agy` alone starts a session, and `--prompt-interactive`, or `-i`, starts one with a
   prompt already sent. `--print`, or `-p`, runs one prompt headless, and `--prompt` is another name for `--print`, not
   for a session. By its help `--dangerously-skip-permissions` approves every tool, and it was tried in a headless run
   only. `--print-timeout` limits a headless turn. `--output-format json` prints one object with `conversation_id`,
-  `status`, `response`, `error` and `usage`. `--output-format stream-json` prints one object per line:
-  `{"event":"init","conversation_id":...}` first, then `step_update` objects with a `step_type` of `user_input`,
-  `agent_response`, `tool` or `checkpoint`, a `state` of `ACTIVE` or `DONE` and, for a tool, `tool_info` with its
-  `name`, `parameters`, `output` and `error`, and a `result` object with `status`, `response` and `error`.
-  `--conversation <id>` continues a conversation
+  `status`, `response`, `error` and `usage`. `--output-format stream-json` prints one object per line, whose `event`
+  names its kind and whose fields are under a key of the same name, as its documentation shows and the runs of the spec
+  review printed. `{"event":"init","conversation_id":...,"init":{...}}` comes first, with the conversation at the top.
+  Then come objects `{"event":"step_update","step_update":{...}}`, with a `step_type` of `user_input`, `agent_response`,
+  `tool` or `checkpoint` and a `state` of `ACTIVE` or `DONE`. A `tool` step has `tool_info` with its `name`,
+  `parameters` and `output`, and when the tool failed an `error` object with `type` and `message`; a step that starts
+  subagents has `subagent_info` instead, with each subagent's `type_name` under `subagents`. Last comes
+  `{"event":"result","result":{...}}` with `status`, `response` and, on a failure, `error`. Nothing in a step says
+  whether its error ended the run. `--conversation <id>` continues a conversation
 * **Permissions.** Without a mode, `agy -p` ran a command and wrote a file without asking. In `--mode plan` it refused
   a command, and the run exited `0` with `status` `SUCCESS` and an empty response, the refusal named only on stderr.
   `--dangerously-skip-permissions` approves every tool. In one run a command of `agy` failed with
@@ -71,10 +80,10 @@ prompt, as Codex does, rather than through a wrapper that lists tools.
    stands in `HARNESSES` after `junie`. A project can name `agy` in `harnesses`, and every command that goes over the
    harnesses takes it as it takes the others
 2. An `agy` wrapper is `.agents/agents/<role>.md`, Markdown with front matter that `agy` reads, with `name` the role's
-   name, `description` the role file's description, `mainAgent: false`, and a `tools` list of the tools `agy` names
-   for reading, searching and editing files and for running and following commands, each a name of the release the
-   image holds, and the body every wrapper holds. `refresh` keeps a `model:` line a project pinned in its front
-   matter. `research`, `browser` and `self` are `agy`'s own agents, which a role of a project cannot take
+   name, `description` the role file's description, `mainAgent: false`, and a `tools` list of `read_file`, `write_file`,
+   `edit_file` and `run_command`, the names `agy`'s documentation of custom agents gives, and the body every wrapper
+   holds. `refresh` keeps a `model:` line a project pinned in its front matter. `research`, `browser` and `self` are
+   `agy`'s own agents, which a role of a project cannot take
 3. `.agents/AGENTS.md` is `agy`'s instruction file. `init` writes it where it is missing, importing the process and
    the standards in use, by the paths the kit gives the other harnesses, each with a line `@[<label>](<path>)`
    relative to `.agents/`, and prints that it wrote it, with no notice. `refresh` does not write a missing file and
@@ -86,21 +95,29 @@ prompt, as Codex does, rather than through a wrapper that lists tools.
    for an option. The option for `--skip-permissions` is `--dangerously-skip-permissions` in a session and in a
    headless run alike. A run starts in a role through the opening words of its prompt, which name the role and its
    file, as for Codex
-5. A headless run of `agy` is `agy --print` with `--output-format stream-json`. The conversation is read from the
-   `conversation_id` of the `init` line, and a later run of the same conversation continues it with
-   `--conversation <id>`. The final response is the `response` of the `result` line. A run that prints no `init` line
-   has no conversation to record, and its errors are read as requirement 6 says
-6. The errors of a headless run are the `error` of the `result` line, with its `status` when that is not `SUCCESS`,
-   and the `error` of a `tool` step that ended the run. A run that is not logged in fails within a time the kit sets,
-   with an error that says `agy` is not logged in, and does not wait for a code
-7. `--follow` shows each `tool` step of an `agy` run by its `tool_info.name` when it is `DONE`, and the final
-   response. `refused` of an `agy` run is always empty
-8. The image of a project that names `agy` holds the latest `agy` release when it is built, checked against the
-   SHA-512 of the vendor's manifest, and the build fails when the check fails. A project cannot hold a version of
-   `agy`, and "Holding a harness version" of `SANDBOX.md` says so. The image's label names the release it holds as
-   `agy@<version>`. A start does not build the image again for a newer release, which `--rebuild` brings, and prints a
-   line when the host holds another version of `agy` than the image. The agent of a run starts it as `agy`, and the
-   binary is not under a directory mounted from the host
+5. A step of the orchestrator runs `agy` headless as `agy --print` with `--output-format stream-json`, which the
+   step gives after `--`, as it gives the other harnesses' output options. `agentrite run --headless` adds no output
+   option of its own, and passes what the developer gives after `--` unchanged, as for the other harnesses. The
+   conversation is read from the `conversation_id` at the top of the `init` line, and a later run of the same
+   conversation continues it with `--conversation <id>`. The final response is the `response` under `result` of the
+   `result` line. A run that prints no `init` line gives no conversation, so a step that resumed a conversation keeps
+   the one it resumed, as for the other harnesses, and its errors are read as requirement 6 says
+6. The errors of a headless run are the `error` under `result` of the `result` line, with its `status` when that is not
+   `SUCCESS`. The `error` of a `tool` step is not one of them. A run whose error holds `authentication failed or timed
+   out` is read as failed with an error that says `agy` is not logged in and how to log it in. The kit sets no time
+   limit of its own on such a run, which `agy` ends itself when it stops waiting for a code
+7. `--follow` shows each `tool` step of an `agy` run that is `DONE` by the `name` of its `tool_info`, a step that
+   starts subagents by the `type_name` of each in its `subagent_info`, and the final response. A step with neither is
+   not shown. `refused` of an `agy` run is always empty
+8. The image of a project that names `agy` holds the latest `agy` release for the image's platform when it is built. The
+   wrapper reads its version from the vendor's manifest on the host, as it reads the latest of the other harnesses, and
+   gives it to the build as the exact version, so that a newer release is a new input of the build. The build reads the
+   manifest again and fails when it names another version, and checks the download against the manifest's SHA-512 and
+   fails when the check fails. Neither a project nor the host's version chooses a version of `agy`, and "Holding a
+   harness version" of `SANDBOX.md` says so. The image's label names the version given to the build as `agy@<version>`.
+   A start does not build the image again for a newer release, which `--rebuild` brings, and prints a line when the host
+   holds another version of `agy` than the image. The agent of a run starts it as `agy`, and the binary is not under a
+   directory mounted from the host
 9. In the sandbox, `agy` does not update itself. A run started with `--skip-permissions` reads and writes `/work` and
    runs commands in it without a question
 10. `.gemini` in the agent's home is `agy`'s log directory, mounted from the project's log directory on the host as
@@ -120,19 +137,24 @@ prompt, as Codex does, rather than through a wrapper that lists tools.
 16. This repository's own files at its root are as before this unit: its `agentrite.json` does not name `agy`, and the
     root holds no `.agents/`
 17. The places of "Adding a harness" outside the module name `agy` where they name each harness, as requirement 18 of
-    unit 0129 lists them. `SETUP.md` says that Google's terms allow `agy` headless as a subagent of another harness and
-    forbid its credentials in other software and sharing a subscription, and that telemetry is turned off in the
-    account, with `/config` in an interactive `agy`. `SANDBOX.md` names `agy`'s log directory and login, its hosts,
+    unit 0129 lists them, and the module is in `files` of `package.json` and in the test of the package's files, so that
+    the installed kit holds it. `SETUP.md` says that Google's terms allow `agy` headless as a subagent of another
+    harness and forbid its credentials in other software and sharing a subscription, and that telemetry is turned off in
+    the account, with `/config` in an interactive `agy`. `SANDBOX.md` names `agy`'s log directory and login, its hosts,
     and that the image holds the latest release and not the host's version
 18. "Adding a harness" of `CONTRIBUTING.md` says that a harness whose vendor publishes only its latest release with a
     checksum may be installed at the latest when the image is built, as `agy` is, without a version a project holds
     or the host's, and what the contract asks of such a harness
-19. The tests cover `agy` as the existing tests cover the other harnesses: its module's own readings, its command
-    lines, its wrapper as written, recognized and refreshed, its instruction file in `init` and `refresh`, its
-    headless readings of the lines printed above, its version read from `1.5.23`, the check of the download, the line
-    a start prints for another version on the host, the option of `--skip-permissions` in a session and in a headless
-    run, the refusal of `research`, `browser` and `self` as a role's name in a project that does not name `agy`, and
-    the sandbox's cases that go over `HARNESSES`, the label among them
+19. The tests cover `agy` as the existing tests cover the other harnesses: its module's own readings, its command lines,
+    its wrapper as written, recognized and refreshed, its instruction file in `init` and `refresh`, its headless
+    readings of the lines its documentation and the runs above print, a subagent's step and a run that is not logged in
+    among them, its version read from `1.5.23`, the check of the download, a build that fails when the manifest names
+    another version than the one given, a `--rebuild` after the manifest names a newer release that gives an image and a
+    label of it, the warning of requirement 20, the line a start prints for another version on the host, the option of
+    `--skip-permissions` in a session and in a headless run, the refusal of `research`, `browser` and `self` as a role's
+    name in a project that does not name `agy`, and the sandbox's cases that go over `HARNESSES`, the label among them
+20. A start of the sandbox in a project that names `agy` prints a line when the project's log directory holds no login
+    of `agy`, `antigravity-cli/antigravity-oauth-token` under its `.gemini`, which says how to log `agy` in (was BTR1)
 
 ## Decisions
 
@@ -163,8 +185,24 @@ prompt, as Codex does, rather than through a wrapper that lists tools.
 * **A login through the pasted code.** It needs no callback into the container, as "Adding a harness" of
   `CONTRIBUTING.md` asks of a harness's login, and `agy` keeps the login in a file of its log directory, as Codex keeps
   its own, so it is per project
-* **A run that is not logged in is ended by the kit.** `agy` waits for a code even with no terminal, so a headless run
-  in the orchestrator would otherwise hang until the code's own timeout, with no message the kit reads
+* **A run that is not logged in ends by `agy`'s own wait, as a limit.** `agy` waits for a code even with no terminal,
+  and gives up after about a minute with an error the kit reads and names as a missing login. A time limit of the
+  kit's own was rejected: it cannot tell a wait for a code from a slow start, and would cut off a logged-in run that is
+  slow, while `--print-timeout` does not end the wait. A check for the login file before each run was rejected: on the
+  host `agy` may keep its login in a keyring, so the check would refuse a login that works. The warning of a start,
+  requirement 20, says so before the first run in the sandbox, and a step that waits loses about a minute
+* **A tool's error is not a run's error.** The stream marks a failed tool call but not whether it ended the run, and
+  `agy` may go on after it and succeed. Counting it would fail a step that recovered, so the run is judged by its
+  `result` alone
+* **The release read once and checked in the build.** The wrapper reads the version and the build gets it as its
+  input, so that the label and the image cannot name two releases and a newer release cannot reuse the layer of an
+  older one. A build that finds another version in the manifest fails, rather than labelling one release and holding
+  another, and the next start reads the manifest again
+* **The wrappers' tools as documented, as a limit.** The wrappers list the names of `agy`'s documentation of custom
+  agents when this unit was written, which the image's release may not know, as an older one knew only the legacy
+  names. They are used only when an interactive session hands work to a role as a subagent, where a name the release
+  does not know may make the subagent hang. A run in a role is started through the opening words and is not touched.
+  A newer release of the kit brings the names its documentation then gives, through `refresh`
 * **`refused` is empty.** In the sandbox the kit runs `agy` with `--dangerously-skip-permissions`, and without it a
   refusal is printed on stderr only, which the contract does not read. A run in `plan` mode that is refused a tool
   therefore reads as successful, as a limit
@@ -183,12 +221,11 @@ prompt, as Codex does, rather than through a wrapper that lists tools.
 * Turning off telemetry for the developer, or checking that it is off
 * A model of `agy` in the default orchestrator, or in `templates/project/agentrite.json`
 * Reading a refusal from `agy`'s stderr
+* A time limit of the kit's own on a run of `agy` that waits for a login
 * Checking the size of the instructions against `agy`'s limits
 
 ## Beyond the request
 
-1. **A start warns when `agy` is not logged in.** A start of the sandbox in a project that names `agy` prints a line
-   when the log directory holds no login file. It costs a check of a file and a test. Without it, the developer finds
-   out from the first run's error, which requirement 6 makes clear
+1. BTR1: taken, now R20
 2. **`agy usage` in `SANDBOX.md`.** A line says that `agy usage` shows what is left of the subscription's quota. It
    costs a line. Without it, a developer finds the command in `agy`'s help

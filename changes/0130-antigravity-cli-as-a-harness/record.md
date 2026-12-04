@@ -38,5 +38,16 @@ timestamp: 2026-12-03T17:40:29Z
   verify the date of the terms change, effective telemetry, successful login or token refresh, sandbox egress, live
   rules or hooks, cross-container resume, interactive permissions, update suppression, trailers or an image build with
   the latest release
+- 2026-12-04T20:30:18Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, settled the spec review's findings
+  with the human. F1: a run that is not logged in ends by `agy`'s own wait, whose error the kit names as a missing
+  login, with no time limit of the kit's, as a decision and a non-goal; the human took BTR1, now requirement 20. F2: the
+  context and requirements 5 to 7 give the stream's fields under the key of their event, a tool's error object and a
+  subagent's step, as `agy`'s documentation of headless runs shows. F3: a tool's error is not a run's error, as a
+  decision. F4: a step whose resume prints no `init` line keeps the conversation it resumed. F5: the wrapper reads the
+  version from the manifest and gives it to the build, which fails on another version, with a decision and tests. F6:
+  the human chose the documented names `read_file`, `write_file`, `edit_file` and `run_command` for the wrappers, as a
+  limit. F7: only a step of the orchestrator gives `--output-format stream-json`. F8: requirement 17 names the package's
+  `files` and its test. F9: the context names the four harnesses and 0129 as implemented. The human left BTR2 out. Read
+  `agy`'s documentation of headless runs, custom agents and hooks for F2 and F6. The status is `draft`
 
 ## Amendments
