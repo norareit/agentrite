@@ -347,20 +347,18 @@ repository, into which the working tree's kit is installed from the tarball of `
   for an empty output and for lines that are no JSON; `follow` of each line; `refused` empty for every fixture (R6, R7,
   R8, R20)
 - [x] Write `scripts/harnesses/junie.mjs` as above, with `latest.url` the vendor's list `update-info.jsonl` at
-  `https://raw.githubusercontent.com/jetbrains-junie/junie/main/update-info.jsonl` and `latest.read` the `version` of
-  its last line for Linux, in a form assumed since the sandbox could not fetch the list (see the open task below),
-  add it to `HARNESSES` after `codex`, to `files` of `package.json` and the list of
+  `https://raw.githubusercontent.com/jetbrains-junie/junie/main/update-info.jsonl` and `latest.read` the greatest
+  `version` of its lines for Linux, as the task below settled the form, add it to `HARNESSES` after `codex`, to `files` of `package.json` and the list of
   `tests/package-documents.test.mjs`, and `junie` to `keywords` (R1, R3 to R14)
 - [x] Write `container/harnesses/junie/install.sh` as the approach says, as the second of the three ways, read from
   the shim of the npm package `@jetbrains/junie`, since the vendor's installer could not be read (R9, R10)
 - [x] Test `install.sh` in `tests/junie-install.test.mjs` with a fake `curl` and a fake vendor installer, in directories
   of its own: the build reaching the installer, the launcher keeping `HOME` and the arguments, the permissions, an
   invalid build, a failed download, a failed installer, a missing shim or build, and a mismatched version (R9, R10)
-- [ ] Read the vendor's installer at `https://junie.jetbrains.com/install.sh` and its list of builds, with the network
-  to JetBrains, and settle which of the three ways holds and the form of the lines of `update-info.jsonl` that `latest.read` reads, as
-  its key for the platform.
-  Where the installer or the list differs from what the module and `install.sh` assume, the unit goes back to the
-  planner (R9)
+- [x] Read the vendor's installer at `https://junie.jetbrains.com/install.sh` and its list of builds, with the network
+  to JetBrains, and settle which of the three ways holds and the form of the lines of `update-info.jsonl` that
+  `latest.read` reads, as its key for the platform. Where the installer or the list differs from what the module and
+  `install.sh` assume, the unit goes back to the planner (R9)
 - [x] In `tests/agentrite-init.test.mjs` and `tests/agentrite-refresh.test.mjs`, add a project that names `junie`:
   `init` writes the wrappers into `.junie/agents/` and `.junie/AGENTS.md` and prints their lines; `init` leaves an
   existing `.junie/AGENTS.md` and prints its notice; `refresh` of a project with `.junie/AGENTS.md` removed writes
@@ -441,10 +439,10 @@ repository, into which the working tree's kit is installed from the tarball of `
 
 - [x] `npm test` passes
 - [x] `npm run check-changes` passes after the commits
-- [ ] For a project of `claude`, `opencode` and `codex`, a scratch project initialized with the working tree's kit
+- [x] For a project of `claude`, `opencode` and `codex`, a scratch project initialized with the working tree's kit
   before and after this unit gets the same files, `agentrite run` prints the same command line for each harness, and
   a start of its sandbox prints the same lines and gives `docker compose run` the same arguments (R16)
-- [ ] In the scratch project of `claude` and `junie`, `./sandbox.sh --in-place --rebuild true` builds the image with
+- [x] In the scratch project of `claude` and `junie`, `./sandbox.sh --in-place --rebuild true` builds the image with
   the build the host's `junie --version` prints, or the latest without one, and in it, as the agent, `junie --version`
   prints the build of the label, `command -v junie` is outside `/home/agent`, and the agent cannot write the build's
   directory. With `JUNIE_VERSION` in `sandbox/compose.project.yml` the next start builds again, with that build (R9)

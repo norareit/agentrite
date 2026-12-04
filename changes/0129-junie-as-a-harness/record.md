@@ -122,5 +122,37 @@ timestamp: 2026-12-03T17:40:29Z
   verify the live vendor installer or list format, a real Docker build, authenticated or interactive Junie runs,
   update and trust behavior, proxy refusals, cross-container resume, token persistence or Junie's commit trailers.
   The status stays `in-progress`
+- 2026-12-04T18:57:12Z [Claude Code, anthropic/claude-opus-5-5] as the implementer, on the host, on the human's request.
+  Read the vendor's installer at `https://junie.jetbrains.com/install.sh` and its list of builds on 2026-12-04. The
+  list's lines are JSON objects with `version`, `marketing`, `platform`, `downloadUrl`, `sha256` and `size`, the
+  platforms are `linux-amd64`, `linux-aarch64`, `macos-*` and `windows-*`, and the list is not in the order of its
+  versions: 2206.3 stands before 2144.8 in it. The installer takes the greatest version, by its numbers, among the lines
+  of its platform, so `latest.read` now does so among the lines whose `platform` is `linux-amd64` or `linux-aarch64`,
+  test first; every build of the list has both. It reads 4231.3 of the list. The installer puts the shim at
+  `~/.local/bin/junie` and the build under `~/.local/share/junie`, from `HOME`, and the shim finds the build by
+  `JUNIE_DATA`, so the second way of `install.sh` holds and nothing goes back to the planner. `npm test` on the host,
+  with Docker, failed one test that the sandbox skips, the start after a new version of the host's Junie, whose fixture
+  gave every harness `99.5.0`, which is no Junie build: the test now takes the version in the shape of each harness, a
+  task added to `plan.md` for it. On `645b41a` `npm test` passes: 2373 passed, 0 failed, 2 skipped; `npm run
+  check-changes` passes. In a scratch project of `claude` and `junie` with the kit from `npm pack` of the branch:
+  `./sandbox.sh --in-place --rebuild true` built an image labelled `claude@2.1.336 junie@4231.3`, the host's build; as
+  the agent `junie --version` printed `Junie version: 26.11.4 (4231.3)`, `command -v junie` is `/usr/local/bin/junie`,
+  the build is in `/opt/junie`, root's, and a write to it fails; with `JUNIE_VERSION: "4171.7"` in
+  `sandbox/compose.project.yml` the next start said the image holds 4231.3 and 4171.7 is wanted and built again, and
+  `junie --version` printed 4171.7 (R9). The run has `JUNIE_SKIP_UPDATE_CHECK=1` and `JUNIE_TRUST_PROJECT=true` (R10),
+  and `.junie` is in the project's log directory on the host (R11). With a token file of a dummy token under another
+  `XDG_CONFIG_HOME`: a start refused it at 0644 and 0640 naming `chmod 600`, and at 0000 naming why it cannot be read;
+  at 0600 the run had a `JUNIE_API_KEY` of the token's length without the line break; a file of white space only, and no
+  file, printed the note, and a headless run without a token printed an `error` line and a failed `result` line with
+  `Cannot find authorization` and no `session` line. A random token was in no process's arguments on the host during a
+  run, in no file of the log directory or the project, and not in `docker image inspect` or `docker history` of the
+  image; it is in the environment of the running container that `docker inspect` shows (R12, R13). With fake harnesses,
+  `agentrite run` gave Junie `--share-anonymous-statistics=false` first, `--brave` in a session with
+  `--skip-permissions` alone, `--prompt=` in a session and `--task=` headless (R5). For R16, scratch projects of
+  `claude`, `opencode` and `codex` from the `npm pack` of `master` at `a792844` and of the branch got the same files and
+  output of `init`, the same command line of `agentrite run` for each harness in a session and headless, with and
+  without `--skip-permissions`, the same lines of a start but the address of the npm registry, and the same arguments of
+  `docker compose build` and `docker compose run`. Not checked yet: the runs with the human's token, the proxy's
+  refusals in a turn, an orchestrator step and its resume, and Junie's trailers. The status is `in-progress`
 
 ## Amendments
