@@ -186,20 +186,41 @@ function readBuild(printed) {
 }
 
 /**
- * The latest build in the list the vendor's installer reads, `update-info.jsonl`: one JSON object a line, and the
- * `version` of the last line that is for Linux, and none for a text that holds no such line. A line is for Linux
- * when some text of its values holds `linux`, whatever its key, since the key of the platform is not known to the
- * kit: the list could not be read when this was written, and this form is assumed.
+ * The platforms of the list for which the image's Junie may be installed, as the vendor's installer names them from
+ * `uname`: Linux, on either architecture. Both have every build of the list.
+ */
+const LINUX_PLATFORMS = ['linux-amd64', 'linux-aarch64'];
+
+/**
+ * The latest build in the list the vendor's installer reads, `update-info.jsonl`: one JSON object a line, each with
+ * its `version` and its `platform`. The installer takes the greatest version, by its numbers, among the lines of its
+ * platform, and so does this, among the lines for Linux, since the list is not in the order of its versions. A text
+ * with no such line gives none. Read from `https://junie.jetbrains.com/install.sh` and its list on 2026-12-04.
  *
  * @param {string} text
  * @returns {string | undefined}
  */
 function readLatest(text) {
-  const forLinux = jsonRecords(text).filter((entry) =>
-    Object.values(entry).some((value) => typeof value === 'string' && value.toLowerCase().includes('linux')),
+  const builds = jsonRecords(text)
+    .filter((entry) => LINUX_PLATFORMS.includes(/** @type {string} */ (entry.platform)))
+    .map((entry) => entry.version)
+    .filter((version) => typeof version === 'string' && new RegExp(BUILD_SHAPE).test(version));
+  return builds.reduce(
+    (/** @type {string | undefined} */ latest, build) =>
+      latest === undefined || buildNumbers(build) > buildNumbers(latest) ? build : latest,
+    undefined,
   );
-  const version = forLinux.at(-1)?.version;
-  return typeof version === 'string' && new RegExp(BUILD_SHAPE).test(version) ? version : undefined;
+}
+
+/**
+ * A build as a number that orders builds as their two numbers do, as `4231.10` after `4231.3`.
+ *
+ * @param {string} build
+ * @returns {number}
+ */
+function buildNumbers(build) {
+  const [major, minor] = build.split('.').map(Number);
+  return major * 1_000_000 + minor;
 }
 
 /**
@@ -310,9 +331,8 @@ export const junie = {
   sandbox: {
     // JetBrains' npm package lags the vendor's installer by months, and downloads the build into the home of the user
     // who installs it, so the image installs the build with the installer, as container/harnesses/junie/install.sh.
-    // The latest build is the version of the last entry for Linux of the list the vendor's installer reads. GitHub's
-    // latest release of the repository is not it: on 2026-12-04 it named 4294.1 while this list named 4231.3. The
-    // form of the list is assumed, since the sandbox that wrote the reader could not fetch it.
+    // The latest build is the one the vendor's installer takes from its list, as readLatest says. GitHub's latest
+    // release of the repository is not it: on 2026-12-04 it named 4294.1 while this list named 4231.3.
     install: {
       from: 'installer',
       shape: BUILD_SHAPE,

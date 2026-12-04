@@ -1126,18 +1126,24 @@ test("Junie's install is the vendor's installer, whose build has two numbers and
   assert.equal(junie.sandbox.versionArgument, 'JUNIE_VERSION');
 });
 
-test("Junie's latest build is the version of the last line of its list that is for Linux, and none without one", () => {
+test("Junie's latest build is the greatest version of its list for Linux, and none without one", () => {
   const { read, url } = junie.sandbox.install.latest;
   assert.equal(url, 'https://raw.githubusercontent.com/jetbrains-junie/junie/main/update-info.jsonl');
   const line = (version, platform) => `${JSON.stringify({ version, platform })}\n`;
   assert.equal(read(line('4231.3', 'linux-amd64')), '4231.3');
-  assert.equal(read(line('4200.1', 'linux-amd64') + line('4231.3', 'linux-arm64')), '4231.3');
-  assert.equal(read(line('4231.3', 'linux-amd64') + line('4294.1', 'macos-arm64')), '4231.3');
-  assert.equal(read(line('4231.3', 'Linux-x64') + line('4294.1', 'windows-x64')), '4231.3');
-  assert.equal(read(line('4294.1', 'macos-arm64')), undefined);
+  assert.equal(read(line('4200.1', 'linux-amd64') + line('4231.3', 'linux-aarch64')), '4231.3');
+  // The list is not in the order of its versions: 2206.3 stands before 2144.8 in it.
+  assert.equal(read(line('2206.3', 'linux-amd64') + line('2144.8', 'linux-amd64')), '2206.3');
+  assert.equal(read(line('4231.3', 'linux-amd64') + line('4231.10', 'linux-amd64')), '4231.10');
+  assert.equal(read(line('4231.3', 'linux-amd64') + line('4294.1', 'macos-aarch64')), '4231.3');
+  assert.equal(read(line('4231.3', 'linux-amd64') + line('4294.1', 'windows-amd64')), '4231.3');
+  assert.equal(read(line('4294.1', 'macos-aarch64')), undefined);
+  const withoutPlatform = { version: '4294.1', downloadUrl: 'https://example.test/linux-amd64.zip' };
+  assert.equal(read(`${JSON.stringify(withoutPlatform)}\n`), undefined);
+  assert.equal(read(line('4294.1', 'Linux-amd64')), undefined);
   assert.equal(read(line('v4231.3', 'linux-amd64')), undefined);
   assert.equal(read(line('4231.3.1', 'linux-amd64')), undefined);
-  assert.equal(read('{"version": 4231, "platform": "linux"}\n'), undefined);
+  assert.equal(read('{"version": 4231, "platform": "linux-amd64"}\n'), undefined);
   assert.equal(read('{}\nnot json\n'), undefined);
   assert.equal(read('[]'), undefined);
   assert.equal(read(''), undefined);
