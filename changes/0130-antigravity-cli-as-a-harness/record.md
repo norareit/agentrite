@@ -104,5 +104,24 @@ timestamp: 2026-12-03T17:40:29Z
   manifest's address is the vendor's Cloud Run service, which its installer names and which may change. A start then
   fails with the message of a manifest that gives no version, and a release of the kit with the new address, read
   from the installer, fixes it. The status is `in-progress`
+- 2026-12-04T23:00:00Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, logs that the vendor's installer,
+  manifest and hooks were taken from the details the human read on the host on 2026-12-04, and not read from the network
+  here. The module's comments say so. The plan's task of reading the installer is done by those details. The status is
+  `in-progress`
+- 2026-12-04T23:01:00Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, logs a departure from the plan's
+  wording: the default projects of the wrapper tests hold only the harnesses whose version a project or the host can
+  hold, and the harness of the latest release has its own tests in `tests/sandbox-wrapper.test.mjs`, written against the
+  real `agy` module and not a fake module of that form. The plan's task is done as the result it names. The status is
+  `in-progress`
+- 2026-12-04T23:02:00Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, logs assumptions that could not be
+  checked here, with no `agy` and no network: that `--print` and `--prompt-interactive` take their value joined by `=`,
+  that `--model=<id>` is accepted, that the `error` of a result is a string or an object (both are read), and the step
+  type of a subagent. The module's comments say so. The status is `in-progress`
+- 2026-12-04T23:03:00Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, logs that `npm test` on commit
+  `3140c4c` gives 2487 tests, 2449 passing, 0 failing and 38 skipped, the skipped ones being those that need Docker. The
+  SVG of `diagrams/components.svg` was not regenerated, because `npm run diagrams` needs a browser and the network that
+  are not here, so the source `diagrams/components.mmd` is changed and its SVG is not. The tasks of the verification in
+  the sandbox, the scratch project builds, the login, the bell, the egress proxy, a step of the orchestrator on `agy`
+  and the commit trailer, are not done, and stay open in `plan.md`. The status is `in-progress`
 
 ## Amendments

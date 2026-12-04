@@ -302,7 +302,7 @@ from the tarball of `npm pack`, set up with `npx agentrite init` naming `claude`
   link, the last two `false`; the third argument reaches `inLogs`. Give every `Start` of the tests an `inLogs` (R8, R20)
 - [x] Change `Install`, the kinds' check, `Start`, `startLines`, the helper's forms and its usage as the approach says
   (R8, R20)
-- [ ] In `tests/harness-versions.test.mjs`, `tests/wrapper-fixture.mjs` and `tests/sandbox-wrapper.test.mjs`, with a
+- [x] In `tests/harness-versions.test.mjs`, `tests/wrapper-fixture.mjs` and `tests/sandbox-wrapper.test.mjs`, with a
   fake module of `latest` added to the list the fixture goes over for the test alone: a start with no image builds with
   the version a fake `curl` gives for the manifest, gives `<name>@<version>` in `HARNESS_INSTALLS` and the label, and
   prints the line of the latest release; a start with an image that holds a version builds nothing when the fake
@@ -310,19 +310,19 @@ from the tarball of `npm pack`, set up with `npx agentrite init` naming `claude`
   compose file that gives its argument is refused with the message above, before anything is built; a host whose
   command reports another version than the image's prints the line above, and one that reports the same prints none;
   a manifest that gives no version ends the start with the message above (R8)
-- [ ] In `tests/sandbox-wrapper.test.mjs`: a fake module whose bell mounts a file at a target under a log directory has
+- [x] In `tests/sandbox-wrapper.test.mjs`: a fake module whose bell mounts a file at a target under a log directory has
   the mount point made in the project's log directory as the developer, empty, before the run, and an existing file
   there kept; a link at a component of the path, or a directory at the file's place, refuses the start before the run,
   and nothing is written through the link; a start of the four harnesses makes no such file and gives
   `docker compose run` the arguments of today (R13, R15)
 - [x] Change `container/sandbox.sh` as the approach says, updating the comments of the lines the helper prints, of the
   versions chosen and of the log directories, and with no word in its code lines that holds `agy` (R8, R13, R20)
-- [ ] Run `npm test`, and check that no expected command line of `docker compose`, no expected output of a start, and
+- [x] Run `npm test`, and check that no expected command line of `docker compose`, no expected output of a start, and
   no expected output of `agentrite run`, `init` or `refresh` for the four harnesses changed in this commit (R15)
 
 ### The `agy` module
 
-- [ ] Write `agy`'s own cases in `tests/agentrite-harness.test.mjs`: `readVersion` of `1.5.23`, of the same with a
+- [x] Write `agy`'s own cases in `tests/agentrite-harness.test.mjs`: `readVersion` of `1.5.23`, of the same with a
   second line, of `agy 1.5.23` and of an empty output; the shape accepting `1.5.23` and refusing `1.5`, `-1.5.23` and
   `1.5.23 x`; `latest.read` of a manifest of the form the installer reads, of one whose version has another shape, and
   of a text that is no JSON; `latest.url` of `x64`, `arm64` and `ia32`; `start.role` of `planner` giving no option and
@@ -334,80 +334,80 @@ from the tarball of `npm pack`, set up with `npx agentrite init` naming `claude`
   the login file, the note naming how to log in; the hosts, exactly the four, and neither `play.googleapis.com` nor
   `lh3.googleusercontent.com`; the update's environment; `.gemini` as its log directory; the bell's mount (R2, R3, R4,
   R8, R9, R10, R12, R13, R19, R20)
-- [ ] Write `agy`'s headless cases in `tests/agentrite-outcome.test.mjs`, from the fixture lines above: the arguments
+- [x] Write `agy`'s headless cases in `tests/agentrite-outcome.test.mjs`, from the fixture lines above: the arguments
   without and with a conversation; the conversation and the response of the first fixture, with no error though a
   tool step holds one; no conversation, no response and the error `NOT_LOGGED_IN` for the run that is not logged in;
   an error of `status` `ERROR` with an object `error`; a `result` of a status other than `SUCCESS` with no error; no
   conversation for a stream whose first line is not `init`; nothing for an output with no `result` line, for an empty
   output and for lines that are no JSON; `follow` of each line, the `ACTIVE` tool step giving nothing; `refused` empty
   for every fixture (R5, R6, R7, R19)
-- [ ] Read, with the network to Google, the vendor's installer at `https://antigravity.google/cli/install.sh`: the
+- [x] Read, with the network to Google, the vendor's installer at `https://antigravity.google/cli/install.sh`: the
   address of the manifest for each Linux platform and the names it gives them, the manifest's fields of the version,
   the binary's address and the SHA-512 and its encoding, and whether the download is the binary itself. Read the
   documentation of hooks for the form of a `Stop` hook in `~/.gemini/config/hooks.json`. Record what was read and its
   date in the module's comments and in `record.md`. Where it contradicts the approach, stop, and the unit goes back to
   the planner (R8, R13)
-- [ ] Write `scripts/harnesses/agy.mjs` as above, add it to `HARNESSES` after `junie`, to `files` of `package.json` and
+- [x] Write `scripts/harnesses/agy.mjs` as above, add it to `HARNESSES` after `junie`, to `files` of `package.json` and
   the list of `tests/package-documents.test.mjs`, and `antigravity` to `keywords` (R1 to R13, R17, R20)
-- [ ] Write `container/harnesses/agy/bell-hooks.json` as read above (R13)
-- [ ] Test `install.sh` in `tests/agy-install.test.mjs` with a fake `curl`, a fake `agy` binary and a fake `uname`, in
+- [x] Write `container/harnesses/agy/bell-hooks.json` as read above (R13)
+- [x] Test `install.sh` in `tests/agy-install.test.mjs` with a fake `curl`, a fake `agy` binary and a fake `uname`, in
   directories of its own: the binary installed at its place with its mode when the manifest names the version given;
   a version of another shape, an unknown platform, a failed download of the manifest or of the binary, a manifest
   that lacks a field, a manifest that names another version, a binary whose SHA-512 is not the manifest's, and an
   `agy --version` that prints another version each failing with its message and nothing installed; and the script's
   default address of each platform being the module's `latest.url` of its architecture (R8, R19)
-- [ ] Write `container/harnesses/agy/install.sh` as the approach says, until its test passes (R8)
-- [ ] In `tests/agentrite-init.test.mjs` and `tests/agentrite-refresh.test.mjs`, add a project that names `agy`:
+- [x] Write `container/harnesses/agy/install.sh` as the approach says, until its test passes (R8)
+- [x] In `tests/agentrite-init.test.mjs` and `tests/agentrite-refresh.test.mjs`, add a project that names `agy`:
   `init` writes the wrappers into `.agents/agents/` and `.agents/AGENTS.md` and prints their lines; `init` leaves an
   existing `.agents/AGENTS.md` and prints its notice; `refresh` of a project with `.agents/AGENTS.md` removed writes
   none and prints its notice; `refresh` keeps a `model:` line of an `agy` wrapper and removes an `agy` wrapper of a
   role the project no longer has. Keep a case of a project of the four other harnesses whose files and lines are
   today's (R2, R3, R15, R19)
-- [ ] In `tests/agentrite-settings.test.mjs`, add that a role named `research`, `Browser` or `self` is refused with the
+- [x] In `tests/agentrite-settings.test.mjs`, add that a role named `research`, `Browser` or `self` is refused with the
   message that names Antigravity CLI, in a project that names `claude` alone (R15, R19)
-- [ ] In `tests/agentrite-run.test.mjs`, add `agentrite run` on a fake `agy`, for a session and a headless run, with
+- [x] In `tests/agentrite-run.test.mjs`, add `agentrite run` on a fake `agy`, for a session and a headless run, with
   and without `--skip-permissions`, with `--model` and `--effort` and with arguments after `--`: the arguments it was
   given, the prompt opening with the role's words, and no output option in a headless run (R4, R5, R19)
-- [ ] In `tests/agentrite-orchestrate.test.mjs`, add a step of `agy` with its fake harness printing the first fixture,
+- [x] In `tests/agentrite-orchestrate.test.mjs`, add a step of `agy` with its fake harness printing the first fixture,
   one that resumes its conversation, one that resumes and prints no `init` line, keeping the conversation resumed, one
   printing the run that is not logged in, and one that exits `2` with nothing on stdout: the arguments of each, with
   `--output-format stream-json` after `--`, the response and conversation read, the error `NOT_LOGGED_IN` and the step
   failed, the step that printed nothing judged by its exit status, and what `--follow` shows (R5, R6, R7, R19)
-- [ ] Change the usage of `run`: the model ids name one of `agy`'s, `gemini-4-hydrogen`; `--effort` gives
+- [x] Change the usage of `run`: the model ids name one of `agy`'s, `gemini-4-hydrogen`; `--effort` gives
   `--effort=<level>` for claude, junie and agy; `--skip-permissions` gives `--dangerously-skip-permissions` for agy in
   a session and in a headless run. Update its expected text in `tests/agentrite-run.test.mjs`, every line at most 120
   characters (R17)
-- [ ] Make the texts that list the harnesses read right for five within 120 characters, as the message of a
+- [x] Make the texts that list the harnesses read right for five within 120 characters, as the message of a
   `harnesses` at fault and the usage of `init`, and give the fake harness of `tests/wrapper-fixture.mjs` `agy`'s form
   of `--version` where none of its forms is read as `1.5.23` (R1, R19)
-- [ ] Leave `container/check-commit-message.mjs`, `tests/check-commit-message.test.mjs` and `standards.md` as they are:
+- [x] Leave `container/check-commit-message.mjs`, `tests/check-commit-message.test.mjs` and `standards.md` as they are:
   `git diff master` of the three shows nothing (R14)
-- [ ] Run `npm test` and correct until it passes, the tests that go over `HARNESSES` now covering `agy`, the sandbox's
+- [x] Run `npm test` and correct until it passes, the tests that go over `HARNESSES` now covering `agy`, the sandbox's
   label among them. Where one of them assumed a harness of npm or of `installer`, make it go over the install's `from`
   (R19)
 
 ### This repository's own files
 
-- [ ] Leave the root's own files as they are: `git diff master -- agentrite.json .claude .opencode .codex CLAUDE.md
+- [x] Leave the root's own files as they are: `git diff master -- agentrite.json .claude .opencode .codex CLAUDE.md
   opencode.json sandbox` shows nothing, the root holds no `.agents/`, `tests/repository-own-files.test.mjs` passes
   unchanged, and `npm run kit -- refresh` at the root prints `up to date` for every file (R16)
 
 ### The documents
 
-- [ ] `README.md`: Antigravity CLI, `agy`, in "The harnesses" and wherever the harnesses are listed;
+- [x] `README.md`: Antigravity CLI, `agy`, in "The harnesses" and wherever the harnesses are listed;
   `diagrams/components.mmd` with Antigravity CLI and `.agents/agents`, and its SVG by `npm run diagrams` (R17)
-- [ ] `COMMANDS.md`: the harnesses `run`, `init` and the orchestrator take, what `--effort` and `--skip-permissions`
+- [x] `COMMANDS.md`: the harnesses `run`, `init` and the orchestrator take, what `--effort` and `--skip-permissions`
   give agy, that a headless run of agy is given its prompt with `--print`, and every other sentence that lists the
   harnesses (R17)
-- [ ] `ORCHESTRATOR.md`: a step of agy is followed by the names of its tools, the subagents it starts and its final
+- [x] `ORCHESTRATOR.md`: a step of agy is followed by the names of its tools, the subagents it starts and its final
   response, a step that is not logged in fails with the message that says how to log in, and a step never stops for a
   refused permission, which agy prints on stderr alone (R17)
-- [ ] `SETUP.md`: `agy` among the harnesses; in "How the kit's instructions reach an agent", `.agents/AGENTS.md`, which
+- [x] `SETUP.md`: `agy` among the harnesses; in "How the kit's instructions reach an agent", `.agents/AGENTS.md`, which
   `init` writes where it is missing and which imports the process and the standards, and `.agents/agents/`; that
   Google's terms allow agy run headless, also as a subagent of another harness, and forbid using its credentials in
   other software and sharing one subscription between users; that Google uses the interactions unless telemetry is
   turned off in the account, which `/config` of an interactive agy reaches and the kit does not set (R17)
-- [ ] `SANDBOX.md`, each in the section of what the reader is doing: "Logging in" says agy is logged in once per log
+- [x] `SANDBOX.md`, each in the section of what the reader is doing: "Logging in" says agy is logged in once per log
   directory by running `agy` in the sandbox, opening the address it prints on the host and pasting the code the page
   shows, with no callback into the container, and that a start says when there is no login; the hosts admitted for
   agy in the allowlist's table; "Holding a harness version" says that agy is always the latest release when the image
@@ -417,20 +417,20 @@ from the tarball of `npm pack`, set up with `npx agentrite init` naming `claude`
   login in `antigravity-cli/antigravity-oauth-token` and the bell's `config/hooks.json`; "When something goes wrong"
   holds a headless run of agy that waits about a minute and ends with `authentication failed or timed out`, whose
   message does not say what to do, with what is seen, why and what to do (R11, R17)
-- [ ] `pointers/agentrite-roles/README.md` and `pointer.mjs`: name agy where they name the harnesses, and update
+- [x] `pointers/agentrite-roles/README.md` and `pointer.mjs`: name agy where they name the harnesses, and update
   `tests/pointers.test.mjs` if it holds the text (R17)
-- [ ] "Adding a harness" of `CONTRIBUTING.md`: `scripts/harnesses/agy.mjs` among the modules to follow; the form
+- [x] "Adding a harness" of `CONTRIBUTING.md`: `scripts/harnesses/agy.mjs` among the modules to follow; the form
   `{ from: 'latest', shape, latest }` of `install`, for a vendor that publishes only its latest release with a
   checksum, installed at the latest when the image is built, without a version a project holds or the host's, whose
   `latest.url` gives the manifest's address by architecture, whose script checks the manifest's version and checksum,
   and whose host's version a start only compares; that a run in a role may open with `openingWords`, as Codex and agy
   do; `inLogs` of the start; that a file mounted under a log directory has its mount point made by the wrapper; under
   the trailers, agy beside Junie. Read the rest of the section and change what is no longer true (R18)
-- [ ] Check every changed line against the limit of 120 characters (R17, R18)
+- [x] Check every changed line against the limit of 120 characters (R17, R18)
 
 ## Verification
 
-- [ ] `npm test` passes
+- [x] `npm test` passes
 - [ ] `npm run check-changes` passes after the commits
 - [ ] For a project of `claude`, `opencode`, `codex` and `junie`, a scratch project initialized with the working tree's
   kit before and after this unit gets the same files, `agentrite run` prints the same command line for each harness,
@@ -462,10 +462,10 @@ from the tarball of `npm pack`, set up with `npx agentrite init` naming `claude`
 - [x] `feature-0130 Plan Antigravity CLI as a harness`: `plan.md` and the planner's entry in `record.md`
 - [x] `feature-0130 Write the opening words of a run in a role once`: the move out of Codex's module and its test. No
   command's behavior changes
-- [ ] `feature-0130 Widen the harness contract for a harness of its latest release`: the form `latest`, `inLogs`, the
+- [x] `feature-0130 Widen the harness contract for a harness of its latest release`: the form `latest`, `inLogs`, the
   mount points under a log directory, the helper, the wrapper and their tests. No command's behavior changes for a
   project of the four harnesses, and the tree passes `npm test`
-- [ ] `feature-0130 Add Antigravity CLI as a harness`: the module, its install script, its bell file, the usage of
+- [x] `feature-0130 Add Antigravity CLI as a harness`: the module, its install script, its bell file, the usage of
   `run`, `package.json` and the tests. The tree passes `npm test`
-- [ ] `feature-0130 Describe Antigravity CLI as a harness`: the documents, the pointer package and the diagram
+- [x] `feature-0130 Describe Antigravity CLI as a harness`: the documents, the pointer package and the diagram
 - [ ] `feature-0130 Record the implementation and the verification`: the implementer's entries in `record.md`
