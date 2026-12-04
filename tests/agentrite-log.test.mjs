@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { installKit, kitSettingsText } from './installed-kit.mjs';
@@ -371,4 +371,25 @@ test('five calls started at once each commit their entry, and the record holds a
   assert.equal(git(base, project, 'status', '--porcelain'), '');
   assert.equal(git(base, project, 'log', '--format=%s', '-5').trim().split('\n').length, 5);
   assert.equal(record, git(base, project, 'show', `HEAD:${RECORD_PATH}`));
+});
+
+test('--message refuses while a merge waits for its commit, and leaves the merge and the record', (context) => {
+  const given = fixture(context);
+  const { base, project } = given;
+  git(base, project, 'checkout', '--quiet', '-b', 'other');
+  write(project, 'incoming.txt', 'incoming\n');
+  git(base, project, 'add', 'incoming.txt');
+  git(base, project, 'commit', '--quiet', '-m', 'Incoming');
+  git(base, project, 'checkout', '--quiet', `feature-${FEATURE}`);
+  git(base, project, 'merge', '--no-commit', '--no-ff', '--quiet', 'other');
+  const before = git(base, project, 'status', '--porcelain');
+
+  const result = logIn(given, ...ENTRY_ARGS, '--message', 'Log the work');
+
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /in the middle of an operation that waits for its commit \(MERGE_HEAD is there\)/);
+  assert.match(result.stderr, /Finish or abort the operation, or write the entry with --no-commit/);
+  assert.ok(existsSync(join(project, '.git', 'MERGE_HEAD')));
+  assert.equal(git(base, project, 'status', '--porcelain'), before);
+  assert.equal(workingRecord(given), recordText());
 });

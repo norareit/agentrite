@@ -340,9 +340,10 @@ step 2, implementer, claude, claude-sonnet-5-5, effort medium, asked again for i
 ```
 
 The steps of a group start together, so their lines are not in the order of their numbers: each line names its step's
-number, and with `--follow` each text message and tool call is printed with the number of its step, in a frame of its
-own that closes before the next line of another step. The ask again of a step of a group runs once every step of the
-group has ended, in the order of the group.
+number, and with `--follow` each text message and tool call is printed with the number of its step after `step`, and
+the two lines of a step of a group each stand in a frame of their own, which closes
+before the next line of another step. The ask again of a step of a group runs once every step of the group has ended,
+in the order of the group.
 
 When every step of a group has ended, and before any ask again of it, the command compares the working tree with the
 one the group started on, since the roles of the group are parallelizable and so change none. The tree differs when a
@@ -372,6 +373,13 @@ the reviewer's findings are under `.reviews/<unit-directory>/`. For a last step 
 gives the path of its final response in the run's directory instead, or says that the harness gave none. For a step
 that ran past its time limit, it gives the limit, and the path of its final response or that the harness gave none.
 Nothing is taken from an earlier step but the non-blocking findings still open and the items of `afterwards`.
+
+When a step of a group stopped the run, the report gives, in place of the outcome of the step that ran last, the
+summary, the blocking findings still open, the questions and the proposed declines of every step of the group that
+stops the run, each after a line `Step <number>:`, in the order of the group, and for a failure of the harness the
+error of the first of them. When a repeat ran out after a group, it gives the blocking findings still open of every step
+of the group whose outcome kept `until` from holding, each after a line `Step <number>:`. The tool calls the harness
+refused are those of the step that stopped the run, and for an ask again those of the step it asked.
 
 ```
 0  planner      claude    claude-opus-5-5, effort medium    12m 04s

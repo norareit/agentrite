@@ -407,6 +407,8 @@ It prints nothing on standard output, writes nothing, commits nothing and exits 
   written by hand under `## Amendments`
 * with `--message`, `record.md`, with a `## Log` heading, is missing from the commit checked out or from the index, as
   for a unit whose record is staged and not yet committed. The line names the version
+* with `--message`, git is in the middle of a merge, a cherry-pick, a revert or a rebase that waits for its commit,
+  which a commit of one entry would end with another tree. It says to finish or abort it, or to use `--no-commit`
 * the lock is not free after 60 seconds, as said above
 
 With no `<unit>`, a second one, `--` or an option it does not take, an option given twice or without its value, both or

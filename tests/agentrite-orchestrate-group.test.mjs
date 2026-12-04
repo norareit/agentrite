@@ -502,7 +502,7 @@ function inRepository(testContext) {
   git('config', 'user.name', 'Tester');
   git('config', 'user.email', 'tester@example.com');
   git('add', '-A');
-  git('commit', '--quiet', '-m', 'Begin');
+  git('commit', '--quiet', '--no-verify', '-m', 'Begin');
   for (const slot of ['a', 'b', 'm']) {
     control.answer(slot, slot === 'b' ? opencodePrinted(responseOf(DONE)) : claudePrinted(responseOf(DONE)));
   }
@@ -533,8 +533,8 @@ test('a step that commits an entry of the record with log gives no warning', (te
   assert.equal(git('log', '-1', '--format=%s').trim(), 'feature-0029 Record it', logged);
 });
 
-test('a step that edits a tracked file gives the warning at once and again after the report, run unchanged', (t) => {
-  const { before, run, stateOf } = inRepository(t);
+test('a step that edits a tracked file gives the warning at once and again after the report', (testContext) => {
+  const { before, run, stateOf } = inRepository(testContext);
   before('a', 'echo two >> tracked.txt\n');
 
   const result = run();
@@ -571,8 +571,8 @@ test('a step that commits a file other than the record gives the warning naming 
   assert.ok(result.stdout.includes(`Commits that change a file other than record.md:\n  ${warning.commits[0]}\n`));
 });
 
-test('a file written under .reviews gives no warning, and nor does a path changed before and left as it was', (t) => {
-  const { base, before, run, stateOf } = inRepository(t);
+test('a file written under .reviews, and a path changed before and left as it was, give no warning', (testContext) => {
+  const { base, before, run, stateOf } = inRepository(testContext);
   writeFileSync(join(base, 'tracked.txt'), 'edited before the run\n');
   before('a', 'mkdir -p .reviews/0029 && echo finding > .reviews/0029/review.md\n');
 
@@ -750,8 +750,8 @@ const answers = (answer, { a = DONE, b = DONE, m = DONE }) => {
 
 const callCount = (calls) => calls().length;
 
-test('a resume reruns the step that stopped the run under its number, keeps the other and runs the merger', (t) => {
-  const { base, answer, calls, stateOf, run, resume } = inRepository(t);
+test('a resume reruns the step that stopped the run under its number and keeps the other', (testContext) => {
+  const { base, answer, calls, stateOf, run, resume } = inRepository(testContext);
   answers(answer, { b: QUESTIONS });
   assert.equal(run().status, 3);
   const stopped = stateOf();
@@ -786,13 +786,13 @@ test('a resume reruns the step that stopped the run under its number, keeps the 
   assert.ok(!existsSync(join(runOf(base), '00-reviewer.outcome.json')));
 });
 
-test('a commit outside the unit directory before the resume reruns every step of the group', (t) => {
-  const { base, answer, calls, git, run, resume } = inRepository(t);
+test('a commit outside the unit directory before the resume reruns every step of the group', (testContext) => {
+  const { base, answer, calls, git, run, resume } = inRepository(testContext);
   answers(answer, { b: QUESTIONS });
   assert.equal(run().status, 3);
   writeFileSync(join(base, 'other.txt'), 'changed code\n');
   git('add', 'other.txt');
-  git('commit', '--quiet', '-m', 'Change the code');
+  git('commit', '--quiet', '--no-verify', '-m', 'Change the code');
   answers(answer, {});
 
   const result = resume(1, '--prompt', WORDS);
@@ -806,8 +806,8 @@ test('a commit outside the unit directory before the resume reruns every step of
   assert.ok(!result.stdout.includes('kept'), result.stdout);
 });
 
-test('a resume that stops at the group again is resumed in turn with the same numbers', (t) => {
-  const { base, answer, calls, stateOf, run, resume } = inRepository(t);
+test('a resume that stops at the group again is resumed in turn with the same numbers', (testContext) => {
+  const { base, answer, calls, stateOf, run, resume } = inRepository(testContext);
   answers(answer, { b: QUESTIONS });
   assert.equal(run().status, 3);
   const firstResume = resume(1);
@@ -832,15 +832,15 @@ test('a resume that stops at the group again is resumed in turn with the same nu
   assert.ok(existsSync(join(runOf(base), '02-review-merger.outcome.json')));
 });
 
-test('a repeat that ran out after a group is resumed by rerunning the steps that kept until from holding', (t) => {
-  const { base, write, read, agentrite, answer, calls, stateOf, git, run, resume } = inRepository(t);
+test('a repeat that ran out after a group is resumed by rerunning the steps that kept until', (testContext) => {
+  const { base, write, read, agentrite, answer, calls, stateOf, git, run, resume } = inRepository(testContext);
   const settings = JSON.parse(read('agentrite.json'));
   settings.roles.checker = 'rules/checker.md';
   write('agentrite.json', JSON.stringify(settings, null, 2));
   write('rules/checker.md', '---\ndescription: Checks one thing.\nparallelizable: true\n---\n\n# Checker\n');
   assert.equal(agentrite('refresh').status, 0);
   git('add', '-A');
-  git('commit', '--quiet', '-m', 'Add the checker');
+  git('commit', '--quiet', '--no-verify', '-m', 'Add the checker');
   const checker = (harness, model, slot) => ({ role: 'checker', harness, model, prompt: `Check, slot=${slot}.` });
   const definition = {
     steps: [
@@ -877,8 +877,8 @@ test('a repeat that ran out after a group is resumed by rerunning the steps that
   assert.ok(existsSync(join(runOf(base), '01-checker.outcome.json')));
 });
 
-test('with --follow the warning is printed between the frames of the steps, apart by a blank line', (t) => {
-  const { before, agentriteAt } = inRepository(t);
+test('with --follow the warning is printed between the frames of the steps, apart by a blank line', (testContext) => {
+  const { before, agentriteAt } = inRepository(testContext);
   before('a', 'echo two >> tracked.txt\n');
 
   const result = agentriteAt(FIRST_RUN, 'orchestrate', '0029', '--definition', 'definitions/group.json', '--follow');
@@ -890,4 +890,49 @@ test('with --follow the warning is printed between the frames of the steps, apar
   const closing = lines.indexOf(RULE, opening);
   assert.equal(lines[closing + 1], '', 'a blank line follows the closing rule');
   assert.ok(lines[closing + 2].startsWith('==== agentrite'), 'the frame of the next step follows');
+});
+
+test('a step that stages an edit made before the run gives no warning', (testContext) => {
+  const { base, before, run, stateOf } = inRepository(testContext);
+  writeFileSync(join(base, 'tracked.txt'), 'edited before the run\n');
+  before('a', 'git add tracked.txt\n');
+
+  const result = run();
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.ok(!result.stdout.includes(RULE), result.stdout);
+  assert.deepEqual(stateOf().warnings, []);
+});
+
+// The end report of a stop by a step of a group.
+
+test('a step of a group that stops for questions gives its blocking findings still open as well', async () => {
+  const { report } = await reportOf({ steps: [group(reviewer('a'), reviewer('b')), merger()] }, [
+    done({ summary: 'Asked.', questions: ['Which one?'], findings: [BLOCKING] }),
+    done(),
+  ]);
+  const from = report.indexOf('Step 0:');
+  assert.deepEqual(report.slice(from, from + 6), [
+    'Step 0:',
+    'Summary: Asked.',
+    'Blocking findings still open:',
+    '  S1: R1 is not met',
+    'Questions:',
+    '  - Which one?',
+  ]);
+});
+
+test('the refused calls of an ask again are those of the group step it asked, not of its neighbor', async () => {
+  const refusedBy = (command) => ({ kind: 'call', time: 0, tool: 'Bash', command });
+  const noBlock = result({ response: 'No block.', session: 'session-a', refused: [refusedBy('npm run a')] });
+  const neighbor = done();
+  neighbor.refused = [refusedBy('npm run b')];
+  const { report } = await reportOf({ steps: [group(reviewer('a'), reviewer('b', { harness: 'claude' }))] }, [
+    noBlock,
+    neighbor,
+    done({ questions: ['Which one?'] }),
+  ]);
+  const text = report.join('\n');
+  assert.ok(text.includes('npm run a'), text);
+  assert.ok(!text.includes('npm run b'), text);
 });

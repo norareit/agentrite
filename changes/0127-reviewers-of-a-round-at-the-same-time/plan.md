@@ -71,8 +71,9 @@ uncommitted change of a path is:
 * for the unit's `record.md`, the lines `git diff --no-ext-diff --no-textconv --unified=0 HEAD -- <path>` gives,
   without its header and without the line numbers of its hunk headers, so that an entry that `log` added to both the
   commit and the working tree leaves the change of an earlier hand edit as it was
-* for any other path, its status columns and the blob `git hash-object --no-filters -- <path>` gives of the working
-  tree's file, or `deleted`. Its commit's version changes only by a commit, which is a difference of its own
+* for any other path, the blob `git hash-object --no-filters -- <path>` gives of the working tree's file, or `deleted`,
+  and no status column, so that the staging of an edit that was there is no change of the tree. Its commit's version
+  changes only by a commit, which is a difference of its own
 
 The tree differs when `git rev-list <start>..HEAD` holds a commit whose `git diff-tree` names a file other than the
 unit's `record.md`, a merge among them, or when a path's change at the end is not its change at the start, a path

@@ -836,7 +836,7 @@ function lastStepLines(last, end, responsePathOf) {
   if (end.kind === 'stopped' && end.ran.planned.grouped) {
     return end.stoppers.flatMap((stopper) => [
       `Step ${stopper.planned.number}:`,
-      ...stepLines(stopper, stopper.stop === 'stopWhen', responsePathOf(stopper.planned.number)),
+      ...stepLines(stopper, true, responsePathOf(stopper.planned.number)),
     ]);
   }
   if (end.kind === 'ran-out' && end.ran.planned.grouped) {
@@ -974,6 +974,26 @@ export function endError(end) {
 }
 
 /**
+ * The step an ask again asks: the one of its item, round, index and place that is no ask again, and the latest before
+ * it, which is not the step numbered one lower when the ask again is that of a step of a group.
+ *
+ * @param {Ran[]} ran
+ * @param {Planned} asking
+ * @returns {Ran | undefined}
+ */
+function askedStep(ran, asking) {
+  return ran.findLast(
+    ({ planned }) =>
+      !planned.asked &&
+      planned.number < asking.number &&
+      planned.item === asking.item &&
+      planned.round?.at === asking.round?.at &&
+      planned.index === asking.index &&
+      planned.place === asking.place,
+  );
+}
+
+/**
  * The tool calls the harness refused for lack of permission of the step that stopped the run, and of an ask again
  * the calls of the step it follows before its own, since its outcome stands for that step's. Each is given on a line
  * of its own, under a line that counts them, and for a run without `--skip-permissions` followed by what to do. A
@@ -987,7 +1007,7 @@ export function endError(end) {
  */
 function refusedLines(ran, end, unitDirectory, skipPermissions) {
   if (end.kind === 'complete') return [];
-  const followed = end.ran.planned.asked ? ran[ran.indexOf(end.ran) - 1] : undefined;
+  const followed = end.ran.planned.asked ? askedStep(ran, end.ran.planned) : undefined;
   const refused = [...(followed?.result.refused ?? []), ...end.ran.result.refused];
   if (refused.length === 0) return [];
   const count = `${refused.length} tool ${refused.length === 1 ? 'call' : 'calls'}`;

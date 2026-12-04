@@ -4,6 +4,7 @@ import {
   chmodSync,
   closeSync,
   constants,
+  existsSync,
   ftruncateSync,
   lstatSync,
   mkdirSync,
@@ -1569,6 +1570,26 @@ function storedRecord(root, recordFile, version) {
   return { text: gitOutput(root, ['cat-file', 'blob', version === 'commit' ? third : second]), mode };
 }
 
+/** What git keeps in its directory while a merge, a cherry-pick, a revert or a rebase waits for its commit. */
+const UNFINISHED_OPERATIONS = ['MERGE_HEAD', 'CHERRY_PICK_HEAD', 'REVERT_HEAD', 'rebase-merge', 'rebase-apply'];
+
+/**
+ * Throws when git is in the middle of a merge, a cherry-pick, a revert or a rebase, since a commit made from an index
+ * of its own would end that operation with a tree it did not build.
+ *
+ * @param {string} root
+ */
+function refuseUnfinishedOperation(root) {
+  const waiting = UNFINISHED_OPERATIONS.find((name) =>
+    existsSync(resolve(root, gitOutput(root, ['rev-parse', '--git-path', name]).trim())),
+  );
+  if (waiting === undefined) return;
+  throw new Error(
+    `git is in the middle of an operation that waits for its commit (${waiting} is there), which a commit of one ` +
+      'entry would end with another tree. Finish or abort the operation, or write the entry with --no-commit',
+  );
+}
+
 /**
  * Commits the entry to `record.md` alone, from an index of its own, so that the commit holds the record as the commit
  * checked out holds it with the entry, and nothing the index or the working tree holds besides. Then adds the entry to
@@ -1581,6 +1602,7 @@ function storedRecord(root, recordFile, version) {
  * @returns {string} the short hash of the commit
  */
 function commitEntryAlone(root, { recordFile, indexPath, entry, message }, working) {
+  refuseUnfinishedOperation(root);
   const committed = storedRecord(root, recordFile, 'commit');
   const staged = storedRecord(root, recordFile, 'index');
   const committedText = versionHoldingLog(committed?.text ?? null, recordFile, 'the commit checked out');
@@ -2780,16 +2802,16 @@ async function orchestrateCommand(root, parsed) {
 /**
  * The uncommitted change of one path that `git status` lists, as the tree check compares it: for the unit's record,
  * the lines of its diff against `HEAD` without the header and the line numbers, so that an entry `log` added to the
- * commit and the working tree leaves an earlier hand edit as it was, and for any other path its status columns with
- * the blob of its file, or the kind of what is there when that is no regular file, which git is not asked to read.
+ * commit and the working tree leaves an earlier hand edit as it was, and for any other path the blob of its file, or
+ * the kind of what is there when that is no regular file, which git is not asked to read. The status columns are left
+ * out, since the staging of an edit that was there changes the index and not the working tree.
  *
  * @param {string} root
- * @param {string} columns the two status columns of the path
  * @param {string} path
  * @param {string} recordPath
  * @returns {string}
  */
-function changeOfPath(root, columns, path, recordPath) {
+function changeOfPath(root, path, recordPath) {
   if (path === recordPath) {
     const diff = gitOutput(root, ['diff', '--no-ext-diff', '--no-textconv', '--unified=0', 'HEAD', '--', path]);
     const lines = diff.split('\n');
@@ -2802,11 +2824,11 @@ function changeOfPath(root, columns, path, recordPath) {
   try {
     kind = lstatSync(resolve(root, path));
   } catch {
-    return `${columns} deleted`;
+    return 'deleted';
   }
-  if (kind.isSymbolicLink()) return `${columns} symbolic link ${readlinkSync(resolve(root, path))}`;
-  if (!kind.isFile()) return `${columns} not a file`;
-  return `${columns} ${gitOutput(root, ['hash-object', '--no-filters', '--', path]).trim()}`;
+  if (kind.isSymbolicLink()) return `symbolic link ${readlinkSync(resolve(root, path))}`;
+  if (!kind.isFile()) return 'not a file';
+  return gitOutput(root, ['hash-object', '--no-filters', '--', path]).trim();
 }
 
 /**
@@ -2829,7 +2851,7 @@ function treeSnapshot(root, recordPath) {
   /** @type {Map<string, string>} */ const changes = new Map();
   for (const entry of listed.split('\0').filter((line) => line !== '')) {
     const path = entry.slice(3);
-    changes.set(path, changeOfPath(root, entry.slice(0, 2), path, recordPath));
+    changes.set(path, changeOfPath(root, path, recordPath));
   }
   return { head, changes };
 }

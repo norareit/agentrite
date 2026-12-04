@@ -149,5 +149,16 @@ timestamp: 2026-12-02T12:36:53Z
   `S1` to `S4`, `P1` and `C1` to `C4`. Blocking findings: `S1`, `S2`, `S3`, `S4`, `C1`, `C4`. The findings are in
   `.reviews/0127-reviewers-of-a-round-at-the-same-time/review-2026-12-04T103241Z-openai-gpt-6.2-sol.md`. Did not verify
   live parallel harness sessions.
+- 2026-12-04T11:52:58Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, handled the review of `5f6aac4`
+  (`review-2026-12-04T103241Z-openai-gpt-6.2-sol.md`) on the human's request, each finding checked first. Fixed: S1,
+  `log --message` now refuses while a merge, cherry-pick, revert or rebase waits for its commit, and COMMANDS.md says
+  so; S2, the tree check no longer reads the status columns, so staging an edit made before the group is no change, and
+  the plan says so; S3, the end report gives the blocking findings still open of every step of a group that stops the
+  run; S4, ORCHESTRATOR.md describes the frames of a group's lines and the end report of a group stop and of a repeat
+  that ran out; C1, the fixtures of the group tests commit with `--no-verify`, so the kit's hook does not run in them;
+  C2, the refused calls of an ask again are those of the step it asked, found by its place; C4, `testContext` replaces
+  `t` in the group tests. Each fix has a test that fails without it. P1 needs no change, since the boxes are ticked. C3
+  is the release order of the two installed-release tests, which R10 makes unavoidable, left to the human. The status
+  stays `in-progress`.
 
 ## Amendments
