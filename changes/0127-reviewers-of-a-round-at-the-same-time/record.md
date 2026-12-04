@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: in-progress
+status: implemented
 timestamp: 2026-12-02T12:36:53Z
 ---
 
@@ -188,5 +188,6 @@ timestamp: 2026-12-02T12:36:53Z
   from `117e10c`. Returned no findings. Blocking findings: none. The review is in
   `.reviews/0127-reviewers-of-a-round-at-the-same-time/review-2026-12-04T123310Z-openai-gpt-6.2-sol.md`. Did not verify
   live parallel harness sessions.
+- 2026-12-04T12:41:09Z [human] set the unit to implemented, on the review at `2676ffc`. The status is `implemented`
 
 ## Amendments
