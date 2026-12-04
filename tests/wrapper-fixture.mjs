@@ -19,6 +19,11 @@ import { HARNESS_NAMES, HARNESSES } from '../scripts/agentrite-harness.mjs';
 import { copyKitInstructions, kitSettingsText } from './installed-kit.mjs';
 import { temporaryDirectory } from './temporary-directory.mjs';
 
+// The harnesses whose version a project or the host can hold, which are the ones the tests of the wrapper's versions go
+// over and the default of a project of the fixture. A harness of the latest release has tests of its own.
+export const STANDARD = HARNESSES.filter(({ sandbox }) => sandbox.install.from !== 'latest');
+export const STANDARD_NAMES = STANDARD.map(({ name }) => name);
+
 // Whether the image installs a harness with its vendor's installer, and not from npm.
 export const isInstalled = ({ sandbox }) => sandbox.install.from === 'installer';
 
@@ -27,17 +32,29 @@ export const isInstalled = ({ sandbox }) => sandbox.install.from === 'installer'
 export const shapedVersion = (harness, major, minor) =>
   isInstalled(harness) ? `${major}.${minor}` : `${major}.${minor}.0`;
 
+// What the fake `npm` gives as the latest published version of each harness's package, and the fake `curl` the list
+// or manifest of each harness's vendor reads it from. They differ from `hostVersions`, so that the tests tell the two
+// sources apart by their values.
+export const latestVersions = Object.fromEntries(
+  STANDARD.map((harness, index) => [harness.name, shapedVersion(harness, 97 - index, index + 3)]),
+);
+
 // The version each fake harness prints, by its name, for every harness of the list. The versions are ones no release
 // of a harness has, so that no test comes to depend on what the registry holds.
 export const hostVersions = Object.fromEntries(
-  HARNESSES.map((harness, index) => [harness.name, shapedVersion(harness, 99 - index, index + 1)]),
+  STANDARD.map((harness, index) => [
+    harness.name,
+    shapedVersion(harness, 99 - index, index + 1),
+  ]),
 );
 
-// What the fake `npm` gives as the latest published version of each harness's package, and the fake `curl` the list
-// of each harness's vendor reads it from. They differ from `hostVersions`, so that the tests tell the two sources
-// apart by their values.
-export const latestVersions = Object.fromEntries(
-  HARNESSES.map((harness, index) => [harness.name, shapedVersion(harness, 97 - index, index + 3)]),
+// What the fake `curl` gives as the version of the manifest of each harness of the latest release, which no host and no
+// image of a test holds unless the test says so.
+export const manifestVersions = Object.fromEntries(
+  HARNESSES.filter(({ sandbox }) => sandbox.install.from === 'latest').map((harness) => [
+    harness.name,
+    shapedVersion(harness, 93, 7),
+  ]),
 );
 
 // What a fake harness prints for --version: the first of the bare version, its name and the version, its command and
@@ -58,6 +75,10 @@ export function versionPrinted({ name, title, start, sandbox }, version) {
   assert.ok(printed, `the fake ${name} prints no version that its readVersion reads`);
   return printed;
 }
+
+// The address of the list or manifest of a harness its vendor installs, for the architecture of the suite's host.
+export const listAddress = ({ sandbox }) =>
+  sandbox.install.from === 'latest' ? sandbox.install.latest.url(process.arch) : sandbox.install.latest.url;
 
 // What a fake `curl` prints for the address of the list of a harness its vendor's installer installs, so that the
 // harness's module reads `version` of it: the first of some forms of a list that its `latest.read` reads that
@@ -104,7 +125,7 @@ export function harnessPackages(versions) {
 // The words <name>@<version> of the harnesses their vendor's installer installs among those of `versions`, as the
 // wrapper hands them to the build.
 export function harnessInstalls(versions) {
-  return HARNESSES.filter(({ name, sandbox }) => versions[name] && sandbox.install.from === 'installer')
+  return HARNESSES.filter(({ name, sandbox }) => versions[name] && sandbox.install.from !== 'npm')
     .map(({ name }) => `${name}@${versions[name]}`)
     .join(' ');
 }
@@ -127,7 +148,7 @@ const harnessesNamed = (names) => HARNESSES.filter(({ name }) => names.includes(
 // The directories the wrapper mounts from the host for the harnesses named `names`, as they lie in a home, in the
 // order of the list. In the project's log directory they have these places, and in the container the same under
 // /home/agent.
-export function logDirectoriesOf(names = HARNESS_NAMES) {
+export function logDirectoriesOf(names = STANDARD_NAMES) {
   return harnessesNamed(names).flatMap(({ sandbox }) => sandbox.logDirectories);
 }
 
@@ -136,7 +157,7 @@ export const logDirectories = logDirectoriesOf();
 
 // The flags of the environment a run is given for the harnesses named `names` that turn off each one's updates, each
 // followed by a space.
-export function updateEnvironment(names = HARNESS_NAMES) {
+export function updateEnvironment(names = STANDARD_NAMES) {
   return harnessesNamed(names)
     .flatMap(({ sandbox }) => sandbox.updates.environment)
     .map((entry) => `--env ${entry} `)
@@ -144,7 +165,7 @@ export function updateEnvironment(names = HARNESS_NAMES) {
 }
 
 // The flags of the environment a run with "bell": true is given for the harnesses named `names` that ring the bell.
-export function bellEnvironment(names = HARNESS_NAMES) {
+export function bellEnvironment(names = STANDARD_NAMES) {
   return harnessesNamed(names)
     .flatMap(({ sandbox }) => sandbox.bell.environment)
     .map((entry) => `--env ${entry} `)
@@ -155,9 +176,9 @@ export function bellEnvironment(names = HARNESS_NAMES) {
 // followed by a space, as the wrapper gives them with the token file of `writeJunieToken` in the home. Read from the
 // harnesses' modules, which are asked with a reader that finds a token, so that a harness that takes a secret is
 // found without an edit here.
-export function secretEnvironment(names = HARNESS_NAMES) {
+export function secretEnvironment(names = STANDARD_NAMES) {
   const found = { found: true, text: junieToken, shared: false };
-  const start = { modelServer: false, readKit: () => ({ found: false }), config: '/config', readPrivate: () => found };
+  const start = { modelServer: false, readKit: () => ({ found: false }), config: '/config', readPrivate: () => found, inLogs: () => true };
   return harnessesNamed(names)
     .flatMap(({ sandbox }) => sandbox.host('/home', () => ({ found: false }), start).secrets)
     .map(({ name }) => `--env ${name} `)
@@ -170,7 +191,7 @@ const kitMount = (container, name) => ({ path, target }) =>
 
 // The flags of the files of the kit at `container` that a run mounts for the harnesses named `names` to turn off each
 // one's updates.
-export function updateMounts(container, names = HARNESS_NAMES) {
+export function updateMounts(container, names = STANDARD_NAMES) {
   return harnessesNamed(names)
     .flatMap(({ name, sandbox }) => sandbox.updates.mounts.map(kitMount(container, name)))
     .join('');
@@ -178,7 +199,7 @@ export function updateMounts(container, names = HARNESS_NAMES) {
 
 // The flags of the files of the kit at `container` that a run with "bell": true mounts: the script every harness's
 // bell runs, then the files of the bell of each harness named `names`.
-export function bellMounts(container, names = HARNESS_NAMES) {
+export function bellMounts(container, names = STANDARD_NAMES) {
   return [
     `--volume ${container}/bell/ring-bell.sh:/etc/agentrite/bell/ring-bell.sh:ro `,
     ...harnessesNamed(names).flatMap(({ name, sandbox }) => sandbox.bell.mounts.map(kitMount(container, name))),
@@ -187,7 +208,7 @@ export function bellMounts(container, names = HARNESS_NAMES) {
 
 // Writes the agentrite.json of a start of the sandbox into `root`: `bell`, `modelServer`, false unless it is given,
 // and `harnesses`, every harness of the list unless it is given, the three keys a start reads.
-export function writeStartSettings(root, { bell = false, modelServer = false, harnesses = HARNESS_NAMES } = {}) {
+export function writeStartSettings(root, { bell = false, modelServer = false, harnesses = STANDARD_NAMES } = {}) {
   writeFileSync(join(root, 'agentrite.json'), `${JSON.stringify({ bell, modelServer, harnesses })}\n`);
 }
 
@@ -202,6 +223,14 @@ export function assertFormsListed(stderr) {
 // The token of Junie in the developer's configuration directory under `home`, where a start of the sandbox reads it,
 // mode 0600 as it must be, so that the start of a project that names Junie prints nothing of it.
 export const junieToken = 'a-token-of-the-suite';
+// The login of Antigravity CLI in the log directory `logs`, where a start reads it, so that the start of a project that
+// names it prints no note of a missing login.
+export function writeAgyLogin(logs) {
+  const directory = join(logs, '.gemini', 'antigravity-cli');
+  mkdirSync(directory, { recursive: true });
+  writeFileSync(join(directory, 'antigravity-oauth-token'), '{}\n', { mode: 0o600 });
+}
+
 export function writeJunieToken(home, text = `${junieToken}\n`) {
   const directory = join(home, '.config', 'agentrite');
   mkdirSync(directory, { recursive: true });
@@ -215,7 +244,7 @@ export function logDirectory(data, root) {
 
 // The flags the wrapper passes for the log directory `logs` and the harnesses named `names`, as a recorded call holds
 // them, each followed by a space.
-export function logMounts(logs, names = HARNESS_NAMES) {
+export function logMounts(logs, names = STANDARD_NAMES) {
   return logDirectoriesOf(names)
     .map((directory) => `--volume ${logs}/${directory}:/home/agent/${directory} `)
     .join('');
@@ -350,7 +379,9 @@ function hostBin(base) {
   symlinkSync(process.execPath, join(bin, 'node'));
   for (const command of linkedCommands) symlinkSync(findOnPath(command), join(bin, command));
   for (const harness of HARNESSES) {
-    writeCommand(bin, harness.start.command, `echo '${versionPrinted(harness, hostVersions[harness.name])}'`);
+    // A harness of the latest release is on the host with a version of its own, which no project names.
+    const version = hostVersions[harness.name] ?? shapedVersion(harness, 5, 5);
+    writeCommand(bin, harness.start.command, `echo '${versionPrinted(harness, version)}'`);
   }
 
   const npmRecord = join(base, 'npm-calls');
@@ -374,9 +405,9 @@ esac`,
   const curlRecord = join(base, 'curl-calls');
   const curlPrints = join(base, 'curl-prints');
   const curlFails = join(base, 'curl-fails');
-  const lists = HARNESSES.filter(isInstalled).map((harness) => {
-    const list = listPrinted(harness, latestVersions[harness.name]);
-    return `  *"${harness.sandbox.install.latest.url}"*) printf '%s' '${list}' ;;`;
+  const lists = HARNESSES.filter(({ sandbox }) => sandbox.install.from !== 'npm').map((harness) => {
+    const list = listPrinted(harness, latestVersions[harness.name] ?? manifestVersions[harness.name]);
+    return `  *"${listAddress(harness)}"*) printf '%s' '${list}' ;;`;
   });
   writeCommand(
     bin,

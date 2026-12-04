@@ -85,5 +85,24 @@ timestamp: 2026-12-03T17:40:29Z
   not the manifest's address, its field names for the version, the binary's address and the SHA-512, nor the form of a
   `Stop` hook. Writing `install.sh`, the bell file and the module without them would be a guess, which the plan says
   to stop for. The status is `in-progress`
+- 2026-12-04T22:00:00Z [human] read the vendor's details on the host on 2026-12-04, as the implementer asked, and gave
+  them. Installer `https://antigravity.google/cli/install.sh`: base
+  `https://antigravity-cli-auto-updater-974169037036.us-central1.run.app`, manifest `<base>/manifests/<platform>.json`
+  with the platform `linux_amd64` for x86_64 and `linux_arm64` for aarch64 (`linux_<arch>_musl` for a musl libc, which
+  the image does not need), fields `version`, `url` and `sha512`, the installer failing when `url` or `sha512` is
+  missing. The manifest of `linux_amd64` named `1.5.24` with a `url` of a `.tar.gz` under `storage.googleapis.com`.
+  The download is a `.tar.gz` whose `sha512` is the lowercase hex SHA-512 of the archive, holding one file,
+  `antigravity`, mode 755, about 288 MB, which the installer extracts with `tar -xzf <archive> -C <dir> antigravity`;
+  a `url` that does not end in `.tar.gz` is the bare binary. Hooks, `https://antigravity.google/docs/hooks.md`: the CLI
+  reads `~/.gemini/config/hooks.json`, a map of a hook's name to its events, whose `Stop` ignores the matcher and
+  lists handlers directly as `{ "type": "command", "command": "..." }`; a `Stop` handler gets JSON on stdin, and its
+  stdout holding `{"decision": "continue"}` makes the agent go on, so the bell's script prints nothing. The human
+  chose that the script checks the archive's SHA-512, extracts `antigravity` alone and installs it as
+  `/usr/local/bin/agy`, and decided that a start refuses a project's `sandbox/compose.project.yml` that sets
+  `AGY_VERSION`. The status is `in-progress`
+- 2026-12-04T22:01:00Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, logs a limitation: the
+  manifest's address is the vendor's Cloud Run service, which its installer names and which may change. A start then
+  fails with the message of a manifest that gives no version, and a release of the kit with the new address, read
+  from the installer, fixes it. The status is `in-progress`
 
 ## Amendments

@@ -1,0 +1,7 @@
+{
+  "agentrite-bell": {
+    "Stop": [
+      { "type": "command", "command": "sh /etc/agentrite/bell/ring-bell.sh" }
+    ]
+  }
+}

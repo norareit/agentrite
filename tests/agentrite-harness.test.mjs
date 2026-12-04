@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
+import { openingWords } from '../scripts/agentrite-roles.mjs';
 import {
   HARNESS_CONTRACT,
   HARNESS_NAMES,
@@ -21,6 +22,12 @@ import {
   codexKitStandardsNotice,
   codexRefreshNotice,
 } from '../scripts/harnesses/codex.mjs';
+import {
+  agy,
+  agyInitNotice,
+  agyKitStandardsNotice,
+  agyRefreshNotice,
+} from '../scripts/harnesses/agy.mjs';
 import {
   junie,
   junieInitNotice,
@@ -352,9 +359,11 @@ test('a module the list lacks, and an entry of the list without its module, are 
 
 // R3
 
-test('the list holds claude, opencode, codex and then junie, and each is found by its name', () => {
-  assert.deepEqual(HARNESS_NAMES, ['claude', 'opencode', 'codex', 'junie']);
-  assert.deepEqual(HARNESSES, [claude, opencode, codex, junie]);
+test('the list holds claude, opencode, codex, junie and then agy, and each is found by its name', () => {
+  assert.deepEqual(HARNESS_NAMES, ['claude', 'opencode', 'codex', 'junie', 'agy']);
+  assert.deepEqual(HARNESSES, [claude, opencode, codex, junie, agy]);
+  assert.equal(harnessNamed('agy'), agy);
+  assert.equal(agy.title, 'Antigravity CLI');
   assert.equal(harnessNamed('junie'), junie);
   assert.equal(junie.title, 'Junie');
   assert.equal(harnessNamed('claude'), claude);
@@ -556,14 +565,15 @@ for (const harness of HARNESSES) {
     }
   });
 
-  test(`${harness.name}: its install is of npm or an installer, and its version argument a name of a build`, () => {
+  test(`${harness.name}: its install is of npm, an installer or the latest release, and its version argument a name of a build`, () => {
     const { install } = harness.sandbox;
     if (install.from === 'npm') {
       assert.match(install.package, /^(@[a-z0-9-]+\/)?[a-z0-9][a-z0-9._-]*$/);
     } else {
-      assert.equal(install.from, 'installer');
+      assert.ok(['installer', 'latest'].includes(install.from));
       assert.doesNotThrow(() => new RegExp(install.shape));
-      assert.match(install.latest.url, /^https:\/\/[a-z0-9.-]+\/[^\s'"$`\\]*$/);
+      const url = install.from === 'latest' ? install.latest.url('x64') : install.latest.url;
+      assert.match(url, /^https:\/\/[a-z0-9.-]+\/[^\s'"$`\\]*$/);
     }
     assert.match(harness.sandbox.versionArgument, /^[A-Z][A-Z0-9_]*_VERSION$/);
   });
@@ -693,7 +703,7 @@ const LOCAL_PROVIDER = JSON.stringify({
 /** The start of a project with `modelServer`, whose reader of the kit's files gives the kit's OpenCode file. */
 function opencodeStart(/** @type {boolean} */ modelServer) {
   const readKit = (/** @type {string} */ path) => (path === 'opencode.json' ? found(KIT_OPENCODE) : MISSING);
-  return { modelServer, readKit, config: '/home/developer/.config', readPrivate: () => MISSING };
+  return { modelServer, readKit, config: '/home/developer/.config', readPrivate: () => MISSING, inLogs: () => true };
 }
 
 /** A reader that fails the test when it is called. */
@@ -893,6 +903,7 @@ test('each harness gives an effort as one argument joined to its option, and Cod
     opencode: (level) => [`--variant=${level}`],
     codex: (level) => ['-c', `model_reasoning_effort=${level}`],
     junie: (level) => [`--effort=${level}`],
+    agy: (level) => [`--effort=${level}`],
   };
   for (const harness of HARNESSES) {
     for (const level of ['high', '-x']) {
@@ -1380,4 +1391,148 @@ test('Junie is given the hook-less sandbox: updates off, trust, UTF-8, its log d
     ['ingrazzio-cloud-prod.labs.jb.gg'],
   );
   assert.deepEqual(sandbox.bell, { environment: [], mounts: [] });
+});
+
+// 0130: Antigravity CLI
+
+const AGY_STANDARDS = 'node_modules/agentrite/standards.md';
+const AGY_PROCESS = 'node_modules/agentrite/process.md';
+const AGY_IMPORTS = `@[process.md](../${AGY_PROCESS})\n@[standards.md](../${AGY_STANDARDS})\n`;
+const AGY_SECTION = 'See "How the kit\'s instructions reach an agent" in node_modules/agentrite/SETUP.md.';
+const AGY_ROLE = { name: 'planner', description: 'Writes the plan of a unit.', path: 'roles/planner.md' };
+
+test("Antigravity CLI's version is the first line when it has the shape of a version, and none otherwise", () => {
+  const { readVersion } = agy.sandbox;
+  assert.equal(readVersion('1.5.23\n'), '1.5.23');
+  assert.equal(readVersion('1.5.23\nsecond\n'), '1.5.23');
+  assert.equal(readVersion('agy 1.5.23\n'), undefined);
+  assert.equal(readVersion(''), undefined);
+  const shape = new RegExp(agy.sandbox.install.shape);
+  assert.ok(shape.test('1.5.23'));
+  for (const text of ['1.5', '-1.5.23', '1.5.23 x', '1.5.23\nx']) assert.ok(!shape.test(text), text);
+});
+
+test("Antigravity CLI's latest release is the version of the vendor's manifest, and none otherwise", () => {
+  const { read, url } = agy.sandbox.install.latest;
+  const manifest = (version) => JSON.stringify({ version, url: 'https://example.test/x.tar.gz', sha512: 'ab' });
+  assert.equal(read(manifest('1.5.24')), '1.5.24');
+  assert.equal(read(manifest('1.5')), undefined);
+  assert.equal(read(manifest(1)), undefined);
+  assert.equal(read('not JSON'), undefined);
+  assert.equal(read('[]'), undefined);
+  const base = 'https://antigravity-cli-auto-updater-974169037036.us-central1.run.app/manifests';
+  assert.equal(url('x64'), `${base}/linux_amd64.json`);
+  assert.equal(url('arm64'), `${base}/linux_arm64.json`);
+  assert.equal(url('ia32'), undefined);
+});
+
+test('Antigravity CLI starts a session and a headless run with the prompt joined to its option', () => {
+  assert.equal(agy.start.command, 'agy');
+  assert.deepEqual(agy.start.skipPermissions, {
+    interactive: ['--dangerously-skip-permissions'],
+    headless: ['--dangerously-skip-permissions'],
+  });
+  assert.deepEqual(agy.start.interactive(['--model', 'm'], 'the prompt'), ['--model', 'm', '--prompt-interactive=the prompt']);
+  assert.deepEqual(agy.start.headless(['--model', 'm'], '-x'), ['--model', 'm', '--print=-x']);
+  assert.deepEqual(agy.start.effort('high'), ['--effort=high']);
+  assert.deepEqual(agy.start.role('planner', 'roles/planner.md'), {
+    options: [],
+    opening: openingWords('planner', 'roles/planner.md'),
+  });
+});
+
+test('the wrapper of Antigravity CLI is front matter with its tools and the body, and is refreshed with its pin', () => {
+  const written = agy.wrappers.render(AGY_ROLE);
+  assert.equal(
+    written,
+    '---\nname: planner\ndescription: >-\n  Writes the plan of a unit.\nmainAgent: false\ntools:\n  - read_file\n' +
+      '  - write_file\n  - edit_file\n  - run_command\n---\n\n' +
+      'Read `roles/planner.md` in the project root and follow it. It is your instruction; this file holds none of its own.\n',
+  );
+  assert.equal(agy.wrappers.directory, '.agents/agents');
+  assert.equal(agy.wrappers.extension, '.md');
+  assert.deepEqual(agy.wrappers.ownAgents, ['research', 'browser', 'self']);
+  assert.ok(agy.wrappers.isKit(written));
+  assert.ok(!agy.wrappers.isKit(`${written}more\n`));
+  const pinned = written.replace('mainAgent: false\n', 'mainAgent: false\nmodel: gemini-4-hydrogen\n');
+  const refreshed = agy.wrappers.refreshed(pinned, written);
+  assert.ok(refreshed.includes('model: gemini-4-hydrogen\n'));
+  assert.ok(agy.wrappers.isKit(refreshed));
+  assert.equal(agy.wrappers.refreshed(written, written), written);
+});
+
+test('init writes .agents/AGENTS.md importing both paths, and leaves one that exists', () => {
+  assert.deepEqual(agy.instructions.init({ found: false }, AGY_STANDARDS), {
+    content: `# The kit's instructions\n\n${AGY_IMPORTS}`,
+    line: 'wrote .agents/AGENTS.md',
+    notices: [],
+  });
+  const complete = agy.instructions.init({ found: true, text: AGY_IMPORTS }, AGY_STANDARDS);
+  assert.equal(complete.content, undefined);
+  assert.equal(complete.line, `skipped .agents/AGENTS.md, which loads ${AGY_PROCESS} and ${AGY_STANDARDS}`);
+  assert.deepEqual(complete.notices, []);
+  const lacking = agy.instructions.init({ found: true, text: '# mine\n' }, AGY_STANDARDS);
+  assert.equal(lacking.line, "skipped .agents/AGENTS.md, which does not name the kit's instructions");
+  assert.deepEqual(lacking.notices, [agyInitNotice([AGY_PROCESS, AGY_STANDARDS])]);
+});
+
+test('refresh writes no instruction file and notices one that is missing, unreadable or lacking a path', () => {
+  assert.deepEqual(agy.instructions.refresh({ found: true, text: AGY_IMPORTS }, AGY_STANDARDS), []);
+  const lines = [AGY_PROCESS, AGY_STANDARDS];
+  assert.deepEqual(agy.instructions.refresh({ found: false }, AGY_STANDARDS), [
+    agyRefreshNotice('it is missing', lines),
+  ]);
+  assert.deepEqual(agy.instructions.refresh({ found: true, error: 'EISDIR' }, AGY_STANDARDS), [
+    agyRefreshNotice('it cannot be read: EISDIR', lines),
+  ]);
+  const onlyProcess = { found: true, text: `@[process.md](../${AGY_PROCESS})\n` };
+  assert.deepEqual(agy.instructions.refresh(onlyProcess, AGY_STANDARDS), [
+    agyRefreshNotice(`it does not name ${AGY_STANDARDS}`, [AGY_STANDARDS]),
+  ]);
+});
+
+test('a file that imports the kit\'s standards beside the project\'s own is noticed by init and refresh', () => {
+  const own = 'docs/standards.md';
+  const text = `@[process.md](../${AGY_PROCESS})\n@[own](../${own})\n@[standards.md](../${AGY_STANDARDS})\n`;
+  const notice = agyKitStandardsNotice(own);
+  assert.ok(notice.includes(`@[standards.md](../${AGY_STANDARDS})`));
+  assert.deepEqual(agy.instructions.init({ found: true, text }, own).notices, [notice]);
+  assert.deepEqual(agy.instructions.refresh({ found: true, text }, own), [notice]);
+  for (const text of [agyInitNotice([AGY_PROCESS]), agyRefreshNotice('it is missing', [AGY_PROCESS]), notice]) {
+    assert.ok(text.endsWith(`\n\n${AGY_SECTION}\n`), text);
+    for (const line of text.split('\n')) assert.ok(line.length <= 120, line);
+  }
+});
+
+test('the host of Antigravity CLI gives a note, naming how to log in, only when there is no login', () => {
+  const asked = [];
+  const start = (present) => ({
+    ...opencodeStart(false),
+    inLogs: (path) => {
+      asked.push(path);
+      return present;
+    },
+  });
+  const nothing = { environment: [], mounts: [], files: [], secrets: [], notes: [] };
+  assert.deepEqual(agy.sandbox.host(HOME, unread, start(true)), nothing);
+  const missing = agy.sandbox.host(HOME, unread, start(false));
+  assert.equal(missing.notes.length, 1);
+  assert.match(missing.notes[0], /^There is no login of Antigravity CLI in this project's log directory\. /);
+  assert.match(missing.notes[0], /\.\/sandbox\.sh --in-place agy: open the address it prints on the host, and paste the code/);
+  assert.deepEqual(asked, ['.gemini/antigravity-cli/antigravity-oauth-token', '.gemini/antigravity-cli/antigravity-oauth-token']);
+});
+
+test('Antigravity CLI admits exactly four hosts, keeps its logs in .gemini and its bell in the hooks file', () => {
+  const { sandbox } = agy;
+  assert.deepEqual(
+    sandbox.hosts.map(({ host }) => host),
+    ['daily-cloudcode-pa.googleapis.com', 'aicode.googleapis.com', 'www.googleapis.com', 'oauth2.googleapis.com'],
+  );
+  assert.deepEqual(sandbox.logDirectories, ['.gemini']);
+  assert.deepEqual(sandbox.updates, { environment: ['AGY_CLI_DISABLE_AUTO_UPDATE=true'], mounts: [] });
+  assert.equal(sandbox.versionArgument, 'AGY_VERSION');
+  assert.deepEqual(sandbox.bell, {
+    environment: [],
+    mounts: [{ from: 'kit', path: 'bell-hooks.json', target: '/home/agent/.gemini/config/hooks.json' }],
+  });
 });

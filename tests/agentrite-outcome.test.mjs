@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { claude as claudeHarness } from '../scripts/harnesses/claude.mjs';
 import { codex as codexHarness } from '../scripts/harnesses/codex.mjs';
+import { agy as agyHarness } from '../scripts/harnesses/agy.mjs';
 import { junie as junieHarness } from '../scripts/harnesses/junie.mjs';
 import { opencode as opencodeHarness } from '../scripts/harnesses/opencode.mjs';
 import {
@@ -952,4 +953,103 @@ test('junie: nothing is refused of any run', () => {
   for (const run of [JUNIE_RUN, JUNIE_NO_LOGIN, []]) {
     assert.deepEqual(junieHarness.headless.refused(junieOf(run)), []);
   }
+});
+
+// 0130 R5, R6, R7: what `agy --print --output-format stream-json` prints, as the unit records it: an init line first,
+// step updates, and a result line last.
+
+const AGY_CONVERSATION = '5d1c2a7e-3b0f-4c55-9a53-0c1d2e3f4a5b';
+const agyLine = (value) => JSON.stringify(value);
+const agyStep = (step) => agyLine({ event: 'step_update', step_update: step });
+const AGY_TOOL_ERROR = {
+  step_type: 'tool',
+  state: 'DONE',
+  tool_info: { name: 'read_file' },
+  error: { type: 'NOT_FOUND', message: 'no such file' },
+};
+const AGY_SUBAGENT = {
+  step_type: 'subagent',
+  state: 'DONE',
+  subagent_info: { subagents: [{ type_name: 'research' }, { type_name: 'self' }] },
+};
+const AGY_RUN = [
+  agyLine({ event: 'init', conversation_id: AGY_CONVERSATION, init: {} }),
+  agyStep({ step_type: 'tool', state: 'ACTIVE', tool_info: { name: 'run_command' } }),
+  agyStep({ step_type: 'tool', state: 'DONE', tool_info: { name: 'run_command' } }),
+  agyStep(AGY_TOOL_ERROR),
+  agyStep(AGY_SUBAGENT),
+  agyStep({ step_type: 'agent_response', state: 'DONE' }),
+  agyLine({ event: 'result', result: { status: 'SUCCESS', response: 'The final response.' } }),
+];
+const AGY_NO_LOGIN = [
+  agyLine({ event: 'result', result: { status: 'ERROR', response: '', error: 'authentication failed or timed out' } }),
+];
+const agyOf = (run) => `${run.join('\n')}\n`;
+const NOTHING_READ = { response: undefined, session: undefined };
+
+test('agy: a new run chooses no conversation, and a resumed run continues the one it is given', () => {
+  assert.deepEqual(agyHarness.headless.arguments(undefined), {
+    args: ['--output-format', 'stream-json'],
+    session: undefined,
+  });
+  assert.deepEqual(agyHarness.headless.arguments(AGY_CONVERSATION), {
+    args: ['--output-format', 'stream-json', '--conversation', AGY_CONVERSATION],
+    session: AGY_CONVERSATION,
+  });
+});
+
+test("agy: the conversation is the init line's, the response the result's, and a tool's error is no error", () => {
+  assert.deepEqual(agyHarness.headless.read(agyOf(AGY_RUN)), {
+    response: 'The final response.',
+    session: AGY_CONVERSATION,
+  });
+  assert.deepEqual(agyHarness.headless.errors(agyOf(AGY_RUN)), []);
+});
+
+test('agy: a run that is not logged in has no conversation and no response, and the error says how to log in', () => {
+  assert.deepEqual(agyHarness.headless.read(agyOf(AGY_NO_LOGIN)), NOTHING_READ);
+  const [error, ...more] = agyHarness.headless.errors(agyOf(AGY_NO_LOGIN));
+  assert.deepEqual(more, []);
+  assert.match(error, /^Antigravity CLI is not logged in\. Log it in from a session of agy, in the sandbox with /);
+});
+
+test('agy: the error of a result is read as a string or as an object, with its status when that is not SUCCESS', () => {
+  const result = (fields) => agyOf([agyLine({ event: 'result', result: fields })]);
+  assert.deepEqual(agyHarness.headless.errors(result({ status: 'ERROR', error: 'it broke' })), ['ERROR: it broke']);
+  assert.deepEqual(
+    agyHarness.headless.errors(result({ status: 'ERROR', error: { type: 'X', message: 'it broke' } })),
+    ['ERROR: it broke'],
+  );
+  assert.deepEqual(agyHarness.headless.errors(result({ status: 'CANCELLED' })), ['CANCELLED']);
+  assert.deepEqual(agyHarness.headless.errors(result({ status: 'SUCCESS', error: 'warned' })), ['warned']);
+  assert.deepEqual(agyHarness.headless.errors(result({ status: 'SUCCESS', response: 'x' })), []);
+});
+
+test('agy: a stream that does not open with init has no conversation, and an output with no result gives nothing', () => {
+  const notFirst = [AGY_RUN[1], ...AGY_RUN.filter((line, index) => index !== 1)];
+  assert.equal(agyHarness.headless.read(agyOf(notFirst)).session, undefined);
+  assert.deepEqual(agyHarness.headless.read(''), NOTHING_READ);
+  assert.deepEqual(agyHarness.headless.read('Loading...\nnot json\n'), NOTHING_READ);
+  assert.deepEqual(agyHarness.headless.errors(''), []);
+  assert.deepEqual(agyHarness.headless.errors('Loading...\nnot json\n'), []);
+  assert.deepEqual(agyHarness.headless.errors(agyOf(AGY_RUN.slice(0, 3))), []);
+  const withoutResult = agyOf(AGY_RUN.slice(0, 3));
+  assert.deepEqual(agyHarness.headless.read(withoutResult), { response: undefined, session: AGY_CONVERSATION });
+});
+
+test('agy: follow shows each DONE tool step by its name, each subagent by its type and the final response', () => {
+  const followed = AGY_RUN.flatMap((line) => agyHarness.headless.follow(line));
+  assert.deepEqual(
+    followed.map((entry) => (entry.kind === 'call' ? `call ${entry.tool}` : `text ${entry.text}`)),
+    ['call run_command', 'call read_file', 'call research', 'call self', 'text The final response.'],
+  );
+  assert.deepEqual(agyHarness.headless.follow(AGY_RUN[1]), []);
+  assert.deepEqual(agyHarness.headless.follow(AGY_RUN[5]), []);
+  assert.deepEqual(agyHarness.headless.follow(AGY_RUN[0]), []);
+  assert.deepEqual(agyHarness.headless.follow('not json'), []);
+  assert.deepEqual(agyHarness.headless.follow(agyStep({ step_type: 'checkpoint', state: 'DONE' })), []);
+});
+
+test('agy: refused is empty for every run', () => {
+  for (const run of [AGY_RUN, AGY_NO_LOGIN]) assert.deepEqual(agyHarness.headless.refused(agyOf(run)), []);
 });

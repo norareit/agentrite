@@ -162,21 +162,22 @@ usage: agentrite run <role> <harness> <unit> [--prompt <text>] [--model <id>] [-
                      [--headless] [--skip-permissions] [-- <harness arguments...>]
 
   <role>              a role that agentrite.json names, as agentrite roles lists them
-  <harness>           claude | opencode | codex | junie
+  <harness>           claude | opencode | codex | junie | agy
   <unit>              a directory of changes/, by its name or by the four digits its name opens with
   --prompt <text>     added to the prompt, after the unit, as it is written
   --model <id>        the harness's own id of a model, such as claude-sonnet-5-5, openai/gpt-6.2-sol,
-                      gpt-6.2-sol or gemini-4-neon. Without it the harness decides: the role's wrapper may pin
-                      one
+                      gpt-6.2-sol, gemini-4-neon or gemini-4-hydrogen. Without it the harness decides: the
+                      role's wrapper may pin one
   --effort <level>    the level of reasoning, as the harness's own word, such as high, given only with --model:
-                      --effort=<level> for claude and junie, --variant=<level> for opencode and
+                      --effort=<level> for claude, junie and agy, --variant=<level> for opencode and
                       -c model_reasoning_effort=<level> for codex
   --headless          run without a session: the harness works on the prompt and ends
   --skip-permissions  the harness asks no permission: --dangerously-skip-permissions for claude, which
                       bypasses every check, --auto for opencode, which approves what is not denied,
                       --dangerously-bypass-approvals-and-sandbox for codex, which skips every approval
-                      and Codex's own sandbox, and --brave for junie in a session. A headless run of junie
-                      asks no question, so it is given none. Meant for the sandbox
+                      and Codex's own sandbox, --brave for junie in a session and
+                      --dangerously-skip-permissions for agy, which approves every tool. A headless run of
+                      junie asks no question, so it is given none. Meant for the sandbox
   -- <harness arguments...>
                       given to the harness as written, before the prompt. The command reads none of
                       them`.slice(1);
@@ -487,6 +488,17 @@ const ROWS = {
     interactive: (options, extra) => ['--share-anonymous-statistics=false', ...options, ...extra, `--prompt=${PROMPT}`],
     headless: (options, extra) => ['--share-anonymous-statistics=false', ...options, ...extra, `--task=${PROMPT}`],
   },
+  agy: {
+    command: 'agy',
+    skip: '--dangerously-skip-permissions',
+    role: [],
+    interactive: (options, extra) => [
+      ...options,
+      ...extra,
+      `--prompt-interactive=${CODEX_OPENED('reviewer', ROLE_FILE, PROMPT)}`,
+    ],
+    headless: (options, extra) => [...options, ...extra, `--print=${CODEX_OPENED('reviewer', ROLE_FILE, PROMPT)}`],
+  },
   codex: {
     command: 'codex',
     skip: '--dangerously-bypass-approvals-and-sandbox',
@@ -523,6 +535,7 @@ const EFFORTS = {
   opencode: ['--variant=high'],
   codex: ['-c', 'model_reasoning_effort=high'],
   junie: ['--effort=high'],
+  agy: ['--effort=high'],
 };
 const EFFORT_CASES = [undefined, 'high'].flatMap((effort) =>
   [false, true].flatMap((skipPermissions) =>
@@ -791,6 +804,7 @@ test('run specifier starts each harness as the specifier, in a project that has 
     opencode: ['--agent', 'specifier', '--prompt', UNIT_PROMPT],
     codex: ['--', CODEX_OPENED('specifier', 'node_modules/agentrite/roles/specifier.md', UNIT_PROMPT)],
     junie: ['--share-anonymous-statistics=false', '--agent', 'specifier', `--prompt=${UNIT_PROMPT}`],
+    agy: [`--prompt-interactive=${CODEX_OPENED('specifier', 'node_modules/agentrite/roles/specifier.md', UNIT_PROMPT)}`],
   };
   assert.deepEqual(Object.keys(expected), HARNESS_NAMES);
   for (const harness of HARNESS_NAMES) {
@@ -1101,7 +1115,7 @@ test(
     const { agentrite } = project(testContext);
     const usage =
       'usage: agentrite init [--sandbox-only] [--no-sandbox] [--no-orchestrator] [--default-branch <name>]\n' +
-      '                      claude | opencode | codex | junie\n' +
+      '                      claude | opencode | codex | junie | agy\n' +
       '       agentrite init\n' +
       '       agentrite config\n' +
       '       agentrite refresh\n' +

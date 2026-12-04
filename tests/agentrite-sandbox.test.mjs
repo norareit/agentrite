@@ -202,7 +202,7 @@ test("start refuses with the reader's message, on standard error alone, and exit
     [
       '{"bell": true, "modelServer": false}',
       'agentrite.json: harnesses is missing. ' +
-        'It must hold a list of one or more of "claude", "opencode", "codex" and "junie"',
+        'It must hold a list of one or more of "claude", "opencode", "codex", "junie" and "agy"',
     ],
     [
       '{"bell": true, "modelServer": false, "harnesses": ["nothing"]}',
@@ -274,6 +274,7 @@ test("start gives OpenCode the kit's configuration with the host's local provide
   assert.deepEqual(linesOf(result.stdout, 'note'), [
     `OpenCode is given the local provider "ollama" of ${home}/.config/opencode/opencode.json`,
     ...EMPTY_HOME('junie').notes,
+    ...EMPTY_HOME('agy').notes,
   ]);
   assert.doesNotMatch(result.stdout, /secret|qwen3/);
 });

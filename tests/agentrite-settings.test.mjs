@@ -143,7 +143,7 @@ test('JSON that is no object is refused with the file and what the file must hol
 });
 
 const BRANCH_MUST = 'It must hold the name of a branch, as a string that is not empty';
-const HARNESSES_MUST = 'It must hold a list of one or more of "claude", "opencode", "codex" and "junie"';
+const HARNESSES_MUST = 'It must hold a list of one or more of "claude", "opencode", "codex", "junie" and "agy"';
 const SANDBOX_MUST = 'It must hold true or false';
 
 const PATH_MUST =

@@ -89,7 +89,7 @@ const NO_ORCHESTRATOR = '--no-orchestrator';
 const BRANCH = '--default-branch';
 const INIT_USAGE =
   'usage: agentrite init [--sandbox-only] [--no-sandbox] [--no-orchestrator] [--default-branch <name>]\n' +
-  '                      claude | opencode | codex | junie\n       agentrite init';
+  '                      claude | opencode | codex | junie | agy\n       agentrite init';
 
 function parsedInit(overrides) {
   return {
@@ -236,7 +236,7 @@ test('parseArgs gives roles and run what they print for an argument they do not 
 test('parseArgs gives the usage of every command for no command and for one that is none of them', () => {
   const usage =
     'usage: agentrite init [--sandbox-only] [--no-sandbox] [--no-orchestrator] [--default-branch <name>]\n' +
-    '                      claude | opencode | codex | junie\n' +
+    '                      claude | opencode | codex | junie | agy\n' +
     '       agentrite init\n' +
     '       agentrite config\n' +
     '       agentrite refresh\n' +
