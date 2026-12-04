@@ -114,5 +114,13 @@ timestamp: 2026-12-03T17:40:29Z
   a line with a `version` and a platform. A list of another form gives no version and the wrapper says so and asks for
   one in `sandbox/compose.project.yml`. The tests, `SANDBOX.md` and `plan.md` follow. This replaces the address the
   earlier entry of the implementer names. The status is `in-progress`
+- 2026-12-04T18:41:44Z [OpenCode, openai/gpt-6.1-sol] as the reviewer, reviewed unit 0129 at
+  `dddc2efab79a70f7594c905fc9eae0817dc4cccb` as a delta from `31d4d7e708436af4c8c8451517f1a5f02759fe0f`.
+  Verified the corrections of S1, P1 and C1; returned no new findings. The review is in
+  `.reviews/0129-junie-as-a-harness/review-2026-12-04T184058Z-openai-gpt-6.1-sol.md`. Independently ran `npm test`:
+  2338 passed, 0 failed, 37 skipped; `npm run check-changes` and the delta's `git diff --check` passed. Could not
+  verify the live vendor installer or list format, a real Docker build, authenticated or interactive Junie runs,
+  update and trust behavior, proxy refusals, cross-container resume, token persistence or Junie's commit trailers.
+  The status stays `in-progress`
 
 ## Amendments
