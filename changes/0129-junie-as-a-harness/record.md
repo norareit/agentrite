@@ -29,5 +29,15 @@ timestamp: 2026-12-03T17:40:29Z
   `.reviews/0129-junie-as-a-harness/spec-review-2026-12-04T133101Z-openai-gpt-6.2-sol.md`. Checked Junie's version,
   help and unknown-agent JSON stream. Did not verify the installer or automatic updates, fresh unauthenticated or
   unknown-model behavior, paid or resumed runs, effective telemetry, sandbox network or trust behavior, or trailers
+- 2026-12-04T14:08:12Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, settled the spec review's
+  findings, each on the human's decision. F1 accepted: requirement 9 chooses the build as for the other harnesses,
+  with `JUNIE_VERSION`, and rebuilds by the label. F2 accepted: requirement 5 starts a session with `--prompt=` and a
+  headless run with `--task=`, and gives `--skip-permissions` apart by the mode, `--brave` in a session. F3 accepted
+  as a decision: the developer's own option after `--` wins and is not checked. F4 accepted: requirements 12 and 13
+  trim the token and treat a file of white space as missing. F5 accepted: requirement 16 makes `junie-cli-docs` an
+  exception. F6 accepted: requirement 4 points at the process and the standards and prints Codex's notices. F7
+  accepted: requirement 15 keeps the trailer check as it is. F8 accepted: "Beyond the request" keeps its numbers
+  again, with BTR1 taken as requirement 5. On the human's request, requirement 19 makes "Adding a harness" say what
+  these findings ask of any new harness, and requirement 20 tests what they add. The status is `draft`
 
 ## Amendments
