@@ -31,5 +31,12 @@ timestamp: 2026-12-03T17:40:29Z
   with a missing file, requirement 5 allows a run with no `init` line and names the headless run `agy --print` as
   requirement 4 does, and the context says that `--dangerously-skip-permissions` was tried in a headless run only. The
   status is `draft`
+- 2026-12-04T20:19:02Z [OpenCode, openai/gpt-6.2-sol] as the spec-reviewer, Reviewed `spec.md` and `record.md` in full
+  at `7bf97fd`. Findings F1 to F9 are in
+  `.reviews/0130-antigravity-cli-as-a-harness/spec-review-2026-12-04T201807Z-openai-gpt-6.2-sol.md`. Checked `agy`
+  1.5.23 help, logged-out behavior and unknown-agent output, and read the vendor manifest and documentation. Did not
+  verify the date of the terms change, effective telemetry, successful login or token refresh, sandbox egress, live
+  rules or hooks, cross-container resume, interactive permissions, update suppression, trailers or an image build with
+  the latest release
 
 ## Amendments
