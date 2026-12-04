@@ -160,5 +160,11 @@ timestamp: 2026-12-02T12:36:53Z
   `t` in the group tests. Each fix has a test that fails without it. P1 needs no change, since the boxes are ticked. C3
   is the release order of the two installed-release tests, which R10 makes unavoidable, left to the human. The status
   stays `in-progress`.
+- 2026-12-04T11:58:23Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, on the human's decision, took the
+  `parallelizable` line out of `extra-roles/spec-reviewer.md` and `extra-roles/security-reviewer.md`, which departs from
+  R10 until the task that adds it back right before the next release. Both roles are read as not parallelizable without
+  it, as before. The decision is in `spec.md`, and the test of the front matter of the role files checks the extra roles
+  for the absence of the line. The two tests of the installed release pass, and `npm test` passes in full. This replaces
+  what the entry of the final suites says of them. The status stays `in-progress`.
 
 ## Amendments

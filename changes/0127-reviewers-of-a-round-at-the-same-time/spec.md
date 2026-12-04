@@ -191,6 +191,12 @@ steps of a group on different models never share a session.
 
 ## Decisions
 
+* **The two roles of `extra-roles/` leave out the `parallelizable` line until the release, which departs from R10.**
+  This repository reads its built-in roles from the installed release and its two extra roles from its own files. The
+  installed release does not read the line and refuses a role file that holds it, so the line in the extra roles made
+  two tests that run the installed release against this repository fail, and the release that reads it cannot be
+  published before they pass. The line is optional and a role without it is read as `parallelizable: false`, which is
+  what both roles say, so leaving it out changes no behavior. A task adds the line back right before the next release.
 * **The kit makes writing an entry safe, rather than the run working around it.** The steps of a group share one
   working tree, and what two sessions cannot do there at once is append to `record.md` and commit. A command that
   appends and commits one entry under a lock lets every step do its work in one turn and write its own entry at its
