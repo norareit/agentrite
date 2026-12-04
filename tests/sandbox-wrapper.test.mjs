@@ -677,7 +677,9 @@ test(
   },
 );
 
-const allLatestLines = STANDARD.map((harness) => latestLine(harness.title, latestVersions[harness.name], harness)).join('');
+const allLatestLines = STANDARD.map((harness) =>
+  latestLine(harness.title, latestVersions[harness.name], harness),
+).join('');
 
 test(
   'the wrapper builds a missing image with the latest published versions when the host has no harness',
@@ -2072,7 +2074,8 @@ test("the wrapper takes the project's ALLOWLIST as it is", (testContext) => {
   assert.deepEqual(dockerCalls(), runOnly(root, container, hostVersions));
 });
 
-// 0130 R8, R13, R20: a harness whose vendor publishes only its latest release, and a file mounted under a log directory.
+// 0130 R8, R13, R20: a harness whose vendor publishes only its latest release, and a file mounted under a log
+// directory.
 // The tests go over the harnesses of that kind, which `agy` is, with a project that names it alone.
 
 for (const harness of HARNESSES.filter(({ sandbox }) => sandbox.install.from === 'latest')) {
@@ -2145,7 +2148,8 @@ for (const harness of HARNESSES.filter(({ sandbox }) => sandbox.install.from ===
   test(`the wrapper refuses a project's compose file that gives ${argument}, before anything is built`, (
     testContext,
   ) => {
-    const { root, run, dockerCalls, curlCalls } = alone(testContext, { PLAYWRIGHT_VERSION: '1.59.1', [argument]: held });
+    const given = { PLAYWRIGHT_VERSION: '1.59.1', [argument]: held };
+    const { root, run, dockerCalls, curlCalls } = alone(testContext, given);
 
     const result = run(root, '--in-place', '--rebuild', 'echo', 'hi');
 
@@ -2201,7 +2205,8 @@ for (const harness of HARNESSES.filter(({ sandbox }) => sandbox.install.from ===
     assert.equal(result.status, 0, result.stderr);
     assert.equal(readFileSync(hooks(root), 'utf-8'), '');
     assert.equal(dockerCalls().length, 1);
-    assert.ok(dockerCalls()[0].includes(`${container}/harnesses/${name}/bell-hooks.json:/home/agent/.gemini/config/hooks.json:ro`));
+    const mount = `${container}/harnesses/${name}/bell-hooks.json:/home/agent/.gemini/config/hooks.json:ro`;
+    assert.ok(dockerCalls()[0].includes(mount));
   });
 
   test(`a bell file that is in the log directory already is left as it is`, (testContext) => {
@@ -2216,7 +2221,7 @@ for (const harness of HARNESSES.filter(({ sandbox }) => sandbox.install.from ===
     assert.equal(readFileSync(hooks(root), 'utf-8'), '{}');
   });
 
-  test(`a link where the mount point of ${name}'s bell file is made refuses the start before the run`, (testContext) => {
+  test(`a link at the mount point of ${name}'s bell file refuses the start before the run`, (testContext) => {
     for (const make of ['directory link', 'file link', 'directory at the file']) {
       const { base, root, imageLabels, run, dockerCalls } = alone(testContext, undefined, { bell: true });
       writeFileSync(imageLabels, imageLabelsText({ [name]: held }));
@@ -2236,7 +2241,10 @@ for (const harness of HARNESSES.filter(({ sandbox }) => sandbox.install.from ===
       assert.equal(result.status, 1, make);
       assert.match(
         result.stderr,
-        /sandbox\.sh: .*\.gemini\/config.* is a symbolic link or not a file, and the sandbox mounts a file of the kit's there\.\nRemove it and start again\.\n$/,
+        new RegExp(
+          'sandbox\\.sh: .*\\.gemini/config.* is a symbolic link or not a file, ' +
+            "and the sandbox mounts a file of the kit's there\\.\nRemove it and start again\\.\n$",
+        ),
         make,
       );
       assert.ok(!dockerCalls().some((call) => call.includes(' run ')), make);
@@ -2253,7 +2261,7 @@ for (const harness of HARNESSES.filter(({ sandbox }) => sandbox.install.from ===
 
     const without = run(root, '--in-place', 'echo', 'hi');
     assert.equal(without.status, 0, without.stderr);
-    assert.match(without.stderr, /^sandbox\.sh: There is no login of Antigravity CLI in this project's log directory\. /);
+    assert.match(without.stderr, /^sandbox\.sh: There is no login of Antigravity CLI in this project's log directory/);
     assert.match(without.stderr, /\.\/sandbox\.sh --in-place agy: open the address it prints on the host/);
 
     writeAgyLogin(homeLogs(root));

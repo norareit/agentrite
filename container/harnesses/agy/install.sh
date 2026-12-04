@@ -32,7 +32,8 @@ case "$(uname -m)" in
 esac
 
 # The two defaults are the image's, and are set by the tests of this script alone.
-manifest_url="${AGY_MANIFEST_URL:-https://antigravity-cli-auto-updater-974169037036.us-central1.run.app/manifests/$platform.json}"
+base=https://antigravity-cli-auto-updater-974169037036.us-central1.run.app
+manifest_url="${AGY_MANIFEST_URL:-$base/manifests/$platform.json}"
 destination="${AGY_INSTALL_PATH:-/usr/local/bin/agy}"
 
 work="$(mktemp -d)"

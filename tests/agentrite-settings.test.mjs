@@ -934,3 +934,15 @@ test(
     );
   },
 );
+
+// Unit 0130, R15: the names of Antigravity CLI's own agents are refused in a project that does not name it, in any case
+test("the names of Antigravity CLI's own agents are refused as a role's in a project of claude alone", () => {
+  for (const name of ['research', 'browser', 'self']) {
+    const text = textOf({ ...VALID, harnesses: ['claude'], roles: { ...VALID.roles, [name]: 'x.md' } });
+    assert.throws(() => parseSettings(text), {
+      message:
+        `agentrite.json: roles holds "${name}", which is the name of an agent that Antigravity CLI has of its own. ` +
+        OWN_AGENT_REFUSAL,
+    });
+  }
+});

@@ -64,6 +64,9 @@ function mountLine(name, { from, path, target }) {
   return ['mount', from, from === 'kit' ? `harnesses/${name}/${path}` : path, target].join('\t');
 }
 
+// The address of the list or manifest of an install of `installer` or `latest`, the latter for the host's architecture.
+const listedUrl = (install) => (install.from === 'latest' ? install.latest.url(process.arch) : install.latest.url);
+
 // What the start of a project with `modelServer` tells a harness's host member besides the home, with the reader
 // of the kit's own files of the harness named `name`.
 function startOf(name, modelServer, home) {
@@ -99,7 +102,7 @@ function expected(names, bell, given = NOTHING, modelServer = false) {
     const how =
       install.from === 'npm'
         ? ['npm', install.package]
-        : [install.from, install.shape, install.from === 'latest' ? install.latest.url(process.arch) : install.latest.url];
+        : [install.from, install.shape, listedUrl(install)];
     lines.push(['harness', name, title, start.command, sandbox.versionArgument, ...how].join('\t'));
   }
   for (const { sandbox } of harnesses) lines.push(...sandbox.logDirectories.map((path) => `directory\t${path}`));
@@ -525,7 +528,8 @@ test('a private file is read with whether its group or others can read it, and i
 // 0130 R8: a harness whose vendor publishes only its latest release
 
 const FAKE_MANIFEST = {
-  url: (architecture) => ({ x64: 'https://example.test/x64.json', arm64: 'https://example.test/arm64.json' })[architecture],
+  url: (architecture) =>
+    ({ x64: 'https://example.test/x64.json', arm64: 'https://example.test/arm64.json' })[architecture],
   read: (text) => text.match(/"version":"(\d+\.\d+\.\d+)"/)?.[1],
 };
 const FAKE_LATEST_ONLY = {

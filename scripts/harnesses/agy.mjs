@@ -135,7 +135,9 @@ function callOf(tool) {
  */
 function followAgy(line) {
   const printed = jsonRecord(line);
-  if (printed?.event === 'result') return isRecord(printed.result) ? textFollowed(undefined, printed.result.response) : [];
+  if (printed?.event === 'result') {
+    return isRecord(printed.result) ? textFollowed(undefined, printed.result.response) : [];
+  }
   const step = printed?.event === 'step_update' ? printed.step_update : undefined;
   if (!isRecord(step) || step.state !== 'DONE') return [];
   if (isRecord(step.subagent_info) && Array.isArray(step.subagent_info.subagents)) {

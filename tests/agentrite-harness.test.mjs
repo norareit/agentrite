@@ -565,7 +565,7 @@ for (const harness of HARNESSES) {
     }
   });
 
-  test(`${harness.name}: its install is of npm, an installer or the latest release, and its version argument a name of a build`, () => {
+  test(`${harness.name}: its install is of a kind the contract knows, and its version argument a build name`, () => {
     const { install } = harness.sandbox;
     if (install.from === 'npm') {
       assert.match(install.package, /^(@[a-z0-9-]+\/)?[a-z0-9][a-z0-9._-]*$/);
@@ -1432,7 +1432,11 @@ test('Antigravity CLI starts a session and a headless run with the prompt joined
     interactive: ['--dangerously-skip-permissions'],
     headless: ['--dangerously-skip-permissions'],
   });
-  assert.deepEqual(agy.start.interactive(['--model', 'm'], 'the prompt'), ['--model', 'm', '--prompt-interactive=the prompt']);
+  assert.deepEqual(agy.start.interactive(['--model', 'm'], 'the prompt'), [
+    '--model',
+    'm',
+    '--prompt-interactive=the prompt',
+  ]);
   assert.deepEqual(agy.start.headless(['--model', 'm'], '-x'), ['--model', 'm', '--print=-x']);
   assert.deepEqual(agy.start.effort('high'), ['--effort=high']);
   assert.deepEqual(agy.start.role('planner', 'roles/planner.md'), {
@@ -1441,13 +1445,14 @@ test('Antigravity CLI starts a session and a headless run with the prompt joined
   });
 });
 
-test('the wrapper of Antigravity CLI is front matter with its tools and the body, and is refreshed with its pin', () => {
+test('the wrapper of Antigravity CLI is front matter, its tools and the body, and is refreshed with its pin', () => {
   const written = agy.wrappers.render(AGY_ROLE);
   assert.equal(
     written,
     '---\nname: planner\ndescription: >-\n  Writes the plan of a unit.\nmainAgent: false\ntools:\n  - read_file\n' +
       '  - write_file\n  - edit_file\n  - run_command\n---\n\n' +
-      'Read `roles/planner.md` in the project root and follow it. It is your instruction; this file holds none of its own.\n',
+      'Read `roles/planner.md` in the project root and follow it. ' +
+      'It is your instruction; this file holds none of its own.\n',
   );
   assert.equal(agy.wrappers.directory, '.agents/agents');
   assert.equal(agy.wrappers.extension, '.md');
@@ -1518,8 +1523,9 @@ test('the host of Antigravity CLI gives a note, naming how to log in, only when 
   const missing = agy.sandbox.host(HOME, unread, start(false));
   assert.equal(missing.notes.length, 1);
   assert.match(missing.notes[0], /^There is no login of Antigravity CLI in this project's log directory\. /);
-  assert.match(missing.notes[0], /\.\/sandbox\.sh --in-place agy: open the address it prints on the host, and paste the code/);
-  assert.deepEqual(asked, ['.gemini/antigravity-cli/antigravity-oauth-token', '.gemini/antigravity-cli/antigravity-oauth-token']);
+  assert.match(missing.notes[0], /\.\/sandbox\.sh --in-place agy: open the address it prints on the host, and paste/);
+  const login = '.gemini/antigravity-cli/antigravity-oauth-token';
+  assert.deepEqual(asked, [login, login]);
 });
 
 test('Antigravity CLI admits exactly four hosts, keeps its logs in .gemini and its bell in the hooks file', () => {

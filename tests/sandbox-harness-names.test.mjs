@@ -59,7 +59,13 @@ function kitStart(name) {
     found: true,
     text: readFileSync(new URL(path, directory), 'utf-8'),
   });
-  return { modelServer: true, readKit, config: '/home/developer/.config', readPrivate: () => ({ found: false }), inLogs: () => false };
+  return {
+    modelServer: true,
+    readKit,
+    config: '/home/developer/.config',
+    readPrivate: () => ({ found: false }),
+    inLogs: () => false,
+  };
 }
 
 /**

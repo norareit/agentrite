@@ -23,7 +23,10 @@ const binary = (printed) => `#!/bin/sh\nif [ "$1" = --version ]; then echo "${pr
 // Sets up a directory with a fake `curl` that copies the file `served` maps the address it is given to into the file
 // named by -o and fails for any other address, and a fake `uname -m` that prints `machine`. The archive is made by tar
 // of the fake binary named `antigravity`, unless `bare` serves the binary itself.
-function setUp(testContext, { printed = VERSION, manifest = {}, machine = 'x86_64', bare = false, corrupt = false } = {}) {
+function setUp(
+  testContext,
+  { printed = VERSION, manifest = {}, machine = 'x86_64', bare = false, corrupt = false } = {},
+) {
   const base = temporaryDirectory(testContext, 'agy-install-');
   const bin = join(base, 'bin');
   const served = join(base, 'served');
@@ -69,7 +72,12 @@ esac
   const run = (version, env = {}) =>
     spawnSync('sh', [script, ...(version === undefined ? [] : [version])], {
       encoding: 'utf-8',
-      env: { PATH: `${bin}:${process.env.PATH}`, AGY_MANIFEST_URL: MANIFEST_URL, AGY_INSTALL_PATH: destination, ...env },
+      env: {
+        PATH: `${bin}:${process.env.PATH}`,
+        AGY_MANIFEST_URL: MANIFEST_URL,
+        AGY_INSTALL_PATH: destination,
+        ...env,
+      },
     });
   return { base, bin, destination, run, served };
 }

@@ -804,7 +804,9 @@ test('run specifier starts each harness as the specifier, in a project that has 
     opencode: ['--agent', 'specifier', '--prompt', UNIT_PROMPT],
     codex: ['--', CODEX_OPENED('specifier', 'node_modules/agentrite/roles/specifier.md', UNIT_PROMPT)],
     junie: ['--share-anonymous-statistics=false', '--agent', 'specifier', `--prompt=${UNIT_PROMPT}`],
-    agy: [`--prompt-interactive=${CODEX_OPENED('specifier', 'node_modules/agentrite/roles/specifier.md', UNIT_PROMPT)}`],
+    agy: [
+      `--prompt-interactive=${CODEX_OPENED('specifier', 'node_modules/agentrite/roles/specifier.md', UNIT_PROMPT)}`,
+    ],
   };
   assert.deepEqual(Object.keys(expected), HARNESS_NAMES);
   for (const harness of HARNESS_NAMES) {

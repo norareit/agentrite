@@ -4701,6 +4701,109 @@ test('a step of Junie that exits 0 with an error line fails with the message Jun
   assert.ok(`${result.stdout}${result.stderr}`.includes('Not logged in.'), result.stdout + result.stderr);
 });
 
+// Unit 0130: a step of Antigravity CLI, which starts in its role by the opening words, resumes its conversation by id
+// and is read from the stream of its `--output-format stream-json`.
+
+const AGY_CONVERSATION = '5d1c2a7e-3b0f-4c55-9a53-0c1d2e3f4a5b';
+
+// What `agy --print --output-format stream-json` prints: its init line, a tool step and a result.
+function agyPrinted(response, { init = true } = {}) {
+  return [
+    ...(init ? [{ event: 'init', conversation_id: AGY_CONVERSATION, init: {} }] : []),
+    { event: 'step_update', step_update: { step_type: 'tool', state: 'DONE', tool_info: { name: 'read_file' } } },
+    { event: 'result', result: { status: 'SUCCESS', response } },
+  ]
+    .map((event) => `${JSON.stringify(event)}\n`)
+    .join('');
+}
+
+const AGY_NOT_LOGGED_IN = `${JSON.stringify({
+  event: 'result',
+  result: { status: 'ERROR', response: '', error: 'authentication failed or timed out' },
+})}\n`;
+
+function agyProject(context) {
+  const made = project(context);
+  made.write('bin/agy', FAKE_HARNESS);
+  chmodSync(join(made.base, 'bin', 'agy'), 0o755);
+  made.write('agentrite.json', SETTINGS.replace('["claude", "opencode"]', '["claude", "opencode", "agy"]'));
+  assert.equal(made.agentrite('refresh').status, 0);
+  made.write('agy.json', JSON.stringify({ steps: [{ role: 'reviewer', harness: 'agy', model: 'gemini-4-hydrogen' }] }));
+  return made;
+}
+
+const AGY_OPENING =
+  'You act as the reviewer. Read `node_modules/agentrite/roles/reviewer.md` in the project root and follow it: ' +
+  'it is the instruction of your role.';
+
+test('a step of agy starts in its role, shows its tools, and is asked again in its conversation', (context) => {
+  const { base, agentrite, answer, calls, read } = agyProject(context);
+  answer(1, agyPrinted('No block.'));
+  answer(2, agyPrinted(responseOf({ ...DONE, summary: 'Reviewed.' })));
+
+  const result = agentrite('orchestrate', '0029', '--definition', 'agy.json', '--follow');
+
+  assert.equal(result.status, 0, result.stderr);
+  const [first, again] = calls();
+  assert.equal(calls().length, 2);
+  assert.equal(first.harness, 'agy');
+  // The prompt is the last argument, joined to --print, and the fake harness records it a line to an argument.
+  assert.deepEqual(first.options.slice(0, 3), ['--model=gemini-4-hydrogen', '--output-format', 'stream-json']);
+  assert.ok(first.options.slice(3).join('\n').startsWith(`--print=${AGY_OPENING}\n\nThe unit is changes/${UNIT}/.`));
+  assert.deepEqual(again.options.slice(0, 5), [
+    '--model=gemini-4-hydrogen',
+    '--output-format',
+    'stream-json',
+    '--conversation',
+    AGY_CONVERSATION,
+  ]);
+  assert.ok(again.options.slice(5).join('\n').startsWith(`--print=${AGY_OPENING}`));
+  assert.ok(result.stdout.includes('read_file'), result.stdout);
+  assert.ok(result.stdout.includes('No block.'), result.stdout);
+  assert.ok(result.stdout.includes('Summary: Reviewed.'), result.stdout);
+  const state = JSON.parse(read(`${runDirectoryOf(base).name}/state.json`));
+  assert.deepEqual(state.sessions, [
+    { role: 'reviewer', harness: 'agy', model: 'gemini-4-hydrogen', session: AGY_CONVERSATION },
+  ]);
+});
+
+test('a resumed step of agy that prints no init line keeps the conversation it resumed', (context) => {
+  const { base, agentrite, answer, calls, read } = agyProject(context);
+  answer(1, agyPrinted('No block.'));
+  answer(2, agyPrinted(responseOf({ ...DONE, summary: 'Reviewed.' }), { init: false }));
+
+  const result = agentrite('orchestrate', '0029', '--definition', 'agy.json');
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(calls().length, 2);
+  assert.equal(calls()[1].options[4], AGY_CONVERSATION);
+  const state = JSON.parse(read(`${runDirectoryOf(base).name}/state.json`));
+  assert.equal(state.sessions[0].session, AGY_CONVERSATION);
+});
+
+test('a step of agy that is not logged in fails with the message that says how to log in', (context) => {
+  const { agentrite, answer } = agyProject(context);
+  answer(1, AGY_NOT_LOGGED_IN);
+
+  const result = agentrite('orchestrate', '0029', '--definition', 'agy.json');
+
+  assert.notEqual(result.status, 0);
+  assert.ok(
+    `${result.stdout}${result.stderr}`.includes('Antigravity CLI is not logged in. Log it in from a session of agy'),
+    result.stdout + result.stderr,
+  );
+});
+
+test('a step of agy that exits 2 with nothing on standard output is judged by its exit status', (context) => {
+  const { agentrite, answer } = agyProject(context);
+  answer(1, '', 2);
+
+  const result = agentrite('orchestrate', '0029', '--definition', 'agy.json');
+
+  assert.notEqual(result.status, 0);
+  assert.ok(`${result.stdout}${result.stderr}`.includes('the harness exited with 2'), result.stdout + result.stderr);
+});
+
 // Unit 0103, R3, R4, R7, R16: what `agentrite orchestrate` writes under `.orchestrator`, and where.
 
 // What stands at each path under `relative` of `base`, by `lstat`: a link by its target, a file by its text, and a

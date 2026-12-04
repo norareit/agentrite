@@ -1025,7 +1025,7 @@ test('agy: the error of a result is read as a string or as an object, with its s
   assert.deepEqual(agyHarness.headless.errors(result({ status: 'SUCCESS', response: 'x' })), []);
 });
 
-test('agy: a stream that does not open with init has no conversation, and an output with no result gives nothing', () => {
+test('agy: a stream with no init first has no conversation, and an output with no result gives nothing', () => {
   const notFirst = [AGY_RUN[1], ...AGY_RUN.filter((line, index) => index !== 1)];
   assert.equal(agyHarness.headless.read(agyOf(notFirst)).session, undefined);
   assert.deepEqual(agyHarness.headless.read(''), NOTHING_READ);

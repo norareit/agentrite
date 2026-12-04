@@ -17,6 +17,7 @@ import { test } from 'node:test';
 import { agentsListNotice, instructionsList } from '../scripts/agentrite-instructions.mjs';
 import { claudeKitStandardsNotice, claudeRefreshNotice } from '../scripts/harnesses/claude.mjs';
 import { codexRefreshNotice } from '../scripts/harnesses/codex.mjs';
+import { agyRefreshNotice } from '../scripts/harnesses/agy.mjs';
 import { junieRefreshNotice } from '../scripts/harnesses/junie.mjs';
 import { opencodeKitStandardsNotice, opencodeRefreshNotice } from '../scripts/harnesses/opencode.mjs';
 import { foreignHookNotice, HOOK_MARK, noRepositoryNotice } from '../scripts/agentrite-hook.mjs';
@@ -1645,4 +1646,61 @@ test('refresh of a project of claude and opencode touches nothing of Junie', (te
   assert.equal(result.status, 0, result.stderr);
   assert.equal(exists(join(base, '.junie')), false);
   assert.doesNotMatch(result.stdout, /junie/i);
+});
+
+// Unit 0130: the wrappers and the instruction file of Antigravity CLI
+
+const AGY_INSTRUCTIONS =
+  '# Instructions\n\n@[process.md](../node_modules/agentrite/process.md)\n' +
+  '@[standards.md](../node_modules/agentrite/standards.md)\n';
+
+test('refresh keeps a model line of an agy wrapper, and leaves it up to date the next time', (testContext) => {
+  const { refresh, read, write } = project(testContext);
+  write('.agents/AGENTS.md', AGY_INSTRUCTIONS);
+  assert.equal(refresh(['agy']).status, 0);
+  const path = '.agents/agents/reviewer.md';
+  const pinned = read(path).replace('\n---\n\n', '\nmodel: some-model\n---\n\n');
+  write(path, pinned.replace('Reviews', 'Reviewed'));
+
+  const result = refresh(['agy']);
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, line('refreshed', path));
+  assert.equal(read(path), pinned);
+  assert.match(refresh(['agy']).stdout, line('up to date', path));
+});
+
+test('refresh removes an agy wrapper the kit wrote for a role gone, and leaves one of its own', (context) => {
+  const { refresh, read, write, base } = project(context);
+  write('.agents/AGENTS.md', AGY_INSTRUCTIONS);
+  assert.equal(refresh(['agy']).status, 0);
+  write('.agents/agents/auditor.md', read('.agents/agents/reviewer.md').replace('name: reviewer', 'name: auditor'));
+  write('.agents/agents/ours.md', '---\nname: ours\ndescription: Ours.\n---\n\nDo it.\n');
+
+  const result = refresh(['agy']);
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /^removed \.agents\/agents\/auditor\.md$/m);
+  assert.equal(exists(join(base, '.agents/agents/auditor.md')), false);
+  assert.ok(exists(join(base, '.agents/agents/ours.md')));
+});
+
+test('refresh writes no missing .agents/AGENTS.md and gives its notice', (context) => {
+  const { refresh, base } = project(context);
+
+  const result = refresh(['agy']);
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(exists(join(base, '.agents/AGENTS.md')), false);
+  const lacks = ['node_modules/agentrite/process.md', 'node_modules/agentrite/standards.md'];
+  assert.ok(noticesOf(result).includes(agyRefreshNotice('it is missing', lacks)));
+});
+
+test('refresh of a project of the four other harnesses touches nothing of Antigravity CLI', (testContext) => {
+  const { base, refresh } = project(testContext);
+
+  const result = refresh(['claude', 'opencode']);
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(exists(join(base, '.agents')), false);
 });

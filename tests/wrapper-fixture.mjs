@@ -178,7 +178,13 @@ export function bellEnvironment(names = STANDARD_NAMES) {
 // found without an edit here.
 export function secretEnvironment(names = STANDARD_NAMES) {
   const found = { found: true, text: junieToken, shared: false };
-  const start = { modelServer: false, readKit: () => ({ found: false }), config: '/config', readPrivate: () => found, inLogs: () => true };
+  const start = {
+    modelServer: false,
+    readKit: () => ({ found: false }),
+    config: '/config',
+    readPrivate: () => found,
+    inLogs: () => true,
+  };
   return harnessesNamed(names)
     .flatMap(({ sandbox }) => sandbox.host('/home', () => ({ found: false }), start).secrets)
     .map(({ name }) => `--env ${name} `)

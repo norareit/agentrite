@@ -17,6 +17,7 @@ import { test } from 'node:test';
 import { agentsListNotice, instructionsList } from '../scripts/agentrite-instructions.mjs';
 import { claudeInitNotice, claudeKitStandardsNotice, claudeLacks } from '../scripts/harnesses/claude.mjs';
 import { codex, codexInitNotice } from '../scripts/harnesses/codex.mjs';
+import { agy, agyInitNotice } from '../scripts/harnesses/agy.mjs';
 import { junie, junieInitNotice } from '../scripts/harnesses/junie.mjs';
 import { opencodeInitNotice, opencodeKitStandardsNotice, opencodeVerdict } from '../scripts/harnesses/opencode.mjs';
 import { noRepositoryNotice } from '../scripts/agentrite-hook.mjs';
@@ -2365,4 +2366,51 @@ test('init of a project of claude, opencode and codex writes nothing of Junie', 
   assert.equal(result.status, 0, result.stderr);
   assert.equal(exists(join(base, '.junie')), false);
   assert.doesNotMatch(result.stdout, /junie/i);
+});
+
+// Unit 0130, R2, R3, R15, R19: a project that names Antigravity CLI
+
+test('init of a project of agy writes its wrappers and .agents/AGENTS.md, and prints their lines', (context) => {
+  const { run, read } = project(context);
+
+  const result = run('init', 'agy');
+
+  assert.equal(result.status, 0, result.stderr);
+  const wrappers = plannedFiles(['agy'], KIT_ROLES);
+  assert.deepEqual(
+    wrappers.map((file) => file.path),
+    ['specifier', 'planner', 'implementer', 'reviewer', 'review-merger'].map((name) => `.agents/agents/${name}.md`),
+  );
+  for (const file of wrappers) {
+    assert.equal(read(file.path), file.content, file.path);
+    assert.match(result.stdout, new RegExp(`^wrote ${file.path.replaceAll('.', '\\.')}$`, 'm'));
+  }
+  const { content } = agy.instructions.init({ found: false }, KIT_SETTINGS.standards);
+  assert.equal(read('.agents/AGENTS.md'), content);
+  assert.match(result.stdout, /^wrote \.agents\/AGENTS\.md$/m);
+  assert.equal(JSON.parse(read('agentrite.json')).harnesses.join(), 'agy');
+});
+
+test('init leaves a .agents/AGENTS.md that exists, and prints its notice', (context) => {
+  const { base, run, read } = project(context);
+  mkdirSync(join(base, '.agents'));
+  writeFileSync(join(base, '.agents', 'AGENTS.md'), 'Be kind.\n');
+
+  const result = run('init', 'claude', 'agy');
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(read('.agents/AGENTS.md'), 'Be kind.\n');
+  assert.match(result.stdout, /^skipped \.agents\/AGENTS\.md, which does not name the kit's instructions$/m);
+  const lacks = ['node_modules/agentrite/process.md', KIT_SETTINGS.standards];
+  assert.ok(result.stdout.includes(agyInitNotice(lacks)), result.stdout);
+});
+
+test('init of a project of the four other harnesses writes nothing of Antigravity CLI', (context) => {
+  const { base, run } = project(context);
+
+  const result = run('init', 'claude', 'opencode', 'codex', 'junie');
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(exists(join(base, '.agents')), false);
+  assert.doesNotMatch(result.stdout, /\.agents/);
 });
