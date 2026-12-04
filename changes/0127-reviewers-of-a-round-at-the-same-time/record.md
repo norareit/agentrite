@@ -175,5 +175,9 @@ timestamp: 2026-12-02T12:36:53Z
   now compares whether the working tree's file is executable beside its blob, so a change of the executable bit of an
   already dirty file is a change of the tree, and the plan says so, with a test that fails without it; P2, the completed
   task of the plan on the role files now says what the decision on the extra roles left. The status stays `in-progress`.
+- 2026-12-04T12:19:48Z [OpenCode, openai/gpt-6.2-sol] as the reviewer, reviewed the unit at `117e10c` as a delta review
+  from `6b64a8e`. Returned `S5`. Blocking findings: `S5`. The findings are in
+  `.reviews/0127-reviewers-of-a-round-at-the-same-time/review-2026-12-04T121917Z-openai-gpt-6.2-sol.md`. Did not verify
+  live parallel harness sessions.
 
 ## Amendments
