@@ -71,5 +71,19 @@ timestamp: 2026-12-03T17:40:29Z
   status is `approved`
 - 2026-12-04T21:05:00Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, began the work on
   `feature-0130-antigravity-cli-as-a-harness`. The status is `in-progress`
+- 2026-12-04T21:40:00Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, did the first two commit points
+  of `plan.md` on `feature-0130-antigravity-cli-as-a-harness`: `openingWords` moved out of Codex's module, and the
+  harness contract widened with the install form `latest`, `inLogs` and the third argument of the helper, with the
+  mount points under a log directory, the refusal of a project's version argument, the line for another host version
+  and the `latest` messages in `container/sandbox.sh`. `npm test` reported 2343 passed, 0 failed, 37 skipped (they need
+  Docker, which this environment lacks) on the tree of the commit `feature-0130 Widen the harness contract for a harness
+  of its latest release`. The tests of the wrapper for a harness of `latest` and of the mount points are not written
+  yet: they need a harness of `latest`, so they are written with `agy`'s own module and not with a fake one, which
+  differs from the plan's wording. The wrapper's own behavior for `latest` and the mount points is therefore not
+  tested yet, only `bash -n` checked. The work stopped at the task that reads the vendor's installer: the network of
+  this environment refuses `antigravity.google` (TLS handshake error), and a web search gave only third-party packages,
+  not the manifest's address, its field names for the version, the binary's address and the SHA-512, nor the form of a
+  `Stop` hook. Writing `install.sh`, the bell file and the module without them would be a guess, which the plan says
+  to stop for. The status is `in-progress`
 
 ## Amendments
