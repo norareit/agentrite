@@ -1358,10 +1358,10 @@ test('a token with a tab or a line break inside it is refused, naming the file a
   }
 });
 
-test('Junie is given the hook-less sandbox: updates off, the project trusted, its log directory and its host', () => {
+test('Junie is given the hook-less sandbox: updates off, trust, UTF-8, its log directory and its host', () => {
   const { sandbox } = junie;
   assert.deepEqual(sandbox.updates, {
-    environment: ['JUNIE_SKIP_UPDATE_CHECK=1', 'JUNIE_TRUST_PROJECT=true'],
+    environment: ['JUNIE_SKIP_UPDATE_CHECK=1', 'JUNIE_TRUST_PROJECT=true', 'LANG=C.UTF-8'],
     mounts: [],
   });
   assert.deepEqual(sandbox.logDirectories, ['.junie']);

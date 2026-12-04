@@ -208,7 +208,7 @@ in `record.md`, and the unit comes back to the planner.
 | `sandbox.install`             | `installer`, shape `^[0-9]+\.[0-9]+$`, the vendor's list and its reader             |
 | `sandbox.versionArgument`     | `JUNIE_VERSION`                                                                     |
 | `sandbox.readVersion`         | the build in the brackets of a first line `Junie version: <version> (<build>)`, and otherwise none |
-| `sandbox.updates.environment` | `JUNIE_SKIP_UPDATE_CHECK=1` and `JUNIE_TRUST_PROJECT=true`                          |
+| `sandbox.updates.environment` | `JUNIE_SKIP_UPDATE_CHECK=1`, `JUNIE_TRUST_PROJECT=true` and `LANG=C.UTF-8`          |
 | `sandbox.updates.mounts`      | none                                                                                |
 | `sandbox.logDirectories`      | `.junie`                                                                            |
 | `sandbox.hosts`               | `ingrazzio-cloud-prod.labs.jb.gg`, with its reason (R14)                            |
@@ -348,8 +348,8 @@ repository, into which the working tree's kit is installed from the tarball of `
   R8, R20)
 - [x] Write `scripts/harnesses/junie.mjs` as above, with `latest.url` the vendor's list `update-info.jsonl` at
   `https://raw.githubusercontent.com/jetbrains-junie/junie/main/update-info.jsonl` and `latest.read` the greatest
-  `version` of its lines for Linux, as the task below settled the form, add it to `HARNESSES` after `codex`, to `files` of `package.json` and the list of
-  `tests/package-documents.test.mjs`, and `junie` to `keywords` (R1, R3 to R14)
+  `version` of its lines for Linux, as the task below settled the form, add it to `HARNESSES` after `codex`, to `files`
+  of `package.json` and the list of `tests/package-documents.test.mjs`, and `junie` to `keywords` (R1, R3 to R14)
 - [x] Write `container/harnesses/junie/install.sh` as the approach says, as the second of the three ways, read from
   the shim of the npm package `@jetbrains/junie`, since the vendor's installer could not be read (R9, R10)
 - [x] Test `install.sh` in `tests/junie-install.test.mjs` with a fake `curl` and a fake vendor installer, in directories
@@ -434,6 +434,9 @@ repository, into which the working tree's kit is installed from the tarball of `
 - [x] In `tests/sandbox-project-dockerfile.test.mjs`, give the version a harness's command on the host reports after a
   build the shape the harness takes, by `shapedVersion`, so that the case of Junie, whose build has two numbers, is
   read as a new version. The sandbox skips the test, which needs Docker, and it failed on the host for Junie alone
+- [x] Give Junie `LANG=C.UTF-8` among the entries of `sandbox.updates`, test first: the container sets no locale, and
+  Junie's Java then writes its output, a final response among it, in ASCII, with a question mark for every other
+  character, which a session of the human's showed (R6, R8)
 
 ## Verification
 

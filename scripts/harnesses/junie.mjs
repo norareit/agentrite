@@ -346,8 +346,13 @@ export const junie = {
     readVersion: readBuild,
     // Junie neither checks for an update nor applies one, and trusts /work in every run so that it reads the project's
     // AGENTS.md, .junie/AGENTS.md and .junie/agents/. Both are given to every run, and the bell's only with
-    // "bell": true, so the trust is among the updates' entries, as Codex's managed configuration is for the same.
-    updates: { environment: ['JUNIE_SKIP_UPDATE_CHECK=1', 'JUNIE_TRUST_PROJECT=true'], mounts: [] },
+    // "bell": true, so the trust is among the updates' entries, as Codex's managed configuration is for the same. So is
+    // the locale: the container sets none, and Junie's Java then writes ASCII, turning every other character of what
+    // it prints, its final response among it, into a question mark. C.UTF-8 is the image's one UTF-8 locale.
+    updates: {
+      environment: ['JUNIE_SKIP_UPDATE_CHECK=1', 'JUNIE_TRUST_PROJECT=true', 'LANG=C.UTF-8'],
+      mounts: [],
+    },
     // Its home: its sessions, its logs and its settings, which the agent writes.
     logDirectories: ['.junie'],
     hosts: [
