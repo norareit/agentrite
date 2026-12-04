@@ -451,8 +451,9 @@ four role files, and keep everything else the kit wires up. It names the file's 
 The process in `process.md` is the same in every project and is not replaced.
 
 A role file opens with front matter that holds its description, which is what a harness dispatches the role on and
-what `agentrite roles` lists. The front matter opens and closes with a line `---`, and holds the description and
-nothing else, in one of two forms. On one line:
+what `agentrite roles` lists. The front matter opens and closes with a line `---`, and holds the description, and after
+it the line `parallelizable` where the role says it, and nothing else. The description is in one of two forms. On one
+line:
 
 ```markdown
 ---
@@ -470,8 +471,25 @@ description: >-
 ---
 ```
 
-A command that needs the description refuses a role file without front matter in one of these forms, names the file
-and the form it must have, and writes nothing. After the front matter, a role file holds:
+The line `parallelizable: true` or `parallelizable: false` follows the description, in either form:
+
+```markdown
+---
+description: Reviews a finished change unit against this project's checklist. Dispatch it with the unit directory.
+parallelizable: true
+---
+```
+
+By `parallelizable: true` a role says that it does its work without changing a file that git tracks and without
+committing, except for the commits of entries of `record.md` that `npx agentrite log` makes with `--message`. It may
+write in paths that git ignores, as its review under `.reviews`. Only a role that says so runs in a group of steps that
+run at the same time, as "The definition" of [ORCHESTRATOR.md](ORCHESTRATOR.md) gives, and a role file without the
+line is not run in a group. The kit's reviewer says it, and its other roles say `parallelizable: false`. When a group
+leaves the working tree changed, the run warns of it and goes on.
+
+A command that reads the front matter refuses a role file without front matter in one of these forms, or with a
+`parallelizable` of another value than `true` or `false`, names the file and the form or the values it takes, and
+writes nothing. After the front matter, a role file holds:
 
 * first, an instruction to read `process.md` and the project's standards, with a link to `process.md` that works from
   where the file is, such as `node_modules/agentrite/process.md` from the project root. The kit's role files say that

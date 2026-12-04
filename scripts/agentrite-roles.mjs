@@ -8,25 +8,47 @@ const BODY_LINE =
 export const ROLE_NAMES = ['specifier', 'planner', 'implementer', 'reviewer'];
 
 /**
- * @typedef {{ name: string, path: string, description: string }} Role
+ * @typedef {{ name: string, path: string, description: string, parallelizable: boolean }} Role `parallelizable` is
+ *   whether the role says, in its front matter, that it may run beside other steps in one working tree
  */
 
 /**
- * The description that the front matter of a role file holds, or `undefined` for a text whose front matter is not
- * in one of its two forms: a line `---`, then either the line `description: <text>` or the line `description: >-`
- * followed by the text on lines indented by two spaces, then a line `---`. The folded form is read as YAML reads it,
- * as one line whose lines are joined by spaces. No YAML parser is used, and nothing else may stand in the front
- * matter.
+ * The front matter of a role file: its description and whether the role is parallelizable, or what is wrong with it.
+ * The front matter is a line `---`, then either the line `description: <text>` or the line `description: >-`
+ * followed by the text on lines indented by two spaces, then optionally the line `parallelizable: true` or
+ * `parallelizable: false`, then a line `---`. The folded form is read as YAML reads it, as one line whose lines are
+ * joined by spaces. No YAML parser is used, and nothing else may stand in the front matter. A role without the line
+ * is not parallelizable.
  *
  * @param {string} text
+ * @returns {{ description: string, parallelizable: boolean } | { fault: string }}
+ */
+export function parseRoleFrontMatter(text) {
+  const lines = text.split(/\r?\n/);
+  const end = lines[0] === '---' ? lines.indexOf('---', 1) : -1;
+  if (end === -1) return { fault: FRONT_MATTER_FAULT };
+  const inside = lines.slice(1, end);
+  const last = inside.at(-1);
+  const hasLine = last !== undefined && last.startsWith('parallelizable:');
+  const value = hasLine ? last.slice('parallelizable:'.length).trim() : 'false';
+  const [first, ...rest] = hasLine ? inside.slice(0, -1) : inside;
+  const description = descriptionOf(first, rest);
+  if (description === undefined) return { fault: FRONT_MATTER_FAULT };
+  if (value !== 'true' && value !== 'false') {
+    return { fault: `gives parallelizable: ${value}, and the line takes true or false` };
+  }
+  return { description, parallelizable: value === 'true' };
+}
+
+/**
+ * The description of the first line of the front matter and the lines after it, or `undefined` when they are not in
+ * one of the two forms.
+ *
+ * @param {string | undefined} first
+ * @param {string[]} rest
  * @returns {string | undefined}
  */
-export function parseRoleDescription(text) {
-  const lines = text.split(/\r?\n/);
-  if (lines[0] !== '---') return undefined;
-  const end = lines.indexOf('---', 1);
-  if (end === -1) return undefined;
-  const [first, ...rest] = lines.slice(1, end);
+function descriptionOf(first, rest) {
   if (first === undefined || !first.startsWith('description:')) return undefined;
   const value = first.slice('description:'.length).trim();
   if (value === '>-') return foldedDescription(rest);
@@ -47,7 +69,10 @@ function foldedDescription(lines) {
 
 const FRONT_MATTER_FORM =
   'It must be a line ---, then either the line description: <text>, or the line description: >- followed by the ' +
-  'text on lines indented by two spaces, then a line ---';
+  'text on lines indented by two spaces, then optionally the line parallelizable: true or parallelizable: false, ' +
+  'then a line ---';
+
+const FRONT_MATTER_FAULT = `has no front matter that a role file must open with. ${FRONT_MATTER_FORM}`;
 
 /**
  * @param {unknown} error
@@ -61,7 +86,7 @@ function messageOf(error) {
  * Each role with the path of its file, as `roles` gives it, and the description that file holds, in the order of
  * `roles`, which holds the four of `ROLE_NAMES` and then any roles of the project's own. A file two roles share is
  * read for each. Throws, naming the file, for one that cannot be read and for one without the front matter of
- * `parseRoleDescription`.
+ * `parseRoleFrontMatter`.
  *
  * @param {string} root
  * @param {Record<string, string>} roles
@@ -75,11 +100,9 @@ export function readRoles(root, roles) {
     } catch (error) {
       throw new Error(`cannot read ${path}: ${messageOf(error)}`);
     }
-    const description = parseRoleDescription(text);
-    if (description === undefined) {
-      throw new Error(`${path} has no front matter that a role file must open with. ${FRONT_MATTER_FORM}`);
-    }
-    return { name, path, description };
+    const frontMatter = parseRoleFrontMatter(text);
+    if ('fault' in frontMatter) throw new Error(`${path} ${frontMatter.fault}`);
+    return { name, path, ...frontMatter };
   });
 }
 

@@ -7,7 +7,7 @@ import { harnessesWithAgent, plannedFiles, wrapperDirectories } from '../scripts
 import {
   isKitWrapper,
   isWrapperBody,
-  parseRoleDescription,
+  parseRoleFrontMatter,
   readRoles,
   ROLE_NAMES,
   wrapperBody,
@@ -69,22 +69,54 @@ test('wrapWords loses nothing: its lines joined by single spaces are the text', 
 
 const FOLDED = '---\ndescription: >-\n  Builds a unit\n  and keeps it true.\n---\n\n# Implementer\n';
 
-test('parseRoleDescription reads the description on one line, trimmed', () => {
-  assert.equal(parseRoleDescription('---\ndescription: Builds a unit.\n---\n\n# Role\n'), 'Builds a unit.');
-  assert.equal(parseRoleDescription('---\ndescription:   Builds a unit.  \n---\n'), 'Builds a unit.');
+const descriptionOf = (text) => parseRoleFrontMatter(text).description;
+
+test('parseRoleFrontMatter reads the description on one line, trimmed', () => {
+  assert.equal(descriptionOf('---\ndescription: Builds a unit.\n---\n\n# Role\n'), 'Builds a unit.');
+  assert.equal(descriptionOf('---\ndescription:   Builds a unit.  \n---\n'), 'Builds a unit.');
 });
 
-test('parseRoleDescription reads the folded form as one line, joined by spaces', () => {
-  assert.equal(parseRoleDescription(FOLDED), 'Builds a unit and keeps it true.');
-  assert.equal(parseRoleDescription('---\ndescription: >-\n  One line only.  \n---\n'), 'One line only.');
+test('parseRoleFrontMatter reads the folded form as one line, joined by spaces', () => {
+  assert.equal(descriptionOf(FOLDED), 'Builds a unit and keeps it true.');
+  assert.equal(descriptionOf('---\ndescription: >-\n  One line only.  \n---\n'), 'One line only.');
 });
 
-test('parseRoleDescription reads both forms with CRLF line ends', () => {
-  assert.equal(parseRoleDescription(FOLDED.replaceAll('\n', '\r\n')), 'Builds a unit and keeps it true.');
-  assert.equal(parseRoleDescription('---\r\ndescription: Builds.\r\n---\r\n'), 'Builds.');
+test('parseRoleFrontMatter reads both forms with CRLF line ends', () => {
+  assert.equal(descriptionOf(FOLDED.replaceAll('\n', '\r\n')), 'Builds a unit and keeps it true.');
+  assert.equal(descriptionOf('---\r\ndescription: Builds.\r\n---\r\n'), 'Builds.');
 });
 
-test('parseRoleDescription refuses a text with front matter not in one of the two forms', () => {
+test('parseRoleFrontMatter takes the line parallelizable after the description of either form', () => {
+  for (const [text, description] of [
+    ['---\ndescription: Builds.\nparallelizable: true\n---\n', 'Builds.'],
+    [
+      '---\ndescription: >-\n  Builds a unit\n  and keeps it.\nparallelizable: true\n---\n',
+      'Builds a unit and keeps it.',
+    ],
+    ['---\r\ndescription: Builds.\r\nparallelizable: true\r\n---\r\n', 'Builds.'],
+  ]) {
+    assert.deepEqual(parseRoleFrontMatter(text), { description, parallelizable: true }, text);
+  }
+  assert.deepEqual(parseRoleFrontMatter('---\ndescription: Builds.\nparallelizable: false\n---\n'), {
+    description: 'Builds.',
+    parallelizable: false,
+  });
+});
+
+test('parseRoleFrontMatter reads a role without the line as not parallelizable', () => {
+  const description = 'Builds a unit and keeps it true.';
+  assert.deepEqual(parseRoleFrontMatter(FOLDED), { description, parallelizable: false });
+});
+
+test('parseRoleFrontMatter refuses another value of parallelizable, naming the values it takes', () => {
+  for (const value of ['yes', 'True', '', '>-']) {
+    assert.deepEqual(parseRoleFrontMatter(`---\ndescription: Builds.\nparallelizable: ${value}\n---\n`), {
+      fault: `gives parallelizable: ${value}, and the line takes true or false`,
+    });
+  }
+});
+
+test('parseRoleFrontMatter refuses a text with front matter not in one of the forms', () => {
   for (const text of [
     '',
     '# Implementer\n',
@@ -94,9 +126,13 @@ test('parseRoleDescription refuses a text with front matter not in one of the tw
     '---\nname: implementer\n---\n',
     '---\ndescription: Builds.\nmode: all\n---\n',
     '---\nmode: all\ndescription: Builds.\n---\n',
+    '---\nparallelizable: true\ndescription: Builds.\n---\n',
+    '---\nparallelizable: true\n---\n',
+    '---\ndescription: Builds.\nparallelizable: true\nmode: all\n---\n',
     '---\ndescription:\n---\n',
     '---\ndescription:   \n---\n',
     '---\ndescription: >-\n---\n',
+    '---\ndescription: >-\nparallelizable: true\n---\n',
     '---\ndescription: >-\n Builds.\n---\n',
     '---\ndescription: >-\n    Builds.\n---\n',
     '---\ndescription: >-\n  Builds.\n\n  More.\n---\n',
@@ -104,7 +140,8 @@ test('parseRoleDescription refuses a text with front matter not in one of the tw
     '---\n\ndescription: Builds.\n---\n',
     '---\ndescription: Builds.\n  More.\n---\n',
   ]) {
-    assert.equal(parseRoleDescription(text), undefined, JSON.stringify(text));
+    const result = parseRoleFrontMatter(text);
+    assert.ok('fault' in result && result.fault.startsWith('has no front matter'), JSON.stringify(text));
   }
 });
 
@@ -116,11 +153,11 @@ function fixtureDescription(name) {
 test('each kit role file opens with its description in the folded form, as its wrapper holds it', () => {
   for (const name of KIT_ROLE_NAMES) {
     const text = readFileSync(new URL(`../roles/${name}.md`, import.meta.url), 'utf-8');
-    assert.equal(parseRoleDescription(text), fixtureDescription(name), name);
+    assert.equal(parseRoleFrontMatter(text).description, fixtureDescription(name), name);
     const block = readFileSync(new URL(`./fixtures/claude-agents/${name}.md`, import.meta.url), 'utf-8').match(
       /^description: >-\n(?: {2}\S.*\n)+/m,
     )[0];
-    assert.ok(text.startsWith(`---\n${block}---\n`), name);
+    assert.ok(text.startsWith(`---\n${block}parallelizable: ${name === 'reviewer'}\n---\n`), name);
   }
 });
 
@@ -147,6 +184,7 @@ test(
         name,
         path: `node_modules/agentrite/roles/${name}.md`,
         description: fixtureDescription(name),
+        parallelizable: name === 'reviewer',
       })),
     );
   },
@@ -156,8 +194,8 @@ test('readRoles gives each of two roles that share a file that file and its desc
   const base = projectWith(testContext, { 'rules/both.md': '---\ndescription: Specifies and plans.\n---\n' });
   const roles = readRoles(base, { ...KIT_SETTINGS.roles, specifier: 'rules/both.md', planner: 'rules/both.md' });
   assert.deepEqual(roles.slice(0, 2), [
-    { name: 'specifier', path: 'rules/both.md', description: 'Specifies and plans.' },
-    { name: 'planner', path: 'rules/both.md', description: 'Specifies and plans.' },
+    { name: 'specifier', path: 'rules/both.md', description: 'Specifies and plans.', parallelizable: false },
+    { name: 'planner', path: 'rules/both.md', description: 'Specifies and plans.', parallelizable: false },
   ]);
 });
 
@@ -167,7 +205,7 @@ test('readRoles refuses a role file without front matter, naming the file and th
     message:
       'rules/reviewer.md has no front matter that a role file must open with. It must be a line ---, then either ' +
       'the line description: <text>, or the line description: >- followed by the text on lines indented by two ' +
-      'spaces, then a line ---',
+      'spaces, then optionally the line parallelizable: true or parallelizable: false, then a line ---',
   });
 });
 
@@ -183,6 +221,7 @@ test('readRoles gives the kit roles and then an extra role with its path and des
     name: 'auditor',
     path: 'rules/auditor.md',
     description: 'Audits a unit.',
+    parallelizable: false,
   });
 });
 
@@ -409,5 +448,17 @@ test('isWrapperBody is false for another opening, another closing, another body 
     ['', '', ''],
   ]) {
     assert.ok(!isWrapperBody(text, opening, closing), JSON.stringify(text));
+  }
+});
+
+// R10 of unit 0127: every role file of the kit and of extra-roles says whether it is parallelizable.
+test('each role file of the kit and of extra-roles holds parallelizable, true for the reviewer alone', () => {
+  const files = [...KIT_ROLE_NAMES.map((name) => `roles/${name}.md`), 'roles/review-merger.md'];
+  files.push('extra-roles/spec-reviewer.md', 'extra-roles/security-reviewer.md');
+  for (const file of files) {
+    const text = readFileSync(new URL(`../${file}`, import.meta.url), 'utf-8');
+    const result = parseRoleFrontMatter(text);
+    assert.equal(result.parallelizable, file === 'roles/reviewer.md', file);
+    assert.match(text.split('\n---\n')[0], /\nparallelizable: (true|false)$/, file);
   }
 });
