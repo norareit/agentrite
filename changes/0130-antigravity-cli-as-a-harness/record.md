@@ -19,5 +19,12 @@ timestamp: 2026-12-03T17:40:29Z
   `.agents/AGENTS.md` and an imported file in an untrusted directory, a custom agent in `.agents/agents/` as the main
   session, an unknown agent, `stream-json`, and a continued conversation. The human decided the latest release,
   checked, and the role through the opening words. Wrote `spec.md`. The status is `draft`
+- 2026-12-04T14:10:17Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, on the human's request brought the
+  spec in line with how the spec review of 0129 was settled: requirement 3 imports the process and the standards in use
+  with the notices of the other harnesses, requirement 4 starts a session with `--prompt-interactive` and a headless run
+  with `--print` and gives `--skip-permissions` for both, requirement 8 adds the label and that a project cannot hold a
+  version, requirement 14 keeps the trailer check as it is, requirement 15 makes `agy`'s own agents an exception,
+  requirement 18 is new for "Adding a harness", and requirement 19 tests what they add. The human decided that a version
+  a project holds is a limit. The status is `draft`
 
 ## Amendments

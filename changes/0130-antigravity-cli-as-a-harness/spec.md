@@ -43,7 +43,10 @@ human's, which offers the model `gemini-4-hydrogen`:
   lists, none by default, and that an unknown tool name may make it hang. A custom agent without `tools` could not run
   a command. Its own agents are `research`, `browser` and `self`. An unknown agent exits `1` with
   `unknown agent "<name>" (available: ...)`
-* **Headless runs.** `agy -p <prompt>` runs headless. `--output-format json` prints one object with
+* **Sessions and headless runs.** `agy` alone starts a session, and `--prompt-interactive`, or `-i`, starts one with
+  a prompt already sent. `--print`, or `-p`, runs one prompt headless, and `--prompt` is another name for `--print`,
+  not for a session. `--dangerously-skip-permissions` approves every tool, by its help in both. `--print-timeout`
+  limits a headless turn. `agy -p <prompt>` runs headless. `--output-format json` prints one object with
   `conversation_id`, `status`, `response`, `error` and `usage`. `--output-format stream-json` prints one object per
   line: `{"event":"init","conversation_id":...}` first, then `step_update` objects with a `step_type` of
   `user_input`, `agent_response`, `tool` or `checkpoint`, a `state` of `ACTIVE` or `DONE` and, for a tool, `tool_info`
@@ -72,11 +75,15 @@ prompt, as Codex does, rather than through a wrapper that lists tools.
    for reading, searching and editing files and for running and following commands, each a name of the release the
    image holds, and the body every wrapper holds. `refresh` keeps a `model:` line a project pinned in its front
    matter. `research`, `browser` and `self` are `agy`'s own agents, which a role of a project cannot take
-3. `.agents/AGENTS.md` is `agy`'s instruction file. `init` writes it where it is missing, importing each file
-   `.agentrite/instructions.md` lists with a line `@[<label>](<path>)` relative to `.agents/`, and `init` and `refresh`
-   print for it what they print for the instruction files of the other harnesses
-4. `start.command` is `agy`, `start.skipPermissions` is `--dangerously-skip-permissions`, and the effort is given as
-   `--effort=<level>`. A run starts in a role through the opening words of its prompt, which name the role and its
+3. `.agents/AGENTS.md` is `agy`'s instruction file. `init` writes it where it is missing, importing the process and
+   the standards in use, by the paths the kit gives the other harnesses, each with a line `@[<label>](<path>)`
+   relative to `.agents/`. `init` and `refresh` print for it the notices they print for the instruction files of the
+   other harnesses: where the file is missing or does not import those paths, and where it imports the kit's
+   standards while the project uses standards of its own
+4. `start.command` is `agy`, and the effort is given as `--effort=<level>`. A session starts with the prompt through
+   `--prompt-interactive`, and a headless run with it through `--print`, in both so that `agy` cannot take the prompt
+   for an option. The option for `--skip-permissions` is `--dangerously-skip-permissions` in a session and in a
+   headless run alike. A run starts in a role through the opening words of its prompt, which name the role and its
    file, as for Codex
 5. A headless run of `agy` is `agy -p` with `--output-format stream-json`. The conversation is read from the
    `conversation_id` of the `init` line, and a later run of the same conversation continues it with
@@ -86,10 +93,12 @@ prompt, as Codex does, rather than through a wrapper that lists tools.
    with an error that says `agy` is not logged in, and does not wait for a code
 7. `--follow` shows each `tool` step of an `agy` run by its `tool_info.name` when it is `DONE`, and the final
    response. `refused` of an `agy` run is always empty
-8. The image of a project that names `agy` holds the latest `agy` release, checked against the SHA-512 of the vendor's
-   manifest, and the build fails when the check fails. A start prints a line when the host holds another version of
-   `agy` than the image. The agent of a run starts it as `agy`, and the binary is not under a directory mounted from
-   the host
+8. The image of a project that names `agy` holds the latest `agy` release when it is built, checked against the
+   SHA-512 of the vendor's manifest, and the build fails when the check fails. A project cannot hold a version of
+   `agy`, and "Holding a harness version" of `SANDBOX.md` says so. The image's label names the release it holds as
+   `agy@<version>`. A start does not build the image again for a newer release, which `--rebuild` brings, and prints a
+   line when the host holds another version of `agy` than the image. The agent of a run starts it as `agy`, and the
+   binary is not under a directory mounted from the host
 9. In the sandbox, `agy` does not update itself. A run started with `--skip-permissions` reads and writes `/work` and
    runs commands in it without a question
 10. `.gemini` in the agent's home is `agy`'s log directory, mounted from the project's log directory on the host as
@@ -100,9 +109,12 @@ prompt, as Codex does, rather than through a wrapper that lists tools.
     `www.googleapis.com` and `oauth2.googleapis.com`, each with its reason, in a project that names `agy`, and admits
     neither `play.googleapis.com` nor `lh3.googleusercontent.com` for it
 13. With `"bell": true`, `agy` in the sandbox rings the bell through the sandbox's bell script when its loop ends
-14. The sandbox's check of a commit message's trailers refuses any trailer `agy` adds of its own to a commit message
+14. The sandbox's check of a commit message's trailers is as before this unit. It refuses `Co-Authored-By` in any
+    case already, and no other trailer that `agy` adds is known
 15. In a project that does not name `agy`, nothing changes: the files `init` and `refresh` write, the image, the
-    allowlist, the mounts and what a start prints
+    allowlist, the mounts and what a start prints. The one exception is the names `research`, `browser` and `self`,
+    which a role is refused in every project, whatever harnesses it names, as the own agents of the other harnesses
+    are
 16. This repository's own files at its root are as before this unit: its `agentrite.json` does not name `agy`, and the
     root holds no `.agents/`
 17. The places of "Adding a harness" outside the module name `agy` where they name each harness, as requirement 18 of
@@ -110,10 +122,15 @@ prompt, as Codex does, rather than through a wrapper that lists tools.
     forbid its credentials in other software and sharing a subscription, and that telemetry is turned off in the
     account, with `/config` in an interactive `agy`. `SANDBOX.md` names `agy`'s log directory and login, its hosts,
     and that the image holds the latest release and not the host's version
-18. The tests cover `agy` as the existing tests cover the other harnesses: its module's own readings, its command
+18. "Adding a harness" of `CONTRIBUTING.md` says that a harness whose vendor publishes only its latest release with a
+    checksum may be installed at the latest when the image is built, as `agy` is, without a version a project holds
+    or the host's, and what the contract asks of such a harness
+19. The tests cover `agy` as the existing tests cover the other harnesses: its module's own readings, its command
     lines, its wrapper as written, recognized and refreshed, its instruction file in `init` and `refresh`, its
     headless readings of the lines printed above, its version read from `1.5.23`, the check of the download, the line
-    a start prints for another version on the host, and the sandbox's cases that go over `HARNESSES`
+    a start prints for another version on the host, the option of `--skip-permissions` in a session and in a headless
+    run, the refusal of `research`, `browser` and `self` as a role's name in a project that does not name `agy`, and
+    the sandbox's cases that go over `HARNESSES`, the label among them
 
 ## Decisions
 
@@ -122,6 +139,15 @@ prompt, as Codex does, rather than through a wrapper that lists tools.
   pattern, without a checksum, and could break without notice. The cost is that the image's `agy` may differ from the
   host's, which a start says, and that a rebuild may bring a newer `agy` than the one the developer tried. Unit
   `0027-harness-versions-follow-the-host` made the other harnesses follow the host; `agy` is the exception
+* **No version a project holds, as a limit.** The human decided that the image holds the latest release, so neither
+  a project's build argument nor a newer release rebuilds it: a start that rebuilt the image for every release
+  would need the network at each start, which the sandbox does not. "Adding a harness" makes it the rule for any
+  harness whose vendor publishes only its latest release with a checksum
+* **`research`, `browser` and `self` are refused everywhere.** The kit refuses the name of any harness's own agent as
+  a role's in every project, so that a project can name a harness later without renaming a role. A project with a
+  role of one of these names is refused once this unit is in the kit, whether it names `agy` or not, and renames the
+  role. `research` is a name a project may well have given a role, and the refusal names the harness, so the
+  developer sees why
 * **A role through the opening words, as for Codex.** The human chose it over starting the main session as a custom
   agent. A custom agent has only the tools its file lists, and a tool name the release does not know may make it hang,
   so a wrapper that a run starts as would tie every run to a list of tool names that changes with the releases. The
