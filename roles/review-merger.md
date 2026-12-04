@@ -3,6 +3,7 @@ description: >-
   Merges the source reviews of a round into one review, so that every round ends in exactly one review. It saves the
   merged review, appends one entry to the unit's record.md and commits it alone, and changes nothing else under review.
   Use directly after the reviewers whose reviews it merges. Dispatch it with the unit directory.
+parallelizable: false
 ---
 
 # Review-merger
@@ -61,13 +62,12 @@ role file gives them.
 
 ## Record that you merged
 
-As your last act, append one entry to the unit's `record.md`, written as `process.md` says of an entry, and commit it
-alone, as the reviewer commits its entry. The text of the entry, after the variant's phrase on a variant's branch,
-opens with ``merged the reviews of the unit at `<commit>` ``, with the commit the newest of your source reviews names.
-It holds exactly one sentence that is `Blocking findings: none.` or `Blocking findings: ` followed by the labels of
-every blocking merged finding, each in backticks, separated by a comma and a space, and a full stop. It names the
-merged file, the files of the source reviews and those you left out. A command reads that form, so the entry is
-written so, as in this one:
+As your last act, write one entry to the unit's `record.md`, as `process.md` says of an entry, and commit it alone, as
+the reviewer commits its entry. The text of the entry opens with ``merged the reviews of the unit at `<commit>` ``, with
+the commit the newest of your source reviews names. It holds exactly one sentence that is `Blocking findings: none.` or
+`Blocking findings: ` followed by the labels of every blocking merged finding, each in backticks, separated by a comma
+and a space, and a full stop. It names the merged file, the files of the source reviews and those you left out. A
+command reads that form, so the entry is written so, as in this one:
 
 ```markdown
 - 2026-11-22T14:30:00Z [Claude Code, anthropic/claude-opus-5-5] as the review-merger, merged the reviews of the unit at
@@ -76,7 +76,6 @@ written so, as in this one:
   `review-2026-11-22T140000Z-openai-gpt-6.2-sol.md` and `review-2026-11-22T141500Z-anthropic-claude-opus-5-5.md`
 ```
 
-On a variant's branch the text opens with ``on the variant `opus`, `` and then the same. Do not edit an entry that is
-already there. The entry belongs under `## Log` while the unit is not frozen, and under `## Amendments` once it is.
-Commit it as the reviewer commits its entry, `record.md` alone, with the message `<prefix> Record the merge of
-<commit>`.
+Do not edit an entry that is already there. The entry belongs under `## Log` while the unit is not frozen, and under
+`## Amendments` once it is. Commit it as the reviewer commits its entry, with `--message "Record the merge of
+<commit>"`.

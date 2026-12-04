@@ -11,9 +11,10 @@ takes.
 | `npx agentrite refresh`                                                                                                                                       | Brings the kit's files in a project up to date                 | [agentrite refresh](#agentrite-refresh)         |
 | `npx agentrite roles [--json]`                                                                                                                                | Lists the roles of the project                                 | [agentrite roles](#agentrite-roles)             |
 | `npx agentrite units [<number>] [--open \| --status <status>] [--kind <kind>] [--limit <count>] [--json]`                                                     | Lists the units of `changes/`, with their status               | [agentrite units](#agentrite-units)             |
-| `npx agentrite approve <unit>`                                                                                                                                | Approves a unit and commits its `record.md`                    | [agentrite approve](#agentrite-approve)         |
-| `npx agentrite cancel <unit> --reason <text> [--by <unit>]`                                                                                                   | Cancels a unit and commits its `record.md`                     | [agentrite cancel](#agentrite-cancel)           |
-| `npx agentrite complete <unit>`                                                                                                                               | Sets a unit to implemented and commits its `record.md`         | [agentrite complete](#agentrite-complete)       |
+| `npx agentrite log <unit> --author <author> [--role <role>] --text <text> (--message <subject> \| --no-commit)`                                               | Writes an entry of `## Log` in a unit's `record.md`            | [agentrite log](#agentrite-log)                 |
+| `npx agentrite approve <unit>`                                                                                                                                | Approves a unit and commits its `record.md` under the lock     | [agentrite approve](#agentrite-approve)         |
+| `npx agentrite cancel <unit> --reason <text> [--by <unit>]`                                                                                                   | Cancels a unit and commits its `record.md` under the lock      | [agentrite cancel](#agentrite-cancel)           |
+| `npx agentrite complete <unit>`                                                                                                                               | Sets a unit implemented, committing `record.md` under the lock | [agentrite complete](#agentrite-complete)       |
 | `npx agentrite run <role> <harness> <unit> [--prompt <text>] [--model <id>] [--effort <level>] [--headless] [--skip-permissions] [-- <harness arguments...>]` | Starts a harness as one of the roles, for one unit             | [agentrite run](#agentrite-run)                 |
 | `npx agentrite orchestrate <unit> [--definition <file>] [--resume [--prompt <text>]] [--skip-permissions] [--follow]`                                         | Takes an approved unit through its roles                       | [agentrite orchestrate](#agentrite-orchestrate) |
 | `npx agentrite runs [<number>] [--limit <count>] [--json]`                                                                                                    | Lists the runs of the orchestrator and their state             | [agentrite runs](#agentrite-runs)               |
@@ -344,6 +345,86 @@ not take.
 It exits with `0`, `1` when it refuses or fails, and `2` for a wrong argument, as [Exit statuses](#exit-statuses)
 says.
 
+## agentrite log
+
+```sh
+npx agentrite log <unit> --author <author> [--role <role>] --text <text> (--message <subject> | --no-commit)
+```
+
+Writes one entry of `## Log` in a unit's `record.md`, from the project root, on the branch checked out. It is the way
+every entry of `## Log` is written, but for those that `approve`, `cancel` and `complete` write. It reads the unit's
+`record.md`, `agentrite.json` and what git gives of the repository, and asks nothing.
+
+The entry is added directly after the last entry of `## Log`, or directly after the heading when `## Log` holds no
+entry, and nothing else of `record.md` changes, its front matter and `## Amendments` among it. It holds the instant
+the command runs, in UTC, `[<author>]`, `as the <role>, ` when `--role` is given, ``on the variant `<name>`, `` when
+the branch checked out is a variant's, and the text:
+
+```text
+- 2026-12-03T22:51:07Z [Claude Code, anthropic/claude-opus-5-5] as the reviewer, on the variant `opus`, reviewed the
+  unit at `1a2b3c4` in full. Blocking findings: none.
+```
+
+The entry is wrapped at 120 characters, at spaces, with each line after the first indented by two spaces. A word longer
+than a line is not broken. The command writes the text as it is given, and changes neither the status nor any other
+field of the front matter, which stay edits by hand, and writes no entry of `## Amendments`.
+
+With `--message`, the command commits `record.md` alone, on the branch checked out, with the prefix of the unit's
+commits, as `feature-0127`, a space and the subject as its message. It adds the entry to each of the three versions of
+`record.md`, and to nothing else of them: the commit holds `record.md` as the commit checked out holds it, with the
+entry, the index holds it as the index held it, with the entry, and the working tree holds it as the working tree held
+it, with the entry. A change of `record.md` staged before the command stays staged, and one only in the working tree
+stays there, and neither is in the commit. Whatever else the working tree or the index holds is left as it was. The
+commit is made as any `git commit` of the developer is, with their identity and the repository's hooks, the
+`commit-msg` hook of the kit among them. When the commit fails, as when a hook refuses it, `record.md` and the index
+are as they were before the command, what git printed goes to standard error, and the command exits 1.
+
+With `--no-commit`, the command adds the entry to the working tree's `record.md` alone and commits nothing, so that the
+caller commits it with other changes.
+
+Calls of `log`, and calls of `approve`, `cancel` and `complete`, in one working tree run one after another under one
+lock, the file `agentrite-record.lock` in the git directory of the working tree. A call that finds another under way
+waits until it has ended, and then reads `record.md` as the other left it. A call that has waited 60 seconds refuses,
+writes nothing and commits nothing, and its message names the lock and says to remove it when no other call runs. An
+edit of `record.md` by hand while a call runs is not covered by the lock.
+
+On success it prints one line, the file, the branch and the commit by its short hash and its message, or that nothing
+was committed, and exits 0. It pushes nothing.
+
+```text
+changes/0127-x/record.md: logged on feature-0127-x, in 1b191d2 feature-0127 Record the review
+```
+
+It prints nothing on standard output, writes nothing, commits nothing and exits 1 when:
+
+* `agentrite.json` is missing or is not valid
+* `--role` names no role of `roles` in `agentrite.json`
+* the project root is in no git repository, or no branch is checked out, as on a detached `HEAD`
+* `changes/` holds no directory for the unit, or more than one for its digits
+* the unit's `record.md` is missing, or has no `status` field, no `kind` field or no `## Log` heading, or gives a kind
+  that is not `feature`, `bug` or `task`. The line names the file and what is wrong
+* the unit's status is `implemented` or `cancelled`. The line says that an entry of a frozen unit is an amendment,
+  written by hand under `## Amendments`
+* with `--message`, `record.md`, with a `## Log` heading, is missing from the commit checked out or from the index, as
+  for a unit whose record is staged and not yet committed. The line names the version
+* the lock is not free after 60 seconds, as said above
+
+With no `<unit>`, a second one, `--` or an option it does not take, an option given twice or without its value, both or
+neither of `--message` and `--no-commit`, no `--author` or no `--text`, a value that is empty or holds a line break, or
+an `--author` that holds `]`, it prints what is wrong, then its usage, and exits 2.
+
+| Argument or option    | What it is                                                                                          |
+|-----------------------|-----------------------------------------------------------------------------------------------------|
+| `<unit>`              | A directory of `changes/`, by its name, with or without `changes/` before it, or by its four digits |
+| `--author <author>`   | Required. Who made the entry, in square brackets: harness, provider and model, or `human`           |
+| `--role <role>`       | The role the author acts in, a role of `agentrite.json`. Left out for an entry of no role           |
+| `--text <text>`       | Required. The text of the entry, one line, after the author, the role and the variant               |
+| `--message <subject>` | Commits `record.md` alone, with the unit's prefix and this subject. Not with `--no-commit`          |
+| `--no-commit`         | Commits nothing. Not given with `--message`                                                         |
+
+Each option that takes a value is also taken as `--name=<value>`. It exits with `0`, `1` when it refuses or fails, and
+`2` for a wrong argument, as [Exit statuses](#exit-statuses) says.
+
 ## agentrite approve
 
 ```sh
@@ -370,6 +451,9 @@ identity and the repository's hooks, the `commit-msg` hook of the kit among them
 hook refuses it, `record.md` and the index are as they were before the command, what git printed goes to standard
 error, and the command exits 1.
 
+It runs under the lock of the records that `agentrite log` describes, and waits for another call of `log`, `approve`,
+`cancel` or `complete` in the working tree to end before it reads `record.md`.
+
 On success it prints one line, the unit's directory, the new status and the commit by its short hash and its message,
 and exits 0. It pushes nothing and makes no branch.
 
@@ -391,6 +475,8 @@ It prints nothing on standard output, writes nothing, commits nothing and exits 
 * a file of the unit's directory differs from what the commit checked out holds: changed, staged, or not tracked. The
   line names each file with its state, and says that the human approves what is committed, so that the files are
   committed first
+* the lock of the records is not free after 60 seconds. The line names the lock and says to remove it when no other
+  call of `log`, `approve`, `cancel` or `complete` runs
 
 With no `<unit>`, a second one, or an option, it prints what is wrong, then its usage, and exits 2.
 
@@ -440,6 +526,9 @@ commit is made as any `git commit` of the developer is, with their identity and 
 `commit-msg` hook of the kit among them. When the commit fails, as when a hook refuses it, `record.md` and the index
 are as they were before the command, what git printed goes to standard error, and the command exits 1.
 
+It runs under the lock of the records that `agentrite log` describes, and waits for another call of `log`, `approve`,
+`cancel` or `complete` in the working tree to end before it reads `record.md`.
+
 On success it prints one line, the unit's directory, the new status, the branch and the commit by its short hash and
 its message, and exits 0. It pushes nothing.
 
@@ -465,6 +554,8 @@ It prints nothing on standard output, writes nothing, commits nothing and exits 
 * a file of the unit's directory differs from what the commit checked out holds: changed, staged, or not tracked. The
   line names each file with its state, and says that the human cancels what is committed, so that the files are
   committed or discarded first
+* the lock of the records is not free after 60 seconds. The line names the lock and says to remove it when no other
+  call of `log`, `approve`, `cancel` or `complete` runs
 
 With no `<unit>`, a second one, no `--reason`, a `--reason` or a `--by` without its value or given twice, a `--reason`
 that is empty once its white space and final full stop are removed or that holds a line break, or an option it does not
@@ -571,6 +662,9 @@ repository's hooks, the `commit-msg` hook of the kit among them. When the commit
 `record.md` and the index are as they were before the command, what git printed goes to standard error, and the command
 exits 1.
 
+It runs under the lock of the records that `agentrite log` describes, and waits for another call of `log`, `approve`,
+`cancel` or `complete` in the working tree to end before it reads `record.md`.
+
 On success it prints one line, the unit's directory, the new status, the branch and the commit by its short hash and
 its message, and exits 0:
 
@@ -603,6 +697,8 @@ for the first of these that holds, in this order:
   message names each file with its state, and says that the human completes what is committed, so that the files are
   committed or discarded first
 * the change check fails on the repository. The message gives what the check reported
+* the lock of the records is not free after 60 seconds. The message names the lock and says to remove it when no other
+  call of `log`, `approve`, `cancel` or `complete` runs
 * the run of the branch checked out has no review. The message names the run, the unit's branch or the variant, and
   says that the reviewer reviews the unit first
 * a source review of the run stands after the last review, or the run holds a source review and no last review. The

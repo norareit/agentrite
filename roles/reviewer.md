@@ -4,6 +4,7 @@ description: >-
   response. It appends one entry to the unit's record.md saying that it reviewed and commits it alone, and changes
   nothing else under review. Use once the implementation is committed. Dispatch it with the unit directory; it produces
   its own diff and runs the suites itself.
+parallelizable: true
 ---
 
 # Reviewer
@@ -151,8 +152,8 @@ changes what the human is agreeing to.
 
 ## Record that you reviewed
 
-A review that nobody records did not happen as far as the project history is concerned. So, as your last act, append one
-entry to the unit's `record.md`, written as `process.md` says of an entry, and commit it. It gives:
+A review that nobody records did not happen as far as the project history is concerned. So, as your last act, write one
+entry to the unit's `record.md`, as `process.md` says of an entry, and commit it. It gives:
 
 * The unit and the **commit** you reviewed. A branch name does not say what was seen, and the default branch moves
 * Whether the review was a delta or a full one, and for a delta the commit it was taken from, so that the next
@@ -161,11 +162,11 @@ entry to the unit's `record.md`, written as `process.md` says of an entry, and c
 * Nothing about outcomes. What becomes of a finding is the implementer's to record and, for a proposed decline, the
   human's to decide. An entry that grades your own findings turns your opinion into the project's history
 
-The text of the entry, after the variant's phrase on a variant's branch, opens with ``reviewed the unit at `<commit>`
-``, with the commit by its hash, of 7 to 40 lowercase hexadecimal characters, in backticks, and holds exactly one
-sentence that is `Blocking findings: none.` or `Blocking findings: ` followed by the labels of the blocking findings
-still open after your review, each in backticks, separated by a comma and a space, and a full stop. A command reads that
-form, so the entry is written so, as in this one:
+The text of the entry opens with ``reviewed the unit at `<commit>` ``, with the commit by its hash, of 7 to 40
+lowercase hexadecimal characters, in backticks, and holds exactly one sentence that is `Blocking findings: none.` or
+`Blocking findings: ` followed by the labels of the blocking findings still open after your review, each in backticks,
+separated by a comma and a space, and a full stop. A command reads that form, so the entry is written so, as in this
+one:
 
 ```markdown
 - 2026-11-22T14:02:11Z [OpenCode, openai/gpt-6.2-sol] as the reviewer, reviewed the unit at `1a2b3c4` as a delta review
@@ -173,20 +174,10 @@ form, so the entry is written so, as in this one:
   `.reviews/0042-a-unit/review-2026-11-22T140100Z.md`. Did not verify the behavior of the harness
 ```
 
-On a variant's branch the text opens with ``on the variant `opus`, `` and then the same.
-
-Append it. Do not edit an entry that is already there, and do not put your findings in it, only the name of the file
+Do not edit an entry that is already there, and do not put your findings in it, only the name of the file
 that holds them. The entry belongs under `## Log` while the unit is not frozen, and under `## Amendments` once it is.
 
 Commit the entry, so that the review leaves the working tree as it found it. An entry left for whoever commits next
-is not committed after the last review of a unit, when nobody commits anything. Before you append the entry, check
-that `record.md` holds no uncommitted change, with `git status --porcelain -- <record.md>`:
-
-* When it prints nothing, append the entry and commit `record.md` alone with `git commit --only <record.md>`, on the
-  branch you reviewed, with the message `<prefix> Record the review of <commit>`, where `<prefix>` is the prefix of
-  the unit's commits, as `feature-0012`, and `<commit>` is the commit you reviewed. `--only` keeps whatever else is
-  staged or changed out of the commit, so that it holds your entry and nothing else. The findings file is under the
-  ignored `.reviews/` and is not committed
-* When it prints a line, `record.md` holds changes of another. Append your entry and commit nothing, since committing
-  would put another's work under your commit. Say in your response that your entry is left uncommitted, and that it
-  is because `record.md` held uncommitted changes of another when you came to append it
+is not committed after the last review of a unit, when nobody commits anything. Write it with
+`--message "Record the review of <commit>"`, where `<commit>` is the commit you reviewed, which commits `record.md`
+alone, on the branch you reviewed. The findings file is under the ignored `.reviews/` and is not committed.

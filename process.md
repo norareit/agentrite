@@ -97,6 +97,12 @@ Every entry under `## Log` and under `## Amendments` of `record.md` is a list it
 The entries of a section follow one another with no blank line between them, and a new one goes directly after the
 last of its section.
 
+Every entry of `## Log` is written with `npx agentrite log <unit> --author <author> [--role <role>] --text <text>`,
+with `--message <subject>` to commit it alone or `--no-commit` to commit it with other changes, by an agent and by the
+human alike, but for those that `approve`, `cancel` and `complete` write. `<author>` is what goes in the square
+brackets. The command adds the timestamp, `as the <role>` and, on a variant's branch, the variant's phrase, so the
+text holds none of them. An entry of `## Amendments` is written by hand, and names the variant as above.
+
 A unit that is built goes through `draft`, `approved`, `in-progress` and `implemented`, in that order, and may
 instead end as `cancelled` from any of the first three. `approved` says the human approved the spec, or for a task
 its record. An approved unit may be built: a task always, a bug with a `plan.md` or a log entry that it needs no

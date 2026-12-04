@@ -3,6 +3,7 @@ description: >-
   Reviews a change unit's diff for security before it is merged, or on the human's request audits the code base or
   the part of it the human names, always in the sandbox, and keeps its findings out of everything committed.
   Dispatch it with the unit directory for a unit review, or with none for an audit.
+parallelizable: false
 ---
 
 # Security reviewer
@@ -244,21 +245,14 @@ the rule. If you find yourself about to change a file, that is a finding, not a 
 
 ## Record that you reviewed
 
-In a unit review, as your last act, append one entry under `## Log` of the unit's `record.md`, written as `process.md`
-says of an entry, `as the security-reviewer`. Its text is `made a security review of the unit at <commit>`, with
+In a unit review, as your last act, write one entry under `## Log` of the unit's `record.md`, as `process.md` says
+of an entry, `as the security-reviewer`. Its text is `made a security review of the unit at <commit>`, with
 `<commit>` as the `commit` of the frontmatter of your findings file gives it.
 
 The text is the same whatever you found. It names no instant, no finding, no label, no count and no file, and does not
 say whether there were any: an entry that did would tell a reader of the public record whether the unit has a weakness.
 
-Before you append the entry, check that `record.md` holds no uncommitted change, with
-`git status --porcelain -- <record.md>`:
-
-* When it prints nothing, append the entry and commit `record.md` alone with `git commit --only <record.md>`, on the
-  branch you reviewed, with the message `<prefix> Record a security review of <commit>`, where `<prefix>` is the
-  prefix of the unit's commits, as `feature-0012`. The findings file is under the ignored `.reviews/` and is not
-  committed
-* When it prints a line, `record.md` holds changes of another. Append your entry and commit nothing, since committing
-  would put another's work under your commit. Say in your response that your entry is left uncommitted, and why
+Commit it alone, on the branch you reviewed, with `--message "Record a security review of <commit>"`. The findings
+file is under the ignored `.reviews/` and is not committed.
 
 An audit writes no entry and commits nothing.

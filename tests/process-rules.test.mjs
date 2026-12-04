@@ -55,3 +55,28 @@ test('process.md gives the frontmatter and the name of the file of a review, and
   assert.ok(text.includes('`<prefix>-<instant>-<model>.md`'), 'process.md does not give the name of a review file');
   assert.ok(text.includes('that is not a source review'), 'process.md does not define the last review as no source');
 });
+
+// R6 and R7 of unit 0127: every entry of `## Log` is written with the command, so no role file says how.
+test('process.md says that every entry of the log is written with npx agentrite log', () => {
+  const text = readFileSync(processDocument, 'utf-8').replace(/\s+/g, ' ');
+  assert.ok(text.includes('Every entry of `## Log` is written with `npx agentrite log <unit>'), 'the rule is missing');
+});
+
+const HAND_WRITING = /git commit --only|git status --porcelain|append (one|the) entry/;
+
+test('no role file says to append an entry by hand, or how to commit one with git', () => {
+  const files = [
+    ...markdownFilesIn(join(repositoryRoot, 'roles')),
+    ...markdownFilesIn(join(repositoryRoot, 'extra-roles')),
+  ];
+  const offenders = files
+    .filter((file) => HAND_WRITING.test(readFileSync(file, 'utf-8')))
+    .map((file) => relative(repositoryRoot, file));
+  assert.deepEqual(offenders, []);
+});
+
+test('## Log of the template of a record holds no entry', () => {
+  const template = readFileSync(join(repositoryRoot, 'templates', 'changes', 'record.md'), 'utf-8');
+  const log = template.slice(template.indexOf('## Log'), template.indexOf('## Amendments'));
+  assert.equal(log.trim(), '## Log');
+});

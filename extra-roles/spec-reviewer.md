@@ -3,6 +3,7 @@ description: >-
   Reviews the spec of a draft change unit, or the record of a draft task, before the human approves it, and reports
   its findings. It changes nothing but its findings file and its one entry in the unit's record.md. Use once the
   specifier has written the unit. Dispatch it with the unit directory.
+parallelizable: false
 ---
 
 # Spec reviewer
@@ -118,7 +119,7 @@ that commit cannot be found, say so and ask, rather than falling back to a full 
 
 ## Record that you reviewed
 
-As your last act, append one entry under `## Log` of the unit's `record.md`, written as `process.md` says of an entry,
+As your last act, write one entry under `## Log` of the unit's `record.md`, as `process.md` says of an entry,
 `as the spec-reviewer`. It gives:
 
 * That you reviewed, whether fully or as a delta, and for a delta the commit it was taken from
@@ -127,8 +128,7 @@ As your last act, append one entry under `## Log` of the unit's `record.md`, wri
 * Nothing about outcomes. Whether a finding is accepted is the human's decision, and an entry that grades your own
   findings turns your opinion into the project's history
 
-Append it. Do not edit an entry that is already there, and do not put your findings in it.
+Do not edit an entry that is already there, and do not put your findings in it.
 
-Commit the entry alone on the default branch, as `process.md` says of what is written before the approval, with a
-message that opens with the unit's prefix, as `feature-0012`. The findings file is not committed: `.reviews/` is
-ignored.
+Commit the entry alone on the default branch, as `process.md` says of what is written before the approval, with
+`--message` and a subject, as `Record the spec review`. The findings file is not committed: `.reviews/` is ignored.

@@ -2,6 +2,7 @@
 description: >-
   Builds an approved change unit and keeps its documents true. Use once the unit is approved, with its plan where its
   kind needs one. Dispatch it with the unit directory.
+parallelizable: false
 ---
 
 # Implementer
@@ -62,9 +63,9 @@ The reviewer returns findings and does not edit files, so applying them is yours
 * Apply a finding you agree with as part of the unit, by hand as in a step of the orchestrator, unless the human
   decided otherwise, and record its outcome
 * Answer a finding you disagree with as a proposed decline, so that pushing back is visible and argued rather than
-  silent. Write one entry for each such finding, by hand as in a step of the orchestrator, beside the `declines` of
-  the step's outcome. After the variant's phrase on a variant's branch, its text opens with
-  ``proposed to decline `<label>`: ``, with the finding's label, and then gives the reason, as in this one:
+  silent. Write one entry for each such finding, as in a step of the orchestrator, beside the `declines` of the step's
+  outcome. Its text opens with ``proposed to decline `<label>`: ``, with the finding's label, and then gives the
+  reason, as in this one:
 
   ```markdown
   - 2026-11-22T14:20:00Z [Claude Code, anthropic/claude-opus-5-5] as the implementer, proposed to decline `C2`: its
@@ -73,10 +74,9 @@ The reviewer returns findings and does not edit files, so applying them is yours
 
 * Only the human turns a proposed decline into a decision. Until they do, the finding is open, and a later review
   treats only the recorded decision as settled, never the proposal
-* The human's decision on a proposed decline is an entry of `[human]`, and names no role. After the variant's phrase
-  on a variant's branch, its text opens with ``decided the proposed decline of `<label>`: ``, with the label of the
-  proposed decline, followed by `declined` when the finding is declined or `to be fixed` when it is to be applied, as
-  in this one:
+* The human's decision on a proposed decline is an entry of `[human]`, and names no role. Its text opens with
+  ``decided the proposed decline of `<label>`: ``, with the label of the proposed decline, followed by `declined` when
+  the finding is declined or `to be fixed` when it is to be applied, as in this one:
 
   ```markdown
   - 2026-11-22T14:35:00Z [human] on the variant `opus`, decided the proposed decline of `C2`: to be fixed
