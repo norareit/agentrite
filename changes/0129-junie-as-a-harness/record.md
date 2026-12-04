@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: in-progress
+status: implemented
 timestamp: 2026-12-03T17:40:29Z
 ---
 
@@ -207,5 +207,6 @@ timestamp: 2026-12-03T17:40:29Z
   `.reviews/0129-junie-as-a-harness/review-2026-12-04T200754Z-openai-gpt-6.2-sol.md`. Independently ran `npm test`:
   2373 passed, 0 failed, 2 skipped. The change and whitespace checks passed, and the vendor's live feed resolved to
   `4231.3` for both Linux architectures. Did not repeat the authenticated run or inspect its session files
+- 2026-12-04T20:13:34Z [human] set the unit to implemented, on the review at `bec5826bca0b`. The status is `implemented`
 
 ## Amendments
