@@ -104,6 +104,7 @@ import {
 } from './agentrite-orchestrate.mjs';
 import {
   askAgainRequest,
+  GROUP_REQUEST,
   MERGED_REVIEW_REQUEST,
   MERGER_FINDINGS_REQUEST,
   outcomeRequest,
@@ -2448,6 +2449,7 @@ async function runStep(root, directory, skipPermissions, words, planned, grouped
   const start = headless.arguments(session);
   const own = step.prompt === undefined ? [] : [step.prompt];
   const merging = [
+    ...(planned.grouped ? [GROUP_REQUEST] : []),
     ...(merged ? [MERGED_REVIEW_REQUEST] : []),
     ...(step.role === REVIEW_MERGER ? [MERGER_FINDINGS_REQUEST] : []),
   ];
@@ -2504,17 +2506,16 @@ function withSessionOfForm(planned, result) {
 }
 
 /**
- * Passes `SIGINT`, `SIGTERM` and `SIGHUP` on to the process group of the step that runs, which a step in a group of
+ * Passes `SIGINT`, `SIGTERM` and `SIGHUP` on to the process group of every step that runs, which a step in a group of
  * its own no longer gets from the terminal, and then ends the command by the same signal, as it ended before steps
  * had a group of their own. With its listener gone, the signal sent to the command itself takes its default action.
  *
- * @param {() => number | undefined} running the group of the step that runs, or `undefined` between steps
+ * @param {() => number[]} running the groups of the steps that run, none between steps
  */
 function passSignalsOn(running) {
   for (const signal of /** @type {const} */ (['SIGINT', 'SIGTERM', 'SIGHUP'])) {
     process.once(signal, () => {
-      const group = running();
-      if (group !== undefined) signalGroup(group, signal);
+      for (const group of running()) signalGroup(group, signal);
       process.kill(process.pid, signal);
     });
   }
@@ -2706,7 +2707,7 @@ async function runPrepared(root, prepared, { skipPermissions, follow, prompt: wo
   const records = recordDirectory(process.env, homedir());
   const record = join(records, recordName(realpathSync(resolve(root, runDirectory))));
   const output = (follow ? framedOutput : plainOutput)((text) => process.stdout.write(text));
-  /** @type {Running | undefined} */ let running;
+  /** @type {Map<number, Running>} */ const running = new Map();
   // The first check of the run's directory that failed. The heartbeat and the followed lines drop their own
   // failures, so a failure there is kept here, ends the step that runs, and is thrown by the next write.
   /** @type {Error | undefined} */ let failure;
@@ -2717,7 +2718,7 @@ async function runPrepared(root, prepared, { skipPermissions, follow, prompt: wo
     } catch (error) {
       failure = /** @type {Error} */ (error);
       // Ended as a step past its time limit is, so that a step that ignores SIGTERM is ended too.
-      running?.end();
+      for (const step of running.values()) step.end();
       throw failure;
     }
   };
@@ -2729,9 +2730,12 @@ async function runPrepared(root, prepared, { skipPermissions, follow, prompt: wo
     stepFileName(definition, planned.number, planned.step.role, kind);
   const sessions = prepared.sessions.map((session) => ({ ...session }));
   /** @type {object | null} */ let at = null;
+  // The place of each step of a group that runs, by its number, in the form of `at`.
+  /** @type {Map<number, object>} */ const runningAt = new Map();
   // The record holds the digests of the bytes written, taken of what is written and not of a file read back.
   const writeState = (/** @type {object | null} */ ended) => {
-    const held = { unit: directory, definition: path, branch, resumes, at, sessions, ended };
+    const running = [...runningAt.values()];
+    const held = { unit: directory, definition: path, branch, resumes, at, running, sessions, ended };
     const content = `${JSON.stringify(held, null, 2)}\n`;
     write('state.json', content);
     mkdirSync(records, { recursive: true });
@@ -2742,16 +2746,18 @@ async function runPrepared(root, prepared, { skipPermissions, follow, prompt: wo
   try {
     write('definition.json', text);
     writeState(null);
-    passSignalsOn(() => running?.group);
-    /** @type {string | undefined} */ let responsePath;
-    /** @type {string | undefined} */ let errorPath;
+    passSignalsOn(() => [...running.values()].map(({ group }) => group));
+    /** @type {Map<number, string>} */ const responsePaths = new Map();
+    /** @type {Map<number, string>} */ const errorPaths = new Map();
     if (opening !== undefined) output.opening(opening);
     /** @type {import('./agentrite-orchestrate.mjs').Effects} */ const effects = {
       started(planned) {
-        const { number, item, round, index, asked } = planned;
-        at = { number, item, round: round ?? null, index: index ?? null, asked };
+        const { number, item, round, index, place, asked } = planned;
+        at = { number, item, round: round ?? null, index: index ?? null, place: place ?? null, asked };
+        // Only a step of a group runs beside another, so only it is listed as running.
+        if (planned.grouped) runningAt.set(number, at);
         writeState(null);
-        output.started(stepLine(planned));
+        output.started(stepLine(planned), planned.grouped);
       },
       run: (planned) => {
         checked();
@@ -2772,11 +2778,12 @@ async function runPrepared(root, prepared, { skipPermissions, follow, prompt: wo
           words,
           planned,
           (started) => {
-            running = started;
+            if (started === undefined) running.delete(planned.number);
+            else running.set(planned.number, started);
           },
           (items) => {
             const timed = timedItems(items, Date.now);
-            output.items(timed);
+            output.items(timed, planned.grouped ? planned.number : undefined);
             for (const item of timed) add(followedLine(item, instantOf(item.time)));
           },
         )
@@ -2796,20 +2803,21 @@ async function runPrepared(root, prepared, { skipPermissions, follow, prompt: wo
           if (known === undefined) sessions.push({ role, harness, model, session: result.session });
           else known.session = result.session;
         }
-        responsePath = undefined;
-        errorPath = undefined;
+        responsePaths.delete(planned.number);
+        errorPaths.delete(planned.number);
         if (result.errors.length > 0) {
           write(fileOf(planned, 'error.txt'), `${result.errors.join('\n')}\n`);
-          errorPath = join(runDirectory, fileOf(planned, 'error.txt'));
+          errorPaths.set(planned.number, join(runDirectory, fileOf(planned, 'error.txt')));
         }
         if (reading.kind === 'outcome') {
           write(fileOf(planned, 'outcome.json'), `${reading.text}\n`);
         } else if (result.response !== undefined) {
           write(fileOf(planned, 'response.md'), result.response);
-          responsePath = join(runDirectory, fileOf(planned, 'response.md'));
+          responsePaths.set(planned.number, join(runDirectory, fileOf(planned, 'response.md')));
         }
+        runningAt.delete(planned.number);
         writeState(null);
-        output.ended(stepLine(planned, entry));
+        output.ended(stepLine(planned, entry), planned.grouped);
       },
     };
     const { ran, end, unfixed } = await orchestrate(definition, effects, from);
@@ -2817,12 +2825,15 @@ async function runPrepared(root, prepared, { skipPermissions, follow, prompt: wo
     const status = exitStatus(end);
     stopHeartbeat();
     writeState({ status, line: endLine(end), error: endError(end) });
+    const last = /** @type {number} */ (ran.at(-1)?.planned.number);
+    const stopped = end.kind === 'complete' ? last : end.ran.planned.number;
     output.report(
       endReport(ran, end, unfixed, {
         runDirectory,
         unitDirectory: directory,
-        responsePath,
-        errorPath,
+        responsePath: responsePaths.get(last),
+        errorPath: errorPaths.get(stopped),
+        responsePaths,
         skipPermissions,
       }),
     );

@@ -16,16 +16,18 @@ import { optionError } from './agentrite-run.mjs';
  *   item: number,
  *   round: { at: number, of: number } | undefined,
  *   index: number | undefined,
+ *   place: number | undefined,
+ *   grouped: boolean,
  *   step: Step,
  *   session: string | undefined,
  *   asked: boolean,
  *   rerun: boolean,
  *   merged: boolean,
- * }} Planned A step about to run: its number in the order the steps run, its item of the definition, its round and
- *   its place among the steps of a repeat, the session it continues, whether it is an ask again, which asks the
- *   step before it, in its session, for the outcome its final response did not hold, whether it is the rerun
- *   that a resume starts with, of the step that stopped the run it resumes, and whether the review-merger merges
- *   its review
+ * }} Planned A step about to run: its number in the order the steps start, its item of the definition, its round and
+ *   its place among the items of a repeat, its place in a group and whether it is in one, the session it continues,
+ *   whether it is an ask again, which asks the step before it, in its session, for the outcome its final response did
+ *   not hold, whether it is the rerun that a resume starts with, of the step that stopped the run it resumes, and
+ *   whether the review-merger merges its review
  * @typedef {{
  *   item: number,
  *   round: { at: number, of: number } | undefined,
@@ -59,13 +61,17 @@ import { optionError } from './agentrite-run.mjs';
  *   | 'stopWhen'} Stop
  * @typedef {{ planned: Planned, result: Result, reading: Reading, stop: Stop | undefined }} Ran
  * @typedef {{ kind: 'complete' }
- *   | { kind: 'stopped', by: Stop, ran: Ran }
- *   | { kind: 'ran-out', rounds: number, ran: Ran }} End
+ *   | { kind: 'stopped', by: Stop, ran: Ran, stoppers: Ran[] }
+ *   | { kind: 'ran-out', rounds: number, ran: Ran, unheld: Ran[] }} End How a run ended. `ran` is the step the end
+ *   line names: the first step of a group that stops the run, in the order of the group, and for a repeat that ran
+ *   out the first step whose outcome kept `until` from holding. `stoppers` is every step of the group that stops the
+ *   run, one for a step outside a group, and `unheld` every step whose outcome kept `until` from holding
  * @typedef {{
  *   started: (planned: Planned) => void,
  *   run: (planned: Planned) => Promise<Result>,
  *   ended: (ran: Ran) => void,
- * }} Effects
+ *   groupEnded?: (ran: Ran[]) => void,
+ * }} Effects `groupEnded` is given the steps of a group once every one of them has ended, before any ask again
  */
 
 /**
@@ -174,13 +180,13 @@ export function resumePosition(at, sessions) {
 }
 
 /**
- * Runs the items of `definition` in order, one step at a time, and a repeat's steps round after round, until every
- * item has run or a step or a repeat stops the run. A step of a role, a harness and a model that already ran
- * continues the session the last of them gave. The running of a step, and what is said before and after it, are the
- * caller's. A step judged `none` whose session is known, and that is not itself an ask again, is followed by an ask
- * again of the same step in that session, whose `Ran` stands for the step's in how the run goes on and ends.
- * `unfixed` holds, in the order the repeats ran, the last step of each repeat that let the run go on with findings
- * still open.
+ * Runs the items of `definition` in order, and a repeat's items round after round, until every item has run or a step
+ * or a repeat stops the run. The steps of a group run at the same time, and any other step alone. A step of a role, a
+ * harness and a model that already ran continues the session the last of them gave. The running of a step, and what
+ * is said before and after it, are the caller's. A step judged `none` whose session is known, and that is not itself
+ * an ask again, is followed by an ask again of the same step in that session, whose `Ran` stands for the step's in how
+ * the run goes on and ends. The asks again of a group run once every step of the group has ended. `unfixed` holds, in
+ * the order the repeats ran, the steps of each repeat that let the run go on with findings still open.
  * With `from`, the run is a resume: it starts at the step of that position, numbered by it, as its rerun, with the
  * sessions it holds, and goes on from there as any run does.
  *
@@ -193,30 +199,48 @@ export async function orchestrate(definition, effects, from) {
   /** @type {Ran[]} */ const ran = [];
   /** @type {Ran[]} */ const unfixed = [];
   /** @type {Map<string, string>} */ const sessions = new Map(from?.sessions);
-  const first = from?.number ?? 0;
   const merged = mergedSteps(definition);
+  // The number of the next step to start, so that steps that start together are numbered in their order.
+  let counter = from?.number ?? 0;
+  let started = 0;
 
   /**
    * @param {Step} step
    * @param {number} item
    * @param {{ at: number, of: number } | undefined} round
    * @param {number | undefined} index
-   * @param {boolean} [asked]
-   * @returns {Promise<Ran>}
+   * @param {number | undefined} place
+   * @param {boolean} asked
+   * @returns {Planned}
    */
-  const runStep = async (step, item, round, index, asked = false) => {
-    const key = sessionKey(step.role, step.harness, step.model);
+  const plan = (step, item, round, index, place, asked) => {
     /** @type {Planned} */ const planned = {
-      number: first + ran.length,
+      number: counter,
       item,
       round,
       index,
+      place,
+      grouped: place !== undefined,
       step,
-      session: sessions.get(key),
+      session: sessions.get(sessionKey(step.role, step.harness, step.model)),
       asked,
-      rerun: from !== undefined && ran.length === 0,
+      rerun: from !== undefined && started === 0,
       merged: merged.has(step),
     };
+    counter += 1;
+    started += 1;
+    return planned;
+  };
+
+  /**
+   * Runs one planned step, and says whether it is to be asked again for its outcome.
+   *
+   * @param {Planned} planned
+   * @returns {Promise<{ entry: Ran, askAgain: boolean }>}
+   */
+  const execute = async (planned) => {
+    const { step } = planned;
+    const key = sessionKey(step.role, step.harness, step.model);
     effects.started(planned);
     const result = await effects.run(planned);
     if (result.session === null) sessions.delete(key);
@@ -227,37 +251,97 @@ export async function orchestrate(definition, effects, from) {
     const stop = judgeStep(step, result, reading);
     // `none` is judged only of a harness that exited 0 by itself, within its time limit, and reported no error, with
     // no block marked json or no final response: a step that finished, whose outcome alone is missing.
-    const askAgain = stop === 'none' && !asked && sessions.has(key);
+    const askAgain = stop === 'none' && !planned.asked && sessions.has(key);
     /** @type {Ran} */ const entry = { planned, result, reading, stop: askAgain ? undefined : stop };
     ran.push(entry);
     effects.ended(entry);
-    return askAgain ? runStep(step, item, round, index, true) : entry;
+    return { entry, askAgain };
+  };
+
+  /**
+   * @param {Step} step
+   * @param {number} item
+   * @param {{ at: number, of: number } | undefined} round
+   * @param {number | undefined} index
+   * @returns {Promise<Ran>}
+   */
+  const runStep = async (step, item, round, index) => {
+    const first = await execute(plan(step, item, round, index, undefined, false));
+    if (!first.askAgain) return first.entry;
+    return (await execute(plan(step, item, round, index, undefined, true))).entry;
+  };
+
+  /**
+   * @param {import('./agentrite-definition.mjs').Group} group
+   * @param {number} item
+   * @param {{ at: number, of: number } | undefined} round
+   * @param {number | undefined} index
+   * @returns {Promise<Ran[]>} the step each place of the group ends with, in the order of the group
+   */
+  const runGroup = async ({ parallel: { steps } }, item, round, index) => {
+    const planned = steps.map((step, place) => plan(step, item, round, index, place, false));
+    const first = await Promise.all(planned.map(execute));
+    effects.groupEnded?.(first.map(({ entry }) => entry));
+    /** @type {Ran[]} */ const finals = [];
+    for (const [place, { entry, askAgain }] of first.entries()) {
+      finals.push(askAgain ? (await execute(plan(steps[place], item, round, index, place, true))).entry : entry);
+    }
+    return finals;
+  };
+
+  /**
+   * @param {import('./agentrite-definition.mjs').Member} member
+   * @param {number} item
+   * @param {{ at: number, of: number } | undefined} round
+   * @param {number | undefined} index
+   * @returns {Promise<{ finals: Ran[], end: End | undefined }>}
+   */
+  const runMember = async (member, item, round, index) => {
+    const finals =
+      'parallel' in member
+        ? await runGroup(member, item, round, index)
+        : [await runStep(member, item, round, index)];
+    return { finals, end: stoppedBy(finals) };
   };
 
   for (const [item, entry] of definition.steps.entries()) {
     if (from !== undefined && item < from.item) continue;
     // Only the repeat a resume starts in starts past its first step.
     const start = from !== undefined && item === from.item ? from : undefined;
-    /** @type {{ end: End | undefined, unfixed?: Ran }} */ const ended =
+    /** @type {{ end: End | undefined, unfixed?: Ran[] }} */ const ended =
       'repeat' in entry
-        ? await runRepeat(entry.repeat, item, runStep, { at: start?.round?.at ?? 1, index: start?.index ?? 0 })
-        : { end: stoppedBy(await runStep(entry, item, undefined, undefined)) };
-    if (ended.unfixed !== undefined) unfixed.push(ended.unfixed);
-    if (ended.end !== undefined) return { ran, end: ended.end, unfixed };
+        ? await runRepeat(entry.repeat, item, runMember, { at: start?.round?.at ?? 1, index: start?.index ?? 0 })
+        : { end: (await runMember(entry, item, undefined, undefined)).end };
+    if (ended.unfixed !== undefined) unfixed.push(...ended.unfixed);
+    if (ended.end !== undefined) return { ran: byNumber(ran), end: ended.end, unfixed };
   }
-  return { ran, end: { kind: 'complete' }, unfixed };
+  return { ran: byNumber(ran), end: { kind: 'complete' }, unfixed };
 }
 
 /**
- * @param {Ran} ran
+ * The steps in the order of their numbers, which the steps of a group that end at different times are not in.
+ *
+ * @param {Ran[]} ran
+ * @returns {Ran[]}
+ */
+function byNumber(ran) {
+  return [...ran].sort((first, second) => first.planned.number - second.planned.number);
+}
+/**
+ * How the run ends when a step, or a step of a group, stops it, or `undefined` when none does. Of a group, `ran` is the
+ * first step in the order of the group that stops the run, and `stoppers` all of them.
+ *
+ * @param {Ran[]} finals the step each place of an item ends with, in the order of the item
  * @returns {End | undefined}
  */
-function stoppedBy(ran) {
-  return ran.stop === undefined ? undefined : { kind: 'stopped', by: ran.stop, ran };
+function stoppedBy(finals) {
+  const stoppers = finals.filter((entry) => entry.stop !== undefined);
+  if (stoppers.length === 0) return undefined;
+  return { kind: 'stopped', by: /** @type {Stop} */ (stoppers[0].stop), ran: stoppers[0], stoppers };
 }
 
 /**
- * True when `until` holds for the outcome of the last step of a round.
+ * True when `until` holds for the outcome of a step.
  *
  * @param {NonNullable<import('./agentrite-definition.mjs').Repeat['until']>} until
  * @param {Outcome} outcome
@@ -268,33 +352,56 @@ function untilHolds(until, outcome) {
 }
 
 /**
- * Runs the rounds of a repeat from the step `start` names, and gives in `end` how it stopped the run, or `undefined`
- * when the run goes on after it. The step is judged first, and the repeat's `until` only on the last step of a round
- * that let the run go on. When `until` does not hold after the last round and no finding blocks, as under
- * `"no-findings"`, the run goes on, and `unfixed` is that last step, whose findings are still open.
+ * Runs the rounds of a repeat from the item `start` names, and gives in `end` how it stopped the run, or `undefined`
+ * when the run goes on after it. An item is judged first, and the repeat's `until` only on the last item of a round
+ * that let the run go on, and for a group it holds only when it holds for every step of it. When `until` does not hold
+ * after the last round and no finding of the steps it did not hold for blocks, as under `"no-findings"`, the run goes
+ * on, and `unfixed` is those steps, whose findings are still open.
  *
  * @param {import('./agentrite-definition.mjs').Repeat} repeat
  * @param {number} item
- * @param {(step: Step, item: number, round: { at: number, of: number }, index: number) => Promise<Ran>} runStep
- * @param {{ at: number, index: number }} start the round and the index of the step to start at
- * @returns {Promise<{ end: End | undefined, unfixed?: Ran }>}
+ * @param {(
+ *   member: import('./agentrite-definition.mjs').Member,
+ *   item: number,
+ *   round: { at: number, of: number },
+ *   index: number,
+ * ) => Promise<{ finals: Ran[], end: End | undefined }>} runMember
+ * @param {{ at: number, index: number }} start the round and the index of the item to start at
+ * @returns {Promise<{ end: End | undefined, unfixed?: Ran[] }>}
  */
-async function runRepeat({ times, until, steps }, item, runStep, start) {
+async function runRepeat({ times, until, steps }, item, runMember, start) {
   for (let at = start.at; at <= times; at += 1) {
-    /** @type {Ran | undefined} */ let last;
-    for (const [index, step] of steps.entries()) {
+    /** @type {Ran[] | undefined} */ let last;
+    for (const [index, member] of steps.entries()) {
       if (at === start.at && index < start.index) continue;
-      last = await runStep(step, item, { at, of: times }, index);
-      const end = stoppedBy(last);
-      if (end !== undefined) return { end };
+      const done = await runMember(member, item, { at, of: times }, index);
+      if (done.end !== undefined) return { end: done.end };
+      last = done.finals;
     }
-    if (until === undefined || last === undefined || last.reading.kind !== 'outcome') continue;
-    if (untilHolds(until, last.reading.outcome)) return { end: undefined };
+    if (until === undefined || last === undefined) continue;
+    const unheld = unheldBy(until, last);
+    if (unheld === undefined) continue;
+    if (unheld.length === 0) return { end: undefined };
     if (at < times) continue;
-    if (blocks(last.reading.outcome)) return { end: { kind: 'ran-out', rounds: times, ran: last } };
-    return { end: undefined, unfixed: last };
+    if (unheld.some(({ reading }) => reading.kind === 'outcome' && blocks(reading.outcome))) {
+      return { end: { kind: 'ran-out', rounds: times, ran: unheld[0], unheld } };
+    }
+    return { end: undefined, unfixed: unheld };
   }
   return { end: undefined };
+}
+
+/**
+ * The steps whose outcome `until` does not hold for, or `undefined` when a step has no outcome of the form, which a
+ * step that did not stop the run always has.
+ *
+ * @param {NonNullable<import('./agentrite-definition.mjs').Repeat['until']>} until
+ * @param {Ran[]} finals
+ * @returns {Ran[] | undefined}
+ */
+function unheldBy(until, finals) {
+  if (finals.some(({ reading }) => reading.kind !== 'outcome')) return undefined;
+  return finals.filter(({ reading }) => reading.kind === 'outcome' && !untilHolds(until, reading.outcome));
 }
 
 /**
@@ -427,8 +534,12 @@ export function openingLine(resumed, rerun) {
  * @returns {number}
  */
 export function numberWidth(definition) {
+  const stepsIn = (/** @type {import('./agentrite-definition.mjs').Member} */ member) =>
+    'parallel' in member ? member.parallel.steps.length : 1;
+  const stepsOfRepeat = (/** @type {import('./agentrite-definition.mjs').Repeat} */ { times, steps }) =>
+    times * steps.reduce((sum, member) => sum + stepsIn(member), 0);
   const count = definition.steps.reduce(
-    (total, item) => total + ('repeat' in item ? item.repeat.times * item.repeat.steps.length : 1),
+    (total, item) => total + ('repeat' in item ? stepsOfRepeat(item.repeat) : stepsIn(item)),
     0,
   );
   return Math.max(2, String(2 * count - 1).length);
@@ -518,16 +629,18 @@ export function endLine(end) {
 }
 
 /**
- * What the last step's outcome holds that the human needs, or where its final response is when it has none of the
- * form. Nothing is taken from an outcome not of the form, and nothing but the items for after the run, which
- * `afterwardsLines` gives, and the findings a repeat left open, which `unfixedLines` gives, from an earlier step.
+ * What the outcome of a step that the report is about holds that the human needs, or where its final response is when
+ * it has none of the form. Nothing is taken from an outcome not of the form, and nothing but the items for after the
+ * run, which `afterwardsLines` gives, and the findings a repeat left open, which `unfixedLines` gives, from an earlier
+ * step. `listBlocking` says whether its blocking findings are given, which is when the step stopped the run by its
+ * `stopWhen` or kept the `until` of a repeat that ran out from holding.
  *
  * @param {Ran} last
- * @param {End} end
+ * @param {boolean} listBlocking
  * @param {string | undefined} responsePath
  * @returns {string[]}
  */
-function lastStepLines(last, end, responsePath) {
+function stepLines(last, listBlocking, responsePath) {
   const { number } = last.planned;
   if (last.reading.kind !== 'outcome') {
     if (last.result.response === undefined) return [`The harness gave step ${number} no final response.`];
@@ -536,14 +649,41 @@ function lastStepLines(last, end, responsePath) {
   const { summary, findings, questions, declines } = last.reading.outcome;
   const lines = [`Summary: ${summary}`];
   const open = findings.filter((finding) => finding.blocking);
-  if ((end.kind === 'ran-out' || (end.kind === 'stopped' && end.by === 'stopWhen')) && open.length > 0) {
-    lines.push('Blocking findings still open:', ...open.map(findingLine));
-  }
+  if (listBlocking && open.length > 0) lines.push('Blocking findings still open:', ...open.map(findingLine));
   if (questions.length > 0) lines.push('Questions:', ...questions.map((question) => `  - ${question}`));
   if (declines.length > 0) {
     lines.push('Proposed declines:', ...declines.map((decline) => `  ${decline.finding}: ${decline.reason}`));
   }
   return lines;
+}
+
+/**
+ * What the step that ran last holds that the human needs, or, for a run that a step of a group stopped, what every step
+ * of the group that stops the run holds, and for a repeat that ran out after a group, the blocking findings of every
+ * step whose outcome kept its `until` from holding, each after a line that names its step.
+ *
+ * @param {Ran} last
+ * @param {End} end
+ * @param {(number: number) => string | undefined} responsePathOf
+ * @returns {string[]}
+ */
+function lastStepLines(last, end, responsePathOf) {
+  if (end.kind === 'stopped' && end.ran.planned.grouped) {
+    return end.stoppers.flatMap((stopper) => [
+      `Step ${stopper.planned.number}:`,
+      ...stepLines(stopper, stopper.stop === 'stopWhen', responsePathOf(stopper.planned.number)),
+    ]);
+  }
+  if (end.kind === 'ran-out' && end.ran.planned.grouped) {
+    return end.unheld.flatMap((unheld) => {
+      if (unheld.reading.kind !== 'outcome') return [];
+      const open = unheld.reading.outcome.findings.filter((finding) => finding.blocking);
+      if (open.length === 0) return [];
+      return [`Step ${unheld.planned.number}:`, 'Blocking findings still open:', ...open.map(findingLine)];
+    });
+  }
+  const listBlocking = end.kind === 'ran-out' || (end.kind === 'stopped' && end.by === 'stopWhen');
+  return stepLines(last, listBlocking, responsePathOf(last.planned.number));
 }
 
 /**
@@ -712,23 +852,26 @@ function refusedLines(ran, end, unitDirectory, skipPermissions) {
  *   unitDirectory: string,
  *   responsePath: string | undefined,
  *   errorPath: string | undefined,
+ *   responsePaths?: Map<number, string>,
  *   skipPermissions: boolean,
- * }} where
+ * }} where `responsePath` is the file of the final response of the step that ran last, and `responsePaths` that of
+ *   each step of a group, by its number
  * @returns {string}
  */
 export function endReport(
   ran,
   end,
   unfixed,
-  { runDirectory, unitDirectory, responsePath, errorPath, skipPermissions },
+  { runDirectory, unitDirectory, responsePath, errorPath, responsePaths, skipPermissions },
 ) {
+  const responsePathOf = (/** @type {number} */ number) => responsePaths?.get(number) ?? responsePath;
   return [
     ranTable(ran),
     '',
     endLine(end),
     ...harnessLines(end, { unitDirectory, errorPath, skipPermissions }),
     ...refusedLines(ran, end, unitDirectory, skipPermissions),
-    ...lastStepLines(/** @type {Ran} */ (ran.at(-1)), end, responsePath),
+    ...lastStepLines(/** @type {Ran} */ (ran.at(-1)), end, responsePathOf),
     ...unfixedLines(unfixed),
     ...afterwardsLines(ran),
     '',
@@ -783,11 +926,14 @@ export function callText(call) {
  *
  * @param {Followed} item
  * @param {string} time the item's time, as `clockTime` gives it
+ * @param {number} [number] the number of the step, of a step of a group, which the item then names so that the items
+ *   of steps that run at the same time can be told apart
  * @returns {string}
  */
-export function followedText(item, time) {
-  if (item.kind === 'text') return `${time} ${item.text.replace(/[\r\n]+$/, '')}`;
-  return `\x1b[2m${time} → ${callText(item)}\x1b[22m`;
+export function followedText(item, time, number) {
+  const label = number === undefined ? '' : `step ${number} `;
+  if (item.kind === 'text') return `${label}${time} ${item.text.replace(/[\r\n]+$/, '')}`;
+  return `\x1b[2m${label}${time} → ${callText(item)}\x1b[22m`;
 }
 
 /**
@@ -831,14 +977,15 @@ export function timedItems(items, now) {
  * blank line before it, as the frame it follows ends in one.
  *
  * @param {(text: string) => void} write
- * @returns {(items: Timed[]) => void}
+ * @returns {(items: Timed[], number?: number) => void} the printer, given the number of the step for a step of a
+ *   group
  */
 export function followPrinter(write) {
   // The printer starts as though a blank line was just written: the frame the step's first item follows ends in one.
   let afterBlank = true;
-  return (items) => {
+  return (items, number) => {
     for (const item of items) {
-      const text = followedText(item, clockTime(item.time));
+      const text = followedText(item, clockTime(item.time), number);
       if (item.kind === 'call') write(`${text}\n`);
       else write(`${afterBlank ? '' : '\n'}${text}\n\n`);
       afterBlank = item.kind === 'text';
@@ -852,9 +999,9 @@ export function followPrinter(write) {
  *
  * @typedef {object} RunOutput
  * @property {(line: string) => void} opening
- * @property {(line: string) => void} started
- * @property {(items: Timed[]) => void} items
- * @property {(line: string) => void} ended
+ * @property {(line: string, grouped?: boolean) => void} started `grouped` is true for a step of a group
+ * @property {(items: Timed[], number?: number) => void} items `number` is that of a step of a group
+ * @property {(line: string, grouped?: boolean) => void} ended
  * @property {(text: string) => void} report
  */
 
@@ -886,8 +1033,9 @@ export const CLOSING_RULE = '='.repeat(RULE_WIDTH);
  * The output with `--follow`: as `plainOutput`, with the items of each step printed between its two lines, and the
  * command's own lines in frames. The line a step starts with has a frame of its own when it is the first step, which
  * the opening line of a resume shares, the line a step ends with shares one with the line the next step starts with,
- * and the line the last step ends with shares one with the end report. No frame is open while a step runs, so what
- * the harness prints on standard error then stands outside one.
+ * and the line the last step ends with shares one with the end report. The line a step of a group starts with and the
+ * line it ends with each have a frame of their own, since steps that run at the same time end in any order. No frame
+ * is open while a step runs, so what the harness prints on standard error then stands outside one.
  *
  * @param {(text: string) => void} write
  * @returns {RunOutput}
@@ -906,6 +1054,14 @@ export function framedOutput(write) {
     open = true;
   };
   let print = followPrinter(put);
+  // The items of the steps of a group share one printer, so that no two of them stand without a blank line between.
+  let groupPrint = followPrinter(put);
+  const closeFrame = () => {
+    put(`${CLOSING_RULE}\n\n`);
+    open = false;
+    print = followPrinter(put);
+    groupPrint = followPrinter(put);
+  };
   return {
     opening: (line) => {
       openFrame();
@@ -913,14 +1069,14 @@ export function framedOutput(write) {
     },
     started: (line) => {
       openFrame();
-      put(`${line}\n${CLOSING_RULE}\n\n`);
-      open = false;
-      print = followPrinter(put);
+      put(`${line}\n`);
+      closeFrame();
     },
-    items: (items) => print(items),
-    ended: (line) => {
+    items: (items, number) => (number === undefined ? print(items) : groupPrint(items, number)),
+    ended: (line, grouped = false) => {
       openFrame();
       put(`${line}\n`);
+      if (grouped) closeFrame();
     },
     report: (text) => {
       openFrame();

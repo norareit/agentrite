@@ -2320,7 +2320,7 @@ test('a run whose every item ends runs the default definition and exits 0', (tes
   assert.equal(state.unit, UNIT);
   assert.equal(state.definition, 'node_modules/agentrite/orchestrator.json');
   assert.equal(state.branch, null);
-  assert.deepEqual(state.at, { number: 2, item: 1, round: { at: 1, of: 3 }, index: 1, asked: false });
+  assert.deepEqual(state.at, { number: 2, item: 1, round: { at: 1, of: 3 }, index: 1, place: null, asked: false });
   assert.deepEqual(state.sessions, [
     { role: 'planner', harness: 'claude', model: 'claude-opus-5-5', session: planner.options[9] },
     { role: 'implementer', harness: 'claude', model: 'claude-sonnet-5-5', session: implementer.options[9] },
@@ -2686,6 +2686,7 @@ test('a step without a block is asked again in its session, and the run goes on 
     item: 1,
     round: { at: 1, of: 3 },
     index: 1,
+    place: null,
     asked: false,
   });
 });
@@ -4198,9 +4199,19 @@ const rerunPrompt = (...parts) => [`The unit is changes/${UNIT}/.`, ...parts].jo
 test('a run writes resumes as null, and at with asked, true at an ask again', (testContext) => {
   const context = stoppedRun(testContext, NO_OUTCOME());
   const state = stateOf(context, context.stopped);
-  assert.deepEqual(Object.keys(state), ['unit', 'definition', 'branch', 'resumes', 'at', 'sessions', 'ended']);
+  assert.deepEqual(Object.keys(state), [
+    'unit',
+    'definition',
+    'branch',
+    'resumes',
+    'at',
+    'running',
+    'sessions',
+    'ended',
+  ]);
+  assert.deepEqual(state.running, []);
   assert.equal(state.resumes, null);
-  assert.deepEqual(state.at, { number: 2, item: 1, round: { at: 1, of: 3 }, index: 0, asked: true });
+  assert.deepEqual(state.at, { number: 2, item: 1, round: { at: 1, of: 3 }, index: 0, place: null, asked: true });
 });
 
 // R2, R3, R6, R10, R11: a missing outcome.
@@ -4236,7 +4247,7 @@ test('a resume after an ask again reruns the step asked, numbered as it, in its 
   ]);
   const [before, after] = [stateOf(context, stopped), stateOf(context, resumed)];
   assert.equal(after.resumes, stopped.name);
-  assert.deepEqual(after.at, { number: 2, item: 1, round: { at: 1, of: 3 }, index: 1, asked: false });
+  assert.deepEqual(after.at, { number: 2, item: 1, round: { at: 1, of: 3 }, index: 1, place: null, asked: false });
   const reviewerSession = { role: 'reviewer', harness: 'opencode', model: 'openai/gpt-6.2-sol', session: 'ses_test' };
   assert.deepEqual(after.sessions, [...before.sessions, reviewerSession]);
   assert.deepEqual(after.ended, {
@@ -4690,8 +4701,8 @@ test('a resume refuses a latest run of no branch or another, and files not of th
     [(context) => writeRun(context, 0, { texts: { state: '{' } }), new RegExp(`^agentrite: ${STATE} is not JSON: `)],
     [
       (context) => writeRun(context, 0, { state: { extra: 1 } }),
-      `${STATE}: extra is no key of state.json. state.json holds unit, definition, branch, resumes, at, sessions and ` +
-        'ended',
+      `${STATE}: extra is no key of state.json. state.json holds unit, definition, branch, resumes, at, running, ` +
+        'sessions and ended',
     ],
     [
       (context) => writeRun(context, 0, { state: { at: null } }),

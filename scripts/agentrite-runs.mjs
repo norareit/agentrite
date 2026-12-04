@@ -179,8 +179,8 @@ const ENDED_PLACE = {
 };
 const STATE_PLACE = {
   name: 'state.json',
-  keys: ['unit', 'definition', 'branch', 'resumes', 'at', 'sessions', 'ended'],
-  holds: 'state.json holds unit, definition, branch, resumes, at, sessions and ended',
+  keys: ['unit', 'definition', 'branch', 'resumes', 'at', 'running', 'sessions', 'ended'],
+  holds: 'state.json holds unit, definition, branch, resumes, at, running, sessions and ended',
 };
 
 /**
@@ -210,6 +210,21 @@ function atFault(value, path) {
     asked: (asked, askedPath) =>
       asked === undefined ? undefined : valueFault(askedPath, asked, isBoolean, 'true or false'),
   });
+}
+
+/**
+ * @param {unknown} value
+ * @param {string} path
+ * @returns {string | undefined}
+ */
+function runningFault(value, path) {
+  if (value === undefined) return undefined;
+  if (!Array.isArray(value)) return jsonFault(path, value, 'a list of the places of the steps that run');
+  for (const [index, entry] of value.entries()) {
+    const fault = atFault(entry, jsonPath(path, index));
+    if (fault !== undefined) return fault;
+  }
+  return undefined;
 }
 
 /**
@@ -252,7 +267,7 @@ function endedFault(value, path) {
  * The first fault of the `state.json` the orchestrator writes, in the order of its keys, or `undefined`. A `branch`
  * that is missing is no fault, since a run from before unit 0081 has none, and neither is a `resumes` or an `asked` of
  * `at` that is missing, since a run from before unit 0089 has neither, nor an `error` of `ended`, since an end from
- * before unit 0110 has none.
+ * before unit 0110 has none, nor a `running` or a `place` of `at`, since a run from before groups has neither.
  *
  * @param {unknown} state
  * @returns {string | undefined}
@@ -264,6 +279,7 @@ function stateFault(state) {
     branch: nullableFilledAt,
     resumes: nullableFilledAt,
     at: atFault,
+    running: runningFault,
     sessions: sessionsFault,
     ended: endedFault,
   });

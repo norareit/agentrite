@@ -98,6 +98,11 @@ export const MERGED_REVIEW_REQUEST =
   'The review-merger merges your review of this round, so make it a source review, a review made for merging, as ' +
   'your role file says.';
 
+/** What every step of a group is told, after the step's own prompt: the others run at the same time beside it. */
+export const GROUP_REQUEST =
+  'Other steps run at the same time as this one, in the same working tree. Change no file that git tracks and commit ' +
+  'nothing, except for the commits of entries of `record.md` that `npx agentrite log` makes.';
+
 /** What a step of the review-merger is told about its outcome, after the step's own prompt. */
 export const MERGER_FINDINGS_REQUEST =
   'Give as "findings" the open findings of the merged review, each by its label in the merged review, with whether ' +

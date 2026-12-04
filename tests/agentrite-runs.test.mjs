@@ -238,8 +238,8 @@ test('a state.json that is not of the form the orchestrator writes is refused, n
   refuses('[]', `${STATE_FILE} holds [], which is no JSON object`);
   refuses(
     JSON.stringify({ ...withKey('extra', 1) }),
-    `${STATE_FILE}: extra is no key of state.json. state.json holds unit, definition, branch, resumes, at, sessions ` +
-      'and ended',
+    `${STATE_FILE}: extra is no key of state.json. state.json holds unit, definition, branch, resumes, at, running, ` +
+      'sessions and ended',
   );
   const { unit, ...withoutUnit } = withKey('at', null);
   refuses(JSON.stringify(withoutUnit), `${STATE_FILE}: unit is missing. It must hold a string that is not empty`);
