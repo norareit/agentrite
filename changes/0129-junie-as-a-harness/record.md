@@ -24,5 +24,10 @@ timestamp: 2026-12-03T17:40:29Z
   the request" on the human's decision, widened to every run of Junie the kit starts on the host and in the sandbox:
   added it to requirement 5, the documents of requirement 18 and the decisions, and renumbered the rest. The status is
   `draft`
+- 2026-12-04T13:31:44Z [OpenCode, openai/gpt-6.2-sol] as the spec-reviewer, reviewed `spec.md` and `record.md` in full
+  at `55f6d9c`. Findings F1 to F8 are in
+  `.reviews/0129-junie-as-a-harness/spec-review-2026-12-04T133101Z-openai-gpt-6.2-sol.md`. Checked Junie's version,
+  help and unknown-agent JSON stream. Did not verify the installer or automatic updates, fresh unauthenticated or
+  unknown-model behavior, paid or resumed runs, effective telemetry, sandbox network or trust behavior, or trailers
 
 ## Amendments
