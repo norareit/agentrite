@@ -41,12 +41,14 @@ that logged every name looked up, as a user who is not root, with a token of the
   `Unknown custom agent '<name>'. Available custom agents: junie-cli-docs`, so Junie has an agent of its own,
   `junie-cli-docs`
 * **Sessions and headless runs.** `junie` alone starts a session, and `--prompt=<text>` starts one with the prompt
-  already sent. A session asks before it runs a tool, and `--brave`, which a session alone takes, ends the questions.
-  A task as the positional argument, or as `--task=<text>`, runs headless. `--output-format json` prints one object with
-  `sessionId`, `result`, `changes`, `llmUsage` and, on failure, `errors`. `--output-format json-stream` prints one
-  object per line: `{"type":"session","sessionId":...}` first, then `step` objects with `name`, `details` and, for a
-  command, `output`, an `error` object with `message` on failure, and a `result` object with `status`, `result` and
-  `errors`. `--session-id <id> --resume` continues a session. Junie ran a shell command headless without asking
+  already sent. A session asks before it runs a tool, and `--brave`, which Junie's help gives for a session, ends the
+  questions. A task as the positional argument, or as `--task=<text>`, runs headless. `--output-format json` prints one
+  object with `sessionId`, `result`, `changes`, `llmUsage` and, on failure, `errors`. `--output-format json-stream`
+  prints one object per line: `{"type":"session","sessionId":...}` first, then `step` objects with `name`, `details`
+  and, for a command, `output`, an `error` object with `message` on failure, and a `result` object with `status`,
+  `result` and `errors`. A run that fails before its session starts, as one without a login, prints an `error` line and
+  a failed `result` line and no `session` line. `--session-id <id> --resume` continues a session. Junie ran a shell
+  command headless without asking
 * **Options.** `--model <name>`, `--effort <level>` (its help lists `low`, `medium` and `high`), `--project <dir>`,
   `--agent <name>`, `--system-prompt`, `--allowed-tools` and `--share-anonymous-statistics`. `list-models` prints the
   models as JSON. An unknown model exits `1` and lists the models the account can use
@@ -69,9 +71,10 @@ a project's log directory, where the other harnesses keep their logins.
    line a project pinned in its front matter, as for the other Markdown wrappers. `junie-cli-docs` is Junie's own
    agent, which a role of a project cannot take
 4. `.junie/AGENTS.md` is Junie's instruction file. `init` writes it where it is missing, telling Junie to read the
-   process and the standards in use before any work, by the paths the kit gives Codex. `init` and `refresh` print for
-   it the notices they print for Codex's `.codex/config.toml`: where the file is missing or does not name those paths,
-   and where it names the kit's standards while the project uses standards of its own
+   process and the standards in use before any work, by the paths the kit gives Codex, and prints that it wrote it,
+   with no notice. `refresh` does not write a missing file and prints a notice that it is missing. Both print a notice
+   where an existing file does not name those paths, and where it names the kit's standards while the project uses
+   standards of its own, as for Codex's `.codex/config.toml`
 5. `start.command` is `junie`. A run starts in a role with `--agent <role>`. The effort is given as `--effort=<level>`.
    A session starts with the prompt as `--prompt=<text>`, and a headless run with it as `--task=<text>`. The contract
    gives a harness's option for `--skip-permissions` for a session and for a headless run apart: for Junie it is
@@ -81,7 +84,8 @@ a project's log directory, where the other harnesses keep their logins.
    `--` (was BTR1)
 6. A headless run of Junie prints JSON lines with `--output-format json-stream`. The session is read from the first
    line's `sessionId`, and a later run of the same session continues it with `--session-id <id> --resume`. The final
-   response is the `result` of the `result` line
+   response is the `result` of the `result` line. A run that prints no `session` line has no session to record, and
+   its errors are read as requirement 7 says
 7. The errors of a headless run are the `message` of each `error` line and each entry of the `errors` of the `result`
    line, in the order printed, so that a run that exits `0` without a login, or with an unknown agent or model, is
    read as failed with Junie's message
@@ -103,7 +107,8 @@ a project's log directory, where the other harnesses keep their logins.
     appears in no command line, in no file of the project, its clone or its log
     directory, and in no image
 13. A start of the sandbox in a project that names `junie` refuses a token file that a user other than the developer
-    can read, naming the file and the command that makes it the developer's alone. A start without the file, or with
+    can read, naming the file and the command that makes it the developer's alone, and refuses a token file that the
+    developer cannot read, naming the file and why it cannot be read. A start without the file, or with
     one that holds nothing but white space, goes on, and prints a line that Junie will not be logged in and where the
     file belongs. A token Junie does not accept is not checked at the start, and the first run fails with Junie's
     message, as requirement 7 reads it
@@ -124,8 +129,8 @@ a project's log directory, where the other harnesses keep their logins.
     after `--` themselves, and that a session the developer starts without the kit follows `shareAnonymousStatistics`
     in Junie's own settings. `SETUP.md` says what the token file holds
 19. "Adding a harness" of `CONTRIBUTING.md` says what a new harness is asked of what this unit met:
-    * what the contract asks of a harness the image installs with its vendor's installer, and that its version is
-      chosen in the order and rebuilt by the label as for a harness of npm
+    * what the contract asks of a harness the image installs with its vendor's installer, and that the version of one
+      whose installer takes an exact version is chosen in the order and rebuilt by the label as for a harness of npm
     * `start.interactive` and `start.headless`, the command lines of a session and of a headless run with the prompt,
       which also carry an option the kit gives every run, as Junie's anonymous statistics, and the option for
       `--skip-permissions` given for a session and for a headless run apart
@@ -136,11 +141,12 @@ a project's log directory, where the other harnesses keep their logins.
     * under its login, a login that the harness does not keep, given at every run from a file of the developer's on
       the host
     * under its trailers, that where none of its own is known, the check stays as it is and the unit says so
-20. The tests cover Junie as the existing tests cover the other three harnesses: its module's own readings, its
-    command lines, its wrapper as written, recognized and refreshed, its instruction file in `init` and `refresh`, its
-    headless readings of the lines printed above, its version read from `Junie version: 26.11.4 (4231.3)`, the token
-    file's refusals, its absence and a file of white space only, the option of `--skip-permissions` in a session and
-    in a headless run, the option of the anonymous statistics before the developer's arguments, the refusal of
+20. The tests cover Junie as the existing tests cover the other three harnesses: its module's own readings, its command
+    lines, its wrapper as written, recognized and refreshed, its instruction file in `init` and `refresh`, its headless
+    readings of the lines printed above, its version read from `Junie version: 26.11.4 (4231.3)`, the token file's
+    refusals of a file others can read and of one the developer cannot, its absence and a file of white space only, the
+    stream of a run without a login, with no `session` line, the option of `--skip-permissions` in a session and in a
+    headless run, the option of the anonymous statistics before the developer's arguments, the refusal of
     `junie-cli-docs` as a role's name in a project that does not name `junie`, and the sandbox's cases that go over
     `HARNESSES`, the version chosen and the label among them
 
@@ -178,8 +184,9 @@ a project's log directory, where the other harnesses keep their logins.
   rule, which is the exception to requirement 16
 * **No bell for Junie.** Junie has no hook that runs a command when a turn ends. With `"bell": true` a Junie run rings
   no bell, as a limit
-* **`--brave` only in a session.** Junie takes `--brave` in a session alone, and a headless run asks no question,
-  so the option of `--skip-permissions` differs by the mode, and the contract carries the two apart
+* **`--brave` only in a session.** Junie's help gives `--brave` for a session, and a headless run asks no question,
+  so the kit gives it only in a session. Junie does not refuse it on a headless command line, so a developer may pass
+  it after `--`. The option of `--skip-permissions` differs by the mode, and the contract carries the two apart
 * **`refused` is empty.** A headless run of Junie asks no question and refuses no tool for lack of a permission, so
   there is nothing to read
 * **The adversary is the agent in the container, as for the sandbox as a whole.** This unit does not defend against a

@@ -44,5 +44,11 @@ timestamp: 2026-12-03T17:40:29Z
   `.reviews/0129-junie-as-a-harness/spec-review-2026-12-04T141436Z-openai-gpt-6.2-sol.md`. Checked Junie's help and
   fresh logged-out stream. Did not verify the effective telemetry setting, authenticated tool permissions or a
   rejected token
+- 2026-12-04T14:26:16Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, settled the delta spec review's
+  findings, each on the human's decision. F1 accepted: the context and requirement 6 allow a run with no `session` line,
+  and requirement 20 tests it. F2 accepted: requirement 13 refuses a token file the developer cannot read. F3 accepted:
+  requirement 4 says what `init` and `refresh` each do with a missing file. F4 accepted: the first item of requirement
+  19 holds for an installer that takes an exact version. F5 accepted: the context and the decision on `--brave` say that
+  Junie's help gives it for a session, not that Junie refuses it headless. The status is `draft`
 
 ## Amendments
