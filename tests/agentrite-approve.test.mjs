@@ -12,7 +12,7 @@ import {
   parseApproveArgs,
 } from '../scripts/agentrite-approve.mjs';
 import { installKit, kitSettingsText } from './installed-kit.mjs';
-import { commitRecord, environment, git, installHook, write } from './record-command.mjs';
+import { commitRecord, environment, git, installHook, runAfterLock, write } from './record-command.mjs';
 import { temporaryDirectory } from './temporary-directory.mjs';
 
 const INSTANT = '2026-10-23T11:23:18Z';
@@ -384,4 +384,11 @@ test('agentrite with no argument names approve after units', (context) => {
   const forms = result.stderr + result.stdout;
   assert.ok(forms.includes(APPROVE_FORM.replace('usage: ', '       ')) || forms.includes(APPROVE_FORM));
   assert.ok(forms.indexOf('agentrite units') < forms.indexOf('agentrite approve'));
+});
+
+test('approve waits for the lock of the records, and approves once it is gone', async (context) => {
+  const given = fixture(context);
+  const { status, output } = await runAfterLock(given, ['approve', '0010']);
+  assert.equal(status, 0, output);
+  assert.match(readFileSync(join(given.project, 'changes', FEATURE, 'record.md'), 'utf-8'), /status: approved/);
 });

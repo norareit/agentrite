@@ -1395,19 +1395,21 @@ function approve(root, { unit }) {
   const { defaultBranch } = readSettings(root);
   const prefix = approvalPrefix(root, defaultBranch);
   const directory = resolveUnit(unit, changeDirectories(root));
-  const { text, kind } = approvableRecord(root, directory);
-  checkCommitted(root, directory, prefix, 'approves');
+  underRecordLock(root, () => {
+    const { text, kind } = approvableRecord(root, directory);
+    checkCommitted(root, directory, prefix, 'approves');
 
-  const recordFile = `changes/${directory}/record.md`;
-  const message = approvalMessage(kind, directory);
-  const hash = commitRecordAlone(
-    root,
-    recordFile,
-    text,
-    approvedRecord(text, kind, instantOf(Date.now())),
-    message,
-  );
-  console.log(approvedLine(directory, hash, message));
+    const recordFile = `changes/${directory}/record.md`;
+    const message = approvalMessage(kind, directory);
+    const hash = commitRecordAlone(
+      root,
+      recordFile,
+      text,
+      approvedRecord(text, kind, instantOf(Date.now())),
+      message,
+    );
+    console.log(approvedLine(directory, hash, message));
+  });
   return 0;
 }
 
@@ -1490,15 +1492,17 @@ function cancel(root, { unit, reason, by }) {
   const { prefix, branch } = cancellationBranch(root);
   const directories = changeDirectories(root);
   const directory = resolveUnit(unit, directories);
-  const { text, kind } = cancellableRecord(root, directory);
-  const named = by === undefined ? undefined : byDirectory(by, directories, directory);
-  checkCommitted(root, directory, prefix, 'cancels');
+  underRecordLock(root, () => {
+    const { text, kind } = cancellableRecord(root, directory);
+    const named = by === undefined ? undefined : byDirectory(by, directories, directory);
+    checkCommitted(root, directory, prefix, 'cancels');
 
-  const recordFile = `changes/${directory}/record.md`;
-  const message = cancellationMessage(kind, directory);
-  const entry = wrappedEntry(cancellationEntry(instantOf(Date.now()), reason, named));
-  const hash = commitRecordAlone(root, recordFile, text, cancelledRecord(text, entry), message);
-  console.log(cancelledLine(directory, branch, hash, message));
+    const recordFile = `changes/${directory}/record.md`;
+    const message = cancellationMessage(kind, directory);
+    const entry = wrappedEntry(cancellationEntry(instantOf(Date.now()), reason, named));
+    const hash = commitRecordAlone(root, recordFile, text, cancelledRecord(text, entry), message);
+    console.log(cancelledLine(directory, branch, hash, message));
+  });
   return 0;
 }
 
@@ -1799,6 +1803,17 @@ function complete(root, { unit }) {
   readSettings(root);
   const { prefix, branch } = branchCommittedOn(root, 'a unit is set to implemented on its branch');
   const directory = resolveUnit(unit, changeDirectories(root));
+  underRecordLock(root, () => completeUnit(root, { prefix, branch, directory }));
+  return 0;
+}
+
+/**
+ * Completes the unit in `directory`, with the lock on the records held.
+ *
+ * @param {string} root
+ * @param {{ prefix: string, branch: string, directory: string }} where
+ */
+function completeUnit(root, { prefix, branch, directory }) {
   const recordFile = `changes/${directory}/record.md`;
   if (!isRegularFile(resolve(root, recordFile))) throw new Error(`${recordFile} does not exist`);
   const text = readFileSync(resolve(root, recordFile), 'utf-8');
@@ -1828,7 +1843,6 @@ function complete(root, { unit }) {
   const entry = wrappedEntry(completionEntry(instantOf(Date.now()), review.commit));
   const hash = commitRecordAlone(root, recordFile, text, completedRecord(text, entry), message);
   console.log(completedLine(directory, branch, hash, message));
-  return 0;
 }
 
 /**

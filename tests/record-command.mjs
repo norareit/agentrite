@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
-import { chmodSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { spawn, spawnSync } from 'node:child_process';
+import { chmodSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
 // What the tests of the commands that commit a record share.
@@ -30,4 +30,23 @@ export function commitRecord(given, directory, change) {
   const path = join(given.project, 'changes', directory, 'record.md');
   writeFileSync(path, change(readFileSync(path, 'utf-8')));
   git(given.base, given.project, 'commit', '--quiet', '-am', 'Change the record');
+}
+
+// Runs `agentrite <args>` in the project while another call holds the lock of the records, which it must wait for:
+// the command is still running half a second after it started, and ends once the lock is removed. Gives what it
+// printed and its exit status.
+export async function runAfterLock({ base, project }, args) {
+  const lock = join(project, '.git', 'agentrite-record.lock');
+  writeFileSync(lock, 'another call\n');
+  const script = join(import.meta.dirname, '..', 'scripts', 'agentrite.mjs');
+  const child = spawn(process.execPath, [script, ...args], { cwd: project, env: environment(base) });
+  let output = '';
+  child.stdout.on('data', (chunk) => (output += chunk));
+  child.stderr.on('data', (chunk) => (output += chunk));
+  const ended = new Promise((done) => child.on('close', (status) => done(status)));
+  await new Promise((done) => setTimeout(done, 500));
+  assert.equal(child.exitCode, null, `the command ended while the lock was held: ${output}`);
+  rmSync(lock);
+  const status = await ended;
+  return { status, output };
 }

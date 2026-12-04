@@ -13,7 +13,7 @@ import {
   parseCancelArgs,
 } from '../scripts/agentrite-cancel.mjs';
 import { installKit, kitSettingsText } from './installed-kit.mjs';
-import { commitRecord, environment, git, installHook, write } from './record-command.mjs';
+import { commitRecord, environment, git, installHook, runAfterLock, write } from './record-command.mjs';
 import { temporaryDirectory } from './temporary-directory.mjs';
 
 const INSTANT = '2026-11-06T14:04:56Z';
@@ -497,4 +497,11 @@ test('agentrite with no argument names cancel after approve', () => {
   const forms = result.stderr + result.stdout;
   assert.ok(forms.includes(CANCEL_FORM.replace('usage: ', '       ')) || forms.includes(CANCEL_FORM));
   assert.ok(forms.indexOf('agentrite approve') < forms.indexOf('agentrite cancel'));
+});
+
+test('cancel waits for the lock of the records, and cancels once it is gone', async (context) => {
+  const given = fixture(context);
+  const { status, output } = await runAfterLock(given, ['cancel', '0010', '--reason', 'no longer wanted']);
+  assert.equal(status, 0, output);
+  assert.match(readFileSync(join(given.project, 'changes', FEATURE, 'record.md'), 'utf-8'), /status: cancelled/);
 });

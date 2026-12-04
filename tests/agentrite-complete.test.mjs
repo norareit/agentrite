@@ -27,7 +27,7 @@ import {
 } from '../scripts/agentrite-complete.mjs';
 import { logEntries } from '../scripts/agentrite-log-forms.mjs';
 import { installKit, kitSettingsText } from './installed-kit.mjs';
-import { environment, git, installHook, write } from './record-command.mjs';
+import { environment, git, installHook, runAfterLock, write } from './record-command.mjs';
 import { temporaryDirectory } from './temporary-directory.mjs';
 
 test('parseCompleteArgs gives the unit as it was given', () => {
@@ -1204,3 +1204,12 @@ for (const [name, setup, expected] of REFUSALS) {
     if (before !== undefined) assert.deepEqual(stateOf(given), before);
   });
 }
+
+test('complete waits for the lock of the records, and completes once it is gone', async (testContext) => {
+  const given = { ...fixture(testContext), kind: 'feature' };
+  given.named = given.reviewed.slice(0, 7);
+  logEntry(given, reviewLine(given.named));
+  const { status, output } = await runAfterLock(given, ['complete', UNIT]);
+  assert.equal(status, 0, output);
+  assert.match(readFileSync(recordPath(given), 'utf-8'), /status: implemented/);
+});
