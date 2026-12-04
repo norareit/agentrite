@@ -49,5 +49,10 @@ timestamp: 2026-12-03T17:40:29Z
   limit. F7: only a step of the orchestrator gives `--output-format stream-json`. F8: requirement 17 names the package's
   `files` and its test. F9: the context names the four harnesses and 0129 as implemented. The human left BTR2 out. Read
   `agy`'s documentation of headless runs, custom agents and hooks for F2 and F6. The status is `draft`
+- 2026-12-04T20:36:04Z [OpenCode, openai/gpt-6.2-sol] as the spec-reviewer, reviewed `spec.md` and `record.md` at
+  `4c3b926` as a delta from `7bf97fd`. Findings F1 and F2 are in
+  `.reviews/0130-antigravity-cli-as-a-harness/spec-review-2026-12-04T203528Z-openai-gpt-6.2-sol.md`. Checked the natural
+  login timeout in text and `stream-json` and an argument failure. Did not verify authenticated behavior, the custom
+  subagent tool names or a latest-release sandbox build
 
 ## Amendments
