@@ -194,5 +194,12 @@ timestamp: 2026-12-03T17:40:29Z
   live vendor installer and list, and ran Junie logged out in an existing image. Did not verify a fresh real image
   build, paid or interactive runs, Java response encoding, trust and updates, live proxy refusals, resumption,
   token persistence or Junie-generated commit trailers.
+- 2026-12-04T20:03:26Z [Claude Code, anthropic/claude-opus-5-5] as the implementer, applied both findings of the review
+  of `4bdf5d5`, neither of them blocking, in `863046c`. P1, applied: the verification task of the token now says that of
+  the log directory only the files of Junie's sessions hold the token, which Junie writes and the kit does not, as the
+  corrected requirement 12 says; the entries above stay the account of what was seen. C1, applied, test first: the
+  latest build is chosen by the first number of the build, and by the second only where the first is the same, a task
+  added to `plan.md`; the case of `4231.1000001` and `4232.0` failed before the change and passes after it. `npm test`
+  on `863046c`: 2375 tests, 2373 passed, 0 failed, 2 skipped. The status is `in-progress`
 
 ## Amendments
