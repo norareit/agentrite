@@ -462,14 +462,14 @@ class LineReader {
     const lead = read ?? unreadLead(line);
     if (lead.startsItem || (read === null && !line.includes('\t') && this.#startsItemWithCode(line, ITEM_WITH_CODE))) this.#spanOpen = false;
     const unreadable = read === null;
-    const blank = !unreadable && lead.text.trim() === '';
+    const blank = line.trim() === '' || (!unreadable && lead.text.trim() === '');
     this.#fenceLine = false;
     this.#insideBlock = false;
     // A line that begins with a list marker and five spaces is indented code, whose backticks open no span.
     const noTab = !line.includes('\t');
     this.#lineIsCode = unreadable && (this.#startsItemWithCode(line, ITEM_WITH_CODE) || this.#startsQuotedCode(line) ||
       (this.#previousBlank && ITEM_ANY_WITH_CODE.test(line)) ||
-      (noTab && INDENTED.test(line) && ((this.#previousBlank && !this.#isTextInItem(line)) || this.#isCodeInItem(line))));
+      (noTab && INDENTED.test(line) && ((this.#previousBlank && !this.#unreadItemOpen && !this.#isTextInItem(line)) || this.#isCodeInItem(line))));
     const leftByRule = this.#isLeft(line, lead, inTable, underlined) || unreadable;
     if (!this.#lineIsCode && !this.#insideBlock && this.#startsQuotedCode(line)) this.#lineIsCode = true;
     const left = leftByRule || (this.#spanOpen && !blank);
@@ -491,7 +491,7 @@ class LineReader {
     this.#previousProse = !left && !blank;
     this.#previousText = !leftByRule && !blank;
     // A line that is left may still be text, as one with a pipe or a definition label is, and that is not told apart.
-    this.#previousMayBeText = !blank && !this.#previousBare && !ENDS_WITH_MARKER.test(line) && !this.#insideBlock && !this.#fenceLine && !this.#lineIsCode &&
+    this.#previousMayBeText = !blank && !this.#previousBare && !ENDS_WITH_MARKER.test(line) && !line.includes('\t') && !this.#insideBlock && !this.#fenceLine && !this.#lineIsCode &&
       !ATX_HEADING.test(lead.text);
     this.#previousContainers = containerKinds(line);
     this.#previousQuoteLead = quoteLead(lead);
@@ -506,7 +506,7 @@ class LineReader {
 
   /** Whether the line starts an item with indented code, which in a list may be a nested one, indented past three. */
   #startsItemWithCode(line, pattern) {
-    return pattern.test(line) || (this.#isTextInItem(line) && !this.#previousContainers.includes('Q') && pattern.test(line.replace(/^(?:> ?)* +/, '')));
+    return pattern.test(line) || (this.#isTextInItem(line) && !this.#listKinds.includes('Q') && !this.#previousContainers.includes('Q') && pattern.test(line.replace(/^(?:> ?)* +/, '')));
   }
 
   /** Whether the line opens a quote with indented code, which no text above it could go on. */
