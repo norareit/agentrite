@@ -334,8 +334,9 @@ What it rewraps:
 * A line that ends with a hard break, two or more spaces or a backslash, ends there still: the paragraph is not joined
   across it
 * A list item keeps its marker, its numbering and its indentation, and the lines after its first are indented to the
-  column where its text starts. A block quote keeps its `>` prefix, and nested lists and quotes are rewrapped at their
-  own indentation
+  column where its text starts. A block quote keeps its `>` prefix. A list or a quote inside a list item or a quote is
+  rewrapped at its own indentation. A paragraph in more than two quotes and list items, or in a mixture of them that the
+  command does not read the same way on a second pass, is left as it is
 * The line endings of a file are kept, a new break taking the ending of the paragraph's first line, or `\n` where that
   line has none, and so is whether the file ends in one. A file whose text would not change is not written, so its
   modification time stays

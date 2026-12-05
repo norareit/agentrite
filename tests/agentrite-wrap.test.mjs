@@ -168,9 +168,8 @@ test('the content of a code span is never changed by joining the lines it crosse
   assert.equal(wrap('a `b \nc \nd` e f g\n', 8), 'a\n`b  c  d`\ne f g\n');
 });
 
-test('nested containers on the line of a marker are read at their own columns', () => {
-  const cases = ['10. > ', '- > > ', '- > - ', '- - > ', '1.  > - '];
-  for (const opening of cases) {
+test('a quote or a list on the line of a marker is read at its own column', () => {
+  for (const opening of ['10. > ', '- > ', '- - ', '1.  - ']) {
     const out = wrap(`${opening}${PROSE}\n`, 100);
     const lines = out.split('\n').slice(0, -1);
     assert.ok(lines.length > 1 && lines.every((line) => line.length <= 100), `${opening}: ${out}`);
@@ -179,7 +178,24 @@ test('nested containers on the line of a marker are read at their own columns', 
     assert.equal(lines.map((line) => line.slice(/^[^w]*/.exec(line)[0].length)).join(' '), PROSE);
   }
   assert.equal(wrap('10. > aaa bbb ccc\n', 13), '10. > aaa bbb\n    > ccc\n');
-  assert.equal(wrap('- > - aaa bbb ccc\n', 10), '- > - aaa\n  >   bbb\n  >   ccc\n');
+  assert.equal(wrap('> - aaa bbb ccc\n', 11), '> - aaa bbb\n>   ccc\n');
+  assert.equal(wrap('- a\n\n  > aaa bbb ccc\n', 11), '- a\n\n  > aaa bbb\n  > ccc\n');
+});
+
+test('a paragraph in more than two containers, or in a mixture that is not read stably, is left as it is', () => {
+  const left = [
+    `- > 10. > ${PROSE}\n`,
+    `- > > ${PROSE}\n`,
+    `- > - ${PROSE}\n`,
+    `- - > ${PROSE}\n`,
+    `- - - ${PROSE}\n`,
+    `> > > ${PROSE}\n`,
+    `> - > ${PROSE}\n`,
+    `> > - ${PROSE}\n`,
+    `- a\n\n  > > ${PROSE}\n`,
+    '- > 10. >\n  > aaa\n  > bbb\n',
+  ];
+  for (const text of left) assert.equal(wrap(text, 40), text);
 });
 
 test('a quote inside an item whose text starts past the third column keeps its prefix', () => {

@@ -132,5 +132,14 @@ timestamp: 2026-12-04T21:10:00Z
   third round of review left S5 open, corrected requirement 11 and added a decision: a list or a quote in a list item or
   a quote is rewrapped, and a paragraph in more than two containers, or in a mixture the command does not read stably,
   is left as it is. The code and `COMMANDS.md` follow the correction, which the implementer makes
+- 2026-12-05T12:40:00Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, made the code follow the corrected
+  requirement 11, settling S5. A paragraph in more than two quotes and list items is left as it is, as is one nested on
+  a list marker's line deeper than one quote or list. The reading of a quote inside an item keeps the item open, so that
+  it is counted. The code that read deeper nesting is removed, `COMMANDS.md` says the same as the requirement, and tests
+  cover the counterexample `- > 10. >` and other mixed and three deep cases. npm test reported 2552 passed and 3 failed,
+  the same 3 (the hook cases for the image's hooks directory and the git environment one) that fail on 3f15628 in this
+  environment. A random idempotence run of 200000 documents of up to 4 stacked prefixes at widths 8 to 27 found no
+  change on a second pass; it did not reproduce the counterexample on the old code either, so it shows no more than that
+  the new code is stable on those
 
 ## Amendments

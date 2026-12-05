@@ -13,6 +13,9 @@ const BLOCK_TAGS = new Set(
   ).split(' '),
 );
 
+/** The most quotes and list items that a paragraph may lie in and still be wrapped. */
+const MAX_CONTAINERS = 2;
+
 const LIST_MARKER = /^([-+*]|\d{1,9}[.)])( +|$)(.*)$/;
 const THEMATIC_BREAK = /^([-*_])(?:[ \t]*\1){2,}[ \t]*$/;
 const SETEXT_UNDERLINE = /^(?:=+|-+)[ \t]*$/;
@@ -78,7 +81,7 @@ function lengthOf(value) {
 class BlockReader {
   /** @type {{ contentColumn: number, depth: number }[]} */
   items = [];
-  /** @type {ParagraphLine[] | null} */
+  /** @type {Paragraph | null} */
   paragraph = null;
   /** @type {{ character: string, length: number, depth: number, base: number } | null} */
   fence = null;
@@ -155,7 +158,7 @@ class BlockReader {
     const indent = rest.length - rest.trimStart().length;
     const text = rest.slice(indent);
     if (this.paragraph !== null && this.paragraph.depth !== line.depth) this.endParagraph();
-    if (this.paragraph === null) this.settle(indent, line.depth);
+    if (this.paragraph === null) this.settle(indent, line.depth, line.quote);
     const base = this.baseColumn(line.depth);
     const relative = indent - base;
     if (this.paragraph === null && relative >= 4) {
@@ -176,15 +179,19 @@ class BlockReader {
   }
 
   /**
-   * Closes the list items that a line at this indentation is not inside of.
+   * Closes the list items that a line at this indentation is not inside of. A line whose quote prefix starts at an
+   * item's content column or past it is in a quote inside that item, which stays open.
    *
    * @param {number} indent
    * @param {number} depth
+   * @param {string} quote the quote prefix of the line
    */
-  settle(indent, depth) {
+  settle(indent, depth, quote) {
+    const quoteIndent = quote.length - quote.trimStart().length;
     while (this.items.length > 0) {
       const top = /** @type {{ contentColumn: number, depth: number }} */ (this.items.at(-1));
       if (top.depth === depth && top.contentColumn <= indent) return;
+      if (top.depth < depth && top.contentColumn <= quoteIndent) return;
       this.items.pop();
     }
   }
@@ -232,7 +239,7 @@ class BlockReader {
    */
   copyBlock(line, indent, rawUntilBlank) {
     this.endParagraph();
-    this.settle(indent, line.depth);
+    this.settle(indent, line.depth, line.quote);
     this.output.push(line.raw);
     this.rawUntilBlank = rawUntilBlank;
     return true;
@@ -296,7 +303,7 @@ class BlockReader {
     if (interrupts && (content === '' || (/^\d/.test(mark) && parseInt(mark, 10) !== 1))) return false;
     const contentColumn = indent + mark.length + (gap.length > 4 ? 1 : Math.max(gap.length, 1));
     this.endParagraph();
-    this.settle(indent, line.depth);
+    this.settle(indent, line.depth, line.quote);
     this.items.push({ contentColumn, depth: line.depth });
     if (content === '' || gap.length > 4) {
       this.output.push(line.raw);
@@ -309,7 +316,7 @@ class BlockReader {
         contentColumn: column,
         depth: line.depth + depthAdded,
       })));
-      this.paragraph = new Paragraph(line.depth + nested.depthAdded);
+      this.paragraph = this.newParagraph(line.depth + nested.depthAdded);
       this.paragraph.add({
         raw: line.raw,
         body: nested.body,
@@ -329,7 +336,7 @@ class BlockReader {
       return true;
     }
     const firstPrefix = `${line.quote}${' '.repeat(indent)}${mark}${gap}`;
-    this.paragraph = new Paragraph(line.depth);
+    this.paragraph = this.newParagraph(line.depth);
     this.paragraph.add({
       raw: line.raw,
       body: content,
@@ -346,9 +353,20 @@ class BlockReader {
    * @param {string} text
    */
   addProse(line, indent, text) {
-    if (this.paragraph === null) this.paragraph = new Paragraph(line.depth);
+    if (this.paragraph === null) this.paragraph = this.newParagraph(line.depth);
     const prefix = `${line.quote}${' '.repeat(indent)}`;
     this.paragraph.add({ raw: line.raw, body: text, ending: line.ending, firstPrefix: prefix, contPrefix: prefix });
+  }
+
+  /**
+   * A paragraph in more than `MAX_CONTAINERS` quotes and list items is copied as it is when it ends, which keeps the
+   * output stable for the mixtures that the line based reading does not tell apart on a second pass.
+   *
+   * @param {number} depth how many quotes the paragraph is in
+   * @returns {Paragraph}
+   */
+  newParagraph(depth) {
+    return new Paragraph(depth, depth + this.items.length > MAX_CONTAINERS);
   }
 
   /** @param {string} underline */
@@ -360,9 +378,9 @@ class BlockReader {
 
   endParagraph() {
     if (this.paragraph === null) return;
-    const { lines } = this.paragraph;
+    const { lines, left } = this.paragraph;
     this.paragraph = null;
-    this.output.push(...wrapParagraph(lines, this.width));
+    this.output.push(...(left ? lines.map((entry) => entry.raw) : wrapParagraph(lines, this.width)));
   }
 
   finish() {
@@ -378,9 +396,13 @@ class Paragraph {
   /** @type {ParagraphLine[]} */
   lines = [];
 
-  /** @param {number} depth */
-  constructor(depth) {
+  /**
+   * @param {number} depth how many quotes the paragraph is in
+   * @param {boolean} left whether it is left as it is
+   */
+  constructor(depth, left) {
     this.depth = depth;
+    this.left = left;
   }
 
   /** @param {ParagraphLine} line */
@@ -418,8 +440,8 @@ function htmlEnd(text) {
 }
 
 /**
- * The prose that a list marker holds in containers of its own, quotes and lists nested on the same line, as
- * `- > text`, `- - text` and `10. > - text`.
+ * The prose that a list marker holds in a container of its own, a quote or a list nested on the same line, as `- > text`
+ * and `10. - text`. Deeper nesting on the line is not read: its prose is left as it is.
  *
  * @param {string} content the text after a list marker
  * @param {number} contentColumn where that text starts
@@ -429,40 +451,31 @@ function htmlEnd(text) {
  *   items: { contentColumn: number, depthAdded: number }[],
  *   depthAdded: number,
  *   body: string,
- * } | undefined} what the first line and the continuation lines hold of the containers, the lists they open, with
- *   their content columns counted from the quote they are in, and the prose, or undefined where the text is no such
- *   containers with prose in it
+ * } | undefined} what the first line and the continuation lines hold of the container, the list it opens, with its
+ *   content column counted from the quote it is in, and the prose, or undefined where the text is no such container
+ *   with prose in it
  */
 function nestedContent(content, contentColumn) {
-  let written = '';
-  let continued = '';
-  let rest = content;
-  let depthAdded = 0;
-  let column = contentColumn;
-  /** @type {{ contentColumn: number, depthAdded: number }[]} */
-  const items = [];
-  for (;;) {
-    const quote = /^>( ?)/.exec(rest);
-    const marker = LIST_MARKER.exec(rest);
-    if (quote !== null) {
-      written += quote[0];
-      continued += quote[0];
-      depthAdded += 1;
-      column = 0;
-      rest = rest.slice(quote[0].length);
-    } else if (marker !== null && marker[2].length >= 1 && marker[2].length <= 4 && marker[3] !== '') {
-      const length = marker[1].length + marker[2].length;
-      written += rest.slice(0, length);
-      continued += ' '.repeat(length);
-      column += length;
-      items.push({ contentColumn: column, depthAdded });
-      rest = marker[3];
-    } else {
-      break;
-    }
+  const quote = /^>( ?)/.exec(content);
+  const marker = LIST_MARKER.exec(content);
+  if (quote !== null && isNestedProse(content.slice(quote[0].length))) {
+    return {
+      written: quote[0],
+      continued: quote[0],
+      items: [],
+      depthAdded: 1,
+      body: content.slice(quote[0].length),
+    };
   }
-  if (written === '' || !isNestedProse(rest)) return undefined;
-  return { written, continued, items, depthAdded, body: rest };
+  if (marker === null || marker[2].length < 1 || marker[2].length > 4 || !isNestedProse(marker[3])) return undefined;
+  const length = marker[1].length + marker[2].length;
+  return {
+    written: content.slice(0, length),
+    continued: ' '.repeat(length),
+    items: [{ contentColumn: contentColumn + length, depthAdded: 0 }],
+    depthAdded: 0,
+    body: marker[3],
+  };
 }
 
 /**
