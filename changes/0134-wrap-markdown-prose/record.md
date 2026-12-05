@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: draft
+status: approved
 timestamp: 2026-12-04T21:10:00Z
 ---
 
@@ -51,5 +51,6 @@ timestamp: 2026-12-04T21:10:00Z
 - 2026-12-05T01:40:00Z [Claude Code, anthropic/claude-sonnet-5-5] as the specifier, settled the finding of the third
   spec review with the human: the minimum of `wrapWidth` is 100, and a record entry is supported while its opening fits
   in the width. The human chose to end the reviews of the spec. The status is `draft`
+- 2026-12-05T01:22:13Z [human] approved the spec. The status is `approved`
 
 ## Amendments
