@@ -500,6 +500,12 @@ class LineReader {
       this.#untilBlank = true;
       this.#untilBlankIsDefinition = false;
     }
+    // An item inside a block that is left as it is is not tracked, so the list it opens is not known once the block
+    // ends.
+    if (this.#insideBlock && ITEM_MARKER.test(line)) {
+      this.#listUnsure = true;
+      this.#unsureInQuote = false;
+    }
     if (unreadable && ITEM_MARKER.test(line)) {
       this.#listUnsure = true;
       this.#unsureInQuote = /^ *>/.test(line);
