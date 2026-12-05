@@ -7,7 +7,8 @@ edit, and a reviewer finds a line that is too long. Prettier does this for prose
 the rest of a file, which the kit does not want, and it is a dependency of its own.
 
 The kit gains one command, `wrap`, that breaks the lines of prose in Markdown files that are longer than a width the
-project sets, and a git hook that refuses a commit while a file it holds has such a line. The instruction to run it goes into `process.md`,
+project sets, and a git hook that refuses a commit while a file it holds has such a line. The instruction to run it goes
+into `process.md`,
 so that an agent runs the command on the files before committing and does not wrap by hand and then fix the length.
 
 The kit's `commit-msg` hook, its settings in `agentrite.json`, and the exit statuses of its commands already exist and
@@ -17,7 +18,8 @@ are extended, not replaced.
 
 ### The command
 
-1. `npx agentrite wrap [--check] [<file>...]` breaks the lines of prose of Markdown files that are too long. A file named is read from disk. With
+1. `npx agentrite wrap [--check] [<file>...]` breaks the lines of prose of Markdown files that are too long. A file
+   named is read from disk. With
    no file named, the files are the staged files, the ones git lists as added, copied, modified or renamed, whose name
    ends in `.md`, taken from the top of the work tree whatever directory the command runs in. A staged file of another
    kind is not read. A staged file that no longer exists in the work tree is skipped when the command writes. With
@@ -118,7 +120,8 @@ are extended, not replaced.
     tests that cover every rule of requirements 7 to 14, among them each layout of lists and quotes that an earlier
     reading of the unit got wrong, and a test with the judge of the decision on the parser: a set of fixed documents
     and of documents generated from a fixed seed, of lists, quotes, code spans, links, tables and headings, whose
-    rendering does not change and whose output the command does not change again. The command and the hook have tests that run them in a git
+    rendering does not change and whose output the command does not change again. The command and the hook have tests
+    that run them in a git
     repository: the staged files, `--check`, the exit statuses, a file given, a symbolic link, the width from
     `agentrite.json`, and the hook refusing and allowing a commit
 25. `log`, `cancel` and `complete` wrap the entry they write by the module of requirement 24, at the project's
@@ -189,7 +192,8 @@ are extended, not replaced.
   pass over the repository is a small diff, which is still a change of its own, see BTR1. Each file the unit touches is
   wrapped by the command
 * **A staged file that is also modified in the work tree.** `--check` judges the index, as above. When the developer
-  runs `wrap` without `--check`, it breaks the lines of the work tree's file, which they then add. This is a known limit of a
+  runs `wrap` without `--check`, it breaks the lines of the work tree's file, which they then add. This is a known limit
+  of a
   partial commit and is not handled
 
 ## Non-goals
