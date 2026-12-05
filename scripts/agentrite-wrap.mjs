@@ -41,6 +41,9 @@ const ITEM_ANY_WITH_CODE = /^(?:> ?)* {0,3}(?:[-+*]|\d{1,9}[.)])(?:(?: {1,4}| *>
 /** An item that interrupts a paragraph and holds a quote that starts with indented code. */
 const ITEM_QUOTED_CODE = /^ {0,3}(?:[-+*]|1[.)]) +> {5}/;
 
+/** A line that begins with a list marker and then a quote marker or another list marker. */
+const NESTED_MARKER = /^[ >]*(?:[-+*]|\d{1,9}[.)])[ >]*(?:[-+*]|\d{1,9}[.)]|>)/;
+
 /** A line that ends with a list marker and nothing after it, an empty item. */
 const ENDS_WITH_MARKER = /^[ >]*(?:(?:[-+*]|\d{1,9}[.)]) +)*(?:[-+*]|\d{1,9}[.)]) *$/;
 
@@ -462,7 +465,7 @@ class LineReader {
     const lead = read ?? unreadLead(line);
     if (lead.startsItem || (read === null && !line.includes('\t') && this.#startsItemWithCode(line, ITEM_WITH_CODE))) this.#spanOpen = false;
     const unreadable = read === null;
-    const isHeadingLine = this.#isHeading(line, lead);
+    const isHeadingLine = !unreadable && this.#isHeading(line, lead);
     if (isHeadingLine) this.#spanOpen = false;
     const blank = line.trim() === '' || (!unreadable && lead.text.trim() === '');
     this.#fenceLine = false;
@@ -482,11 +485,14 @@ class LineReader {
       this.#untilBlank = true;
       this.#untilBlankIsDefinition = false;
     }
-    if ((unreadable && ITEM_MARKER.test(line)) || (line.includes('\t') && this.#listColumn !== null)) {
-      this.#listUnsure = true;
+    if (unreadable && ITEM_MARKER.test(line)) this.#listUnsure = true;
+    // The columns of a nested item that is not read, or of a line with a tab in a list, are not known.
+    if ((unreadable && NESTED_MARKER.test(line)) || (line.includes('\t') && (this.#listColumn !== null || ITEM_MARKER.test(line)))) {
       this.#unreadItemOpen = true;
     } else if (/^\S/.test(line)) this.#unreadItemOpen = false;
     if (line.trim() !== '') this.#trackList(line, leftByRule, this.#insideBlock);
+    // The tab stops of a line in a list are not read, so where its item ends is not known.
+    if (line.includes('\t')) this.#listColumn = null;
     if (this.#startsQuoteBesideList(line) || (line.trim() === '' && this.#previousBare)) this.#listColumn = null;
     if (blank) this.#listUnsure = false;
     this.#previousBare = BARE_MARKER.test(stripQuotes(line).trimStart());
@@ -494,8 +500,9 @@ class LineReader {
     this.#previousText = !leftByRule && !blank;
     // A line that is left may still be text, as one with a pipe or a definition label is, and that is not told apart.
     this.#previousMayBeText =
-      !blank && !this.#previousBare && !ENDS_WITH_MARKER.test(line) && !line.includes('\t') &&
-      !this.#insideBlock && !this.#fenceLine && !this.#lineIsCode && !isHeadingLine;
+      !blank && lead.text.trim() !== '' && !this.#previousBare && !ENDS_WITH_MARKER.test(line) &&
+      !this.#insideBlock && !this.#fenceLine && !this.#lineIsCode && !isHeadingLine &&
+      !(SETEXT_UNDERLINE.test(lead.text) && this.#previousMayBeText);
     this.#previousContainers = containerKinds(line);
     this.#previousQuoteLead = quoteLead(lead);
     this.#previousBlank = blank;
@@ -518,10 +525,21 @@ class LineReader {
     return QUOTED_CODE.test(line) && !this.#previousMayBeText && !this.#previousContainers.includes('Q');
   }
 
+  /**
+   * Opens a fence at a line inside a block that is not read, where the line may be text of that block and no fence, and
+   * so the fence stays open to the end of the file, as the lines of an unread line do.
+   */
+  #opensUncertainFence(lead) {
+    const opens = this.#opensFence(lead);
+    if (opens) this.#fence.uncertain = true;
+    return opens;
+  }
+
   /** Whether the line is an ATX heading, which holds no code span across lines. */
   #isHeading(line, lead) {
     const indent = /^ */.exec(stripQuotes(line))[0].length;
-    return ATX_HEADING.test(lead.text) && lead.indent < 4 && indent < 4 && !this.#isNumberThatStartsNoItem(lead);
+    const startsHeading = (lead.indent < 4 && indent < 4) || this.#isTextInItem(line);
+    return ATX_HEADING.test(lead.text) && startsHeading && !this.#isNumberThatStartsNoItem(lead);
   }
 
   /** Whether the line begins with a number but 1 after text, which starts no item and leaves the line as text. */
@@ -552,7 +570,7 @@ class LineReader {
       this.#insideBlock = true;
       // A line that opens a fence is HTML text in an HTML block and a fence in a paragraph, and which of the two this
       // is depends on the tag that opened it, so it is read as a fence, which leaves more lines as they are.
-      this.#opensFence(lead);
+      this.#opensUncertainFence(lead);
       const hadBlankCloser = this.#htmlClosers.includes('blank');
       if (hadBlankCloser) this.#opensHtml(line, lead);
       const left = this.#insideHtml(line);
@@ -567,7 +585,7 @@ class LineReader {
     if (this.#untilBlank) {
       this.#insideBlock = line.trim() !== '' && !this.#untilBlankIsDefinition;
       if (line.trim() === '') this.#untilBlank = false;
-      else return this.#opensFence(lead) || this.#opensHtml(line, lead) || true;
+      else return this.#opensUncertainFence(lead) || this.#opensHtml(line, lead) || true;
     }
     if (lead.text.trim() === '') return false;
     // Indented code is read first, since a fence or an HTML tag indented four spaces is its text and opens nothing.
@@ -662,10 +680,11 @@ class LineReader {
       inContainer: lead.hasMarker || inOpenItem || (lead.continuation?.includes('>') ?? false),
       inQuote: lead.prefix.trimStart().startsWith('>'),
       endsWithMarker: inOpenItem || /(?:[-+*]|\d{1,9}[.)]) *$/.test(lead.prefix),
-      // A fence indented past the column of the list may be in an item nested in it, and one after a number but 1 and a
-      // line of text may be no list item at all, a code span of the paragraph, so neither is told from the container.
+      // A fence indented past the column of the list may be in an item nested in it, one after a number but 1 and a line
+      // of text may be no list item at all, and one in an item in a quote has columns that are counted from the
+      // quote's text, so none of them is told from the container.
       uncertain: (inOpenItem && lead.continuation.length > this.#listColumn) ||
-        this.#isNumberThatStartsNoItem(lead),
+        this.#isNumberThatStartsNoItem(lead) || (lead.hasMarker && lead.prefix.includes('>')),
     };
     return true;
   }
