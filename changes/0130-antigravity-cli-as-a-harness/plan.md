@@ -394,7 +394,7 @@ from the tarball of `npm pack`, set up with `npx agentrite init` naming `claude`
 
 ### The documents
 
-- [x] `README.md`: Antigravity CLI, `agy`, in "The harnesses" and wherever the harnesses are listed;
+- [ ] `README.md`: Antigravity CLI, `agy`, in "The harnesses" and wherever the harnesses are listed;
   `diagrams/components.mmd` with Antigravity CLI and `.agents/agents`, and its SVG by `npm run diagrams` (R17)
 - [x] `COMMANDS.md`: the harnesses `run`, `init` and the orchestrator take, what `--effort` and `--skip-permissions`
   give agy, that a headless run of agy is given its prompt with `--print`, and every other sentence that lists the
@@ -467,5 +467,5 @@ from the tarball of `npm pack`, set up with `npx agentrite init` naming `claude`
   project of the four harnesses, and the tree passes `npm test`
 - [x] `feature-0130 Add Antigravity CLI as a harness`: the module, its install script, its bell file, the usage of
   `run`, `package.json` and the tests. The tree passes `npm test`
-- [x] `feature-0130 Describe Antigravity CLI as a harness`: the documents, the pointer package and the diagram
+- [ ] `feature-0130 Describe Antigravity CLI as a harness`: the documents, the pointer package and the diagram
 - [ ] `feature-0130 Record the implementation and the verification`: the implementer's entries in `record.md`

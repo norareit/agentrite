@@ -135,5 +135,19 @@ timestamp: 2026-12-03T17:40:29Z
   2,449 passed, 0 failed, 38 skipped; `npm run check-changes` passed. Could not verify the vendor download, image
   build, login and refresh, permissions, updates, bell, egress, live stream, cross-container resume or trailers:
   this environment has neither Docker nor `agy`. The status remains `in-progress`
+- 2026-12-05T00:10:00Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, accepted by the definition of the
+  orchestrator the finding S2 of the review of 2026-12-04T235800Z and removed the sentence on the quota command from
+  `SANDBOX.md`, which was left out of the spec. The status is `in-progress`
+- 2026-12-05T00:11:00Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, accepted by the definition of the
+  orchestrator the finding C1 of that review and wrapped the lines of `ORCHESTRATOR.md`, `README.md` and
+  `diagrams/components.mmd` that passed 120 characters. The status is `in-progress`
+- 2026-12-05T00:12:00Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, accepted by the definition of the
+  orchestrator the finding C2 of that review: `tests/harness-versions.test.mjs` now resolves the addresses of a harness
+  of its latest release for each architecture and searches the image for those, and the blank line at the end of
+  `tests/agentrite-sandbox.test.mjs` is removed. The status is `in-progress`
+- 2026-12-05T00:13:00Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, accepted by the definition of the
+  orchestrator the finding S1 of that review, which is true: the SVG of the components diagram is not regenerated,
+  because this environment cannot run `npm run diagrams`. The tasks of `plan.md` for the README and for the documents
+  commit are unticked until the human has generated and committed the SVG. The status is `in-progress`
 
 ## Amendments
