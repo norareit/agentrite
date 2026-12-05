@@ -115,5 +115,13 @@ timestamp: 2026-12-04T21:10:00Z
   decisions. The findings are in `.reviews/0134-wrap-markdown-prose/review-2026-12-05T112558Z-openai-gpt-6.1-sol.md`.
   Ran npm test: 2516 passed, 0 failed and 37 skipped; npm run check-changes passed. Could not verify the skipped cases,
   including those requiring Docker. The hook end-to-end tests passed; no separate manual scratch-project run was made.
+- 2026-12-05T11:29:45Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, accepted by the definition of the
+  orchestrator, and not decided by the human, findings S5 and S6 of the review of 4ec372f, and fixed them with
+  regression tests. S5: the quotes and lists nested on the line of a marker are now read in any order, each list at its
+  own content column counted from the quote it is in, as in 10. > prose, - > > prose, - > - prose and - - > prose. A
+  quote inside an item may now be indented three spaces past the item's content column, which also keeps the quote
+  prefix of a quote in an item whose text starts past the third column. S6: a closing fence may be indented three spaces
+  past its container and not past the opening fence. npm test reported 2519 passed and 0 failed, and wrapping the 377
+  Markdown files of the repository twice left the second run with nothing to change.
 
 ## Amendments
