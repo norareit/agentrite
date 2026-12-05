@@ -1,7 +1,5 @@
+import { wrapMarkdown } from './agentrite-wrap.mjs';
 import { fieldFrom } from './check-changes.mjs';
-
-/** The width an entry of a record is wrapped at, as the line limit of this repository's documents. */
-const LINE_WIDTH = 120;
 
 /** The prefix of the commits of each kind of unit, as `process.md` gives them. */
 const PREFIXES = { feature: 'feature', bug: 'bugfix', task: 'task' };
@@ -96,28 +94,15 @@ function endedAt(lines, index, ending) {
 }
 
 /**
- * The entry wrapped at 120 characters, at spaces, with each line after the first indented by two spaces. A word
- * longer than a line stands alone on its line, unbroken.
+ * The lines of the entry, a list item, wrapped as `npx agentrite wrap` wraps it at `width`, so that a record with the
+ * entry in it is one that `wrap --check` leaves as it is.
  *
  * @param {string} entry
+ * @param {number} width
  * @returns {string[]}
  */
-export function wrappedEntry(entry) {
-  /** @type {string[]} */
-  const lines = [];
-  let line = '';
-  for (const word of entry.split(' ')) {
-    if (line === '') {
-      line = lines.length === 0 ? word : `  ${word}`;
-    } else if (line.length + 1 + word.length <= LINE_WIDTH) {
-      line += ` ${word}`;
-    } else {
-      lines.push(line);
-      line = `  ${word}`;
-    }
-  }
-  lines.push(line);
-  return lines;
+export function wrappedEntry(entry, width) {
+  return wrapMarkdown(`${entry}\n`, width).slice(0, -1).split('\n');
 }
 
 /**

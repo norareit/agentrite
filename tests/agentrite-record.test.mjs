@@ -9,6 +9,7 @@ import {
   uncommittedRefusal,
   wrappedEntry,
 } from '../scripts/agentrite-record.mjs';
+import { wrapMarkdown } from '../scripts/agentrite-wrap.mjs';
 
 const RECORD = [
   '---',
@@ -101,29 +102,44 @@ test('uncommittedRefusal says that the human completes what is committed', () =>
 });
 
 test('wrappedEntry keeps an entry that fits one line', () => {
-  assert.deepEqual(wrappedEntry('- a b c'), ['- a b c']);
+  assert.deepEqual(wrappedEntry('- a b c', 120), ['- a b c']);
 });
 
-test('wrappedEntry wraps at 120 characters and indents each line after the first by two spaces', () => {
+test('wrappedEntry wraps at the width and indents each line after the first by two spaces', () => {
   const words = Array.from({ length: 70 }, (_, index) => `w${index}`);
-  const lines = wrappedEntry(`- ${words.join(' ')}`);
-  assert.equal(lines.length, 3);
-  for (const line of lines) assert.ok(line.length <= 120, line);
-  assert.equal(lines[0].startsWith('- w0 '), true);
-  for (const line of lines.slice(1)) assert.match(line, /^ {2}\S/);
-  assert.equal(lines.join(' ').replaceAll(/ {2,}/g, ' '), `- ${words.join(' ')}`);
+  for (const width of [100, 120]) {
+    const lines = wrappedEntry(`- ${words.join(' ')}`, width);
+    assert.ok(lines.length >= 3, `${width}`);
+    for (const line of lines) assert.ok(line.length <= width, line);
+    assert.equal(lines[0].startsWith('- w0 '), true);
+    for (const line of lines.slice(1)) assert.match(line, /^ {2}\S/);
+    assert.equal(lines.join(' ').replaceAll(/ {2,}/g, ' '), `- ${words.join(' ')}`);
+  }
 });
 
-test('wrappedEntry fills a line to exactly 120 characters', () => {
+test('wrappedEntry fills a line to exactly the width', () => {
   const full = `- ${'a'.repeat(115)} bb`;
   assert.equal(full.length, 120);
-  assert.deepEqual(wrappedEntry(full), [full]);
-  assert.deepEqual(wrappedEntry(`${full} cc`), [full, '  cc']);
+  assert.deepEqual(wrappedEntry(full, 120), [full]);
+  assert.deepEqual(wrappedEntry(`${full} cc`, 120), [full, '  cc']);
+  assert.deepEqual(wrappedEntry(full, 100), [`- ${'a'.repeat(115)}`, '  bb']);
 });
 
 test('wrappedEntry leaves a word longer than a line alone and unbroken', () => {
   const long = 'x'.repeat(130);
-  assert.deepEqual(wrappedEntry(`- one ${long} two`), ['- one', `  ${long}`, '  two']);
+  assert.deepEqual(wrappedEntry(`- one ${long} two`, 120), ['- one', `  ${long}`, '  two']);
+});
+
+test('wrappedEntry is as the wrap command leaves it: no break before a list marker or inside a code span', () => {
+  const marker = `- ${'a'.repeat(117)} - b`;
+  assert.deepEqual(wrappedEntry(marker, 120), [`- ${'a'.repeat(117)} -`, '  b']);
+  const span = `- ${'a'.repeat(100)} \`code span here\` end`;
+  const lines = wrappedEntry(span, 120);
+  assert.ok(lines.some((line) => line.includes('`code span here`')), lines.join('\n'));
+  for (const width of [100, 120]) {
+    const text = `${wrappedEntry(span, width).join('\n')}\n`;
+    assert.equal(wrapMarkdown(text, width), text);
+  }
 });
 
 test('appendedEntry puts the entry after the last entry and changes nothing else', () => {

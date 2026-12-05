@@ -130,7 +130,8 @@ test('a project with the wrappers, the sandbox and no agentrite.json gets one in
   const refreshed = command('refresh');
   assert.equal(refreshed.status, 0, refreshed.stderr);
   const wrappers = plannedFiles(['claude', 'opencode'], KIT_ROLES).map((file) => `up to date ${file.path}`);
-  // The project is a git repository, so refresh writes the commit-msg hook of unit 0078 and the pre-commit hook of unit 0134, which a clone lacks.
+  // The project is a git repository, so refresh writes the commit-msg hook of unit 0078 and the pre-commit hook of
+  // unit 0134, which a clone lacks.
   assert.deepEqual(linesOf(refreshed), [
     ...wrappers,
     `wrote ${LIST}`,

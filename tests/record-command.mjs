@@ -50,3 +50,25 @@ export async function runAfterLock({ base, project }, args) {
   const status = await ended;
   return { status, output };
 }
+
+const kitScript = join(import.meta.dirname, '..', 'scripts', 'agentrite.mjs');
+
+// Makes `wrapWidth` of the project's agentrite.json `width` and commits it, so that a command that commits a record
+// wraps its entry at that width and finds the files committed.
+export function commitWrapWidth({ base, project }, width) {
+  const path = join(project, 'agentrite.json');
+  writeFileSync(path, readFileSync(path, 'utf-8').replace(/"wrapWidth": \d+/, `"wrapWidth": ${width}`));
+  git(base, project, 'add', 'agentrite.json');
+  git(base, project, 'commit', '--quiet', '-m', `Wrap at ${width}`);
+}
+
+// Runs `agentrite wrap --check` on the file, in the project, and asserts that it would change nothing.
+export function assertWrapCheckPasses({ base, project }, file) {
+  const result = spawnSync(process.execPath, [kitScript, 'wrap', '--check', file], {
+    cwd: project,
+    encoding: 'utf-8',
+    env: environment(base),
+  });
+  assert.equal(result.status, 0, `${result.stdout}${result.stderr}`);
+  assert.equal(result.stdout, '');
+}

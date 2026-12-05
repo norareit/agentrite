@@ -13,7 +13,16 @@ import {
   parseCancelArgs,
 } from '../scripts/agentrite-cancel.mjs';
 import { installKit, kitSettingsText } from './installed-kit.mjs';
-import { commitRecord, environment, git, installHook, runAfterLock, write } from './record-command.mjs';
+import {
+  assertWrapCheckPasses,
+  commitRecord,
+  commitWrapWidth,
+  environment,
+  git,
+  installHook,
+  runAfterLock,
+  write,
+} from './record-command.mjs';
 import { temporaryDirectory } from './temporary-directory.mjs';
 
 const INSTANT = '2026-11-06T14:04:56Z';
@@ -256,6 +265,20 @@ test('cancel names the unit by in a long entry wrapped within 120 characters', (
   for (const line of lines) assert.ok(line.length <= 120, line);
   for (const line of lines.slice(1)) assert.match(line, /^ {2}\S/);
   assert.ok(entry.replaceAll('\n  ', ' ').includes(`The unit \`${DONE}\` did the work or made it moot. The status is`));
+});
+
+test('cancel wraps its entry at the wrapWidth of the project, which wrap --check leaves as it is', (context) => {
+  const given = fixture(context);
+  commitWrapWidth(given, 100);
+  const before = stateOf(given);
+
+  const result = cancelIn(given, '0010', '--reason', LONG_REASON, '--by', '0012');
+
+  assert.equal(result.status, 0, result.stderr);
+  const lines = entryOf(before.record, stateOf(given).record, 'draft').split('\n').slice(0, -1);
+  assert.ok(lines.length >= 2, lines.join('\n'));
+  for (const line of lines) assert.ok(line.length <= 100, line);
+  assertWrapCheckPasses(given, `changes/${FEATURE}/record.md`);
 });
 
 test('cancel moves no branch but the one checked out', (context) => {

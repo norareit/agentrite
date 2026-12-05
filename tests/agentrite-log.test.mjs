@@ -4,7 +4,15 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { installKit, kitSettingsText } from './installed-kit.mjs';
-import { commitRecord, environment, git, installHook, write } from './record-command.mjs';
+import {
+  assertWrapCheckPasses,
+  commitRecord,
+  commitWrapWidth,
+  environment,
+  git,
+  installHook,
+  write,
+} from './record-command.mjs';
 import { temporaryDirectory } from './temporary-directory.mjs';
 import { LOG_FORM, logEntry, logMessage, logRefusal, parseLogArgs } from '../scripts/agentrite-log.mjs';
 
@@ -72,18 +80,24 @@ for (const [name, args, line] of [
 
 test('logEntry gives the instant, the author, the role, the variant and the text, each part given', () => {
   const entry = { author: 'Ada', role: 'reviewer', variant: 'opus', text: 'did it' };
-  assert.deepEqual(logEntry(INSTANT, entry), [`- ${INSTANT} [Ada] as the reviewer, on the variant \`opus\`, did it`]);
-  assert.deepEqual(logEntry(INSTANT, { ...entry, variant: null }), [`- ${INSTANT} [Ada] as the reviewer, did it`]);
-  assert.deepEqual(logEntry(INSTANT, { ...entry, role: undefined, variant: null }), [`- ${INSTANT} [Ada] did it`]);
+  const full = `- ${INSTANT} [Ada] as the reviewer, on the variant \`opus\`, did it`;
+  assert.deepEqual(logEntry(INSTANT, entry, 120), [full]);
+  assert.deepEqual(logEntry(INSTANT, { ...entry, variant: null }, 120), [`- ${INSTANT} [Ada] as the reviewer, did it`]);
+  const bare = { ...entry, role: undefined, variant: null };
+  assert.deepEqual(logEntry(INSTANT, bare, 120), [`- ${INSTANT} [Ada] did it`]);
   const variantOnly = { ...entry, role: undefined };
-  assert.deepEqual(logEntry(INSTANT, variantOnly), [`- ${INSTANT} [Ada] on the variant \`opus\`, did it`]);
+  assert.deepEqual(logEntry(INSTANT, variantOnly, 120), [`- ${INSTANT} [Ada] on the variant \`opus\`, did it`]);
 });
 
-test('logEntry wraps the entry at 120 characters', () => {
-  const lines = logEntry(INSTANT, { author: 'Ada', role: undefined, variant: null, text: 'word '.repeat(60).trim() });
-  assert.ok(lines.length > 1);
-  assert.ok(lines.every((line) => line.length <= 120));
-  assert.ok(lines.slice(1).every((line) => line.startsWith('  ')));
+test('logEntry wraps the entry at the width it is given', () => {
+  const entry = { author: 'Ada', role: undefined, variant: null, text: 'word '.repeat(60).trim() };
+  for (const width of [100, 120]) {
+    const lines = logEntry(INSTANT, entry, width);
+    assert.ok(lines.length > 1);
+    assert.ok(lines.every((line) => line.length <= width));
+    assert.ok(lines.slice(1).every((line) => line.startsWith('  ')));
+  }
+  assert.notDeepEqual(logEntry(INSTANT, entry, 100), logEntry(INSTANT, entry, 120));
 });
 
 test('logRefusal refuses a frozen unit, naming its status and saying that an entry of one is an amendment', () => {
@@ -164,6 +178,21 @@ test('log commits the entry with --message, alone, and prints one line', (contex
   assert.equal(git(base, project, 'status', '--porcelain'), '');
   assert.match(workingRecord(given), entryPattern(''));
   assert.equal(workingRecord(given), git(base, project, 'show', `HEAD:${RECORD_PATH}`));
+});
+
+test('log wraps the entry at the wrapWidth of the project, which wrap --check leaves as it is', (context) => {
+  const given = fixture(context);
+  commitWrapWidth(given, 100);
+  const text = 'word '.repeat(40).trim();
+
+  const result = logIn(given, '0010', '--author', 'Ada', '--text', text, '--no-commit');
+
+  assert.equal(result.status, 0, result.stderr);
+  const lines = workingRecord(given).split('\n');
+  const start = lines.findIndex((line) => line.includes('[Ada]'));
+  assert.ok(lines[start + 1].startsWith('  word'), lines.join('\n'));
+  for (const line of lines) assert.ok(line.length <= 100, line);
+  assertWrapCheckPasses(given, RECORD_PATH);
 });
 
 test('log writes the role, and on a variant branch the variant, into the entry', (context) => {

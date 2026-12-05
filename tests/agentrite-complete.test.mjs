@@ -27,7 +27,16 @@ import {
 } from '../scripts/agentrite-complete.mjs';
 import { logEntries } from '../scripts/agentrite-log-forms.mjs';
 import { installKit, kitSettingsText } from './installed-kit.mjs';
-import { environment, git, installHook, runAfterLock, write } from './record-command.mjs';
+import {
+  assertWrapCheckPasses,
+  commitWrapWidth,
+  environment,
+  git,
+  installHook,
+  runAfterLock,
+  write,
+} from './record-command.mjs';
+import { wrappedEntry } from '../scripts/agentrite-record.mjs';
 import { temporaryDirectory } from './temporary-directory.mjs';
 
 test('parseCompleteArgs gives the unit as it was given', () => {
@@ -640,6 +649,24 @@ test('complete wraps the entry within 120 characters for a commit of 40 characte
   assert.ok(lines.slice(start).join(' ').replaceAll(/ +/g, ' ').includes(`on the review at \`${full}\`. The status`));
   for (const line of lines.slice(start)) assert.ok(line.length <= 120, line);
   assert.ok(lines.length - start > 1);
+});
+
+test('complete at a wrapWidth of 100 reads a review wrapped there and wraps its entry there', (testContext) => {
+  const given = fixture(testContext);
+  commitWrapWidth(given, 100);
+  const full = git(given.base, given.project, 'rev-parse', 'HEAD').trim();
+  const review = wrappedEntry(reviewLine(full), 100);
+  assert.ok(review.length > 1);
+  const opening = review[0].slice(0, review[0].indexOf('reviewed the unit'));
+  assert.equal(opening, '- 2026-11-22T10:00:00Z [OpenCode, openai/gpt-6.2-sol] as the reviewer, ');
+  assert.ok(review[0].length <= 100);
+  logEntry(given, ...review);
+
+  const result = runIn(given, [UNIT]);
+
+  assert.equal(result.status, 0, result.stderr);
+  for (const line of stateOf(given).record.split('\n')) assert.ok(line.length <= 100, line);
+  assertWrapCheckPasses(given, `changes/${UNIT}/record.md`);
 });
 
 test('complete passes after a commit that changes only the record, and for a bug without a plan', (testContext) => {

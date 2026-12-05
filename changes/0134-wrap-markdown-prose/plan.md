@@ -231,12 +231,12 @@ Its `plan.md` and `record.md` are wrapped by the command with the documents.
 
 ### The record commands
 
-- [ ] Change the cases of `wrappedEntry` in `tests/agentrite-record.test.mjs` to give a width, and add that an entry
+- [x] Change the cases of `wrappedEntry` in `tests/agentrite-record.test.mjs` to give a width, and add that an entry
       is not broken before a list marker or inside a code span, and that an entry at 100 and at 120 is as `wrapMarkdown`
       leaves it. Add to the tests of `log`, `approve`, `cancel` and `complete` a project with `"wrapWidth": 100`, whose
       entry is wrapped at 100 and passes `wrap --check`, and to those of `complete` a review entry whose opening
       through the role is of 99 characters, written by `log` at 100 and read by `complete` (R25)
-- [ ] Wrap the entries by the module at the project's `wrapWidth` in `scripts/agentrite-record.mjs`,
+- [x] Wrap the entries by the module at the project's `wrapWidth` in `scripts/agentrite-record.mjs`,
       `scripts/agentrite-log.mjs`, `scripts/agentrite-approve.mjs` and the callers in `scripts/agentrite.mjs`, until
       the tests pass (R25)
 

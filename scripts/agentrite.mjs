@@ -1457,7 +1457,7 @@ function commitRecordAlone(root, recordFile, original, changed, message) {
  * @returns {number}
  */
 function approve(root, { unit }) {
-  const { defaultBranch } = readSettings(root);
+  const { defaultBranch, wrapWidth } = readSettings(root);
   const prefix = approvalPrefix(root, defaultBranch);
   const directory = resolveUnit(unit, changeDirectories(root));
   underRecordLock(root, () => {
@@ -1470,7 +1470,7 @@ function approve(root, { unit }) {
       root,
       recordFile,
       text,
-      approvedRecord(text, kind, instantOf(Date.now())),
+      approvedRecord(text, kind, instantOf(Date.now()), wrapWidth),
       message,
     );
     console.log(approvedLine(directory, hash, message));
@@ -1553,7 +1553,7 @@ function byDirectory(by, directories, directory) {
  * @returns {number}
  */
 function cancel(root, { unit, reason, by }) {
-  readSettings(root);
+  const { wrapWidth } = readSettings(root);
   const { prefix, branch } = cancellationBranch(root);
   const directories = changeDirectories(root);
   const directory = resolveUnit(unit, directories);
@@ -1564,7 +1564,7 @@ function cancel(root, { unit, reason, by }) {
 
     const recordFile = `changes/${directory}/record.md`;
     const message = cancellationMessage(kind, directory);
-    const entry = wrappedEntry(cancellationEntry(instantOf(Date.now()), reason, named));
+    const entry = wrappedEntry(cancellationEntry(instantOf(Date.now()), reason, named), wrapWidth);
     const hash = commitRecordAlone(root, recordFile, text, cancelledRecord(text, entry), message);
     console.log(cancelledLine(directory, branch, hash, message));
   });
@@ -1706,7 +1706,7 @@ function commitEntryAlone(root, { recordFile, indexPath, entry, message }, worki
  * @returns {number}
  */
 function log(root, { unit, author, role, text, message }) {
-  const { roles: roleFiles } = readSettings(root);
+  const { roles: roleFiles, wrapWidth } = readSettings(root);
   if (role !== undefined && !Object.hasOwn(roleFiles, role)) {
     throw new Error(`--role was given ${role}, which is no role of roles in ${SETTINGS_FILE}`);
   }
@@ -1719,7 +1719,7 @@ function log(root, { unit, author, role, text, message }) {
     const { status, kind } = recordFields(working, recordFile);
     const refusal = logRefusal(directory, status);
     if (refusal !== undefined) throw new Error(refusal);
-    const entry = logEntry(instantOf(Date.now()), { author, role, variant: variantOf(branch), text });
+    const entry = logEntry(instantOf(Date.now()), { author, role, variant: variantOf(branch), text }, wrapWidth);
     if (message === undefined) {
       writeFileSync(resolve(root, recordFile), appendedEntry(working, entry));
       console.log(`${recordFile}: logged on ${branch}, not committed`);
@@ -1886,10 +1886,10 @@ function checkReviewedCommits(root, prefix, directory, opening, timestamp) {
  * @returns {number}
  */
 function complete(root, { unit }) {
-  readSettings(root);
+  const { wrapWidth } = readSettings(root);
   const { prefix, branch } = branchCommittedOn(root, 'a unit is set to implemented on its branch');
   const directory = resolveUnit(unit, changeDirectories(root));
-  underRecordLock(root, () => completeUnit(root, { prefix, branch, directory }));
+  underRecordLock(root, () => completeUnit(root, { prefix, branch, directory, wrapWidth }));
   return 0;
 }
 
@@ -1897,9 +1897,9 @@ function complete(root, { unit }) {
  * Completes the unit in `directory`, with the lock on the records held.
  *
  * @param {string} root
- * @param {{ prefix: string, branch: string, directory: string }} where
+ * @param {{ prefix: string, branch: string, directory: string, wrapWidth: number }} where
  */
-function completeUnit(root, { prefix, branch, directory }) {
+function completeUnit(root, { prefix, branch, directory, wrapWidth }) {
   const recordFile = `changes/${directory}/record.md`;
   if (!isRegularFile(resolve(root, recordFile))) throw new Error(`${recordFile} does not exist`);
   const text = readFileSync(resolve(root, recordFile), 'utf-8');
@@ -1926,7 +1926,7 @@ function completeUnit(root, { prefix, branch, directory }) {
   if (held !== undefined) throw new Error(held);
 
   const message = completionMessage(kind, directory);
-  const entry = wrappedEntry(completionEntry(instantOf(Date.now()), review.commit));
+  const entry = wrappedEntry(completionEntry(instantOf(Date.now()), review.commit), wrapWidth);
   const hash = commitRecordAlone(root, recordFile, text, completedRecord(text, entry), message);
   console.log(completedLine(directory, branch, hash, message));
 }

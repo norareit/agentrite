@@ -99,12 +99,13 @@ function afterTokensError(positionals, value, noCommit) {
 /**
  * @param {string} instant
  * @param {{ author: string, role: string | undefined, variant: string | null, text: string }} entry
- * @returns {string[]} the lines of the entry, wrapped at 120 characters
+ * @param {number} width
+ * @returns {string[]} the lines of the entry, wrapped at the width
  */
-export function logEntry(instant, { author, role, variant, text }) {
+export function logEntry(instant, { author, role, variant, text }, width) {
   const roleWords = role === undefined ? '' : `as the ${role}, `;
   const variantWords = variant === null ? '' : `on the variant \`${variant}\`, `;
-  return wrappedEntry(`- ${instant} [${author}] ${roleWords}${variantWords}${text}`);
+  return wrappedEntry(`- ${instant} [${author}] ${roleWords}${variantWords}${text}`, width);
 }
 
 /**

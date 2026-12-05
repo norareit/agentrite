@@ -1,6 +1,6 @@
 import { parseArgs } from 'node:util';
 import { optionError } from './agentrite-run.mjs';
-import { commitPrefix, loggedRecord } from './agentrite-record.mjs';
+import { commitPrefix, loggedRecord, wrappedEntry } from './agentrite-record.mjs';
 
 /** How `approve` is run, on one line. */
 export const APPROVE_FORM = 'usage: agentrite approve <unit>';
@@ -82,10 +82,11 @@ export function approvalMessage(kind, directory) {
  * @param {string} record
  * @param {string} kind
  * @param {string} instant
+ * @param {number} width the width the entry is wrapped at
  * @returns {string}
  */
-export function approvedRecord(record, kind, instant) {
-  return loggedRecord(record, 'approved', [approvalEntry(kind, instant)]);
+export function approvedRecord(record, kind, instant, width) {
+  return loggedRecord(record, 'approved', wrappedEntry(approvalEntry(kind, instant), width));
 }
 
 /**

@@ -12,7 +12,16 @@ import {
   parseApproveArgs,
 } from '../scripts/agentrite-approve.mjs';
 import { installKit, kitSettingsText } from './installed-kit.mjs';
-import { commitRecord, environment, git, installHook, runAfterLock, write } from './record-command.mjs';
+import {
+  assertWrapCheckPasses,
+  commitRecord,
+  commitWrapWidth,
+  environment,
+  git,
+  installHook,
+  runAfterLock,
+  write,
+} from './record-command.mjs';
 import { temporaryDirectory } from './temporary-directory.mjs';
 
 const INSTANT = '2026-10-23T11:23:18Z';
@@ -61,7 +70,7 @@ test('approvalEntry and approvalMessage give the document and the prefix of each
 });
 
 test('approvedRecord changes the status line alone of the front matter', () => {
-  const approved = approvedRecord(record({ log: ['- one'] }), 'feature', INSTANT);
+  const approved = approvedRecord(record({ log: ['- one'] }), 'feature', INSTANT, 120);
   assert.equal(approved.split('\n').slice(0, RECORD.length).join('\n'), RECORD.join('\n').replace('draft', 'approved'));
 });
 
@@ -72,7 +81,7 @@ for (const [name, log] of [
   test(`approvedRecord puts the entry after a last entry of ${name}, in a Log that is the last section`, () => {
     const before = record({ log });
     const expected = before.replace('status: draft', 'status: approved').replace(/\n$/, `\n${ENTRY}\n`);
-    assert.equal(approvedRecord(before, 'feature', INSTANT), expected);
+    assert.equal(approvedRecord(before, 'feature', INSTANT, 120), expected);
   });
 
   test(`approvedRecord puts the entry after a last entry of ${name}, before the section that follows`, () => {
@@ -80,21 +89,21 @@ for (const [name, log] of [
     const expected = before
       .replace('status: draft', 'status: approved')
       .replace('\n\n## Amendments', `\n${ENTRY}\n\n## Amendments`);
-    assert.equal(approvedRecord(before, 'feature', INSTANT), expected);
+    assert.equal(approvedRecord(before, 'feature', INSTANT, 120), expected);
   });
 }
 
 test('approvedRecord puts the entry after one blank line under a Log with no entry', () => {
   const before = [...RECORD, '', '## Log', '', '## Amendments', ''].join('\n');
   const expected = [...RECORD, '', '## Log', '', ENTRY, '', '## Amendments', ''].join('\n');
-  assert.equal(approvedRecord(before, 'feature', INSTANT), expected.replace('status: draft', 'status: approved'));
+  assert.equal(approvedRecord(before, 'feature', INSTANT, 120), expected.replace('status: draft', 'status: approved'));
   const bare = [...RECORD, '', '## Log', ''].join('\n');
-  assert.ok(approvedRecord(bare, 'task', INSTANT).endsWith(`## Log\n\n${ENTRY.replace('spec', 'record')}\n`));
+  assert.ok(approvedRecord(bare, 'task', INSTANT, 120).endsWith(`## Log\n\n${ENTRY.replace('spec', 'record')}\n`));
 });
 
 test('approvedRecord ends the entry as the lines of the record end', () => {
   const before = record({ log: ['- one'], lineEnd: '\r\n' });
-  const approved = approvedRecord(before, 'feature', INSTANT);
+  const approved = approvedRecord(before, 'feature', INSTANT, 120);
   assert.ok(approved.includes('status: approved\r\n'));
   assert.ok(approved.includes(`- one\r\n${ENTRY}\r\n`));
   assert.equal(approved.replaceAll('\r\n', '').includes('\n'), false);
@@ -154,6 +163,18 @@ function stateOf({ base, project }, directory = FEATURE) {
     record: readFileSync(join(project, 'changes', directory, 'record.md'), 'utf-8'),
   };
 }
+
+test('approve wraps its entry at the wrapWidth of the project, which wrap --check leaves as it is', (context) => {
+  const given = fixture(context);
+  commitWrapWidth(given, 100);
+
+  const result = approveIn(given, '0010');
+
+  assert.equal(result.status, 0, result.stderr);
+  const record = stateOf(given).record;
+  for (const line of record.split('\n')) assert.ok(line.length <= 100, line);
+  assertWrapCheckPasses(given, `changes/${FEATURE}/record.md`);
+});
 
 const INSTANT_FORM = /\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z/;
 
