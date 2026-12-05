@@ -252,5 +252,57 @@ timestamp: 2026-12-04T21:10:00Z
   `.reviews/0134-wrap-markdown-prose/review-2026-12-05T141712Z-openai-gpt-6.2-sol.md`. The full suite reported 2573
   passed, 0 failed and 4 skipped, and `npm run check-changes` passed. The skipped in-image hook and Junie cases could
   not be verified here.
+- 2026-12-05T20:50:00Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, took up the review of `f7100c9` on
+  the decisions of the human: the blocking findings S11 to S14 are fixed in this unit, and P2, which says that the plan
+  protects an HTML comment, a raw text tag, a processing instruction or a declaration only to its closing string while
+  requirement 12 and the code protect every line to the next blank line, is corrected in `plan.md` in place. The status
+  stays `in-progress`
+- 2026-12-05T20:51:00Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, made the judge strict in
+  `tests/wrap-judge.mjs`, which `tests/agentrite-wrap-judge.test.mjs` imports. It compares tokens, collapsing white
+  space only in the running text of an inline run and never in code, raw HTML, a tag or an attribute, and it checks a
+  second property: every line that the parser's line range gives to a fence, an indented code block, an HTML block, a
+  heading, a table or a thematic break, nested in lists and quotes too, comes out byte for byte and in one run. The
+  documents of S11 to S14, as the review gave them, failed it on the module of `f7100c9` and pass now
+- 2026-12-05T20:52:00Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, fixed S11 to S14 in
+  `scripts/agentrite-wrap.mjs`. A destination in angle brackets may hold spaces and `)` and ends at its `>` (S11). A
+  fence is closed by a fence of its own container, and the next item's opener ends the fence of the item before it by
+  its marker (S12). A tag is read by its quotes, so a `>` in a quoted attribute value does not end it (S13). Every text
+  line above the underline of a setext heading is left as it is, found by looking ahead from each line to the
+  underline (S14)
+- 2026-12-05T20:53:00Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, ran a one-off fuzz of the module
+  with both strict checks, three generators, and documents that hold angle destinations, attributes with `>`, sibling
+  fences, multiline setext headings, hard breaks, tables, definitions, tabs and deep nests of lists, quotes, fences and
+  HTML. Every difference was minimized to a document, which is a fixed document of `FOUND_BY_FUZZING` in
+  `tests/agentrite-wrap-judge.test.mjs`, tested at a width of 5, and was then fixed in the module, in about thirty
+  commits. More than thirty rounds of 3,000,000 documents each, and some hundred smaller ones, were run in all, each
+  of the large ones over fresh seeds. The rounds found 18, 15, 14 and then a few differences each, down to one to four
+  in a
+  round at the end. A round of 3,000,000 documents over the seeds 49000 to 49975 found none on the commit
+  `d50eecc`. The rounds that followed it, on later commits, found 4, 1, 3 and 1 differences, which were fixed as the
+  others were. The last round is in the entry below
+- 2026-12-05T20:54:00Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, settled which lines the module
+  leaves as they are where it cannot tell, each of which a difference of the fuzz led to, and none of which is a way to
+  hide a difference: the line of a list item whose columns depend on tab stops, a marker followed by five spaces, a
+  number but 1 after a line of text, and a quote or an item that a parser reads by the container above and the command
+  does not read; a fence opened in those, which stays open to the end of the file; the lines after an indented line
+  that may start a block in a container that is not read, up to the next blank line; a quote whose text starts with four
+  spaces outside a list, and the lines after it up to a blank line; a destination or a tag that is not closed on its
+  line, which keeps the lines after it up to a blank line; and the front matter, which is read for the state of the
+  lines after it and kept as it is. Where a rule leaves lines as they are, it is on a construct whose reading
+  differs between parsers or needs the container, which requirement 12 allows
+- 2026-12-05T20:55:00Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, updated `plan.md` in place for P2
+  and for the rules above: every line from the start of an HTML block to the next blank line is left as it is, the
+  setext paragraph, the quote that starts with code and the lines whose container is not read are in "Left as
+  written", and the judge of R24 is described by its two checks
+- 2026-12-05T21:30:00Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, ran the last round of 3,000,000
+  documents, seeds 61000 to 61975 of the three generators, on the final commit of the module. It found 2 differences,
+  which are not fixed: a document of four lines, a bullet with a quote, a line of text and then an ordered item with
+  indented code and a bullet, whose rendering changes at a width of 5, and a document of five lines, a bullet with
+  indented code, a quote with a bullet and code spans, a blank line, an indented tag and a line of words, which the
+  module does not give back unchanged on a second pass. Both lie in the deep nests of items, quotes and indented code
+  that the tail of the fuzz comes from, where each fix moved the difference to a rarer document. A round of at least
+  2,000,000 documents that finds none was therefore reached once, on an earlier commit, and not on the final one. The
+  human decides whether the tail is accepted, since requirement 12 lets the command leave a line it cannot tell, or
+  whether a rule that leaves more lines of a deep nest as they are is wanted. The status stays `in-progress`
 
 ## Amendments
