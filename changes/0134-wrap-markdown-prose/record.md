@@ -172,5 +172,13 @@ timestamp: 2026-12-04T21:10:00Z
   `.reviews/0134-wrap-markdown-prose/review-2026-12-05T125655Z-openai-gpt-6.2-sol.md`. The full suite reported 2555
   passed, 0 failed and 4 skipped, and `npm run check-changes` passed. The in-image hook assertions and the two skipped
   Junie cases could not be verified here.
+- 2026-12-05T13:10:00Z [Claude Code, anthropic/claude-sonnet-5-5] as the specifier, on the human's decision after four
+  rounds of review had found layouts of lists and quotes that the reader of containers miscounted, changed the spec
+  from reflowing paragraphs to breaking only the lines that are too long, with each part taking the leading characters
+  of its line, list markers blanked. Requirements 7 to 14 are rewritten, the decisions on the nesting of containers are
+  removed, the decision on a parser is changed to allow `markdown-it` as a development dependency of the tests, and
+  requirement 24 asks for tests with it. A throwaway version of the approach, run over the Markdown of this repository
+  and over 100000 generated documents, changed none of their renderings and was stable on a second pass. The earlier
+  limitation on the nesting is gone. The findings S5 to S10 are settled by it. The status is `in-progress`
 
 ## Amendments

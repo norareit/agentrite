@@ -2,12 +2,12 @@
 
 ## Context
 
-The line limit of Markdown is kept by hand today: an agent wraps its text while writing it and rewraps it after an edit,
-and a reviewer finds a line that is too long. Prettier does this for prose, but it also rewrites code, tables and the
-rest of a file, which the kit does not want, and it is a dependency of its own.
+The line limit of Markdown is kept by hand today: an agent wraps its text while writing it and breaks it again after an
+edit, and a reviewer finds a line that is too long. Prettier does this for prose, but it also rewrites code, tables and
+the rest of a file, which the kit does not want, and it is a dependency of its own.
 
-The kit gains one command, `wrap`, that rewraps the prose of Markdown files to a width the project sets, and a git hook
-that refuses a commit while a file it holds would be changed by it. The instruction to run it goes into `process.md`,
+The kit gains one command, `wrap`, that breaks the lines of prose in Markdown files that are longer than a width the
+project sets, and a git hook that refuses a commit while a file it holds has such a line. The instruction to run it goes into `process.md`,
 so that an agent runs the command on the files before committing and does not wrap by hand and then fix the length.
 
 The kit's `commit-msg` hook, its settings in `agentrite.json`, and the exit statuses of its commands already exist and
@@ -17,7 +17,7 @@ are extended, not replaced.
 
 ### The command
 
-1. `npx agentrite wrap [--check] [<file>...]` rewraps the prose of Markdown files. A file named is read from disk. With
+1. `npx agentrite wrap [--check] [<file>...]` breaks the lines of prose of Markdown files that are too long. A file named is read from disk. With
    no file named, the files are the staged files, the ones git lists as added, copied, modified or renamed, whose name
    ends in `.md`, taken from the top of the work tree whatever directory the command runs in. A staged file of another
    kind is not read. A staged file that no longer exists in the work tree is skipped when the command writes. With
@@ -42,34 +42,38 @@ are extended, not replaced.
    named, and at the top of the work tree when none is, the directory the kit's other commands are given. The hook
    reads the one of the work tree. Where there is none, the default holds
 
-### What it rewraps
+### What it breaks
 
-7. It rewraps paragraphs, the text of list items, and the text of block quotes. A paragraph's lines are joined and then
-   broken again, greedily, so that no line is longer than the width where a break is possible. A word that is longer
-   than the width stands on a line of its own, as it is, and is never cut
+7. It breaks each line of prose that is longer than the width, at a space, and changes no other line. It never joins
+   lines and never moves a word from one line to another beyond the break it makes, so text that is wrapped already,
+   by hand or at another width, is kept. A line is cut at the last space where the part before it fits the width, and
+   the rest is cut again in the same way while it is too long. A word that is longer than the width stands on a line
+   of its own, as it is, and is never cut. The spaces at a break are dropped, and the part before it ends with no space
 8. A line break is made only at a space. It is never made inside an inline code span, inside the destination of a
-   link or an image, inside an autolink, or inside an inline HTML tag, and the spaces there are kept as written
+   link or an image, inside an autolink, or inside an inline HTML tag, and the spaces there are kept as written. A code
+   span that is not closed on its line keeps the spaces after its opening
 9. A break is never made so that the next line would start with a character sequence that Markdown reads as the start
-   of a block: a list marker (`-`, `+`, `*` or a number followed by `.` or `)`), `#`, `>`, a code fence or a table
-   pipe. Nor is a break made right after a backslash, which would turn it into a hard break. The line is broken at an
-   earlier space, and the sequence stays inside the line
-10. A line that ends with a hard break, two or more spaces or a backslash, ends there still: the paragraph is not joined
-    across it, and the break is kept as written
-11. A list item keeps its marker and its indentation, and each continuation line of it is indented to the column
-    where the item's text starts, as it was written. A block quote's continuation lines keep its `>` prefix. A list or a
-    quote inside a list item or a quote is rewrapped by the same rules at its own indentation. A paragraph that lies in
-    more than two containers, or in a mixture of lists and quotes that the command does not read the same way on a
-    second pass, is left as it is, by the rule of requirement 12. The numbers of an ordered list and the choice of
-    marker are kept as written
-12. It leaves as they are, byte for byte: fenced code blocks, fenced by backticks or tildes, indented code blocks,
-    headings of either kind with the underline of a setext heading, tables, thematic breaks, link reference definitions,
-    footnote definition lines, HTML blocks and HTML comments, and a front matter block at the top of a file. A line it
-    does not recognise as prose is left as it is
-13. The rewrapped text of a file keeps the line endings it has and whether it ends in one. A rewrapped paragraph's
-    new breaks use the ending of its first line, or `\n` where that line has none, the file still ending
-    as it did. A file whose text is not changed is not rewritten
+   of a block: a list marker (`-`, `+`, `*` or a number followed by `.` or `)`), `#`, `>`, a code fence, a table pipe,
+   a setext underline or an HTML tag. Nor is a break made right after a backslash, which would turn it into a hard
+   break. The line is broken at an earlier space, or, where there is none, at the first space after the width, and the
+   sequence stays inside the line
+10. A line that ends with a hard break, two or more spaces or a backslash, keeps it at its end, on the last of the
+    parts it is cut into. The other parts have none
+11. A part after the first has the leading characters of the line it was cut from: its quote markers and its
+    indentation, with each list marker, and the spaces after it, replaced by as many spaces. A part therefore lies in
+    the same containers as its line, and the command reads and counts no container. A line whose leading characters it
+    does not read this way, such as a list marker followed by five or more spaces, is left as it is
+12. It leaves as they are, byte for byte: fenced code blocks, fenced by backticks or tildes, indented code blocks and
+    any indented line after a blank line that is not a list item or a quote, headings of either kind with the
+    underline of a setext heading, thematic breaks, link reference definitions, footnote definition lines, HTML lines
+    and HTML comments, a front matter block at the top of a file, and any line that holds a tab. Tables are left whole:
+    every line of a block of lines that holds a table delimiter row, and every other line with a pipe outside an inline
+    code span. A line it does not recognise as prose is left as it is
+13. A line keeps its line ending, and a part it is cut into ends with the ending of that line. A file keeps whether it
+    ends in a line ending. A file whose text is not changed is not rewritten
 14. The command is idempotent: its output, given to the command, is not changed. It does not change the words, the
-    spaces inside a line other than at the breaks it makes, or the order of anything
+    spaces inside a line other than at the breaks it makes, or the order of anything. After it, no line of prose is
+    longer than the width unless it holds a word, or a code span, destination or tag, that cannot be broken
 
 ### The hook
 
@@ -111,7 +115,10 @@ are extended, not replaced.
 23. `npx agentrite config` writes the default `agentrite.json` with `wrapWidth` set to `120`, and `init` does the
     same. A project whose file lacks the key is not changed by `refresh`, and gets the default
 24. The command's logic of wrapping is a pure function of the text and the width, in a module of its own, with unit
-    tests that cover every rule of requirements 7 to 14. The command and the hook have tests that run them in a git
+    tests that cover every rule of requirements 7 to 14, among them each layout of lists and quotes that an earlier
+    reading of the unit got wrong, and a test with the judge of the decision on the parser: a set of fixed documents
+    and of documents generated from a fixed seed, of lists, quotes, code spans, links, tables and headings, whose
+    rendering does not change and whose output the command does not change again. The command and the hook have tests that run them in a git
     repository: the staged files, `--check`, the exit statuses, a file given, a symbolic link, the width from
     `agentrite.json`, and the hook refusing and allowing a commit
 25. `log`, `cancel` and `complete` wrap the entry they write by the module of requirement 24, at the project's
@@ -122,10 +129,14 @@ are extended, not replaced.
 
 ## Decisions
 
-* **The command reflows paragraphs instead of only breaking lines that are too long.** It is what prettier does for
-  prose, and it is what was asked. The alternative, to break only the lines over the width, leaves a paragraph with
-  short lines after an edit, which the hand wrapping it replaces also did. It makes the output a function of the
-  paragraph's words alone, which gives idempotence and is why the command is the same for every writer
+* **The command breaks the lines that are too long and never reflows.** What is wanted is the line limit, which the
+  hand wrapping it replaces kept by breaking a long line. Reflowing a paragraph, as prettier does, needs the paragraph's
+  start and end, and so every container around it, which is a Markdown parser. Three rounds of review found a new
+  layout of lists and quotes in which a hand-written reader of the containers miscounted, and one of them changed the
+  structure of the text. A part cut from a line takes that line's own leading characters, with list markers blanked, so
+  it lies in the same containers by construction, and nothing is counted. The cost is that a paragraph that an edit
+  left with short lines keeps them, which is inside the limit. Rejected: reflowing paragraphs, and reading containers
+  to the depth of two
 * **`--check` with no file reads the index.** The hook should judge what the commit would hold. Reading the work tree
   would judge unstaged edits and miss a staged version that differs. Writing, on the other hand, changes the work tree
   and stages nothing, so that the developer sees the change and adds it. Rejected: staging the result for the developer,
@@ -136,7 +147,7 @@ are extended, not replaced.
   default is the limit this repository already holds. A project whose file lacks the key gets the default, so updating
   needs no change to it
 * **A break is never made where the next line would start a block.** Prettier escapes such a character instead, which
-  changes the text. The kit rewraps only, so it breaks at an earlier space and may leave a line shorter. If no earlier
+  changes the text. The kit breaks only, so it breaks at an earlier space and may leave a line shorter. If no earlier
   space exists the line goes past the width, as for a word that is too long
 * **Only `.md`.** `.markdown`, MDX and plain text files are other formats with other rules, and the request is for
   Markdown. A file of another name is refused when named and skipped when staged, so the hook stays quiet for the rest
@@ -155,24 +166,16 @@ are extended, not replaced.
   What is left in `AGENTS.md` is not the rule: it is the command in this repository's form, which is the working tree's,
   and that code, which the command does not wrap, keeps its 120 characters. Without those two facts an agent here runs
   the wrong command or wraps code to nothing. The repository relies on the default width, so 120 is not set twice
-* **Containers nest two deep, and the rest is left as it is.** A line-based reading of lists and quotes inside one
-  another found a new mixed combination in each round of review, and one of them was not idempotent. Leaving a
-  paragraph that lies deeper, or in a combination the command cannot read stably, byte for byte cannot damage it and
-  makes the output stable by construction. The cost is that such prose, which this repository's documents hardly hold,
-  is not wrapped. Rejected: reading every combination, which is a Markdown parser written by hand
-* **Where the nesting is in doubt, prose may be left as written.** The command reads the containers of a line by
-  line-based rules, and where it cannot tell the nesting it leaves the paragraph as it is, since a wrong reading would
-  change the structure. As a result a paragraph that is supported by requirement 11 can stay unwrapped in a rare
-  layout: next to a line that is nested deeper, as a list item that follows one, or after a quote or a list that has
-  ended. This is a recorded limitation. What the command does wrap it wraps without changing the structure
-* **No dependency on a Markdown parser library.** The rules above are a line-based reading of the structures that
-  prose files of the kit use. The rule "a line it does not recognise as prose is left as it is" makes a construct the
-  reader does not know an unchanged file and not a damaged one. A parser would be a dependency of the kit for a
-  command that changes whitespace only
+* **No dependency of the kit on a Markdown parser library, and one for the tests.** The rules above are a line-based
+  reading of the few structures that decide whether a line may be broken. The rule "a line it does not recognise as
+  prose is left as it is" makes a construct the reader does not know an unchanged file and not a damaged one. A parser
+  would be a dependency of the kit for a command that changes whitespace only. The tests use `markdown-it` as a
+  development dependency, in CommonMark mode with tables, as the judge of what the command must not change: a document
+  and its output render the same once white space is collapsed. It is not part of the package
 * **The record commands share the module and do not skip the hook.** An entry they write passes the hook because
-  the same function wrapped it. An older entry of the same file that was wrapped by the former rule may differ from the
-  greedy result, and then the commit is refused with the command to run, as for any file the hook meets for the first
-  time. This is a recorded limitation and not a reason for a way around the hook
+  the same function broke it, and an older entry that the former rule wrapped at 120 has no line the hook refuses. A
+  commit that a long line refuses names the command to run, as for any file, and no way around the hook is made for
+  these commands
 * **A record entry is supported while its opening fits in the width.** `complete` needs the opening of a review
   entry, through the role, on the first line, and the wrapping splits it where it is longer than the width. The minimum
   of 100 holds for any usual harness and model name, the longest openings being about 90 characters. A name so long
@@ -182,17 +185,18 @@ are extended, not replaced.
 * **This repository meets the command through the working tree.** The installed kit has no `wrap` until the release
   that holds it is installed, so `AGENTS.md` names `npx agentrite wrap`, which runs the working tree's kit here, and
   the `pre-commit` hook reaches this repository when the installed kit is updated
-* **Running the command on this repository's files is not part of the unit.** Files wrapped by hand may differ from the
-  output, since the greedy wrap is not what a person does. Each file the unit touches is wrapped by the command. A
-  repository-wide rewrap is a change of its own, see BTR1
+* **Running the command on this repository's files is not part of the unit.** Only a line over the width changes, so a
+  pass over the repository is a small diff, which is still a change of its own, see BTR1. Each file the unit touches is
+  wrapped by the command
 * **A staged file that is also modified in the work tree.** `--check` judges the index, as above. When the developer
-  runs `wrap` without `--check`, it rewraps the work tree's file, which they then add. This is a known limit of a
+  runs `wrap` without `--check`, it breaks the lines of the work tree's file, which they then add. This is a known limit of a
   partial commit and is not handled
 
 ## Non-goals
 
 * Wrapping code, comments, JSON, or any file but `.md`
 * Any other formatting that prettier does: tables, list markers, emphasis markers, headings, blank lines, escapes
+* Joining lines, and reflowing a paragraph
 * A check or a rewrap of text inside code fences, tables and HTML
 * A rule on the length of a commit message
 * A hook for the sandbox image, or a setting to turn the hook off, beyond putting a file of one's own at its path
