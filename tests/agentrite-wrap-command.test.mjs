@@ -79,12 +79,22 @@ function repository(testContext, files = {}) {
   return { root, directory: join(root, 'work'), git, write, read, run };
 }
 
-test('a file named is rewrapped in place and printed, and the exit status is 0', (testContext) => {
+test('a file named is wrapped in place and printed, and the exit status is 0', (testContext) => {
   const { run, read } = repository(testContext, { 'a.md': LONG });
   const result = run('.', 'a.md');
   assert.equal(result.status, 0, result.stderr);
   assert.equal(result.stdout, 'wrapped a.md\n');
   assert.equal(read('a.md'), WRAPPED);
+});
+
+test('a file with short lines is not joined and a file whose lines fit is left as it is', (testContext) => {
+  const short = 'one\ntwo\nthree\n';
+  const { run, read } = repository(testContext, { 'a.md': short, 'b.md': `${short}\n${LONG}` });
+  const result = run('.', 'a.md', 'b.md');
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.stdout, 'wrapped b.md\n');
+  assert.equal(read('a.md'), short);
+  assert.equal(read('b.md'), `${short}\n${WRAPPED}`);
 });
 
 test('a file that is already as it would be written is not written, and nothing is printed', (testContext) => {
@@ -97,7 +107,7 @@ test('a file that is already as it would be written is not written, and nothing 
   assert.equal(statSync(join(directory, 'a.md')).mtimeMs, longAgo.getTime());
 });
 
-test('the staged .md files are rewrapped from the top, from a subdirectory, and nothing is staged', (testContext) => {
+test('the staged .md files are wrapped from the top, from a subdirectory, and nothing is staged', (testContext) => {
   const { run, read, git, directory } = repository(testContext, {
     'a.md': LONG,
     'docs/b.md': LONG,
