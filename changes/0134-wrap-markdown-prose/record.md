@@ -152,5 +152,20 @@ timestamp: 2026-12-04T21:10:00Z
   unwrapped, are recorded as a limitation in a new decision of `spec.md`, since both leave the text as written. P1, the
   plan, is to be updated in place. The human also settled that the tests of the image's hooks directory pass their
   options in the wrong place and are to be fixed
+- 2026-12-05T12:53:00Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, applied the decisions on the
+  review of bd85c98. S5 is fixed: the reader of the quote prefix now allows a quote's indentation past the content
+  column of the innermost item for each quote it has read, and `settle` measures the column of a quote marker from the
+  markers before it, so that `> 10. intro`, a blank `>` line and `>     > prose` is three containers and is returned
+  unchanged. The neighbouring layouts of a bullet and an ordered item between two quotes, with the inner quote on a
+  later line, are cases of the new test, and so are the quotes left of the item's text, which still wrap. The test
+  failed before the change and passes after. S8 and S9 are left as the recorded limitation and have no tests. P1: the
+  plan says where the container count takes effect and how the tests pair a skipped paragraph with the supported prose
+  next to it. The two tests of the image's hooks directory passed their options as the third argument, which node:test
+  ignores, and now pass them second; they were skipped, not failed, on this machine, which lacks
+  `/usr/local/lib/agentrite/hooks`, and the sandbox git environment test, which runs them in a child, passes. No other
+  test of `tests/` passes options third (searched for a closing `}, {` and an options object after the function). A
+  title of each was shortened to keep the line within 120 characters. npm test reported 2555 passed, 0 failed and 4
+  skipped, and `npm run check-changes` passed, on the final tree. Commits were not split as asked: a rejected commit
+  left the three changes staged, so they are in one commit, d4e8ab8. The status stays `in-progress`
 
 ## Amendments
