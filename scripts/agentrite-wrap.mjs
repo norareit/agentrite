@@ -144,7 +144,9 @@ function breakParts(line, width) {
  * The leading characters of a line: its quote markers, list markers and indentation, as written and as the part after
  * a break repeats them, with each list marker and the spaces after it as spaces. Null for a line whose leading
  * characters are not read this way: a list marker followed by five or more spaces, and a `>` after four spaces, or
- * after a number but one. `startsItem` says that a list item that interrupts a paragraph starts at the line.
+ * after a number but one. `startsItem` says that a list item that interrupts a paragraph starts at the line,
+ * `hasMarker` that a list marker is among the leading characters, `markerColumn` the column of the first one, and
+ * `indent` the spaces between the last marker or quote marker and the text.
  *
  * @param {string} line
  * @returns {{ prefix: string, continuation: string, text: string, startsItem: boolean, hasMarker: boolean,
@@ -449,10 +451,13 @@ class LineReader {
   #lineIsCode = false;
   #unreadItemOpen = false;
   #listUnsure = false;
+  #unsureInQuote = false;
   #previousContainers = '';
   #previousQuoteLead = '';
   #previousBlank = true;
   #listColumn = null;
+  // The content column of the list that an item was nested in, whose own columns are not tracked.
+  #columnWithNestedItem = null;
   #listKinds = '';
   #spanOpen = false;
   #fenceLine = false;
@@ -468,8 +473,9 @@ class LineReader {
   leaves(line, inTable, underlined) {
     const read = line.includes('\t') ? null : readLead(line);
     const lead = read ?? unreadLead(line);
+    const afterQuoteText = this.#previousContainers.includes('Q') && this.#previousMayBeText;
     const startsCodeItem = read === null && !line.includes('\t') && this.#startsItemWithCode(line, ITEM_WITH_CODE);
-    if (lead.startsItem || startsCodeItem) this.#spanOpen = false;
+    if (lead.startsItem || startsCodeItem || this.#startsNestedItem(line)) this.#spanOpen = false;
     const unreadable = read === null;
     const isHeadingLine = !unreadable && this.#isHeading(line, lead);
     if (isHeadingLine) this.#spanOpen = false;
@@ -494,7 +500,10 @@ class LineReader {
       this.#untilBlank = true;
       this.#untilBlankIsDefinition = false;
     }
-    if (unreadable && ITEM_MARKER.test(line)) this.#listUnsure = true;
+    if (unreadable && ITEM_MARKER.test(line)) {
+      this.#listUnsure = true;
+      this.#unsureInQuote = /^ *>/.test(line);
+    }
     // The columns of a nested item that is not read, or of a line with a tab in a list, are not known.
     const tabInList = line.includes('\t') && (this.#listColumn !== null || ITEM_MARKER.test(line));
     if ((unreadable && NESTED_MARKER.test(line)) || tabInList) {
@@ -504,7 +513,9 @@ class LineReader {
     // The tab stops of a line in a list are not read, so where its item ends is not known.
     if (line.includes('\t')) this.#listColumn = null;
     if (this.#startsQuoteBesideList(line) || (line.trim() === '' && this.#previousBare)) this.#listColumn = null;
-    if (!blank && /^\S/.test(line) && !ITEM_MARKER.test(line)) this.#listUnsure = false;
+    // A blank line ends a quote, and with it an item that was in it, which is no list that goes on past the line.
+    const endsUnsure = blank ? this.#unsureInQuote : /^\S/.test(line) && !ITEM_MARKER.test(line);
+    if (endsUnsure) this.#listUnsure = false;
     this.#previousBare = BARE_MARKER.test(stripQuotes(line).trimStart());
     this.#previousProse = !left && !blank;
     this.#previousText = !leftByRule && !blank;
@@ -513,7 +524,12 @@ class LineReader {
       !blank && lead.text.trim() !== '' && !this.#previousBare && !ENDS_WITH_MARKER.test(line) &&
       !this.#insideBlock && !this.#fenceLine && !this.#lineIsCode && !isHeadingLine &&
       !THEMATIC_BREAK.test(lead.text.trim()) && !(SETEXT_UNDERLINE.test(lead.text) && this.#previousMayBeText);
-    this.#previousContainers = containerKinds(line);
+    // The containers of a line that is not read are not told, but a quote marker at its start is.
+    const kinds = containerKinds(line);
+    // A line that goes on the paragraph of a quote with no marker of its own stays in that quote.
+    const inQuoteByMarker = unreadable && /^ *>/.test(line);
+    const inQuote = kinds.includes('Q') || inQuoteByMarker || (afterQuoteText && !blank);
+    this.#previousContainers = inQuote && !kinds.includes('Q') ? `Q${kinds}` : kinds;
     this.#previousQuoteLead = quoteLead(lead);
     this.#previousBlank = blank;
     // A line of a fence leaves the span as it was, since which of the two the fence line is in cannot be told.
@@ -562,10 +578,20 @@ class LineReader {
     return lead.hasMarker && this.#previousMayBeText && /^[ >]*(?!1[.)])\d{1,9}[.)]/.test(lead.prefix);
   }
 
+  /** Whether an item was nested in the open list's, so that the content columns of its lines are not known. */
+  #hasNestedItem() {
+    return this.#listColumn !== null && this.#columnWithNestedItem === this.#listColumn;
+  }
+
   /** Whether the line is indented to the content of the open list's item, less than four past its column. */
   #isTextInItem(line) {
     const indent = /^ */.exec(stripQuotes(line))[0].length;
     return this.#listColumn !== null && indent >= this.#listColumn && indent < this.#listColumn + 4;
+  }
+
+  /** Whether the line starts an item, bullet or 1, in the open list's item, indented past three but within it. */
+  #startsNestedItem(line) {
+    return this.#isTextInItem(line) && /^ *(?:[-+*]|1[.)])(?: |$)/.test(line);
   }
 
   /** Whether an unread line, indented four spaces past its quotes, is code, by what is known of the lines above. */
@@ -583,7 +609,7 @@ class LineReader {
   #isCodeInItem(line) {
     const indent = /^ */.exec(line)[0].length;
     const inQuote = this.#listKinds.includes('Q') || this.#previousContainers.includes('Q');
-    const columnsKnown = !this.#unreadItemOpen && !inQuote;
+    const columnsKnown = !this.#unreadItemOpen && !inQuote && !this.#hasNestedItem();
     return this.#listColumn !== null && columnsKnown && !this.#previousMayBeText && indent >= this.#listColumn + 4;
   }
 
@@ -625,7 +651,8 @@ class LineReader {
     if (lead.text.trim() === '') return false;
     // Indented code is read first, since a fence or an HTML tag indented four spaces is its text and opens nothing.
     if (lead.continuation !== null && this.#isIndentedCode(line, lead)) {
-      const certain = this.#previousBlank && !this.#listUnsure && !this.#unreadItemOpen && !this.#isTextInItem(line);
+      const columnsUnknown = this.#listUnsure || this.#unreadItemOpen || this.#hasNestedItem();
+      const certain = this.#previousBlank && !columnsUnknown && !this.#isTextInItem(line);
       this.#lineIsCode = certain || this.#isCodeInItem(line) || this.#startsQuotedCode(line);
       // After a line of text or in a list, indented code may be the start of a block in a container that is not read,
       // and which it is cannot be told, so what follows it is left as it is to the next blank line, and to the end of a
@@ -720,7 +747,8 @@ class LineReader {
       // line of text may be no list item at all, and one in an item in a quote has columns that are counted from the
       // quote's text, so none of them is told from the container.
       uncertain: (inOpenItem && lead.continuation.length > this.#listColumn) ||
-        this.#isNumberThatStartsNoItem(lead) || (lead.hasMarker && lead.prefix.includes('>')),
+        this.#isNumberThatStartsNoItem(lead) ||
+        (lead.prefix.includes('>') && (lead.hasMarker || this.#listColumn !== null)),
     };
     return true;
   }
@@ -802,6 +830,7 @@ class LineReader {
     if (item?.uncertain) {
       this.#listColumn = null;
       this.#listUnsure = true;
+      this.#unsureInQuote = /^ *>/.test(line);
       return;
     }
     if (item === null) {
@@ -812,7 +841,10 @@ class LineReader {
       return;
     }
     // An item that is not inside the item before it has a content column of its own, which a nested one does not.
-    if (this.#listColumn !== null && rawIndent >= this.#listColumn) return;
+    if (this.#listColumn !== null && rawIndent >= this.#listColumn) {
+      this.#columnWithNestedItem = this.#listColumn;
+      return;
+    }
     this.#listColumn = item.column;
     this.#listKinds = item.kinds;
   }
@@ -926,7 +958,7 @@ function isBlockOfOneLine(line, text) {
  * @returns {boolean[]}
  */
 function setextTextLines(lines) {
-  const leads = lines.map((line) => readLead(line));
+  const leads = lines.map((line) => (line.includes('\t') ? null : readLead(line)));
   const texts = lines.map((line, index) => (leads[index]?.text ?? unquoted(line)).trimStart());
   const underlined = new Array(lines.length).fill(false);
   for (let index = lines.length - 2; index >= 0; index -= 1) {

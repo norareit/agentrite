@@ -26,18 +26,22 @@ line based, with no parser dependency, as the spec decides, and it reads no cont
   characters, or to the end of the file; every line from one that starts an HTML block, a line that starts with `<` and
   is no autolink, to the next blank line, and to its closing string where that comes later, as for a raw text tag, since
   a block that ends at its closing string may go on as a paragraph in a container, and which it is cannot be told
-  without reading containers; a line of a block that holds a table delimiter row between blank lines, and any other line with a pipe outside
+  without reading containers; a line of a block that holds a table delimiter row between blank lines, and any other line
+  with a pipe outside
   a code span; an indented line, four spaces or more past any quote markers, that does not follow a line of prose,
   except a list item or a quote while a list is open and the line is less than four spaces past its content column; an
   ATX heading; a setext underline and every line of the paragraph above it, which is found by looking ahead from each
-  line to the underline across the lines that go on a paragraph; a thematic break; a link reference or footnote
+  line to the underline across the lines that go on a paragraph; a quote whose text starts with four spaces outside a
+  list, and the lines after it up to a blank line, since it is indented code or a line that a parser reads by the quote
+  above, and which of the two is not told; a thematic break; a link reference or footnote
   definition; and a front matter block at the top of the file (R12)
 * **Code spans that cross lines.** A line that leaves a code span open, with a run of backticks that has no closing run
   on it, keeps every line after it, up to the next blank line or the line that starts a list item, from being broken,
   since the span may close on a later line and which line it closes on cannot be told without reading containers
 * **Where to break.** The line over the width is cut at the last space where the part before it fits, else at the first
   space after the width. Only a single space is a break, and the spaces of the break are dropped. A space is no break
-  inside a code span, a link or image destination, an autolink, an inline tag or an inline comment (R7, R8). A destination
+  inside a code span, a link or image destination, an autolink, an inline tag or an inline comment (R7, R8). A
+  destination
   in angle brackets may hold spaces and `)` and ends at its `>`, and a tag is read by its quotes, so a `>` inside a
   quoted attribute value does not end it. A code span, a destination, a tag or a comment that is not closed on its line
   blocks the rest of it and keeps the lines after it up to a blank line, as an open code span does. It is no
@@ -48,6 +52,11 @@ line based, with no parser dependency, as the spec decides, and it reads no cont
 The module is the prototype's approach written as named functions: `splitLines`, `brokenLine`, `breakParts`, `readLead`,
 `breakPoint`, `isBreakAcceptable`, `unbreakableSpaces`, `leftAloneLines` and a `LineReader` class that holds what the
 lines before a line opened: a fence, an HTML block, a code span, a list.
+
+Where the container of a line is not read, as for a line with a tab, an item whose marker is followed by five spaces,
+or a number but 1 after a line of text, the reader does not guess: it treats what follows as it may be, which leaves
+every line of a fence it opens, and every indented line after it up to a blank line, as they are, so that no later
+line is broken on a guess about where an item ends.
 
 Two readings, logged in `record.md`. First, the exception of R12 for an indented line that is a list item or a quote is
 applied only while a list is open and within its content column, and a `>` after four spaces is left as it is, since the
