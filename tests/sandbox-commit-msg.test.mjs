@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { environmentEntry } from './compose-entries.mjs';
 import { temporaryDirectory } from './temporary-directory.mjs';
 import { executablePaths } from './dockerfile-executables.mjs';
+import { IMAGE_HOOKS_DIRECTORY } from '../scripts/agentrite-hook.mjs';
 
 const dockerfile = readFileSync(new URL('../container/Dockerfile', import.meta.url), 'utf-8');
 const wrapper = readFileSync(new URL('../container/sandbox.sh', import.meta.url), 'utf-8');
@@ -61,6 +62,11 @@ test('the wrapper names, for a project with the process, the directory the Docke
   const [withProcess] = wrapperHooksDirectories();
   assert.ok(withProcess, 'the wrapper exports SANDBOX_GIT_HOOKS_PATH');
   assert.equal(posix.join(withProcess, '/'), posix.join(hooksDirectory, '/'));
+});
+
+// Unit 0134, R17
+test('the kit tells the image hooks directory by the one the wrapper names for a project with the process', () => {
+  assert.equal(IMAGE_HOOKS_DIRECTORY, wrapperHooksDirectories()[0]);
 });
 
 // Unit 0095, R21

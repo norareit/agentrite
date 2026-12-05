@@ -10,6 +10,7 @@ const FILES = [
   'agentrite-refresh.test.mjs',
   'agentrite-run.test.mjs',
   'commit-msg-hook.test.mjs',
+  'pre-commit-hook.test.mjs',
   'sandbox-only-setup.test.mjs',
   'sandbox-update.test.mjs',
   'settings-update.test.mjs',

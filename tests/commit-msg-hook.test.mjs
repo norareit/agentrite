@@ -1,7 +1,7 @@
 // The commit-msg hook end to end on the host: a git repository set up by `init`, and `git commit` in it.
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { chmodSync, copyFileSync, mkdirSync, renameSync, symlinkSync, writeFileSync } from 'node:fs';
+import { chmodSync, copyFileSync, mkdirSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { delimiter, dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { withoutGitEnvironmentConfiguration } from './git-environment.mjs';
@@ -41,6 +41,8 @@ function repository(testContext) {
   });
   assert.equal(initialized.status, 0, initialized.stderr);
   assert.match(initialized.stdout, /^wrote \.git\/hooks\/commit-msg$/m);
+  // The pre-commit hook that init writes beside it has its own test, and needs the kit's command in the project.
+  rmSync(join(root, '.git', 'hooks', 'pre-commit'));
   ok(['add', '.']);
   ok(['commit', '--quiet', '--message', 'Set up the project']);
   const head = () => ok(['rev-parse', 'HEAD']);

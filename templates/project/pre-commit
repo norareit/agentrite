@@ -1,0 +1,22 @@
+#!/bin/sh
+# agentrite: pre-commit hook
+# Refuses a commit while a Markdown file it holds would be changed by npx agentrite wrap, by running the command of the
+# installed kit with --check. npx agentrite refresh rewrites this file while it holds the line above. See "Git hooks"
+# in node_modules/agentrite/SETUP.md.
+
+top=$(git rev-parse --show-toplevel) || exit 1
+kit_command="$top/node_modules/agentrite/scripts/agentrite.mjs"
+
+if [ ! -f "$kit_command" ]; then
+  echo "pre-commit: the kit's command is not at $kit_command." >&2
+  echo "Install the project's dependencies in this work tree, as with npm ci, and commit again." >&2
+  exit 1
+fi
+
+if ! command -v node >/dev/null 2>&1; then
+  echo "pre-commit: node is not on the PATH that git gives the hook, so the Markdown cannot be checked." >&2
+  echo "Make node reachable from git, as by adding its directory to the PATH git is started with, and commit again." >&2
+  exit 1
+fi
+
+cd "$top" && exec node "$kit_command" wrap --check

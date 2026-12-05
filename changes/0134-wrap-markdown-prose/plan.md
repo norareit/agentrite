@@ -210,22 +210,22 @@ Its `plan.md` and `record.md` are wrapped by the command with the documents.
 
 ### The hook
 
-- [ ] Add to `tests/agentrite-hook.test.mjs` that the template `pre-commit` holds its mark, that `isKitHook` tells
+- [x] Add to `tests/agentrite-hook.test.mjs` that the template `pre-commit` holds its mark, that `isKitHook` tells
       each mark apart, the text of the foreign notice of each hook, the notice for both hooks outside a repository, the
       image's notice, and `isImageHooksDirectory` true only for the image's path when it cannot be written. Add to
       `tests/sandbox-commit-msg.test.mjs` that the image's path in the hook module is the directory that
       `container/sandbox.sh` exports for a project with the process (R15, R17)
-- [ ] Add to `tests/agentrite-init.test.mjs` and `tests/agentrite-refresh.test.mjs` the cases of `commit-msg` for
+- [x] Add to `tests/agentrite-init.test.mjs` and `tests/agentrite-refresh.test.mjs` the cases of `commit-msg` for
       `pre-commit`: written executable beside it, at `core.hooksPath`, skipped by `init` when a file is there, rewritten
       by `refresh` when marked, left with the notice when not, a symbolic link left, none in a sandbox-only project,
       and the one notice outside a repository. Update the expected output of the cases that list the hook lines (R15,
       R17)
-- [ ] Write `tests/pre-commit-hook.test.mjs`, in the form of `tests/commit-msg-hook.test.mjs`, with the kit's
+- [x] Write `tests/pre-commit-hook.test.mjs`, in the form of `tests/commit-msg-hook.test.mjs`, with the kit's
       `scripts/` copied under `node_modules/agentrite`: a commit of a staged Markdown file that `wrap` would change
       refused with the command's output, the same commit made after `npx agentrite wrap` and `git add`; a commit of
       wrapped files and of files of other kinds made; a commit with `--no-verify` made; the refusals when the kit is
       not at the path and when `node` is not on the `PATH` (R16, R18, R24)
-- [ ] Write `templates/project/pre-commit`, `KIT_HOOKS`, the notices and `isImageHooksDirectory` in
+- [x] Write `templates/project/pre-commit`, `KIT_HOOKS`, the notices and `isImageHooksDirectory` in
       `scripts/agentrite-hook.mjs`, and `hooksDirectory`, `writeHook` and `refreshHook` over the hooks in
       `scripts/agentrite.mjs`, until the tests pass (R15 to R18)
 

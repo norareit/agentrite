@@ -1,11 +1,5 @@
-import { isAbsolute, relative } from 'node:path';
+import { isAbsolute, relative, resolve } from 'node:path';
 import { wrapWords } from './agentrite-roles.mjs';
-
-/**
- * The line by which `refresh` knows a `commit-msg` hook as the kit's. A hook without it is the project's own, which
- * the kit never writes over, since a project may have had one at that path before it took the kit.
- */
-export const HOOK_MARK = '# agentrite: commit-msg hook';
 
 const SECTION = 'See "Git hooks" in node_modules/agentrite/SETUP.md';
 
@@ -13,11 +7,57 @@ const SECTION = 'See "Git hooks" in node_modules/agentrite/SETUP.md';
 const NOTICE_WIDTH = 120;
 
 /**
+ * The git hooks the kit writes, in the order `init` and `refresh` write them. `mark` is the line by which `refresh`
+ * knows a hook as the kit's: a hook without it is the project's own, which the kit never writes over, since a project
+ * may have had one at that path before it took the kit. `unchecked` says what goes unchecked where the hook is not the
+ * kit's, `calls` what the hook of the project must call for it to be, and `inImage` whether the sandbox image holds
+ * the hook, where the kit writes it nowhere.
+ *
+ * @type {{ name: string, mark: string, unchecked: string, calls: string, inImage: boolean }[]}
+ */
+export const KIT_HOOKS = [
+  {
+    name: 'commit-msg',
+    mark: '# agentrite: commit-msg hook',
+    unchecked: 'Commit messages are not checked for the trailers the standards forbid',
+    calls: "the kit's checker",
+    inImage: true,
+  },
+  {
+    name: 'pre-commit',
+    mark: '# agentrite: pre-commit hook',
+    unchecked: 'Markdown is not checked for lines that npx agentrite wrap would change',
+    calls: 'npx agentrite wrap --check',
+    inImage: false,
+  },
+];
+
+/** The directory of the hooks of the sandbox image, which a project in the sandbox has git use. */
+export const IMAGE_HOOKS_DIRECTORY = '/usr/local/lib/agentrite/hooks';
+
+/**
+ * @typedef {(typeof KIT_HOOKS)[number]} KitHook
+ */
+
+/**
  * @param {string} text
+ * @param {KitHook} hook
  * @returns {boolean}
  */
-export function isKitHook(text) {
-  return text.split(/\r?\n/).includes(HOOK_MARK);
+export function isKitHook(text, hook) {
+  return text.split(/\r?\n/).includes(hook.mark);
+}
+
+/**
+ * Whether `directory` is the image's hooks directory and cannot be written, as in the sandbox, where it belongs to
+ * root. The kit's `pre-commit` hook is not written there.
+ *
+ * @param {string} directory
+ * @param {boolean} writable
+ * @returns {boolean}
+ */
+export function isImageHooksDirectory(directory, writable) {
+  return resolve(directory) === IMAGE_HOOKS_DIRECTORY && !writable;
 }
 
 /**
@@ -45,26 +85,42 @@ function notice(text) {
  * What `refresh` tells a project whose hook at the path is its own.
  *
  * @param {string} printedPath
+ * @param {KitHook} hook
  * @returns {string}
  */
-export function foreignHookNotice(printedPath) {
+export function foreignHookNotice(printedPath, hook) {
   return notice(
-    `${printedPath} is not the kit's commit-msg hook, and refresh leaves it as it is. Commit messages are not ` +
-      `checked for the trailers the standards forbid unless that hook calls the kit's checker. ${SECTION} for how ` +
-      'to call it.',
+    `${printedPath} is not the kit's ${hook.name} hook, and refresh leaves it as it is. ${hook.unchecked} unless ` +
+      `that hook calls ${hook.calls}. ${SECTION} for how to call it.`,
   );
 }
 
 /**
  * What `init` and `refresh` tell a project for which they write no hook, with the reason there is no hooks
- * directory to write it to.
+ * directory to write them to.
  *
  * @param {string} reason
  * @returns {string}
  */
 export function noRepositoryNotice(reason) {
+  const unchecked = KIT_HOOKS.map((hook) => hook.unchecked).join(', and ');
   return notice(
-    `No commit-msg hook was written, because ${reason}. Commit messages are not checked for the trailers the ` +
-      `standards forbid until npx agentrite refresh writes it in a git repository. ${SECTION}.`,
+    `No git hook was written, because ${reason}. ${unchecked}, until npx agentrite refresh writes the hooks in a ` +
+      `git repository. ${SECTION}.`,
+  );
+}
+
+/**
+ * What `init` and `refresh` tell a project whose git hooks directory is the sandbox image's, where no `pre-commit`
+ * hook is written.
+ *
+ * @param {string} printedPath where the hook would have been written
+ * @returns {string}
+ */
+export function imageHooksNotice(printedPath) {
+  return notice(
+    `No pre-commit hook was written at ${printedPath}, because git's hooks directory here is the sandbox image's, ` +
+      'which cannot be written. The sandbox runs no hook that checks the Markdown that npx agentrite wrap would ' +
+      `change, so run npx agentrite wrap before a commit, as process.md says. ${SECTION}.`,
   );
 }

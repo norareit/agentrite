@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import {
+  accessSync,
   chmodSync,
+  constants,
   lstatSync,
   mkdirSync,
   readdirSync,
@@ -20,7 +22,10 @@ import { codexRefreshNotice } from '../scripts/harnesses/codex.mjs';
 import { agyRefreshNotice } from '../scripts/harnesses/agy.mjs';
 import { junieRefreshNotice } from '../scripts/harnesses/junie.mjs';
 import { opencodeKitStandardsNotice, opencodeRefreshNotice } from '../scripts/harnesses/opencode.mjs';
-import { foreignHookNotice, HOOK_MARK, noRepositoryNotice } from '../scripts/agentrite-hook.mjs';
+import { foreignHookNotice, imageHooksNotice, KIT_HOOKS, noRepositoryNotice } from '../scripts/agentrite-hook.mjs';
+
+const [COMMIT_MSG, PRE_COMMIT_HOOK] = KIT_HOOKS;
+const HOOK_MARK = COMMIT_MSG.mark;
 import { plannedFiles } from '../scripts/agentrite-harness.mjs';
 import { refreshedWrapper } from '../scripts/agentrite-roles.mjs';
 import { fillTemplate } from '../scripts/agentrite.mjs';
@@ -34,6 +39,8 @@ const SHIM_TEMPLATE = readFileSync(new URL('../templates/project/sandbox.sh', im
 const SHIM = fillTemplate(SHIM_TEMPLATE, { mode: '', mode_comment: '' });
 const SANDBOX_ONLY_EXEC = 'exec "$here/node_modules/agentrite/container/sandbox.sh" --sandbox-only "$here" "$@"';
 const HOOK_TEMPLATE = readFileSync(new URL('../templates/project/commit-msg', import.meta.url), 'utf-8');
+const PRE_COMMIT_TEMPLATE = readFileSync(new URL('../templates/project/pre-commit', import.meta.url), 'utf-8');
+const PRE_COMMIT = '.git/hooks/pre-commit';
 // The notice of R11 of unit 0078, which every project of the suite that is not a git repository gets.
 const NO_REPOSITORY = noRepositoryNotice('the project is not inside a git repository');
 
@@ -1357,8 +1364,81 @@ test('refresh leaves a hook without the mark as it is, with a notice after the o
   assert.equal(executable(join(base, HOOK)), false);
   assert.doesNotMatch(linesOf(result).join('\n'), /commit-msg/);
   const notices = noticesOf(result);
-  assert.ok(notices.endsWith(`${foreignHookNotice(HOOK)}\n`), notices);
-  assert.ok(notices.indexOf('AGENTS.md') < notices.indexOf(foreignHookNotice(HOOK)), notices);
+  assert.ok(notices.includes(foreignHookNotice(HOOK, COMMIT_MSG)), notices);
+  assert.ok(notices.indexOf('AGENTS.md') < notices.indexOf(foreignHookNotice(HOOK, COMMIT_MSG)), notices);
+});
+
+// R15
+test('refresh writes the pre-commit hook where there is none, and finds it up to date after', (testContext) => {
+  const { base, refresh, read } = repositoryProject(testContext);
+  rmSync(join(base, '.git/hooks'), { recursive: true, force: true });
+
+  const first = refresh(['claude']);
+
+  assert.equal(first.status, 0, first.stderr);
+  assert.equal(read(PRE_COMMIT), PRE_COMMIT_TEMPLATE);
+  assert.ok(executable(join(base, PRE_COMMIT)));
+  assert.match(first.stdout, /^wrote \.git\/hooks\/pre-commit$/m);
+  assert.match(refresh(['claude']).stdout, /^up to date \.git\/hooks\/pre-commit$/m);
+});
+
+// R15
+test('refresh rewrites a marked pre-commit hook, and leaves one without the mark with a notice', (testContext) => {
+  const { base, refresh, read, write } = repositoryProject(testContext);
+  write(PRE_COMMIT, '#!/bin/sh\n# agentrite: pre-commit hook\nexit 0\n');
+  assert.match(refresh(['claude']).stdout, /^refreshed \.git\/hooks\/pre-commit$/m);
+  assert.equal(read(PRE_COMMIT), PRE_COMMIT_TEMPLATE);
+
+  const own = '#!/bin/sh\nnpx lint\n';
+  write(PRE_COMMIT, own);
+  chmodSync(join(base, PRE_COMMIT), 0o644);
+  const result = refresh(['claude']);
+  assert.equal(read(PRE_COMMIT), own);
+  assert.doesNotMatch(linesOf(result).join('\n'), /pre-commit/);
+  assert.ok(noticesOf(result).includes(foreignHookNotice(PRE_COMMIT, PRE_COMMIT_HOOK)), result.stdout);
+});
+
+// R17: the sandbox image's hooks directory, which belongs to root, exists only where the image does.
+const IMAGE_HOOKS = '/usr/local/lib/agentrite/hooks';
+function writable(path) {
+  try {
+    accessSync(path, constants.W_OK);
+    return true;
+  } catch {
+    return false;
+  }
+}
+const imageLacking = !exists(IMAGE_HOOKS) || writable(IMAGE_HOOKS);
+
+// R17
+test('refresh writes no pre-commit hook where the hooks directory is the image\'s, and says why', (testContext) => {
+  const { base, refresh } = repositoryProject(testContext);
+  git(base, 'config', 'core.hooksPath', IMAGE_HOOKS);
+
+  const result = refresh(['claude']);
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(exists(join(IMAGE_HOOKS, 'pre-commit')), false);
+  assert.ok(noticesOf(result).includes(imageHooksNotice(`${IMAGE_HOOKS}/pre-commit`)), result.stdout);
+}, { skip: imageLacking && 'needs the sandbox image\'s hooks directory, which cannot be written' });
+
+// R17
+test('refresh writes no pre-commit hook into a sandbox-only project', (testContext) => {
+  const { base, run, write } = repositoryProject(testContext);
+  const settings = {
+    defaultBranch: 'master',
+    harnesses: ['claude'],
+    sandbox: true,
+    process: false,
+    orchestrator: false,
+  };
+  write('agentrite.json', kitSettingsText(settings));
+
+  const result = run('refresh');
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.doesNotMatch(result.stdout, /pre-commit/);
+  assert.equal(exists(join(base, PRE_COMMIT)), false);
 });
 
 // R10, R21
@@ -1373,7 +1453,7 @@ test('refresh takes a symbolic link at the path of the hook for the project own,
   assert.equal(result.status, 0, result.stderr);
   assert.ok(lstatSync(join(base, HOOK)).isSymbolicLink());
   assert.doesNotMatch(linesOf(result).join('\n'), /commit-msg/);
-  assert.ok(noticesOf(result).includes(foreignHookNotice(HOOK)), result.stdout);
+  assert.ok(noticesOf(result).includes(foreignHookNotice(HOOK, COMMIT_MSG)), result.stdout);
 });
 
 // R10, R21

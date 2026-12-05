@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { spawn, spawnSync } from 'node:child_process';
 import {
+  accessSync,
   chmodSync,
   closeSync,
   constants,
@@ -84,7 +85,15 @@ import { parseDefinition, REVIEW_MERGER } from './agentrite-definition.mjs';
 import { HARNESS_NAMES, HARNESSES, harnessNamed, plannedFiles, wrapperDirectories } from './agentrite-harness.mjs';
 import { parseWrapArgs, WRAP_FORM } from './agentrite-wrap-command.mjs';
 import { wrapFiles } from './agentrite-wrap-files.mjs';
-import { foreignHookNotice, isKitHook, noRepositoryNotice, printedHookPath } from './agentrite-hook.mjs';
+import {
+  foreignHookNotice,
+  imageHooksNotice,
+  isImageHooksDirectory,
+  isKitHook,
+  KIT_HOOKS,
+  noRepositoryNotice,
+  printedHookPath,
+} from './agentrite-hook.mjs';
 import { formattedLike } from './agentrite-json.mjs';
 import {
   endError,
@@ -848,50 +857,85 @@ function writeDockerignore({ path, isNew, content }) {
 }
 
 /**
- * The path of the `commit-msg` hook in the hooks directory that git uses for the project at `root`, which honors
- * `core.hooksPath` and a linked worktree, or the reason there is none.
+ * The hooks directory that git uses for the project at `root`, which honors `core.hooksPath` and a linked worktree,
+ * or the reason there is none.
  *
  * @param {string} root
- * @returns {{ path: string } | { reason: string }}
+ * @returns {{ directory: string } | { reason: string }}
  */
-function hookPath(root) {
+function hooksDirectory(root) {
   const result = spawnSync('git', ['rev-parse', '--path-format=absolute', '--git-path', 'hooks'], {
     cwd: root,
     encoding: 'utf-8',
   });
   if (result.error !== undefined) return { reason: `git could not be run: ${result.error.message}` };
-  if (result.status === 0) return { path: join(result.stdout.trimEnd(), 'commit-msg') };
+  if (result.status === 0) return { directory: result.stdout.trimEnd() };
   if (/not a git repository/i.test(result.stderr)) return { reason: 'the project is not inside a git repository' };
   return { reason: `git could not be run: ${result.stderr.trim()}` };
 }
 
 /**
+ * @param {import('./agentrite-hook.mjs').KitHook} hook
  * @returns {string}
  */
-function readHookTemplate() {
-  return readFileSync(new URL('../templates/project/commit-msg', import.meta.url), 'utf-8');
+function readHookTemplate(hook) {
+  return readFileSync(new URL(`../templates/project/${hook.name}`, import.meta.url), 'utf-8');
 }
 
 /**
- * Writes the kit's hook at the planned path unless a file is there, prints what it did, and returns the notices to
- * print: the one for a project with no hooks directory.
+ * @param {string} directory
+ * @returns {boolean}
+ */
+function isWritable(directory) {
+  try {
+    accessSync(directory, constants.W_OK);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * The hooks to write or refresh in the hooks directory, each with its path, and the notices that stand for the hooks
+ * that are not: the one for a project with no hooks directory, and the one for the image's, which holds the kit's
+ * hooks except `pre-commit` and cannot be written.
  *
  * @param {string} root
- * @param {ReturnType<typeof hookPath>} planned
+ * @param {ReturnType<typeof hooksDirectory>} planned
+ * @returns {{ hooks: { hook: import('./agentrite-hook.mjs').KitHook, path: string }[], notices: string[] }}
+ */
+function plannedHooks(root, planned) {
+  if ('reason' in planned) return { hooks: [], notices: [noRepositoryNotice(planned.reason)] };
+  const inImage = isImageHooksDirectory(planned.directory, isWritable(planned.directory));
+  const written = KIT_HOOKS.filter((hook) => hook.inImage || !inImage);
+  const notices = KIT_HOOKS.filter((hook) => !written.includes(hook)).map((hook) =>
+    imageHooksNotice(printedHookPath(root, join(planned.directory, hook.name))),
+  );
+  return { hooks: written.map((hook) => ({ hook, path: join(planned.directory, hook.name) })), notices };
+}
+
+/**
+ * Writes each of the kit's hooks at its planned path unless a file is there, prints what it did, and returns the
+ * notices to print: the one for a project with no hooks directory, and the one for the image's.
+ *
+ * @param {string} root
+ * @param {ReturnType<typeof hooksDirectory>} planned
  * @returns {string[]}
  */
-function writeHook(root, planned) {
-  if ('reason' in planned) return [noRepositoryNotice(planned.reason)];
-  const printed = printedHookPath(root, planned.path);
-  if (exists(planned.path)) {
-    console.log(`skipped ${printed}, which exists`);
-    return [];
+function writeHooks(root, planned) {
+  const { hooks, notices } = plannedHooks(root, planned);
+  for (const { hook, path } of hooks) {
+    const printed = printedHookPath(root, path);
+    if (exists(path)) {
+      console.log(`skipped ${printed}, which exists`);
+      continue;
+    }
+    mkdirSync(dirname(path), { recursive: true });
+    writeFileSync(path, readHookTemplate(hook), { flag: 'wx' });
+    chmodSync(path, 0o755);
+    console.log(`wrote ${printed}`);
   }
-  mkdirSync(dirname(planned.path), { recursive: true });
-  writeFileSync(planned.path, readHookTemplate(), { flag: 'wx' });
-  chmodSync(planned.path, 0o755);
-  console.log(`wrote ${printed}`);
-  return [];
+  return notices;
 }
 
 /**
@@ -1014,7 +1058,7 @@ function init(root, given) {
     ...plannedProjectFiles(root, manifest, processProject, settings.sandbox),
   ];
   const ignore = settings.sandbox ? plannedDockerignore(root) : undefined;
-  const hook = settings.process ? hookPath(root) : undefined;
+  const hook = settings.process ? hooksDirectory(root) : undefined;
   /** @type {string[]} */ const notices = [];
 
   for (const file of files) {
@@ -1047,7 +1091,7 @@ function init(root, given) {
 
   if (ignore !== undefined) writeDockerignore(ignore);
 
-  if (hook !== undefined) notices.push(...writeHook(root, hook));
+  if (hook !== undefined) notices.push(...writeHooks(root, hook));
 
   for (const notice of notices) console.log(`\n${notice}`);
 
@@ -1157,7 +1201,7 @@ function refresh(root) {
     console.log(`${kind === 'missing' ? 'wrote' : 'refreshed'} ${file.path}`);
   }
   if (!hasProcess) return status;
-  const hookNotices = refreshHook(root);
+  const hookNotices = refreshHooks(root);
   removeStaleWrappers(root, harnesses, roles.map((role) => role.name));
   for (const notice of [...instructionNotices(root, harnesses, standards), ...hookNotices]) {
     console.log(`\n${notice}`);
@@ -1166,29 +1210,41 @@ function refresh(root) {
 }
 
 /**
- * Makes the hook at the path git uses for the project at `root` the kit's, when nothing is there or what is there
- * carries the kit's mark, prints what it did, and returns the notices to print. Anything else at the path is the
+ * Makes each hook of the kit at the path git uses for the project at `root` the kit's, when nothing is there or what is
+ * there carries the kit's mark, prints what it did, and returns the notices to print. Anything else at a path is the
  * project's own and is left as it is. Neither case changes the status of `refresh`.
  *
  * @param {string} root
  * @returns {string[]}
  */
-function refreshHook(root) {
-  const planned = hookPath(root);
-  if ('reason' in planned) return [noRepositoryNotice(planned.reason)];
-  const printed = printedHookPath(root, planned.path);
-  const kind = kindOf(planned.path);
-  const existing = kind === 'file' ? readFileSync(planned.path, 'utf-8') : undefined;
-  if (kind === 'other' || (existing !== undefined && !isKitHook(existing))) return [foreignHookNotice(printed)];
+function refreshHooks(root) {
+  const { hooks, notices } = plannedHooks(root, hooksDirectory(root));
+  for (const { hook, path } of hooks) notices.push(...refreshHook(root, hook, path));
+  return notices;
+}
 
-  const content = readHookTemplate();
-  if (existing === content && (lstatSync(planned.path).mode & 0o100) !== 0) {
+/**
+ * @param {string} root
+ * @param {import('./agentrite-hook.mjs').KitHook} hook
+ * @param {string} path
+ * @returns {string[]} the notices to print
+ */
+function refreshHook(root, hook, path) {
+  const printed = printedHookPath(root, path);
+  const kind = kindOf(path);
+  const existing = kind === 'file' ? readFileSync(path, 'utf-8') : undefined;
+  if (kind === 'other' || (existing !== undefined && !isKitHook(existing, hook))) {
+    return [foreignHookNotice(printed, hook)];
+  }
+
+  const content = readHookTemplate(hook);
+  if (existing === content && (lstatSync(path).mode & 0o100) !== 0) {
     console.log(`up to date ${printed}`);
     return [];
   }
-  mkdirSync(dirname(planned.path), { recursive: true });
-  writeFileSync(planned.path, content);
-  chmodSync(planned.path, 0o755);
+  mkdirSync(dirname(path), { recursive: true });
+  writeFileSync(path, content);
+  chmodSync(path, 0o755);
   console.log(`${kind === 'missing' ? 'wrote' : 'refreshed'} ${printed}`);
   return [];
 }
