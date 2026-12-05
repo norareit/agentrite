@@ -87,5 +87,10 @@ timestamp: 2026-12-04T21:10:00Z
   npx agentrite wrap --check passes on the unit's changed files. Not checked: the hook in a scratch project by hand, and
   the sandbox image's notice outside the sandbox where the image's directory is missing. The unit is handed over at
   in-progress.
+- 2026-12-05T11:08:20Z [OpenCode, openai/gpt-6.1-sol] as the reviewer, reviewed unit 0134 at `e9c0cba` in full against
+  merge base `83b7ccc`. Blocking findings: S1, S2, S3, S4, S5, S6 and S7. The findings are in
+  `.reviews/0134-wrap-markdown-prose/review-2026-12-05T110658Z-openai-gpt-6.1-sol.md`. Ran npm test: 2509 passed, 0
+  failed and 37 skipped; npm run check-changes passed. Could not verify the skipped cases, including those requiring
+  Docker. No separate manual scratch-project run was made; the hook end-to-end tests passed.
 
 ## Amendments
