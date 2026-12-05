@@ -351,6 +351,7 @@ function unreadLead(line) {
 class LineReader {
   #fence = null;
   #htmlCloser = null;
+  #afterHtmlStart = false;
   #previousProse = false;
   #previousBlank = true;
   #listColumn = null;
@@ -388,6 +389,12 @@ class LineReader {
       if (this.#htmlCloser === 'blank') this.#opensHtml(line, lead);
       return this.#insideHtml(line);
     }
+    // An HTML block that ends at its closing string may continue as a paragraph in a container, and which of the two it
+    // is cannot be told without reading containers, so the lines up to the next blank line are left as they are.
+    if (this.#afterHtmlStart) {
+      if (line.trim() === '') this.#afterHtmlStart = false;
+      else return this.#opensFence(lead) || this.#opensHtml(line, lead) || true;
+    }
     if (lead.text.trim() === '') return false;
     return (
       this.#opensFence(lead) ||
@@ -424,12 +431,14 @@ class LineReader {
   #insideHtml(line) {
     const closer = this.#htmlCloser;
     if (closer === 'blank' ? line.trim() === '' : line.includes(closer)) this.#htmlCloser = null;
+    if (closer === 'blank' && line.trim() === '') this.#afterHtmlStart = false;
     return closer !== 'blank' || line.trim() !== '';
   }
 
   /** Opens an HTML block at the line when it starts one that is no autolink, and says whether it did. */
   #opensHtml(line, lead) {
     if (!HTML_START.test(lead.text) || AUTOLINK.test(lead.text)) return false;
+    this.#afterHtmlStart = true;
     const closer = htmlCloser(lead.text);
     const ends = closer !== 'blank' && lead.text.slice(1).includes(closer);
     if (!ends && (this.#htmlCloser === null || this.#htmlCloser === 'blank')) this.#htmlCloser = closer;

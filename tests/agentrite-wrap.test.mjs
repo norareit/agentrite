@@ -241,6 +241,19 @@ test('HTML lines and comments are left as they are', () => {
   assert.equal(wrap(`<!-- c -->\n\naaa bbb ccc\n`, 7), '<!-- c -->\n\naaa bbb\nccc\n');
 });
 
+test('every line from one that opens an HTML block to the next blank line is left as it is', () => {
+  for (const text of [
+    `- <!-- x\n> <div>\n> <!-- y -->\n> > ${PROSE}\n`,
+    `<!-- x -->\n${PROSE}\n`,
+    `<pre>x</pre>\n${PROSE}\n`,
+    `<!-- x --> ${PROSE}\n${PROSE}\n`,
+  ]) {
+    assert.equal(wrap(text, 40), text);
+  }
+  assert.equal(wrap(`<!-- x -->\n${PROSE}\n\naaa bbb ccc\n`, 7), `<!-- x -->\n${PROSE}\n\naaa bbb\nccc\n`);
+  assert.equal(wrap(`<div>\n\n<!-- x -->\n\naaa bbb ccc\n`, 7), `<div>\n\n<!-- x -->\n\naaa bbb\nccc\n`);
+});
+
 test('a paragraph that starts with an autolink is broken', () => {
   for (const link of ['<https://example.com/>', '<me@example.com>']) {
     const out = wrap(`${link} ${PROSE}\n`, 100);

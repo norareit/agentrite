@@ -44,6 +44,8 @@ const FIXED_DOCUMENTS = [
   `<https://example.com/a?${'b'.repeat(130)}> ${PROSE}\n`,
   `${PROSE} <b class="x y">tag</b> ${PROSE}\n`,
   `${'word'.repeat(40)} ${PROSE}\n`,
+  `- <!-- x\n> <div>\n> <!-- y -->\n> > ${PROSE}\n`,
+  `- <!-- ${PROSE}\n- - <p>${PROSE}\n> <div>${PROSE}\n> <!-- ${PROSE} --> ${PROSE}\n> > ${PROSE}\n`,
 ];
 
 test('the fixed documents render the same after the breaking and are stable', () => {
@@ -60,7 +62,9 @@ const PARTS = [
   PROSE, 'short text', `a \`code span with spaces ${PROSE}\` end`, `[link](http://x.y/a b "title ${PROSE}")`,
   `${PROSE} <b class="x y">tag</b> ${PROSE}`, '', '```', '| a | b |', '|---|---|', 'Title', '===', '---', `- ${PROSE}`,
   `1. ${PROSE}`, `# ${PROSE}`, `${PROSE}\\`, `${PROSE}  `, `start \`${PROSE}`, `${PROSE}\` end`, `> ${PROSE}`,
-  `<div>${PROSE}`, `[a]: http://x.y ${PROSE}`,
+  `<div>${PROSE}`, `[a]: http://x.y ${PROSE}`, `<!-- ${PROSE}`, `${PROSE} -->`, `<!-- ${PROSE} --> ${PROSE}`,
+  `<pre>${PROSE}`, `${PROSE}</pre>`, '<script>', '</script>', '<style>', '</style>', '</div>', `<p>${PROSE}`,
+  '<?php', '?>', '<![CDATA[', ']]>', '<!DOCTYPE html>',
 ];
 
 /** A generator that gives the same numbers on every run, so that a failure can be reproduced. */

@@ -223,5 +223,25 @@ timestamp: 2026-12-04T21:10:00Z
   line is left as it is, since a raw HTML block in a list item changed the rendering in about one generated document in
   60000. The implementer is to make the code do the last and to add HTML to the generator of the judge test. The status
   is `in-progress`
+- 2026-12-05T14:45:00Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, made the code leave every line
+  from one that opens an HTML block to the next blank line as it is, as requirement 12 says: a line that opens one sets
+  a state that holds until a line that is blank, whatever string closes the block, and a line in it that opens a fence
+  or another HTML block is read as such. Tests came first: two fixed documents of the judge test and a unit test, which
+  fail on the code before the change and pass after it. The generator of the judge test gained raw HTML (comments,
+  `pre`, `script`, `style`, `div`, `p`, processing instructions, CDATA, a declaration), which gave no difference at
+  seed 7 on the code before the change, so a seed alone does not show it, and the fixed documents do. The one-off fuzz,
+  run apart from the suite, on the code before the change found one document in 1.2 million that renders differently
+  (the quote-and-list document with a comment that closes inside a quote and a `div` block that goes on), and on the
+  code after it, 1.2 million documents of the judge generator (seeds 100 to 299, 6000 documents each) and 720000 of an
+  HTML-only generator gave no difference in rendering and no instability. Checked the code against requirements 7 to 12
+  and found these differences, all of which leave more as it is than the requirement says. Requirement 12 says
+  an indented line after a blank line is code, and the code leaves any indented line that does not follow a line of
+  prose, so one after a heading or a table too. A line that opens an HTML block is any line that starts with `<` and a
+  letter, `/`, `!` or `?` that is no autolink, which includes lines of inline HTML such as `<b>x</b> text`. A quote-only
+  line is no blank line for the end of an HTML block, as only a line with no characters but white space is. A pipe
+  that is escaped with a backslash is no table pipe in the code, which the requirement does not say. Requirement 9 says
+  an HTML tag where the code refuses any `<` at the start of the next line. A line whose leading characters are not
+  read is left as it is, which requirement 11 says only for some of them. Not checked: documents of more than six lines
+  or with other constructs than the generators hold. The status stays `in-progress`
 
 ## Amendments
