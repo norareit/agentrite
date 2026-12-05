@@ -267,25 +267,25 @@ unit's `spec.md` is left as approved: a rewrap changes no requirement, and the a
 - [x] Check `WORKFLOWS.md` and `CONTRIBUTING.md`: no way's commands change, and the lists of tests in "Adding a harness"
   name the tests that hold a case per harness, which the new tests do not, so neither changes; log that in `record.md`
   (R22)
-- [ ] Run `npx agentrite wrap` on every Markdown file the unit changed, its `plan.md` and `record.md` among them and its
+- [x] Run `npx agentrite wrap` on every Markdown file the unit changed, its `plan.md` and `record.md` among them and its
   `spec.md` not, and check that `npx agentrite wrap --check` passes on what is staged (R19, R20)
 
 ## Verification
 
-- [ ] `npm test` passes
-- [ ] `npm run check-changes` passes after the commits
-- [ ] In a scratch project set up by the working tree's `init`, a commit of a Markdown file with a long line is refused
+- [x] `npm test` passes
+- [x] `npm run check-changes` passes after the commits
+- [x] In a scratch project set up by the working tree's `init`, a commit of a Markdown file with a long line is refused
   by the hook, and made after `npx agentrite wrap` and `git add`
-- [ ] `npx agentrite wrap --check` on every Markdown file of the repository ends, and running `wrap` twice on a copy of
+- [x] `npx agentrite wrap --check` on every Markdown file of the repository ends, and running `wrap` twice on a copy of
   each leaves the second run with nothing to change
 
 ## Commit Points
 
-- [ ] `feature-0134 Plan the wrap command`: `plan.md` and the planner's entry in `record.md`
-- [ ] `feature-0134 Add the wrapping of Markdown prose`: the module and its tests. No command changes
-- [ ] `feature-0134 Add the wrapWidth setting`: the setting, the template and their tests
-- [ ] `feature-0134 Add the wrap command`: the command, `package.json` and their tests
-- [ ] `feature-0134 Add the pre-commit hook`: the hook, `init` and `refresh`, and their tests
-- [ ] `feature-0134 Wrap record entries by the wrap command`: the record commands and their tests
-- [ ] `feature-0134 Rewrap the documents the unit changes`: the output of the command alone
-- [ ] `feature-0134 Document the wrap command and its hook`: the documents, and the final rewrap
+- [x] `feature-0134 Plan the wrap command`: `plan.md` and the planner's entry in `record.md`
+- [x] `feature-0134 Add the wrapping of Markdown prose`: the module and its tests. No command changes
+- [x] `feature-0134 Add the wrapWidth setting`: the setting, the template and their tests
+- [x] `feature-0134 Add the wrap command`: the command, `package.json` and their tests
+- [x] `feature-0134 Add the pre-commit hook`: the hook, `init` and `refresh`, and their tests
+- [x] `feature-0134 Wrap record entries by the wrap command`: the record commands and their tests
+- [x] `feature-0134 Rewrap the documents the unit changes`: the output of the command alone
+- [x] `feature-0134 Document the wrap command and its hook`: the documents, and the final rewrap

@@ -79,5 +79,13 @@ timestamp: 2026-12-04T21:10:00Z
   that code is wrapped by hand and Markdown by the command. WORKFLOWS.md and CONTRIBUTING.md are unchanged: no way of
   using the kit changes its commands, and the lists of tests of "Adding a harness" name the tests that hold a case per
   harness, which the new tests do not.
+- 2026-12-05T11:03:04Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, ran the verification on the final
+  tree. npm test reported 2509 passed and 0 failed before the last documents commit, which changes only Markdown. The
+  pre-commit hook was checked end to end by tests/pre-commit-hook.test.mjs, which refuses a commit of a long Markdown
+  file and makes it after wrap and git add. Of the 412 Markdown files of the repository, copied and wrapped twice, the
+  second run changed none and wrap --check passed, and their words were the same but for the > prefixes of block quotes.
+  npx agentrite wrap --check passes on the unit's changed files. Not checked: the hook in a scratch project by hand, and
+  the sandbox image's notice outside the sandbox where the image's directory is missing. The unit is handed over at
+  in-progress.
 
 ## Amendments
