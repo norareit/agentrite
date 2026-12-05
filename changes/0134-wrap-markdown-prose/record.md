@@ -304,5 +304,10 @@ timestamp: 2026-12-04T21:10:00Z
   2,000,000 documents that finds none was therefore reached once, on an earlier commit, and not on the final one. The
   human decides whether the tail is accepted, since requirement 12 lets the command leave a line it cannot tell, or
   whether a rule that leaves more lines of a deep nest as they are is wanted. The status stays `in-progress`
+- 2026-12-05T22:04:40Z [OpenCode, openai/gpt-6.2-sol] as the reviewer, reviewed unit 0134 at `a08817c` as a delta from
+  `f7100c9`. Findings S15 to S18 and C1 are in
+  `.reviews/0134-wrap-markdown-prose/review-2026-12-05T220400Z-openai-gpt-6.2-sol.md`. The full suite reported 2575
+  passed, 0 failed and 4 skipped, and `npm run check-changes` passed. The skipped in-image hook and Junie cases were not
+  verified. The last fuzz run and its two exact failures were not reproduced.
 
 ## Amendments
