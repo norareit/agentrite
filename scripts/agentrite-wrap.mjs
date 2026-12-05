@@ -33,10 +33,13 @@ const INLINE_HTML = new RegExp(
 );
 
 /** A quote whose first line holds four spaces or more past its marker and the space the marker takes. */
-const QUOTED_CODE = /^ *> {5}/;
+const QUOTED_CODE = /^ {0,3}> {5}/;
+
+/** The same, past the indentation of an item that an earlier line opened. */
+const ITEM_QUOTED_CODE_ANY = /^ *> {5}/;
 
 /** An item of any number that starts with indented code, which it may after a blank line. */
-const ITEM_ANY_WITH_CODE = /^(?:> ?)* {0,3}(?:[-+*]|\d{1,9}[.)])(?:(?: {1,4}| *> {0,4})(?:[-+*]|\d{1,9}[.)]))* {5}/;
+const ITEM_ANY_WITH_CODE = /^(?:> ?)* {0,3}(?:[-+*]|\d{1,9}[.)])(?:(?: {1,4}| *> {0,4})(?:[-+*]|\d{1,9}[.)]))*(?: {5}| *> {5})/;
 
 /** An item that interrupts a paragraph and holds a quote that starts with indented code. */
 const ITEM_QUOTED_CODE = /^ {0,3}(?:[-+*]|1[.)]) +> {5}/;
@@ -47,14 +50,11 @@ const NESTED_MARKER = /^[ >]*(?:[-+*]|\d{1,9}[.)])(?: {1,4}(?:[-+*]|\d{1,9}[.)]|
 /** A line that ends with a list marker and nothing after it, an empty item. */
 const ENDS_WITH_MARKER = /^[ >]*(?:(?:[-+*]|\d{1,9}[.)]) +)*(?:[-+*]|\d{1,9}[.)]) *$/;
 
-/** A line with four spaces or more past its quote markers. */
-const INDENTED = /^(?:> ?)* {4}/;
-
 /** A line that begins with a list marker, whatever else it holds. */
 const ITEM_MARKER = /^[ >]*(?:[-+*]|\d{1,9}[.)])(?:[ \t]|$)/;
 
 /** An item that interrupts any paragraph and starts with indented code, so that no code span goes on past it. */
-const ITEM_WITH_CODE = /^(?:> ?)* {0,3}(?:[-+*]|1[.)])(?:(?: {1,4}| *> {0,4})(?:[-+*]|\d{1,9}[.)]))* {5}/;
+const ITEM_WITH_CODE = /^(?:> ?)* {0,3}(?:[-+*]|1[.)])(?:(?: {1,4}| *> {0,4})(?:[-+*]|\d{1,9}[.)]))*(?: {5}| *> {5})/;
 
 /** What would read as a link reference definition, whose label no part after a break may start with. */
 const DEFINITION_START = /^\[[^\]]*\]:/;
@@ -474,9 +474,12 @@ class LineReader {
     const noTab = !line.includes('\t');
     this.#lineIsCode = unreadable && (this.#startsItemWithCode(line, ITEM_WITH_CODE) || this.#startsQuotedCode(line) ||
       (!this.#previousMayBeText && ITEM_ANY_WITH_CODE.test(line)) ||
-      (noTab && INDENTED.test(line) && ((this.#previousBlank && !this.#unreadItemOpen && !this.#isTextInItem(line)) || this.#isCodeInItem(line))));
+      (noTab && indentPastQuotes(line) >= 4 && ((this.#previousBlank && !this.#unreadItemOpen && !this.#isTextInItem(line)) || this.#isCodeInItem(line))));
     const leftByRule = this.#isLeft(line, lead, inTable, underlined) || unreadable;
-    if (!this.#lineIsCode && !this.#insideBlock && this.#startsQuotedCode(line)) this.#lineIsCode = true;
+    if (!this.#insideBlock && this.#startsQuotedCode(line)) {
+      this.#lineIsCode = true;
+      this.#spanOpen = false;
+    }
     const left = leftByRule || (this.#spanOpen && !blank);
     // What an unread line does to the containers is not known, so the fence it is in stays open to the end of the file.
     if (unreadable && this.#fence) this.#fence.uncertain = true;
@@ -494,7 +497,7 @@ class LineReader {
     // The tab stops of a line in a list are not read, so where its item ends is not known.
     if (line.includes('\t')) this.#listColumn = null;
     if (this.#startsQuoteBesideList(line) || (line.trim() === '' && this.#previousBare)) this.#listColumn = null;
-    if (blank) this.#listUnsure = false;
+    if (!blank && /^\S/.test(line) && !ITEM_MARKER.test(line)) this.#listUnsure = false;
     this.#previousBare = BARE_MARKER.test(stripQuotes(line).trimStart());
     this.#previousProse = !left && !blank;
     this.#previousText = !leftByRule && !blank;
@@ -522,7 +525,8 @@ class LineReader {
   /** Whether the line opens a quote with indented code, which no text above it could go on. */
   #startsQuotedCode(line) {
     if (ITEM_QUOTED_CODE.test(line)) return true;
-    return QUOTED_CODE.test(line) && !this.#previousMayBeText && !this.#previousContainers.includes('Q');
+    if (this.#previousContainers.includes('Q')) return false;
+    return QUOTED_CODE.test(line) || (this.#isTextInItem(line) && ITEM_QUOTED_CODE_ANY.test(line));
   }
 
   /**
@@ -539,7 +543,8 @@ class LineReader {
   #isHeading(line, lead) {
     const indent = /^ */.exec(stripQuotes(line))[0].length;
     const startsHeading = (lead.indent < 4 && indent < 4) || this.#isTextInItem(line);
-    return ATX_HEADING.test(lead.text) && startsHeading && !this.#isNumberThatStartsNoItem(lead);
+    const lazyInQuote = this.#listKinds.includes('Q') && !line.includes('>');
+    return ATX_HEADING.test(lead.text) && startsHeading && !lazyInQuote && !this.#isNumberThatStartsNoItem(lead);
   }
 
   /** Whether the line begins with a number but 1 after text, which starts no item and leaves the line as text. */
@@ -831,6 +836,11 @@ function quoteKinds(line) {
  * What the leading characters of a line must be to lie in the container of a fence: at least as many blanks as the
  * container has, and its quote markers, whose optional space is no part of it.
  */
+/** How many spaces a line has before its text, once its quote markers and the space each takes are taken off. */
+function indentPastQuotes(line) {
+  return /^ */.exec(stripQuotes(line))[0].length;
+}
+
 function containerPattern({ container, inItem, inQuote, endsWithMarker }) {
   // The indentation of a quote that is in no item, and the fence's own indentation after it, are no part of what a
   // line must have to be in the quote.
