@@ -155,7 +155,12 @@ test('a quote inside an item, and a quote in a quote, are wrapped with their pre
 });
 
 test('a quote marker right before a list marker leaves the blanks at the column of the marker', () => {
-  assert.equal(wrap('>1.  > aaa bbb ccc ddd\n', 12), '>1.  > aaa\n>     > bbb\n>     > ccc\n>     > ddd\n');
+  assert.equal(wrap('>1. aaa bbb ccc ddd\n', 12), '>1. aaa bbb\n>    ccc ddd\n');
+});
+
+test('a line whose parts would begin with a quote marker after four spaces is left as it is', () => {
+  const text = '>1.  > aaa bbb ccc ddd\n';
+  assert.equal(wrap(text, 12), text);
 });
 
 test('a quote marker after four spaces, or after a number but one, is not repeated', () => {
