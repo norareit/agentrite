@@ -52,5 +52,14 @@ timestamp: 2026-12-04T21:10:00Z
   spec review with the human: the minimum of `wrapWidth` is 100, and a record entry is supported while its opening fits
   in the width. The human chose to end the reviews of the spec. The status is `draft`
 - 2026-12-05T01:22:13Z [human] approved the spec. The status is `approved`
+- 2026-12-05T01:27:43Z [Claude Code, anthropic/claude-opus-5-5] as the planner, wrote `plan.md` against the tree at
+  `83b7ccc`. Two readings are built and not put to the human, as the only ones that satisfy the requirements together.
+  First, R9's list is read with its rule, so a thematic break, a setext underline and the start of an HTML block are not
+  put at the start of a line either, since each would change the file's meaning. Second, a break is made only at a
+  single space, and a run of two or more spaces is kept whole: a break at a run removes it, and the next run joins with
+  one space, which may then fit, so the output would change when given back, against R14, while keeping the run
+  satisfies R7, R8 and R14. The unit's `spec.md` is not rewrapped by the command, being the approved text, and its
+  `plan.md` and `record.md` are. The image's hooks directory of R17 is told by its path, the one `container/sandbox.sh`
+  names, together with a check that it cannot be written. The status is `approved`
 
 ## Amendments
