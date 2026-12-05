@@ -691,11 +691,16 @@ function quoteKinds(line) {
  * What the leading characters of a line must be to lie in the container of a fence: at least as many blanks as the
  * container has, and its quote markers, whose optional space is no part of it.
  */
-function containerPattern({ container, inItem }) {
+function containerPattern({ container, inItem, inQuote }) {
   // The indentation of a quote that is in no item, and the fence's own indentation after it, are no part of what a
   // line must have to be in the quote.
   const tokens = (inItem ? container : container.trim()).replace(/> ?/g, '>').match(/ +|>/g) ?? [];
-  return new RegExp(`^${tokens.map((token) => (token === '>' ? ' *>' : ` {${token.length},}`)).join('')}`);
+  // Blanks before the first quote marker are its indentation when no list marker stands before it, and not needed.
+  const parts = tokens.map((token, index) => {
+    if (token === '>') return ' *>';
+    return index === 0 && inQuote ? ' *' : ` {${token.length},}`;
+  });
+  return new RegExp(`^${parts.join('')}`);
 }
 
 /** The line without its leading quote markers. */
