@@ -343,7 +343,8 @@ function leftAloneLines(lines) {
   const front = frontMatterLength(lines);
   const underlined = setextTextLines(lines);
   const reader = new LineReader();
-  return lines.map((line, index) => index < front || reader.leaves(line, inTable[index], underlined[index]));
+  // The front matter is read too, since a parser that does not know it may find a block open in it that goes on after.
+  return lines.map((line, index) => reader.leaves(line, inTable[index], underlined[index]) || index < front);
 }
 
 /**

@@ -43,6 +43,44 @@ test('the fixed documents render the same after the breaking and are stable', ()
   }
 });
 
+/** Documents that a fuzz run of millions of them found to differ, each minimal, wrapped at a width of 5. */
+const FOUND_BY_FUZZING = [
+  "- ```\n`\n t `rd\n",
+  ">  ~~~\n>> ' `\n",
+  "> ```\n\n> ```\n>mu mu\n",
+  "d word\n    - ```\n=\n",
+  "`\n0. ~~~\n ) ` y\n",
+  "> > ```\n>-     a\n> > ```\n>>a ta\n",
+  "---\n~~~\n---\nd word\n",
+  "- ~~~\n0. - d\n  <div\nrd -->\n",
+  ">d ord\n>     >~~~\n>-\n",
+  "- >~~~\n   >d d\n",
+  "-  y\n- >\n      + d d\n",
+  "  2) 2) y\n    + y .\n",
+  "+\n  - 1.\nc\n\n    0. e \"\n",
+  "- d\n0. e\n  ```\nd pre>\n",
+  "-\n   ```\n)\n   ```\nd word\n",
+  ">```\n    >\n>d an>\n",
+  "- ```\n>     >\n  ```\nd word\n",
+  "-\n  * >)\n  >     \" \\\\\n",
+  ">+ >`y``y`\n>  >     s )\n",
+  "    >```\n<p\n    >```\nd `end\n",
+  "<!-->\n\na c<!-->\n",
+  "2) <!--\n<pre -->\n\n(a b)>\n",
+  "[^1]:n \"\n: `` \"\n[^1]\n",
+  " ](` ) `\n",
+  "](<!-- >) -->\n",
+  "1. \n    word word word word word word\n",
+  "> 1. \n    word word word word word word\n",
+  "- >~~~\n>><e>\n>>+ d d\n",
+  ">d end\n    #\n>-\n",
+  "> > a\n      - b b b b b b b b b b\n",
+];
+
+test('the documents that fuzzing found differ no more, at a width of 5', () => {
+  for (const text of FOUND_BY_FUZZING) assertJudged(text, 5);
+});
+
 const PREFIXES = [
   '', '> ', '>> ', '- ', '1. ', '10. ', '  ', '    ', '- > ', '> - ', '> 1. ', '>     > ', '  > ', '- - ', '   ',
   '> > ', '-  ', '1.  ', '>     ', '> 10. ', '- > > ', '      ',
