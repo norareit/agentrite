@@ -1,7 +1,6 @@
 # Commands
 
-Every command a project that installed the kit runs, each with every argument, option and environment variable it
-takes.
+Every command a project that installed the kit runs, each with every argument, option and environment variable it takes.
 
 | Command                                                                                                                                                       | What it does                                                   | Section                                         |
 |---------------------------------------------------------------------------------------------------------------------------------------------------------------|----------------------------------------------------------------|-------------------------------------------------|
@@ -87,26 +86,26 @@ carry the description of the role file `roles` gives and point at that file, and
 file that does not open with the front matter that "Replacing a role or the standards" in `SETUP.md` gives, naming the
 file and the form it must have.
 
-With `opencode` among the harnesses, `init` writes `opencode.json` when nothing is at its path, naming OpenCode's
-schema `https://opencode.ai/config.json` and holding both paths in its `instructions` list, and prints
-`wrote opencode.json`. One that is a JSON object it amends, keeping every other key, their order, the indentation and
-whether it ends in a line break, and adding no `$schema`: it adds whichever of `node_modules/agentrite/process.md` and
-the standards path its `instructions` list lacks at the end of the list, in that order, or adds the list with both,
-and prints `changed opencode.json`. One whose list holds both paths already, or that is not JSON and whose text holds
-each of the two paths in quotes, as one with a comment in it can, it leaves as it is, and prints
+With `opencode` among the harnesses, `init` writes `opencode.json` when nothing is at its path, naming OpenCode's schema
+`https://opencode.ai/config.json` and holding both paths in its `instructions` list, and prints `wrote opencode.json`.
+One that is a JSON object it amends, keeping every other key, their order, the indentation and whether it ends in a line
+break, and adding no `$schema`: it adds whichever of `node_modules/agentrite/process.md` and the standards path its
+`instructions` list lacks at the end of the list, in that order, or adds the list with both, and prints
+`changed opencode.json`. One whose list holds both paths already, or that is not JSON and whose text holds each of the
+two paths in quotes, as one with a comment in it can, it leaves as it is, and prints
 `skipped opencode.json, which loads node_modules/agentrite/process.md and <standards path>`. Any other it leaves as it
-is, and prints `skipped opencode.json, which cannot be amended` and a notice that says why and names the paths to add
-by hand: one that cannot be read, is not JSON, is not a JSON object, or has an `instructions` that is not a list. No
-state of the file makes `init` refuse, and it writes everything else as it would have. Without `opencode`, `init`
-does not read `opencode.json` and prints nothing of it.
+is, and prints `skipped opencode.json, which cannot be amended` and a notice that says why and names the paths to add by
+hand: one that cannot be read, is not JSON, is not a JSON object, or has an `instructions` that is not a list. No state
+of the file makes `init` refuse, and it writes everything else as it would have. Without `opencode`, `init` does not
+read `opencode.json` and prints nothing of it.
 
 With `codex` among the harnesses, `init` writes `.codex/config.toml` when nothing is at its path, with a
 `developer_instructions` that tells Codex to read `node_modules/agentrite/process.md` and the standards path before
 anything else, and prints `wrote .codex/config.toml`. One that exists it never changes, since it judges a TOML file by
 its text and does not amend it. When its text holds both paths it prints
 `skipped .codex/config.toml, which loads node_modules/agentrite/process.md and <standards path>`. Otherwise, also for
-one that cannot be read, it prints `skipped .codex/config.toml, which does not name the kit's instructions` and a
-notice that names the paths to add to its `developer_instructions` by hand. Without `codex`, `init` does not read
+one that cannot be read, it prints `skipped .codex/config.toml, which does not name the kit's instructions` and a notice
+that names the paths to add to its `developer_instructions` by hand. Without `codex`, `init` does not read
 `.codex/config.toml` and prints nothing of it.
 
 With `junie` among the harnesses, `init` writes `.junie/AGENTS.md` when nothing is at its path, a Markdown file that
@@ -126,8 +125,8 @@ that cannot be read, it prints `skipped .agents/AGENTS.md, which does not name t
 names the lines to add by hand. Without `agy`, `init` does not read `.agents/AGENTS.md` and prints nothing of it.
 
 `CLAUDE.md` that exists is left as it is. With `claude` among the harnesses, and only when it lacks one of the lines
-`@node_modules/agentrite/process.md`, `@<standards path>` and `@AGENTS.md`, `init` prints a notice that names the
-lines it lacks. A line counts when it is exactly that text, ending in LF or CRLF.
+`@node_modules/agentrite/process.md`, `@<standards path>` and `@AGENTS.md`, `init` prints a notice that names the lines
+it lacks. A line counts when it is exactly that text, ending in LF or CRLF.
 
 When `standards` names another file than `node_modules/agentrite/standards.md`, `init` also prints a notice for a
 `CLAUDE.md` that still holds the line `@node_modules/agentrite/standards.md`, with `claude` among the harnesses, and for
@@ -139,8 +138,8 @@ the line or the entry to remove, and `init` removes neither.
 An `AGENTS.md` that exists is left as it is, and `init` prints the sections it would have written, as "Installing it
 into a project" says. When that `AGENTS.md` does not hold the text `.agentrite/instructions.md`, a notice follows: that
 agents then do not learn from it which role and standards files the project uses, which the list names, and that
-`refresh` does not change `AGENTS.md`. `.agentrite/instructions.md` that exists is left as it is, as every file
-`init` would create is.
+`refresh` does not change `AGENTS.md`. `.agentrite/instructions.md` that exists is left as it is, as every file `init`
+would create is.
 
 The notices come in this order: the sections of `AGENTS.md`, the notice of `AGENTS.md` and the list, the lines
 `CLAUDE.md` lacks, the kit's standards in `CLAUDE.md`, an `opencode.json` that cannot be amended, the kit's standards in
@@ -151,42 +150,42 @@ written, outside a git repository.
 With `--no-sandbox`, or with `sandbox` `false` in the file, `init` writes the role wrappers, the list, `AGENTS.md`,
 `CLAUDE.md` and the hook, amends `package.json`, writes or amends `opencode.json` with `opencode`, writes a missing
 `.codex/config.toml` with `codex`, writes a missing `.junie/AGENTS.md` with `junie`, writes a missing
-`.agents/AGENTS.md` with `agy`, and prints the same lines and
-notices for them. It does not write, change or read `sandbox.sh`, `sandbox/compose.project.yml` or `.dockerignore`,
-prints no line for any of the three, and leaves one that exists as it is. It runs when `package.json` has no `name`, and
-does not read `package-lock.json`. It still refuses, writing nothing, when `package.json` is missing or cannot be read.
-The option goes at any place among the harnesses, and given more than once it counts as given once.
+`.agents/AGENTS.md` with `agy`, and prints the same lines and notices for them. It does not write, change or read
+`sandbox.sh`, `sandbox/compose.project.yml` or `.dockerignore`, prints no line for any of the three, and leaves one that
+exists as it is. It runs when `package.json` has no `name`, and does not read `package-lock.json`. It still refuses,
+writing nothing, when `package.json` is missing or cannot be read. The option goes at any place among the harnesses, and
+given more than once it counts as given once.
 
 `--no-orchestrator` changes only what `init` writes as `orchestrator`, and `init` writes no other file for the
 orchestrator either way. The option goes at any place among the harnesses, and given more than once it counts as given
-once. The form `--no-orchestrator=<value>` is not taken, and is refused as an unknown harness, as
-`--no-sandbox=<value>` is.
+once. The form `--no-orchestrator=<value>` is not taken, and is refused as an unknown harness, as `--no-sandbox=<value>`
+is.
 
 `--sandbox-only` is for a project that uses the sandbox without the change process in `changes/`, the roles or the
 orchestrator. In a project with no `agentrite.json`, `init` writes the file with `process` as `false`, `sandbox` as
 `true` and `orchestrator` as `false`, and the other keys as it writes them without the option. The option goes at any
 place among the harnesses, and given more than once it counts as given once. The form `--sandbox-only=<value>` is not
-taken, and is refused as an unknown harness, as `--no-sandbox=<value>` is. `init` still needs one or more harnesses
-with it, and writes them as `harnesses`. Given together with `--no-sandbox`, in either order, it is refused: `init`
-says that a sandbox-only project has the sandbox, prints its usage, writes nothing and exits 2. Given together with
+taken, and is refused as an unknown harness, as `--no-sandbox=<value>` is. `init` still needs one or more harnesses with
+it, and writes them as `harnesses`. Given together with `--no-sandbox`, in either order, it is refused: `init` says that
+a sandbox-only project has the sandbox, prints its usage, writes nothing and exits 2. Given together with
 `--no-orchestrator`, it writes what it writes alone. In a project with an `agentrite.json` it is refused as every other
 argument is.
 
 In a sandbox-only project, one whose `agentrite.json` holds `"process": false`, whether `init` was given
 `--sandbox-only` or no argument, `init` writes `agentrite.json` when it is missing, `sandbox.sh`,
-`sandbox/compose.project.yml` and `.dockerignore` as for the sandbox, and prints its line for each. The `sandbox.sh`
-it writes passes `--sandbox-only` to the kit's wrapper before the project root, so that the sandbox runs on a branch,
-as the forms of a sandbox-only project in [sandbox.sh](#sandboxsh) say. It does not write, change or read the role
+`sandbox/compose.project.yml` and `.dockerignore` as for the sandbox, and prints its line for each. The `sandbox.sh` it
+writes passes `--sandbox-only` to the kit's wrapper before the project root, so that the sandbox runs on a branch, as
+the forms of a sandbox-only project in [sandbox.sh](#sandboxsh) say. It does not write, change or read the role
 wrappers, `.agentrite/instructions.md`, `AGENTS.md`, `CLAUDE.md` or `opencode.json`, does not add the `check-changes`
 script to `package.json`, and does not write the `commit-msg` hook. It reads no role file, prints no line and no notice
-for any of them, and leaves one that exists as it is. It still checks that each path of `standards`, `orchestrator`
-and `roles` names a file, and prints the content of the file it wrote and the notice of the default branch, as without
-the option.
+for any of them, and leaves one that exists as it is. It still checks that each path of `standards`, `orchestrator` and
+`roles` names a file, and prints the content of the file it wrote and the notice of the default branch, as without the
+option.
 
 It exits with `0`, `1` when it refuses or fails, and `2` for wrong arguments, as [Exit statuses](#exit-statuses) says.
 
-See "Installing it into a project", "Git hooks", "How the kit's instructions reach an agent", "The project's
-settings" and "Replacing a role or the standards" in `SETUP.md`.
+See "Installing it into a project", "Git hooks", "How the kit's instructions reach an agent", "The project's settings"
+and "Replacing a role or the standards" in `SETUP.md`.
 
 ## agentrite config
 
@@ -199,9 +198,9 @@ one, it prints its usage, writes nothing and exits 2. The default file holds `"m
 admits no local model server until the project sets it to `true`.
 
 It prints `wrote agentrite.json`, the content of the file as it wrote it, and a notice: these are the kit's defaults,
-nothing of the project was looked at to find them, each is to be checked against the project, `agentrite.json` is
-edited by hand where one is wrong, and the file is committed. It reads nothing else of the project, and runs in one
-that has no `package.json`.
+nothing of the project was looked at to find them, each is to be checked against the project, `agentrite.json` is edited
+by hand where one is wrong, and the file is committed. It reads nothing else of the project, and runs in one that has no
+`package.json`.
 
 Where something is at the path of `agentrite.json`, a file that is not valid among it, `config` leaves it as it is,
 prints `skipped agentrite.json, which exists`, prints no content and no notice, and exits 0.
@@ -216,9 +215,9 @@ See "The project's settings" in `SETUP.md`.
 npx agentrite refresh
 ```
 
-Brings the kit's own files in a project up to date with the installed release, from the project root, and prints
-each file as written, refreshed or up to date. It takes no argument: the harnesses and the sandbox setting are read
-from `agentrite.json`, which it never writes. Given any argument, it prints its usage and that the two are read from
+Brings the kit's own files in a project up to date with the installed release, from the project root, and prints each
+file as written, refreshed or up to date. It takes no argument: the harnesses and the sandbox setting are read from
+`agentrite.json`, which it never writes. Given any argument, it prints its usage and that the two are read from
 `agentrite.json`, writes nothing and exits 2.
 
 It refreshes the wrappers of every role `roles` names, the roles of the project's own included, for the harnesses that
@@ -243,8 +242,8 @@ After the lines of the files and before the notices, `refresh` removes the wrapp
 names, as a role taken out or renamed leaves one. In the wrapper directory of each harness that `harnesses` names, it
 removes a regular file `<name>.md`, or `<name>.toml` for Codex, whose `<name>` is not a role `roles` names, when the
 text after its front matter, or after the line `developer_instructions = """` of a Codex wrapper, is the body the kit
-writes in a wrapper: to read a file by its path from the project root and follow it, whatever the path. A model
-pinned in the front matter, or before that line, does not stop the removal. It prints `removed <path>` for each file it
+writes in a wrapper: to read a file by its path from the project root and follow it, whatever the path. A model pinned
+in the front matter, or before that line, does not stop the removal. It prints `removed <path>` for each file it
 removes. A file with another body, such as an agent of the project's own, a symbolic link and a directory are left as
 they are, and `refresh` says nothing of them. `init` removes nothing.
 
@@ -282,12 +281,12 @@ settings" and "Replacing a role or the standards" in `SETUP.md`.
 npx agentrite roles [--json]
 ```
 
-Lists the roles of the project, from its root, each with the description that the role file `roles` in
-`agentrite.json` gives holds, which is the description its wrappers hold. The four roles come first, in the order
-`specifier`, `planner`, `implementer`, `reviewer`, and the roles of the project's own follow, in the order of `roles`.
-The JSON document is an object with one key, `roles`, an array that holds each role as an object with its `name`, its
-`description`, which is on one line, not wrapped, and its `path`: the path of its file as `roles` gives it, from the
-project root. The text listing does not show the path.
+Lists the roles of the project, from its root, each with the description that the role file `roles` in `agentrite.json`
+gives holds, which is the description its wrappers hold. The four roles come first, in the order `specifier`, `planner`,
+`implementer`, `reviewer`, and the roles of the project's own follow, in the order of `roles`. The JSON document is an
+object with one key, `roles`, an array that holds each role as an object with its `name`, its `description`, which is on
+one line, not wrapped, and its `path`: the path of its file as `roles` gives it, from the project root. The text listing
+does not show the path.
 
 It reads `agentrite.json` and refuses as every command that reads it does, in a project that has none or whose file is
 not valid. It refuses a role file that does not open with the front matter "Replacing a role or the standards" in
@@ -298,8 +297,8 @@ standard output and exits 1.
 |--------------------|------------------------------------------------------------------------------|
 | `--json`           | Prints the same roles, in the same order, as one JSON document, for a script |
 
-It exits with `0`, `1` when it refuses or fails, and `2` for an argument other than `--json`, as
-[Exit statuses](#exit-statuses) says.
+It exits with `0`, `1` when it refuses or fails, and `2` for an argument other than `--json`, as [Exit
+statuses](#exit-statuses) says.
 
 ## agentrite units
 
@@ -307,15 +306,15 @@ It exits with `0`, `1` when it refuses or fails, and `2` for an argument other t
 npx agentrite units [<number>] [--open | --status <status>] [--kind <kind>] [--limit <count>] [--json]
 ```
 
-Lists the units of `changes/` in the directory it runs in. It reads that `changes/` as it stands in the working tree
-and nothing else: no other branch, no other revision and no `agentrite.json`, so it runs in a project that has none.
-A unit is a directory of `changes/` whose name is four digits, a hyphen and at least one character more. No other
-directory is listed or found by its number. The units come in the order of their number, the highest first, and units
-with the same number in the order of their directory names. The options may stand at any place among the arguments.
+Lists the units of `changes/` in the directory it runs in. It reads that `changes/` as it stands in the working tree and
+nothing else: no other branch, no other revision and no `agentrite.json`, so it runs in a project that has none. A unit
+is a directory of `changes/` whose name is four digits, a hyphen and at least one character more. No other directory is
+listed or found by its number. The units come in the order of their number, the highest first, and units with the same
+number in the order of their directory names. The options may stand at any place among the arguments.
 
 Each unit is one line: its number, its status, its kind and its title, the first three padded to the widest value of
-their column among the lines listed, the columns separated by two spaces. The status and the kind are the values of
-the `status` and `kind` fields of the unit's `record.md`, as written there. The title is the first `#` heading of the
+their column among the lines listed, the columns separated by two spaces. The status and the kind are the values of the
+`status` and `kind` fields of the unit's `record.md`, as written there. The title is the first `#` heading of the
 record, without the unit's number and the space after it when the heading begins with them.
 
 ```text
@@ -328,11 +327,11 @@ Without a filter every unit is listed. `--open` leaves out the units whose statu
 `cancelled`. `--kind <kind>` lists the units of that kind, one of `feature`, `bug` and `task`, and goes with `--open`
 and with `--status`: a unit is listed when it passes each filter given. `--open` and `--status` are not given together.
 
-`<number>` is exactly four digits. With it the command shows the unit or units whose directory opens with those
-digits and a hyphen, which are several when units share a number, and the filters apply to them as to a listing.
-Without it at most 50 units are listed. `--limit <count>` sets another maximum and `--limit 0` lists every unit. The
-limit counts the units that remain after the filters, so that `--open` lists up to that many open units. When the
-limit leaves units out, the listing ends with the line
+`<number>` is exactly four digits. With it the command shows the unit or units whose directory opens with those digits
+and a hyphen, which are several when units share a number, and the filters apply to them as to a listing. Without it at
+most 50 units are listed. `--limit <count>` sets another maximum and `--limit 0` lists every unit. The limit counts the
+units that remain after the filters, so that `--open` lists up to that many open units. When the limit leaves units out,
+the listing ends with the line
 
 ```text
 showing <shown> of <total> units, --limit 0 shows them all
@@ -343,18 +342,17 @@ When there is nothing to show, because `changes/` holds no unit or the filters l
 space, in the order the number, `--open`, `--status <status>`, `--kind <kind>`, as in `no units with 0077, --open`. The
 command exits `0`.
 
-With `--json` the command prints one JSON document instead: an object with the key `units`, an array of the units
-listed in the same order, and the key `total`, the number of units there are after the filters and before the limit.
-Each unit is an object with its `number`, a string of the four digits, its `directory`, its `status`, its `kind` and
-its `title`. When there is nothing to show, `units` is an empty array and no line of text is printed.
+With `--json` the command prints one JSON document instead: an object with the key `units`, an array of the units listed
+in the same order, and the key `total`, the number of units there are after the filters and before the limit. Each unit
+is an object with its `number`, a string of the four digits, its `directory`, its `status`, its `kind` and its `title`.
+When there is nothing to show, `units` is an empty array and no line of text is printed.
 
-It refuses a unit whose `record.md` is missing, or has no `status` field, no `kind` field or no `#` heading, naming
-the file and what is missing in it, a `<number>` that opens no directory of `changes/`, and a directory with no
-`changes/`, naming it. Each prints nothing on standard output and exits 1. It prints what is wrong, then its usage, and
-exits 2 for a `<number>` that is not four digits, a second `<number>`, `--status`, `--kind` or `--limit` without a
-value or given twice, a `<status>` or a `<kind>` that is none of the values, a `<count>` that is not a whole number of
-zero or more, `--open` together with `--status`, `--limit` together with `<number>`, and an option the command does
-not take.
+It refuses a unit whose `record.md` is missing, or has no `status` field, no `kind` field or no `#` heading, naming the
+file and what is missing in it, a `<number>` that opens no directory of `changes/`, and a directory with no `changes/`,
+naming it. Each prints nothing on standard output and exits 1. It prints what is wrong, then its usage, and exits 2 for
+a `<number>` that is not four digits, a second `<number>`, `--status`, `--kind` or `--limit` without a value or given
+twice, a `<status>` or a `<kind>` that is none of the values, a `<count>` that is not a whole number of zero or more,
+`--open` together with `--status`, `--limit` together with `<number>`, and an option the command does not take.
 
 | Argument or option  | What it is                                                                                  |
 |---------------------|---------------------------------------------------------------------------------------------|
@@ -365,8 +363,7 @@ not take.
 | `--limit <count>`   | Lists at most that many units, 50 without it, and every unit for 0. Not given with a number |
 | `--json`            | Prints one JSON document in place of the text                                               |
 
-It exits with `0`, `1` when it refuses or fails, and `2` for a wrong argument, as [Exit statuses](#exit-statuses)
-says.
+It exits with `0`, `1` when it refuses or fails, and `2` for a wrong argument, as [Exit statuses](#exit-statuses) says.
 
 ## agentrite log
 
@@ -379,9 +376,9 @@ every entry of `## Log` is written, but for those that `approve`, `cancel` and `
 `record.md`, `agentrite.json` and what git gives of the repository, and asks nothing.
 
 The entry is added directly after the last entry of `## Log`, or directly after the heading when `## Log` holds no
-entry, and nothing else of `record.md` changes, its front matter and `## Amendments` among it. It holds the instant
-the command runs, in UTC, `[<author>]`, `as the <role>, ` when `--role` is given, ``on the variant `<name>`, `` when
-the branch checked out is a variant's, and the text:
+entry, and nothing else of `record.md` changes, its front matter and `## Amendments` among it. It holds the instant the
+command runs, in UTC, `[<author>]`, `as the <role>, ` when `--role` is given, ``on the variant `<name>`, `` when the
+branch checked out is a variant's, and the text:
 
 ```text
 - 2026-12-03T22:51:07Z [Claude Code, anthropic/claude-opus-5-5] as the reviewer, on the variant `opus`, reviewed the
@@ -398,9 +395,9 @@ commits, as `feature-0127`, a space and the subject as its message. It adds the 
 entry, the index holds it as the index held it, with the entry, and the working tree holds it as the working tree held
 it, with the entry. A change of `record.md` staged before the command stays staged, and one only in the working tree
 stays there, and neither is in the commit. Whatever else the working tree or the index holds is left as it was. The
-commit is made as any `git commit` of the developer is, with their identity and the repository's hooks, the
-`commit-msg` hook of the kit among them. When the commit fails, as when a hook refuses it, `record.md` and the index
-are as they were before the command, what git printed goes to standard error, and the command exits 1.
+commit is made as any `git commit` of the developer is, with their identity and the repository's hooks, the `commit-msg`
+hook of the kit among them. When the commit fails, as when a hook refuses it, `record.md` and the index are as they were
+before the command, what git printed goes to standard error, and the command exits 1.
 
 With `--no-commit`, the command adds the entry to the working tree's `record.md` alone and commits nothing, so that the
 caller commits it with other changes.
@@ -459,8 +456,8 @@ npx agentrite approve <unit>
 Approves a unit, from the project root. It takes no option and exactly one `<unit>`.
 
 It writes in the unit's `record.md` and nowhere else. The `status` field of the front matter becomes `approved`, and
-nothing else of the front matter changes. An entry is added to `## Log`, directly after its last entry, with the
-instant the command runs, in UTC:
+nothing else of the front matter changes. An entry is added to `## Log`, directly after its last entry, with the instant
+the command runs, in UTC:
 
 ```text
 - 2026-10-23T11:23:18Z [human] approved the spec. The status is `approved`
@@ -470,11 +467,11 @@ A task has `approved the record` in place of `approved the spec`. The entry name
 
 It then commits `record.md` alone, on the default branch that `defaultBranch` in `agentrite.json` names, with the
 message `feature-<number> Approve the spec`, `bugfix-<number> Approve the spec` or `task-<number> Approve the record`,
-by the kind of the unit and the four digits of its directory. Whatever else the working tree or the index holds is
-left as it was, and is not in the commit. The commit is made as any `git commit` of the developer is, with their
-identity and the repository's hooks, the `commit-msg` hook of the kit among them. When the commit fails, as when a
-hook refuses it, `record.md` and the index are as they were before the command, what git printed goes to standard
-error, and the command exits 1.
+by the kind of the unit and the four digits of its directory. Whatever else the working tree or the index holds is left
+as it was, and is not in the commit. The commit is made as any `git commit` of the developer is, with their identity and
+the repository's hooks, the `commit-msg` hook of the kit among them. When the commit fails, as when a hook refuses it,
+`record.md` and the index are as they were before the command, what git printed goes to standard error, and the command
+exits 1.
 
 It runs under the lock of the records that `agentrite log` describes, and waits for another call of `log`, `approve`,
 `cancel` or `complete` in the working tree to end before it reads `record.md`.
@@ -495,13 +492,13 @@ It prints nothing on standard output, writes nothing, commits nothing and exits 
 * the unit's `record.md` is missing, or has no `status` field, no `kind` field or no `## Log` heading. The line names
   the file and what is missing
 * the unit's status is not `draft`. The line names the status and says that an approval moves a unit from `draft`
-* the unit is a feature or a bug and has no `spec.md`. The line names the file and says that the approval of a
-  feature or a bug is that of its spec
+* the unit is a feature or a bug and has no `spec.md`. The line names the file and says that the approval of a feature
+  or a bug is that of its spec
 * a file of the unit's directory differs from what the commit checked out holds: changed, staged, or not tracked. The
   line names each file with its state, and says that the human approves what is committed, so that the files are
   committed first
-* the lock of the records is not free after 60 seconds. The line names the lock and says to remove it when no other
-  call of `log`, `approve`, `cancel` or `complete` runs
+* the lock of the records is not free after 60 seconds. The line names the lock and says to remove it when no other call
+  of `log`, `approve`, `cancel` or `complete` runs
 
 With no `<unit>`, a second one, or an option, it prints what is wrong, then its usage, and exits 2.
 
@@ -509,8 +506,7 @@ With no `<unit>`, a second one, or an option, it prints what is wrong, then its 
 |----------|-----------------------------------------------------------------------------------------------------|
 | `<unit>` | A directory of `changes/`, by its name, with or without `changes/` before it, or by its four digits |
 
-It exits with `0`, `1` when it refuses or fails, and `2` for a wrong argument, as [Exit statuses](#exit-statuses)
-says.
+It exits with `0`, `1` when it refuses or fails, and `2` for a wrong argument, as [Exit statuses](#exit-statuses) says.
 
 ## agentrite cancel
 
@@ -522,12 +518,12 @@ Cancels a unit, from the project root, on the branch checked out, whichever it i
 the working tree, writes there, and commits on that branch. It reads, merges, deletes, moves, cuts and checks out no
 other branch, and it does not compare the branch checked out with `defaultBranch`. Where the cancellation is recorded,
 and what is done with the unit's branch, are the developer's to choose with git: cancel on the unit's branch and merge
-it to keep what it holds, cancel on the default branch as well to keep it unmerged, or cancel on the default branch
-and delete the branch when it is of no further use.
+it to keep what it holds, cancel on the default branch as well to keep it unmerged, or cancel on the default branch and
+delete the branch when it is of no further use.
 
 It writes in the unit's `record.md` and nowhere else. The `status` field of the front matter becomes `cancelled`, and
-nothing else of the front matter changes. An entry is added to `## Log`, directly after its last entry, with the
-instant the command runs, in UTC and the reason:
+nothing else of the front matter changes. An entry is added to `## Log`, directly after its last entry, with the instant
+the command runs, in UTC and the reason:
 
 ```text
 - 2026-11-06T14:04:56Z [human] cancelled the unit: Not needed any more. The status is `cancelled`
@@ -540,22 +536,22 @@ With `--by`, the entry names the directory of the unit that did the work or made
   moot. The status is `cancelled`
 ```
 
-The reason is the text of `--reason` with its surrounding white space and one final full stop removed, since the
-entry adds its own. The entry is wrapped at 120 characters, at spaces, with each line after the first indented by two
-spaces. A word longer than a line is not broken. The entry names the human whoever runs the command.
+The reason is the text of `--reason` with its surrounding white space and one final full stop removed, since the entry
+adds its own. The entry is wrapped at 120 characters, at spaces, with each line after the first indented by two spaces.
+A word longer than a line is not broken. The entry names the human whoever runs the command.
 
 It then commits `record.md` alone, on the branch checked out, with the message `feature-<number> Cancel the unit`,
-`bugfix-<number> Cancel the unit` or `task-<number> Cancel the unit`, by the kind of the unit and the four digits of
-its directory. Whatever else the working tree or the index holds is left as it was, and is not in the commit. The
-commit is made as any `git commit` of the developer is, with their identity and the repository's hooks, the
-`commit-msg` hook of the kit among them. When the commit fails, as when a hook refuses it, `record.md` and the index
-are as they were before the command, what git printed goes to standard error, and the command exits 1.
+`bugfix-<number> Cancel the unit` or `task-<number> Cancel the unit`, by the kind of the unit and the four digits of its
+directory. Whatever else the working tree or the index holds is left as it was, and is not in the commit. The commit is
+made as any `git commit` of the developer is, with their identity and the repository's hooks, the `commit-msg` hook of
+the kit among them. When the commit fails, as when a hook refuses it, `record.md` and the index are as they were before
+the command, what git printed goes to standard error, and the command exits 1.
 
 It runs under the lock of the records that `agentrite log` describes, and waits for another call of `log`, `approve`,
 `cancel` or `complete` in the working tree to end before it reads `record.md`.
 
-On success it prints one line, the unit's directory, the new status, the branch and the commit by its short hash and
-its message, and exits 0. It pushes nothing.
+On success it prints one line, the unit's directory, the new status, the branch and the commit by its short hash and its
+message, and exits 0. It pushes nothing.
 
 ```text
 changes/0098-fast-tests-by-default/ is cancelled on master, in b79f39c feature-0098 Cancel the unit
@@ -574,13 +570,13 @@ It prints nothing on standard output, writes nothing, commits nothing and exits 
 * the unit's status is `cancelled`. The line says that the unit is cancelled already on the branch checked out
 * the unit's status is any other that is not `draft`, `approved` or `in-progress`. The line names the status and says
   that a unit is cancelled from those three
-* `--by` names no directory of `changes/`, or more than one for its digits, or names the unit being cancelled. The
-  line names what `--by` was given and what is wrong
+* `--by` names no directory of `changes/`, or more than one for its digits, or names the unit being cancelled. The line
+  names what `--by` was given and what is wrong
 * a file of the unit's directory differs from what the commit checked out holds: changed, staged, or not tracked. The
   line names each file with its state, and says that the human cancels what is committed, so that the files are
   committed or discarded first
-* the lock of the records is not free after 60 seconds. The line names the lock and says to remove it when no other
-  call of `log`, `approve`, `cancel` or `complete` runs
+* the lock of the records is not free after 60 seconds. The line names the lock and says to remove it when no other call
+  of `log`, `approve`, `cancel` or `complete` runs
 
 With no `<unit>`, a second one, no `--reason`, a `--reason` or a `--by` without its value or given twice, a `--reason`
 that is empty once its white space and final full stop are removed or that holds a line break, or an option it does not
@@ -592,8 +588,7 @@ take, it prints what is wrong, then its usage, and exits 2.
 | `--reason <text>`  | Required. The reason in words, one line. Also taken as `--reason=<text>`                            |
 | `--by <unit>`      | The unit that did the work or made this one moot, given as `<unit>` is. Also taken as `--by=<unit>` |
 
-It exits with `0`, `1` when it refuses or fails, and `2` for a wrong argument, as [Exit statuses](#exit-statuses)
-says.
+It exits with `0`, `1` when it refuses or fails, and `2` for a wrong argument, as [Exit statuses](#exit-statuses) says.
 
 ## agentrite complete
 
@@ -601,9 +596,9 @@ says.
 npx agentrite complete <unit>
 ```
 
-Sets a unit to `implemented`, from the project root, on the unit's branch or on a variant's branch of the unit, when
-the record of the unit shows that the rule of `process.md` for `implemented` holds. The unit's branch is the prefix of
-the unit's kind, `feature`, `bugfix` or `task`, a hyphen and the name of its directory, as
+Sets a unit to `implemented`, from the project root, on the unit's branch or on a variant's branch of the unit, when the
+record of the unit shows that the rule of `process.md` for `implemented` holds. The unit's branch is the prefix of the
+unit's kind, `feature`, `bugfix` or `task`, a hyphen and the name of its directory, as
 `feature-0117-set-a-unit-implemented-by-a-command`, and a variant's branch is the unit's branch, `--` and a variant's
 name of the form `agentrite orchestrate` takes. The command reads the unit's `record.md` and `plan.md` in the working
 tree, `agentrite.json`, what git gives of the repository, and what the change check reads. It reads nothing under
@@ -615,17 +610,17 @@ branch the entries whose text, after who made it and, for an agent in a role, af
 ``on the variant `<name>`, ``, with the variant's name, and on the unit's branch the entries with no such phrase. An
 entry wrapped over several lines is read as its lines joined, each continuation line's indent taken as one space. The
 last review of the run is the last entry of the reviewer, `as the reviewer`, or of the review-merger,
-`as the review-merger`, of the run in the order of `## Log` that is not a source review, an entry of the reviewer for
-a review made for merging. Whether it saw the work as it stands is read from the commits. The commit that added its
-entry is the newest commit reachable from the commit checked out at which `record.md` holds the entry's opening, up to
-and including its role, at the start of more lines than at each of its parents, and the commits after it are those
-reachable from the commit checked out and not from it. The commit the entry names need not exist in the repository,
-so that a rebase of the branch, or a fresh clone of it, does not change the answer. What a commit touches is read the
-same whatever the `diff.*` settings of git say, and no external diff or textconv driver runs. The command reads five
-forms. The text of each is given after the phrase of the variant on a variant's branch.
+`as the review-merger`, of the run in the order of `## Log` that is not a source review, an entry of the reviewer for a
+review made for merging. Whether it saw the work as it stands is read from the commits. The commit that added its entry
+is the newest commit reachable from the commit checked out at which `record.md` holds the entry's opening, up to and
+including its role, at the start of more lines than at each of its parents, and the commits after it are those reachable
+from the commit checked out and not from it. The commit the entry names need not exist in the repository, so that a
+rebase of the branch, or a fresh clone of it, does not change the answer. What a commit touches is read the same
+whatever the `diff.*` settings of git say, and no external diff or textconv driver runs. The command reads five forms.
+The text of each is given after the phrase of the variant on a variant's branch.
 
-The reviewer's entry opens with ``reviewed the unit at `<commit>` ``, with the commit by its hash, of 7 to 40
-lowercase hexadecimal characters, in backticks, and holds exactly one sentence that is `Blocking findings: none.` or
+The reviewer's entry opens with ``reviewed the unit at `<commit>` ``, with the commit by its hash, of 7 to 40 lowercase
+hexadecimal characters, in backticks, and holds exactly one sentence that is `Blocking findings: none.` or
 `Blocking findings: ` followed by the labels of the blocking findings still open after the review, each in backticks,
 separated by a comma and a space, and a full stop. Its opening, up to and including `as the reviewer`, stands whole on
 the entry's first line:
@@ -638,9 +633,9 @@ the entry's first line:
 
 A source review's entry is the reviewer's with ``reviewed the unit at `<commit>` for merging`` in place of its opening
 and with no `Blocking findings:` sentence. The review-merger's entry opens with
-``merged the reviews of the unit at `<commit>` ``, with the commit the newest of its source reviews names, and holds
-the one `Blocking findings:` sentence of the reviewer's entry, which lists every blocking finding of the merged review.
-Its opening, up to and including `as the review-merger`, stands whole on its first line:
+``merged the reviews of the unit at `<commit>` ``, with the commit the newest of its source reviews names, and holds the
+one `Blocking findings:` sentence of the reviewer's entry, which lists every blocking finding of the merged review. Its
+opening, up to and including `as the review-merger`, stands whole on its first line:
 
 ```text
 - 2026-11-22T14:30:00Z [Claude Code, anthropic/claude-opus-5-5] as the review-merger, merged the reviews of the unit at
@@ -665,13 +660,13 @@ The human's decision on it is an entry of `[human]`, whoever writes it, with no 
 ```
 
 A record written before these forms has none of them in its entries, and the command refuses a last review that is not
-of the form of the reviewer's entry, so that a review in the form, as a delta review of the commit checked out, lets
-it go on. A proposed decline that is not of the form is not seen.
+of the form of the reviewer's entry, so that a review in the form, as a delta review of the commit checked out, lets it
+go on. A proposed decline that is not of the form is not seen.
 
-It writes in the unit's `record.md` and nowhere else. The `status` field of the front matter becomes `implemented`,
-and nothing else of the front matter changes. An entry is added to `## Log`, directly after its last entry, with the
-instant the command runs, in UTC, and the commit of the last review as that review's entry names it, wrapped at 120
-characters as the entry of `agentrite cancel` is:
+It writes in the unit's `record.md` and nowhere else. The `status` field of the front matter becomes `implemented`, and
+nothing else of the front matter changes. An entry is added to `## Log`, directly after its last entry, with the instant
+the command runs, in UTC, and the commit of the last review as that review's entry names it, wrapped at 120 characters
+as the entry of `agentrite cancel` is:
 
 ```text
 - 2026-11-22T14:02:11Z [human] set the unit to implemented, on the review at `ff437ce`. The status is `implemented`
@@ -679,19 +674,19 @@ characters as the entry of `agentrite cancel` is:
 
 The entry names the human whoever runs the command, and names no variant.
 
-It then commits `record.md` alone, on the branch checked out, with the message `feature-<number> Set the unit to
-implemented`, `bugfix-<number> Set the unit to implemented` or `task-<number> Set the unit to implemented`, by the kind
-of the unit and the four digits of its directory. Whatever else the working tree or the index holds is left as it was,
-and is not in the commit. The commit is made as any `git commit` of the developer is, with their identity and the
-repository's hooks, the `commit-msg` hook of the kit among them. When the commit fails, as when a hook refuses it,
-`record.md` and the index are as they were before the command, what git printed goes to standard error, and the command
-exits 1.
+It then commits `record.md` alone, on the branch checked out, with the message
+`feature-<number> Set the unit to implemented`, `bugfix-<number> Set the unit to implemented` or
+`task-<number> Set the unit to implemented`, by the kind of the unit and the four digits of its directory. Whatever else
+the working tree or the index holds is left as it was, and is not in the commit. The commit is made as any `git commit`
+of the developer is, with their identity and the repository's hooks, the `commit-msg` hook of the kit among them. When
+the commit fails, as when a hook refuses it, `record.md` and the index are as they were before the command, what git
+printed goes to standard error, and the command exits 1.
 
 It runs under the lock of the records that `agentrite log` describes, and waits for another call of `log`, `approve`,
 `cancel` or `complete` in the working tree to end before it reads `record.md`.
 
-On success it prints one line, the unit's directory, the new status, the branch and the commit by its short hash and
-its message, and exits 0:
+On success it prints one line, the unit's directory, the new status, the branch and the commit by its short hash and its
+message, and exits 0:
 
 ```text
 changes/0042-a-unit/ is implemented on feature-0042-a-unit, in 1a2b3c4 feature-0042 Set the unit to implemented
@@ -706,26 +701,26 @@ for the first of these that holds, in this order:
 * `changes/` holds no directory for the unit, or more than one for its digits
 * the unit's `record.md` is missing, or has no `status` field, no `kind` field or no `## Log` heading, or gives a kind
   that is not `feature`, `bug` or `task`. The message names the file and what is wrong
-* the branch checked out is neither the unit's branch nor a variant's branch of it. The message names the branch
-  checked out and the unit's branch, and says that a unit is set to `implemented` on its branch
+* the branch checked out is neither the unit's branch nor a variant's branch of it. The message names the branch checked
+  out and the unit's branch, and says that a unit is set to `implemented` on its branch
 * the unit's status is not `in-progress`. For `implemented`, the message says that the unit is implemented already on
   the branch checked out, and that a later correction is an amendment or a new unit that names it in `supersedes`. For
   `cancelled`, that a cancelled unit is never set back, and that taking it up again is a new unit that names it in
   `supersedes`. For `draft`, that the unit is not approved, and is approved on the default branch with
   `npx agentrite approve`. For `approved`, that its work has not begun, and that the implementer moves it to
-  `in-progress` as it begins. For any other, the message names the status and says that a unit is set to
-  `implemented` from `in-progress`
+  `in-progress` as it begins. For any other, the message names the status and says that a unit is set to `implemented`
+  from `in-progress`
 * the unit is a feature and has no `plan.md`, or has a `plan.md` with a task that is not ticked, counted as the change
-  check counts it. The message names the file and the count of the tasks not ticked. A bug or a task without a
-  `plan.md` passes
+  check counts it. The message names the file and the count of the tasks not ticked. A bug or a task without a `plan.md`
+  passes
 * a file of the unit's directory differs from what the commit checked out holds: changed, staged, or not tracked. The
   message names each file with its state, and says that the human completes what is committed, so that the files are
   committed or discarded first
 * the change check fails on the repository. The message gives what the check reported
 * the lock of the records is not free after 60 seconds. The message names the lock and says to remove it when no other
   call of `log`, `approve`, `cancel` or `complete` runs
-* the run of the branch checked out has no review. The message names the run, the unit's branch or the variant, and
-  says that the reviewer reviews the unit first
+* the run of the branch checked out has no review. The message names the run, the unit's branch or the variant, and says
+  that the reviewer reviews the unit first
 * a source review of the run stands after the last review, or the run holds a source review and no last review. The
   message says that the reviews since the last review, or the reviews of the run, have not been merged, and that a run
   of the review-merger lets the command go on
@@ -733,11 +728,11 @@ for the first of these that holds, in this order:
   is not of the form the command reads, and that a review in that form, as a delta review of the commit checked out,
   lets the command go on
 * the commit that added the entry of the last review is a merge commit, with the message of a merge given below, or
-  touches a file outside the unit's directory. The message names those files and that commit by its short hash, and
-  says that the commit of the last review also holds other work, so that the reviewer reviews it again from the parent
-  of that commit, which it names by its short hash. When that commit has no parent in the history the repository
-  holds, as the oldest commit of a shallow clone, the message says so in place of naming a parent, and says that
-  fetching the full history, or another review, lets the command go on
+  touches a file outside the unit's directory. The message names those files and that commit by its short hash, and says
+  that the commit of the last review also holds other work, so that the reviewer reviews it again from the parent of
+  that commit, which it names by its short hash. When that commit has no parent in the history the repository holds, as
+  the oldest commit of a shallow clone, the message says so in place of naming a parent, and says that fetching the full
+  history, or another review, lets the command go on
 * a commit after the one that added the entry is a merge commit. The message names the newest such merge by its short
   hash, and says that rebasing the branch on the default branch, or another review, lets the command go on
 * a commit after the one that added the entry touches a file outside the unit's directory, a renamed file by both its
@@ -757,8 +752,8 @@ With no `<unit>`, a second one, or an option, it prints what is wrong, then its 
 |--------------------|-----------------------------------------------------------------------------------------------------|
 | `<unit>`           | A directory of `changes/`, by its name, with or without `changes/` before it, or by its four digits |
 
-It takes no option. It exits with `0`, `1` when it refuses or fails, and `2` for a wrong argument, as
-[Exit statuses](#exit-statuses) says.
+It takes no option. It exits with `0`, `1` when it refuses or fails, and `2` for a wrong argument, as [Exit
+statuses](#exit-statuses) says.
 
 ## agentrite run
 
@@ -767,10 +762,10 @@ npx agentrite run <role> <harness> <unit> [--prompt <text>] [--model <id>] [--ef
                   [--skip-permissions] [-- <harness arguments...>]
 ```
 
-Starts a harness as one of the roles, for one unit, from the project root. Run with no argument, it prints its
-usage. It reads `agentrite.json` and the role files it names, and refuses as `agentrite roles` does, starting
-nothing. Given a role that `roles` does not name, it refuses too: it prints on standard error the role and the roles
-the project has, starts nothing and exits 1.
+Starts a harness as one of the roles, for one unit, from the project root. Run with no argument, it prints its usage. It
+reads `agentrite.json` and the role files it names, and refuses as `agentrite roles` does, starting nothing. Given a
+role that `roles` does not name, it refuses too: it prints on standard error the role and the roles the project has,
+starts nothing and exits 1.
 
 | Argument or option          | What it is                                                                          |
 |-----------------------------|-------------------------------------------------------------------------------------|
@@ -786,8 +781,9 @@ the project has, starts nothing and exits 1.
 
 `agentrite run` starts the harness in the directory the command is run from, with the role as its agent and one prompt:
 `The unit is changes/<directory>/.` Codex and Antigravity CLI have no option that starts them as an agent, so their
-prompt opens with `` You act as the <role>. Read `<role file>` in the project root and follow it: it is the instruction
-of your role. `` and an empty line, before the unit. A unit run by its number, in each harness:
+prompt opens with
+`` You act as the <role>. Read `<role file>` in the project root and follow it: it is the instruction of your role. ``
+and an empty line, before the unit. A unit run by its number, in each harness:
 
 ```sh
 npx agentrite run implementer claude 0032
@@ -797,19 +793,19 @@ npx agentrite run reviewer junie 0032
 npx agentrite run reviewer agy 0032
 ```
 
-* The unit is given by its directory's name, with or without `changes/` before it and a slash after it, or by the
-  four digits its name opens with
+* The unit is given by its directory's name, with or without `changes/` before it and a slash after it, or by the four
+  digits its name opens with
 * The command takes a unit that has a directory, so the specifier of a unit that does not exist yet is started in a
   session of the harness, not with `run`
 * The command starts no sandbox: it starts the harness where it is run, on the host or inside the sandbox, and
-  `./sandbox.sh` is still what starts the sandbox. In a unit run of the sandbox, `npx agentrite` is there in the
-  clone, whose dependencies the run installs before the command, like the role files
+  `./sandbox.sh` is still what starts the sandbox. In a unit run of the sandbox, `npx agentrite` is there in the clone,
+  whose dependencies the run installs before the command, like the role files
 
 The options, which may stand anywhere among the arguments before a `--`:
 
-* The text of `--prompt` is added to the prompt after an empty line. The text is one argument, so a shell's quotes
-  go around it, and it may hold any word, one that opens with a dash among them. A text that itself opens with a
-  dash is given as `--prompt="<text>"`. The command takes no word after the unit that is not an option
+* The text of `--prompt` is added to the prompt after an empty line. The text is one argument, so a shell's quotes go
+  around it, and it may hold any word, one that opens with a dash among them. A text that itself opens with a dash is
+  given as `--prompt="<text>"`. The command takes no word after the unit that is not an option
 
   ```sh
   npx agentrite run reviewer opencode 0032 --prompt "start with the tests of the wrappers"
@@ -827,13 +823,12 @@ The options, which may stand anywhere among the arguments before a `--`:
   own configuration
 * `--effort` takes the harness's own word for a level of reasoning, such as `high`, and the command does not judge it:
   the harness refuses a level it does not know, with its own message. Claude Code, Junie and Antigravity CLI get
-  `--effort=<level>`,
-  OpenCode gets `--variant=<level>`, a variant of the model, which is the provider's own reasoning effort, and Codex
-  gets `-c` and `model_reasoning_effort=<level>`, which sets that configuration key for the run. Each level is joined to
-  its option or its key in one argument, so a level that opens with a dash is not taken for an option of the harness.
-  `--effort` without `--model` is refused, since a level is meant for a model: the command prints that an effort is
-  given only with `--model`, prints its usage, starts no harness and exits 2. Without `--effort` the harness gets no
-  effort and decides by itself
+  `--effort=<level>`, OpenCode gets `--variant=<level>`, a variant of the model, which is the provider's own reasoning
+  effort, and Codex gets `-c` and `model_reasoning_effort=<level>`, which sets that configuration key for the run. Each
+  level is joined to its option or its key in one argument, so a level that opens with a dash is not taken for an option
+  of the harness. `--effort` without `--model` is refused, since a level is meant for a model: the command prints that
+  an effort is given only with `--model`, prints its usage, starts no harness and exits 2. Without `--effort` the
+  harness gets no effort and decides by itself
 * `--skip-permissions` holds in both modes. Claude Code gets `--dangerously-skip-permissions`, which bypasses every
   check, OpenCode gets `--auto`, which approves what is not explicitly denied, and Codex gets
   `--dangerously-bypass-approvals-and-sandbox`, which skips every approval and Codex's own sandbox, and Junie gets
@@ -851,20 +846,20 @@ What the harness is given, in this order:
    the harness takes it as an argument of its own, the command puts a `--` in front of it, except Antigravity CLI, whose
    prompt is joined to its option, `--prompt-interactive=<prompt>` in a session and `--print=<prompt>` headless
 
-The command reads none of the arguments it passes on: it does not look whether one repeats or undoes an argument of
-its own, such as a second `--model`, and what the harness makes of that is the harness's. With no `--`, or with
-nothing after it, the harness gets the role, the prompt and what the options give, and nothing else.
+The command reads none of the arguments it passes on: it does not look whether one repeats or undoes an argument of its
+own, such as a second `--model`, and what the harness makes of that is the harness's. With no `--`, or with nothing
+after it, the harness gets the role, the prompt and what the options give, and nothing else.
 
 Stopping a run:
 
-* The command does not pass a signal on. A signal sent to the command alone, as `kill <pid>` does, ends the command
-  and leaves the harness running, still at work on the unit
-* A caller that stops a run starts the command in a process group of its own and signals the group, as
-  `kill -- -<pgid>` does, which reaches the command and the harness alike
+* The command does not pass a signal on. A signal sent to the command alone, as `kill <pid>` does, ends the command and
+  leaves the harness running, still at work on the unit
+* A caller that stops a run starts the command in a process group of its own and signals the group, as `kill -- -<pgid>`
+  does, which reaches the command and the harness alike
 * Ctrl-C on a terminal already goes to both
 
-A session is resumed with the harness's own options, after the `--`. In Claude Code, give the first run an id, which
-is a UUID, and resume it by that id:
+A session is resumed with the harness's own options, after the `--`. In Claude Code, give the first run an id, which is
+a UUID, and resume it by that id:
 
 ```sh
 npx agentrite run implementer claude 0032 --headless -- --session-id 0b6f3c1e-58a4-4c0f-9d1b-2f1f6e3a7c55
@@ -895,17 +890,17 @@ npx agentrite run reviewer agy 0032 --headless -- --output-format stream-json
 npx agentrite run reviewer agy 0032 --headless --prompt "go on" -- --conversation <id>
 ```
 
-In Codex, read the id of the thread from what `codex exec --json` prints, the `thread_id` of its `thread.started`
-event, and resume it by that. Codex takes `resume` and the id after its other options:
+In Codex, read the id of the thread from what `codex exec --json` prints, the `thread_id` of its `thread.started` event,
+and resume it by that. Codex takes `resume` and the id after its other options:
 
 ```sh
 npx agentrite run reviewer codex 0032 --headless -- --json
 npx agentrite run reviewer codex 0032 --headless --prompt "go on" -- resume 01a1b16f-df1e-7c02-9266-33d818a31172
 ```
 
-A resumed run gets the role as its agent again, and its prompt again: the unit, and the text when there is any.
-That holds with `--headless`. A session of OpenCode that is resumed so opens on what was said before and does not
-send the new prompt.
+A resumed run gets the role as its agent again, and its prompt again: the unit, and the text when there is any. That
+holds with `--headless`. A session of OpenCode that is resumed so opens on what was said before and does not send the
+new prompt.
 
 The command starts nothing when:
 
@@ -917,15 +912,14 @@ The command starts nothing when:
   npx agentrite refresh
   ```
 
-  So a project that moved to a newer kit, or changed `roles`, runs `refresh` before `run`, and a key a project added
-  to a wrapper by hand stops `run` until `refresh` has removed it. See "Updating a project to a newer kit" in
-  `SETUP.md`
+  So a project that moved to a newer kit, or changed `roles`, runs `refresh` before `run`, and a key a project added to
+  a wrapper by hand stops `run` until `refresh` has removed it. See "Updating a project to a newer kit" in `SETUP.md`
 * the harness's own command is not on the `PATH`
 * `changes/` holds no directory for the unit, or more than one for its digits
 
-Before it starts the harness, it exits with `1` when it refuses or fails, and `2` for wrong arguments. Once the
-harness started, it passes on the harness's status, and exits with `1` when a signal ended the harness. See
-[Exit statuses](#exit-statuses).
+Before it starts the harness, it exits with `1` when it refuses or fails, and `2` for wrong arguments. Once the harness
+started, it passes on the harness's status, and exits with `1` when a signal ended the harness. See [Exit
+statuses](#exit-statuses).
 
 ## agentrite orchestrate
 
@@ -935,9 +929,9 @@ npx agentrite orchestrate <unit> [--definition <file>] [--resume [--prompt <text
 
 Takes an approved unit through its roles, from the project root, by the definition that `orchestrator` in
 `agentrite.json` names: it runs each step as `agentrite run` with `--headless`, one at a time, except the steps of a
-group, which it runs at the same time, and ends when every item of the definition has run or a step stops the run.
-With `--resume`, it resumes the latest run of the unit, which stopped for the human, as "How a run ends" in
-`ORCHESTRATOR.md` gives. Run with no argument, it prints its usage.
+group, which it runs at the same time, and ends when every item of the definition has run or a step stops the run. With
+`--resume`, it resumes the latest run of the unit, which stopped for the human, as "How a run ends" in `ORCHESTRATOR.md`
+gives. Run with no argument, it prints its usage.
 
 | Argument or option    | What it is                                                                                                 |
 |-----------------------|------------------------------------------------------------------------------------------------------------|
@@ -959,23 +953,23 @@ It refuses, starts nothing, writes nothing and exits 1 when:
   reviewer step that the review-merger merges and that holds `stopWhen`. It names the `role` of the step of the
   review-merger, or the `stopWhen`, as it does any fault of the definition
 * the definition has a group of fewer than two steps, a group that holds a repeat or a group, a step of a group whose
-  role does not say that it is parallelizable, two steps of a group with the same role, harness and model, or a group
-  of two or more reviewer steps that no step of the review-merger directly follows. It names the group, as it does
-  any fault of the definition
+  role does not say that it is parallelizable, two steps of a group with the same role, harness and model, or a group of
+  two or more reviewer steps that no step of the review-merger directly follows. It names the group, as it does any
+  fault of the definition
 * `changes/` holds no directory for the unit, or more than one for its digits
-* the unit's status is not `approved`. It names the status, and says that a run starts the work of an approved unit.
-  For a `draft` unit it also says that the record read in this checkout is `draft`, and that a unit not yet approved
-  is approved on the default branch with `npx agentrite approve <unit>`. It says that a unit approved on the default
-  branch already means a checkout that holds the record from before the approval, which is recovered by merging the
-  default branch into the branch the run is on, on the host, and running again, and that the work of a clone the
-  sandbox kept is brought back to the host first. A `record.md` that is missing, or holds no status, is refused as
-  one that is missing a status field
+* the unit's status is not `approved`. It names the status, and says that a run starts the work of an approved unit. For
+  a `draft` unit it also says that the record read in this checkout is `draft`, and that a unit not yet approved is
+  approved on the default branch with `npx agentrite approve <unit>`. It says that a unit approved on the default branch
+  already means a checkout that holds the record from before the approval, which is recovered by merging the default
+  branch into the branch the run is on, on the host, and running again, and that the work of a clone the sandbox kept is
+  brought back to the host first. A `record.md` that is missing, or holds no status, is refused as one that is missing a
+  status field
 * the branch checked out in the project root ends in `--` and a variant that is not one or more words of the lowercase
   letters `a` to `z` and the digits `0` to `9`, joined by single hyphens. It names the branch and the form a variant
   takes. A directory that is in no git repository, and a detached `HEAD`, are not refused
-* `.orchestrator`, `.orchestrator/.gitignore` or `.orchestrator/<unit-directory>` is a symbolic link, `.orchestrator`
-  or `.orchestrator/<unit-directory>` is there and is not a directory, or `.orchestrator/.gitignore` is there and is
-  not a regular file. It names the path, says that it is not what the command makes there, and says to remove it
+* `.orchestrator`, `.orchestrator/.gitignore` or `.orchestrator/<unit-directory>` is a symbolic link, `.orchestrator` or
+  `.orchestrator/<unit-directory>` is there and is not a directory, or `.orchestrator/.gitignore` is there and is not a
+  regular file. It names the path, says that it is not what the command makes there, and says to remove it
 
 With `--resume`, it refuses as a run does for `agentrite.json`, for `orchestrator`, for the unit, for the form of the
 variant and for the paths under `.orchestrator`. It refuses `--definition`, saying that a resume runs the definition of
@@ -983,19 +977,19 @@ the run it resumes, and in the place of the refusal of a unit that is not `appro
 neither `approved` nor `in-progress`, naming the status and saying that a resume takes a unit that is approved or in
 progress. Beside these, it refuses, starts nothing, writes nothing and exits 1 when:
 
-* the unit has no run on the variant of the branch checked out. It names the unit, and the variant or that the runs
-  it looked for have none
+* the unit has no run on the variant of the branch checked out. It names the unit, and the variant or that the runs it
+  looked for have none
 * the latest of those runs has not ended, or ended with a status other than 3. It names the run, its state and what
-  `agentrite runs` gives after the state, and says that a resume takes a run that ended with 3, which a run does when
-  it stops for the human
+  `agentrite runs` gives after the state, and says that a resume takes a run that ended with 3, which a run does when it
+  stops for the human
 * the latest run's `state.json` holds no `branch`, or one other than the branch checked out. It names both
 * the latest run has no record, its record is not of the form the command writes, or its `definition.json` or its
   `state.json` is not as the record holds. It names the run, says that a resume takes a run made where it is resumed
-  whose files are as that run left them, and that `npx agentrite orchestrate <unit>` starts a new run. Where the
-  records are kept is in "What .orchestrator holds" in `ORCHESTRATOR.md`
-* the latest run's `state.json` or `definition.json` cannot be read, a symbolic link at its name among it, or is not
-  of the form the command writes, as `agentrite runs` refuses them, or its `state.json` holds an end and no step it
-  was at. It names the file and what is wrong with it
+  whose files are as that run left them, and that `npx agentrite orchestrate <unit>` starts a new run. Where the records
+  are kept is in "What .orchestrator holds" in `ORCHESTRATOR.md`
+* the latest run's `state.json` or `definition.json` cannot be read, a symbolic link at its name among it, or is not of
+  the form the command writes, as `agentrite runs` refuses them, or its `state.json` holds an end and no step it was at.
+  It names the file and what is wrong with it
 * the latest run's `definition.json` names a role or a harness that `agentrite.json` does not, as a run refuses its
   definition. It names the file, where in it the fault is, what is wrong and what it must hold
 * the latest run's `state.json` holds a session that is not a letter or a digit followed by up to 127 letters, digits,
@@ -1007,25 +1001,24 @@ It takes no `--`: a step's harness gets the arguments the definition and the com
 
 While it runs, a run or a resume:
 
-* passes a session to a step's harness only when it is of the form above. A session a harness gives that is not is
-  kept neither among the run's sessions nor for a later step: the command says so on standard error, and the next
-  step of its role on that harness starts a session of its own
+* passes a session to a step's harness only when it is of the form above. A session a harness gives that is not is kept
+  neither among the run's sessions nor for a later step: the command says so on standard error, and the next step of its
+  role on that harness starts a session of its own
 * makes sure, before each write in the run's directory, that the directory, with every link resolved, is
-  `.orchestrator/<unit-directory>/<run>/` of the project root. When it is not, the command writes nothing more, ends
-  the step that runs by `SIGTERM` to its process group and `SIGKILL` when a process of the group is left 10 seconds
-  later, names the directory it found where the run's directory should be, and exits 1
+  `.orchestrator/<unit-directory>/<run>/` of the project root. When it is not, the command writes nothing more, ends the
+  step that runs by `SIGTERM` to its process group and `SIGKILL` when a process of the group is left 10 seconds later,
+  names the directory it found where the run's directory should be, and exits 1
 
 | Environment variable | What it is                                                                                                 |
 |----------------------|------------------------------------------------------------------------------------------------------------|
 | `XDG_STATE_HOME`     | Where the record of each run is kept, `agentrite/.orchestrator-runs/` in it, in place of `~/.local/state`  |
 
-Every step runs in a process group of its own. `SIGINT`, `SIGTERM` and `SIGHUP` sent to the command, as Ctrl-C on
-the terminal and `kill <pid>` send them, are sent on to the step that runs, and the command then ends by the same
-signal.
+Every step runs in a process group of its own. `SIGINT`, `SIGTERM` and `SIGHUP` sent to the command, as Ctrl-C on the
+terminal and `kill <pid>` send them, are sent on to the step that runs, and the command then ends by the same signal.
 
 It exits with `0` for a run that ran every item of the definition to its end, `1` when it refuses or fails, `2` for
-wrong arguments or none, which it refuses with its usage, and `3`, its own status, for a run that a step or a
-repeat stopped, which waits for the human. A resume exits as a run does. See [Exit statuses](#exit-statuses).
+wrong arguments or none, which it refuses with its usage, and `3`, its own status, for a run that a step or a repeat
+stopped, which waits for the human. A resume exits as a run does. See [Exit statuses](#exit-statuses).
 
 See "The orchestrator" in `ORCHESTRATOR.md`.
 
@@ -1035,14 +1028,14 @@ See "The orchestrator" in `ORCHESTRATOR.md`.
 npx agentrite runs [<number>] [--limit <count>] [--json]
 ```
 
-Lists the runs of the orchestrator in the directory it runs in. It reads `.orchestrator/` as it stands there and
-nothing else: no `changes/`, no `agentrite.json` and no git, so it runs in a directory that has none of them. A run is
-a directory `.orchestrator/<unit-directory>/<run>/` whose `<unit-directory>` is four digits, a hyphen and at least one
+Lists the runs of the orchestrator in the directory it runs in. It reads `.orchestrator/` as it stands there and nothing
+else: no `changes/`, no `agentrite.json` and no git, so it runs in a directory that has none of them. A run is a
+directory `.orchestrator/<unit-directory>/<run>/` whose `<unit-directory>` is four digits, a hyphen and at least one
 character more, and whose `<run>` is an instant of the form `2026-10-21T10:00:00Z`, alone or followed by `--` and a
-variant. No other directory of `.orchestrator/` is listed, whatever it holds, and nor is a run whose directory holds
-no `state.json`, which the orchestrator writes right after making the directory. The runs come by the instant they
-started, the latest first. Runs that started at the same instant come in the order of their unit directories, and runs
-of one unit in the order of their directories' names. The options may stand at any place among the arguments.
+variant. No other directory of `.orchestrator/` is listed, whatever it holds, and nor is a run whose directory holds no
+`state.json`, which the orchestrator writes right after making the directory. The runs come by the instant they started,
+the latest first. Runs that started at the same instant come in the order of their unit directories, and runs of one
+unit in the order of their directories' names. The options may stand at any place among the arguments.
 
 Each run is one line: the instant it started, the four digits of its unit followed by `--` and its variant for a run on
 a variant's branch, its state, and what the state gives. The first three are padded to the widest value of their column
@@ -1119,8 +1112,7 @@ number of zero or more, and an option the command does not take.
 | `--limit <count>`  | Lists at most that many runs, 50 without it, and every run for 0                    |
 | `--json`           | Prints one JSON document in place of the text                                       |
 
-It exits with `0`, `1` when it refuses or fails, and `2` for a wrong argument, as [Exit statuses](#exit-statuses)
-says.
+It exits with `0`, `1` when it refuses or fails, and `2` for a wrong argument, as [Exit statuses](#exit-statuses) says.
 
 ## check-changes
 
@@ -1129,23 +1121,23 @@ npm run check-changes
 node node_modules/agentrite/scripts/check-changes.mjs [<repository root>]
 ```
 
-The change check. It compares the committed work on the current branch with the default branch, and exits with 1
-and a list of the offending units when the `spec.md` or `plan.md` of a unit that is `implemented` or `cancelled` on
-the merge base with the default branch changed, such a unit was deleted, an implemented plan has unticked tasks, or
-an entry of `## Log` or `## Amendments` of a `record.md` stands after a blank line that separates it from an entry
-before it in the same section. Such an entry is named by its first line, and one that already stood after a blank
-line on the default branch is not rejected. A cancelled unit's plan with unticked tasks is not rejected.
+The change check. It compares the committed work on the current branch with the default branch, and exits with 1 and a
+list of the offending units when the `spec.md` or `plan.md` of a unit that is `implemented` or `cancelled` on the merge
+base with the default branch changed, such a unit was deleted, an implemented plan has unticked tasks, or an entry of
+`## Log` or `## Amendments` of a `record.md` stands after a blank line that separates it from an entry before it in the
+same section. Such an entry is named by its first line, and one that already stood after a blank line on the default
+branch is not rejected. A cancelled unit's plan with unticked tasks is not rejected.
 
-The default branch is the one that `defaultBranch` names in the `agentrite.json` at the repository root, as that
-file is in the working tree. The check takes the local branch of that name, and `origin/<default branch>` when the
-local one gives no common ancestor. When neither gives one it fails, and names the two it tried.
+The default branch is the one that `defaultBranch` names in the `agentrite.json` at the repository root, as that file is
+in the working tree. The check takes the local branch of that name, and `origin/<default branch>` when the local one
+gives no common ancestor. When neither gives one it fails, and names the two it tried.
 
 | Argument or option  | What it is                                                                           |
 |---------------------|--------------------------------------------------------------------------------------|
 | `<repository root>` | Optional, and the working directory when it is not given. It takes no other argument |
 
-It exits with `0`, `1` for units at fault or a check that failed, and `2` for more than one argument, which it
-refuses with its usage and without checking anything, as [Exit statuses](#exit-statuses) says.
+It exits with `0`, `1` for units at fault or a check that failed, and `2` for more than one argument, which it refuses
+with its usage and without checking anything, as [Exit statuses](#exit-statuses) says.
 
 See "Installing it into a project" and "The project's settings" in `SETUP.md`.
 
@@ -1155,13 +1147,13 @@ See "Installing it into a project" and "The project's settings" in `SETUP.md`.
 node node_modules/agentrite/container/check-commit-message.mjs <commit message file>
 ```
 
-The check of a commit message against the trailers the standards forbid, which the `commit-msg` hook of the project
-and that of the sandbox run. It reads the file and refuses the message when a line of it starts with `Co-Authored-By:`
-or `Claude-Session:`, the name in any case, as git reads a trailer's name, with nothing before it and the colon right
-after it. A line that starts with `#` is not read, and a name anywhere but at the start of a line refuses nothing.
+The check of a commit message against the trailers the standards forbid, which the `commit-msg` hook of the project and
+that of the sandbox run. It reads the file and refuses the message when a line of it starts with `Co-Authored-By:` or
+`Claude-Session:`, the name in any case, as git reads a trailer's name, with nothing before it and the colon right after
+it. A line that starts with `#` is not read, and a name anywhere but at the start of a line refuses nothing.
 
-For a message it does not refuse it prints nothing. For one it refuses it prints on standard error, for each
-offending line, `line <number>: <line>`, with the line's number in the file and the line as written, and then:
+For a message it does not refuse it prints nothing. For one it refuses it prints on standard error, for each offending
+line, `line <number>: <line>`, with the line's number in the file and the line as written, and then:
 
 ```
 The standards forbid the trailers Co-Authored-By and Claude-Session, so remove these lines and make the commit again.
@@ -1173,9 +1165,9 @@ A file it cannot read it refuses with `check-commit-message: cannot read <path>:
 |-------------------------|-----------------------------------------------------------------------------|
 | `<commit message file>` | The file that holds the message, as git gives it to a `commit-msg` hook     |
 
-It exits with `0` for a message it does not refuse, `1` for one it refuses or a file it cannot read, and `2` for no
-path or more than one, which it refuses with what is wrong and its usage, reading nothing, as
-[Exit statuses](#exit-statuses) says.
+It exits with `0` for a message it does not refuse, `1` for one it refuses or a file it cannot read, and `2` for no path
+or more than one, which it refuses with what is wrong and its usage, reading nothing, as [Exit statuses](#exit-statuses)
+says.
 
 See "Git hooks" in `SETUP.md`.
 
@@ -1190,31 +1182,31 @@ See "Git hooks" in `SETUP.md`.
 ./sandbox.sh --connect BRANCH [COMMAND...]
 ```
 
-The forms with `BRANCH` are those of a sandbox-only project, as said below, which takes `--in-place` and `--workdir`
-too and has no form with `UNIT`. A project with the process has no form with `BRANCH`.
+The forms with `BRANCH` are those of a sandbox-only project, as said below, which takes `--in-place` and `--workdir` too
+and has no form with `UNIT`. A project with the process has no form with `BRANCH`.
 
-Starts the sandbox, from the project root, with what the form names mounted at `/work`, and opens a shell in it.
-With `--connect` it starts nothing, and runs beside a unit run that is under way. A unit given by a number that no
-branch holds gets its branch first, cut from the default branch that `agentrite.json` names. It gets none when the unit
-is `draft` there, until the unit is approved there, nor when it is `implemented` there, further work on it being a new
+Starts the sandbox, from the project root, with what the form names mounted at `/work`, and opens a shell in it. With
+`--connect` it starts nothing, and runs beside a unit run that is under way. A unit given by a number that no branch
+holds gets its branch first, cut from the default branch that `agentrite.json` names. It gets none when the unit is
+`draft` there, until the unit is approved there, nor when it is `implemented` there, further work on it being a new
 unit, nor when it is `cancelled` there. With `--variant` the run is of a variant of the unit, on a branch of its own,
 and a variant's branch that does not exist is cut from the unit's branch as that branch is.
 
 Every form but `--connect` reads `bell`, `modelServer` and `harnesses` from the project's `agentrite.json` at each
-start, before it asks the host's harnesses, Docker or npm anything. The image holds the harnesses that `harnesses`
-names and no other, and is built again at the start after the list changed. With `"bell": true` those harnesses ring
-the terminal's bell. With `"modelServer": true` the firewall admits the port of the local model server, and with
-`false` it admits nothing of the host, as "The local model server" in `SANDBOX.md` says. It refuses a project with no
+start, before it asks the host's harnesses, Docker or npm anything. The image holds the harnesses that `harnesses` names
+and no other, and is built again at the start after the list changed. With `"bell": true` those harnesses ring the
+terminal's bell. With `"modelServer": true` the firewall admits the port of the local model server, and with `false` it
+admits nothing of the host, as "The local model server" in `SANDBOX.md` says. It refuses a project with no
 `agentrite.json`, a file that lacks `bell` or whose `bell` is neither `true` nor `false`, a file that lacks
 `modelServer` or whose `modelServer` is neither `true` nor `false`, and a file that lacks `harnesses` or whose
-`harnesses` is not a list of one or more of the kit's harnesses, with a message that names the file, the key and what
-it must hold, and starts nothing. `bell` is judged first, then `modelServer`, then `harnesses`. See "The project's
+`harnesses` is not a list of one or more of the kit's harnesses, with a message that names the file, the key and what it
+must hold, and starts nothing. `bell` is judged first, then `modelServer`, then `harnesses`. See "The project's
 settings" in `SETUP.md`.
 
-Before it builds anything, it refuses a project's `sandbox/compose.project.yml` that gives a harness's version, such
-as `CLAUDE_CODE_VERSION`, that is not an exact version, and one that sets `HARNESS_PACKAGES`, `HARNESS_RECORD`,
-`HARNESS_DIRECTORIES` or `KIT_ALLOWLIST`, which are the kit's to set. The message names the file, the argument and
-what to do. See "Holding a harness version" and "Reaching more hosts" in `SANDBOX.md`. It refuses one that sets
+Before it builds anything, it refuses a project's `sandbox/compose.project.yml` that gives a harness's version, such as
+`CLAUDE_CODE_VERSION`, that is not an exact version, and one that sets `HARNESS_PACKAGES`, `HARNESS_RECORD`,
+`HARNESS_DIRECTORIES` or `KIT_ALLOWLIST`, which are the kit's to set. The message names the file, the argument and what
+to do. See "Holding a harness version" and "Reaching more hosts" in `SANDBOX.md`. It refuses one that sets
 `MODEL_SERVER_ADMITTED` too, with a message that names the file, that the variable is the kit's to set, and that
 `modelServer` in `agentrite.json` admits the local model server.
 
@@ -1222,14 +1214,14 @@ In a project whose `agentrite.json` holds `"modelServer": true` and whose `harne
 `--connect` reads the host's OpenCode configuration at each start, before it asks the host's harnesses, Docker or npm
 anything: `~/.config/opencode/opencode.json` or `~/.config/opencode/opencode.jsonc`, with the comments and trailing
 commas OpenCode accepts. It gives OpenCode in the sandbox the local providers of the file, and nothing else of it, as
-"The local model server" in `SANDBOX.md` says. Any other start reads nothing of the file. Before the container starts
-it prints one line to standard error: `sandbox.sh: OpenCode is given the local provider "<name>" of <file>`, with
-each provider it gives named, or that the file holds no local provider on port `11434`, or that there is no
-`opencode.json` or `opencode.jsonc` in `~/.config/opencode/`. With no file, or no local provider, the start goes on.
-It refuses, with `1` and starting nothing, a file that cannot be read, one that is not a JSON object once its
-comments and trailing commas are taken out, a `~/.config/opencode/` that holds both files, and a local provider whose
-`models`, or a model of them, is not a JSON object. The message names the file, or the two, the provider and the
-model where there is one, what is wrong and what to do.
+"The local model server" in `SANDBOX.md` says. Any other start reads nothing of the file. Before the container starts it
+prints one line to standard error: `sandbox.sh: OpenCode is given the local provider "<name>" of <file>`, with each
+provider it gives named, or that the file holds no local provider on port `11434`, or that there is no `opencode.json`
+or `opencode.jsonc` in `~/.config/opencode/`. With no file, or no local provider, the start goes on. It refuses, with
+`1` and starting nothing, a file that cannot be read, one that is not a JSON object once its comments and trailing
+commas are taken out, a `~/.config/opencode/` that holds both files, and a local provider whose `models`, or a model of
+them, is not a JSON object. The message names the file, or the two, the provider and the model where there is one, what
+is wrong and what to do.
 
 | Argument or option | What it is                                                                                   |
 |--------------------|----------------------------------------------------------------------------------------------|
@@ -1249,19 +1241,19 @@ model where there is one, what is wrong and what to do.
 `--variant` is given as `--variant NAME` or `--variant=NAME`, before `UNIT` or as the argument right after it. It is
 refused with `--in-place` and `--workdir`, and when given twice. Besides `--variant`, `--connect` takes no option.
 
-In a sandbox-only project, the shim that `init` and `refresh` write there passes `--sandbox-only` to the kit's
-wrapper, and the sandbox takes the forms of a sandbox-only project:
+In a sandbox-only project, the shim that `init` and `refresh` write there passes `--sandbox-only` to the kit's wrapper,
+and the sandbox takes the forms of a sandbox-only project:
 
 * `BRANCH` is the name of a branch. A local branch of that exact name is run as it is. A name that is no local branch
   gets a branch of that name first, cut from the head of the local branch that `defaultBranch` in `agentrite.json`
-  names, and the cut is said on standard error, with the branch it was cut from and the commit. Only local branches
-  are looked at, no name is matched as a number, and nothing of `changes/` is read: a name of digits is a branch's name
-  as any other is. A name that git takes for no branch, such as `HEAD` or one holding a space or `..`, is refused with
-  `1`, and nothing is cut or started. A missing local default branch is refused with `1` as it is for a unit
-* The run on the clone is made, brought back and resumed as a unit run is, and its container is named after the
-  branch. Neither `.reviews` nor `.orchestrator` is mounted or made
-* `--connect BRANCH` runs the command in the container of the run of the local branch of that exact name. A name that
-  is no local branch is refused with `1`, and nothing is cut
+  names, and the cut is said on standard error, with the branch it was cut from and the commit. Only local branches are
+  looked at, no name is matched as a number, and nothing of `changes/` is read: a name of digits is a branch's name as
+  any other is. A name that git takes for no branch, such as `HEAD` or one holding a space or `..`, is refused with `1`,
+  and nothing is cut or started. A missing local default branch is refused with `1` as it is for a unit
+* The run on the clone is made, brought back and resumed as a unit run is, and its container is named after the branch.
+  Neither `.reviews` nor `.orchestrator` is mounted or made
+* `--connect BRANCH` runs the command in the container of the run of the local branch of that exact name. A name that is
+  no local branch is refused with `1`, and nothing is cut
 * `--variant` is refused in every form with `2`, before anything is read, built or cut: variants belong to the change
   process
 * `--in-place` and `--workdir` run as they do in a project with the process
@@ -1271,24 +1263,23 @@ wrapper, and the sandbox takes the forms of a sandbox-only project:
 `--sandbox-only` is the shim's to pass, before the project root. Typed as an argument of `./sandbox.sh`, in either kind
 of project, it is refused as an option the sandbox does not take, with `2`.
 
-A word that opens with `-` where an option stands, and is none of the options above, is refused, named, and the
-forms printed. A unit or a command that opens with `-` goes after `--`. A command's own options after the unit, or
-after `--in-place COMMAND`, are the command's, and are passed on as they are.
+A word that opens with `-` where an option stands, and is none of the options above, is refused, named, and the forms
+printed. A unit or a command that opens with `-` goes after `--`. A command's own options after the unit, or after
+`--in-place COMMAND`, are the command's, and are passed on as they are.
 
 Before the command in the container starts, or the one of `--connect`, it exits with `2` for wrong arguments and with
-`1` for every other refusal or failure of its own: among them an `agentrite.json` at fault, a unit that names no
-branch, a unit given by a number that names no branch and that is draft, implemented or cancelled on the default
-branch, a run under way for the branch or none to connect to, a clone not yet brought back, a project's compose file
-that gives a version of another shape or sets what is the kit's to set, the host's OpenCode configuration at fault,
-and Docker or npm that cannot be asked. A Docker
-command it runs before that which fails, as Compose reading the configuration or the build of the image, ends it with
-Docker's status, which it passes on. Once the command started, it passes on the command's status, as
-[Exit statuses](#exit-statuses) says. A unit run of a new clone that holds a `package-lock.json` installs the clone's
-dependencies with `npm ci` in the container before the command, and when that install fails it starts no command and
-passes on npm's status.
+`1` for every other refusal or failure of its own: among them an `agentrite.json` at fault, a unit that names no branch,
+a unit given by a number that names no branch and that is draft, implemented or cancelled on the default branch, a run
+under way for the branch or none to connect to, a clone not yet brought back, a project's compose file that gives a
+version of another shape or sets what is the kit's to set, the host's OpenCode configuration at fault, and Docker or npm
+that cannot be asked. A Docker command it runs before that which fails, as Compose reading the configuration or the
+build of the image, ends it with Docker's status, which it passes on. Once the command started, it passes on the
+command's status, as [Exit statuses](#exit-statuses) says. A unit run of a new clone that holds a `package-lock.json`
+installs the clone's dependencies with `npm ci` in the container before the command, and when that install fails it
+starts no command and passes on npm's status.
 
-With a project's `sandbox/Dockerfile`, `--rebuild` builds that file anew on the image too. See "Adding software to
-the sandbox" in [`SANDBOX.md`](SANDBOX.md).
+With a project's `sandbox/Dockerfile`, `--rebuild` builds that file anew on the image too. See "Adding software to the
+sandbox" in [`SANDBOX.md`](SANDBOX.md).
 
 | Environment variable | What it is                                                                                 |
 |----------------------|--------------------------------------------------------------------------------------------|
@@ -1299,9 +1290,9 @@ the sandbox" in [`SANDBOX.md`](SANDBOX.md).
 | `XDG_STATE_HOME`     | Where the clones of unit runs are kept, in place of `~/.local/state`                       |
 | `XDG_DATA_HOME`      | Where the project's log directory is, in place of `~/.local/share`                         |
 
-See in `SANDBOX.md` "Before the first run", "Running a unit", "Running on a branch without the change process",
-"Getting the work back", "Two agents on one unit", "Two implementations of one unit", "Running on the tree as it is",
-"Reaching more hosts", "Holding a harness version", "The bell" and "Where things are kept on the host".
+See in `SANDBOX.md` "Before the first run", "Running a unit", "Running on a branch without the change process", "Getting
+the work back", "Two agents on one unit", "Two implementations of one unit", "Running on the tree as it is", "Reaching
+more hosts", "Holding a harness version", "The bell" and "Where things are kept on the host".
 
 ## Exit statuses
 
@@ -1315,19 +1306,19 @@ Every command of the kit exits with a status that means the same in each:
 | `3` and up | A meaning of one command's own, which that command's section in "Commands" names                  |
 
 * A check that finds something at fault, as the change check does, ends with `1`
-* The arguments are wrong for an option the command does not take, an option without its value, a value not of the
-  form the option takes, arguments that do not go together, and one that is missing
+* The arguments are wrong for an option the command does not take, an option without its value, a value not of the form
+  the option takes, arguments that do not go together, and one that is missing
 * No two meanings of one command share a status. One command of the kit has a status of its own:
   `npx agentrite orchestrate` exits `3` for a run that stopped for the human
 
-A command that runs another program and exits with that program's status passes on whatever that program gave, and
-a caller cannot tell it from the command's own. Before that program started, the command's own statuses hold:
+A command that runs another program and exits with that program's status passes on whatever that program gave, and a
+caller cannot tell it from the command's own. Before that program started, the command's own statuses hold:
 
-* `npx agentrite run`, once the harness started. A harness that a signal ended has no status to pass on, and the
-  command exits `1`
-* `./sandbox.sh` with a unit, `--in-place` or `--workdir`, once the command, or the shell, in the container started.
-  A unit run of a new clone passes on the status of the install of its dependencies as well, once that started:
-  npm's, when the install fails and starts no command. A unit run whose command exited `0` and whose work was not
-  brought back exits `1`. Before that, a Docker command it runs which fails, as Compose reading the configuration or
-  the build of the image, passes on Docker's status
+* `npx agentrite run`, once the harness started. A harness that a signal ended has no status to pass on, and the command
+  exits `1`
+* `./sandbox.sh` with a unit, `--in-place` or `--workdir`, once the command, or the shell, in the container started. A
+  unit run of a new clone passes on the status of the install of its dependencies as well, once that started: npm's,
+  when the install fails and starts no command. A unit run whose command exited `0` and whose work was not brought back
+  exits `1`. Before that, a Docker command it runs which fails, as Compose reading the configuration or the build of the
+  image, passes on Docker's status
 * `./sandbox.sh --connect`, once the connected command started
