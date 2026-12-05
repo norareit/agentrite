@@ -476,9 +476,11 @@ class LineReader {
     if (lead.text.trim() === '') return false;
     // Indented code is read first, since a fence or an HTML tag indented four spaces is its text and opens nothing.
     if (lead.continuation !== null && this.#isIndentedCode(line, lead)) {
-      // Indented code or the start of a block in a container that is not read, and which it is cannot be told, so what
-      // follows it is left as it is to the next blank line, and to the end of a fence or an HTML block it opens.
-      if (this.#opensFence(lead) || this.#opensHtml(line, lead)) this.#untilBlank = true;
+      // After a line of text or in a list, indented code may be the start of a block in a container that is not read, and
+      // which it is cannot be told, so what follows it is left as it is to the next blank line, and to the end of a fence
+      // or an HTML block it opens.
+      const maybeBlock = this.#previousProse || this.#listColumn !== null;
+      if (maybeBlock && (this.#opensFence(lead) || this.#opensHtml(line, lead))) this.#untilBlank = true;
       return true;
     }
     const opened = this.#opensFence(lead) || this.#opensHtml(line, lead) || this.#opensDefinition(lead);
