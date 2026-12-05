@@ -432,29 +432,29 @@ from the tarball of `npm pack`, set up with `npx agentrite init` naming `claude`
 
 - [x] `npm test` passes
 - [x] `npm run check-changes` passes after the commits
-- [ ] For a project of `claude`, `opencode`, `codex` and `junie`, a scratch project initialized with the working tree's
+- [x] For a project of `claude`, `opencode`, `codex` and `junie`, a scratch project initialized with the working tree's
   kit before and after this unit gets the same files, `agentrite run` prints the same command line for each harness,
   and a start of its sandbox prints the same lines and gives `docker compose run` the same arguments (R15)
-- [ ] In the scratch project of `claude` and `agy`, `./sandbox.sh --in-place --rebuild true` builds the image with the
+- [x] In the scratch project of `claude` and `agy`, `./sandbox.sh --in-place --rebuild true` builds the image with the
   version the manifest names, prints its line, and, where the host has another `agy`, the line of the host's version.
   In it, as the agent, `agy --version` prints the version of the label, `command -v agy` is `/usr/local/bin/agy`, and
   the agent cannot write it. A second start builds nothing (R8)
-- [ ] With no login, a start prints the note of R20. Log `agy` in by its pasted code in the sandbox, and see the token
+- [x] With no login, a start prints the note of R20. Log `agy` in by its pasted code in the sandbox, and see the token
   file in the project's log directory; a new container is logged in, and a start prints no note (R10, R11, R20)
-- [ ] In the sandbox, a run of agy with `--skip-permissions` reads and writes `/work` and runs a command there without
+- [x] In the sandbox, a run of agy with `--skip-permissions` reads and writes `/work` and runs a command there without
   a question, and `agy` does not update itself, which the egress proxy's log shows as no refused host of an update
   (R9)
-- [ ] With `"bell": true`, the bell rings when agy's loop ends; with the bell turned off afterwards, agy runs with the
+- [x] With `"bell": true`, the bell rings when agy's loop ends; with the bell turned off afterwards, agy runs with the
   empty `hooks.json` the start left. Where it refuses one, stop, and the unit goes back to the planner (R13)
-- [ ] Watch the egress proxy's refusals in a completed turn: admit a host the turn needs with its reason and none it
+- [x] Watch the egress proxy's refusals in a completed turn: admit a host the turn needs with its reason and none it
   does not need, and record in `record.md` what was run and what it showed (R12)
-- [ ] Run one step of the orchestrator on agy in the sandbox, with `--follow`, and one that resumes it in a new
+- [x] Run one step of the orchestrator on agy in the sandbox, with `--follow`, and one that resumes it in a new
   container: the step starts in its role, `--follow` shows its tools and response, the conversation is of the form
   `isSession` accepts, and the resumed run continues it. Record whether `--model=<id>` was taken, whether the
   `result`'s `error` is a string or an object, and the `step_type` and states of a step that starts a subagent. Where
   the conversation is of another form, or the resume does not find it, stop and log what was seen in `record.md`, and
   the unit goes back to the specifier (R5, R7)
-- [ ] Have agy make a commit in the sandbox, and record in `record.md` whether its message held a trailer and whether
+- [x] Have agy make a commit in the sandbox, and record in `record.md` whether its message held a trailer and whether
   the hook refused it (R14)
 
 ## Commit Points
@@ -468,4 +468,4 @@ from the tarball of `npm pack`, set up with `npx agentrite init` naming `claude`
 - [x] `feature-0130 Add Antigravity CLI as a harness`: the module, its install script, its bell file, the usage of
   `run`, `package.json` and the tests. The tree passes `npm test`
 - [x] `feature-0130 Describe Antigravity CLI as a harness`: the documents, the pointer package and the diagram
-- [ ] `feature-0130 Record the implementation and the verification`: the implementer's entries in `record.md`
+- [x] `feature-0130 Record the implementation and the verification`: the implementer's entries in `record.md`

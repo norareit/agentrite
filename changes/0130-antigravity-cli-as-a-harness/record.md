@@ -173,5 +173,32 @@ timestamp: 2026-12-03T17:40:29Z
   The test now goes over the harnesses whose version the host can hold, as the task of `plan.md` that makes such tests
   go over the install's `from` asks. On the commit of that change, `npm test` gives 2486 tests, 2484 passing, 0 failing
   and 2 skipped, Junie's two of a pre-release version, which its versions cannot have. The status is `in-progress`
+- 2026-12-05T00:33:39Z [Claude Code, anthropic/claude-opus-5-5] as the implementer, on the host, made the verification
+  of `plan.md` with the kit from `npm pack` of `9ad95b3`. R15: scratch projects of `claude`, `opencode`, `codex` and
+  `junie` from the `npm pack` of `master` at `e964758` and of the branch got the same output and files of `init`, but
+  the name of their directory in `sandbox/compose.project.yml`; the same 16 command lines of `agentrite run`, each
+  harness in a session and headless, with and without `--skip-permissions`, with `--model`, `--effort` and an argument
+  after `--`; and, with a fake `docker`, the same lines of a start and the same calls of `docker` with the same
+  environment of the build. In a scratch project of `claude` and `agy`, `./sandbox.sh --in-place --rebuild true` built
+  the image with `1.5.24`, which the manifest named, and printed its line and the line of the host's `1.5.23`; the label
+  is `claude@2.1.337 agy@1.5.24`; as the agent, `agy --version` printed `1.5.24`, `command -v agy` is
+  `/usr/local/bin/agy`, root's, mode 755, and a write to it fails; a second start built nothing (R8). With no login a
+  start printed the note of R20; the human logged `agy` in by the pasted code in the sandbox, the token file
+  `.gemini/antigravity-cli/antigravity-oauth-token` was then in the project's log directory at mode 600, and a start
+  printed no note (R10, R11, R20). In a new container a headless run with `--dangerously-skip-permissions` read
+  `/work/package.json`, wrote `/work/hello.txt` and ran `uname -m` without a question; the egress proxy refused only
+  `example.com`, the entrypoint's canary, `lh3.googleusercontent.com` and `play.googleapis.com`, which the turn did not
+  need, and no host of an update, so no host is admitted besides the four and their reasons stand (R9, R12). On a
+  terminal the bell rang after the response; with `"bell": false` the start left the empty `hooks.json` of the log
+  directory, `agy` ran with it and no bell rang (R13). A raw stream showed that `--model=gemini-4-hydrogen-low` was
+  taken, as its `init` line names it, and that a step that starts a subagent has the `step_type` `subagent`, printed
+  `ACTIVE` and then `DONE`, with `type_name` under `subagent_info.subagents`. No run showed an `error` of a `result`, so
+  its form is not checked beyond the string the spec's logged-out runs showed. A unit run of an approved task, `npx
+  agentrite orchestrate --skip-permissions --follow` with one step of the implementer on `agy`, started in its role,
+  showed `read_file`, `self` and its response, and stopped at the `needs-human` its prompt asked for, with the
+  conversation `76773086-f5d4-470f-85a4-4592b30b1ddd`, which `isSession` takes. A resume in a new container with
+  `--prompt` continued that conversation and did the task: `agy` logged its entries, made three commits with the prefix
+  `task-0001`, none with a trailer, so the hook refused none and the trailer check stays as it is, and ran the change
+  check (R5, R7, R14). Every task of `plan.md` is ticked. The status is `in-progress`
 
 ## Amendments
