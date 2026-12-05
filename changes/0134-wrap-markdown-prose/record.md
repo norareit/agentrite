@@ -146,5 +146,11 @@ timestamp: 2026-12-04T21:10:00Z
   `.reviews/0134-wrap-markdown-prose/review-2026-12-05T123701Z-openai-gpt-6.2-sol.md`. The 47 focused tests and
   `npm run check-changes` passed. The full suite reported 2552 passed, 3 failed and 2 skipped. The in-image hook
   behavior and skipped cases could not be verified here. The randomized run was not repeated.
+- 2026-12-05T12:55:00Z [Claude Code, anthropic/claude-sonnet-5-5] as the specifier, settled the findings of the review
+  of bd85c98 with the human. S5, a paragraph in a quote, a list item and a quote that was still rewrapped, is to be
+  fixed. S8, a list item after deep prose that stays unwrapped, and S9, a two-level quote after an ended list that stays
+  unwrapped, are recorded as a limitation in a new decision of `spec.md`, since both leave the text as written. P1, the
+  plan, is to be updated in place. The human also settled that the tests of the image's hooks directory pass their
+  options in the wrong place and are to be fixed
 
 ## Amendments

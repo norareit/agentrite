@@ -160,6 +160,11 @@ are extended, not replaced.
   paragraph that lies deeper, or in a combination the command cannot read stably, byte for byte cannot damage it and
   makes the output stable by construction. The cost is that such prose, which this repository's documents hardly hold,
   is not wrapped. Rejected: reading every combination, which is a Markdown parser written by hand
+* **Where the nesting is in doubt, prose may be left as written.** The command reads the containers of a line by
+  line-based rules, and where it cannot tell the nesting it leaves the paragraph as it is, since a wrong reading would
+  change the structure. As a result a paragraph that is supported by requirement 11 can stay unwrapped in a rare
+  layout: next to a line that is nested deeper, as a list item that follows one, or after a quote or a list that has
+  ended. This is a recorded limitation. What the command does wrap it wraps without changing the structure
 * **No dependency on a Markdown parser library.** The rules above are a line-based reading of the structures that
   prose files of the kit use. The rule "a line it does not recognise as prose is left as it is" makes a construct the
   reader does not know an unchanged file and not a damaged one. A parser would be a dependency of the kit for a
