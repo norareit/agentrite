@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: draft
+status: approved
 timestamp: 2026-12-04T21:10:00Z
 ---
 
@@ -13,5 +13,6 @@ timestamp: 2026-12-04T21:10:00Z
   a rule in `process.md`, wrote the spec. Read `SETUP.md` "Git hooks" and "The project's settings", `COMMANDS.md` and
   its exit statuses, and `AGENTS.md`. The spec decides the setting `wrapWidth`, the `pre-commit` hook, the reading of
   the index by `--check`, and how `AGENTS.md` points to the rule. The status is `draft`
+- 2026-12-05T00:26:57Z [human] approved the spec. The status is `approved`
 
 ## Amendments
