@@ -189,7 +189,7 @@ a unit:
   no branch
 * There are no variants. Two runs beside each other are given two branches
 * `--in-place` and `--workdir` run as they do with the process, as "Running on the tree as it is" says
-* No commit message is checked, as "Commit messages" says
+* No commit message is checked, and no Markdown, as "Commit messages" says
 
 A project that changes `process` in `agentrite.json` runs `npx agentrite refresh`, which rewrites `sandbox.sh` for the
 other mode, as "The project's settings" in `SETUP.md` says. Until then the sandbox runs as the shim it has.
@@ -366,6 +366,18 @@ the same checker, as "Git hooks" in [`SETUP.md`](SETUP.md) says.
 * In a sandbox-only project no commit message is checked: git in the container runs the hooks of an empty directory of
   the image, so a message with those trailers is committed. The hooks of a mounted repository, and of a hooks directory
   its configuration names, are not run there either
+* The sandbox runs no `pre-commit` hook: nothing checks there that the Markdown of a commit is as `npx agentrite wrap`
+  leaves it, and `process.md` tells the agent to run the command before it commits. `init` and `refresh` run in the
+  sandbox write no `pre-commit` hook where git's hooks directory is the image's, which cannot be written. They give this
+  notice, change nothing else and exit `0`:
+
+  ```
+  No pre-commit hook was written at /usr/local/lib/agentrite/hooks/pre-commit, because git's hooks directory here is
+  the sandbox image's, which cannot be written. The sandbox runs no hook that checks the Markdown that npx agentrite
+  wrap would change, so run npx agentrite wrap before a commit, as process.md says. See "Git hooks" in
+  node_modules/agentrite/SETUP.md.
+  ```
+
 * The image holds the hook of the kit it was built from. The first start after an update of the kit builds the image
   again, and the wrapper says so before it builds:
 

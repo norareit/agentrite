@@ -9,8 +9,10 @@ We eat our own dog food: this project uses AgentRite. Of the files
 
 ### Line limit
 
-Wrap all code and text at 120 characters, the default of IntelliJ. A line of a Markdown table may be longer, in every
-document of the repository, since a row cannot be wrapped.
+Wrap code by hand at 120 characters, the default of IntelliJ. Markdown is wrapped by `npx agentrite wrap`, as
+`process.md` says, this repository keeping `wrapWidth` at its default of 120. The lines the command leaves as they are,
+such as headings and link reference definitions, are held to 120 characters by hand. A line of a Markdown table may be
+longer, in every document of the repository, since a row cannot be wrapped and the command leaves it as it is.
 
 ## The documents
 

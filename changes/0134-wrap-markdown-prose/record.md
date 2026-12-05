@@ -41,9 +41,9 @@ timestamp: 2026-12-04T21:10:00Z
   request beyond the summary in the record.
 - 2026-12-05T01:25:00Z [Claude Code, anthropic/claude-sonnet-5-5] as the specifier, settled findings F1 to F4 of the
   second spec review with the human, and changed `spec.md`. F1: record entries are supported at a `wrapWidth` of about
-  100 or more, as a recorded limitation. F2: new breaks use `\n` where the first line has no ending. F3: `SANDBOX.md`
-  is among the documents. F4: `approve` gains the wrapping and the other three replace theirs. The human asked for
-  another spec review. The status is `draft`
+  100 or more, as a recorded limitation. F2: new breaks use `\n` where the first line has no ending. F3: `SANDBOX.md` is
+  among the documents. F4: `approve` gains the wrapping and the other three replace theirs. The human asked for another
+  spec review. The status is `draft`
 - 2026-12-05T01:15:33Z [OpenCode, openai/gpt-6.2-sol] as the spec-reviewer, reviewed `spec.md` and `record.md` at
   `02dc7ee` as a delta from `9576ea0`. Finding F1 is in
   `.reviews/0134-wrap-markdown-prose/spec-review-2026-12-05T011514Z-openai-gpt-6.2-sol.md`. Could not check the original
@@ -61,7 +61,23 @@ timestamp: 2026-12-04T21:10:00Z
   satisfies R7, R8 and R14. The unit's `spec.md` is not rewrapped by the command, being the approved text, and its
   `plan.md` and `record.md` are. The image's hooks directory of R17 is told by its path, the one `container/sandbox.sh`
   names, together with a check that it cannot be written. The status is `approved`
-- 2026-12-05T10:00:00Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, began the work on
+- 2026-12-05T01:35:00Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, began the work on
   `feature-0134-wrap-markdown-prose`. The status is `in-progress`
+- 2026-12-05T01:53:42Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, built the unit by its plan, with
+  these readings. The impure part of the wrap command is in scripts/agentrite-wrap-files.mjs and not in
+  scripts/agentrite.mjs, which keeps the command's wiring only, so that the file of 3300 lines does not gain a second
+  job. The hook data is KIT_HOOKS with an inImage field, which says that the image holds commit-msg and not pre-commit,
+  so that the notice of the image follows from data. The commit of the command holds the usage lines that three existing
+  tests list, and the commit of the hook holds the changes of the tests of the hooks, as the settings-update and
+  sandbox-git-environment tests started init and so gained the pre-commit hook. The tests of init and refresh that need
+  the image's hooks directory run only where it exists and cannot be written, as in the sandbox.
+- 2026-12-05T01:53:48Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, changed the "Line limit" of
+  AGENTS.md and checked it by git log -S against the commits that wrote the present text. They are 314070e, which added
+  the file and the limit, 1cff30e of unit 0094, whose requirement 25 says that a Markdown table may be longer than 120
+  characters and that every other line keeps the limit, and 23e2b9f of unit 0121, which trimmed the text to its present
+  two sentences. The new text keeps the table exception and the limit of every line the command leaves alone, and says
+  that code is wrapped by hand and Markdown by the command. WORKFLOWS.md and CONTRIBUTING.md are unchanged: no way of
+  using the kit changes its commands, and the lists of tests of "Adding a harness" name the tests that hold a case per
+  harness, which the new tests do not.
 
 ## Amendments

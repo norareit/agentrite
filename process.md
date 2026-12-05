@@ -45,6 +45,8 @@ such as a `curl` returning 200, says nothing about what the developer sees.
 * Prefix a unit's commits by its kind: `feature-<number>`, `bugfix-<number>` or `task-<number>`
 * Leave a commit's author and committer dates to git, setting neither by an option such as `--date` nor by
   `GIT_AUTHOR_DATE` or `GIT_COMMITTER_DATE`
+* Before a commit, run `npx agentrite wrap` on the Markdown files of the commit, and do not wrap them by hand and then
+  correct the length afterwards
 
 ## Changes
 

@@ -212,7 +212,7 @@ The writers current workflow:
 | `package.json`       | The package's name, its version and the commands it installs                              |
 | `roles/`             | The specifier, planner, implementer, reviewer and review-merger instructions              |
 | `templates/changes/` | The starting `spec.md`, `plan.md` and `record.md` for a change unit                       |
-| `templates/project/` | The files `agentrite init` writes, its `commit-msg` hook among them, and `config`'s       |
+| `templates/project/` | The files `agentrite init` writes, its two git hooks among them, and `config`'s           |
 | `scripts/`           | `check-changes.mjs`, the freeze check, and the `agentrite` command                        |
 | `container/`         | The agent sandbox: image, entrypoint, egress proxy, Compose file, wrapper, commit checker |
 
