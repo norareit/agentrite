@@ -484,18 +484,22 @@ function wrapParagraph(lines, width) {
   let segment = [];
   /** @type {string[]} */
   let cores = [];
+  /** @type {string[]} */
+  let trailings = [];
   lines.forEach((line, index) => {
     const core = line.body.replace(/[ \t]+$/, '');
     const trailing = line.body.slice(core.length);
     const hardBreak = / {2,}$/.test(line.body) || /(?:^|[^\\])(?:\\\\)*\\$/.test(core);
     segment.push(line);
     cores.push(core);
+    trailings.push(trailing);
     const last = index === lines.length - 1;
     if (!hardBreak && !last) return;
     const marker = hardBreak || last ? trailing : '';
-    output.push(...wrapSegment(segment, cores, marker, width));
+    output.push(...wrapSegment(segment, cores, trailings, marker, width));
     segment = [];
     cores = [];
+    trailings = [];
   });
   return output;
 }
@@ -503,14 +507,15 @@ function wrapParagraph(lines, width) {
 /**
  * @param {ParagraphLine[]} segment
  * @param {string[]} cores
+ * @param {string[]} trailings the white space that each line of the segment ends with
  * @param {string} marker what is written after the last line: a hard break or the trailing space of the paragraph
  * @param {number} width
  * @returns {string[]}
  */
-function wrapSegment(segment, cores, marker, width) {
+function wrapSegment(segment, cores, trailings, marker, width) {
   const first = segment[0];
   const last = segment[segment.length - 1];
-  const tokens = tokensOf(cores.join(' '));
+  const tokens = tokensOf(joinedProse(cores, trailings));
   const broken = breakLines(tokens, lengthOf(first.firstPrefix), lengthOf(first.contPrefix), width);
   const breakEnding = first.ending === '' ? '\n' : first.ending;
   return broken.map((words, index) => {
@@ -518,6 +523,30 @@ function wrapSegment(segment, cores, marker, width) {
     const isLast = index === broken.length - 1;
     return `${prefix}${words}${isLast ? marker : ''}${isLast ? last.ending : breakEnding}`;
   });
+}
+
+/**
+ * The lines of a segment joined by a space. Where the join lies inside an inline code span, the white space the line
+ * ended with stays, since the line ending becomes a space after it and the content of a span is never changed.
+ *
+ * @param {string[]} cores the lines without their trailing white space
+ * @param {string[]} trailings the white space each line ended with
+ * @returns {string}
+ */
+function joinedProse(cores, trailings) {
+  let text = cores[0];
+  /** @type {{ start: number, trailing: string }[]} */
+  const joins = [];
+  for (let index = 1; index < cores.length; index += 1) {
+    joins.push({ start: text.length, trailing: trailings[index - 1] });
+    text += `${trailings[index - 1]} ${cores[index]}`;
+  }
+  const inside = protectedSpaces(text);
+  for (const { start, trailing } of joins.reverse()) {
+    if (inside.has(start + trailing.length)) continue;
+    text = `${text.slice(0, start)} ${text.slice(start + trailing.length + 1)}`;
+  }
+  return text;
 }
 
 /**

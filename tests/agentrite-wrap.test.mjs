@@ -156,3 +156,14 @@ test('a paragraph that starts with an autolink is wrapped', () => {
     assert.ok(out.split('\n').every((line) => line.length <= 100), out);
   }
 });
+
+test('the content of a code span is never changed by joining the lines it crosses', () => {
+  // A line ending is a space inside a span, after the space the line ended with, so the span holds two spaces here.
+  assert.equal(wrap('start `alpha \nbeta` end\n', 100), 'start `alpha  beta` end\n');
+  assert.equal(wrap('start `alpha\n  beta` end\n', 100), 'start `alpha beta` end\n');
+  assert.equal(wrap('a `b \nc \nd` e\n', 100), 'a `b  c  d` e\n');
+  assert.equal(wrap('a\n`b \nc` d\n', 100), 'a `b  c` d\n');
+  assert.equal(wrap('a `b` \nc `d` e\n', 100), 'a `b` c `d` e\n');
+  assert.equal(wrap('- a `b \n  c` d\n', 100), '- a `b  c` d\n');
+  assert.equal(wrap('a `b \nc \nd` e f g\n', 8), 'a\n`b  c  d`\ne f g\n');
+});
