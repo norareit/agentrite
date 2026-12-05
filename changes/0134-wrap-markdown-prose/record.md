@@ -44,5 +44,9 @@ timestamp: 2026-12-04T21:10:00Z
   100 or more, as a recorded limitation. F2: new breaks use `\n` where the first line has no ending. F3: `SANDBOX.md`
   is among the documents. F4: `approve` gains the wrapping and the other three replace theirs. The human asked for
   another spec review. The status is `draft`
+- 2026-12-05T01:15:33Z [OpenCode, openai/gpt-6.2-sol] as the spec-reviewer, reviewed `spec.md` and `record.md` at
+  `02dc7ee` as a delta from `9576ea0`. Finding F1 is in
+  `.reviews/0134-wrap-markdown-prose/spec-review-2026-12-05T011514Z-openai-gpt-6.2-sol.md`. Could not check the original
+  request beyond the summary in the record.
 
 ## Amendments
