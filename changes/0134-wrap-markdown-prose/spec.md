@@ -38,9 +38,9 @@ are extended, not replaced.
    named. With files named, git is not run
 6. The command takes its width from `wrapWidth` in `agentrite.json`, a positive integer of at least 20, and `120` when
    the key is absent. A value that is not of that form, or a file that is not valid JSON, is refused with `1`, naming
-   the file and, for a value, the key. The command finds `agentrite.json` in the directory it runs in when files are named,
-   and at the top of the work tree when none is, the directory the kit's other commands are given. The hook reads the
-   one of the work tree. Where there is none, the default holds
+   the file and, for a value, the key. The command finds `agentrite.json` in the directory it runs in when files are
+   named, and at the top of the work tree when none is, the directory the kit's other commands are given. The hook
+   reads the one of the work tree. Where there is none, the default holds
 
 ### What it rewraps
 
@@ -146,8 +146,8 @@ are extended, not replaced.
 * **`AGENTS.md` points to the rule and states only what differs.** `process.md` is the one place that says to run the
   command, and "The length of the kit's instructions" of `AGENTS.md` says a rule every role follows is stated once.
   What is left in `AGENTS.md` is not the rule: it is the command in this repository's form, which is the working tree's,
-  and that code, which the command does not wrap, keeps its 120 characters. Without those two facts an agent here runs the
-  wrong command or wraps code to nothing. The repository relies on the default width, so 120 is not set twice
+  and that code, which the command does not wrap, keeps its 120 characters. Without those two facts an agent here runs
+  the wrong command or wraps code to nothing. The repository relies on the default width, so 120 is not set twice
 * **No dependency on a Markdown parser library.** The rules above are a line-based reading of the structures that
   prose files of the kit use. The rule "a line it does not recognise as prose is left as it is" makes a construct the
   reader does not know an unchanged file and not a damaged one. A parser would be a dependency of the kit for a
