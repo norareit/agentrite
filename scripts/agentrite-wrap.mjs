@@ -526,8 +526,11 @@ class LineReader {
     this.#previousProse = !left && !blank;
     this.#previousText = !leftByRule && !blank;
     // A line that is left may still be text, as one with a pipe or a definition label is, and that is not told apart.
+    // A number but 1 after text starts no item, so a line of it alone is text and no empty item.
+    const textNumber = this.#previousMayBeText && /^[ >]*(?!1[.)])\d{1,9}[.)] *$/.test(line);
+    const isEmptyItem = this.#previousBare || ENDS_WITH_MARKER.test(line);
     this.#previousMayBeText =
-      !blank && lead.text.trim() !== '' && !this.#previousBare && !ENDS_WITH_MARKER.test(line) &&
+      !blank && (lead.text.trim() !== '' || textNumber) && (!isEmptyItem || textNumber) &&
       !this.#insideBlock && !this.#fenceLine && !this.#lineIsCode && !isHeadingLine &&
       !THEMATIC_BREAK.test(lead.text.trim()) && !(SETEXT_UNDERLINE.test(lead.text) && this.#previousMayBeText);
     // The containers of a line that is not read are not told, but a quote marker at its start is.
