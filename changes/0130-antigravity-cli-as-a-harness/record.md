@@ -161,5 +161,10 @@ timestamp: 2026-12-03T17:40:29Z
   diff whitespace check passed; the previous step ran `npm test` on this same HEAD with 2,449 passed, 0 failed and
   38 skipped. SVG generation and the plan's open live sandbox checks remain unverified in this environment.
   The status remains `in-progress`
+- 2026-12-05T00:18:45Z [Claude Code, anthropic/claude-opus-5-5] as the implementer, on the host, settled the finding S1
+  of the review of 2026-12-04T235800Z: generated `diagrams/components.svg` with `npm run diagrams` and looked at it
+  rendered. The wrapped line of the source had both a `<br/>` and a line break, which drew an empty line in the box of
+  the role wrappers, so the source keeps the line break alone. `diagrams/workflow.svg`, which the command wrote again
+  with its source unchanged, is left as it was. The status is `in-progress`
 
 ## Amendments
