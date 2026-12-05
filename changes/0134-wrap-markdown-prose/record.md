@@ -128,5 +128,9 @@ timestamp: 2026-12-04T21:10:00Z
   `.reviews/0134-wrap-markdown-prose/review-2026-12-05T113239Z-openai-gpt-6.1-sol.md`. Ran npm test: 2519 passed, 0
   failed and 37 skipped; npm run check-changes passed. Could not verify the skipped cases, including those requiring
   Docker. The hook end-to-end tests passed; no separate manual scratch-project run was made.
+- 2026-12-05T12:10:00Z [Claude Code, anthropic/claude-sonnet-5-5] as the specifier, on the human's decision after the
+  third round of review left S5 open, corrected requirement 11 and added a decision: a list or a quote in a list item or
+  a quote is rewrapped, and a paragraph in more than two containers, or in a mixture the command does not read stably,
+  is left as it is. The code and `COMMANDS.md` follow the correction, which the implementer makes
 
 ## Amendments

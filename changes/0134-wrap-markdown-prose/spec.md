@@ -56,9 +56,11 @@ are extended, not replaced.
 10. A line that ends with a hard break, two or more spaces or a backslash, ends there still: the paragraph is not joined
     across it, and the break is kept as written
 11. A list item keeps its marker and its indentation, and each continuation line of it is indented to the column
-    where the item's text starts, as it was written. A block quote's continuation lines keep its `>` prefix, and nested
-    lists and quotes are rewrapped by the same rules at their own indentation. The numbers of an ordered list and the
-    choice of marker are kept as written
+    where the item's text starts, as it was written. A block quote's continuation lines keep its `>` prefix. A list or a
+    quote inside a list item or a quote is rewrapped by the same rules at its own indentation. A paragraph that lies in
+    more than two containers, or in a mixture of lists and quotes that the command does not read the same way on a
+    second pass, is left as it is, by the rule of requirement 12. The numbers of an ordered list and the choice of
+    marker are kept as written
 12. It leaves as they are, byte for byte: fenced code blocks, fenced by backticks or tildes, indented code blocks,
     headings of either kind with the underline of a setext heading, tables, thematic breaks, link reference definitions,
     footnote definition lines, HTML blocks and HTML comments, and a front matter block at the top of a file. A line it
@@ -153,6 +155,11 @@ are extended, not replaced.
   What is left in `AGENTS.md` is not the rule: it is the command in this repository's form, which is the working tree's,
   and that code, which the command does not wrap, keeps its 120 characters. Without those two facts an agent here runs
   the wrong command or wraps code to nothing. The repository relies on the default width, so 120 is not set twice
+* **Containers nest two deep, and the rest is left as it is.** A line-based reading of lists and quotes inside one
+  another found a new mixed combination in each round of review, and one of them was not idempotent. Leaving a
+  paragraph that lies deeper, or in a combination the command cannot read stably, byte for byte cannot damage it and
+  makes the output stable by construction. The cost is that such prose, which this repository's documents hardly hold,
+  is not wrapped. Rejected: reading every combination, which is a Markdown parser written by hand
 * **No dependency on a Markdown parser library.** The rules above are a line-based reading of the structures that
   prose files of the kit use. The rule "a line it does not recognise as prose is left as it is" makes a construct the
   reader does not know an unchanged file and not a damaged one. A parser would be a dependency of the kit for a
