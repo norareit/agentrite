@@ -462,13 +462,15 @@ class LineReader {
     const lead = read ?? unreadLead(line);
     if (lead.startsItem || (read === null && !line.includes('\t') && this.#startsItemWithCode(line, ITEM_WITH_CODE))) this.#spanOpen = false;
     const unreadable = read === null;
+    const isHeadingLine = this.#isHeading(line, lead);
+    if (isHeadingLine) this.#spanOpen = false;
     const blank = line.trim() === '' || (!unreadable && lead.text.trim() === '');
     this.#fenceLine = false;
     this.#insideBlock = false;
     // A line that begins with a list marker and five spaces is indented code, whose backticks open no span.
     const noTab = !line.includes('\t');
     this.#lineIsCode = unreadable && (this.#startsItemWithCode(line, ITEM_WITH_CODE) || this.#startsQuotedCode(line) ||
-      (this.#previousBlank && ITEM_ANY_WITH_CODE.test(line)) ||
+      (!this.#previousMayBeText && ITEM_ANY_WITH_CODE.test(line)) ||
       (noTab && INDENTED.test(line) && ((this.#previousBlank && !this.#unreadItemOpen && !this.#isTextInItem(line)) || this.#isCodeInItem(line))));
     const leftByRule = this.#isLeft(line, lead, inTable, underlined) || unreadable;
     if (!this.#lineIsCode && !this.#insideBlock && this.#startsQuotedCode(line)) this.#lineIsCode = true;
@@ -480,7 +482,7 @@ class LineReader {
       this.#untilBlank = true;
       this.#untilBlankIsDefinition = false;
     }
-    if (unreadable && ITEM_MARKER.test(line)) {
+    if ((unreadable && ITEM_MARKER.test(line)) || (line.includes('\t') && this.#listColumn !== null)) {
       this.#listUnsure = true;
       this.#unreadItemOpen = true;
     } else if (/^\S/.test(line)) this.#unreadItemOpen = false;
@@ -491,14 +493,15 @@ class LineReader {
     this.#previousProse = !left && !blank;
     this.#previousText = !leftByRule && !blank;
     // A line that is left may still be text, as one with a pipe or a definition label is, and that is not told apart.
-    this.#previousMayBeText = !blank && !this.#previousBare && !ENDS_WITH_MARKER.test(line) && !line.includes('\t') && !this.#insideBlock && !this.#fenceLine && !this.#lineIsCode &&
-      !ATX_HEADING.test(lead.text);
+    this.#previousMayBeText =
+      !blank && !this.#previousBare && !ENDS_WITH_MARKER.test(line) && !line.includes('\t') &&
+      !this.#insideBlock && !this.#fenceLine && !this.#lineIsCode && !isHeadingLine;
     this.#previousContainers = containerKinds(line);
     this.#previousQuoteLead = quoteLead(lead);
     this.#previousBlank = blank;
     // A line of a fence leaves the span as it was, since which of the two the fence line is in cannot be told.
     if (blank) this.#spanOpen = false;
-    else if (!this.#fenceLine && this.#fence === null && !this.#lineIsCode && !(ATX_HEADING.test(lead.text) && lead.indent < 4) && unbreakableSpaces(lead.text).unclosed) {
+    else if (!this.#fenceLine && this.#fence === null && !this.#lineIsCode && !isHeadingLine && unbreakableSpaces(lead.text).unclosed) {
       this.#spanOpen = true;
     }
     return left;
@@ -513,6 +516,17 @@ class LineReader {
   #startsQuotedCode(line) {
     if (ITEM_QUOTED_CODE.test(line)) return true;
     return QUOTED_CODE.test(line) && !this.#previousMayBeText && !this.#previousContainers.includes('Q');
+  }
+
+  /** Whether the line is an ATX heading, which holds no code span across lines. */
+  #isHeading(line, lead) {
+    const indent = /^ */.exec(stripQuotes(line))[0].length;
+    return ATX_HEADING.test(lead.text) && lead.indent < 4 && indent < 4 && !this.#isNumberThatStartsNoItem(lead);
+  }
+
+  /** Whether the line begins with a number but 1 after text, which starts no item and leaves the line as text. */
+  #isNumberThatStartsNoItem(lead) {
+    return lead.hasMarker && this.#previousMayBeText && /^[ >]*(?!1[.)])\d{1,9}[.)]/.test(lead.prefix);
   }
 
   /** Whether the line is indented to the content of the open list's item, less than four past its column. */
@@ -651,7 +665,7 @@ class LineReader {
       // A fence indented past the column of the list may be in an item nested in it, and one after a number but 1 and a
       // line of text may be no list item at all, a code span of the paragraph, so neither is told from the container.
       uncertain: (inOpenItem && lead.continuation.length > this.#listColumn) ||
-        (lead.hasMarker && !this.#previousBlank && /^[ >]*(?!1[.)])\d{1,9}[.)]/.test(lead.prefix)),
+        this.#isNumberThatStartsNoItem(lead),
     };
     return true;
   }
@@ -759,7 +773,7 @@ class LineReader {
     if (/^ *\t/.test(line) || indent >= 4 || (marker === null && blankStart === null) || THEMATIC_BREAK.test(stripped.trim())) return null;
     const opening = marker ?? blankStart;
     const ordered = /^\d/.test(opening[1]) && !/^1[.)]/.test(opening[1]);
-    if (!this.#previousBlank && (ordered || BARE_MARKER.test(stripped.trimStart()))) return { uncertain: true };
+    if (this.#previousMayBeText && (ordered || BARE_MARKER.test(stripped.trimStart()))) return { uncertain: true };
     if (marker && readLead(line) !== null) {
       return { column: indent + marker[0].length, kinds: containerKinds(line, false).replace(/(?<=L).*/, '') };
     }
