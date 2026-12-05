@@ -77,7 +77,9 @@ are extended, not replaced.
     blocks and HTML comments, every line from one that opens an HTML block to the next blank line, a front matter block
     at the top of a file, and any line that holds a tab. Tables are left whole:
     every line of a block of lines that holds a table delimiter row, and every other line with a pipe outside an inline
-    code span. A line it does not recognise as prose is left as it is
+    code span. A line it does not recognise as prose is left as it is, and so is any line where it cannot tell, which
+    may be more than the cases above: the list is of what it never breaks, and it never breaks a line more than the
+    judge of requirement 24 allows
 13. A line keeps its line ending, and a part it is cut into ends with the ending of that line. A file keeps whether it
     ends in a line ending. A file whose text is not changed is not rewritten
 14. The command is idempotent: its output, given to the command, is not changed. It does not change the words, the

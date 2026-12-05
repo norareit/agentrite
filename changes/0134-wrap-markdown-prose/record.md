@@ -243,5 +243,9 @@ timestamp: 2026-12-04T21:10:00Z
   an HTML tag where the code refuses any `<` at the start of the next line. A line whose leading characters are not
   read is left as it is, which requirement 11 says only for some of them. Not checked: documents of more than six lines
   or with other constructs than the generators hold. The status stays `in-progress`
+- 2026-12-05T14:50:00Z [Claude Code, anthropic/claude-sonnet-5-5] as the specifier, settled the six differences that
+  the implementer logged between requirements 7 to 12 and the code, each of which leaves more as it is than the spec
+  lists, by one sentence in requirement 12: the cases are what the command never breaks, and it may leave other lines
+  where it cannot tell. The status is `in-progress`
 
 ## Amendments
