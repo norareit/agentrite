@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: in-progress
+status: implemented
 timestamp: 2026-12-03T17:40:29Z
 ---
 
@@ -205,5 +205,6 @@ timestamp: 2026-12-03T17:40:29Z
   `.reviews/0130-antigravity-cli-as-a-harness/review-2026-12-05T003949Z-openai-gpt-6.2-sol.md`. Ran `npm test` with
   Docker: 2,484 passed, 0 failed and 2 skipped. The change check and diff whitespace check passed. Inspected the
   committed SVG; did not rerun its generation or independently repeat the manual host verification.
+- 2026-12-05T00:44:29Z [human] set the unit to implemented, on the review at `80ff8f7008fb`. The status is `implemented`
 
 ## Amendments
