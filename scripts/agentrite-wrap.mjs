@@ -472,7 +472,9 @@ class LineReader {
     const lead = read ?? unreadLead(line);
     const afterQuoteText = this.#previousContainers.includes('Q') && this.#previousMayBeText;
     const startsCodeItem = read === null && !line.includes('\t') && this.#startsItemWithCode(line, ITEM_WITH_CODE);
-    if (lead.startsItem || startsCodeItem || this.#startsNestedItem(line)) this.#spanOpen = false;
+    // An empty item cannot interrupt a paragraph, so it ends no code span of one.
+    const interruptsText = lead.startsItem && lead.text.trim() !== '';
+    if (interruptsText || startsCodeItem || this.#startsNestedItem(line)) this.#spanOpen = false;
     const unreadable = read === null;
     const isHeadingLine = !unreadable && this.#isHeading(line, lead);
     // In an item that holds another, a line indented past the first may be a heading of the second, and which it is
@@ -530,8 +532,9 @@ class LineReader {
     this.#previousProse = !left && !blank;
     this.#previousText = !leftByRule && !blank;
     // A line that is left may still be text, as one with a pipe or a definition label is, and that is not told apart.
-    // A number but 1 after text starts no item, so a line of it alone is text and no empty item.
-    const textNumber = this.#previousMayBeText && /^[ >]*(?!1[.)])\d{1,9}[.)] *$/.test(line);
+    // A number alone after text starts no item, as an empty item cannot interrupt a paragraph, so the line is text.
+    const textNumber =
+      this.#previousMayBeText && !this.#previousContainers.includes('Q') && /^[ >]*\d{1,9}[.)] *$/.test(line);
     // A heading in a quote that is not read is no text, which the paragraph after it could go on.
     const isQuotedHeading =
       unreadable && line.includes('>') && ATX_HEADING.test(lead.text) && !ITEM_ANY_WITH_CODE.test(line);
