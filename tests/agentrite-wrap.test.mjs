@@ -1,0 +1,126 @@
+import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { test } from 'node:test';
+import { wrapMarkdown } from '../scripts/agentrite-wrap.mjs';
+
+/** Every output is given back to the function, which must leave it as it is. */
+function wrap(text, width) {
+  const once = wrapMarkdown(text, width);
+  assert.equal(wrapMarkdown(once, width), once, 'the output is changed when given back');
+  return once;
+}
+
+test('a paragraph is joined and broken greedily, a line of exactly the width is kept', () => {
+  assert.equal(wrap('aaa bbb\nccc ddd eee\n', 11), 'aaa bbb ccc\nddd eee\n');
+  assert.equal(wrap('aaaa bbbb\ncc\n', 9), 'aaaa bbbb\ncc\n');
+  assert.equal(wrap('aaaa bbbb cc\n', 9), 'aaaa bbbb\ncc\n');
+});
+
+test('a word longer than the width stands alone and is not cut', () => {
+  assert.equal(wrap('a bbbbbbbbbbbbbbb c\n', 6), 'a\nbbbbbbbbbbbbbbb\nc\n');
+});
+
+test('no break is made inside a code span, a link destination, an image destination or an inline tag', () => {
+  assert.equal(wrap('aa `b  c d` ee\n', 6), 'aa\n`b  c d`\nee\n');
+  assert.equal(wrap('aa `` b ` c `` ee\n', 6), 'aa\n`` b ` c ``\nee\n');
+  assert.equal(wrap('aa [t](u "a b") ee\n', 6), 'aa\n[t](u "a b")\nee\n');
+  assert.equal(wrap('aa ![t](u v) ee\n', 6), 'aa\n![t](u v)\nee\n');
+  assert.equal(wrap('aa <https://x.y/a> ee\n', 6), 'aa\n<https://x.y/a>\nee\n');
+  assert.equal(wrap('aa <span class="a b"> ee\n', 6), 'aa\n<span class="a b">\nee\n');
+});
+
+test('a break is not made before what would start a block', () => {
+  for (const token of ['-', '+', '*', '1.', '2)', '#', '>', '```', '~~~', '|', '---', '===', '<div', '[a]:']) {
+    const out = wrap(`aaa bbb ${token} ddd\n`, 7);
+    assert.ok(!out.split('\n').some((line) => line.startsWith(token)), `${token} starts a line in ${out}`);
+  }
+});
+
+test('a break is not made after a backslash, and a line goes past the width when no space is left', () => {
+  const out = wrap('aaa bbb\\ ccc\n', 7);
+  assert.equal(out, 'aaa\nbbb\\ ccc\n');
+  assert.equal(wrap('- - -x\n', 3), '- - -x\n');
+  assert.equal(wrap('aaaa - bbbb\n', 4), 'aaaa -\nbbbb\n');
+});
+
+test('a hard break by two spaces or by a backslash is kept and not joined across', () => {
+  assert.equal(wrap('aaa  \nbbb\nccc\n', 40), 'aaa  \nbbb ccc\n');
+  assert.equal(wrap('aaa\\\nbbb\nccc\n', 40), 'aaa\\\nbbb ccc\n');
+  assert.equal(wrap('a \nb\n', 40), 'a b\n');
+});
+
+test('a list item keeps its marker, numbers and indentation, and continues at the content column', () => {
+  assert.equal(wrap('- aaa bbb ccc\n', 9), '- aaa bbb\n  ccc\n');
+  assert.equal(wrap('* aaa bbb ccc\n', 9), '* aaa bbb\n  ccc\n');
+  assert.equal(wrap('+ aaa bbb ccc\n', 9), '+ aaa bbb\n  ccc\n');
+  assert.equal(wrap('7. aaa bbb ccc\n', 10), '7. aaa bbb\n   ccc\n');
+  assert.equal(wrap('3) aaa bbb\n   ccc\n', 40), '3) aaa bbb ccc\n');
+  assert.equal(wrap('- aaa\nbbb\n  ccc\n', 40), '- aaa bbb ccc\n');
+  assert.equal(wrap('- aaa bbb\n  - ccc ddd eee\n', 12), '- aaa bbb\n  - ccc ddd\n    eee\n');
+  assert.equal(wrap('- aaa\n\n  bbb ccc ddd\n', 9), '- aaa\n\n  bbb ccc\n  ddd\n');
+});
+
+test('a block quote keeps its prefix, with and without the space, and nests', () => {
+  assert.equal(wrap('> aaa bbb ccc\n', 9), '> aaa bbb\n> ccc\n');
+  assert.equal(wrap('>aaa bbb ccc\n', 9), '>aaa bbb\n>ccc\n');
+  assert.equal(wrap('> > aaa bbb ccc\n> > ddd\n', 11), '> > aaa bbb\n> > ccc ddd\n');
+  assert.equal(wrap('> - aaa bbb ccc\n', 11), '> - aaa bbb\n>   ccc\n');
+});
+
+test('what is not prose is left byte for byte', () => {
+  const kept = [
+    '```\na   b  \n\n```\n',
+    '~~~js\nlong   long\n~~~\n',
+    '    indented   code\n',
+    '# Heading   with  spaces\n',
+    'Setext   heading\n===\n',
+    'Setext\n---\n',
+    '***\n',
+    '| a | b  |\n|---|----|\n| 1   | 2 |\n',
+    'a | b\n--|--\n1 | 2\n',
+    '[label]: http://x.y   "t"\n',
+    '[^1]: footnote   text\n',
+    '<div>\n  some    html\n</div>\n',
+    '<!-- a\n   comment   -->\n',
+    '---\nkey:   value\n---\n',
+    '---\nunclosed   front matter\n',
+    '\tTab   indented\n',
+    '- > quote   in item\n',
+  ];
+  for (const text of kept) assert.equal(wrap(text, 5), text);
+  assert.equal(wrap('```\nx\n', 5), '```\nx\n');
+});
+
+test('the text around what is left is still wrapped', () => {
+  assert.equal(wrap('aaa bbb\n```\nx   y\n```\nccc ddd\neee\n', 7), 'aaa bbb\n```\nx   y\n```\nccc ddd\neee\n');
+  assert.equal(wrap('aaa\nbbb\n# H\nccc\nddd\n', 40), 'aaa bbb\n# H\nccc ddd\n');
+  assert.equal(wrap('aaa\nbbb\n| a | b |\n|---|---|\n', 40), 'aaa bbb\n| a | b |\n|---|---|\n');
+});
+
+test('the line endings and the final ending are kept, new breaks taking the first line ending', () => {
+  assert.equal(wrap('aaa bbb ccc\r\nddd\r\n', 7), 'aaa bbb\r\nccc ddd\r\n');
+  assert.equal(wrap('aaa\nbbb ccc ddd\r\n', 7), 'aaa bbb\nccc ddd\r\n');
+  assert.equal(wrap('aaa bbb ccc', 7), 'aaa bbb\nccc');
+  assert.equal(wrap('aaa bbb ccc\r\n', 7), 'aaa bbb\r\nccc\r\n');
+  assert.equal(wrap('aaa\r\nbbb', 40), 'aaa bbb');
+});
+
+test('a run of two spaces is kept and not broken at', () => {
+  assert.equal(wrap('aa  bb cc\n', 4), 'aa  bb\ncc\n');
+  assert.equal(wrap('aa bb\ncc  dd\n', 40), 'aa bb cc  dd\n');
+});
+
+test('a text already wrapped comes back equal', () => {
+  const text = '# T\n\nSome words here. And more.\n\n- one\n- two\n';
+  assert.equal(wrapMarkdown(text, 120), text);
+  assert.equal(wrapMarkdown('Some words\nhere\n', 20), 'Some words here\n');
+});
+
+test('the Markdown files of this repository are left as they are when given back', () => {
+  const root = join(import.meta.dirname, '..');
+  for (const name of readdirSync(root).filter((entry) => entry.endsWith('.md'))) {
+    const once = wrapMarkdown(readFileSync(join(root, name), 'utf8'), 120);
+    assert.equal(wrapMarkdown(once, 120), once, name);
+  }
+});
