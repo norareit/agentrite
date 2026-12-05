@@ -33,12 +33,6 @@ const INLINE_HTML = new RegExp(
     String.raw`|^<\?[\s\S]*?\?>|^<![A-Za-z]+\s[^>]*>|^<!\[CDATA\[[\s\S]*?\]\]>`,
 );
 
-/** A quote whose first line holds four spaces or more past its marker and the space the marker takes. */
-const QUOTED_CODE = /^ {0,3}> {5}/;
-
-/** The same, past the indentation of an item that an earlier line opened. */
-const ITEM_QUOTED_CODE_ANY = /^ *> {5}/;
-
 /** An item of any number that starts with indented code, which it may after a blank line. */
 const ITEM_ANY_WITH_CODE =
   /^(?:> ?)* {0,3}(?:[-+*]|\d{1,9}[.)])(?:(?: {1,4}| *> {0,4})(?:[-+*]|\d{1,9}[.)]))*(?: {5}| *> {5})/;
@@ -560,7 +554,9 @@ class LineReader {
   #startsQuotedCode(line) {
     if (ITEM_QUOTED_CODE.test(line)) return true;
     if (this.#previousContainers.includes('Q')) return false;
-    return QUOTED_CODE.test(line) || (this.#isTextInItem(line) && ITEM_QUOTED_CODE_ANY.test(line));
+    const quoted = line.trimStart();
+    const quotedIndent = quoted.startsWith('>') && indentPastQuotes(quoted) >= 4;
+    return quotedIndent && (/^ {0,3}>/.test(line) || this.#isTextInItem(line));
   }
 
   /**
@@ -577,7 +573,7 @@ class LineReader {
   #isHeading(line, lead) {
     const indent = /^ */.exec(stripQuotes(line))[0].length;
     const startsHeading = (lead.indent < 4 && indent < 4) || this.#isTextInItem(line);
-    const lazyInQuote = this.#listKinds.includes('Q') && !line.includes('>');
+    const lazyInQuote = this.#listKinds.includes('Q') && !/^ *>/.test(line);
     return ATX_HEADING.test(lead.text) && startsHeading && !lazyInQuote && !this.#isNumberThatStartsNoItem(lead);
   }
 
