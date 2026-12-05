@@ -48,5 +48,8 @@ timestamp: 2026-12-04T21:10:00Z
   `02dc7ee` as a delta from `9576ea0`. Finding F1 is in
   `.reviews/0134-wrap-markdown-prose/spec-review-2026-12-05T011514Z-openai-gpt-6.2-sol.md`. Could not check the original
   request beyond the summary in the record.
+- 2026-12-05T01:40:00Z [Claude Code, anthropic/claude-sonnet-5-5] as the specifier, settled the finding of the third
+  spec review with the human: the minimum of `wrapWidth` is 100, and a record entry is supported while its opening fits
+  in the width. The human chose to end the reviews of the spec. The status is `draft`
 
 ## Amendments

@@ -36,7 +36,7 @@ are extended, not replaced.
    reason, and writes nothing. The command never reads or writes through a symbolic link
 5. A project that is not in a git repository, or where git cannot be run, gets `1` with what git said, when no file is
    named. With files named, git is not run
-6. The command takes its width from `wrapWidth` in `agentrite.json`, a positive integer of at least 20, and `120` when
+6. The command takes its width from `wrapWidth` in `agentrite.json`, a positive integer of at least 100, and `120` when
    the key is absent. A value that is not of that form, or a file that is not valid JSON, is refused with `1`, naming
    the file and, for a value, the key. The command finds `agentrite.json` in the directory it runs in when files are
    named, and at the top of the work tree when none is, the directory the kit's other commands are given. The hook
@@ -115,8 +115,8 @@ are extended, not replaced.
 25. `log`, `cancel` and `complete` wrap the entry they write by the module of requirement 24, at the project's
     `wrapWidth`, in place of the wrapping at 120 they have, and `approve`, which writes its entry on one line, gains
     that wrapping, so that an entry they write is as `wrap --check` leaves it. They commit with the hooks as before,
-    and `COMMANDS.md` says that their wrapping is the command's, and that the entries are supported at a `wrapWidth`
-    of about 100 or more
+    and `COMMANDS.md` says that their wrapping is the command's, and that an entry is supported while its opening,
+    through the role, fits on one line at the `wrapWidth`
 
 ## Decisions
 
@@ -128,8 +128,9 @@ are extended, not replaced.
   would judge unstaged edits and miss a staged version that differs. Writing, on the other hand, changes the work tree
   and stages nothing, so that the developer sees the change and adds it. Rejected: staging the result for the developer,
   which stages hunks they had left out of a partial commit
-* **The setting is `wrapWidth`, with a default of `120`, of at least 20.** A minimum keeps a typo such as `12` from
-  producing a file of one word per line, and a fixed lower bound is a rule the command can test at the boundary. The
+* **The setting is `wrapWidth`, with a default of `120`, of at least 100.** A minimum keeps a typo such as `12`
+  from producing a file of one word per line, and keeps the opening of a record entry on one line, as the next decision
+  says. A fixed lower bound is a rule the command can test at the boundary. The
   default is the limit this repository already holds. A project whose file lacks the key gets the default, so updating
   needs no change to it
 * **A break is never made where the next line would start a block.** Prettier escapes such a character instead, which
@@ -160,10 +161,12 @@ are extended, not replaced.
   the same function wrapped it. An older entry of the same file that was wrapped by the former rule may differ from the
   greedy result, and then the commit is refused with the command to run, as for any file the hook meets for the first
   time. This is a recorded limitation and not a reason for a way around the hook
-* **Record entries are supported at a `wrapWidth` of about 100 or more.** `complete` needs the opening of a review
-  entry, up to the role, on the first line, and at a narrow width the wrapping can split it. A project that sets a
-  width below the opening is outside the supported usage for record entries, which is a recorded limitation. Rejected:
-  making `complete` read a split opening, which changes a command the unit has no other reason to touch
+* **A record entry is supported while its opening fits in the width.** `complete` needs the opening of a review
+  entry, through the role, on the first line, and the wrapping splits it where it is longer than the width. The minimum
+  of 100 holds for any usual harness and model name, the longest openings being about 90 characters. A name so long
+  that the opening passes the width is outside the supported usage for record entries, which is a recorded limitation,
+  and the test uses the minimum with a long opening. Rejected: making `complete` read a split opening, which changes a
+  command the unit has no other reason to touch
 * **This repository meets the command through the working tree.** The installed kit has no `wrap` until the release
   that holds it is installed, so `AGENTS.md` names `npx agentrite wrap`, which runs the working tree's kit here, and
   the `pre-commit` hook reaches this repository when the installed kit is updated
