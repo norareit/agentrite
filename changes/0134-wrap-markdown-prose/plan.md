@@ -7,61 +7,47 @@ The work has four parts, in this order: the pure wrapping module with its unit t
 
 ### The wrapping module (R7 to R14, R24)
 
-`scripts/agentrite-wrap.mjs` exports one function, `wrapMarkdown(text, width)`, which returns the text rewrapped. It
-reads no file and runs no program. It is line based, with no parser dependency, as the spec decides.
+`scripts/agentrite-wrap.mjs` exports one function, `wrapMarkdown(text, width)`, which returns the text with each line of
+prose that is longer than the width broken, and every other line as it is. It reads no file and runs no program. It is
+line based, with no parser dependency, as the spec decides, and it reads no container.
 
 * **Lines.** The text is split into lines that keep their own ending (`\r\n`, `\n`, or none for a last line without
-  one). A line not rewrapped is copied with its ending, byte for byte (R12, R13)
-* **Front matter.** A first line of exactly `---` opens front matter, which runs to the next line of `---` or `...`. It
-  is copied as it is. Without a closing line, the whole file is left as it is (R12)
-* **Containers.** Each line is read under the stack of block quotes and list items open at it. A block quote's prefix is
-  `>` with its optional space, as written. A list item's marker is `-`, `+`, `*`, or one to nine digits and `.` or `)`,
-  followed by one to four spaces, and its content column is where its text starts. A line indented to at least that
-  column continues the item. A blank line keeps the item open when the next non-blank line is indented to its column. A
-  non-blank line that is less indented, and that would continue a paragraph of the item, is a lazy continuation line and
-  joins the paragraph (R11)
-* **Where the container rule takes effect.** The rule of requirement 11 that a paragraph in more than two containers
-  is left as it is takes effect when a paragraph opens: its containers are counted there, as the quotes read from the
-  line's prefix plus the list items open at it, and a paragraph above two is kept with its lines and copied when it
-  ends. The count reads a quote indented to an open item's content column as inside that item, whichever line of the
-  item the quote is on, so that a quote, an item and a quote are three. Where the nesting is in doubt, the decision of
-  the spec lets prose stay as written
-* **Left as written.** Inside its containers, a line that opens one of these is copied as it is, with what the block
-  holds: a fence of three or more backticks or tildes, to its closing fence or the end of the container; an indented
-  code block, four or more spaces past the content column, not inside a paragraph; an ATX heading; a paragraph whose
-  next line is a setext underline, with the underline; a thematic break; a table, a line that starts with `|` or a
-  paragraph line followed by a delimiter row, and the lines with a `|` after it to a blank line; a link reference
-  definition, `[label]:`; a footnote definition line, `[^label]:`; an HTML block or comment, a line that starts with `<`
-  and a tag name, `</`, `<!` or `<?`, to a blank line, or for a comment to its `-->`. Any other line that is not prose
-  is also copied (R12)
-* **Paragraphs.** A paragraph is the run of prose lines of one container between the blocks above, blank lines, and the
-  start of another item or quote. A line that ends in a hard break, two or more spaces or a backslash, ends its segment
-  with the break as written, and the next line starts a new segment (R10). Each segment's lines are joined: leading
-  indentation and trailing spaces are dropped at each join and one space is put there. The joined text is rewrapped
-  greedily from the first line's prefix, with each following line given the continuation prefix: the quote's `>` prefix
-  as written, and the item's content column in spaces (R7, R11)
-* **Break points.** The joined text is cut into tokens at single spaces. No token boundary is made inside a code span (a
-  run of N backticks to the next run of exactly N, the run being literal when there is none), inside the destination of
-  a link or image (`](` to its matching `)`), inside an autolink (`<scheme:...>` or `<address@host>`), or inside an
-  inline HTML tag. A run of two or more spaces between words is not a break point either, and is kept as written (R8,
-  R14)
-* **Refused breaks.** A break is not made before a token that, at the start of a line, Markdown would read as the start
-  of a block: a list marker (`-`, `+`, `*`, or one to nine digits and `.` or `)`, followed by a space or the end of the
-  line), `#` up to six times followed by a space or the end, `>`, three or more backticks or tildes, `|`, a thematic
-  break or a setext underline (a token of only `-`, `*`, `_` or `=`), or the start of an HTML block. Nor is a break made
-  after a token that ends in a backslash. The line is broken at the space before instead, and when none is left it goes
-  past the width, as a word longer than the width does (R7, R9)
-* **Endings.** The lines of a rewrapped segment end with the ending of its first line, or `\n` when it has none, and its
-  last line ends as the segment's last line did, so the file ends as it did (R13)
+  one). A line left as it is is copied with its ending, byte for byte, and a part cut from a line ends with that line's
+  ending, or `\n` where the line has none (R12, R13)
+* **The leading characters.** A line's leading characters are its quote markers, its list markers and its indentation,
+  up to its first text character. A part after the first repeats them with each list marker, and the spaces after it,
+  as spaces, so that it lies in the containers of its line (R11). A quote marker that has no space after it and stands
+  before a list marker gives one more space, since a quote marker takes an optional space that the list marker did not
+  give it. A line whose leading characters are not read this way is left as it is: a list marker followed by five or
+  more spaces, and a `>` that follows four or more spaces or a number but `1`, which is a quote only in some contexts
+  and plain text in others, so repeating it could add text
+* **Left as written.** A line is left as it is when it is one of: a line with a tab; a line inside a fence of three or
+  more backticks or tildes, to the closing fence of the container it opened in, which is told by its leading
+  characters, or to the end of the file; a line of an HTML block, from a line that starts with `<` and is no autolink,
+  to its closing string for a comment, a raw text tag, a processing instruction or a declaration, and else to a blank
+  line; a line of a block that holds a table delimiter row between blank lines, and any other line with a pipe outside
+  a code span; an indented line, four spaces or more past any quote markers, that does not follow a line of prose,
+  except a list item or a quote while a list is open and the line is less than four spaces past its content column; an
+  ATX heading; a setext underline or the line it underlines; a thematic break; a link reference or footnote
+  definition; and a front matter block at the top of the file (R12)
+* **Code spans that cross lines.** A line that leaves a code span open, with a run of backticks that has no closing run
+  on it, keeps every line after it, up to the next blank line or the line that starts a list item, from being broken,
+  since the span may close on a later line and which line it closes on cannot be told without reading containers
+* **Where to break.** The line over the width is cut at the last space where the part before it fits, else at the first
+  space after the width. Only a single space is a break, and the spaces of the break are dropped. A space is no break
+  inside a code span, a link or image destination, an autolink, an inline tag or an inline comment (R7, R8). It is no
+  break where the next line would start with a list marker, `#`, `>`, a fence, `|`, a run of `-`, `=`, `_` or `*`, or
+  `<`, nor after a backslash, nor so that the first part would be a lone `#`, setext underline or thematic break
+  (R9). Trailing spaces and a trailing backslash stay on the last part (R10)
 
-A segment rewrapped to the lines it had is the same text, so a file that is already wrapped comes back equal, which is
-what lets the command leave it unwritten and keep its modification time (R2, R13).
+The module is the prototype's approach written as named functions: `splitLines`, `brokenLine`, `breakParts`, `readLead`,
+`breakPoint`, `isBreakAcceptable`, `unbreakableSpaces`, `leftAloneLines` and a `LineReader` class that holds what the
+lines before a line opened: a fence, an HTML block, a code span, a list.
 
-Two readings, logged in `record.md`. First, R9's list is read with its rule, "a character sequence that Markdown reads
-as the start of a block", so a thematic break, a setext underline and the start of an HTML block are refused at a line's
-start too, since each would change the file's meaning. Second, a break is made at a single space only: breaking at a run
-of spaces would remove it, and the join of the next run puts back one space, which may then fit, so the output would
-change when given back, against R14. Keeping the run whole satisfies R7, R8 and R14 together.
+Two readings, logged in `record.md`. First, the exception of R12 for an indented line that is a list item or a quote is
+applied only while a list is open and within its content column, and a `>` after four spaces is left as it is, since the
+command reads no container and must not repeat a `>` that may be text. Second, a line that follows a line that leaves a
+code span open is left as it is up to the next blank line, which keeps the white space of a span that crosses lines.
 
 ### The setting (R6, R23)
 
@@ -140,9 +126,9 @@ They commit with the hooks as before.
 
 ### The documents and the instructions (R19 to R22)
 
-Each Markdown file the unit changes is first rewrapped by the command in a commit of its own, so that the commits of
+Each Markdown file the unit changes is first wrapped by the command in a commit of its own, so that the commits of
 content show only their content, as the spec decides that each file the unit touches is wrapped by the command. The
-unit's `spec.md` is left as approved: a rewrap changes no requirement, and the approved text stays the one approved. Its
+unit's `spec.md` is left as approved: a wrap changes no requirement, and the approved text stays the one approved. Its
 `plan.md` and `record.md` are wrapped by the command with the documents.
 
 ## Files
@@ -157,8 +143,9 @@ unit's `spec.md` is left as approved: a rewrap changes no requirement, and the a
 - `scripts/agentrite-log.mjs`, `scripts/agentrite-approve.mjs`: the width of the entry
 - `templates/project/pre-commit`: new, the hook
 - `templates/project/agentrite.json`: `"wrapWidth": 120`
-- `package.json`: the two new modules in `files`
-- `tests/agentrite-wrap.test.mjs`, `tests/agentrite-wrap-command.test.mjs`, `tests/pre-commit-hook.test.mjs`: new
+- `package.json`: the two new modules in `files`, and `markdown-it` as a devDependency, with `package-lock.json`
+- `tests/agentrite-wrap.test.mjs`, `tests/agentrite-wrap-judge.test.mjs`, `tests/agentrite-wrap-command.test.mjs`,
+  `tests/pre-commit-hook.test.mjs`: new
 - `tests/agentrite-settings.test.mjs`, `tests/agentrite-config.test.mjs`, `tests/installed-kit.mjs`,
   `tests/agentrite-hook.test.mjs`, `tests/agentrite-init.test.mjs`, `tests/agentrite-refresh.test.mjs`,
   `tests/agentrite-record.test.mjs`, `tests/agentrite-log.test.mjs`, `tests/agentrite-approve.test.mjs`,
@@ -170,22 +157,21 @@ unit's `spec.md` is left as approved: a rewrap changes no requirement, and the a
 
 ### The wrapping module
 
-- [x] Write `tests/agentrite-wrap.test.mjs`, a case per rule: a paragraph joined and broken greedily, with a line of
-  exactly the width kept and one over it broken; a word longer than the width alone and unbroken (R7); no break inside a
-  code span, also one of two backticks holding a space, a link or image destination, an autolink and an inline HTML tag,
-  with their spaces kept (R8); no break before `-`, `+`, `*`, `1.`, `1)`, `#`, `>`, a fence, `|`, `---`, `===` or
-  `<div`, nor after a token ending in `\`, each breaking at the space before, and a line going past the width when no
-  space is left (R9); hard breaks by two spaces and by a backslash kept and not joined across (R10); list items of each
-  marker, ordered numbers kept, continuation at the content column, lazy continuation lines, nested lists and quotes,
-  quotes with and without the space after `>` (R11); each block of R12 left byte for byte, an unclosed front matter and
-  an unknown line among them (R12); `\r\n` and `\n` kept per line, new breaks taking the first line's ending or `\n`, a
-  file without a final ending (R13); a run of two spaces kept and not broken at; idempotence over every case's output
-  and over each of this repository's Markdown files, and a file already wrapped returned equal (R14) (R24)
-  The cases of requirement 11 on nesting are told apart in pairs: a paragraph in three containers is returned byte for
-  byte, and the same layout with one container less, such as a quote after an item that has ended, wraps with its prefix
-  kept. A case that is left as written has its neighbour that is supported, so that a test of the skip cannot pass
-  because everything around it is skipped as well
+- [x] Write `tests/agentrite-wrap.test.mjs`, a case per rule of R7 to R14: a line cut at the last space that fits, a
+  line
+  of exactly the width kept, lines never joined, a word longer than the width alone (R7); no break inside a code span,
+  one not closed on its line, a link or image destination, an autolink, an inline tag and a comment (R8); no break
+  before a block start, nor after a backslash, at an earlier space, and past the width when none is left (R9); hard
+  breaks kept at the end of the last part (R10); the leading characters of each kind of list item and quote, the
+  layouts that the reviews of this unit found, and a line that is left as it is because its leading characters are not
+  read (R11); each block of R12 left byte for byte and its neighbour broken, so that a skip cannot pass because
+  everything around it is skipped; the line endings and the final ending (R13); idempotence of every case's output and
+  of this repository's Markdown (R14) (R24)
 - [x] Write `scripts/agentrite-wrap.mjs` by the approach until the tests pass (R7 to R14, R24)
+- [x] Add `markdown-it` as a pinned devDependency, with `package-lock.json` in step, and write
+  `tests/agentrite-wrap-judge.test.mjs`, the judge of R24: fixed documents and documents generated from a fixed seed
+  render the same before and after, in CommonMark mode with tables and with white space collapsed, and are stable on a
+  second pass. The package's `files` names neither `markdown-it` nor the test (R24)
 
 ### The setting
 
@@ -203,14 +189,14 @@ unit's `spec.md` is left as approved: a rewrap changes no requirement, and the a
 
 - [x] Write `tests/agentrite-wrap-command.test.mjs`. For `parseWrapArgs`: an unknown option, `--check` twice, a file
   twice and a file not ending in `.md` throw the form, and the command run with each ends with `2` and prints it (R4).
-  Run in a git repository: a named file rewrapped in place with `wrapped <path>`, an unchanged one not written and its
+  Run in a git repository: a named file wrapped in place with `wrapped <path>`, an unchanged one not written and its
   modification time kept, nothing printed and `0` when none changes (R2); with no file named, from a subdirectory, the
-  staged `.md` files rewrapped from the top and a staged file of another kind and a deleted one left, nothing staged
+  staged `.md` files wrapped from the top and a staged file of another kind and a deleted one left, nothing staged
   (R1, R2); `--check` printing `would change` and the closing line with `1`, and nothing with `0` (R3); `--check`
   judging the index when the staged and work tree versions differ, either way (R1, R3); a named and a staged symbolic
   link, and a file under a symbolic link to a directory, ending with `1` with nothing written; a file that cannot be
   read ending with `1` before any other is written (R4); outside a git repository, `1` with what git said with no file
-  named, and the named file rewrapped (R5); the width from `wrapWidth`, from the directory named when files are named
+  named, and the named file wrapped (R5); the width from `wrapWidth`, from the directory named when files are named
   and from the top when none is, the default without the file, and a bad value and a file that is not JSON refused with
   `1` (R6) (R24)
 - [x] Write `scripts/agentrite-wrap-command.mjs` and `wrap` in `scripts/agentrite.mjs`, add `wrap` to `COMMANDS`, and

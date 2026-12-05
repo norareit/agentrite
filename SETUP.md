@@ -466,12 +466,12 @@ The default file, which `npx agentrite config` writes, and `npx agentrite init c
   model server" in `SANDBOX.md` says. It is `false` in the file `config` and `init` write, and a project that uses a
   local model server sets it to `true`. It is read at each start of the sandbox, so a change holds from the next start,
   with no rebuild of the image. It has no effect outside the sandbox
-* `wrapWidth` is the width `npx agentrite wrap` wraps Markdown at, and the `pre-commit` hook checks it at, a whole
-  number of 100 or more. It is `120` in the file `config` and `init` write, and where the key is missing the command and
-  the hook use `120`, so a project set up before the key needs no change and `refresh` does not add it. A value that is
-  not a whole number of 100 or more, as `99` or `"120"`, is refused by every command that reads the whole file, and by
-  `wrap`, naming the file and the key. It is read when the command runs, and the entries that `log`, `approve`, `cancel`
-  and `complete` write are wrapped at it
+* `wrapWidth` is the width above which `npx agentrite wrap` breaks a line of Markdown prose, and the `pre-commit` hook
+  checks it at, a whole number of 100 or more. It is `120` in the file `config` and `init` write, and where the key is
+  missing the command and the hook use `120`, so a project set up before the key needs no change and `refresh` does not
+  add it. A value that is not a whole number of 100 or more, as `99` or `"120"`, is refused by every command that reads
+  the whole file, and by `wrap`, naming the file and the key. It is read when the command runs, and the entries that
+  `log`, `approve`, `cancel` and `complete` write are wrapped at it
 * `orchestrator` names the definition that `agentrite orchestrate` runs, or holds `false` for a project that does not
   use the orchestrator, which `init --no-orchestrator` writes. It is `false` or a path, not a string that says `false`.
   The file `config` and `init` write names the kit's default definition, and a project that wants another copies it and
@@ -524,8 +524,9 @@ A setting is changed by editing the file by hand. What to run afterwards:
 * `defaultBranch`: nothing
 * `bell`: nothing. It holds from the next start of the sandbox
 * `modelServer`: nothing. It holds from the next start of the sandbox
-* `wrapWidth`: nothing. It holds from the next run of `npx agentrite wrap`, and the files already wrapped at the old
-  width are rewrapped by it when it is next run on them
+* `wrapWidth`: nothing. It holds from the next run of `npx agentrite wrap`. A narrower width makes it break the lines of
+  files wrapped at the old width that are now too long, when it is next run on them, and a wider one leaves them as
+  they are, since the command joins no lines
 
 * `orchestrator`: nothing. It holds from the next run of `agentrite orchestrate`
 * A harness added to `harnesses`: `npx agentrite refresh` writes its wrappers. The wrapper directories that the

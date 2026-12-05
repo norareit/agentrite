@@ -8,7 +8,7 @@ Every command a project that installed the kit runs, each with every argument, o
 | `npx agentrite init`                                                                                                                                          | Sets a project up again from its `agentrite.json`              | [agentrite init](#agentrite-init)               |
 | `npx agentrite config`                                                                                                                                        | Writes the default `agentrite.json` into a project             | [agentrite config](#agentrite-config)           |
 | `npx agentrite refresh`                                                                                                                                       | Brings the kit's files in a project up to date                 | [agentrite refresh](#agentrite-refresh)         |
-| `npx agentrite wrap [--check] [<file>...]`                                                                                                                    | Rewraps the prose of Markdown files to a set width             | [agentrite wrap](#agentrite-wrap)               |
+| `npx agentrite wrap [--check] [<file>...]`                                                                                                                    | Breaks the lines of Markdown prose that are too long           | [agentrite wrap](#agentrite-wrap)               |
 | `npx agentrite roles [--json]`                                                                                                                                | Lists the roles of the project                                 | [agentrite roles](#agentrite-roles)             |
 | `npx agentrite units [<number>] [--open \| --status <status>] [--kind <kind>] [--limit <count>] [--json]`                                                     | Lists the units of `changes/`, with their status               | [agentrite units](#agentrite-units)             |
 | `npx agentrite log <unit> --author <author> [--role <role>] --text <text> (--message <subject> \| --no-commit)`                                               | Writes an entry of `## Log` in a unit's `record.md`            | [agentrite log](#agentrite-log)                 |
@@ -287,10 +287,10 @@ settings" and "Replacing a role or the standards" in `SETUP.md`.
 npx agentrite wrap [--check] [<file>...]
 ```
 
-Rewraps the prose of Markdown files to the width that `wrapWidth` in `agentrite.json` sets, and prints each file it
-wrote. With `--check` it writes nothing and says which files it would change. It reads the files and changes whitespace
-only: it does not change the words, the order of anything, or the spaces inside a line other than at the line breaks it
-makes.
+Breaks the lines of prose in Markdown files that are longer than the width that `wrapWidth` in `agentrite.json` sets,
+and prints each file it wrote. With `--check` it writes nothing and says which files it would change. It changes
+whitespace only: it does not change the words, the order of anything, or the spaces inside a line other than at the
+breaks it makes. It joins no lines, so a line that is short enough stays as it is, however it was wrapped.
 
 | Argument or option | What it is                                                                                         |
 |--------------------|----------------------------------------------------------------------------------------------------|
@@ -320,31 +320,35 @@ The width:
   top of the work tree when none is, which is where the hook reads it. A value that is not a whole number of 100 or
   more, or a file that is not valid JSON, ends the command with `1`, naming the file and, for a value, the key
 
-What it rewraps:
+What it breaks:
 
-* Paragraphs, the text of list items and the text of block quotes. The lines of a paragraph are joined and broken again,
-  greedily, so that no line is longer than the width where a break is possible. A word that is longer than the width
-  stands on a line of its own and is not cut
-* A line break is made at a single space only. It is not made inside an inline code span, inside the destination of a
-  link or an image, or inside an inline HTML tag, and a run of two or more spaces is kept as written
+* Each line of prose that is longer than the width, at a space, and no other line. A line is cut at the last space where
+  the part before it fits the width, and the rest is cut again in the same way while it is too long. The spaces at a
+  break are dropped. A word that is longer than the width stands on a line of its own and is not cut
+* A break is made at a single space only. It is not made inside an inline code span, inside the destination of a link
+  or an image, inside an autolink, or inside an inline HTML tag, and the spaces there are kept as written. A code span
+  that is not closed on its line keeps the spaces after its opening, and the lines after a line that leaves one open
+  are not broken up to the next blank line
 * A break is not made where the next line would start with what Markdown reads as the start of a block: a list marker, a
-  `#`, a `>`, a code fence, a table pipe, a thematic break, a setext underline, a link reference definition or the start
-  of an HTML block. Nor is one made after a backslash, which would make a hard break. The line is broken at an earlier
-  space, and when there is none it goes past the width
-* A line that ends with a hard break, two or more spaces or a backslash, ends there still: the paragraph is not joined
-  across it
-* A list item keeps its marker, its numbering and its indentation, and the lines after its first are indented to the
-  column where its text starts. A block quote keeps its `>` prefix. A list or a quote inside a list item or a quote is
-  rewrapped at its own indentation. A paragraph in more than two quotes and list items, or in a mixture of them that the
-  command does not read the same way on a second pass, is left as it is
-* The line endings of a file are kept, a new break taking the ending of the paragraph's first line, or `\n` where that
-  line has none, and so is whether the file ends in one. A file whose text would not change is not written, so its
-  modification time stays
+  `#`, a `>`, a code fence, a table pipe, a thematic break, a setext underline or an HTML tag. Nor is one made after a
+  backslash, which would make a hard break, or so that the first part would read as a heading or a thematic break. The
+  line is broken at an earlier space, and when there is none it goes past the width
+* A line that ends with a hard break, two or more spaces or a backslash, keeps it at its end, on the last part of the
+  line, and the other parts have none
+* A part after the first has the leading characters of its line: its quote markers and its indentation, with each list
+  marker and the spaces after it as the same number of spaces. It therefore lies in the containers its line lies in,
+  and the command reads no container. A line whose leading characters it does not read this way is left as it is, as
+  are a list marker followed by five or more spaces, and a `>` after four spaces or after a number other than `1`
+* The line endings of a file are kept, a part ending with the ending of its line, or `\n` where that line has none, and
+  so is whether the file ends in one. A file whose text would not change is not written, so its modification time stays
 * Running the command again on its output changes nothing
 
-What it leaves as it is, byte for byte: fenced code blocks, indented code blocks, headings, tables, thematic breaks,
-link reference definitions, footnote definition lines, HTML blocks and comments, the front matter at the top of a file,
-and any line it does not recognise as prose. The lines it leaves as they are can be longer than the width.
+What it leaves as it is, byte for byte: fenced code blocks, fenced by backticks or tildes, indented code blocks, and
+any indented line after a blank line that is not a list item or a quote, headings of either kind and the underline of a
+setext heading, thematic breaks, link reference definitions, footnote definition lines, HTML lines and comments, the
+front matter at the top of a file, any line that holds a tab, and tables: every line of a block of lines that holds a
+table delimiter row, and every other line with a pipe outside an inline code span. A line it does not recognise as
+prose is left as it is too. The lines it leaves as they are can be longer than the width.
 
 What it prints:
 
@@ -470,7 +474,7 @@ branch checked out is a variant's, and the text:
 ```
 
 The entry is wrapped by the rules of [agentrite wrap](#agentrite-wrap), at the `wrapWidth` of `agentrite.json`: its
-words are joined and broken again at spaces, with each line after the first indented by two spaces, so that `record.md`
+line is broken at spaces, with each line after the first indented by two spaces, so that `record.md`
 is as `npx agentrite wrap --check` leaves it. A word longer than a line is not broken. An entry is supported while its
 opening, through the role, fits on one line at `wrapWidth`, which a `wrapWidth` of 100 or more gives for any usual name
 of a harness and a model, since `complete` reads the opening of a review's entry on its first line. The command writes
