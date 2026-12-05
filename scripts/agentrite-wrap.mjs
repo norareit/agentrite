@@ -38,7 +38,7 @@ const ITEM_ANY_WITH_CODE =
   /^(?:> ?)* {0,3}(?:[-+*]|\d{1,9}[.)])(?:(?: {1,4}| *> {0,4})(?:[-+*]|\d{1,9}[.)]))*(?: {5}| *> {5})/;
 
 /** An item that interrupts a paragraph and holds a quote that starts with indented code. */
-const ITEM_QUOTED_CODE = /^ {0,3}(?:[-+*]|1[.)]) +> {5}/;
+const ITEM_QUOTED_CODE = /^ {0,3}(?:[-+*]|1[.)])(?: {1,4}(?:[-+*]|\d{1,9}[.)]))* +> {5}/;
 
 /** A line that begins with a list marker and then a quote marker or another list marker. */
 const NESTED_MARKER = /^[ >]*(?:[-+*]|\d{1,9}[.)])(?: {1,4}(?:[-+*]|\d{1,9}[.)]|>)|>)/;
