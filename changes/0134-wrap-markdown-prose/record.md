@@ -180,5 +180,42 @@ timestamp: 2026-12-04T21:10:00Z
   requirement 24 asks for tests with it. A throwaway version of the approach, run over the Markdown of this repository
   and over 100000 generated documents, changed none of their renderings and was stable on a second pass. The earlier
   limitation on the nesting is gone. The findings S5 to S10 are settled by it. The status is `in-progress`
+- 2026-12-05T13:48:00Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, built the break-only design of the
+  rewritten spec. The old module and its reader of containers are replaced by `scripts/agentrite-wrap.mjs`, which breaks
+  a line of prose over the width at a space, never joins lines, and gives each part the leading characters of its line
+  with list markers as spaces. The files of the command are unchanged, since `wrapMarkdown(text, width)` keeps its form,
+  and the record commands already shared it at the project's `wrapWidth`, so no test expected a join. `plan.md` is
+  updated in place to the new design. `markdown-it` 15.0.3 is added as an exact devDependency, and `package-lock.json`
+  changes with `package.json`, the only reading that works. The package's `files` names neither it nor the judge test,
+  which `tests/package-documents.test.mjs` checks.
+- 2026-12-05T13:48:01Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, built these readings, which the
+  spec leaves to the code and which are not put to the human. First, an indented line after a blank line is read as a
+  list item or a quote only while a list is open and the line is under four spaces past the outermost item's content
+  column, and any other is left as it is, as is a `>` that follows four spaces or a number other than `1`, because a `>`
+  repeated on a part may be text. Second, a line that leaves a code span open keeps the lines after it, up to a blank
+  line or the line that starts a list item, from being broken, since the span may close on a later one. Third, a fence
+  is closed only by a fence with the same leading characters as its opener, so a fence in a container that ended stays
+  open and its lines are left. Fourth, only a single space is a break, so a run of two or more spaces is never dropped
+  or split, and a break is not made so that the first part is a lone `#`, a setext underline or a thematic break. Fifth,
+  an unreadable line, one with a tab or a list marker followed by five spaces, may still open a fence or an HTML block,
+  whose lines are then left.
+- 2026-12-05T13:48:02Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, checked the module against the
+  judge. `tests/agentrite-wrap-judge.test.mjs` renders the fixed documents of the reviews and 6000 documents generated
+  from the seed 7 before and after, at widths 40 to 120, and finds the same rendering and a stable output. One-off runs
+  of the same generator over 150000 documents for each of the seeds 1 to 6 found no difference. A second generator, with
+  24 kinds of leading characters, hard breaks, tables, definitions and fences, found none in 100000 to 300000 documents
+  for each of about 20 seeds. With raw HTML blocks, comments and processing instructions added to it, a run of 300000
+  documents finds a difference in about one of 60000: an HTML block opened inside a list item that holds a comment or a
+  raw text tag that closes later. That is a known limit, and no document of this repository has it. The module was also
+  run over the 412 Markdown files of the repository at 120: no rendering changed, none was unstable, and no line with a
+  pipe changed. Ten files would change, and 48 of the 297 lines over 120 would be broken, the others being table rows,
+  headings and the like. Nothing was written into the repository's files.
+- 2026-12-05T13:48:03Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, ran `npm test` on `b34ddb2`: 2576
+  tests, 2572 passed, 0 failed and 4 skipped, and `npm run check-changes` passed. The documents `COMMANDS.md`,
+  `SETUP.md`, `CONTRIBUTING.md` and `plan.md` say that the command breaks lines and joins none. Checked for the words
+  reflow, rewrap, join and greedy: the remaining uses in `COMMANDS.md` and `SETUP.md` are of the entries that
+  `agentrite log` reads, of a hook's rewriting of itself, and of folded lines of the settings, which are other things.
+  `process.md`, `AGENTS.md`, `README.md`, `SANDBOX.md` and `WORKFLOWS.md` needed no change. The review of this change is
+  not made here, and the status stays `in-progress`.
 
 ## Amendments
