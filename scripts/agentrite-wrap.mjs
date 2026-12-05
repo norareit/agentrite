@@ -613,7 +613,7 @@ class LineReader {
 
   /** Whether the line starts an item, bullet or 1, in the open list's item, indented past three but within it. */
   #startsNestedItem(line) {
-    return this.#isTextInItem(line) && /^ *(?:[-+*]|1[.)])(?: |$)/.test(line);
+    return this.#isTextInItem(line) && /^ *(?:[-+*] +\S|1[.)](?: +\S|$))/.test(line);
   }
 
   /** Whether an unread line, indented four spaces past its quotes, is code, by what is known of the lines above. */
