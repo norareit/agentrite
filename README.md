@@ -5,7 +5,8 @@
 A kit for running coding agents by a fixed process.
 
 The shared instructions and tooling that coding agents work under, in one place so that an improvement is made once
-rather than once per project. Projects install it as the npm package `agentrite` and keep only what is specific to them.
+rather than once per project. Projects install it as the npm package `agentrite` and keep only what is
+specific to them.
 
 By default the kit holds:
 
@@ -13,8 +14,8 @@ By default the kit holds:
 * four opinionated roles, the specifier, the planner, the implementer and the reviewer, each a file under `roles/`
 * the memory, the units under `changes/`: each change's spec, plan, decisions and record, committed, so that every
   machine and every harness reads the same context
-* the orchestrator, `agentrite orchestrate`: it takes an approved unit through its roles, each step in a harness and on
-  a model of its own
+* the orchestrator, `agentrite orchestrate`: it takes an approved unit through its roles, each step in a harness and
+  on a model of its own
 * the sandbox, a container that an agent runs in
 * the standards, in `standards.md`: the rules on how text, documentation, commits, code and tests are written
 
@@ -24,8 +25,8 @@ A project can add roles of its own as well. See [Adding a role](SETUP.md#adding-
 
 ## The name
 
-A rite is a prescribed way of doing something, and that is what this kit is at its core. `process.md` lays down how a
-change is specified, planned, recorded and frozen, and the roles and the sandbox exist so that agents follow it.
+A rite is a prescribed way of doing something, and that is what this kit is at its core. `process.md` lays down how
+a change is specified, planned, recorded and frozen, and the roles and the sandbox exist so that agents follow it.
 
 The name reads three ways, and all three are meant:
 
@@ -67,9 +68,9 @@ npm install --save-dev agentrite
 npx agentrite init claude opencode
 ```
 
-Commit what the two wrote on the default branch, the dependency in `package.json` and `package-lock.json` and the files
-`init` wrote, once `git status` shows nothing else. The sandbox works on a clone of what is committed, and without them
-the clone has neither the kit nor the project's settings:
+Commit what the two wrote on the default branch, the dependency in `package.json` and `package-lock.json` and the
+files `init` wrote, once `git status` shows nothing else. The sandbox works on a clone of what is committed, and
+without them the clone has neither the kit nor the project's settings:
 
 ```sh
 git status
@@ -142,13 +143,13 @@ A change is worked as a unit, a directory under `changes/`, by four roles in thi
 | Implementer | An approved unit and its plan | The implementation, with the plan ticked and the record kept         |
 | Reviewer    | An implemented unit           | Its findings, which it returns and does not apply                    |
 
-A task has no plan, and a bug may have none, which its record then says; the implementer is given such a unit without
-one. The rules each role works by are in `process.md`, the project's standards and the role's own file: the kit's
-`standards.md` and the files under `roles/`, unless the project replaced them.
+A task has no plan, and a bug may have none, which its record then says; the implementer is given such a unit
+without one. The rules each role works by are in `process.md`, the project's standards and the role's own file: the
+kit's `standards.md` and the files under `roles/`, unless the project replaced them.
 
-Each of the four roles covers one stage of the process and moves the unit through the statuses. A project can add roles
-that run just before or just after one of the four, within its stage, and that move it through none. See [Adding a
-role](SETUP.md#adding-a-role).
+Each of the four roles covers one stage of the process and moves the unit through the statuses. A project can add
+roles that run just before or just after one of the four, within its stage, and that move it through none. See
+[Adding a role](SETUP.md#adding-a-role).
 
 A unit moves through these statuses, as `process.md` gives them:
 
@@ -173,14 +174,15 @@ The writers current workflow:
 2. Read the `spec.md` that comes out of this, ask for a few clarifications or corrections if necessary and approve it
 3. Run the `sandbox.sh 0007` where `0007` is the change number. This cuts the branch and starts the container
 4. Run Claude Code with Opus as the `planner` role and ask it to create a plan for feature 0007
-5. Run Claude Code with Sonnet or OpenCode with Qwen 3.8 27b as the `implementer` role and ask it to implement the plan
+5. Run Claude Code with Sonnet or OpenCode with Qwen 3.8 27b as the `implementer` role and ask it to implement the
+   plan
 6. Run OpenCode with GPT Sol as the `reviewer` role and ask it to review the code
 7. Reopen Claude (`claude -c`) and ask the implementer to check the review and see which changes need to be made
 8. Repeat step 6 and 7 until no more issues arise
-9. Exit the container. This will fast-forward the branch on the host to the one from the container (which was a separate
-   checkout!). At this point it is up to you how to handle the rest. You can create a pull request and check the changes
-   yourself, or you can simply set the change `implemented` by running `npx agentrite complete` on its branch and merge
-   it back to the default branch
+9. Exit the container. This will fast-forward the branch on the host to the one from the container (which was a
+   separate checkout!). At this point it is up to you how to handle the rest. You can create a pull request and check
+   the changes yourself, or you can simply set the change `implemented` by running `npx agentrite complete` on its
+   branch and merge it back to the default branch
 
 ## The documents
 
@@ -212,7 +214,7 @@ The writers current workflow:
 | `package.json`       | The package's name, its version and the commands it installs                              |
 | `roles/`             | The specifier, planner, implementer, reviewer and review-merger instructions              |
 | `templates/changes/` | The starting `spec.md`, `plan.md` and `record.md` for a change unit                       |
-| `templates/project/` | The files `agentrite init` writes, its two git hooks among them, and `config`'s           |
+| `templates/project/` | The files `agentrite init` writes, its two git hooks among them, and `config`'s       |
 | `scripts/`           | `check-changes.mjs`, the freeze check, and the `agentrite` command                        |
 | `container/`         | The agent sandbox: image, entrypoint, egress proxy, Compose file, wrapper, commit checker |
 

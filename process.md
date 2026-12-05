@@ -9,18 +9,18 @@ How text, documentation, commits, code and tests are written is in the project's
 
 ### Where instructions belong
 
-Agent memory stays on the machine it was written on. Record what would help on another machine, such as a preference, a
-convention, a correction or a lesson from debugging, in a committed instruction file. Keep in memory only what holds for
-one machine, such as a local preview URL or a locally broken tool. Move a memory that turns out to hold everywhere into
-the committed files, and delete it from memory. When in doubt, commit it.
+Agent memory stays on the machine it was written on. Record what would help on another machine, such as a
+preference, a convention, a correction or a lesson from debugging, in a committed instruction file. Keep in memory
+only what holds for one machine, such as a local preview URL or a locally broken tool. Move a memory that turns out
+to hold everywhere into the committed files, and delete it from memory. When in doubt, commit it.
 
 A project's `AGENTS.md` repeats nothing the kit's files state.
 
 ### Verifying reported problems
 
-The agent's shell may run in a sandbox, not on the developer's machine: servers started there are out of reach of the
-developer's browser, and commands the developer runs with a `!` prefix run there too. What the agent measures there,
-such as a `curl` returning 200, says nothing about what the developer sees.
+The agent's shell may run in a sandbox, not on the developer's machine: servers started there are out of reach of
+the developer's browser, and commands the developer runs with a `!` prefix run there too. What the agent measures
+there, such as a `curl` returning 200, says nothing about what the developer sees.
 
 * When a reported problem does not reproduce, do not answer with measurements from the agent's own environment
 * Observe the developer's own browser or ask for the exact error text before forming a theory about the cause
@@ -37,8 +37,8 @@ such as a `curl` returning 200, says nothing about what the developer sees.
       answered or done, and where a choice is asked for, the options, with the one the agent recommends marked
     * The prose above the list explains, and neither asks nor restates what the list asks
     * A message that needs nothing of the human has neither
-    * The rule is on messages, in a session and in the last message of a run without a session, and not on the documents
-      an agent writes, such as a spec or a record
+    * The rule is on messages, in a session and in the last message of a run without a session, and not on the
+      documents an agent writes, such as a spec or a record
 
 ### Commits
 
@@ -50,31 +50,31 @@ such as a `curl` returning 200, says nothing about what the developer sees.
 
 ## Changes
 
-Each unit has a directory of its own in `changes/`, named `<number>-<kebab-name>`, whatever harness drives the work. The
-number has four digits and is one more than the highest number in the name of any directory there, of any kind.
+Each unit has a directory of its own in `changes/`, named `<number>-<kebab-name>`, whatever harness drives the work.
+The number has four digits and is one more than the highest number in the name of any directory there, of any kind.
 Directories under an older naming are left as they are, so that references to them still resolve.
 
 An agent asked which units are open, or a unit's status, runs `npx agentrite units --open` or
 `npx agentrite units <number>` rather than reading the records.
 
 The human's approval of a unit, its cancellation and its setting to `implemented` are recorded by
-`npx agentrite approve <unit>`, `npx agentrite cancel <unit> --reason <text>`, with `--by <unit>` when another unit did
-the work or made it moot, and `npx agentrite complete <unit>`. An agent runs one only when the human made that decision,
-for a cancellation on the branch they chose, and asked for it to be recorded, and never on its own judgement. It writes
-the reason of a cancellation in its own words.
+`npx agentrite approve <unit>`, `npx agentrite cancel <unit> --reason <text>`, with `--by <unit>` when another unit
+did the work or made it moot, and `npx agentrite complete <unit>`. An agent runs one only when the human made that
+decision, for a cancellation on the branch they chose, and asked for it to be recorded, and never on its own
+judgement. It writes the reason of a cancellation in its own words.
 
 Each unit has a `record.md`, started like its other documents from the kit's `templates/changes/`. A feature
 **requires** a `spec.md` and a `plan.md` before it is implemented, a bug **requires** a `spec.md` and has a `plan.md`
 only when the fix takes more than a couple of steps, and a task may have only the record.
 
 * `spec.md` states what should be true, and holds no file paths or task order
-    * The human may refer to item *n* of a spec's "Beyond the request" as `BTR<n>`, such as `BTR2`: an item of the spec
-      of the unit under discussion, never one of a `**Needed from you**` list
+    * The human may refer to item *n* of a spec's "Beyond the request" as `BTR<n>`, such as `BTR2`: an item of the
+      spec of the unit under discussion, never one of a `**Needed from you**` list
 * `plan.md` states how the work is done
 * `record.md` states what happened
 
-The frontmatter of `record.md` is that of its template: `kind`, `status` and `timestamp` are required, and `supersedes`
-names the older unit a unit replaces.
+The frontmatter of `record.md` is that of its template: `kind`, `status` and `timestamp` are required, and
+`supersedes` names the older unit a unit replaces.
 
 Every entry under `## Log` and under `## Amendments` of `record.md` is a list item, written as these two are:
 
@@ -96,19 +96,19 @@ Every entry under `## Log` and under `## Amendments` of `record.md` is a list it
 * In `templates/changes/record.md` the brackets around who made the entry are written as they are, and its other
   brackets mark what is to be filled in
 
-The entries of a section follow one another with no blank line between them, and a new one goes directly after the last
-of its section.
+The entries of a section follow one another with no blank line between them, and a new one goes directly after the
+last of its section.
 
-Every entry of `## Log` is written with `npx agentrite log <unit> --author <author> [--role <role>] --text <text>`, with
-`--message <subject>` to commit it alone or `--no-commit` to commit it with other changes, by an agent and by the human
-alike, but for those that `approve`, `cancel` and `complete` write. `<author>` is what goes in the square brackets. The
-command adds the timestamp, `as the <role>` and, on a variant's branch, the variant's phrase, so the text holds none of
-them. An entry of `## Amendments` is written by hand, and names the variant as above.
+Every entry of `## Log` is written with `npx agentrite log <unit> --author <author> [--role <role>] --text <text>`,
+with `--message <subject>` to commit it alone or `--no-commit` to commit it with other changes, by an agent and by the
+human alike, but for those that `approve`, `cancel` and `complete` write. `<author>` is what goes in the square
+brackets. The command adds the timestamp, `as the <role>` and, on a variant's branch, the variant's phrase, so the
+text holds none of them. An entry of `## Amendments` is written by hand, and names the variant as above.
 
-A unit that is built goes through `draft`, `approved`, `in-progress` and `implemented`, in that order, and may instead
-end as `cancelled` from any of the first three. `approved` says the human approved the spec, or for a task its record.
-An approved unit may be built: a task always, a bug with a `plan.md` or a log entry that it needs no plan, and a feature
-with a `plan.md`. Nobody approves a plan.
+A unit that is built goes through `draft`, `approved`, `in-progress` and `implemented`, in that order, and may
+instead end as `cancelled` from any of the first three. `approved` says the human approved the spec, or for a task
+its record. An approved unit may be built: a task always, a bug with a `plan.md` or a log entry that it needs no
+plan, and a feature with a `plan.md`. Nobody approves a plan.
 
 A unit may be set to `implemented`, whether built by hand or by the orchestrator, once:
 
@@ -117,44 +117,45 @@ A unit may be set to `implemented`, whether built by hand or by the orchestrator
   any since touches a file outside the unit's directory under `changes/`. The entries of a variant's run name the
   variant, and those of the unit's branch name none
 * That review lists no blocking finding still open
-* Every proposed decline of the run has the human's decision, and a finding decided to be fixed was reviewed after the
-  decision
+* Every proposed decline of the run has the human's decision, and a finding decided to be fixed was reviewed after
+  the decision
 * Every task in `plan.md` is ticked, where the unit has one
 
-The role files give the forms of the entries of a review, a proposed decline and its decision. A finding accepted and
-fixed needs no decision of the human, since the review after the fix verifies it. A finding blocks in exactly two cases:
+The role files give the forms of the entries of a review, a proposed decline and its decision. A finding accepted
+and fixed needs no decision of the human, since the review after the fix verifies it. A finding blocks in exactly two
+cases:
 
-* A requirement in `spec.md` is false, under the usage the spec says the unit supports and the threat model it states.
-  One that fails only outside that usage is not false
-* A rule in `process.md` or in the project's standards is broken, and no decision in `spec.md` or `record.md` records an
-  exception to it
+* A requirement in `spec.md` is false, under the usage the spec says the unit supports and the threat model it
+  states. One that fails only outside that usage is not false
+* A rule in `process.md` or in the project's standards is broken, and no decision in `spec.md` or `record.md`
+  records an exception to it
 
-Every other finding does not block, and neither does a limitation recorded as a decision. Remove a task that will not be
-done, recording the reason in `record.md`, rather than leaving its box open. Once implemented, `spec.md` and `plan.md`
-are frozen. Log later small corrections under `## Amendments` in `record.md`, with the timestamp, change, and reason.
-For a correction that would make the original record misleading, create a new unit and set `supersedes:` to the old
-directory.
+Every other finding does not block, and neither does a limitation recorded as a decision. Remove a task that will
+not be done, recording the reason in `record.md`, rather than leaving its box open. Once implemented, `spec.md` and
+`plan.md` are frozen. Log later small corrections under `## Amendments` in `record.md`, with the timestamp, change,
+and reason. For a correction that would make the original record misleading, create a new unit and set
+`supersedes:` to the old directory.
 
-An `implemented` unit is never cancelled: undoing its work is a new unit whose `supersedes` names it. A cancelled unit
-is frozen as an implemented one is, and what is recorded after the cancellation goes under `## Amendments`. It is never
-set back to an earlier status, and taking its idea up again is a new unit whose `supersedes` names it.
+An `implemented` unit is never cancelled: undoing its work is a new unit whose `supersedes` names it. A cancelled
+unit is frozen as an implemented one is, and what is recorded after the cancellation goes under `## Amendments`. It is
+never set back to an earlier status, and taking its idea up again is a new unit whose `supersedes` names it.
 
 Before submitting work, commit it and run the change check, the kit's `scripts/check-changes.mjs`, by the command the
-project gives it. A frozen unit is never deleted. The default branch is the one `agentrite.json` at the project's root
-names as `defaultBranch`.
+project gives it. A frozen unit is never deleted. The default branch is the one `agentrite.json` at the project's
+root names as `defaultBranch`.
 
-A review's findings are saved in full in the ignored `.reviews/<unit-directory>/`, where `<unit-directory>` is the name
-of the unit's directory without `changes/`, as `.reviews/0012-export-to-csv/`. `record.md` holds the outcome of each
-finding, not the review: as log entries while the unit is not frozen, and as amendments once it is.
+A review's findings are saved in full in the ignored `.reviews/<unit-directory>/`, where `<unit-directory>` is the
+name of the unit's directory without `changes/`, as `.reviews/0012-export-to-csv/`. `record.md` holds the outcome of
+each finding, not the review: as log entries while the unit is not frozen, and as amendments once it is.
 
 Every file of a review there, whichever role saves it, opens with YAML frontmatter that holds `harness`, `model`,
 `variant`, empty on the unit's branch and in a review of no unit, `commit`, the commit reviewed, and `kind`, which is
 `full`, `delta` or `merged`. A delta review holds `from`, the commit it was compared against, a source review
-`merging: true`, and a merged review `sources`, the names of the files of its source reviews, with the commit its record
-entry names as `commit`. The file is named `<prefix>-<instant>-<model>.md`, with `--<name>` before `.md` on a variant's
-branch. `<prefix>` is the one the role's file gives, `<instant>` is the output of `date -u +%Y-%m-%dT%H%M%SZ` run when
-the file is saved, and `<model>` is the id of the model that wrote the review, with each `/` and each run of `-` written
-as one `-`.
+`merging: true`, and a merged review `sources`, the names of the files of its source reviews, with the commit its
+record entry names as `commit`. The file is named `<prefix>-<instant>-<model>.md`, with `--<name>` before `.md` on a
+variant's branch. `<prefix>` is the one the role's file gives, `<instant>` is the output of
+`date -u +%Y-%m-%dT%H%M%SZ` run when the file is saved, and `<model>` is the id of the model that wrote the review,
+with each `/` and each run of `-` written as one `-`.
 
 A unit may be worked on in more than one variant, each a run of the unit on a branch of its own. A branch whose name
 holds `--` is a variant's, and the variant's name is what follows the last `--`, as `opus` for
@@ -174,14 +175,14 @@ exception is a cancellation, which is made on the branch the developer is on, th
 both, at any status a unit is cancelled from. The developer merges or deletes the unit's branch with git, and the
 cancellation does neither.
 
-The unit's branch is cut from the head of the default branch when work starts after the approval: with the planning of a
-feature or a bug, and with the work of a task. Its name is the prefix of the unit's commits and its directory name, as
-`feature-0012-export-to-csv`. A unit run of the sandbox cuts it, and a session on the host cuts it itself. Commit the
-change documents first, then the implementation.
+The unit's branch is cut from the head of the default branch when work starts after the approval: with the planning
+of a feature or a bug, and with the work of a task. Its name is the prefix of the unit's commits and its directory
+name, as `feature-0012-export-to-csv`. A unit run of the sandbox cuts it, and a session on the host cuts it itself.
+Commit the change documents first, then the implementation.
 
 ## Roles
 
-The work in `changes/` is done in roles, whose files `.agentrite/instructions.md` names. A role's file is read when the
-role is taken on, also when the session cannot delegate to a separate agent, and a session taking on several roles reads
-each one's file as it takes it on. Work in no role follows this document, the project's standards and the project's
-`AGENTS.md` alone.
+The work in `changes/` is done in roles, whose files `.agentrite/instructions.md` names. A role's file is read when
+the role is taken on, also when the session cannot delegate to a separate agent, and a session taking on several roles
+reads each one's file as it takes it on. Work in no role follows this document, the project's standards and the
+project's `AGENTS.md` alone.

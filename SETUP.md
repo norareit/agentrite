@@ -1,7 +1,7 @@
 # Setting up a project
 
-How a project installs the kit, keeps its git hooks, sets its settings, replaces or adds roles, and updates to a newer
-kit.
+How a project installs the kit, keeps its git hooks, sets its settings, replaces or adds roles, and updates to a
+newer kit.
 
 ## Installing it into a project
 
@@ -27,8 +27,8 @@ A project whose default branch is not `master` names it:
 npx agentrite init --default-branch main claude opencode
 ```
 
-It prints each file it wrote, changed or skipped. It writes, and in a sandbox-only project, as said below, only some of
-them:
+It prints each file it wrote, changed or skipped. It writes, and in a sandbox-only project, as said below, only some
+of them:
 
 | File                          | What it is for                                                                                         | In a sandbox-only project |
 |-------------------------------|--------------------------------------------------------------------------------------------------------|---------------------------|
@@ -86,41 +86,42 @@ them:
 The files a project is expected to edit are these:
 
 * `agentrite.json`, where a setting is not what the project has. See "The project's settings"
-* `AGENTS.md` has a marked section for what is specific to the project, such as its house style, its code rules and how
-  its tests run, and keeps only that: what holds for every project is in the files the list names. The three sections
-  above it, Development Guidelines, Roles and Changes in this project, are what make the kit's instructions reach an
-  agent, and are best kept. See "How the kit's instructions reach an agent"
+* `AGENTS.md` has a marked section for what is specific to the project, such as its house style, its code rules and
+  how its tests run, and keeps only that: what holds for every project is in the files the list names. The three
+  sections above it,
+  Development Guidelines, Roles and Changes in this project, are what make the kit's instructions reach an agent, and
+  are best kept. See "How the kit's instructions reach an agent"
 * `sandbox/compose.project.yml` holds the Compose project and image names, both derived from the `name` in
   `package.json`, the `PLAYWRIGHT_VERSION` build argument when the project has Playwright, the memory and CPU limits,
-  and the project's `ALLOWLIST`. The allowlist lists only what the project needs beyond what the kit admits itself. See
-  "Reaching more hosts" of [`SANDBOX.md`](SANDBOX.md)
+  and the project's `ALLOWLIST`. The allowlist lists only what the project needs beyond what the kit admits itself.
+  See "Reaching more hosts" of [`SANDBOX.md`](SANDBOX.md)
 * The role wrappers, to pin a model per role
 
 `CLAUDE.md` is best left as written, and what it must keep is in "How the kit's instructions reach an agent".
-`sandbox.sh` and `.agentrite/instructions.md` are not files to edit, and of what a project adds to a role wrapper only a
-pinned model lasts. See "Updating a project to a newer kit".
+`sandbox.sh` and `.agentrite/instructions.md` are not files to edit, and of what a project adds to a role wrapper
+only a pinned model lasts. See "Updating a project to a newer kit".
 
 A file that already exists:
 
-* When `AGENTS.md` already exists, `init` leaves it untouched and prints the three sections it would have written, ready
-  to be pasted in. An agent does not see the kit's instructions until the existing file holds them, so paste in
-  whichever it lacks. When the file does not name `.agentrite/instructions.md`, `init` says so in a notice after the
-  sections. See "How the kit's instructions reach an agent"
+* When `AGENTS.md` already exists, `init` leaves it untouched and prints the three sections it would have written,
+  ready to be pasted in. An agent does not see the kit's instructions until the existing file holds them, so paste
+  in whichever it lacks. When the file does not name `.agentrite/instructions.md`, `init` says so in a notice after
+  the sections. See "How the kit's instructions reach an agent"
 * When `CLAUDE.md` already exists, it is left untouched too, and must hold the lines
   `@node_modules/agentrite/process.md`, `@` and the path of the project's standards, and `@AGENTS.md`. With `claude`
   among the harnesses, `init` prints a notice that names the ones it lacks. See "How the kit's instructions reach an
   agent"
-* When `opencode.json` already exists, with `opencode` among the harnesses, `init` amends it as said below, or leaves it
-  with a notice when it cannot
-* When `.codex/config.toml` already exists, with `codex` among the harnesses, it is left untouched, and `init` prints a
-  notice when its text does not name `node_modules/agentrite/process.md` and the path of the project's standards. See
-  "How the kit's instructions reach an agent"
+* When `opencode.json` already exists, with `opencode` among the harnesses, `init` amends it as said below, or leaves
+  it with a notice when it cannot
+* When `.codex/config.toml` already exists, with `codex` among the harnesses, it is left untouched, and `init` prints
+  a notice when its text does not name `node_modules/agentrite/process.md` and the path of the project's standards.
+  See "How the kit's instructions reach an agent"
 * When `.junie/AGENTS.md` already exists, with `junie` among the harnesses, it is left untouched, and `init` prints a
-  notice when its text does not name `node_modules/agentrite/process.md` and the path of the project's standards. See
-  "How the kit's instructions reach an agent"
+  notice when its text does not name `node_modules/agentrite/process.md` and the path of the project's standards.
+  See "How the kit's instructions reach an agent"
 * When `.agents/AGENTS.md` already exists, with `agy` among the harnesses, it is left untouched, and `init` prints a
-  notice when its text does not name `node_modules/agentrite/process.md` and the path of the project's standards. See
-  "How the kit's instructions reach an agent"
+  notice when its text does not name `node_modules/agentrite/process.md` and the path of the project's standards.
+  See "How the kit's instructions reach an agent"
 * An existing `sandbox/compose.project.yml` is left as it is
 
 `init` also amends three files, adding only what is missing:
@@ -134,14 +135,14 @@ A file that already exists:
   }
   ```
 
-* `.dockerignore` is written when there is none. When it keeps any file of the kit's `container/` directory out of the
-  build context, whatever its patterns, the exception is appended, so that the image build can reach the kit. Otherwise
-  the file is left alone
+* `.dockerignore` is written when there is none. When it keeps any file of the kit's `container/` directory out of
+  the build context, whatever its patterns, the exception is appended, so that the image build can reach the kit.
+  Otherwise the file is left alone
 * `opencode.json`, with `opencode` among the harnesses, is written when there is none. When it is a JSON object,
-  whichever of `node_modules/agentrite/process.md` and the path of the project's standards its `instructions` list lacks
-  is added at the end of it, in that order, or the list is added with both, keeping every other key, their order and the
-  indentation. When it cannot be amended, because it cannot be read, is not JSON, is not a JSON object, or has an
-  `instructions` that is not a list, it is left with a notice of what to add by hand. One that loads both already is
+  whichever of `node_modules/agentrite/process.md` and the path of the project's standards its `instructions` list
+  lacks is added at the end of it, in that order, or the list is added with both, keeping every other key, their order
+  and the indentation. When it cannot be amended, because it cannot be read, is not JSON, is not a JSON object, or has
+  an `instructions` that is not a list, it is left with a notice of what to add by hand. One that loads both already is
   left alone
 
 A project whose `.dockerignore` excludes `node_modules` must let that one directory's files back in:
@@ -151,8 +152,8 @@ node_modules
 !node_modules/agentrite/container/**
 ```
 
-The exception names the files rather than the directory: `!node_modules/agentrite/container` alone does not bring back a
-kit file that a pattern excluded by name.
+The exception names the files rather than the directory: `!node_modules/agentrite/container` alone does
+not bring back a kit file that a pattern excluded by name.
 
 A project that depends on Playwright gets a sandbox with its browser:
 
@@ -161,20 +162,20 @@ A project that depends on Playwright gets a sandbox with its browser:
   without the argument, and the sandbox is built without a browser. `init` exits 0 either way
 * The browser is in the image when the project's compose file gives `PLAYWRIGHT_VERSION` under
   `services.sandbox.build.args`, and not otherwise: the build argument alone decides
-* A project that starts using Playwright adds the argument by hand, as the version its `package-lock.json` resolves, and
-  one that stops removes it, and both rebuild with `./sandbox.sh --in-place --rebuild`. `init` and `refresh` never
-  rewrite `sandbox/compose.project.yml`, which is the project's own
+* A project that starts using Playwright adds the argument by hand, as the version its `package-lock.json`
+  resolves, and one that stops removes it, and both rebuild with `./sandbox.sh --in-place --rebuild`. `init` and
+  `refresh` never rewrite `sandbox/compose.project.yml`, which is the project's own
 
 `init` fills in the templates in the kit's `templates/project/`, which ship in the package, at
-`node_modules/agentrite/templates/project/`. A project set up or repaired by hand starts from the same files, filling in
-each `{{placeholder}}` itself.
+`node_modules/agentrite/templates/project/`. A project set up or repaired by hand starts from the same
+files, filling in each `{{placeholder}}` itself.
 
 ### How the kit's instructions reach an agent
 
-A harness loads the kit's `process.md` and the project's standards into every session, and an agent finds the role files
-from `AGENTS.md`, because of what four files of the project hold. The standards are the file that `standards` in
-`agentrite.json` names, which is `node_modules/agentrite/standards.md` unless the project replaced it, and the paths
-below are those of a project that did not. Each file, what it must hold, and the harness that reads it:
+A harness loads the kit's `process.md` and the project's standards into every session, and an agent finds the role
+files from `AGENTS.md`, because of what four files of the project hold. The standards are the file that `standards`
+in `agentrite.json` names, which is `node_modules/agentrite/standards.md` unless the project replaced it, and the
+paths below are those of a project that did not. Each file, what it must hold, and the harness that reads it:
 
 * `AGENTS.md`, read by Claude Code, OpenCode, Codex, Junie and Antigravity CLI: the sections Development Guidelines,
   Roles and Changes in this project, as `init` writes them. They call the files that `.agentrite/instructions.md` names
@@ -211,9 +212,9 @@ below are those of a project that did not. Each file, what it must hold, and the
   every run, as "Logging in" in `SANDBOX.md` says
 
 * `.agents/AGENTS.md`, read by Antigravity CLI, and needed only with `agy` among the harnesses: a Markdown file that
-  imports `node_modules/agentrite/process.md` and `node_modules/agentrite/standards.md`, each as `@[label](../path)`,
-  relative to the file. Antigravity CLI reads the project's `AGENTS.md` too. With standards of the project's own, their
-  path stands in the place of the second. One that exists is judged by its text and never changed
+  imports `node_modules/agentrite/process.md` and `node_modules/agentrite/standards.md`, each as
+  `@[label](../path)`, relative to the file. Antigravity CLI reads the project's `AGENTS.md` too. With standards of the
+  project's own, their path stands in the place of the second. One that exists is judged by its text and never changed
 
 The list `.agentrite/instructions.md`, which the kit writes from `agentrite.json` with `init` and `refresh`, names by
 their paths from the project root, each linked: the kit's `process.md`, the standards, and the file of each role, the
@@ -256,8 +257,8 @@ its standards.
 - node_modules/agentrite/standards.md
 ```
 
-The `.agents/AGENTS.md` that `init` writes into a project that has none names the same two files, each imported with the
-form `@[label](../path)` that Antigravity CLI reads, as `@[process](../node_modules/agentrite/process.md)`.
+The `.agents/AGENTS.md` that `init` writes into a project that has none names the same two files, each imported with
+the form `@[label](../path)` that Antigravity CLI reads, as `@[process](../node_modules/agentrite/process.md)`.
 
 The `.codex/config.toml` that `init` writes into a project that has none:
 
@@ -309,16 +310,17 @@ Antigravity CLI, `agy`, is logged in by the developer's own Google login, which 
 A fresh clone of a project has no kit. `npm ci` installs it with the project's other dependencies, at exactly the
 release and integrity hash `package-lock.json` records, and fails rather than install anything else.
 
-Installing and updating are `npm ci` and `npm install`, which run on the host and inside a project's sandbox alike: the
-sandbox admits the hosts they need itself. See "Reaching more hosts" of `SANDBOX.md`. A project's `sandbox.sh` runs the
-wrapper from `node_modules`, though, so a fresh clone needs `npm ci` on the host before its sandbox can start.
+Installing and updating are `npm ci` and `npm install`, which run on the host and inside a project's sandbox alike:
+the sandbox admits the hosts they need itself. See "Reaching more hosts" of `SANDBOX.md`. A project's `sandbox.sh`
+runs the wrapper from `node_modules`, though, so a fresh clone needs `npm ci` on the host before its sandbox can
+start.
 
 A clone does not copy git's hooks, so a fresh clone has no `commit-msg` hook and no `pre-commit` hook until
 `npx agentrite refresh` writes them. See [Git hooks](#git-hooks).
 
 The kit is a development dependency. An install that leaves those out, as `npm ci --omit=dev` and an `npm ci` with
-`NODE_ENV=production` do, installs no kit, and `npx agentrite` and `npm run check-changes` do not run there. A job that
-runs the change check therefore installs with a plain `npm ci`.
+`NODE_ENV=production` do, installs no kit, and `npx agentrite` and `npm run check-changes` do not run there. A job
+that runs the change check therefore installs with a plain `npm ci`.
 
 ## Git hooks
 
@@ -336,9 +338,9 @@ makes it, and for a partial commit would write hunks the developer left out. The
 `agentrite.json`, as "The project's settings" says.
 
 Each hook is written into the hooks directory that git uses for the project: `.git/hooks` unless the project sets
-`core.hooksPath`, which git then reads in its place, a directory outside the project included. In a linked worktree it
-is the hooks directory of the repository the worktree belongs to. `init` and `refresh` print its path relative to the
-project root when it is under it, as `.git/hooks/commit-msg`, and as it is otherwise.
+`core.hooksPath`, which git then reads in its place, a directory outside the project included. In a linked worktree
+it is the hooks directory of the repository the worktree belongs to. `init` and `refresh` print its path relative to
+the project root when it is under it, as `.git/hooks/commit-msg`, and as it is otherwise.
 
 A hook is a shell script the owner may execute. Its second line is the kit's mark:
 
@@ -354,26 +356,29 @@ that work tree. When it cannot run its command it refuses the commit too, and sa
 do, with its own name before the colon:
 
 * `commit-msg: the commit message checker is not at <path>.` and `pre-commit: the kit's command is not at <path>.`, when
-  the work tree has no kit under `node_modules`. Its dependencies are installed in that work tree, as with `npm ci`, and
-  the commit is made again. Each worktree needs its own, as the project's other commands do
+  the work tree has no kit under `node_modules`. Its
+  dependencies are installed in that work tree, as with `npm ci`, and the commit is made again. Each worktree needs
+  its own, as the project's other commands do
 * `commit-msg: node is not on the PATH that git gives the hook, ...` and
-  `pre-commit: node is not on the PATH that git gives the hook, ...`, when git was started with a `PATH` that holds no
-  `node`, as a git client outside a terminal may be. `node` is made reachable from git, and the commit is made again
+  `pre-commit: node is not on the PATH that git gives the hook, ...`, when git was started with a `PATH` that holds
+  no `node`, as a git client outside a terminal may be. `node` is made reachable from git, and the commit is made
+  again
 
 What `init` and `refresh` do with each hook:
 
 * `init` writes the hook where nothing is at its path, making the hooks directory when it is missing, and prints
   `wrote <path>`. A file already there, of whatever content, it leaves as it is, and prints
   `skipped <path>, which exists`
-* `refresh` writes the hook where nothing is at its path, and prints `wrote <path>`. A regular file that holds the mark
-  as a line of its own is the kit's: it rewrites it as this release writes it, and makes it executable, printing
-  `refreshed <path>`, or `up to date <path>` when there was nothing to change. Anything else at the path, a file without
-  the mark or a symbolic link among it, is the project's own: it leaves it as it is, prints no line for it, and prints a
-  notice that the hook at that path is not the kit's, that what the hook checks is then not checked unless that hook
+* `refresh` writes the hook where nothing is at its path, and prints `wrote <path>`. A regular file that holds the
+  mark as a line of its own is the kit's: it rewrites it as this release writes it, and makes it executable, printing
+  `refreshed <path>`, or `up to date <path>` when there was nothing to change. Anything else at the path, a file
+  without the mark or a symbolic link among it, is the project's own: it leaves it as it is, prints no line for it,
+  and prints a notice that the hook at that path is not the kit's, that what the hook checks is then not checked unless
+  that hook
   calls the checker or `npx agentrite wrap --check`, and that this section says how
 * Outside a git repository neither writes a hook. Each prints one notice that no hook was written and why, that the
-  project is not inside a git repository or that git could not be run, with what git said. The notice changes neither
-  what else they write nor their exit status
+  project is not inside a git repository or that git could not be run, with what git said. The notice changes
+  neither what else they write nor their exit status
 * Where git's hooks directory is the sandbox image's, which belongs to root and cannot be written, neither writes a
   `pre-commit` hook. Each prints a notice that none was written, why, that the sandbox runs no hook that checks the
   Markdown, and that `process.md` says to run `npx agentrite wrap` before a commit. The `commit-msg` hook is the image's
@@ -397,11 +402,12 @@ A project that does not want a hook puts a file of its own at its path, which `r
 
 A sandbox-only project gets no hook: neither `init` nor `refresh` writes, reads or notices one there, and a hook a
 project has is left as it is. The trailer check enforces a rule of the kit's standards, and the wrapping one of its
-process, which such a project has not taken on, and the sandbox runs no `commit-msg` hook for it either.
+process, which such a project has not
+taken on, and the sandbox runs no `commit-msg` hook for it either.
 
 `git commit --no-verify` skips both hooks, and a commit that git makes without running `commit-msg`, as some steps of
-`cherry-pick`, `revert` and `rebase` do, is not checked. The hook in the sandbox is the image's, and the clone's is not
-run there. See "Commit messages" in [`SANDBOX.md`](SANDBOX.md).
+`cherry-pick`, `revert` and `rebase` do, is not checked. The hook in the sandbox is the image's, and the clone's is
+not run there. See "Commit messages" in [`SANDBOX.md`](SANDBOX.md).
 
 ## The project's settings
 
@@ -437,7 +443,7 @@ The default file, which `npx agentrite config` writes, and `npx agentrite init c
     "planner": "node_modules/agentrite/roles/planner.md",
     "implementer": "node_modules/agentrite/roles/implementer.md",
     "reviewer": "node_modules/agentrite/roles/reviewer.md",
-        "review-merger": "node_modules/agentrite/roles/review-merger.md"
+    "review-merger": "node_modules/agentrite/roles/review-merger.md"
   },
   "wrapWidth": 120
 }
@@ -447,25 +453,25 @@ The default file, which `npx agentrite config` writes, and `npx agentrite init c
   default branch is `master` unless `--default-branch` or an edit says otherwise
 * The file is committed
 * The first nine keys are required, and `wrapWidth` may be left out. `defaultBranch` is a string that is not empty,
-  `harnesses` is a list of one or more of `claude`, `opencode`, `codex`, `junie` and `agy`, in which a name given more
-  than once counts once, and `process`, `sandbox`, `bell` and `modelServer` are each `true` or `false`, not a string. A
-  key the kit does not know is ignored
+  `harnesses` is a list of one or more of
+  `claude`, `opencode`, `codex`, `junie` and `agy`, in which a name given more than once counts once, and `process`,
+  `sandbox`, `bell` and `modelServer` are each `true` or `false`, not a string. A key the kit does not know is ignored
 * `process` says whether the project uses the change process in `changes/`, with its roles and its orchestrator. It is
   `true` in the file `config` writes and in the one `init` writes without `--sandbox-only`, and `false` in a
   sandbox-only project, which `init --sandbox-only` writes. A file whose `process` and `sandbox` are both `false` is
   refused by every command that reads the whole file, with a message that names both keys and says that a project
   without the process has the sandbox: such a file would leave nothing of the kit set up. In a sandbox-only project
-  every other key stays required and is judged as in a project with the process, but `init` and `refresh` write and read
-  nothing of the process, as "agentrite init" and "agentrite refresh" in `COMMANDS.md` say, and the sandbox runs on a
-  branch given by its name, as "Running on a branch without the change process" in `SANDBOX.md` says
+  every other key stays required and is judged as in a project with the process, but `init` and `refresh` write and
+  read nothing of the process, as "agentrite init" and "agentrite refresh" in `COMMANDS.md` say, and the sandbox runs
+  on a branch given by its name, as "Running on a branch without the change process" in `SANDBOX.md` says
 * `bell` says whether the harnesses in the sandbox ring the terminal's bell when they need the developer or stop, as
   "The bell" in `SANDBOX.md` says. It is read at each start of the sandbox, so a change holds from the next start. It
-  has no effect outside the sandbox: the harnesses on the host are the developer's, and the kit changes nothing of their
-  configuration
-* `modelServer` says whether the sandbox's firewall admits the port of the local model server on the host, as "The local
-  model server" in `SANDBOX.md` says. It is `false` in the file `config` and `init` write, and a project that uses a
-  local model server sets it to `true`. It is read at each start of the sandbox, so a change holds from the next start,
-  with no rebuild of the image. It has no effect outside the sandbox
+  has no effect outside the sandbox: the harnesses on the host are the developer's, and the kit changes nothing of
+  their configuration
+* `modelServer` says whether the sandbox's firewall admits the port of the local model server on the host, as "The
+  local model server" in `SANDBOX.md` says. It is `false` in the file `config` and `init` write, and a project that
+  uses a local model server sets it to `true`. It is read at each start of the sandbox, so a change holds from the
+  next start, with no rebuild of the image. It has no effect outside the sandbox
 * `wrapWidth` is the width above which `npx agentrite wrap` breaks a line of Markdown prose, and the `pre-commit` hook
   checks it at, a whole number of 100 or more. It is `120` in the file `config` and `init` write, and where the key is
   missing the command and the hook use `120`, so a project set up before the key needs no change and `refresh` does not
@@ -473,15 +479,15 @@ The default file, which `npx agentrite config` writes, and `npx agentrite init c
   the whole file, and by `wrap`, naming the file and the key. It is read when the command runs, and the entries that
   `log`, `approve`, `cancel` and `complete` write are wrapped at it
 * `orchestrator` names the definition that `agentrite orchestrate` runs, or holds `false` for a project that does not
-  use the orchestrator, which `init --no-orchestrator` writes. It is `false` or a path, not a string that says `false`.
-  The file `config` and `init` write names the kit's default definition, and a project that wants another copies it and
-  names the copy, as "The orchestrator" in `ORCHESTRATOR.md` says
-* `standards` and `roles` name the kit's own files in the file `config` and `init` write. A project uses another file by
-  naming its path instead, as "Replacing a role or the standards" says. `roles` holds the four names `specifier`,
-  `planner`, `implementer` and `reviewer`, each with the path of its file, and the file `config` and `init` write holds
-  the review-merger after them, which no command requires. It may hold roles of the project's own besides, as "Adding a
-  role" says. Two or more roles may name the same file, each role then getting its wrappers, with that file's
-  description, and its line in the list
+  use the orchestrator, which `init --no-orchestrator` writes. It is `false` or a path, not a string that says
+  `false`. The file `config` and `init` write names the kit's default definition, and a project that wants another
+  copies it and names the copy, as "The orchestrator" in `ORCHESTRATOR.md` says
+* `standards` and `roles` name the kit's own files in the file `config` and `init` write. A project uses another file
+  by naming its path instead, as "Replacing a role or the standards" says. `roles` holds the four names
+  `specifier`, `planner`, `implementer` and `reviewer`, each with the path of its file, and the file `config` and
+  `init` write holds the review-merger after them, which no command requires. It may hold roles of the project's own
+  besides, as "Adding a role" says. Two or more roles may name the same file, each role then getting its
+  wrappers, with that file's description, and its line in the list
 * The name of a role of the project's own is one or more words of the lowercase letters `a` to `z`, joined by single
   hyphens, as `security-reviewer`. A name of another form is refused, naming the name and the form. A name that a
   harness has for an agent of its own is refused too, whichever harnesses `harnesses` names and without regard to case,
@@ -495,29 +501,30 @@ The default file, which `npx agentrite config` writes, and `npx agentrite init c
   | Junie           | `junie-cli-docs`                                                                                |
   | Antigravity CLI | `research`, `browser`, `self`                                                                   |
 
-  The message names the name and the harness. `agentrite roles` and the list `.agentrite/instructions.md` give the four
-  first and then the roles of the project's own, in the order of the file
+  The message names the name and the harness. `agentrite roles` and the list `.agentrite/instructions.md` give the
+  four first and then the roles of the project's own, in the order of the file
 * A path in `standards`, `orchestrator` or `roles` is a string that is not empty, relative to the project root, that
   does not lead outside the project, and that names a regular file in the project's working tree. Whether it leads
   outside is judged on the path as it is written, with no symbolic link followed. Whether it names a file is judged with
   symbolic links followed, so a kit linked into `node_modules`, as `npm link` does, is taken
 * The file is read by `refresh`, by `init` in a project that has one, by `agentrite roles`, by `agentrite run`, by
-  `agentrite orchestrate`, by `agentrite approve`, by `agentrite cancel`, by `agentrite complete`, by the change check,
-  and by `./sandbox.sh`. Every form of `./sandbox.sh` but `--connect` reads `bell`, `modelServer` and `harnesses` at
-  each start, and judges no other key of the file, unless a unit run, or a run on a branch in a sandbox-only project,
-  cuts a branch, which reads the whole file. `--connect` does not read it
-* A command that reads the file refuses in a project that has none, and names `npx agentrite config` as the command that
-  writes one. It refuses a file that is not valid too, also when what is wrong is a key the command does not use, and
-  names the file, the key, what is wrong with it and what it must hold. A path that names no file is refused so by every
-  command that reads the file, also one that does not use it: the message names the key, the path and that there is no
-  file at it. Either way it writes and changes nothing and exits with 1. No command takes a missing file for the default
-  file, or a missing key for its default value
+  `agentrite orchestrate`, by `agentrite approve`, by `agentrite cancel`, by `agentrite complete`, by the change
+  check, and by `./sandbox.sh`.
+  Every form of `./sandbox.sh` but `--connect` reads `bell`, `modelServer` and `harnesses` at each start, and judges
+  no other key of the file, unless a unit run, or a run on a branch in a sandbox-only project, cuts a branch, which
+  reads the whole file. `--connect` does not read it
+* A command that reads the file refuses in a project that has none, and names `npx agentrite config` as the command
+  that writes one. It refuses a file that is not valid too, also when what is wrong is a key the command does not
+  use, and names the file, the key, what is wrong with it and what it must hold. A path that names no file is refused
+  so by every command that reads the file, also one that does not use it: the message names the key, the path and
+  that there is no file at it. Either way it writes and changes nothing and exits with 1. No
+  command takes a missing file for the default file, or a missing key for its default value
 * A start of `./sandbox.sh` that cuts no branch judges `bell`, `modelServer` and `harnesses` alone, in that order. It
   refuses a project with no file, a file that is not a JSON object, one that lacks `bell` and one whose `bell` is
   neither `true` nor `false`, one that lacks `modelServer` and one whose `modelServer` is neither `true` nor `false`,
-  and one that lacks `harnesses` and one whose `harnesses` is not a list of one or more of the kit's harnesses. It names
-  the file, the key, what it holds or that it is missing, and what it must hold, starts nothing and exits 1. Another key
-  at fault does not stop it
+  and one that lacks `harnesses` and one whose `harnesses` is not a list of one or more of the kit's harnesses. It
+  names the file, the key, what it holds or that it is missing, and what it must hold, starts nothing and exits 1.
+  Another key at fault does not stop it
 
 A setting is changed by editing the file by hand. What to run afterwards:
 
@@ -539,8 +546,8 @@ A setting is changed by editing the file by hand. What to run afterwards:
 * A harness taken out, or `sandbox` set to `false`: no command removes a file, and what is left is removed by hand. The
   next start of the sandbox builds its image again without a harness taken out
 * `process` set to `false`: `npx agentrite refresh` rewrites `sandbox.sh` as the shim of a sandbox-only project. No
-  command removes a file of the process, and what is left, the wrappers, the list and the hooks among it, is removed by
-  hand. Until `refresh` is run, the sandbox runs as the shim it has says
+  command removes a file of the process, and what is left, the wrappers, the list and the hooks among it, is
+  removed by hand. Until `refresh` is run, the sandbox runs as the shim it has says
 * `process` set to `true`: `npx agentrite init` with no argument writes the files of the process that are missing, and
   `npx agentrite refresh` then rewrites `sandbox.sh` as the shim of a project with the process
 * `standards` or a file in `roles` changed: `npx agentrite refresh` rewrites the wrappers and the list, and prints the
@@ -550,14 +557,15 @@ A setting is changed by editing the file by hand. What to run afterwards:
 
 ## Replacing a role or the standards
 
-A project can use a file of its own in the place of the kit's `standards.md`, and in the place of any of the kit's four
-role files, and keep everything else the kit wires up. It names the file's path, from the project root, in `standards`
-or in the role's entry of `roles` in `agentrite.json`, commits the file, and runs `npx agentrite refresh`. The process
-in `process.md` is the same in every project and is not replaced.
+A project can use a file of its own in the place of the kit's `standards.md`, and in the place of any of the kit's
+four role files, and keep everything else the kit wires up. It names the file's path, from the project root, in
+`standards` or in the role's entry of `roles` in `agentrite.json`, commits the file, and runs `npx agentrite refresh`.
+The process in `process.md` is the same in every project and is not replaced.
 
-A role file opens with front matter that holds its description, which is what a harness dispatches the role on and what
-`agentrite roles` lists. The front matter opens and closes with a line `---`, and holds the description, and after it
-the line `parallelizable` where the role says it, and nothing else. The description is in one of two forms. On one line:
+A role file opens with front matter that holds its description, which is what a harness dispatches the role on and
+what `agentrite roles` lists. The front matter opens and closes with a line `---`, and holds the description, and after
+it the line `parallelizable` where the role says it, and nothing else. The description is in one of two forms. On one
+line:
 
 ```markdown
 ---
@@ -587,13 +595,13 @@ parallelizable: true
 By `parallelizable: true` a role says that it does its work without changing a file that git tracks and without
 committing, except for the commits of entries of `record.md` that `npx agentrite log` makes with `--message`. It may
 write in paths that git ignores, as its review under `.reviews`. Only a role that says so runs in a group of steps that
-run at the same time, as "The definition" of [ORCHESTRATOR.md](ORCHESTRATOR.md) gives, and a role file without the line
-is not run in a group. The kit's reviewer says it, and its other roles say `parallelizable: false`. When a group leaves
-the working tree changed, the run warns of it and goes on.
+run at the same time, as "The definition" of [ORCHESTRATOR.md](ORCHESTRATOR.md) gives, and a role file without the
+line is not run in a group. The kit's reviewer says it, and its other roles say `parallelizable: false`. When a group
+leaves the working tree changed, the run warns of it and goes on.
 
 A command that reads the front matter refuses a role file without front matter in one of these forms, or with a
-`parallelizable` of another value than `true` or `false`, names the file and the form or the values it takes, and writes
-nothing. After the front matter, a role file holds:
+`parallelizable` of another value than `true` or `false`, names the file and the form or the values it takes, and
+writes nothing. After the front matter, a role file holds:
 
 * first, an instruction to read `process.md` and the project's standards, with a link to `process.md` that works from
   where the file is, such as `node_modules/agentrite/process.md` from the project root. The kit's role files say that
@@ -604,8 +612,8 @@ nothing. After the front matter, a role file holds:
 
 A project's own reviewer and implementer files write the entries of the forms that the kit's role files give, the
 reviewer's entry and the implementer's proposed decline, which `agentrite complete` reads. They also say that every
-review after the first in a run accounts for every finding still open of the review before it, and that a label is never
-used for two findings within a run.
+review after the first in a run accounts for every finding still open of the review before it, and that a label is
+never used for two findings within a run.
 
 A standards file is the project's whole set of rules on how text, documentation, commits, code and tests are written:
 with it, the kit's `standards.md` no longer holds in the project. A broken rule in it blocks `implemented` as a broken
@@ -658,9 +666,9 @@ The file of an extra role opens with the front matter of a role file, and then f
   block `implemented`; what blocks is in `process.md`. A project that wants a check to block makes it part of its
   reviewer, by replacing the reviewer's file
 * that it writes at least one entry in the unit's `record.md`, as `as the <name>` with its name as `roles` gives it,
-  each time it works on the unit. The kit's reviewer reads the file of each extra role that has such an entry and judges
-  the work against it, as it does the files of the specifier, the planner and the implementer. An extra role with no
-  entry did not work on the unit, and its file is not read
+  each time it works on the unit. The kit's reviewer reads the file of each extra role that has such an entry and
+  judges the work against it, as it does the files of the specifier, the planner and the implementer. An extra role
+  with no entry did not work on the unit, and its file is not read
 
 The kit does not yet run an extra role at its moment, and does not read where the role file says it runs. The human
 dispatches it, in a session of the harness or with `npx agentrite run <name> <harness> <unit>`, at that moment.
@@ -676,15 +684,16 @@ npm install --save-dev agentrite@latest
 That changes only `package.json` and `package-lock.json`, which the project commits like any other change.
 `npm outdated` reports when a newer release exists.
 
-What a release changed, and what is worth knowing when updating to it, is in the kit's `CHANGELOG.md`, which after the
-install is at `node_modules/agentrite/CHANGELOG.md`. It holds one section per release, newest first. A project that
-skips releases reads every section between its old version and the new one.
+What a release changed, and what is worth knowing when updating to it, is in the kit's `CHANGELOG.md`, which after
+the install is at `node_modules/agentrite/CHANGELOG.md`. It holds one section per release, newest first. A
+project that skips releases reads every section between its old version and the new one.
 
-A project with no `agentrite.json` first runs `npx agentrite config`, checks what it wrote against the project, edits
-the file where the project differs, and commits it. See "The project's settings".
+A project with no `agentrite.json` first runs `npx agentrite config`, checks what it wrote against the project,
+edits the file where the project differs, and commits it. See "The project's settings".
 
 A project whose `agentrite.json` lacks `standards` and `roles` adds them, as the default file gives them, before any
-command that reads the file runs again: until then every such command refuses the file. The two keys, after `sandbox`:
+command that reads the file runs again: until then every such command refuses the file. The two keys, after
+`sandbox`:
 
 ```json
   "standards": "node_modules/agentrite/standards.md",
@@ -696,24 +705,24 @@ command that reads the file runs again: until then every such command refuses th
   }
 ```
 
-A project whose `agentrite.json` lacks the review-merger, which merges the reviews of several reviewers into one, adds
-it to `roles` after the four, with the file committed and `npx agentrite refresh` run after:
+A project whose `agentrite.json` lacks the review-merger, which merges the reviews of several reviewers into one,
+adds it to `roles` after the four, with the file committed and `npx agentrite refresh` run after:
 
 ```json
     "review-merger": "node_modules/agentrite/roles/review-merger.md"
 ```
 
-A project whose `agentrite.json` lacks `orchestrator` adds it before any command that reads the file runs again: until
-then every such command refuses the file. The line, after `standards`, with `false` for a project that does not use the
-orchestrator:
+A project whose `agentrite.json` lacks `orchestrator` adds it before any command that reads the file runs again:
+until then every such command refuses the file. The line, after `standards`, with `false` for a project that does not
+use the orchestrator:
 
 ```json
   "orchestrator": "node_modules/agentrite/orchestrator.json",
 ```
 
-A project whose `agentrite.json` lacks `bell` adds it before any command that reads the file runs again, and before the
-sandbox starts again: until then every such command refuses the file, and every start but `--connect` is refused. The
-line, after `sandbox`, with `false` for a project that wants no bell:
+A project whose `agentrite.json` lacks `bell` adds it before any command that reads the file runs again, and before
+the sandbox starts again: until then every such command refuses the file, and every start but `--connect` is
+refused. The line, after `sandbox`, with `false` for a project that wants no bell:
 
 ```json
   "bell": true,
@@ -735,8 +744,8 @@ every such command refuses the file. A start of the sandbox that cuts no branch 
   "process": true,
 ```
 
-The first start of the sandbox after the update builds its image again, since the image records the release of the kit
-it was built from, and the wrapper says so before it builds.
+The first start of the sandbox after the update builds its image again, since the image records the release of the
+kit it was built from, and the wrapper says so before it builds.
 
 Then bring the kit's own files in the project up to date, from the project root:
 
@@ -746,11 +755,12 @@ npx agentrite refresh
 
 It rewrites the role wrappers of the harnesses that `agentrite.json` names, the list `.agentrite/instructions.md`,
 `sandbox.sh`, and the `commit-msg` and `pre-commit` hooks when they carry the kit's mark, as the new release writes
-them, writes any that are missing, and prints each file as written, refreshed or up to date. A hook of the project's own
-is left as it is, with a notice, as [Git hooks](#git-hooks) says. The list is committed with the wrappers. Without it
-those copies stay as an older release wrote them, and nothing says so. In a project whose `agentrite.json` says
-`sandbox` `false`, it leaves `sandbox.sh` out, so that one the project removed on purpose is not written back. In a
-sandbox-only project it writes `sandbox.sh` alone.
+them, writes any
+that are missing, and prints each file as written, refreshed or up to date. A hook of the project's own is left as it
+is, with a notice, as [Git hooks](#git-hooks) says. The list is committed with the wrappers. Without it those
+copies stay as an older release wrote them, and nothing says so. In a project whose `agentrite.json` says `sandbox`
+`false`, it leaves `sandbox.sh` out, so that one the project removed on purpose is not written back. In a sandbox-only
+project it writes `sandbox.sh` alone.
 
 * A model pinned in a wrapper survives: a line in its frontmatter that opens with `model:` is kept, as written, after
   the kit's own keys. In a Codex wrapper, a line before its `developer_instructions` that opens with the key `model` is
@@ -772,6 +782,6 @@ sandbox-only project it writes `sandbox.sh` alone.
 * A path that holds something other than a regular file, such as a symbolic link, is left as it is and named on standard
   error. The other files are still refreshed, and the command exits 1
 
-An improvement found while working in a project is made in the kit's repository, and committed there. The installed copy
-under a project's `node_modules` is not a working copy of that repository, and nothing in it reaches there. The
+An improvement found while working in a project is made in the kit's repository, and committed there. The installed
+copy under a project's `node_modules` is not a working copy of that repository, and nothing in it reaches there. The
 improvement reaches that project, and every other, as a new release that each one updates to as above.
