@@ -434,7 +434,7 @@ class LineReader {
     if (unreadable && this.#fence) this.#fence.uncertain = true;
     if (line.trim() !== '') this.#trackList(line, left, this.#insideBlock);
     if (this.#startsQuoteBesideList(line) || (blank && this.#previousBare)) this.#listColumn = null;
-    this.#previousBare = BARE_MARKER.test(lead.text);
+    this.#previousBare = BARE_MARKER.test(stripQuotes(line).trimStart());
     this.#previousProse = !left && !blank;
     this.#previousContainers = containerKinds(line);
     this.#previousQuoteLead = quoteLead(lead);
