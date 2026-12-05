@@ -217,5 +217,11 @@ timestamp: 2026-12-04T21:10:00Z
   `agentrite log` reads, of a hook's rewriting of itself, and of folded lines of the settings, which are other things.
   `process.md`, `AGENTS.md`, `README.md`, `SANDBOX.md` and `WORKFLOWS.md` needed no change. The review of this change is
   not made here, and the status stays `in-progress`.
+- 2026-12-05T14:40:00Z [Claude Code, anthropic/claude-sonnet-5-5] as the specifier, on the human's decision after the
+  implementation, aligned requirements 7 to 12 of `spec.md` with the readings that the implementer logged, which all
+  leave more as it is than the spec said, and added that every line from one that opens an HTML block to the next blank
+  line is left as it is, since a raw HTML block in a list item changed the rendering in about one generated document in
+  60000. The implementer is to make the code do the last and to add HTML to the generator of the judge test. The status
+  is `in-progress`
 
 ## Amendments

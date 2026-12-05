@@ -53,22 +53,29 @@ are extended, not replaced.
    of its own, as it is, and is never cut. The spaces at a break are dropped, and the part before it ends with no space
 8. A line break is made only at a space. It is never made inside an inline code span, inside the destination of a
    link or an image, inside an autolink, or inside an inline HTML tag, and the spaces there are kept as written. A code
-   span that is not closed on its line keeps the spaces after its opening
+   span that is not closed on its line keeps the spaces after its opening, and the lines after it, up to a blank line or
+   a list item, are not broken, since the span may close on one of them. Only a single space is a break, so a run of
+   spaces is never dropped or split
 9. A break is never made so that the next line would start with a character sequence that Markdown reads as the start
    of a block: a list marker (`-`, `+`, `*` or a number followed by `.` or `)`), `#`, `>`, a code fence, a table pipe,
    a setext underline or an HTML tag. Nor is a break made right after a backslash, which would turn it into a hard
    break. The line is broken at an earlier space, or, where there is none, at the first space after the width, and the
-   sequence stays inside the line
+   sequence stays inside the line. Nor is a break made so that the part before it is a lone `#`, a setext underline or a
+   thematic break
 10. A line that ends with a hard break, two or more spaces or a backslash, keeps it at its end, on the last of the
     parts it is cut into. The other parts have none
 11. A part after the first has the leading characters of the line it was cut from: its quote markers and its
     indentation, with each list marker, and the spaces after it, replaced by as many spaces. A part therefore lies in
     the same containers as its line, and the command reads and counts no container. A line whose leading characters it
-    does not read this way, such as a list marker followed by five or more spaces, is left as it is
+    does not read this way, such as a list marker followed by five or more spaces, is left as it is, as is a quote
+    marker that follows four or more spaces or a list number other than `1`, since repeating it on a part could add
+    text. A fence is closed only by a fence with the same leading characters as its opener
 12. It leaves as they are, byte for byte: fenced code blocks, fenced by backticks or tildes, indented code blocks and
-    any indented line after a blank line that is not a list item or a quote, headings of either kind with the
-    underline of a setext heading, thematic breaks, link reference definitions, footnote definition lines, HTML lines
-    and HTML comments, a front matter block at the top of a file, and any line that holds a tab. Tables are left whole:
+    any indented line after a blank line unless it is a list item or a quote that lies under four spaces past the
+    content column of the outermost open list item, headings of either kind with the
+    underline of a setext heading, thematic breaks, link reference definitions, footnote definition lines, HTML
+    blocks and HTML comments, every line from one that opens an HTML block to the next blank line, a front matter block
+    at the top of a file, and any line that holds a tab. Tables are left whole:
     every line of a block of lines that holds a table delimiter row, and every other line with a pipe outside an inline
     code span. A line it does not recognise as prose is left as it is
 13. A line keeps its line ending, and a part it is cut into ends with the ending of that line. A file keeps whether it
