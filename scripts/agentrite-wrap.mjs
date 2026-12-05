@@ -12,12 +12,25 @@ const ATX_HEADING = /^#{1,6}(?:[ \t]|$)/;
 const SETEXT_UNDERLINE = /^(?:=+|-+)[ \t]*$/;
 const THEMATIC_BREAK = /^([-*_])(?:[ \t]*\1){2,}[ \t]*$/;
 const REFERENCE_DEFINITION = /^\[[^\]\n]+\]:/;
+/** A list marker that no text follows, or after which the text is five spaces away, which makes its item start blank. */
+const BLANK_START_MARKER = /^([-+*]|\d{1,9}[.)])(?:[ \t]*$| {5,}\S)/;
+const BARE_MARKER = /^(?:[-+*]|\d{1,9}[.)])[ \t]*$/;
 const FOOTNOTE_DEFINITION = /^\[\^[^\]\n]+\]:/;
 const TABLE_DELIMITER = /^\|?[ \t]*:?-+:?[ \t]*(?:\|[ \t]*:?-+:?[ \t]*)*\|?[ \t]*$/;
-const HTML_START = /^<(?:[A-Za-z/!?])/;
+const HTML_START = /^<(?:[A-Za-z]|\/[A-Za-z]|\?|!(?:--|\[CDATA\[|[A-Za-z]))/;
 const AUTOLINK = /^<(?:[A-Za-z][A-Za-z0-9+.-]{1,31}:[^<>\s]*|[^\s<>@]+@[^\s<>]+)>/;
 const RAW_TEXT_TAG = /^<(pre|script|style|textarea)(?=[\s>]|$)/i;
-const INLINE_TAG = /^<\/?[A-Za-z][^<>]*>$/;
+const ATTRIBUTE = String.raw`\s+[A-Za-z_:][\w.:-]*(?:\s*=\s*(?:[^\s"'=<>\x60]+|'[^']*'|"[^"]*"))?`;
+const OPEN_TAG_START = String.raw`[A-Za-z][A-Za-z0-9-]*(?:${ATTRIBUTE})*`;
+/** What an inline tag, processing instruction, declaration or CDATA section is when its line ends before its `>`. */
+const UNFINISHED_HTML = new RegExp(
+  String.raw`^<(?:${OPEN_TAG_START}(?:\s+[A-Za-z_:][\w.:-]*(?:\s*=\s*(?:"[^"]*|'[^']*)?)?|\s*/?)?|/[A-Za-z][A-Za-z0-9-]*\s*)$` +
+    String.raw`|^<\?|^<![A-Za-z]|^<!\[CDATA\[`,
+);
+const INLINE_HTML = new RegExp(
+  String.raw`^<(?:[A-Za-z][A-Za-z0-9-]*(?:${ATTRIBUTE})*\s*/?|/[A-Za-z][A-Za-z0-9-]*\s*)>` +
+    String.raw`|^<\?[\s\S]*?\?>|^<![A-Za-z]+\s[^>]*>|^<!\[CDATA\[[\s\S]*?\]\]>`,
+);
 
 /** What Markdown would read as the start of a block if a line began with it. */
 const BLOCK_START = [
@@ -105,7 +118,8 @@ function breakParts(line, width) {
  * after a number but one. `startsItem` says that a list item that interrupts a paragraph starts at the line.
  *
  * @param {string} line
- * @returns {{ prefix: string, continuation: string, text: string, startsItem: boolean } | null}
+ * @returns {{ prefix: string, continuation: string, text: string, startsItem: boolean, hasMarker: boolean,
+ *   markerColumn: number, indent: number } | null}
  */
 function readLead(line) {
   let rest = line;
@@ -115,10 +129,14 @@ function readLead(line) {
   let afterBareQuote = false;
   let numbered = false;
   let startsItem = false;
+  let hasMarker = false;
+  let markerColumn = -1;
   for (;;) {
     const quote = QUOTE_MARKER.exec(rest);
     const indent = /^ */.exec(rest)[0];
-    const marker = MARKER.exec(rest.slice(indent.length));
+    // After a marker or a quote marker, four spaces or more make code, and no marker. At the start of a line they may
+    // be the indentation of a list that the line is in, which cannot be told from here.
+    const marker = indent.length < 4 || prefix === '' ? MARKER.exec(rest.slice(indent.length)) : null;
     deepIndent ||= indent.length >= 4;
     // A `>` after four spaces, or after a number but one, is a quote only inside a list item or after a blank line,
     // and text elsewhere, which cannot be told apart here, and repeating it on a continuation line would add text.
@@ -130,6 +148,8 @@ function readLead(line) {
       afterBareQuote = quote[0].endsWith('>');
     } else if (marker) {
       if (marker[2].length > 4) return null;
+      hasMarker = true;
+      if (markerColumn === -1) markerColumn = prefix.length + indent.length;
       const interrupts = !/^\d/.test(marker[1]) || /^1[.)]$/.test(marker[1]);
       startsItem ||= interrupts && !deepIndent && !numbered;
       numbered ||= !interrupts;
@@ -142,7 +162,7 @@ function readLead(line) {
       afterBareQuote = false;
     } else {
       const text = rest.slice(indent.length);
-      return { prefix: prefix + indent, continuation: continuation + indent, text, startsItem };
+      return { prefix: prefix + indent, continuation: continuation + indent, text, startsItem, hasMarker, markerColumn, indent: indent.length };
     }
   }
 }
@@ -192,7 +212,7 @@ function readsAsBlock(head) {
 
 /**
  * The positions of the spaces where a break must not be made: inside a code span, a link or image destination, an
- * autolink, an inline tag or an inline comment. A code span that is not closed on its line blocks the rest of it, and
+ * autolink, an inline tag or an inline comment. A construct that is not closed on its line blocks the rest of it, and
  * `unclosed` says so, since a later line of the paragraph may close it.
  *
  * @param {string} text
@@ -200,21 +220,16 @@ function readsAsBlock(head) {
  */
 function unbreakableSpaces(text) {
   const blocked = new Set();
-  const block = (from, to) => {
-    for (let at = from; at < to; at += 1) if (text[at] === ' ') blocked.add(at);
-  };
   let at = 0;
   while (at < text.length) {
-    const end = unbreakableEnd(text, at);
-    if (end === at) {
+    const construct = unbreakableConstruct(text, at);
+    if (construct === null) {
       at += text[at] === '\\' ? 2 : 1;
       continue;
     }
-    block(at, end);
-    if (text[at] === '`' && closingRun(text, at + runLength(text, at), runLength(text, at)) === -1) {
-      return { blocked, unclosed: true };
-    }
-    at = end;
+    for (let index = at; index < construct.end; index += 1) if (text[index] === ' ') blocked.add(index);
+    if (construct.unclosed) return { blocked, unclosed: true };
+    at = construct.end;
   }
   return { blocked, unclosed: false };
 }
@@ -227,25 +242,25 @@ function runLength(text, at) {
 }
 
 /**
- * Where the construct that starts at `at` ends, `at` itself when none starts there. A construct that is not closed
- * ends at the end of the text.
+ * The construct that starts at `at`, where it ends and whether it is left open at the end of the text, null when none
+ * starts there. A construct that is not closed ends at the end of the text.
  *
  * @param {string} text
  * @param {number} at
- * @returns {number}
+ * @returns {{ end: number, unclosed: boolean } | null}
  */
-function unbreakableEnd(text, at) {
-  if (text[at] === '`') return codeSpanEnd(text, at);
-  if (text[at] === ']' && text[at + 1] === '(') return destinationEnd(text, at);
-  if (text[at] === '<') return angleEnd(text, at);
-  return at;
+function unbreakableConstruct(text, at) {
+  if (text[at] === '`') return codeSpan(text, at);
+  if (text[at] === ']' && text[at + 1] === '(') return destination(text, at);
+  if (text[at] === '<') return angleConstruct(text, at);
+  return null;
 }
 
-/** Where the code span opened at `at` ends, the end of the text when it is not closed. */
-function codeSpanEnd(text, at) {
+/** The code span opened at `at`, which is not closed when no run of the same length follows. */
+function codeSpan(text, at) {
   const ticks = runLength(text, at);
   const close = closingRun(text, at + ticks, ticks);
-  return close === -1 ? text.length : close;
+  return close === -1 ? { end: text.length, unclosed: true } : { end: close, unclosed: false };
 }
 
 /** Where the first run of exactly `ticks` backticks from `from` ends, -1 when there is none. */
@@ -259,27 +274,59 @@ function closingRun(text, from, ticks) {
   }
 }
 
-/** Where the destination of a link or image whose `](` is at `at` ends, with its balanced parentheses. */
+/**
+ * The destination of a link or image whose `](` is at `at`, up to its balanced parentheses. A code span or a comment
+ * in it may be what a parser reads there instead, which depends on a bracket that may be on an earlier line, so the
+ * rest of the line is left as it is and the construct is taken as left open.
+ */
+function destination(text, at) {
+  const found = destinationEnd(text, at);
+  const inside = text.slice(at + 2, found.end);
+  return /`|<!--/.test(inside) ? { end: text.length, unclosed: true } : found;
+}
+
+/** Where the destination of a link or image whose `](` is at `at` ends, and whether it is left open. */
 function destinationEnd(text, at) {
-  let depth = 0;
-  for (let index = at + 1; index < text.length; index += 1) {
+  let depth = 1;
+  let index = at + 2;
+  while (text[index] === ' ') index += 1;
+  if (text[index] === '<') index = angleDestinationEnd(text, index);
+  for (; index < text.length; index += 1) {
     if (text[index] === '\\') index += 1;
     else if (text[index] === '(') depth += 1;
-    else if (text[index] === ')' && --depth === 0) return index + 1;
+    else if (text[index] === ')' && --depth === 0) return { end: index + 1, unclosed: false };
+  }
+  return { end: text.length, unclosed: true };
+}
+
+/**
+ * Where the destination in angle brackets that starts at `at` ends, which may hold spaces and parentheses, and `at`
+ * where it holds a `<` before its `>`, since it is then no destination in angle brackets. Not closed, it ends the text.
+ */
+function angleDestinationEnd(text, at) {
+  for (let index = at + 1; index < text.length; index += 1) {
+    if (text[index] === '\\') index += 1;
+    else if (text[index] === '<') return at;
+    else if (text[index] === '>') return index + 1;
   }
   return text.length;
 }
 
-/** Where the inline comment, autolink or tag that starts with `<` at `at` ends, `at` when there is none. */
-function angleEnd(text, at) {
-  if (text.startsWith('<!--', at)) {
+/** The inline comment, autolink or tag that starts with `<` at `at`, and null when there is none. */
+function angleConstruct(text, at) {
+  const rest = text.slice(at);
+  const finished = (length) => ({ end: at + length, unclosed: false });
+  const emptyComment = /^<!---?>/.exec(rest);
+  if (emptyComment) return finished(emptyComment[0].length);
+  if (rest.startsWith('<!--')) {
     const close = text.indexOf('-->', at + 4);
-    return close === -1 ? at : close + 3;
+    return close === -1 ? { end: text.length, unclosed: true } : finished(close + 3 - at);
   }
-  const autolink = AUTOLINK.exec(text.slice(at));
-  if (autolink) return at + autolink[0].length;
-  const close = text.indexOf('>', at);
-  return close !== -1 && INLINE_TAG.test(text.slice(at, close + 1)) ? close + 1 : at;
+  const autolink = AUTOLINK.exec(rest);
+  if (autolink) return finished(autolink[0].length);
+  const tag = INLINE_HTML.exec(rest);
+  if (tag) return finished(tag[0].length);
+  return UNFINISHED_HTML.test(rest) ? { end: text.length, unclosed: true } : null;
 }
 
 /**
@@ -294,8 +341,9 @@ function angleEnd(text, at) {
 function leftAloneLines(lines) {
   const inTable = tableLines(lines);
   const front = frontMatterLength(lines);
+  const underlined = setextTextLines(lines);
   const reader = new LineReader();
-  return lines.map((line, index) => index < front || reader.leaves(line, inTable[index], lines[index + 1]));
+  return lines.map((line, index) => index < front || reader.leaves(line, inTable[index], underlined[index]));
 }
 
 /**
@@ -344,65 +392,97 @@ function unquoted(line) {
  */
 function unreadLead(line) {
   const text = line.replace(/^(?:\s|>|[-+*]\s|\d{1,9}[.)]\s)*/, '');
-  return { prefix: '', continuation: null, text, startsItem: false };
+  return { prefix: '', continuation: null, text, startsItem: false, hasMarker: false, markerColumn: -1, indent: 0 };
 }
 
 /** Reads the lines in order and says of each whether it is left as it is, keeping what the lines before it opened. */
 class LineReader {
   #fence = null;
-  #htmlCloser = null;
-  #afterHtmlStart = false;
+  #htmlClosers = [];
+  #untilBlank = false;
   #previousProse = false;
+  #previousContainers = '';
   #previousBlank = true;
   #listColumn = null;
+  #listKinds = '';
   #spanOpen = false;
+  #fenceLine = false;
+  #insideBlock = false;
+  #previousBare = false;
+  #previousBlankStart = false;
 
   /**
    * @param {string} line
    * @param {boolean} inTable
-   * @param {string | undefined} next
+   * @param {boolean} underlined
    * @returns {boolean}
    */
-  leaves(line, inTable, next) {
+  leaves(line, inTable, underlined) {
     const read = line.includes('\t') ? null : readLead(line);
     const lead = read ?? unreadLead(line);
     if (lead.startsItem) this.#spanOpen = false;
-    const blank = lead.text.trim() === '';
     const unreadable = read === null;
-    const fenced = this.#fence !== null;
-    const left = this.#isLeft(line, lead, inTable, next) || unreadable || (this.#spanOpen && !blank);
-    if (!left && !blank) this.#trackList(line, this.#previousBlank);
+    const blank = !unreadable && lead.text.trim() === '';
+    this.#fenceLine = false;
+    this.#insideBlock = false;
+    const left = this.#isLeft(line, lead, inTable, underlined) || unreadable || (this.#spanOpen && !blank);
+    // What an unread line does to the containers is not known, so the fence it is in stays open to the end of the file.
+    if (unreadable && this.#fence) this.#fence.uncertain = true;
+    if (!blank) this.#trackList(line, left, this.#insideBlock);
+    if (this.#startsQuoteBesideList(line) || (blank && this.#previousBare)) this.#listColumn = null;
+    this.#previousBare = BARE_MARKER.test(lead.text);
+    this.#previousBlankStart = BLANK_START_MARKER.test(stripQuotes(line).trimStart());
     this.#previousProse = !left && !blank;
+    this.#previousContainers = containerKinds(line);
     this.#previousBlank = blank;
-    if (blank || fenced || this.#fence !== null) this.#spanOpen = false;
-    else if (unbreakableSpaces(lead.text).unclosed) this.#spanOpen = true;
+    // A line of a fence leaves the span as it was, since which of the two the fence line is in cannot be told.
+    if (blank) this.#spanOpen = false;
+    else if (!this.#fenceLine && this.#fence === null && unbreakableSpaces(lead.text).unclosed) this.#spanOpen = true;
     return left;
   }
 
   /** Whether the line is one of those that are left as they are, updating what a fence or an HTML block holds open. */
-  #isLeft(line, lead, inTable, next) {
-    if (this.#fence) return this.#insideFence(lead);
-    if (this.#htmlCloser !== null) {
+  #isLeft(line, lead, inTable, underlined) {
+    if (this.#fence && (this.#opensSiblingItem(lead) || this.#leavesContainer(line, lead))) this.#fence = null;
+    if (this.#fence) {
+      this.#insideBlock = true;
+      return this.#insideFence(lead);
+    }
+    if (this.#htmlClosers.length > 0) {
+      this.#insideBlock = true;
       // A line that opens a fence is HTML text in an HTML block and a fence in a paragraph, and which of the two this
       // is depends on the tag that opened it, so it is read as a fence, which leaves more lines as they are.
       this.#opensFence(lead);
-      if (this.#htmlCloser === 'blank') this.#opensHtml(line, lead);
-      return this.#insideHtml(line);
+      const hadBlankCloser = this.#htmlClosers.includes('blank');
+      if (hadBlankCloser) this.#opensHtml(line, lead);
+      const left = this.#insideHtml(line);
+      // A line that starts a block of its own may end the first block, when it lies outside the container of the first,
+      // or lie inside it, and which of the two is not told, so the block ends only when every closing string was seen.
+      if (!hadBlankCloser) this.#opensHtml(line, lead);
+      return left;
     }
     // An HTML block that ends at its closing string may continue as a paragraph in a container, and which of the two it
-    // is cannot be told without reading containers, so the lines up to the next blank line are left as they are.
-    if (this.#afterHtmlStart) {
-      if (line.trim() === '') this.#afterHtmlStart = false;
+    // is cannot be told without reading containers, so the lines up to the next blank line are left as they are. The
+    // title of a definition may go on the lines after it, and which of them it takes cannot be told either.
+    if (this.#untilBlank) {
+      this.#insideBlock = line.trim() !== '';
+      if (line.trim() === '') this.#untilBlank = false;
       else return this.#opensFence(lead) || this.#opensHtml(line, lead) || true;
     }
     if (lead.text.trim() === '') return false;
+    // Indented code is read first, since a fence or an HTML tag indented four spaces is its text and opens nothing.
+    if (lead.continuation !== null && this.#isIndentedCode(line, lead)) {
+      // Indented code or the start of a block in a container that is not read, and which it is cannot be told, so what
+      // follows it is left as it is to the next blank line, and to the end of a fence or an HTML block it opens.
+      if (this.#opensFence(lead) || this.#opensHtml(line, lead)) this.#untilBlank = true;
+      return true;
+    }
+    const opened = this.#opensFence(lead) || this.#opensHtml(line, lead) || this.#opensDefinition(lead.text);
     return (
-      this.#opensFence(lead) ||
-      this.#opensHtml(line, lead) ||
+      opened ||
       inTable ||
-      this.#isIndentedCode(line) ||
       isBlockOfOneLine(line, lead.text) ||
-      isSetextText(next)
+      underlined
     );
   }
 
@@ -411,61 +491,186 @@ class LineReader {
    * characters, and by nothing else. A closing fence indented otherwise leaves the fence open, as a line left alone.
    */
   #insideFence(lead) {
+    this.#fenceLine = true;
     const closing = FENCE.exec(lead.text);
     const closes =
       closing && closing[1][0] === this.#fence.mark && closing[1].length >= this.#fence.length &&
-      closing[2].trim() === '' && lead.continuation === this.#fence.container;
+      closing[2].trim() === '' && !lead.hasMarker && lead.continuation === this.#fence.container;
     if (closes) this.#fence = null;
     return true;
+  }
+
+  /**
+   * Whether the line is a list item beside the one the open fence is in, or beside one that holds it: its marker stands
+   * left of the content of the item the fence is in. It ends the fence, and is no closing fence though its leading
+   * characters may read as those of one, since a marker stands where the blanks of the item's content do. It is read as
+   * any line that follows the fence.
+   */
+  #opensSiblingItem(lead) {
+    return !this.#fence.uncertain && this.#fence.inItem && lead.hasMarker && lead.markerColumn < this.#fence.container.length;
+  }
+
+  /**
+   * Whether the line is outside the container the open fence is in, which a line indented less than its content or
+   * lacking its quote markers is, and a blank line is for a quote. It ends the fence and is read as any line that
+   * follows it. A line whose leading characters are not read is outside only when it has no `>` at all.
+   */
+  #leavesContainer(line, lead) {
+    const fence = this.#fence;
+    if (fence.uncertain || !fence.inContainer) return false;
+    if (line.trim() === '') return fence.container.includes('>');
+    if (fence.inQuote && lead.hasMarker && !lead.prefix.trimStart().startsWith('>')) return true;
+    if (lead.continuation === null) return fence.container.includes('>') && !line.includes('>');
+    if (lead.text.trim() === '') return false;
+    return !containerPattern(fence).test(lead.continuation.replace(/> ?/g, '>'));
   }
 
   /** Opens a fence at the line when it starts one, and says whether it did. */
   #opensFence(lead) {
     const opening = FENCE.exec(lead.text);
     if (!opening || (opening[1][0] === '`' && opening[2].includes('`'))) return false;
-    this.#fence = { mark: opening[1][0], length: opening[1].length, container: lead.continuation };
+    this.#fenceLine = true;
+    this.#fence = {
+      mark: opening[1][0],
+      length: opening[1].length,
+      container: lead.continuation,
+      inItem: lead.hasMarker,
+      inContainer: lead.hasMarker || (lead.continuation?.includes('>') ?? false),
+      inQuote: lead.prefix.trimStart().startsWith('>'),
+    };
     return true;
   }
 
-  /** Closes the HTML block at the line that ends it. The lines of the block, and the blank ones in it, are left. */
+  /**
+   * Takes from the closers of the HTML blocks the ones that the line ends, a blank line the `blank` one. The lines of
+   * a block, and the blank ones in it, are left.
+   */
   #insideHtml(line) {
-    const closer = this.#htmlCloser;
-    if (closer === 'blank' ? line.trim() === '' : line.includes(closer)) this.#htmlCloser = null;
-    if (closer === 'blank' && line.trim() === '') this.#afterHtmlStart = false;
-    return closer !== 'blank' || line.trim() !== '';
+    const blank = line.trim() === '';
+    const before = this.#htmlClosers;
+    this.#htmlClosers = before.filter((closer) => (closer === 'blank' ? !blank : !line.includes(closer)));
+    if (blank && before.includes('blank')) this.#untilBlank = false;
+    return !blank || before.some((closer) => closer !== 'blank');
+  }
+
+  /** Starts the lines of a definition at the line when it starts one, and says whether it did. */
+  #opensDefinition(text) {
+    const opens = REFERENCE_DEFINITION.test(text) || FOOTNOTE_DEFINITION.test(text);
+    if (opens) this.#untilBlank = true;
+    return opens;
   }
 
   /** Opens an HTML block at the line when it starts one that is no autolink, and says whether it did. */
   #opensHtml(line, lead) {
     if (!HTML_START.test(lead.text) || AUTOLINK.test(lead.text)) return false;
-    this.#afterHtmlStart = true;
+    this.#untilBlank = true;
     const closer = htmlCloser(lead.text);
     const ends = closer !== 'blank' && lead.text.slice(1).includes(closer);
-    if (!ends && (this.#htmlCloser === null || this.#htmlCloser === 'blank')) this.#htmlCloser = closer;
+    if (!ends && !this.#htmlClosers.includes(closer)) this.#htmlClosers.push(closer);
     return true;
   }
 
   /**
    * Whether the line is indented code: indented four spaces or more and not in a paragraph. Such a line is read as
    * prose when it starts a list item or a quote inside a list that is open, as no code can be indented less than four
-   * spaces past the list's own content column.
+   * spaces past the list's own content column. The indentation is the larger of that after the quote markers and that
+   * after every container marker, which a quote inside a list item sees only in the second.
    */
-  #isIndentedCode(line) {
+  #isIndentedCode(line, lead) {
     const stripped = stripQuotes(line);
-    const indent = /^ */.exec(stripped)[0].length;
-    if (indent < 4 || this.#previousProse) return false;
-    const startsBlock = MARKER.test(stripped.trimStart()) || stripped.trimStart().startsWith('>');
-    return !(startsBlock && this.#listColumn !== null && indent < this.#listColumn + 4);
+    const strippedIndent = /^ */.exec(stripped)[0].length;
+    const indent = Math.max(strippedIndent, lead.indent);
+    if (indent < 4) return false;
+    const startsBlock = MARKER.test(stripped.trimStart()) || BLOCK_START.some((pattern) => pattern.test(stripped.trimStart()));
+    const kinds = containerKinds(line, false);
+    const inList = this.#listColumn !== null && (kinds.startsWith(this.#listKinds) || (kinds === '' && !this.#listKinds.includes('Q')));
+    const insideItem = strippedIndent >= this.#listColumn && strippedIndent < this.#listColumn + 4;
+    if (startsBlock && inList && (lead.indent < 4 || lead.indent === strippedIndent) && insideItem) return false;
+    if (!this.#previousProse || this.#startsQuoteBesideList(line)) return true;
+    if (!this.#previousContainers.startsWith(containerKinds(line))) return true;
+    // A line that goes on a paragraph is no code, but a parser may read it as code when it starts like a block, as
+    // parsers differ on it, so it is left as it is, as a line that is not told apart.
+    return BLOCK_START.some((pattern) => pattern.test(stripped.trimStart()));
   }
 
-  /** Remembers the content column of the outermost list item, and forgets it when a paragraph leaves the list. */
-  #trackList(line, afterBlank) {
+  /** Whether the line opens a quote that the list is not in, which ends the list, as a paragraph's line cannot. */
+  #startsQuoteBesideList(line) {
+    if (this.#listColumn === null || this.#listKinds[0] !== 'L' || containerKinds(line, false)[0] !== 'Q') return false;
+    return /^ */.exec(line)[0].length < this.#listColumn;
+  }
+
+  /**
+   * Remembers the content column of the outermost list item, and forgets it when a line that is not in the list leaves
+   * it: one after a blank line, or one that is left as it is, indented less than the column.
+   */
+  #trackList(line, left, insideBlock) {
+    const rawIndent = /^ */.exec(line)[0].length;
+    const item = insideBlock ? null : this.#itemStart(line);
+    if (item === null) {
+      if ((this.#previousBlank || this.#previousBlankStart || left) && this.#listColumn !== null && rawIndent < this.#listColumn) {
+        this.#listColumn = null;
+      }
+      return;
+    }
+    // An item that is not inside the item before it has a content column of its own, which a nested one does not.
+    if (this.#listColumn !== null && rawIndent >= this.#listColumn) return;
+    this.#listColumn = item.column;
+    this.#listKinds = item.kinds;
+  }
+
+  /**
+   * The content column and the kinds of the containers up to the list item that the line starts, null when it starts
+   * none that a list holds. An empty item, and a number that is not 1, start none after a line that is not blank, as it
+   * may be a paragraph, and a thematic break starts none.
+   */
+  #itemStart(line) {
     const stripped = stripQuotes(line);
     const indent = /^ */.exec(stripped)[0].length;
-    const marker = MARKER.exec(stripped.trimStart());
-    if (marker && indent < 4) this.#listColumn ??= indent + marker[0].length;
-    else if (afterBlank && this.#listColumn !== null && indent < this.#listColumn) this.#listColumn = null;
+    const spaced = MARKER.exec(stripped.trimStart());
+    const marker = spaced && spaced[2].length <= 4 ? spaced : null;
+    const blankStart = marker ? null : BLANK_START_MARKER.exec(stripped.trimStart());
+    if (indent >= 4 || (marker === null && blankStart === null) || THEMATIC_BREAK.test(stripped.trim())) return null;
+    const opening = marker ?? blankStart;
+    const ordered = /^\d/.test(opening[1]) && !/^1[.)]/.test(opening[1]);
+    if (!this.#previousBlank && (ordered || BARE_MARKER.test(stripped.trimStart()))) return null;
+    if (marker && readLead(line) !== null) {
+      return { column: indent + marker[0].length, kinds: containerKinds(line, false).replace(/(?<=L).*/, '') };
+    }
+    if (marker) return { column: indent + marker[0].length, kinds: `${quoteKinds(line)}L` };
+    return { column: indent + blankStart[1].length + 1, kinds: `${quoteKinds(line)}L` };
   }
+}
+
+/**
+ * The containers a line opens or continues with its leading characters, as `Q` for a quote and `L` for a list item.
+ * With `indentIsItem`, two or more spaces before a quote marker stand for a list item, as they do on a part that a
+ * break has cut from a line with a list marker, so that a line and its parts read the same.
+ */
+function containerKinds(line, indentIsItem = true) {
+  const prefix = readLead(line)?.prefix ?? '';
+  const marker = indentIsItem ? /\d{1,9}[.)]|[-+*]|(?<=^|>) {2,}(?=>)/g : /\d{1,9}[.)]|[-+*]/g;
+  return prefix.replace(marker, 'L').replace(/[^QL>]/g, '').replaceAll('>', 'Q');
+}
+
+/** The kinds of the quote markers that lead a line, as `Q` each, for a line whose leading characters are not read. */
+function quoteKinds(line) {
+  let kinds = '';
+  for (let rest = line, match = QUOTE_MARKER.exec(rest); match; match = QUOTE_MARKER.exec(rest)) {
+    rest = rest.slice(match[0].length);
+    kinds += 'Q';
+  }
+  return kinds;
+}
+
+/**
+ * What the leading characters of a line must be to lie in the container of a fence: at least as many blanks as the
+ * container has, and its quote markers, whose optional space is no part of it.
+ */
+function containerPattern({ container, inItem }) {
+  // The indentation of a quote that is in no item, and the fence's own indentation after it, are no part of what a
+  // line must have to be in the quote.
+  const tokens = (inItem ? container : container.trim()).replace(/> ?/g, '>').match(/ +|>/g) ?? [];
+  return new RegExp(`^${tokens.map((token) => (token === '>' ? ' *>' : ` {${token.length},}`)).join('')}`);
 }
 
 /** The line without its leading quote markers. */
@@ -485,18 +690,47 @@ function htmlCloser(text) {
   return 'blank';
 }
 
-/** Headings of the ATX kind, the underline of a setext heading, thematic breaks and definitions are a line each. */
+/** Headings of the ATX kind, the underline of a setext heading, thematic breaks and empty items are a line each. */
 function isBlockOfOneLine(line, text) {
   return (
     ATX_HEADING.test(text) ||
     SETEXT_UNDERLINE.test(text) ||
     THEMATIC_BREAK.test(stripQuotes(line).trim()) ||
-    REFERENCE_DEFINITION.test(text) ||
-    FOOTNOTE_DEFINITION.test(text)
+    THEMATIC_BREAK.test(text.trim()) ||
+    BARE_MARKER.test(text)
   );
 }
 
-/** Whether the next line underlines the line before it as a setext heading. */
-function isSetextText(next) {
-  return next !== undefined && SETEXT_UNDERLINE.test(readLead(next)?.text ?? next);
+/**
+ * Which lines are text of a setext heading: the lines of a paragraph that a later line of it underlines. A line that
+ * a paragraph cannot continue ends the search, as a blank line, a heading, a fence and a list item do.
+ *
+ * @param {string[]} lines
+ * @returns {boolean[]}
+ */
+function setextTextLines(lines) {
+  const leads = lines.map((line) => readLead(line));
+  const texts = lines.map((line, index) => (leads[index]?.text ?? unquoted(line)).trimStart());
+  const underlined = new Array(lines.length).fill(false);
+  for (let index = lines.length - 2; index >= 0; index -= 1) {
+    const next = texts[index + 1];
+    const goesOn = leads[index + 1] === null || indentOf(lines[index + 1]) >= 4 || isOrderedText(lines[index + 1]) || continuesParagraph(next);
+    underlined[index] = SETEXT_UNDERLINE.test(next) || (goesOn && underlined[index + 1]);
+  }
+  return underlined;
+}
+
+/** How many spaces the line is indented past its quote markers. */
+function indentOf(line) {
+  return /^ */.exec(stripQuotes(line))[0].length;
+}
+
+/** Whether the line starts with a number that is no start of a list item inside a paragraph, which only 1 is. */
+function isOrderedText(line) {
+  return /^\d{1,9}[.)][ \t]/.test(stripQuotes(line).trimStart()) && !/^1[.)]/.test(stripQuotes(line).trimStart());
+}
+
+/** Whether a line of this text goes on a paragraph, and so may stand between its first line and a setext underline. */
+function continuesParagraph(text) {
+  return text.trim() !== '' && !ATX_HEADING.test(text) && !FENCE.test(text) && !MARKER.test(text);
 }

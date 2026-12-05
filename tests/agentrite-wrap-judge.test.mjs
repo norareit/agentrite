@@ -2,24 +2,8 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import MarkdownIt from 'markdown-it';
 import { wrapMarkdown } from '../scripts/agentrite-wrap.mjs';
-
-/**
- * The judge of what `wrapMarkdown` must not change: a Markdown parser, in CommonMark mode with tables. A document and
- * its output must render the same once white space is collapsed, and the output must not change when given back.
- */
-const parser = new MarkdownIt('commonmark').enable('table');
-
-function rendering(text) {
-  return parser.render(text).replace(/\s+/g, ' ').replace(/> </g, '><').trim();
-}
-
-function assertJudged(text, width) {
-  const once = wrapMarkdown(text, width);
-  assert.equal(rendering(once), rendering(text), `the rendering changed at ${width}: ${JSON.stringify(text)}`);
-  assert.equal(wrapMarkdown(once, width), once, `not stable at ${width}: ${JSON.stringify(text)}`);
-}
+import { assertJudged } from './wrap-judge.mjs';
 
 const PROSE = Array(30).fill('word').join(' ');
 
@@ -45,6 +29,11 @@ const FIXED_DOCUMENTS = [
   `${PROSE} <b class="x y">tag</b> ${PROSE}\n`,
   `${'word'.repeat(40)} ${PROSE}\n`,
   `- <!-- x\n> <div>\n> <!-- y -->\n> > ${PROSE}\n`,
+  `See [file](<dir/file) ${PROSE}>) now.\n`,
+  `See ![file](<dir/file) ${PROSE}>) now.\n`,
+  ['- ```', '- ```', `  ${PROSE}`, '  ```', ''].join('\n'),
+  `See <span title="a > ${PROSE}">text</span> now.\n`,
+  `${PROSE}\nRemaining heading\n---\n`,
   `- <!-- ${PROSE}\n- - <p>${PROSE}\n> <div>${PROSE}\n> <!-- ${PROSE} --> ${PROSE}\n> > ${PROSE}\n`,
 ];
 
