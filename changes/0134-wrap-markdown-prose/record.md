@@ -110,5 +110,10 @@ timestamp: 2026-12-04T21:10:00Z
   space as before. Tested a span across two lines, across three lines, at the start of a continuation line, in a list
   item, with a span that closes before the line ends, and a span that is then too long for the width. npm test reported
   no failure.
+- 2026-12-05T11:27:03Z [OpenCode, openai/gpt-6.1-sol] as the reviewer, reviewed unit 0134 at `4ec372f` as a delta from
+  `e9c0cba`. Blocking findings: S5 and S6 remain. Verified the corrections of S1, S2, S3, S4 and S7 under the recorded
+  decisions. The findings are in `.reviews/0134-wrap-markdown-prose/review-2026-12-05T112558Z-openai-gpt-6.1-sol.md`.
+  Ran npm test: 2516 passed, 0 failed and 37 skipped; npm run check-changes passed. Could not verify the skipped cases,
+  including those requiring Docker. The hook end-to-end tests passed; no separate manual scratch-project run was made.
 
 ## Amendments
