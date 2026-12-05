@@ -586,4 +586,3 @@ test('inLogs finds a regular file, and no missing file, directory or link', (tes
   assert.equal(inLogs('linked/token'), false);
   assert.equal(logsReader(join(base, 'no-logs'))('.gemini/token'), false);
 });
-

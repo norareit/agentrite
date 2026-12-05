@@ -396,8 +396,7 @@ A harness is logged in to its model provider from the sandbox's shell, and the l
 * Antigravity CLI is logged in once per log directory, as Codex is, with the code its login prints, which needs no
   browser to reach the sandbox: run `./sandbox.sh --in-place agy`, open the address it prints on the host, and paste the
   code the page shows into the session. Its login is kept in the log directory, and is refreshed there. A start of a
-  project that names `agy` says when the log directory holds no login. `agy usage` shows what is left of the quota of
-  the subscription
+  project that names `agy` says when the log directory holds no login
 * Junie asks in its first session of a project's log directory whether to import the configuration of Claude Code or
   Codex. Choose `Skip`: the kit's instructions reach Junie through `.junie/AGENTS.md` and its wrappers already, and
   the question is not asked again

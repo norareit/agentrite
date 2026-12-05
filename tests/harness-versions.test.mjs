@@ -13,9 +13,17 @@ const compose = readFileSync(join(repository, 'container', 'compose.yml'), 'utf-
 // wrapper each comes from.
 const ARGUMENTS = ['HARNESS_PACKAGES', 'HARNESS_INSTALLS', 'HARNESS_RECORD', 'HARNESS_DIRECTORIES'];
 
-// What of a harness's install the image's files must not name: its package, or the address of its vendor's list.
-const installWord = ({ sandbox }) =>
-  sandbox.install.from === 'npm' ? sandbox.install.package : sandbox.install.latest.url;
+// What of a harness's install the image's files must not name: its package, or the addresses of its vendor's list,
+// which a harness of its latest release gives for each architecture.
+const ARCHITECTURES = ['x64', 'arm64'];
+const installWords = ({ sandbox }) => {
+  const { install } = sandbox;
+  if (install.from === 'npm') return [install.package];
+  const addresses = typeof install.latest.url === 'function'
+    ? ARCHITECTURES.map((architecture) => install.latest.url(architecture))
+    : [install.latest.url];
+  return addresses.filter((address) => address !== undefined);
+};
 
 const lastStage = dockerfile.slice(dockerfile.lastIndexOf('\nFROM '));
 
@@ -75,7 +83,9 @@ test("the last stage records the harnesses as a label from HARNESS_RECORD, after
 
 test('the last stage names no harness: no package, version argument or label of one', () => {
   for (const { name, sandbox } of HARNESSES) {
-    assert.ok(!dockerfile.includes(installWord({ sandbox })), installWord({ sandbox }));
+    const words = installWords({ sandbox });
+    assert.ok(words.length > 0 && words.every((word) => typeof word === 'string'), `${name} gives its words`);
+    for (const word of words) assert.ok(!dockerfile.includes(word), word);
     assert.ok(!dockerfile.includes(sandbox.versionArgument), sandbox.versionArgument);
     assert.ok(!dockerfile.includes(`com.ritenoar.agentrite.${name}`), name);
   }

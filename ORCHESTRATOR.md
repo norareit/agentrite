@@ -446,9 +446,9 @@ run that ran every item to its end, is not given. Claude Code makes a refused ca
 `result` event that ends each turn, and every turn of the step counts. OpenCode makes it known as a `tool_use` event
 whose status is `error` and whose error is `The user rejected permission to use this specific tool call.`. Codex asks
 for no permission in a headless run, so a step of Codex never has a refused call, and never stops the run for one: a
-step that a refusal would have stopped goes on to its outcome. Junie asks for none in a headless run either, and a
-step of Junie never has a refused call. Antigravity CLI is run with every tool approved in the sandbox and prints a
-refusal on standard error alone, so a step of it never has one either. The line `The harness refused <n> tool calls for lack of
+step that a refusal would have stopped goes on to its outcome. Junie asks for none in a headless run either, and a step
+of Junie never has a refused call. Antigravity CLI is run with every tool approved in the sandbox and prints a refusal
+on standard error alone, so a step of it never has one either. The line `The harness refused <n> tool calls for lack of
 permission:` counts them, and is followed by each call, in the order the harness printed them, on a line of its own: the
 name of the tool as the harness gives it, and the label `--follow` gives the call, or the name alone for a call without
 a label. For a run started, or resumed, without `--skip-permissions`, three lines follow: that a headless step had

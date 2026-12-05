@@ -55,8 +55,8 @@ The kit runs the agents in these harnesses, each named to `init` by the name bes
 ## The components
 
 ![The components of the kit: ./sandbox.sh runs agentrite orchestrate, which runs agentrite run, which starts a harness,
-Claude Code, OpenCode, Codex, Junie or Antigravity CLI; the harness reads the role wrappers, which point at the roles, which follow
-process.md and the standards, the kit's or the project's own; and the harness reads and writes the units in
+Claude Code, OpenCode, Codex, Junie or Antigravity CLI; the harness reads the role wrappers, which point at the roles,
+which follow process.md and the standards, the kit's or the project's own; and the harness reads and writes the units in
 changes/](https://raw.githubusercontent.com/norareit/agentrite/master/diagrams/components.svg)
 
 ## Quick start
