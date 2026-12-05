@@ -20,6 +20,12 @@ reads no file and runs no program. It is line based, with no parser dependency, 
   column continues the item. A blank line keeps the item open when the next non-blank line is indented to its column. A
   non-blank line that is less indented, and that would continue a paragraph of the item, is a lazy continuation line and
   joins the paragraph (R11)
+* **Where the container rule takes effect.** The rule of requirement 11 that a paragraph in more than two containers
+  is left as it is takes effect when a paragraph opens: its containers are counted there, as the quotes read from the
+  line's prefix plus the list items open at it, and a paragraph above two is kept with its lines and copied when it
+  ends. The count reads a quote indented to an open item's content column as inside that item, whichever line of the
+  item the quote is on, so that a quote, an item and a quote are three. Where the nesting is in doubt, the decision of
+  the spec lets prose stay as written
 * **Left as written.** Inside its containers, a line that opens one of these is copied as it is, with what the block
   holds: a fence of three or more backticks or tildes, to its closing fence or the end of the container; an indented
   code block, four or more spaces past the content column, not inside a paragraph; an ATX heading; a paragraph whose
@@ -175,6 +181,10 @@ unit's `spec.md` is left as approved: a rewrap changes no requirement, and the a
   an unknown line among them (R12); `\r\n` and `\n` kept per line, new breaks taking the first line's ending or `\n`, a
   file without a final ending (R13); a run of two spaces kept and not broken at; idempotence over every case's output
   and over each of this repository's Markdown files, and a file already wrapped returned equal (R14) (R24)
+  The cases of requirement 11 on nesting are told apart in pairs: a paragraph in three containers is returned byte for
+  byte, and the same layout with one container less, such as a quote after an item that has ended, wraps with its prefix
+  kept. A case that is left as written has its neighbour that is supported, so that a test of the skip cannot pass
+  because everything around it is skipped as well
 - [x] Write `scripts/agentrite-wrap.mjs` by the approach until the tests pass (R7 to R14, R24)
 
 ### The setting

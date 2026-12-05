@@ -99,22 +99,30 @@ class BlockReader {
   }
 
   /**
-   * The pattern of the prefix of a block quote. A quote inside a list item may be indented by three spaces past the
-   * item's content column, as the lines of a quote nested on the line of a marker are.
+   * Reads the prefix of the quotes of a line. A quote may be indented by three spaces past the content column of the
+   * innermost list item when that item is in as many quotes as were read so far, as the lines of a quote nested on
+   * the line of a marker are, so the indentation allowed depends on how many quotes were read.
    *
-   * @returns {RegExp}
+   * @param {string} body
+   * @returns {{ quote: string, depth: number }}
    */
-  quotePrefix() {
+  readQuotePrefix(body) {
     const top = this.items.at(-1);
-    const allowed = 3 + (top !== undefined && top.depth === 0 ? top.contentColumn : 0);
-    return new RegExp(`^(?: {0,${allowed}}> ?)+`);
+    let length = 0;
+    let depth = 0;
+    for (;;) {
+      const allowed = 3 + (top !== undefined && top.depth === depth ? top.contentColumn : 0);
+      const match = new RegExp(`^ {0,${allowed}}> ?`).exec(body.slice(length));
+      if (match === null) return { quote: body.slice(0, length), depth };
+      length += match[0].length;
+      depth += 1;
+    }
   }
 
   /** @param {string} raw */
   read(raw) {
     const { body, ending } = splitEnding(raw);
-    const quote = this.quotePrefix().exec(body)?.[0] ?? '';
-    const depth = quote.split('>').length - 1;
+    const { quote, depth } = this.readQuotePrefix(body);
     const rest = body.slice(quote.length);
     if (this.readInsideBlock(raw, rest, depth)) return;
     if (rest.trim() === '' || /^[ ]*\t/.test(rest)) {
@@ -180,18 +188,19 @@ class BlockReader {
 
   /**
    * Closes the list items that a line at this indentation is not inside of. A line whose quote prefix starts at an
-   * item's content column or past it is in a quote inside that item, which stays open.
+   * item's content column or past it is in a quote inside that item, which stays open. The column of a quote marker is
+   * counted from the end of the quote markers before it, as the column of an item is.
    *
    * @param {number} indent
    * @param {number} depth
    * @param {string} quote the quote prefix of the line
    */
   settle(indent, depth, quote) {
-    const quoteIndent = quote.length - quote.trimStart().length;
+    const markerIndents = quote.split('>').map((spaces, index) => Math.max(spaces.length - (index > 0 ? 1 : 0), 0));
     while (this.items.length > 0) {
       const top = /** @type {{ contentColumn: number, depth: number }} */ (this.items.at(-1));
       if (top.depth === depth && top.contentColumn <= indent) return;
-      if (top.depth < depth && top.contentColumn <= quoteIndent) return;
+      if (top.depth < depth && top.contentColumn <= markerIndents[top.depth]) return;
       this.items.pop();
     }
   }

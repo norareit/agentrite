@@ -2001,9 +2001,12 @@ function writable(path) {
   }
 }
 const imageLacking = !exists(IMAGE_HOOKS) || writable(IMAGE_HOOKS);
+const inImage = {
+  skip: imageLacking && 'needs the sandbox image\'s hooks directory, which cannot be written',
+};
 
 // R17
-test('init writes no pre-commit hook where the hooks directory is the image\'s, and says why', (testContext) => {
+test('init writes no pre-commit hook in the image\'s hooks directory, and says why', inImage, (testContext) => {
   const { base, run } = repositoryProject(testContext);
   git(base, 'config', 'core.hooksPath', IMAGE_HOOKS);
 
@@ -2013,7 +2016,7 @@ test('init writes no pre-commit hook where the hooks directory is the image\'s, 
   assert.equal(exists(join(IMAGE_HOOKS, 'pre-commit')), false);
   assert.match(result.stdout, new RegExp(`^skipped ${IMAGE_HOOKS}/commit-msg, which exists$`, 'm'));
   assert.ok(result.stdout.includes(imageHooksNotice(`${IMAGE_HOOKS}/pre-commit`)), result.stdout);
-}, { skip: imageLacking && 'needs the sandbox image\'s hooks directory, which cannot be written' });
+});
 
 // R17
 test('init writes no pre-commit hook into a sandbox-only project', (testContext) => {

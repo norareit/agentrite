@@ -198,6 +198,21 @@ test('a paragraph in more than two containers, or in a mixture that is not read 
   for (const text of left) assert.equal(wrap(text, 40), text);
 });
 
+test('a quote in a list item in a quote counts three containers when the inner quote is on a later line', () => {
+  const left = [
+    `> 10. intro\n>\n>     > ${PROSE}\n`,
+    `> - intro\n>\n>   > ${PROSE}\n`,
+    `> 1.  intro\n>\n>     > ${PROSE}\n`,
+    `> - intro\n>\n>    > ${PROSE}\n`,
+  ];
+  for (const text of left) assert.equal(wrap(text, 40), text);
+});
+
+test('a quote after a list item inside a quote, left of the item\'s text, is in two containers and is wrapped', () => {
+  assert.equal(wrap('> - a\n>\n> > aaa bbb ccc\n', 11), '> - a\n>\n> > aaa bbb\n> > ccc\n');
+  assert.equal(wrap('> 10. a\n>\n> > aaa bbb ccc\n', 11), '> 10. a\n>\n> > aaa bbb\n> > ccc\n');
+});
+
 test('a quote inside an item whose text starts past the third column keeps its prefix', () => {
   assert.equal(wrap('1.  a\n\n    > aaa bbb ccc\n', 13), '1.  a\n\n    > aaa bbb\n    > ccc\n');
 });
