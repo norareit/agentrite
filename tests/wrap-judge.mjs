@@ -5,9 +5,9 @@ import { wrapMarkdown } from '../scripts/agentrite-wrap.mjs';
 /**
  * The judge of what `wrapMarkdown` must not change: a Markdown parser, in CommonMark mode with tables. A document and
  * its output must parse to the same tokens, with white space collapsed only in the running text of a paragraph, a
- * heading or another inline run, and never in code, raw HTML, a tag or an attribute, and the output must not change when
- * given back. Every line of a block that the parser gives a line range, such as a fence, a heading or a table, must
- * also come out byte for byte, in one run.
+ * heading or another inline run, and never in code, raw HTML, a tag or an attribute, and the output must not change
+ * when given back. Every line of a block that the parser gives a line range, such as a fence, a heading or a table,
+ * must also come out byte for byte, in one run.
  */
 const parser = new MarkdownIt('commonmark').enable('table');
 const PROTECTED_BLOCKS = new Set(['fence', 'code_block', 'html_block', 'heading_open', 'table_open', 'hr']);
@@ -23,7 +23,9 @@ function inlineTokens(children) {
     else if (isText) merged.push({ type: 'text', content: text });
     else merged.push(describe(child));
   }
-  return merged.map((token) => (token.type === 'text' ? { type: 'text', content: token.content.replace(/\s+/g, ' ') } : token));
+  const collapse = (token) =>
+    token.type === 'text' ? { type: 'text', content: token.content.replace(/\s+/g, ' ') } : token;
+  return merged.map(collapse);
 }
 
 function describe(token) {
