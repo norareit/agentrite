@@ -485,7 +485,7 @@ class LineReader {
     // A line that begins with a list marker and five spaces is indented code, whose backticks open no span.
     const noTab = !line.includes('\t');
     this.#lineIsCode = unreadable && (this.#startsItemWithCode(line, ITEM_WITH_CODE) || this.#startsQuotedCode(line) ||
-      (!this.#previousMayBeText && ITEM_ANY_WITH_CODE.test(line)) ||
+      (!this.#previousMayBeText && this.#startsItemWithCode(line, ITEM_ANY_WITH_CODE)) ||
       (noTab && indentPastQuotes(line) >= 4 && this.#isIndentedAfterBlankOrCode(line)));
     const leftByRule = this.#isLeft(line, lead, inTable, underlined) || unreadable;
     if (!this.#insideBlock && this.#startsQuotedCode(line)) {
@@ -549,8 +549,7 @@ class LineReader {
   /** Whether the line starts an item with indented code, which in a list may be a nested one, indented past three. */
   #startsItemWithCode(line, pattern) {
     if (pattern.test(line)) return true;
-    const inQuote = this.#listKinds.includes('Q') || this.#previousContainers.includes('Q');
-    const nested = this.#isTextInItem(line) && !inQuote;
+    const nested = this.#isTextInItem(line) && !this.#listKinds.includes('Q');
     return nested && pattern.test(line.replace(/^(?:> ?)* +/, ''));
   }
 
