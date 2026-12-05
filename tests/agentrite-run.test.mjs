@@ -1121,6 +1121,7 @@ test(
       '       agentrite init\n' +
       '       agentrite config\n' +
       '       agentrite refresh\n' +
+      '       agentrite wrap [--check] [<file>...]\n' +
       '       agentrite roles [--json]\n' +
       '       agentrite units [<number>] [--open | --status <status>] [--kind <kind>] [--limit <count>] [--json]\n' +
       '       agentrite log <unit> --author <author> [--role <role>] --text <text> ' +

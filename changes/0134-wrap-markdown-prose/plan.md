@@ -193,7 +193,7 @@ Its `plan.md` and `record.md` are wrapped by the command with the documents.
 
 ### The command
 
-- [ ] Write `tests/agentrite-wrap-command.test.mjs`. For `parseWrapArgs`: an unknown option, `--check` twice, a file
+- [x] Write `tests/agentrite-wrap-command.test.mjs`. For `parseWrapArgs`: an unknown option, `--check` twice, a file
       twice and a file not ending in `.md` throw the form, and the command run with each ends with `2` and prints it
       (R4). Run in a git repository: a named file rewrapped in place with `wrapped <path>`, an unchanged one not written
       and its modification time kept, nothing printed and `0` when none changes (R2); with no file named, from a
@@ -205,7 +205,7 @@ Its `plan.md` and `record.md` are wrapped by the command with the documents.
       `1` with what git said with no file named, and the named file rewrapped (R5); the width from `wrapWidth`, from
       the directory named when files are named and from the top when none is, the default without the file, and a bad
       value and a file that is not JSON refused with `1` (R6) (R24)
-- [ ] Write `scripts/agentrite-wrap-command.mjs` and `wrap` in `scripts/agentrite.mjs`, add `wrap` to `COMMANDS`, and
+- [x] Write `scripts/agentrite-wrap-command.mjs` and `wrap` in `scripts/agentrite.mjs`, add `wrap` to `COMMANDS`, and
       add both new modules to `files` of `package.json`, until the tests pass (R1 to R6)
 
 ### The hook

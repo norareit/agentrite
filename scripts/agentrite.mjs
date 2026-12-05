@@ -82,6 +82,8 @@ import {
 } from './agentrite-record.mjs';
 import { parseDefinition, REVIEW_MERGER } from './agentrite-definition.mjs';
 import { HARNESS_NAMES, HARNESSES, harnessNamed, plannedFiles, wrapperDirectories } from './agentrite-harness.mjs';
+import { parseWrapArgs, WRAP_FORM } from './agentrite-wrap-command.mjs';
+import { wrapFiles } from './agentrite-wrap-files.mjs';
 import { foreignHookNotice, isKitHook, noRepositoryNotice, printedHookPath } from './agentrite-hook.mjs';
 import { formattedLike } from './agentrite-json.mjs';
 import {
@@ -3280,6 +3282,7 @@ const COMMANDS = {
     parse: noArgument(`${REFRESH_FORM}\nThe harnesses and the sandbox setting are read from ${SETTINGS_FILE}`),
     run: refresh,
   },
+  wrap: { form: WRAP_FORM, parse: parseWrapArgs, run: wrapFiles },
   roles: { form: ROLES_FORM, parse: parseRoles, run: roles },
   units: { form: UNITS_FORM, parse: parseUnitsArgs, run: units },
   log: { form: LOG_FORM, parse: parseLogArgs, run: log },
