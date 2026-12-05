@@ -32,5 +32,8 @@ timestamp: 2026-12-04T21:10:00Z
   after a backslash, and new breaks take the first line's ending. F7: `AGENTS.md` names the working tree's command. F8:
   the limit on the lines the command leaves alone is kept. F9, the time of an entry, was left as it is on the human's
   word. The status is `draft`
+- 2026-12-05T09:20:00Z [Claude Code, anthropic/claude-sonnet-5-5] as the specifier, recorded that the human takes none
+  of the three items of "Beyond the request", so the unit holds none of them and no follow-up task is made. The sandbox
+  image keeps no `wrap` hook, as the spec decides. The status is `draft`
 
 ## Amendments
