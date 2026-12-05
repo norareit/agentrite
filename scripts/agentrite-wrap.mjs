@@ -402,6 +402,7 @@ class LineReader {
   #untilBlank = false;
   #previousProse = false;
   #previousContainers = '';
+  #previousQuoteLead = '';
   #previousBlank = true;
   #listColumn = null;
   #listKinds = '';
@@ -432,6 +433,7 @@ class LineReader {
     this.#previousBare = BARE_MARKER.test(lead.text);
     this.#previousProse = !left && !blank;
     this.#previousContainers = containerKinds(line);
+    this.#previousQuoteLead = quoteLead(lead);
     this.#previousBlank = blank;
     // A line of a fence leaves the span as it was, since which of the two the fence line is in cannot be told.
     if (blank) this.#spanOpen = false;
@@ -519,7 +521,15 @@ class LineReader {
     if (fence.uncertain || !fence.inContainer) return false;
     if (line.trim() === '') return fence.container.includes('>');
     if (fence.inQuote && lead.hasMarker && !lead.prefix.trimStart().startsWith('>')) return true;
-    if (lead.continuation === null) return fence.container.split('>').length - 1 > quoteKinds(line).length;
+    if (lead.continuation === null && !fence.container.includes('>') && !line.includes('\t')) {
+      return /^ */.exec(line)[0].length < fence.container.length;
+    }
+    if (lead.continuation === null) {
+      const quotes = quoteKinds(line).length;
+      // Parsers differ on a quote marker that follows four spaces, so a line that has one is not told apart.
+      const leftOver = /^ *>/.test(stripQuotes(line));
+      return quotes > 0 && !leftOver && fence.container.split('>').length - 1 > quotes;
+    }
     return !containerPattern(fence).test(lead.continuation.replace(/> ?/g, '>'));
   }
 
@@ -585,11 +595,14 @@ class LineReader {
     if (indent < 4) return false;
     const startsBlock = MARKER.test(stripped.trimStart()) || BLOCK_START.some((pattern) => pattern.test(stripped.trimStart()));
     const kinds = containerKinds(line, false);
-    const inList = this.#listColumn !== null && (kinds.startsWith(this.#listKinds) || (kinds === '' && !this.#listKinds.includes('Q')));
+    // The column of a list in a quote is counted from the quote's text, which a line cannot be compared with here.
+    const inList = this.#listColumn !== null && !this.#listKinds.includes('Q') && (kinds.startsWith(this.#listKinds) || kinds === '');
     const insideItem = strippedIndent >= this.#listColumn && strippedIndent < this.#listColumn + 4;
     if (startsBlock && inList && (lead.indent < 4 || lead.indent === strippedIndent) && insideItem) return false;
     if (!this.#previousProse || this.#startsQuoteBesideList(line)) return true;
     if (!this.#previousContainers.startsWith(containerKinds(line))) return true;
+    // A line with a quote marker goes on the quote above it only when it is indented as that is, else it starts one.
+    if (lead.prefix.includes('>') && quoteLead(lead) !== this.#previousQuoteLead) return true;
     // A line that goes on a paragraph is no code, but a parser may read it as code when it starts like a block, as
     // parsers differ on it, so it is left as it is, as a line that is not told apart.
     return BLOCK_START.some((pattern) => pattern.test(stripped.trimStart()));
@@ -608,6 +621,10 @@ class LineReader {
   #trackList(line, left, insideBlock) {
     const rawIndent = /^ */.exec(line)[0].length;
     const item = insideBlock ? null : this.#itemStart(line);
+    if (item?.uncertain) {
+      this.#listColumn = null;
+      return;
+    }
     if (item === null) {
       if ((!this.#previousProse || left) && this.#listColumn !== null && rawIndent < this.#listColumn) {
         this.#listColumn = null;
@@ -634,7 +651,7 @@ class LineReader {
     if (/^ *\t/.test(line) || indent >= 4 || (marker === null && blankStart === null) || THEMATIC_BREAK.test(stripped.trim())) return null;
     const opening = marker ?? blankStart;
     const ordered = /^\d/.test(opening[1]) && !/^1[.)]/.test(opening[1]);
-    if (!this.#previousBlank && (ordered || BARE_MARKER.test(stripped.trimStart()))) return null;
+    if (!this.#previousBlank && (ordered || BARE_MARKER.test(stripped.trimStart()))) return { uncertain: true };
     if (marker && readLead(line) !== null) {
       return { column: indent + marker[0].length, kinds: containerKinds(line, false).replace(/(?<=L).*/, '') };
     }
@@ -652,6 +669,11 @@ function containerKinds(line, indentIsItem = true) {
   const prefix = readLead(line)?.prefix ?? '';
   const marker = indentIsItem ? /\d{1,9}[.)]|[-+*]|(?<=^|>) {2,}(?=>)/g : /\d{1,9}[.)]|[-+*]/g;
   return prefix.replace(marker, 'L').replace(/[^QL>]/g, '').replaceAll('>', 'Q');
+}
+
+/** The leading characters of a line as they stand for a quote, without the optional space after a quote marker. */
+function quoteLead(lead) {
+  return (lead.continuation ?? '').replace(/> ?/g, '>').trimEnd();
 }
 
 /** The kinds of the quote markers that lead a line, as `Q` each, for a line whose leading characters are not read. */
