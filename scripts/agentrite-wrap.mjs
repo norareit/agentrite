@@ -554,7 +554,7 @@ class LineReader {
     this.#previousBlank = blank;
     // A line of a fence leaves the span as it was, since which of the two the fence line is in cannot be told.
     if (blank) this.#spanOpen = false;
-    else if (this.#canOpenSpan(isHeadingLine) && unbreakableSpaces(lead.text).unclosed) {
+    else if (this.#canOpenSpan(isHeadingLine || isNestedHeading) && unbreakableSpaces(lead.text).unclosed) {
       this.#spanOpen = true;
     }
     return left;
