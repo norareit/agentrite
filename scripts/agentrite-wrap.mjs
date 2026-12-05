@@ -560,8 +560,10 @@ class LineReader {
       inItem: lead.hasMarker || inOpenItem,
       inContainer: lead.hasMarker || inOpenItem || (lead.continuation?.includes('>') ?? false),
       inQuote: lead.prefix.trimStart().startsWith('>'),
-      // A number but 1 after a line of text may be no list item, and then the fence is a code span of the paragraph.
-      uncertain: lead.hasMarker && !this.#previousBlank && /^[ >]*(?!1[.)])\d{1,9}[.)]/.test(lead.prefix),
+      // A fence indented past the column of the list may be in an item nested in it, and one after a number but 1 and a
+      // line of text may be no list item at all, a code span of the paragraph, so neither is told from the container.
+      uncertain: (inOpenItem && lead.continuation.length > this.#listColumn) ||
+        (lead.hasMarker && !this.#previousBlank && /^[ >]*(?!1[.)])\d{1,9}[.)]/.test(lead.prefix)),
     };
     return true;
   }
