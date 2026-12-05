@@ -409,7 +409,6 @@ class LineReader {
   #fenceLine = false;
   #insideBlock = false;
   #previousBare = false;
-  #previousBlankStart = false;
 
   /**
    * @param {string} line
@@ -428,10 +427,9 @@ class LineReader {
     const left = this.#isLeft(line, lead, inTable, underlined) || unreadable || (this.#spanOpen && !blank);
     // What an unread line does to the containers is not known, so the fence it is in stays open to the end of the file.
     if (unreadable && this.#fence) this.#fence.uncertain = true;
-    if (!blank) this.#trackList(line, left, this.#insideBlock);
+    if (line.trim() !== '') this.#trackList(line, left, this.#insideBlock);
     if (this.#startsQuoteBesideList(line) || (blank && this.#previousBare)) this.#listColumn = null;
     this.#previousBare = BARE_MARKER.test(lead.text);
-    this.#previousBlankStart = BLANK_START_MARKER.test(stripQuotes(line).trimStart());
     this.#previousProse = !left && !blank;
     this.#previousContainers = containerKinds(line);
     this.#previousBlank = blank;
@@ -477,7 +475,7 @@ class LineReader {
       if (this.#opensFence(lead) || this.#opensHtml(line, lead)) this.#untilBlank = true;
       return true;
     }
-    const opened = this.#opensFence(lead) || this.#opensHtml(line, lead) || this.#opensDefinition(lead.text);
+    const opened = this.#opensFence(lead) || this.#opensHtml(line, lead) || this.#opensDefinition(lead);
     return (
       opened ||
       inTable ||
@@ -495,7 +493,8 @@ class LineReader {
     const closing = FENCE.exec(lead.text);
     const closes =
       closing && closing[1][0] === this.#fence.mark && closing[1].length >= this.#fence.length &&
-      closing[2].trim() === '' && !lead.hasMarker && lead.continuation === this.#fence.container;
+      closing[2].trim() === '' && !lead.hasMarker && lead.continuation !== null &&
+      lead.continuation === this.#fence.container;
     if (closes) this.#fence = null;
     return true;
   }
@@ -520,8 +519,7 @@ class LineReader {
     if (fence.uncertain || !fence.inContainer) return false;
     if (line.trim() === '') return fence.container.includes('>');
     if (fence.inQuote && lead.hasMarker && !lead.prefix.trimStart().startsWith('>')) return true;
-    if (lead.continuation === null) return fence.container.includes('>') && !line.includes('>');
-    if (lead.text.trim() === '') return false;
+    if (lead.continuation === null) return fence.container.split('>').length - 1 > quoteKinds(line).length;
     return !containerPattern(fence).test(lead.continuation.replace(/> ?/g, '>'));
   }
 
@@ -530,12 +528,16 @@ class LineReader {
     const opening = FENCE.exec(lead.text);
     if (!opening || (opening[1][0] === '`' && opening[2].includes('`'))) return false;
     this.#fenceLine = true;
+    // A fence indented to the content of a list that an earlier line opened is in its item, as one with a marker is.
+    const inOpenItem =
+      !lead.hasMarker && this.#listColumn !== null && !this.#listKinds.includes('Q') &&
+      lead.continuation !== null && !lead.continuation.includes('>') && lead.continuation.length >= this.#listColumn;
     this.#fence = {
       mark: opening[1][0],
       length: opening[1].length,
-      container: lead.continuation,
-      inItem: lead.hasMarker,
-      inContainer: lead.hasMarker || (lead.continuation?.includes('>') ?? false),
+      container: inOpenItem ? ' '.repeat(this.#listColumn) : lead.continuation,
+      inItem: lead.hasMarker || inOpenItem,
+      inContainer: lead.hasMarker || inOpenItem || (lead.continuation?.includes('>') ?? false),
       inQuote: lead.prefix.trimStart().startsWith('>'),
     };
     return true;
@@ -554,8 +556,8 @@ class LineReader {
   }
 
   /** Starts the lines of a definition at the line when it starts one, and says whether it did. */
-  #opensDefinition(text) {
-    const opens = REFERENCE_DEFINITION.test(text) || FOOTNOTE_DEFINITION.test(text);
+  #opensDefinition(lead) {
+    const opens = lead.indent < 4 && (REFERENCE_DEFINITION.test(lead.text) || FOOTNOTE_DEFINITION.test(lead.text));
     if (opens) this.#untilBlank = true;
     return opens;
   }
@@ -607,7 +609,7 @@ class LineReader {
     const rawIndent = /^ */.exec(line)[0].length;
     const item = insideBlock ? null : this.#itemStart(line);
     if (item === null) {
-      if ((this.#previousBlank || this.#previousBlankStart || left) && this.#listColumn !== null && rawIndent < this.#listColumn) {
+      if ((!this.#previousProse || left) && this.#listColumn !== null && rawIndent < this.#listColumn) {
         this.#listColumn = null;
       }
       return;
@@ -629,7 +631,7 @@ class LineReader {
     const spaced = MARKER.exec(stripped.trimStart());
     const marker = spaced && spaced[2].length <= 4 ? spaced : null;
     const blankStart = marker ? null : BLANK_START_MARKER.exec(stripped.trimStart());
-    if (indent >= 4 || (marker === null && blankStart === null) || THEMATIC_BREAK.test(stripped.trim())) return null;
+    if (/^ *\t/.test(line) || indent >= 4 || (marker === null && blankStart === null) || THEMATIC_BREAK.test(stripped.trim())) return null;
     const opening = marker ?? blankStart;
     const ordered = /^\d/.test(opening[1]) && !/^1[.)]/.test(opening[1]);
     if (!this.#previousBlank && (ordered || BARE_MARKER.test(stripped.trimStart()))) return null;
