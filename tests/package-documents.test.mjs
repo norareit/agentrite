@@ -374,11 +374,19 @@ test('npm run diagrams runs a pinned Mermaid command line through npx, which is 
   assert.equal(packageJson.scripts.diagrams, './generate-diagrams.sh');
   assert.ok(statSync(new URL('../generate-diagrams.sh', import.meta.url)).mode & 0o100, 'the script is executable');
   assert.match(readDocument('generate-diagrams.sh'), /\bnpx (--yes )?@mermaid-js\/mermaid-cli@\d+\.\d+\.\d+ /);
-  assert.deepEqual(Object.keys(packageJson.devDependencies), ['agentrite']);
+  assert.ok(!('@mermaid-js/mermaid-cli' in packageJson.devDependencies), 'the Mermaid command line is a dependency');
 });
 
 // R18 of unit 0094: the diagrams are the repository's, and the README reaches them by their address.
 test('the package does not ship diagrams/', () => {
   const listed = packageJson.files.filter((path) => path.startsWith('diagrams'));
   assert.deepEqual(listed, [], `files holds ${packageJson.files.join(', ')}`);
+});
+
+// Unit 0134: the tests judge the wrapping of Markdown by markdown-it, which is a development dependency and no part of
+// the package, as the kit has no dependency.
+test('markdown-it is a pinned devDependency of the tests and is not shipped', () => {
+  assert.match(packageJson.devDependencies['markdown-it'], /^\d+\.\d+\.\d+$/);
+  assert.equal(packageJson.dependencies, undefined);
+  assert.deepEqual(packageJson.files.filter((path) => /markdown-it|judge|node_modules|tests/.test(path)), []);
 });
