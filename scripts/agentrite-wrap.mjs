@@ -500,7 +500,7 @@ class LineReader {
     const closes =
       closing && closing[1][0] === this.#fence.mark && closing[1].length >= this.#fence.length &&
       closing[2].trim() === '' && !lead.hasMarker && !this.#fence.uncertain && lead.continuation !== null &&
-      lead.continuation === this.#fence.container;
+      lead.indent < 4 && this.#isFenceContainer(lead.continuation);
     if (closes) this.#fence = null;
     return true;
   }
@@ -535,6 +535,13 @@ class LineReader {
       return !leftOver && fence.container.split('>').length - 1 > quotes;
     }
     return !containerPattern(fence).test(lead.continuation.replace(/> ?/g, '>'));
+  }
+
+  /** Whether the leading characters are those of the fence's container, with as many quote markers. */
+  #isFenceContainer(continuation) {
+    const quotes = (text) => text.split('>').length - 1;
+    const normalized = continuation.replace(/> ?/g, '>');
+    return quotes(continuation) === quotes(this.#fence.container) && containerPattern(this.#fence).test(normalized);
   }
 
   /** Opens a fence at the line when it starts one, and says whether it did. */
@@ -701,7 +708,8 @@ function containerPattern({ container, inItem, inQuote }) {
   // Blanks before the first quote marker are its indentation when no list marker stands before it, and not needed.
   const parts = tokens.map((token, index) => {
     if (token === '>') return ' *>';
-    return index === 0 && inQuote ? ' *' : ` {${token.length},}`;
+    const betweenQuotes = tokens[index - 1] === '>' && tokens[index + 1] === '>';
+    return (index === 0 && inQuote) || betweenQuotes ? ' *' : ` {${token.length},}`;
   });
   return new RegExp(`^${parts.join('')}`);
 }
