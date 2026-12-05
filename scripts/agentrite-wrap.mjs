@@ -13,7 +13,6 @@ const BLOCK_TAGS = new Set(
   ).split(' '),
 );
 
-const QUOTE_PREFIX = /^(?: {0,3}> ?)+/;
 const LIST_MARKER = /^([-+*]|\d{1,9}[.)])( +|$)(.*)$/;
 const THEMATIC_BREAK = /^([-*_])(?:[ \t]*\1){2,}[ \t]*$/;
 const SETEXT_UNDERLINE = /^(?:=+|-+)[ \t]*$/;
@@ -81,7 +80,7 @@ class BlockReader {
   items = [];
   /** @type {ParagraphLine[] | null} */
   paragraph = null;
-  /** @type {{ character: string, length: number, depth: number, indent: number } | null} */
+  /** @type {{ character: string, length: number, depth: number, base: number } | null} */
   fence = null;
   /** @type {{ end: RegExp | null } | null} */
   html = null;
@@ -96,10 +95,22 @@ class BlockReader {
     this.output = output;
   }
 
+  /**
+   * The pattern of the prefix of a block quote. A quote inside a list item may be indented by three spaces past the
+   * item's content column, as the lines of a quote nested on the line of a marker are.
+   *
+   * @returns {RegExp}
+   */
+  quotePrefix() {
+    const top = this.items.at(-1);
+    const allowed = 3 + (top !== undefined && top.depth === 0 ? top.contentColumn : 0);
+    return new RegExp(`^(?: {0,${allowed}}> ?)+`);
+  }
+
   /** @param {string} raw */
   read(raw) {
     const { body, ending } = splitEnding(raw);
-    const quote = QUOTE_PREFIX.exec(body)?.[0] ?? '';
+    const quote = this.quotePrefix().exec(body)?.[0] ?? '';
     const depth = quote.split('>').length - 1;
     const rest = body.slice(quote.length);
     if (this.readInsideBlock(raw, rest, depth)) return;
@@ -122,8 +133,8 @@ class BlockReader {
   readInsideBlock(raw, rest, depth) {
     if (this.fence !== null && depth < this.fence.depth) this.fence = null;
     if (this.fence !== null) {
-      const { character, length, indent } = this.fence;
-      const closing = new RegExp(`^ {0,${indent + 3}}${character}{${length},}[ \\t]*$`);
+      const { character, length, base } = this.fence;
+      const closing = new RegExp(`^ {0,${base + 3}}${character}{${length},}[ \\t]*$`);
       if (closing.test(rest)) this.fence = null;
     } else if (this.html !== null) {
       if (this.html.end === null ? rest.trim() === '' : this.html.end.test(rest)) this.html = null;
@@ -197,7 +208,12 @@ class BlockReader {
     const fence = FENCE.exec(text);
     if (fence !== null && !(fence[1][0] === '`' && fence[2].includes('`'))) {
       this.copyBlock(line, indent, false);
-      this.fence = { character: fence[1][0], length: fence[1].length, depth: line.depth, indent };
+      this.fence = {
+        character: fence[1][0],
+        length: fence[1].length,
+        depth: line.depth,
+        base: this.baseColumn(line.depth),
+      };
       return true;
     }
     if (ATX_HEADING.test(text) || (!open && (REFERENCE_DEFINITION.test(text) || /^\[\^[^\]]+\]:/.test(text)))) {
@@ -289,7 +305,10 @@ class BlockReader {
     }
     const nested = nestedContent(content, contentColumn);
     if (nested !== undefined) {
-      for (const column of nested.columns) this.items.push({ contentColumn: column, depth: line.depth });
+      this.items.push(...nested.items.map(({ contentColumn: column, depthAdded }) => ({
+        contentColumn: column,
+        depth: line.depth + depthAdded,
+      })));
       this.paragraph = new Paragraph(line.depth + nested.depthAdded);
       this.paragraph.add({
         raw: line.raw,
@@ -305,7 +324,7 @@ class BlockReader {
       this.rawUntilBlank = needsRawBlock(content);
       const fence = FENCE.exec(content);
       if (fence !== null) {
-        this.fence = { character: fence[1][0], length: fence[1].length, depth: line.depth, indent: contentColumn };
+        this.fence = { character: fence[1][0], length: fence[1].length, depth: line.depth, base: contentColumn };
       }
       return true;
     }
@@ -399,36 +418,51 @@ function htmlEnd(text) {
 }
 
 /**
- * The prose that a list marker holds in a container of its own: in a block quote, or in lists nested on the same line,
- * as `- > text` and `- - text`.
+ * The prose that a list marker holds in containers of its own, quotes and lists nested on the same line, as
+ * `- > text`, `- - text` and `10. > - text`.
  *
  * @param {string} content the text after a list marker
- * @param {number} column where the marker's text starts
- * @returns {{ written: string, continued: string, columns: number[], depthAdded: number, body: string } | undefined}
- *   what the first line and the continuation lines hold of the containers, the content columns of the lists they
- *   open, and the prose, or undefined where the text is no such container with prose in it
+ * @param {number} contentColumn where that text starts
+ * @returns {{
+ *   written: string,
+ *   continued: string,
+ *   items: { contentColumn: number, depthAdded: number }[],
+ *   depthAdded: number,
+ *   body: string,
+ * } | undefined} what the first line and the continuation lines hold of the containers, the lists they open, with
+ *   their content columns counted from the quote they are in, and the prose, or undefined where the text is no such
+ *   containers with prose in it
  */
-function nestedContent(content, column) {
-  const quote = /^>( ?)/.exec(content);
-  if (quote !== null && column <= 3) {
-    const body = content.slice(quote[0].length);
-    if (!isNestedProse(body)) return undefined;
-    return { written: quote[0], continued: quote[0], columns: [], depthAdded: 1, body };
-  }
+function nestedContent(content, contentColumn) {
   let written = '';
+  let continued = '';
   let rest = content;
-  /** @type {number[]} */
-  const columns = [];
-  let current = column;
-  for (let marker = LIST_MARKER.exec(rest); marker !== null && marker[2].length <= 4; marker = LIST_MARKER.exec(rest)) {
-    if (marker[3] === '' || marker[2].length === 0) return undefined;
-    written += `${marker[1]}${marker[2]}`;
-    current += marker[1].length + marker[2].length;
-    columns.push(current);
-    rest = marker[3];
+  let depthAdded = 0;
+  let column = contentColumn;
+  /** @type {{ contentColumn: number, depthAdded: number }[]} */
+  const items = [];
+  for (;;) {
+    const quote = /^>( ?)/.exec(rest);
+    const marker = LIST_MARKER.exec(rest);
+    if (quote !== null) {
+      written += quote[0];
+      continued += quote[0];
+      depthAdded += 1;
+      column = 0;
+      rest = rest.slice(quote[0].length);
+    } else if (marker !== null && marker[2].length >= 1 && marker[2].length <= 4 && marker[3] !== '') {
+      const length = marker[1].length + marker[2].length;
+      written += rest.slice(0, length);
+      continued += ' '.repeat(length);
+      column += length;
+      items.push({ contentColumn: column, depthAdded });
+      rest = marker[3];
+    } else {
+      break;
+    }
   }
-  if (columns.length === 0 || !isNestedProse(rest)) return undefined;
-  return { written, continued: ' '.repeat(written.length), columns, depthAdded: 0, body: rest };
+  if (written === '' || !isNestedProse(rest)) return undefined;
+  return { written, continued, items, depthAdded, body: rest };
 }
 
 /**

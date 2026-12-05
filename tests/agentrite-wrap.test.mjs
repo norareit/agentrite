@@ -167,3 +167,28 @@ test('the content of a code span is never changed by joining the lines it crosse
   assert.equal(wrap('- a `b \n  c` d\n', 100), '- a `b  c` d\n');
   assert.equal(wrap('a `b \nc \nd` e f g\n', 8), 'a\n`b  c  d`\ne f g\n');
 });
+
+test('nested containers on the line of a marker are read at their own columns', () => {
+  const cases = ['10. > ', '- > > ', '- > - ', '- - > ', '1.  > - '];
+  for (const opening of cases) {
+    const out = wrap(`${opening}${PROSE}\n`, 100);
+    const lines = out.split('\n').slice(0, -1);
+    assert.ok(lines.length > 1 && lines.every((line) => line.length <= 100), `${opening}: ${out}`);
+    const prefix = /^[^w]*/.exec(lines[1])[0];
+    assert.ok(prefix.includes('>') === opening.includes('>'), `${opening}: ${lines[1]}`);
+    assert.equal(lines.map((line) => line.slice(/^[^w]*/.exec(line)[0].length)).join(' '), PROSE);
+  }
+  assert.equal(wrap('10. > aaa bbb ccc\n', 13), '10. > aaa bbb\n    > ccc\n');
+  assert.equal(wrap('- > - aaa bbb ccc\n', 10), '- > - aaa\n  >   bbb\n  >   ccc\n');
+});
+
+test('a quote inside an item whose text starts past the third column keeps its prefix', () => {
+  assert.equal(wrap('1.  a\n\n    > aaa bbb ccc\n', 13), '1.  a\n\n    > aaa bbb\n    > ccc\n');
+});
+
+test('a fence is closed by a line indented three spaces or less past its container, not past the fence', () => {
+  const text = `  \`\`\`\n    \`\`\`\n${PROSE}\n  \`\`\`\n`;
+  assert.equal(wrap(text, 100), text);
+  const inItem = `- \`\`\`\n      \`\`\`\n  ${PROSE}\n  \`\`\`\n`;
+  assert.equal(wrap(inItem, 100), inItem);
+});
