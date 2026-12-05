@@ -101,5 +101,14 @@ timestamp: 2026-12-04T21:10:00Z
   paragraph that starts with an autolink is no HTML block. Proposed decline of S4: CommonMark strips the leading spaces
   of each line of a paragraph before it reads inline code, so the content of a code span across lines is the same after
   the join. npm test reported 2515 passed and 0 failed.
+- 2026-12-05T11:23:28Z [human] decided finding S4 of the review of e9c0cba to be fixed, so the proposed decline of it is
+  not a decision. The content of a code span that crosses lines must never change, and the line ending of a span is a
+  space after the space the line ended with.
+- 2026-12-05T11:23:29Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, fixed S4 as the human decided.
+  Reproduced it: the text "start `alpha " and "beta` end" on two lines was joined by one space and lost one space of the
+  span. A join inside a code span now keeps the white space the line ended with, and a join outside one is a single
+  space as before. Tested a span across two lines, across three lines, at the start of a continuation line, in a list
+  item, with a span that closes before the line ends, and a span that is then too long for the width. npm test reported
+  no failure.
 
 ## Amendments
