@@ -304,7 +304,8 @@ test('the section Roles of process.md names no role file and points to AGENTS.md
   assert.doesNotMatch(body, /roles\//);
   assert.ok(body.includes('`AGENTS.md`'), body);
   assert.ok(body.includes('`.agentrite/instructions.md`'), body);
-  assert.match(body.replace(/\s+/g, ' '), /this document, the project's standards and the project's `AGENTS\.md` alone/);
+  const flat = body.replace(/\s+/g, ' ');
+  assert.match(flat, /this document, the project's standards and the project's `AGENTS\.md` alone/);
 });
 
 // R10 and R13 of unit 0052, and R10 of unit 0074: the kit's text names no status planned, and the template gives the

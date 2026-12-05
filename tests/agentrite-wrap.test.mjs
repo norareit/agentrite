@@ -86,7 +86,6 @@ test('what is not prose is left byte for byte', () => {
     '---\nkey:   value\n---\n',
     '---\nunclosed   front matter\n',
     '\tTab   indented\n',
-    '- > quote   in item\n',
   ];
   for (const text of kept) assert.equal(wrap(text, 5), text);
   assert.equal(wrap('```\nx\n', 5), '```\nx\n');
@@ -122,5 +121,38 @@ test('the Markdown files of this repository are left as they are when given back
   for (const name of readdirSync(root).filter((entry) => entry.endsWith('.md'))) {
     const once = wrapMarkdown(readFileSync(join(root, name), 'utf8'), 120);
     assert.equal(wrapMarkdown(once, 120), once, name);
+  }
+});
+
+const PROSE = Array(30).fill('word').join(' ');
+
+test('a marker followed by several spaces is not put at the start of a line', () => {
+  for (const suffix of ['-  item', '1.  item', '#  heading', '+  item']) {
+    const out = wrap(`${'a'.repeat(98)} b ${suffix}\n`, 100);
+    assert.ok(!out.split('\n').some((line) => line === suffix), `${suffix} starts a line in ${out}`);
+  }
+});
+
+test('the prose of a quote or a list nested on the line of a list marker is wrapped', () => {
+  assert.equal(wrap('- > aaa bbb ccc\n', 9), '- > aaa\n  > bbb\n  > ccc\n');
+  assert.equal(wrap('- - aaa bbb ccc\n', 9), '- - aaa\n    bbb\n    ccc\n');
+  assert.equal(wrap('- > aaa\n  > bbb\n', 40), '- > aaa bbb\n');
+  for (const text of [`- > ${PROSE}\n`, `- - ${PROSE}\n`]) {
+    const out = wrap(text, 100);
+    assert.ok(out.split('\n').every((line) => line.length <= 100), out);
+  }
+});
+
+test('a fence is closed by a line indented by at most three spaces', () => {
+  const text = `\`\`\`\n    \`\`\`\n${PROSE}\n\`\`\`\n`;
+  assert.equal(wrap(text, 100), text);
+  const closed = `\`\`\`\n   \`\`\`\n${PROSE}\n`;
+  assert.notEqual(wrap(closed, 100), closed);
+});
+
+test('a paragraph that starts with an autolink is wrapped', () => {
+  for (const link of ['<https://example.com/>', '<me@example.com>']) {
+    const out = wrap(`${link} ${PROSE}\n`, 100);
+    assert.ok(out.split('\n').every((line) => line.length <= 100), out);
   }
 });

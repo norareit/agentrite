@@ -1,6 +1,6 @@
 import { spawnSync } from 'node:child_process';
 import { closeSync, constants, fstatSync, lstatSync, openSync, readFileSync, writeSync } from 'node:fs';
-import { isAbsolute, join, relative, resolve } from 'node:path';
+import { isAbsolute, join, parse, relative, resolve } from 'node:path';
 import { indexEntry, wouldChangeLines, wrappedLine } from './agentrite-wrap-command.mjs';
 import { parseWrapWidth, SETTINGS_FILE } from './agentrite-settings.mjs';
 import { wrapMarkdown } from './agentrite-wrap.mjs';
@@ -41,11 +41,12 @@ function git(cwd, args) {
  * @returns {boolean} whether the file exists
  */
 function existsWithoutLinks(directory, path) {
-  const parts = relative(directory, resolve(directory, path)).split(/[\\/]/);
-  const outside = parts[0] === '..' || isAbsolute(path);
-  const steps = outside
-    ? [resolve(directory, path)]
-    : parts.map((_, index) => join(directory, ...parts.slice(0, index + 1)));
+  const absolute = resolve(directory, path);
+  const inside = !isAbsolute(path) && !relative(directory, absolute).startsWith('..');
+  // A path that leaves the directory is checked from the root of the file system, so no ancestor of it is a link.
+  const base = inside ? directory : parse(absolute).root;
+  const parts = relative(base, absolute).split(/[\\/]/);
+  const steps = parts.map((_, index) => join(base, ...parts.slice(0, index + 1)));
   for (const step of steps) {
     let stat;
     try {
@@ -135,6 +136,19 @@ function diskSource(directory, path) {
 }
 
 /**
+ * A file the caller named, which must be there, unlike a staged file that was removed from the work tree.
+ *
+ * @param {string} directory
+ * @param {string} path
+ * @returns {Source}
+ */
+function namedSource(directory, path) {
+  const source = diskSource(directory, path);
+  if (source === undefined) throw new Error(`${path}: cannot be read: no such file`);
+  return source;
+}
+
+/**
  * The staged files of the work tree whose names end in `.md`, as `git diff --cached` lists them from its top.
  *
  * @param {string} top
@@ -156,7 +170,7 @@ function stagedMarkdown(top) {
 function sourcesOf(root, { check, files }) {
   if (files.length > 0) {
     const width = widthIn(root);
-    return { width, sources: files.map((path) => diskSource(root, path)).filter((source) => source !== undefined) };
+    return { width, sources: files.map((path) => namedSource(root, path)) };
   }
   const top = git(root, ['rev-parse', '--show-toplevel']).trim();
   const width = widthIn(top);

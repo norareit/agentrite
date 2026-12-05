@@ -81,7 +81,7 @@ class BlockReader {
   items = [];
   /** @type {ParagraphLine[] | null} */
   paragraph = null;
-  /** @type {{ character: string, length: number, depth: number } | null} */
+  /** @type {{ character: string, length: number, depth: number, indent: number } | null} */
   fence = null;
   /** @type {{ end: RegExp | null } | null} */
   html = null;
@@ -122,7 +122,8 @@ class BlockReader {
   readInsideBlock(raw, rest, depth) {
     if (this.fence !== null && depth < this.fence.depth) this.fence = null;
     if (this.fence !== null) {
-      const closing = new RegExp(`^[ ]*${this.fence.character}{${this.fence.length},}[ \\t]*$`);
+      const { character, length, indent } = this.fence;
+      const closing = new RegExp(`^ {0,${indent + 3}}${character}{${length},}[ \\t]*$`);
       if (closing.test(rest)) this.fence = null;
     } else if (this.html !== null) {
       if (this.html.end === null ? rest.trim() === '' : this.html.end.test(rest)) this.html = null;
@@ -196,7 +197,7 @@ class BlockReader {
     const fence = FENCE.exec(text);
     if (fence !== null && !(fence[1][0] === '`' && fence[2].includes('`'))) {
       this.copyBlock(line, indent, false);
-      this.fence = { character: fence[1][0], length: fence[1].length, depth: line.depth };
+      this.fence = { character: fence[1][0], length: fence[1].length, depth: line.depth, indent };
       return true;
     }
     if (ATX_HEADING.test(text) || (!open && (REFERENCE_DEFINITION.test(text) || /^\[\^[^\]]+\]:/.test(text)))) {
@@ -286,11 +287,26 @@ class BlockReader {
       this.rawUntilBlank = content !== '';
       return true;
     }
+    const nested = nestedContent(content, contentColumn);
+    if (nested !== undefined) {
+      for (const column of nested.columns) this.items.push({ contentColumn: column, depth: line.depth });
+      this.paragraph = new Paragraph(line.depth + nested.depthAdded);
+      this.paragraph.add({
+        raw: line.raw,
+        body: nested.body,
+        ending: line.ending,
+        firstPrefix: `${line.quote}${' '.repeat(indent)}${mark}${gap}${nested.written}`,
+        contPrefix: `${line.quote}${' '.repeat(contentColumn)}${nested.continued}`,
+      });
+      return true;
+    }
     if (startsOtherBlock(content)) {
       this.output.push(line.raw);
       this.rawUntilBlank = needsRawBlock(content);
       const fence = FENCE.exec(content);
-      if (fence !== null) this.fence = { character: fence[1][0], length: fence[1].length, depth: line.depth };
+      if (fence !== null) {
+        this.fence = { character: fence[1][0], length: fence[1].length, depth: line.depth, indent: contentColumn };
+      }
       return true;
     }
     const firstPrefix = `${line.quote}${' '.repeat(indent)}${mark}${gap}`;
@@ -362,7 +378,7 @@ class Paragraph {
 function isHtmlStart(text, interrupting) {
   if (!text.startsWith('<')) return false;
   if (/^<[!?]/.test(text)) return true;
-  const name = /^<\/?([A-Za-z][A-Za-z0-9-]*)/.exec(text)?.[1];
+  const name = /^<\/?([A-Za-z][A-Za-z0-9-]*)(?:[\s>]|\/>|$)/.exec(text)?.[1];
   if (name === undefined) return false;
   return !interrupting || BLOCK_TAGS.has(name.toLowerCase());
 }
@@ -380,6 +396,47 @@ function htmlEnd(text) {
   if (/^<!/.test(text)) return />/;
   if (/^<(?:pre|script|style|textarea)(?:[\s>]|$)/i.test(text)) return /<\/(?:pre|script|style|textarea)>/i;
   return undefined;
+}
+
+/**
+ * The prose that a list marker holds in a container of its own: in a block quote, or in lists nested on the same line,
+ * as `- > text` and `- - text`.
+ *
+ * @param {string} content the text after a list marker
+ * @param {number} column where the marker's text starts
+ * @returns {{ written: string, continued: string, columns: number[], depthAdded: number, body: string } | undefined}
+ *   what the first line and the continuation lines hold of the containers, the content columns of the lists they
+ *   open, and the prose, or undefined where the text is no such container with prose in it
+ */
+function nestedContent(content, column) {
+  const quote = /^>( ?)/.exec(content);
+  if (quote !== null && column <= 3) {
+    const body = content.slice(quote[0].length);
+    if (!isNestedProse(body)) return undefined;
+    return { written: quote[0], continued: quote[0], columns: [], depthAdded: 1, body };
+  }
+  let written = '';
+  let rest = content;
+  /** @type {number[]} */
+  const columns = [];
+  let current = column;
+  for (let marker = LIST_MARKER.exec(rest); marker !== null && marker[2].length <= 4; marker = LIST_MARKER.exec(rest)) {
+    if (marker[3] === '' || marker[2].length === 0) return undefined;
+    written += `${marker[1]}${marker[2]}`;
+    current += marker[1].length + marker[2].length;
+    columns.push(current);
+    rest = marker[3];
+  }
+  if (columns.length === 0 || !isNestedProse(rest)) return undefined;
+  return { written, continued: ' '.repeat(written.length), columns, depthAdded: 0, body: rest };
+}
+
+/**
+ * @param {string} text
+ * @returns {boolean} whether the text is prose that is not indented as code and starts no other block
+ */
+function isNestedProse(text) {
+  return text.trim() !== '' && !text.startsWith('    ') && !startsOtherBlock(text) && !/^[ ]*\t/.test(text);
 }
 
 /**
@@ -578,7 +635,7 @@ function protectedDestination(text, open, protect) {
  * @returns {boolean}
  */
 function mayStartLine(token) {
-  if (/^(?:[-+*]|\d{1,9}[.)]|#{1,6}|[-*_=]+)$/.test(token)) return false;
+  if (/^(?:[-+*]|\d{1,9}[.)]|#{1,6})(?: |$)/.test(token) || /^[-*_=]+ *$/.test(token)) return false;
   if (/^(?:>|\||`{3}|~{3})/.test(token)) return false;
   if (/^\[\^?[^\]]*\]:/.test(token)) return false;
   const name = /^<\/?([A-Za-z][A-Za-z0-9-]*)/.exec(token)?.[1];

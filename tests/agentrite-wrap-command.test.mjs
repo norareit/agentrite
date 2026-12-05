@@ -178,6 +178,28 @@ test('a symbolic link, named or staged, or under a linked directory, ends with 1
   assert.equal(read('z.md'), LONG);
 });
 
+test('a file named that is missing ends with 1, naming it, before any other is written', (testContext) => {
+  const { run, read } = repository(testContext, { 'a.md': LONG });
+  for (const args of [['a.md', 'missing.md'], ['--check', 'missing.md']]) {
+    const result = run('.', ...args);
+    assert.equal(result.status, 1, args.join(' '));
+    assert.match(result.stderr, /missing\.md: cannot be read: no such file/);
+  }
+  assert.equal(read('a.md'), LONG);
+});
+
+test('an absolute path and a path out of the directory are refused under a symbolic link', (testContext) => {
+  const { run, directory } = repository(testContext, { 'real/a.md': LONG });
+  symlinkSync('real', join(directory, 'linked'));
+  mkdirSync(join(directory, 'sub'));
+  for (const args of [[join(directory, 'linked', 'a.md')], ['../linked/a.md']]) {
+    const result = run(args[0].startsWith('/') ? '.' : 'sub', ...args);
+    assert.equal(result.status, 1, args.join(' '));
+    assert.match(result.stderr, /symbolic link/);
+  }
+  assert.equal(readFileSync(join(directory, 'real', 'a.md'), 'utf-8'), LONG);
+});
+
 test('a file that cannot be read ends with 1 before any other is written', (testContext) => {
   const { run, read, directory } = repository(testContext, { 'a.md': LONG });
   mkdirSync(join(directory, 'folder.md'));
