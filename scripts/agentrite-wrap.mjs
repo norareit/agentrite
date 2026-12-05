@@ -32,6 +32,9 @@ const INLINE_HTML = new RegExp(
     String.raw`|^<\?[\s\S]*?\?>|^<![A-Za-z]+\s[^>]*>|^<!\[CDATA\[[\s\S]*?\]\]>`,
 );
 
+/** What would read as a link reference definition, whose label no part after a break may start with. */
+const DEFINITION_START = /^\[[^\]]*\]:/;
+
 /** What Markdown would read as the start of a block if a line began with it. */
 const BLOCK_START = [
   /^(?:[-+*]|\d{1,9}[.)])(?: |$)/,
@@ -202,7 +205,7 @@ function isBreakAcceptable(body, at, blocked) {
   const head = body.slice(0, at);
   const tail = body.slice(at + 1);
   if (head.trim() === '' || head.endsWith('\\') || readsAsBlock(head.trim())) return false;
-  return !BLOCK_START.some((pattern) => pattern.test(tail));
+  return !BLOCK_START.some((pattern) => pattern.test(tail)) && !DEFINITION_START.test(tail);
 }
 
 /** Whether a line of nothing but this would be a heading, a setext underline or a thematic break. */
@@ -496,7 +499,7 @@ class LineReader {
     const closing = FENCE.exec(lead.text);
     const closes =
       closing && closing[1][0] === this.#fence.mark && closing[1].length >= this.#fence.length &&
-      closing[2].trim() === '' && !lead.hasMarker && lead.continuation !== null &&
+      closing[2].trim() === '' && !lead.hasMarker && !this.#fence.uncertain && lead.continuation !== null &&
       lead.continuation === this.#fence.container;
     if (closes) this.#fence = null;
     return true;
@@ -529,7 +532,7 @@ class LineReader {
       const quotes = quoteKinds(line).length;
       // Parsers differ on a quote marker that follows four spaces, so a line that has one is not told apart.
       const leftOver = /^ *>/.test(stripQuotes(line));
-      return quotes > 0 && !leftOver && fence.container.split('>').length - 1 > quotes;
+      return !leftOver && fence.container.split('>').length - 1 > quotes;
     }
     return !containerPattern(fence).test(lead.continuation.replace(/> ?/g, '>'));
   }
