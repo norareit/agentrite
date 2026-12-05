@@ -45,6 +45,8 @@ test('the fixed documents render the same after the breaking and are stable', ()
 
 /** Documents that a fuzz run of millions of them found to differ, each minimal, wrapped at a width of 5. */
 const FOUND_BY_FUZZING = [
+  "0.     >\n       <\n.\n\n    < ;\n",
+  "1. ---\n->\n   ~~~\nd ?> y\n",
   "`\n0.     #\n v ` `\n",
   " >  * ```\n>    - x \\\n",
   "+\n    #\nx\n\n    < c\n",

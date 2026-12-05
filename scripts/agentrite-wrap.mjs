@@ -42,7 +42,7 @@ const ITEM_ANY_WITH_CODE = /^(?:> ?)* {0,3}(?:[-+*]|\d{1,9}[.)])(?:(?: {1,4}| *>
 const ITEM_QUOTED_CODE = /^ {0,3}(?:[-+*]|1[.)]) +> {5}/;
 
 /** A line that begins with a list marker and then a quote marker or another list marker. */
-const NESTED_MARKER = /^[ >]*(?:[-+*]|\d{1,9}[.)])[ >]*(?:[-+*]|\d{1,9}[.)]|>)/;
+const NESTED_MARKER = /^[ >]*(?:[-+*]|\d{1,9}[.)])(?: {1,4}(?:[-+*]|\d{1,9}[.)]|>)|>)/;
 
 /** A line that ends with a list marker and nothing after it, an empty item. */
 const ENDS_WITH_MARKER = /^[ >]*(?:(?:[-+*]|\d{1,9}[.)]) +)*(?:[-+*]|\d{1,9}[.)]) *$/;
@@ -502,7 +502,7 @@ class LineReader {
     this.#previousMayBeText =
       !blank && lead.text.trim() !== '' && !this.#previousBare && !ENDS_WITH_MARKER.test(line) &&
       !this.#insideBlock && !this.#fenceLine && !this.#lineIsCode && !isHeadingLine &&
-      !(SETEXT_UNDERLINE.test(lead.text) && this.#previousMayBeText);
+      !THEMATIC_BREAK.test(lead.text.trim()) && !(SETEXT_UNDERLINE.test(lead.text) && this.#previousMayBeText);
     this.#previousContainers = containerKinds(line);
     this.#previousQuoteLead = quoteLead(lead);
     this.#previousBlank = blank;
