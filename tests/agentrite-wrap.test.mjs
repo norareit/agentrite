@@ -4,116 +4,316 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { wrapMarkdown } from '../scripts/agentrite-wrap.mjs';
 
-/** Every output is given back to the function, which must leave it as it is. */
+/** Every output is given back to the function, which must leave it as it is (requirement 14). */
 function wrap(text, width) {
   const once = wrapMarkdown(text, width);
   assert.equal(wrapMarkdown(once, width), once, 'the output is changed when given back');
   return once;
 }
 
-test('a paragraph is joined and broken greedily, a line of exactly the width is kept', () => {
-  assert.equal(wrap('aaa bbb\nccc ddd eee\n', 11), 'aaa bbb ccc\nddd eee\n');
-  assert.equal(wrap('aaaa bbbb\ncc\n', 9), 'aaaa bbbb\ncc\n');
+const PROSE = Array(30).fill('word').join(' ');
+
+function longLines(text, width) {
+  return text.split('\n').filter((line) => line.length > width);
+}
+
+test('a line is cut at the last space where the part before it fits, and the rest is cut again', () => {
+  assert.equal(wrap('aaa bbb ccc ddd eee\n', 11), 'aaa bbb ccc\nddd eee\n');
   assert.equal(wrap('aaaa bbbb cc\n', 9), 'aaaa bbbb\ncc\n');
+  assert.equal(wrap('aa bb cc dd ee ff\n', 5), 'aa bb\ncc dd\nee ff\n');
 });
 
-test('a word longer than the width stands alone and is not cut', () => {
+test('a line of exactly the width is kept', () => {
+  assert.equal(wrap('aaaa bbbb\n', 9), 'aaaa bbbb\n');
+});
+
+test('a line is never joined to another and a short line stays, so text wrapped at another width is kept', () => {
+  assert.equal(wrap('aaa\nbbb\nccc\n', 40), 'aaa\nbbb\nccc\n');
+  assert.equal(wrap('aaa bbb\nccc ddd eee fff\n', 11), 'aaa bbb\nccc ddd eee\nfff\n');
+  assert.equal(wrap('aa bb cc\ndd\n', 5), 'aa bb\ncc\ndd\n');
+});
+
+test('a word longer than the width stands on a line of its own and is not cut', () => {
   assert.equal(wrap('a bbbbbbbbbbbbbbb c\n', 6), 'a\nbbbbbbbbbbbbbbb\nc\n');
+  assert.equal(wrap('bbbbbbbbbbbbbbb c\n', 6), 'bbbbbbbbbbbbbbb\nc\n');
+  assert.equal(wrap('bbbbbbbbbbbbbbb\n', 6), 'bbbbbbbbbbbbbbb\n');
 });
 
-test('no break is made inside a code span, a link destination, an image destination or an inline tag', () => {
+test('the spaces at a break are dropped, and a run of spaces is not a break', () => {
+  assert.equal(wrap('aaa bbb ccc\n', 7), 'aaa bbb\nccc\n');
+  assert.equal(wrap('aa  bb cc\n', 4), 'aa  bb\ncc\n');
+  assert.equal(wrap('aa bb  cc\n', 5), 'aa\nbb  cc\n');
+});
+
+test('no break is made inside a code span, with the spaces kept', () => {
   assert.equal(wrap('aa `b  c d` ee\n', 6), 'aa\n`b  c d`\nee\n');
   assert.equal(wrap('aa `` b ` c `` ee\n', 6), 'aa\n`` b ` c ``\nee\n');
+  assert.equal(wrap('aa ``b  c`` ee\n', 6), 'aa\n``b  c``\nee\n');
+});
+
+test('a code span not closed on its line keeps the spaces after its opening', () => {
+  assert.equal(wrap('aa `b c d e\n', 6), 'aa\n`b c d e\n');
+  const out = wrap(`start \`${PROSE}\n`, 40);
+  assert.equal(out, `start\n\`${PROSE}\n`);
+});
+
+test('no break is made inside the destination of a link or an image, an autolink or an inline tag', () => {
   assert.equal(wrap('aa [t](u "a b") ee\n', 6), 'aa\n[t](u "a b")\nee\n');
   assert.equal(wrap('aa ![t](u v) ee\n', 6), 'aa\n![t](u v)\nee\n');
-  assert.equal(wrap('aa <https://x.y/a> ee\n', 6), 'aa\n<https://x.y/a>\nee\n');
-  assert.equal(wrap('aa <span class="a b"> ee\n', 6), 'aa\n<span class="a b">\nee\n');
+  assert.equal(wrap('aa [t](a(b c)d) ee\n', 6), 'aa\n[t](a(b c)d)\nee\n');
+  assert.equal(wrap('a <https://x.y/a> ee\n', 8), 'a <https://x.y/a>\nee\n');
+  assert.equal(wrap('a <me@x.y> ee\n', 6), 'a <me@x.y>\nee\n');
+  assert.equal(wrap('a <span class="a b"> ee\n', 6), 'a <span class="a b">\nee\n');
+  assert.equal(wrap('a <!-- a b --> ee\n', 6), 'a <!-- a b -->\nee\n');
 });
 
-test('a break is not made before what would start a block', () => {
-  for (const token of ['-', '+', '*', '1.', '2)', '#', '>', '```', '~~~', '|', '---', '===', '<div', '[a]:']) {
-    const out = wrap(`aaa bbb ${token} ddd\n`, 7);
-    assert.ok(!out.split('\n').some((line) => line.startsWith(token)), `${token} starts a line in ${out}`);
+test('the text of a link is broken as any other text', () => {
+  assert.equal(wrap('aa [bb cc](u) ee\n', 8), 'aa [bb\ncc](u)\nee\n');
+});
+
+test('a break is not made so that the next line starts what Markdown reads as the start of a block', () => {
+  const starts = ['-', '+', '*', '1.', '2)', '12.', '#', '###### x', '>', '```', '~~~', '|', '---', '===', '***'];
+  starts.push('<div', '<b>');
+  for (const start of starts) {
+    const out = wrap(`aaa bbb ${start} ddd\n`, 7);
+    assert.ok(!out.split('\n').some((line) => line.startsWith(start)), `${start} starts a line in ${out}`);
   }
+  assert.equal(wrap('aaa bbb - ddd\n', 7), 'aaa\nbbb -\nddd\n');
 });
 
-test('a break is not made after a backslash, and a line goes past the width when no space is left', () => {
-  const out = wrap('aaa bbb\\ ccc\n', 7);
-  assert.equal(out, 'aaa\nbbb\\ ccc\n');
-  assert.equal(wrap('- - -x\n', 3), '- - -x\n');
+test('where no earlier space is left, the line is broken at the first space after the width', () => {
   assert.equal(wrap('aaaa - bbbb\n', 4), 'aaaa -\nbbbb\n');
+  assert.equal(wrap('- - -x\n', 3), '- - -x\n');
 });
 
-test('a hard break by two spaces or by a backslash is kept and not joined across', () => {
-  assert.equal(wrap('aaa  \nbbb\nccc\n', 40), 'aaa  \nbbb ccc\n');
-  assert.equal(wrap('aaa\\\nbbb\nccc\n', 40), 'aaa\\\nbbb ccc\n');
-  assert.equal(wrap('a \nb\n', 40), 'a b\n');
+test('a break is not made right after a backslash, nor so that the first part reads as a heading or a break', () => {
+  assert.equal(wrap('aaa bbb\\ ccc\n', 7), 'aaa\nbbb\\ ccc\n');
+  assert.equal(wrap('--- aaa bbb ccc\n', 4), '--- aaa\nbbb\nccc\n');
+  assert.equal(wrap('=== aaa bbb\n', 3), '=== aaa\nbbb\n');
+  assert.equal(wrap('aaa ### bbb\n', 3), 'aaa ###\nbbb\n');
 });
 
-test('a list item keeps its marker, numbers and indentation, and continues at the content column', () => {
+test('a hard break by two spaces or by a backslash stays at the end of the last part', () => {
+  assert.equal(wrap('aaa bbb ccc  \n', 7), 'aaa bbb\nccc  \n');
+  assert.equal(wrap('aaa bbb ccc\\\n', 7), 'aaa bbb\nccc\\\n');
+  assert.equal(wrap('aaa bbb ccc    \n', 7), 'aaa bbb\nccc    \n');
+  assert.equal(wrap('aaa bbb  \nccc\n', 7), 'aaa bbb  \nccc\n');
+});
+
+test('the spaces of a hard break are no part of the length of the line', () => {
+  assert.equal(wrap('aaa bbb  \n', 7), 'aaa bbb  \n');
+});
+
+test('the parts of a list item line are continued at the content column, with the marker as spaces', () => {
   assert.equal(wrap('- aaa bbb ccc\n', 9), '- aaa bbb\n  ccc\n');
   assert.equal(wrap('* aaa bbb ccc\n', 9), '* aaa bbb\n  ccc\n');
   assert.equal(wrap('+ aaa bbb ccc\n', 9), '+ aaa bbb\n  ccc\n');
   assert.equal(wrap('7. aaa bbb ccc\n', 10), '7. aaa bbb\n   ccc\n');
-  assert.equal(wrap('3) aaa bbb\n   ccc\n', 40), '3) aaa bbb ccc\n');
-  assert.equal(wrap('- aaa\nbbb\n  ccc\n', 40), '- aaa bbb ccc\n');
+  assert.equal(wrap('3) aaa bbb ccc\n', 10), '3) aaa bbb\n   ccc\n');
+  assert.equal(wrap('-   aaa bbb ccc\n', 11), '-   aaa bbb\n    ccc\n');
+  assert.equal(wrap('  - aaa bbb ccc\n', 11), '  - aaa bbb\n    ccc\n');
   assert.equal(wrap('- aaa bbb\n  - ccc ddd eee\n', 12), '- aaa bbb\n  - ccc ddd\n    eee\n');
-  assert.equal(wrap('- aaa\n\n  bbb ccc ddd\n', 9), '- aaa\n\n  bbb ccc\n  ddd\n');
+  assert.equal(wrap('- - aaa bbb ccc\n', 9), '- - aaa\n    bbb\n    ccc\n');
 });
 
-test('a block quote keeps its prefix, with and without the space, and nests', () => {
+test('the parts of a quote line keep its markers, with and without the space after them', () => {
   assert.equal(wrap('> aaa bbb ccc\n', 9), '> aaa bbb\n> ccc\n');
   assert.equal(wrap('>aaa bbb ccc\n', 9), '>aaa bbb\n>ccc\n');
-  assert.equal(wrap('> > aaa bbb ccc\n> > ddd\n', 11), '> > aaa bbb\n> > ccc ddd\n');
+  assert.equal(wrap('> > aaa bbb ccc\n', 11), '> > aaa bbb\n> > ccc\n');
   assert.equal(wrap('> - aaa bbb ccc\n', 11), '> - aaa bbb\n>   ccc\n');
+  assert.equal(wrap('- > aaa bbb ccc\n', 9), '- > aaa\n  > bbb\n  > ccc\n');
+  assert.equal(wrap('>1. aaa bbb ccc\n', 9), '>1. aaa\n>    bbb\n>    ccc\n');
 });
 
-test('what is not prose is left byte for byte', () => {
-  const kept = [
-    '```\na   b  \n\n```\n',
-    '~~~js\nlong   long\n~~~\n',
-    '    indented   code\n',
-    '# Heading   with  spaces\n',
-    'Setext   heading\n===\n',
-    'Setext\n---\n',
-    '***\n',
-    '| a | b  |\n|---|----|\n| 1   | 2 |\n',
-    'a | b\n--|--\n1 | 2\n',
-    '[label]: http://x.y   "t"\n',
-    '[^1]: footnote   text\n',
-    '<div>\n  some    html\n</div>\n',
-    '<!-- a\n   comment   -->\n',
-    '---\nkey:   value\n---\n',
-    '---\nunclosed   front matter\n',
-    '\tTab   indented\n',
+test('a line whose leading characters are not read, a marker followed by five spaces, is left as it is', () => {
+  const text = `-     ${PROSE}\n`;
+  assert.equal(wrap(text, 40), text);
+  assert.notEqual(wrap(`-    ${PROSE}\n`, 40), `-    ${PROSE}\n`);
+});
+
+test('a part has the leading characters of its line in the layouts of lists and quotes that were read wrongly', () => {
+  const ten = Array(10).fill('word').join(' ');
+  const five = Array(5).fill('word').join(' ');
+  const left = [
+    '- > a\n  >     > literal\n> separate\n',
+    `> 10. intro\n>\n>     > ${ten}\n`,
+    `> 10. intro\n>\n>     > start\n>     ${ten}\n`,
+    `- > 10. > ${ten}\n`,
   ];
-  for (const text of kept) assert.equal(wrap(text, 5), text);
-  assert.equal(wrap('```\nx\n', 5), '```\nx\n');
+  for (const text of left) assert.equal(wrap(text, 30), text);
+  assert.equal(
+    wrap(`> 10. intro\n>\n>     > start\n${ten}\n`, 30),
+    `> 10. intro\n>\n>     > start\n${Array(6).fill('word').join(' ')}\n${Array(4).fill('word').join(' ')}\n`,
+  );
+  assert.equal(wrap(`- > > short\n- ${ten}\n`, 30), `- > > short\n- ${five}\n  ${five}\n`);
+  assert.equal(wrap(`> - a\n\n  > > ${ten}\n`, 30), `> - a\n\n  > > ${five}\n  > > ${five}\n`);
 });
 
-test('the text around what is left is still wrapped', () => {
-  assert.equal(wrap('aaa bbb\n```\nx   y\n```\nccc ddd\neee\n', 7), 'aaa bbb\n```\nx   y\n```\nccc ddd\neee\n');
-  assert.equal(wrap('aaa\nbbb\n# H\nccc\nddd\n', 40), 'aaa bbb\n# H\nccc ddd\n');
-  assert.equal(wrap('aaa\nbbb\n| a | b |\n|---|---|\n', 40), 'aaa bbb\n| a | b |\n|---|---|\n');
+test('a quote inside an item, and a quote in a quote, are wrapped with their prefixes', () => {
+  assert.equal(wrap('- a\n\n  > aaa bbb ccc\n', 11), '- a\n\n  > aaa bbb\n  > ccc\n');
+  assert.equal(wrap('> - a\n>\n> > aaa bbb ccc\n', 11), '> - a\n>\n> > aaa bbb\n> > ccc\n');
 });
 
-test('the line endings and the final ending are kept, new breaks taking the first line ending', () => {
-  assert.equal(wrap('aaa bbb ccc\r\nddd\r\n', 7), 'aaa bbb\r\nccc ddd\r\n');
-  assert.equal(wrap('aaa\nbbb ccc ddd\r\n', 7), 'aaa bbb\nccc ddd\r\n');
-  assert.equal(wrap('aaa bbb ccc', 7), 'aaa bbb\nccc');
+test('a quote marker right before a list marker leaves the blanks at the column of the marker', () => {
+  assert.equal(wrap('>1.  > aaa bbb ccc ddd\n', 12), '>1.  > aaa\n>     > bbb\n>     > ccc\n>     > ddd\n');
+});
+
+test('a quote marker after four spaces, or after a number but one, is not repeated', () => {
+  const layouts = [
+    `> 10. intro\n>\n>     > ${PROSE}\n`,
+    `10. > ${PROSE}\n`,
+    `- > 10. > ${PROSE}\n`,
+    `1.  a\n\n    > ${PROSE}\n`,
+  ];
+  for (const text of layouts) {
+    assert.equal(wrap(text, 40), text);
+  }
+});
+
+test('fenced code is left as it is, by backticks or tildes, to its closing fence or the end of the file', () => {
+  for (const text of [
+    `\`\`\`\n${PROSE}\n\`\`\`\n`,
+    `~~~js\n${PROSE}\n~~~\n`,
+    `\`\`\`\n${PROSE}\n`,
+    `- \`\`\`\n  ${PROSE}\n  \`\`\`\n`,
+    `> \`\`\`\n> ${PROSE}\n> \`\`\`\n`,
+    `\`\`\`\n\n${PROSE}\n\n\`\`\`\n`,
+  ]) {
+    assert.equal(wrap(text, 40), text);
+  }
+  assert.equal(wrap(`\`\`\`\nx\n\`\`\`\naaa bbb ccc\n`, 7), '```\nx\n```\naaa bbb\nccc\n');
+});
+
+test('a fence is closed by a fence of its own container and by none that is indented otherwise', () => {
+  const text = `\`\`\`\n    \`\`\`\n${PROSE}\n`;
+  assert.equal(wrap(text, 40), text);
+  const closed = `\`\`\`\n\`\`\`\n${PROSE}\n`;
+  assert.notEqual(wrap(closed, 40), closed);
+  const inItem = `1. \`\`\`\n   x\n\`\`\`\n${PROSE}\n`;
+  assert.equal(wrap(inItem, 40), inItem);
+});
+
+test('indented code is left as it is, and so is an indented line after a blank line that is no item or quote', () => {
+  for (const text of [
+    `    ${PROSE}\n`,
+    `aaa\n\n    ${PROSE}\n`,
+    `    ${PROSE}\n    ${PROSE}\n`,
+    `# H\n    ${PROSE}\n`,
+    `- a\n\n      ${PROSE}\n`,
+    `1. a\n\n       ${PROSE}\n`,
+    `aaa\n\n    - ${PROSE}\n`,
+  ]) {
+    assert.equal(wrap(text, 40), text);
+  }
+  assert.equal(wrap('aaa bbb\n    ccc ddd eee\n', 9), 'aaa bbb\n    ccc\n    ddd\n    eee\n');
+  assert.equal(wrap('- a\n\n    - bbb ccc ddd\n', 13), '- a\n\n    - bbb ccc\n      ddd\n');
+});
+
+test('headings of both kinds, their underline, thematic breaks and definitions are left as they are', () => {
+  for (const text of [
+    `# ${PROSE}\n`,
+    `###### ${PROSE}\n`,
+    `${PROSE}\n===\n`,
+    `${PROSE}\n---\n`,
+    `- ${PROSE}\n  ===\n`,
+    `> ${PROSE}\n> ---\n`,
+    '***\n',
+    '- - -\n',
+    `[label]: http://x.y/${'a'.repeat(120)}   "t"\n`,
+    `[^1]: ${PROSE}\n`,
+    `> [label]: http://x.y/${'a'.repeat(120)}\n`,
+  ]) {
+    assert.equal(wrap(text, 40), text);
+  }
+  assert.equal(wrap('aaa bbb\n# H\nccc ddd eee\n', 7), 'aaa bbb\n# H\nccc ddd\neee\n');
+});
+
+test('HTML lines and comments are left as they are', () => {
+  for (const text of [
+    `<div>\n${PROSE}\n</div>\n`,
+    `<!-- ${PROSE}\n${PROSE} -->\n`,
+    `<!-- ${PROSE} -->\n`,
+    `<pre>\n${PROSE}\n\n${PROSE}\n</pre>\n`,
+    `<div>${PROSE}\n`,
+  ]) {
+    assert.equal(wrap(text, 40), text);
+  }
+  assert.equal(wrap(`<!-- c -->\n\naaa bbb ccc\n`, 7), '<!-- c -->\n\naaa bbb\nccc\n');
+});
+
+test('a paragraph that starts with an autolink is broken', () => {
+  for (const link of ['<https://example.com/>', '<me@example.com>']) {
+    const out = wrap(`${link} ${PROSE}\n`, 100);
+    assert.deepEqual(longLines(out, 100), []);
+  }
+});
+
+test('a front matter block at the top is left as it is, and an unclosed one is a thematic break', () => {
+  const front = `---\ntitle: ${PROSE}\n---\n`;
+  assert.equal(wrap(front, 40), front);
+  assert.equal(wrap(`${front}aaa bbb ccc\n`, 7), `${front}aaa bbb\nccc\n`);
+  assert.equal(wrap('---\naaa bbb ccc\n', 7), '---\naaa bbb\nccc\n');
+  assert.equal(wrap('---\ntitle: aaa bbb ccc\n---\naaa bbb ccc\n', 7), '---\ntitle: aaa bbb ccc\n---\naaa bbb\nccc\n');
+});
+
+test('a line that holds a tab is left as it is', () => {
+  const text = `aaa\t${PROSE}\n`;
+  assert.equal(wrap(text, 40), text);
+  assert.equal(wrap(`\t${PROSE}\n`, 40), `\t${PROSE}\n`);
+});
+
+test('tables are left whole: a block with a delimiter row, and every line with a pipe outside a code span', () => {
+  for (const text of [
+    `| a | ${PROSE} |\n|---|---|\n| ${PROSE} | b |\n`,
+    `a | b\n--|--\n${PROSE} | ${PROSE}\n`,
+    `${PROSE}\n| a | b |\n|---|---|\n${PROSE}\n`,
+    `${PROSE} | b\n`,
+    `> | a | ${PROSE} |\n> |---|---|\n`,
+  ]) {
+    assert.equal(wrap(text, 40), text);
+  }
+  assert.equal(wrap(`aaa bbb ccc \`a|b\`\n`, 12), 'aaa bbb ccc\n`a|b`\n');
+  const table = `| a | ${PROSE} |\n|---|---|\n`;
+  assert.equal(wrap(`aaa bbb\n\n${table}\nccc ddd eee\n`, 7), `aaa bbb\n\n${table}\nccc ddd\neee\n`);
+});
+
+test('a code span left open on a line keeps the lines after it, up to a blank line, from being broken', () => {
+  const text = `start \`${PROSE}\n${PROSE}\` end ${PROSE}\n\n${PROSE}\n`;
+  const out = wrap(text, 40);
+  assert.ok(out.startsWith(`start\n\`${PROSE}\n${PROSE}\` end ${PROSE}\n\n`));
+  assert.deepEqual(longLines(out.split('\n\n')[1], 40), []);
+});
+
+test('a list item after a line that opened a code span starts a paragraph of its own', () => {
+  const out = wrap(`- a \`b\n- ${PROSE}\n`, 40);
+  assert.equal(out.split('\n')[1], '- word word word word word word word');
+  assert.equal(out.split('\n')[0], '- a `b');
+});
+
+test('the line endings are kept, and a part ends with the ending of its line', () => {
+  assert.equal(wrap('aaa bbb ccc\r\nddd\r\n', 7), 'aaa bbb\r\nccc\r\nddd\r\n');
+  assert.equal(wrap('aaa\nbbb ccc ddd\r\n', 7), 'aaa\nbbb ccc\r\nddd\r\n');
   assert.equal(wrap('aaa bbb ccc\r\n', 7), 'aaa bbb\r\nccc\r\n');
-  assert.equal(wrap('aaa\r\nbbb', 40), 'aaa bbb');
 });
 
-test('a run of two spaces is kept and not broken at', () => {
-  assert.equal(wrap('aa  bb cc\n', 4), 'aa  bb\ncc\n');
-  assert.equal(wrap('aa bb\ncc  dd\n', 40), 'aa bb cc  dd\n');
+test('a file keeps whether it ends in a line ending, and a last line without one gives its parts a newline', () => {
+  assert.equal(wrap('aaa bbb ccc', 7), 'aaa bbb\nccc');
+  assert.equal(wrap('aaa\nbbb', 40), 'aaa\nbbb');
+  assert.equal(wrap('aaa\n', 40), 'aaa\n');
+  assert.equal(wrap('', 40), '');
 });
 
-test('a text already wrapped comes back equal', () => {
-  const text = '# T\n\nSome words here. And more.\n\n- one\n- two\n';
+test('a text with no long line comes back equal', () => {
+  const text = '# T\n\nSome words here. And more.\n\n- one\n- two\n\n```\ncode\n```\n';
   assert.equal(wrapMarkdown(text, 120), text);
-  assert.equal(wrapMarkdown('Some words\nhere\n', 20), 'Some words here\n');
+});
+
+test('the words, the spaces inside a line and the order are kept: only a break replaces one space', () => {
+  const text = `a  b ${PROSE} \`c  d\` [e  f](g h) ${PROSE}\n- ${PROSE} ${PROSE}\n> ${PROSE} ${PROSE}\n`;
+  const out = wrap(text, 50);
+  const words = (value) => value.replace(/^[ >-]+/gm, '').split(/\s+/).filter(Boolean);
+  assert.deepEqual(words(out), words(text));
+  assert.deepEqual(longLines(out, 50), []);
 });
 
 test('the Markdown files of this repository are left as they are when given back', () => {
@@ -122,104 +322,4 @@ test('the Markdown files of this repository are left as they are when given back
     const once = wrapMarkdown(readFileSync(join(root, name), 'utf8'), 120);
     assert.equal(wrapMarkdown(once, 120), once, name);
   }
-});
-
-const PROSE = Array(30).fill('word').join(' ');
-
-test('a marker followed by several spaces is not put at the start of a line', () => {
-  for (const suffix of ['-  item', '1.  item', '#  heading', '+  item']) {
-    const out = wrap(`${'a'.repeat(98)} b ${suffix}\n`, 100);
-    assert.ok(!out.split('\n').some((line) => line === suffix), `${suffix} starts a line in ${out}`);
-  }
-});
-
-test('the prose of a quote or a list nested on the line of a list marker is wrapped', () => {
-  assert.equal(wrap('- > aaa bbb ccc\n', 9), '- > aaa\n  > bbb\n  > ccc\n');
-  assert.equal(wrap('- - aaa bbb ccc\n', 9), '- - aaa\n    bbb\n    ccc\n');
-  assert.equal(wrap('- > aaa\n  > bbb\n', 40), '- > aaa bbb\n');
-  for (const text of [`- > ${PROSE}\n`, `- - ${PROSE}\n`]) {
-    const out = wrap(text, 100);
-    assert.ok(out.split('\n').every((line) => line.length <= 100), out);
-  }
-});
-
-test('a fence is closed by a line indented by at most three spaces', () => {
-  const text = `\`\`\`\n    \`\`\`\n${PROSE}\n\`\`\`\n`;
-  assert.equal(wrap(text, 100), text);
-  const closed = `\`\`\`\n   \`\`\`\n${PROSE}\n`;
-  assert.notEqual(wrap(closed, 100), closed);
-});
-
-test('a paragraph that starts with an autolink is wrapped', () => {
-  for (const link of ['<https://example.com/>', '<me@example.com>']) {
-    const out = wrap(`${link} ${PROSE}\n`, 100);
-    assert.ok(out.split('\n').every((line) => line.length <= 100), out);
-  }
-});
-
-test('the content of a code span is never changed by joining the lines it crosses', () => {
-  // A line ending is a space inside a span, after the space the line ended with, so the span holds two spaces here.
-  assert.equal(wrap('start `alpha \nbeta` end\n', 100), 'start `alpha  beta` end\n');
-  assert.equal(wrap('start `alpha\n  beta` end\n', 100), 'start `alpha beta` end\n');
-  assert.equal(wrap('a `b \nc \nd` e\n', 100), 'a `b  c  d` e\n');
-  assert.equal(wrap('a\n`b \nc` d\n', 100), 'a `b  c` d\n');
-  assert.equal(wrap('a `b` \nc `d` e\n', 100), 'a `b` c `d` e\n');
-  assert.equal(wrap('- a `b \n  c` d\n', 100), '- a `b  c` d\n');
-  assert.equal(wrap('a `b \nc \nd` e f g\n', 8), 'a\n`b  c  d`\ne f g\n');
-});
-
-test('a quote or a list on the line of a marker is read at its own column', () => {
-  for (const opening of ['10. > ', '- > ', '- - ', '1.  - ']) {
-    const out = wrap(`${opening}${PROSE}\n`, 100);
-    const lines = out.split('\n').slice(0, -1);
-    assert.ok(lines.length > 1 && lines.every((line) => line.length <= 100), `${opening}: ${out}`);
-    const prefix = /^[^w]*/.exec(lines[1])[0];
-    assert.ok(prefix.includes('>') === opening.includes('>'), `${opening}: ${lines[1]}`);
-    assert.equal(lines.map((line) => line.slice(/^[^w]*/.exec(line)[0].length)).join(' '), PROSE);
-  }
-  assert.equal(wrap('10. > aaa bbb ccc\n', 13), '10. > aaa bbb\n    > ccc\n');
-  assert.equal(wrap('> - aaa bbb ccc\n', 11), '> - aaa bbb\n>   ccc\n');
-  assert.equal(wrap('- a\n\n  > aaa bbb ccc\n', 11), '- a\n\n  > aaa bbb\n  > ccc\n');
-});
-
-test('a paragraph in more than two containers, or in a mixture that is not read stably, is left as it is', () => {
-  const left = [
-    `- > 10. > ${PROSE}\n`,
-    `- > > ${PROSE}\n`,
-    `- > - ${PROSE}\n`,
-    `- - > ${PROSE}\n`,
-    `- - - ${PROSE}\n`,
-    `> > > ${PROSE}\n`,
-    `> - > ${PROSE}\n`,
-    `> > - ${PROSE}\n`,
-    `- a\n\n  > > ${PROSE}\n`,
-    '- > 10. >\n  > aaa\n  > bbb\n',
-  ];
-  for (const text of left) assert.equal(wrap(text, 40), text);
-});
-
-test('a quote in a list item in a quote counts three containers when the inner quote is on a later line', () => {
-  const left = [
-    `> 10. intro\n>\n>     > ${PROSE}\n`,
-    `> - intro\n>\n>   > ${PROSE}\n`,
-    `> 1.  intro\n>\n>     > ${PROSE}\n`,
-    `> - intro\n>\n>    > ${PROSE}\n`,
-  ];
-  for (const text of left) assert.equal(wrap(text, 40), text);
-});
-
-test('a quote after a list item inside a quote, left of the item\'s text, is in two containers and is wrapped', () => {
-  assert.equal(wrap('> - a\n>\n> > aaa bbb ccc\n', 11), '> - a\n>\n> > aaa bbb\n> > ccc\n');
-  assert.equal(wrap('> 10. a\n>\n> > aaa bbb ccc\n', 11), '> 10. a\n>\n> > aaa bbb\n> > ccc\n');
-});
-
-test('a quote inside an item whose text starts past the third column keeps its prefix', () => {
-  assert.equal(wrap('1.  a\n\n    > aaa bbb ccc\n', 13), '1.  a\n\n    > aaa bbb\n    > ccc\n');
-});
-
-test('a fence is closed by a line indented three spaces or less past its container, not past the fence', () => {
-  const text = `  \`\`\`\n    \`\`\`\n${PROSE}\n  \`\`\`\n`;
-  assert.equal(wrap(text, 100), text);
-  const inItem = `- \`\`\`\n      \`\`\`\n  ${PROSE}\n  \`\`\`\n`;
-  assert.equal(wrap(inItem, 100), inItem);
 });
