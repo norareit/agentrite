@@ -32,8 +32,14 @@ const INLINE_HTML = new RegExp(
     String.raw`|^<\?[\s\S]*?\?>|^<![A-Za-z]+\s[^>]*>|^<!\[CDATA\[[\s\S]*?\]\]>`,
 );
 
-/** A list marker followed by five spaces or more, whose line is an item that starts with indented code. */
-const ITEM_THEN_CODE = /^(?:> ?)* {0,3}(?:[-+*]|\d{1,9}[.)]) {5}/;
+/** A quote whose first line holds four spaces or more past its marker and the space the marker takes. */
+const QUOTED_CODE = /^ *> {5}/;
+
+/** An item of any number that starts with indented code, which it may after a blank line. */
+const ITEM_ANY_WITH_CODE = /^(?:> ?)* {0,3}(?:[-+*]|\d{1,9}[.)]) {5}/;
+
+/** A line with four spaces or more past its quote markers. */
+const INDENTED = /^(?:> ?)* {4}/;
 
 /** A line that begins with a list marker, whatever else it holds. */
 const ITEM_MARKER = /^[ >]*(?:[-+*]|\d{1,9}[.)])(?:[ \t]|$)/;
@@ -453,11 +459,19 @@ class LineReader {
     this.#fenceLine = false;
     this.#insideBlock = false;
     // A line that begins with a list marker and five spaces is indented code, whose backticks open no span.
-    this.#lineIsCode = unreadable && !line.includes('\t') && (this.#previousBlank || this.#isCodeInItem(line) || this.#startsItemWithCode(line, ITEM_THEN_CODE));
+    const noTab = !line.includes('\t');
+    this.#lineIsCode = unreadable && (this.#startsItemWithCode(line, ITEM_WITH_CODE) || this.#startsQuotedCode(line) ||
+      (this.#previousBlank && ITEM_ANY_WITH_CODE.test(line)) ||
+      (noTab && INDENTED.test(line) && (this.#previousBlank || this.#isCodeInItem(line))));
     const leftByRule = this.#isLeft(line, lead, inTable, underlined) || unreadable;
     const left = leftByRule || (this.#spanOpen && !blank);
     // What an unread line does to the containers is not known, so the fence it is in stays open to the end of the file.
     if (unreadable && this.#fence) this.#fence.uncertain = true;
+    // An item with a tab holds text or code by the tab stops, which are not read, so what follows is left as it is.
+    if (unreadable && line.includes('\t') && ITEM_MARKER.test(line)) {
+      this.#untilBlank = true;
+      this.#untilBlankIsDefinition = false;
+    }
     if (unreadable && ITEM_MARKER.test(line)) {
       this.#listUnsure = true;
       this.#unreadItemOpen = true;
@@ -473,7 +487,7 @@ class LineReader {
     this.#previousBlank = blank;
     // A line of a fence leaves the span as it was, since which of the two the fence line is in cannot be told.
     if (blank) this.#spanOpen = false;
-    else if (!this.#fenceLine && this.#fence === null && !this.#lineIsCode && !ATX_HEADING.test(lead.text) && unbreakableSpaces(lead.text).unclosed) {
+    else if (!this.#fenceLine && this.#fence === null && !this.#lineIsCode && !(ATX_HEADING.test(lead.text) && lead.indent < 4) && unbreakableSpaces(lead.text).unclosed) {
       this.#spanOpen = true;
     }
     return left;
@@ -481,13 +495,24 @@ class LineReader {
 
   /** Whether the line starts an item with indented code, which in a list may be a nested one, indented past three. */
   #startsItemWithCode(line, pattern) {
-    return pattern.test(line) || (this.#listColumn !== null && pattern.test(line.replace(/^(?:> ?)* +/, '')));
+    return pattern.test(line) || (this.#listColumn !== null && !this.#previousContainers.includes('Q') && pattern.test(line.replace(/^(?:> ?)* +/, '')));
+  }
+
+  /** Whether the line opens a quote with indented code, which no text above it could go on. */
+  #startsQuotedCode(line) {
+    return QUOTED_CODE.test(line) && !this.#previousText && !this.#previousContainers.includes('Q');
+  }
+
+  /** Whether the line is indented to the content of the open list's item, less than four past its column. */
+  #isTextInItem(line) {
+    const indent = /^ */.exec(stripQuotes(line))[0].length;
+    return this.#listColumn !== null && indent >= this.#listColumn && indent < this.#listColumn + 4;
   }
 
   /** Whether an unread line that follows a line of no text, in a list, is indented code of its item. */
   #isCodeInItem(line) {
     const indent = /^ */.exec(line)[0].length;
-    return this.#listColumn !== null && !this.#previousText && indent >= this.#listColumn + 4;
+    return this.#listColumn !== null && !this.#listKinds.includes('Q') && !this.#previousContainers.includes('Q') && !this.#previousText && indent >= this.#listColumn + 4;
   }
 
   /** Whether the line is one of those that are left as they are, updating what a fence or an HTML block holds open. */
@@ -521,7 +546,8 @@ class LineReader {
     if (lead.text.trim() === '') return false;
     // Indented code is read first, since a fence or an HTML tag indented four spaces is its text and opens nothing.
     if (lead.continuation !== null && this.#isIndentedCode(line, lead)) {
-      this.#lineIsCode = (this.#previousBlank && !this.#listUnsure && !this.#unreadItemOpen) || this.#isCodeInItem(line);
+      const certain = this.#previousBlank && !this.#listUnsure && !this.#unreadItemOpen && !this.#isTextInItem(line);
+      this.#lineIsCode = certain || this.#isCodeInItem(line) || this.#startsQuotedCode(line);
       // After a line of text or in a list, indented code may be the start of a block in a container that is not read, and
       // which it is cannot be told, so what follows it is left as it is to the next blank line, and to the end of a fence
       // or an HTML block it opens.
