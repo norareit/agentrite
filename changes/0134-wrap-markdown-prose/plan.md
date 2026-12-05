@@ -23,19 +23,24 @@ line based, with no parser dependency, as the spec decides, and it reads no cont
   and plain text in others, so repeating it could add text
 * **Left as written.** A line is left as it is when it is one of: a line with a tab; a line inside a fence of three or
   more backticks or tildes, to the closing fence of the container it opened in, which is told by its leading
-  characters, or to the end of the file; a line of an HTML block, from a line that starts with `<` and is no autolink,
-  to its closing string for a comment, a raw text tag, a processing instruction or a declaration, and else to a blank
-  line; a line of a block that holds a table delimiter row between blank lines, and any other line with a pipe outside
+  characters, or to the end of the file; every line from one that starts an HTML block, a line that starts with `<` and
+  is no autolink, to the next blank line, and to its closing string where that comes later, as for a raw text tag, since
+  a block that ends at its closing string may go on as a paragraph in a container, and which it is cannot be told
+  without reading containers; a line of a block that holds a table delimiter row between blank lines, and any other line with a pipe outside
   a code span; an indented line, four spaces or more past any quote markers, that does not follow a line of prose,
   except a list item or a quote while a list is open and the line is less than four spaces past its content column; an
-  ATX heading; a setext underline or the line it underlines; a thematic break; a link reference or footnote
+  ATX heading; a setext underline and every line of the paragraph above it, which is found by looking ahead from each
+  line to the underline across the lines that go on a paragraph; a thematic break; a link reference or footnote
   definition; and a front matter block at the top of the file (R12)
 * **Code spans that cross lines.** A line that leaves a code span open, with a run of backticks that has no closing run
   on it, keeps every line after it, up to the next blank line or the line that starts a list item, from being broken,
   since the span may close on a later line and which line it closes on cannot be told without reading containers
 * **Where to break.** The line over the width is cut at the last space where the part before it fits, else at the first
   space after the width. Only a single space is a break, and the spaces of the break are dropped. A space is no break
-  inside a code span, a link or image destination, an autolink, an inline tag or an inline comment (R7, R8). It is no
+  inside a code span, a link or image destination, an autolink, an inline tag or an inline comment (R7, R8). A destination
+  in angle brackets may hold spaces and `)` and ends at its `>`, and a tag is read by its quotes, so a `>` inside a
+  quoted attribute value does not end it. A code span, a destination, a tag or a comment that is not closed on its line
+  blocks the rest of it and keeps the lines after it up to a blank line, as an open code span does. It is no
   break where the next line would start with a list marker, `#`, `>`, a fence, `|`, a run of `-`, `=`, `_` or `*`, or
   `<`, nor after a backslash, nor so that the first part would be a lone `#`, setext underline or thematic break
   (R9). Trailing spaces and a trailing backslash stay on the last part (R10)
@@ -169,9 +174,13 @@ unit's `spec.md` is left as approved: a wrap changes no requirement, and the app
   of this repository's Markdown (R14) (R24)
 - [x] Write `scripts/agentrite-wrap.mjs` by the approach until the tests pass (R7 to R14, R24)
 - [x] Add `markdown-it` as a pinned devDependency, with `package-lock.json` in step, and write
-  `tests/agentrite-wrap-judge.test.mjs`, the judge of R24: fixed documents and documents generated from a fixed seed
-  render the same before and after, in CommonMark mode with tables and with white space collapsed, and are stable on a
-  second pass. The package's `files` names neither `markdown-it` nor the test (R24)
+  `tests/wrap-judge.mjs` and `tests/agentrite-wrap-judge.test.mjs`, the judge of R24: fixed documents and documents
+  generated from a fixed seed parse to the same tokens before and after, in CommonMark mode with tables, with white
+  space collapsed only in the running text of an inline run and never in code, raw HTML, a tag or an attribute, and are
+  stable on a second pass. A second check takes the line ranges that the parser gives to a fence, an indented code
+  block, an HTML block, a heading, a table and a thematic break, nested in lists and quotes too, and requires every line
+  of such a block to come out byte for byte, in one run. The package's `files` names neither `markdown-it` nor the
+  tests (R24)
 
 ### The setting
 
