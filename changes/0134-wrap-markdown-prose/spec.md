@@ -20,7 +20,8 @@ are extended, not replaced.
 1. `npx agentrite wrap [--check] [<file>...]` rewraps the prose of Markdown files. A file named is read from disk. With
    no file named, the files are the staged files, the ones git lists as added, copied, modified or renamed, whose name
    ends in `.md`, taken from the top of the work tree whatever directory the command runs in. A staged file of another
-   kind is not read. A staged file that no longer exists in the work tree is skipped
+   kind is not read. A staged file that no longer exists in the work tree is skipped when the command writes. With
+   `--check` the index decides whether such a file exists and what kind of file it is
 2. Without `--check` it writes each file whose text would change, in place, and prints `wrapped <path>` for each. It
    stages nothing. A file that is already as it would be written is not written, so its modification time is kept.
    With no file left to change it prints nothing and exits `0`
@@ -36,9 +37,10 @@ are extended, not replaced.
 5. A project that is not in a git repository, or where git cannot be run, gets `1` with what git said, when no file is
    named. With files named, git is not run
 6. The command takes its width from `wrapWidth` in `agentrite.json`, a positive integer of at least 20, and `120` when
-   the key is absent. A value that is not of that form is refused with `1`, naming the file and the key. The command
-   finds `agentrite.json` at the top of the work tree it runs in, as the kit's other commands find it. Where there is
-   none, the default holds
+   the key is absent. A value that is not of that form, or a file that is not valid JSON, is refused with `1`, naming
+   the file and, for a value, the key. The command finds `agentrite.json` in the directory it runs in when files are named,
+   and at the top of the work tree when none is, the directory the kit's other commands are given. The hook reads the
+   one of the work tree. Where there is none, the default holds
 
 ### What it rewraps
 
@@ -49,7 +51,8 @@ are extended, not replaced.
    link or an image, inside an autolink, or inside an inline HTML tag, and the spaces there are kept as written
 9. A break is never made so that the next line would start with a character sequence that Markdown reads as the start
    of a block: a list marker (`-`, `+`, `*` or a number followed by `.` or `)`), `#`, `>`, a code fence or a table
-   pipe. The line is broken at an earlier space, and the sequence stays inside the line
+   pipe. Nor is a break made right after a backslash, which would turn it into a hard break. The line is broken at an
+   earlier space, and the sequence stays inside the line
 10. A line that ends with a hard break, two or more spaces or a backslash, ends there still: the paragraph is not joined
     across it, and the break is kept as written
 11. A list item keeps its marker and its indentation, and each continuation line of it is indented to the column
@@ -60,8 +63,8 @@ are extended, not replaced.
     headings of either kind with the underline of a setext heading, tables, thematic breaks, link reference definitions,
     footnote definition lines, HTML blocks and HTML comments, and a front matter block at the top of a file. A line it
     does not recognise as prose is left as it is
-13. The rewrapped text of a file keeps its line ending, the line endings it has and whether it ends in one. A file whose
-    text is not changed is not rewritten
+13. The rewrapped text of a file keeps the line endings it has and whether it ends in one. A rewrapped paragraph's
+    new breaks use the ending of its first line. A file whose text is not changed is not rewritten
 14. The command is idempotent: its output, given to the command, is not changed. It does not change the words, the
     spaces inside a line other than at the breaks it makes, or the order of anything
 
@@ -77,7 +80,9 @@ are extended, not replaced.
     of the two cases it is and what to do, as the `commit-msg` hook does for its checker: the kit is not at the path,
     and `node` is not on the `PATH` git gives
 17. A sandbox-only project gets no `pre-commit` hook, as it gets no `commit-msg` hook. The sandbox image runs no
-    `wrap` hook. A project that does not want the hook puts a file of its own at the path, which `refresh` leaves
+    `wrap` hook. Where git's hooks directory is the image's and cannot be written, `init` and `refresh` write no
+    `pre-commit` hook, give the notice that the hooks there are the image's, and end with `0`. A project that does not
+    want the hook puts a file of its own at the path, which `refresh` leaves
 18. `git commit --no-verify` skips the hook, which `SETUP.md` says as it says of `commit-msg`
 
 ### The instructions and documents
@@ -86,9 +91,10 @@ are extended, not replaced.
     Markdown files of the commit and do not wrap by hand and then correct the length afterwards. It names no width and
     no rule on what the command leaves alone, which the command's own documentation holds
 20. `AGENTS.md` of this repository no longer restates the rule on Markdown. Its "Line limit" keeps what is true of this
-    repository alone: code is wrapped at 120 characters by hand, and Markdown is wrapped by `npm run kit -- wrap`
-    as `process.md` says, this repository keeping `wrapWidth` at its default. The exception for a long line of a
-    table is removed, since the command leaves tables as they are and its documentation says so
+    repository alone: code is wrapped at 120 characters by hand, and Markdown is wrapped by `npx agentrite wrap`
+    as `process.md` says, this repository keeping `wrapWidth` at its default. The lines the command leaves as they are,
+    such as headings and link reference definitions, are held to 120 characters by hand, as before. The exception for
+    a long line of a table is kept, which the command leaves as it is
 21. `COMMANDS.md` gains a row of the table at the top and a section "agentrite wrap" in the form of the others, with
     its forms, arguments, options, what it prints and its exit statuses by requirements 1 to 6, and a pointer to "Git
     hooks" of `SETUP.md`. `SETUP.md` has the `pre-commit` hook in "Git hooks", its row among the files `init` writes,
@@ -104,6 +110,9 @@ are extended, not replaced.
     tests that cover every rule of requirements 7 to 14. The command and the hook have tests that run them in a git
     repository: the staged files, `--check`, the exit statuses, a file given, a symbolic link, the width from
     `agentrite.json`, and the hook refusing and allowing a commit
+25. `log`, `cancel`, `complete` and `approve` wrap the entry they write by the module of requirement 24, at the
+    project's `wrapWidth`, in place of the wrapping at 120 they have, so that an entry they write is as `wrap --check`
+    leaves it. They commit with the hooks as before, and `COMMANDS.md` says that their wrapping is the command's
 
 ## Decisions
 
@@ -136,13 +145,20 @@ are extended, not replaced.
   kit. It would be stated in two places, and wrong in the projects that set another
 * **`AGENTS.md` points to the rule and states only what differs.** `process.md` is the one place that says to run the
   command, and "The length of the kit's instructions" of `AGENTS.md` says a rule every role follows is stated once.
-  What is left in `AGENTS.md` is not the rule: it is the command in this repository's form, `npm run kit -- wrap`, and
-  that code, which the command does not wrap, keeps its 120 characters. Without those two facts an agent here runs the
+  What is left in `AGENTS.md` is not the rule: it is the command in this repository's form, which is the working tree's,
+  and that code, which the command does not wrap, keeps its 120 characters. Without those two facts an agent here runs the
   wrong command or wraps code to nothing. The repository relies on the default width, so 120 is not set twice
 * **No dependency on a Markdown parser library.** The rules above are a line-based reading of the structures that
   prose files of the kit use. The rule "a line it does not recognise as prose is left as it is" makes a construct the
   reader does not know an unchanged file and not a damaged one. A parser would be a dependency of the kit for a
   command that changes whitespace only
+* **The record commands share the module and do not skip the hook.** An entry they write passes the hook because
+  the same function wrapped it. An older entry of the same file that was wrapped by the former rule may differ from the
+  greedy result, and then the commit is refused with the command to run, as for any file the hook meets for the first
+  time. This is a recorded limitation and not a reason for a way around the hook
+* **This repository meets the command through the working tree.** The installed kit has no `wrap` until the release
+  that holds it is installed, so `AGENTS.md` names `npx agentrite wrap`, which runs the working tree's kit here, and
+  the `pre-commit` hook reaches this repository when the installed kit is updated
 * **Running the command on this repository's files is not part of the unit.** Files wrapped by hand may differ from the
   output, since the greedy wrap is not what a person does. Each file the unit touches is wrapped by the command. A
   repository-wide rewrap is a change of its own, see BTR1
@@ -163,7 +179,7 @@ are extended, not replaced.
 
 ## Beyond the request
 
-1. A task, after this unit, that runs `npm run kit -- wrap` on every Markdown file of this repository and commits the
+1. A task, after this unit, that runs `npx agentrite wrap` on every Markdown file of this repository and commits the
    result alone, so that a later change to a file does not carry the rewrap of lines it did not touch. It costs one
    large diff in a commit of its own, and without it the first commit that touches an old file holds that file's
    rewrap too

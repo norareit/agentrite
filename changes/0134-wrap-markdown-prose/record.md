@@ -25,5 +25,12 @@ timestamp: 2026-12-04T21:10:00Z
   at `ee4458c`. Findings F1 to F9 are in
   `.reviews/0134-wrap-markdown-prose/spec-review-2026-12-05T005413Z-openai-gpt-6.2-sol.md`. Could not check the original
   request beyond the summary in the record.
+- 2026-12-05T09:00:00Z [Claude Code, anthropic/claude-sonnet-5-5] as the specifier, settled findings F1 to F8 of the
+  spec review with the human, and changed `spec.md`. F1: the record commands wrap by the module of the command and keep
+  the hook. F2: `init` and `refresh` skip the `pre-commit` hook where the hooks directory is the image's. F3 and F4: the
+  index decides in `--check`, and the width and its errors are settled by where the command runs. F5 and F6: no break
+  after a backslash, and new breaks take the first line's ending. F7: `AGENTS.md` names the working tree's command. F8:
+  the limit on the lines the command leaves alone is kept. F9, the time of an entry, was left as it is on the human's
+  word. The status is `draft`
 
 ## Amendments
