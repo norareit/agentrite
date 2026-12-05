@@ -6,8 +6,10 @@ import { test } from 'node:test';
 import { ROLE_NAMES } from '../scripts/agentrite-roles.mjs';
 import { HARNESS_NAMES } from '../scripts/agentrite-harness.mjs';
 import {
+  DEFAULT_WRAP_WIDTH,
   parseSettings,
   parseStart,
+  parseWrapWidth,
   readSettings,
   readStart,
   SETTINGS_FILE,
@@ -36,6 +38,7 @@ const VALID = {
     implementer: 'rules/implementer.md',
     reviewer: 'rules/reviewer.md',
   },
+  wrapWidth: 120,
 };
 
 function textOf(settings) {
@@ -69,7 +72,7 @@ test('the file is named agentrite.json', () => {
 
 // R1, R3
 
-test('a valid file gives the nine settings', () => {
+test('a valid file gives the ten settings', () => {
   assert.deepEqual(parseSettings(textOf(VALID)), VALID);
   const both = { ...VALID, defaultBranch: 'master', harnesses: ['claude', 'opencode'], sandbox: true };
   assert.deepEqual(parseSettings(textOf(both)), both);
@@ -459,10 +462,11 @@ const ROLES_TEXT = [
   '    "planner": "rules/planner.md",',
   '    "implementer": "rules/implementer.md",',
   '    "reviewer": "rules/reviewer.md"',
-  '  }',
+  '  },',
+  '  "wrapWidth": 120',
 ];
 
-test('settingsText writes the nine keys in order, indented by two spaces, the list on one line', () => {
+test('settingsText writes the ten keys in order, indented by two spaces, the list on one line', () => {
   const { roles, standards } = VALID;
   assert.equal(
     settingsText({
@@ -475,6 +479,7 @@ test('settingsText writes the nine keys in order, indented by two spaces, the li
       process: false,
       harnesses: ['claude', 'opencode'],
       defaultBranch: 'main',
+      wrapWidth: 120,
     }),
     [
       '{',
@@ -548,7 +553,8 @@ test('the template is the default file, and settingsText of its own values is th
       '    "implementer": "node_modules/agentrite/roles/implementer.md",',
       '    "reviewer": "node_modules/agentrite/roles/reviewer.md",',
       '    "review-merger": "node_modules/agentrite/roles/review-merger.md"',
-      '  }',
+      '  },',
+      '  "wrapWidth": 120',
       '}',
       '',
     ].join('\n'),
@@ -945,4 +951,32 @@ test("the names of Antigravity CLI's own agents are refused as a role's in a pro
         OWN_AGENT_REFUSAL,
     });
   }
+});
+
+// R6, R23
+
+test('wrapWidth is 120 for a file without the key, and the value for a whole number of 100 or more', () => {
+  assert.equal(DEFAULT_WRAP_WIDTH, 120);
+  assert.equal(parseWrapWidth('{}'), 120);
+  assert.equal(parseWrapWidth(textOf(withKey('wrapWidth', undefined))), 120);
+  assert.equal(parseSettings(textOf(withKey('wrapWidth', undefined))).wrapWidth, 120);
+  for (const width of [100, 140]) {
+    assert.equal(parseWrapWidth(textOf(withKey('wrapWidth', width))), width);
+    assert.equal(parseSettings(textOf(withKey('wrapWidth', width))).wrapWidth, width);
+  }
+});
+
+test('wrapWidth is refused when it is not a whole number of 100 or more, naming the file and the key', () => {
+  for (const value of [99, 0, -120, 100.5, '120', null, true, [120]]) {
+    const message =
+      `agentrite.json: wrapWidth is ${JSON.stringify(value)}. ` +
+      'It must hold a whole number of 100 or more, the width Markdown is wrapped at';
+    assert.throws(() => parseWrapWidth(textOf(withKey('wrapWidth', value))), { message });
+    assert.throws(() => parseSettings(textOf(withKey('wrapWidth', value))), { message });
+  }
+});
+
+test('wrapWidth is read from text that is not JSON or not an object, naming the file', () => {
+  assert.throws(() => parseWrapWidth('not json'), /^Error: agentrite.json is not JSON: .*wrapWidth/s);
+  assert.throws(() => parseWrapWidth('[]'), { message: /^agentrite.json holds \[\], which is no JSON object/ });
 });

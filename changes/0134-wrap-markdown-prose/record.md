@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: approved
+status: in-progress
 timestamp: 2026-12-04T21:10:00Z
 ---
 
@@ -61,5 +61,7 @@ timestamp: 2026-12-04T21:10:00Z
   satisfies R7, R8 and R14. The unit's `spec.md` is not rewrapped by the command, being the approved text, and its
   `plan.md` and `record.md` are. The image's hooks directory of R17 is told by its path, the one `container/sandbox.sh`
   names, together with a check that it cannot be written. The status is `approved`
+- 2026-12-05T10:00:00Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, began the work on
+  `feature-0134-wrap-markdown-prose`. The status is `in-progress`
 
 ## Amendments

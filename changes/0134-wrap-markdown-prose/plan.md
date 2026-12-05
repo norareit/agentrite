@@ -165,7 +165,7 @@ Its `plan.md` and `record.md` are wrapped by the command with the documents.
 
 ### The wrapping module
 
-- [ ] Write `tests/agentrite-wrap.test.mjs`, a case per rule: a paragraph joined and broken greedily, with a line of
+- [x] Write `tests/agentrite-wrap.test.mjs`, a case per rule: a paragraph joined and broken greedily, with a line of
       exactly the width kept and one over it broken; a word longer than the width alone and unbroken (R7); no break
       inside a code span, also one of two backticks holding a space, a link or image destination, an autolink and an
       inline HTML tag, with their spaces kept (R8); no break before `-`, `+`, `*`, `1.`, `1)`, `#`, `>`, a fence, `|`,
@@ -177,17 +177,17 @@ Its `plan.md` and `record.md` are wrapped by the command with the documents.
       breaks taking the first line's ending or `\n`, a file without a final ending (R13); a run of two spaces kept and
       not broken at; idempotence over every case's output and over each of this repository's Markdown files, and a
       file already wrapped returned equal (R14) (R24)
-- [ ] Write `scripts/agentrite-wrap.mjs` by the approach until the tests pass (R7 to R14, R24)
+- [x] Write `scripts/agentrite-wrap.mjs` by the approach until the tests pass (R7 to R14, R24)
 
 ### The setting
 
-- [ ] Add cases to `tests/agentrite-settings.test.mjs`: `parseWrapWidth` gives 120 for a file without the key, the
+- [x] Add cases to `tests/agentrite-settings.test.mjs`: `parseWrapWidth` gives 120 for a file without the key, the
       value for 100 and 140, and refuses 99, 0, `100.5`, `"120"` and `null` naming the file and `wrapWidth`, and a
       text that is not JSON naming the file; `parseSettings` returns `wrapWidth`, defaulted, and refuses a bad value;
       `settingsText` writes it after `roles`. Add to `tests/agentrite-config.test.mjs` that `config` writes
       `"wrapWidth": 120` after `roles`, and that a file without the key is skipped byte for byte. Give
       `kitSettingsText` in `tests/installed-kit.mjs` a `wrapWidth` defaulting to 120 (R6, R23)
-- [ ] Add `wrapWidth` to `scripts/agentrite-settings.mjs`, `templates/project/agentrite.json` and `settingsToWrite` of
+- [x] Add `wrapWidth` to `scripts/agentrite-settings.mjs`, `templates/project/agentrite.json` and `settingsToWrite` of
       `init` until the tests pass, and assert in `tests/agentrite-refresh.test.mjs` that `refresh` leaves an
       `agentrite.json` without the key unchanged (R6, R23)
 

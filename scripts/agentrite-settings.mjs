@@ -20,6 +20,7 @@ export const SETTINGS_FILE = 'agentrite.json';
  *   standards: string,
  *   orchestrator: string | false,
  *   roles: RoleFiles,
+ *   wrapWidth: number,
  * }} Settings
  */
 
@@ -80,6 +81,16 @@ const KEYS = [
   },
 ];
 
+/** The width `wrap` breaks Markdown at where `wrapWidth` is not set. */
+export const DEFAULT_WRAP_WIDTH = 120;
+
+// Judged only where the file holds it, so a project whose file lacks the key gets the default.
+const WRAP_WIDTH_KEY = {
+  name: 'wrapWidth',
+  holds: (/** @type {unknown} */ value) => Number.isInteger(value) && /** @type {number} */ (value) >= 100,
+  must: 'a whole number of 100 or more, the width Markdown is wrapped at',
+};
+
 const ROLES_MUST_HOLD =
   `It must hold the roles ${ROLE_LIST}, each with the path of its file, ` +
   "and may hold roles of the project's own besides";
@@ -124,6 +135,7 @@ export function parseSettings(text) {
 
   const values = /** @type {Record<string, unknown>} */ (parsed);
   for (const key of KEYS) checkKey(values, key);
+  if (Object.hasOwn(values, 'wrapWidth')) checkKey(values, WRAP_WIDTH_KEY);
 
   const settings = /** @type {Settings} */ (parsed);
   const { defaultBranch, harnesses, process, sandbox, bell, modelServer, standards, orchestrator } = settings;
@@ -139,6 +151,7 @@ export function parseSettings(text) {
     standards,
     orchestrator,
     roles,
+    wrapWidth: settings.wrapWidth ?? DEFAULT_WRAP_WIDTH,
   };
 }
 
@@ -206,6 +219,31 @@ export function parseStart(text) {
     modelServer: /** @type {boolean} */ (values.modelServer),
     harnesses: HARNESS_NAMES.filter((name) => named.includes(name)),
   };
+}
+
+/**
+ * The value of `wrapWidth` in the text of an `agentrite.json`, the default where the key is absent. No other key is
+ * judged. Throws, naming the file, and the key for a value that does not hold.
+ *
+ * @param {string} text
+ * @returns {number}
+ */
+export function parseWrapWidth(text) {
+  const must = `It must hold ${WRAP_WIDTH_KEY.must}`;
+  /** @type {unknown} */ let parsed;
+  try {
+    parsed = JSON.parse(text);
+  } catch (error) {
+    throw new Error(`${SETTINGS_FILE} is not JSON: ${messageOf(error)}, so wrapWidth cannot be read. ${must}`);
+  }
+  if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
+    const found = JSON.stringify(parsed);
+    throw new Error(`${SETTINGS_FILE} holds ${found}, which is no JSON object, so wrapWidth cannot be read. ${must}`);
+  }
+  const values = /** @type {Record<string, unknown>} */ (parsed);
+  if (!Object.hasOwn(values, 'wrapWidth')) return DEFAULT_WRAP_WIDTH;
+  checkKey(values, WRAP_WIDTH_KEY);
+  return /** @type {number} */ (values.wrapWidth);
 }
 
 /**
@@ -306,6 +344,7 @@ export function settingsText({
   standards,
   orchestrator,
   roles,
+  wrapWidth,
 }) {
   const list = harnesses.map((harness) => JSON.stringify(harness)).join(', ');
   const roleLines = Object.entries(roles).map(([name, path]) => `    ${JSON.stringify(name)}: ${JSON.stringify(path)}`);
@@ -321,7 +360,8 @@ export function settingsText({
     `  "orchestrator": ${JSON.stringify(orchestrator)},`,
     '  "roles": {',
     roleLines.join(',\n'),
-    '  }',
+    '  },',
+    `  "wrapWidth": ${JSON.stringify(wrapWidth)}`,
     '}',
     '',
   ].join('\n');

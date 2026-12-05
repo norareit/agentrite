@@ -956,6 +956,7 @@ function settingsToWrite({ harnesses, sandboxOnly, sandbox, orchestrator, defaul
     standards: template.standards,
     orchestrator: orchestrator && !sandboxOnly ? template.orchestrator : false,
     roles: template.roles,
+    wrapWidth: template.wrapWidth,
   };
 }
 

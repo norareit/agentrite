@@ -44,6 +44,7 @@ test(
     assert.equal(result.stderr, '');
     assert.deepEqual(readdirSync(base), ['agentrite.json']);
     assert.equal(readFileSync(join(base, 'agentrite.json'), 'utf-8'), TEMPLATE);
+    assert.ok(TEMPLATE.includes('  },\n  "wrapWidth": 120\n}'));
     assert.equal(result.stdout, `wrote agentrite.json\n\n${TEMPLATE}\n${CONFIG_NOTICE}`);
   },
 );
