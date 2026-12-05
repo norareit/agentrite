@@ -14,6 +14,7 @@ import {
   hostVersions,
   installKitPackage,
   shapedVersion,
+  STANDARD,
   standInLabel,
   versionPrinted,
   writeCommand,
@@ -386,7 +387,8 @@ for (const [name, labelled] of [
   );
 }
 
-for (const harness of HARNESSES) {
+// A harness of the latest release does not follow the host's version, which its own tests show.
+for (const harness of STANDARD) {
   const { name, title, start } = harness;
   test(
     `a label of the harnesses in a project's file that names the host's new ${name} does not stop a build`,

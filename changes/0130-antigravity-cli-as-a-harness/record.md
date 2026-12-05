@@ -166,5 +166,12 @@ timestamp: 2026-12-03T17:40:29Z
   rendered. The wrapped line of the source had both a `<br/>` and a line break, which drew an empty line in the box of
   the role wrappers, so the source keeps the line break alone. `diagrams/workflow.svg`, which the command wrote again
   with its source unchanged, is left as it was. The status is `in-progress`
+- 2026-12-05T00:22:18Z [Claude Code, anthropic/claude-opus-5-5] as the implementer, on the host, ran `npm test` with
+  Docker, which the sandbox lacked: one of the tests that need it failed, that a label of the harnesses naming the
+  host's new version of a harness does not stop a build, for `agy`. It assumed that every harness follows the host's
+  version, which a harness of its latest release does not, as the tests of `tests/sandbox-wrapper.test.mjs` for it show.
+  The test now goes over the harnesses whose version the host can hold, as the task of `plan.md` that makes such tests
+  go over the install's `from` asks. On the commit of that change, `npm test` gives 2486 tests, 2484 passing, 0 failing
+  and 2 skipped, Junie's two of a pre-release version, which its versions cannot have. The status is `in-progress`
 
 ## Amendments
