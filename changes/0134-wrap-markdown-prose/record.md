@@ -39,5 +39,10 @@ timestamp: 2026-12-04T21:10:00Z
   `9576ea0` as a delta from `ee4458c`. Findings F1 to F4 are in
   `.reviews/0134-wrap-markdown-prose/spec-review-2026-12-05T010728Z-openai-gpt-6.2-sol.md`. Could not check the original
   request beyond the summary in the record.
+- 2026-12-05T01:25:00Z [Claude Code, anthropic/claude-sonnet-5-5] as the specifier, settled findings F1 to F4 of the
+  second spec review with the human, and changed `spec.md`. F1: record entries are supported at a `wrapWidth` of about
+  100 or more, as a recorded limitation. F2: new breaks use `\n` where the first line has no ending. F3: `SANDBOX.md`
+  is among the documents. F4: `approve` gains the wrapping and the other three replace theirs. The human asked for
+  another spec review. The status is `draft`
 
 ## Amendments

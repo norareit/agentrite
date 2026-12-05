@@ -64,7 +64,8 @@ are extended, not replaced.
     footnote definition lines, HTML blocks and HTML comments, and a front matter block at the top of a file. A line it
     does not recognise as prose is left as it is
 13. The rewrapped text of a file keeps the line endings it has and whether it ends in one. A rewrapped paragraph's
-    new breaks use the ending of its first line. A file whose text is not changed is not rewritten
+    new breaks use the ending of its first line, or `\n` where that line has none, the file still ending
+    as it did. A file whose text is not changed is not rewritten
 14. The command is idempotent: its output, given to the command, is not changed. It does not change the words, the
     spaces inside a line other than at the breaks it makes, or the order of anything
 
@@ -99,7 +100,8 @@ are extended, not replaced.
     its forms, arguments, options, what it prints and its exit statuses by requirements 1 to 6, and a pointer to "Git
     hooks" of `SETUP.md`. `SETUP.md` has the `pre-commit` hook in "Git hooks", its row among the files `init` writes,
     and `wrapWidth` as the tenth key of "The project's settings", in its table and in the default file shown. The
-    section of "Git hooks" is written for two hooks and does not repeat what is true of both
+    section of "Git hooks" is written for two hooks and does not repeat what is true of both. `SANDBOX.md` has the
+    notice of requirement 17, in the section of what a reader is doing when `init` or `refresh` gives it
 22. `README.md` keeps true the line of "What is here" that names the hook among the files of `templates/project/`, and
     the other documents of AGENTS.md "The documents" are changed only where a statement of them stops being true.
     `WORKFLOWS.md` is changed if a way's commands change by this unit, and `CONTRIBUTING.md` for its own commands and
@@ -110,9 +112,11 @@ are extended, not replaced.
     tests that cover every rule of requirements 7 to 14. The command and the hook have tests that run them in a git
     repository: the staged files, `--check`, the exit statuses, a file given, a symbolic link, the width from
     `agentrite.json`, and the hook refusing and allowing a commit
-25. `log`, `cancel`, `complete` and `approve` wrap the entry they write by the module of requirement 24, at the
-    project's `wrapWidth`, in place of the wrapping at 120 they have, so that an entry they write is as `wrap --check`
-    leaves it. They commit with the hooks as before, and `COMMANDS.md` says that their wrapping is the command's
+25. `log`, `cancel` and `complete` wrap the entry they write by the module of requirement 24, at the project's
+    `wrapWidth`, in place of the wrapping at 120 they have, and `approve`, which writes its entry on one line, gains
+    that wrapping, so that an entry they write is as `wrap --check` leaves it. They commit with the hooks as before,
+    and `COMMANDS.md` says that their wrapping is the command's, and that the entries are supported at a `wrapWidth`
+    of about 100 or more
 
 ## Decisions
 
@@ -156,6 +160,10 @@ are extended, not replaced.
   the same function wrapped it. An older entry of the same file that was wrapped by the former rule may differ from the
   greedy result, and then the commit is refused with the command to run, as for any file the hook meets for the first
   time. This is a recorded limitation and not a reason for a way around the hook
+* **Record entries are supported at a `wrapWidth` of about 100 or more.** `complete` needs the opening of a review
+  entry, up to the role, on the first line, and at a narrow width the wrapping can split it. A project that sets a
+  width below the opening is outside the supported usage for record entries, which is a recorded limitation. Rejected:
+  making `complete` read a split opening, which changes a command the unit has no other reason to touch
 * **This repository meets the command through the working tree.** The installed kit has no `wrap` until the release
   that holds it is installed, so `AGENTS.md` names `npx agentrite wrap`, which runs the working tree's kit here, and
   the `pre-commit` hook reaches this repository when the installed kit is updated
