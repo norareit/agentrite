@@ -92,5 +92,14 @@ timestamp: 2026-12-04T21:10:00Z
   `.reviews/0134-wrap-markdown-prose/review-2026-12-05T110658Z-openai-gpt-6.1-sol.md`. Ran npm test: 2509 passed, 0
   failed and 37 skipped; npm run check-changes passed. Could not verify the skipped cases, including those requiring
   Docker. No separate manual scratch-project run was made; the hook end-to-end tests passed.
+- 2026-12-05T11:11:25Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, accepted by the definition of the
+  orchestrator, and not decided by the human, findings S1, S2, S3, S5, S6 and S7 of the review of e9c0cba, and fixed
+  them with regression tests. S1: a named file that is missing ends with 1. S2: a path that leaves the directory is
+  checked for links from the root of the file system. S3: a marker with several spaces after it is not put at a line
+  start. S5: the prose of a quote or a list nested on the line of a list marker is wrapped, and the test that encoded
+  the omission is replaced. S6: a fence closes only by a line indented three spaces or less past the fence. S7: a
+  paragraph that starts with an autolink is no HTML block. Proposed decline of S4: CommonMark strips the leading spaces
+  of each line of a paragraph before it reads inline code, so the content of a code span across lines is the same after
+  the join. npm test reported 2515 passed and 0 failed.
 
 ## Amendments
