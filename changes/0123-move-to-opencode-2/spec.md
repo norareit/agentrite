@@ -74,6 +74,14 @@ What the kit relies on and found changed:
   started the terminal client in a role of the project's, which it followed, on the model given. A `model` of
   `<model>#high` there gave the variant `high`, and an unknown variant there fell back to the model's default without
   a word, where `opencode run` ends with an error for it. A `variant` of the agent in the configuration was not taken
+* A start of the terminal client with `--prompt`, in a terminal a person uses, sends the prompt on OpenCode's own
+  `build` before it has read the agents, so that the whole session runs on `build`, while the model and the variant of
+  the configuration hold. This was found on 2026-12-06 on 2.4.2 and 2.4.5, in the sandbox and on the host, and is
+  OpenCode's open issue https://github.com/anomalyco/opencode/issues/63192, whose fix,
+  https://github.com/anomalyco/opencode/pull/63256, is not merged. With `build` turned off in the configuration the
+  prompt ended with `Agent not found: "build"`. A start without `--prompt` opened in the role, on the model and variant
+  given, and a prompt typed into it ran in the role. Under `script`, whose terminal answers more slowly, a start with
+  `--prompt` got the role
 * A login is kept in the table `credential` of `opencode.db`, where OpenCode 1 kept it in `auth.json`
 * A session that the terminal client resumes keeps the agent and the model with its variant that it was saved with:
   `default_agent` and `model` in the configuration of the start do not replace them. A session made at `#high` and
@@ -139,16 +147,17 @@ Starting OpenCode:
    the model is given as `<model>`, as today. A headless start gives the model as the one argument `--model=` with it
    joined. An interactive start, the full terminal client and not `opencode mini`, gives the role and the model in the
    configuration of the start, `OPENCODE_CONFIG_CONTENT`, as `default_agent` and `model`, beside `--auto` for
-   `--skip-permissions` and `--prompt`, since the terminal client takes no `--agent` or `--model`. What
-   `OPENCODE_CONFIG_CONTENT` already holds for the start is kept in it, as the bell's plugin in the sandbox, and where a
-   key is in both, the kit's role or model is the one given. That content is read as OpenCode reads it, with comments
-   and trailing commas, and an interactive start whose `OPENCODE_CONFIG_CONTENT` is no JSON object once read so is
-   refused before OpenCode starts, with the status of "Exit statuses" of `COMMANDS.md` for a refusal and a message that
-   names the variable and what is wrong with it. An empty `OPENCODE_CONFIG_CONTENT` is taken as one that is not set. A
-   headless start passes `OPENCODE_CONFIG_CONTENT` on as it is, and is not refused for it. Without `--model` the kit
-   gives no `model`, and one that the content holds stays. A `--model` that already names a variant after a `#`, given
-   with `--effort`, is refused before OpenCode starts, with the status of "Exit statuses" of `COMMANDS.md` for a usage
-   error, and a message that names both and says to give the effort in one of them only
+   `--skip-permissions`, since the terminal client takes no `--agent` or `--model`. It gives no `--prompt`: before
+   OpenCode starts, the kit prints the prompt, says that it is to be given as the first message, and waits for Enter.
+   What `OPENCODE_CONFIG_CONTENT` already holds for the start is kept in it, as the bell's plugin in the sandbox, and
+   where a key is in both, the kit's role or model is the one given. That content is read as OpenCode reads it, with
+   comments and trailing commas, and an interactive start whose `OPENCODE_CONFIG_CONTENT` is no JSON object once read so
+   is refused before OpenCode starts, with the status of "Exit statuses" of `COMMANDS.md` for a refusal and a message
+   that names the variable and what is wrong with it. An empty `OPENCODE_CONFIG_CONTENT` is taken as one that is not
+   set. A headless start passes `OPENCODE_CONFIG_CONTENT` on as it is, and is not refused for it. Without `--model` the
+   kit gives no `model`, and one that the content holds stays. A `--model` that already names a variant after a `#`,
+   given with `--effort`, is refused before OpenCode starts, with the status of "Exit statuses" of `COMMANDS.md` for a
+   usage error, and a message that names both and says to give the effort in one of them only
 6. The kit's names of OpenCode's own agents are those of OpenCode 2: `build`, `plan`, `general`, `explore`,
    `compaction`, `title` and `summary`
 
@@ -205,8 +214,8 @@ repository, whose package holds no version 2:
       `OPENCODE_CONFIG_CONTENT`, which is not
     * the terminal client started by the kit in a role of the project's, with a model and an effort, and with
       `--skip-permissions`: that the session runs in that role and on that model and variant, as OpenCode's database
-      records them, that `--prompt` is sent, its colours, the bell when a turn ends, and a login that holds into a new
-      container
+      records them, that the prompt the kit prints, given as the first message, runs in that role, its colours, the
+      bell when a turn ends, and a login that holds into a new container
     * the terminal client started by the kit on the host, with the scratch OpenCode 2, in a role, with a model and
       an effort, as OpenCode's database records them
     * a start refused by requirement 3, with a version of 1 given in `sandbox/compose.project.yml`
@@ -268,6 +277,13 @@ repository, whose package holds no version 2:
   was weighed and declined by the human. A recorded limitation: an effort that the model does not have makes a
   headless start end with OpenCode's error, and an interactive one run at the model's default variant without a
   word, as "What was found" gives
+* **An interactive start of OpenCode gets its prompt from the developer, and not by `--prompt`.** OpenCode 2's
+  terminal client sends a `--prompt` on `build` before it has read the agents, as "What was found" gives, so a
+  session started with it does not run in the role. The kit prints the prompt and waits for Enter before it starts
+  the client, since the client takes the whole screen and hides what was printed before it while it runs. Printing
+  the prompt and starting the client at once, giving `build` the role's instructions in the configuration of the
+  start, holding this unit until OpenCode's fix is released, and `opencode mini` were weighed, and the human chose
+  the wait. A later unit gives `--prompt` again once a release of OpenCode holds the fix
 * **An interactive session that the kit resumes keeps its own role, model and effort.** OpenCode 2's terminal client
   does not replace them, and the kit has no way to: a refusal of `--model` and `--effort` on such a resume was
   weighed and declined by the human, since the role is given at every start and would still not hold. This is a
