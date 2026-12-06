@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: in-progress
+status: implemented
 timestamp: 2026-11-27T13:24:19Z
 ---
 
@@ -214,5 +214,9 @@ timestamp: 2026-11-27T13:24:19Z
   Ran `npm test`: 2598 passed, none failed, four skipped. The targeted terminal test, post-Enter deadline probe,
   change check, whitespace check and Markdown wrapping check gave the expected results. Did not rerun the live
   OpenCode 2 sandbox checks
+- 2026-12-06T19:53:09Z [Claude Code, anthropic/claude-opus-5-5] as the implementer, set the unit to implemented on the
+  human's word that nothing new blocks, after the review at `791d4ed`, `review-2026-12-06T195049Z.md`, returned no
+  findings. Every blocking finding of the reviews was decided by the human and every task of `plan.md` is ticked. The
+  status is `implemented`
 
 ## Amendments
