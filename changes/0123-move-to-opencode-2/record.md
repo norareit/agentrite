@@ -93,5 +93,10 @@ timestamp: 2026-11-27T13:24:19Z
   database, the colours, the bell and the login into a new container, and the removal of the pin. The tests for the
   wrapper and for each part stand in for them only as far as their fakes go. The Verification tasks of `plan.md` stay
   unticked
+- 2026-12-06T17:33:35Z [OpenCode, openai/gpt-6.1-sol] as the reviewer, reviewed unit 0123 at `edbceab` in full
+  against merge base `ab705c2`. Returned `S1`, `P1` and `C1` in
+  `.reviews/0123-move-to-opencode-2/review-2026-12-06T173226Z.md`. Ran `npm test`: 2562 passed, none failed,
+  37 skipped; the change check, whitespace check and Markdown wrapping check passed. Could not verify R14's live
+  sandbox, answering-model and interactive terminal checks, or the transient artifacts of earlier scratch host runs
 
 ## Amendments
