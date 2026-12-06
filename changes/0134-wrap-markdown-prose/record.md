@@ -370,3 +370,8 @@ timestamp: 2026-12-04T21:10:00Z
   recorded in the decisions of `spec.md` stand. The status is `implemented`
 
 ## Amendments
+- 2026-12-06T01:25:48Z [Claude Code, anthropic/claude-sonnet-5-5] trimmed `COMMANDS.md` and `SETUP.md` after the unit was
+  implemented, at the human's request. In the section of `agentrite wrap` the rules for rare cases are shortened, as the
+  decisions of `spec.md` already hold them. In "Git hooks" the two hook-refusal bullets of `SETUP.md` are shortened and
+  stray line breaks and a blank line inside the `wrapWidth` list are mended. No command, option, exit status or setting
+  is dropped

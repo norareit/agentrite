@@ -355,14 +355,12 @@ Each finds the top of the work tree that git runs it in. `commit-msg` runs
 that work tree. When it cannot run its command it refuses the commit too, and says which of the two it is and what to
 do, with its own name before the colon:
 
-* `commit-msg: the commit message checker is not at <path>.` and `pre-commit: the kit's command is not at <path>.`, when
-  the work tree has no kit under `node_modules`. Its
-  dependencies are installed in that work tree, as with `npm ci`, and the commit is made again. Each worktree needs
-  its own, as the project's other commands do
-* `commit-msg: node is not on the PATH that git gives the hook, ...` and
-  `pre-commit: node is not on the PATH that git gives the hook, ...`, when git was started with a `PATH` that holds
-  no `node`, as a git client outside a terminal may be. `node` is made reachable from git, and the commit is made
-  again
+* `commit-msg: the commit message checker is not at <path>.` and `pre-commit: the kit's command is not at <path>.`,
+  when the work tree has no kit under `node_modules`. Its dependencies are installed in that
+  work tree, as with `npm ci`, and the commit is made again. Each worktree needs its own, as the project's other
+  commands do
+* `<hook>: node is not on the PATH that git gives the hook, ...`, when git was started with a `PATH` that holds no
+  `node`, as a git client outside a terminal may be. `node` is made reachable from git, and the commit is made again
 
 What `init` and `refresh` do with each hook:
 
@@ -374,8 +372,7 @@ What `init` and `refresh` do with each hook:
   `refreshed <path>`, or `up to date <path>` when there was nothing to change. Anything else at the path, a file
   without the mark or a symbolic link among it, is the project's own: it leaves it as it is, prints no line for it,
   and prints a notice that the hook at that path is not the kit's, that what the hook checks is then not checked unless
-  that hook
-  calls the checker or `npx agentrite wrap --check`, and that this section says how
+  that hook calls the checker or `npx agentrite wrap --check`, and that this section says how
 * Outside a git repository neither writes a hook. Each prints one notice that no hook was written and why, that the
   project is not inside a git repository or that git could not be run, with what git said. The notice changes
   neither what else they write nor their exit status
@@ -402,8 +399,7 @@ A project that does not want a hook puts a file of its own at its path, which `r
 
 A sandbox-only project gets no hook: neither `init` nor `refresh` writes, reads or notices one there, and a hook a
 project has is left as it is. The trailer check enforces a rule of the kit's standards, and the wrapping one of its
-process, which such a project has not
-taken on, and the sandbox runs no `commit-msg` hook for it either.
+process, which such a project has not taken on, and the sandbox runs no `commit-msg` hook for it either.
 
 `git commit --no-verify` skips both hooks, and a commit that git makes without running `commit-msg`, as some steps of
 `cherry-pick`, `revert` and `rebase` do, is not checked. The hook in the sandbox is the image's, and the clone's is
@@ -476,8 +472,8 @@ The default file, which `npx agentrite config` writes, and `npx agentrite init c
   checks it at, a whole number of 100 or more. It is `120` in the file `config` and `init` write, and where the key is
   missing the command and the hook use `120`, so a project set up before the key needs no change and `refresh` does not
   add it. A value that is not a whole number of 100 or more, as `99` or `"120"`, is refused by every command that reads
-  the whole file, and by `wrap`, naming the file and the key. It is read when the command runs, and the entries that
-  `log`, `approve`, `cancel` and `complete` write are wrapped at it
+  the whole file, and by `wrap`, naming the file and the key. The entries that `log`, `approve`, `cancel` and `complete`
+  write are wrapped at it
 * `orchestrator` names the definition that `agentrite orchestrate` runs, or holds `false` for a project that does not
   use the orchestrator, which `init --no-orchestrator` writes. It is `false` or a path, not a string that says
   `false`. The file `config` and `init` write names the kit's default definition, and a project that wants another
@@ -534,7 +530,6 @@ A setting is changed by editing the file by hand. What to run afterwards:
 * `wrapWidth`: nothing. It holds from the next run of `npx agentrite wrap`. A narrower width makes it break the lines of
   files wrapped at the old width that are now too long, when it is next run on them, and a wider one leaves them as
   they are, since the command joins no lines
-
 * `orchestrator`: nothing. It holds from the next run of `agentrite orchestrate`
 * A harness added to `harnesses`: `npx agentrite refresh` writes its wrappers. The wrapper directories that the
   project's `AGENTS.md` lists are the project's to bring up to date. The next start of the sandbox builds its image
@@ -755,12 +750,11 @@ npx agentrite refresh
 
 It rewrites the role wrappers of the harnesses that `agentrite.json` names, the list `.agentrite/instructions.md`,
 `sandbox.sh`, and the `commit-msg` and `pre-commit` hooks when they carry the kit's mark, as the new release writes
-them, writes any
-that are missing, and prints each file as written, refreshed or up to date. A hook of the project's own is left as it
-is, with a notice, as [Git hooks](#git-hooks) says. The list is committed with the wrappers. Without it those
-copies stay as an older release wrote them, and nothing says so. In a project whose `agentrite.json` says `sandbox`
-`false`, it leaves `sandbox.sh` out, so that one the project removed on purpose is not written back. In a sandbox-only
-project it writes `sandbox.sh` alone.
+them, writes any that are missing, and prints each file as written, refreshed or up to date. A hook of the project's own
+is left as it is, with a notice, as [Git hooks](#git-hooks) says. The list is committed with the wrappers. Without it
+those copies stay as an older release wrote them, and nothing says so. In a project whose `agentrite.json` says
+`sandbox` `false`, it leaves `sandbox.sh` out, so that one the project removed on purpose is not written back. In a
+sandbox-only project it writes `sandbox.sh` alone.
 
 * A model pinned in a wrapper survives: a line in its frontmatter that opens with `model:` is kept, as written, after
   the kit's own keys. In a Codex wrapper, a line before its `developer_instructions` that opens with the key `model` is

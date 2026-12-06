@@ -327,34 +327,23 @@ The width:
 What it breaks:
 
 * Each line of prose that is longer than the width, at a space, and no other line. A line is cut at the last space where
-  the part before it fits the width, and the rest is cut again in the same way while it is too long. The spaces at a
-  break are dropped. A word that is longer than the width stands on a line of its own and is not cut
-* A break is made at a single space only. It is not made inside an inline code span, inside the destination of a link
-  or an image, inside an autolink, or inside an inline HTML tag, and the spaces there are kept as written. A code span
-  that is not closed on its line keeps the spaces after its opening, and the lines after a line that leaves one open
-  are not broken up to the next blank line. The same holds after the destination of a link or an image that is followed
-  by a title, in `"`, `'` or `(`, even when the title closes on its line: the rest of its paragraph is left as it is, so
-  a long line there is not broken
-* A break is not made where the next line would start with what Markdown reads as the start of a block: a list marker, a
-  `#`, a `>`, a code fence, a table pipe, a thematic break, a setext underline or an HTML tag. Nor is one made after a
-  backslash, which would make a hard break, or so that the first part would read as a heading or a thematic break. The
-  line is broken at an earlier space, and when there is none it goes past the width
-* A line that ends with a hard break, two or more spaces or a backslash, keeps it at its end, on the last part of the
-  line, and the other parts have none
-* A part after the first has the leading characters of its line: its quote markers and its indentation, with each list
-  marker and the spaces after it as the same number of spaces. It therefore lies in the containers its line lies in,
-  and the command reads no container. A line whose leading characters it does not read this way is left as it is, as
-  are a list marker followed by five or more spaces, and a `>` after four spaces or after a number other than `1`
-* The line endings of a file are kept, a part ending with the ending of its line, or `\n` where that line has none, and
-  so is whether the file ends in one. A file whose text would not change is not written, so its modification time stays
+  the part before it fits the width, and the rest is cut again in the same way while it is too long. A word that is
+  longer than the width stands on a line of its own and is not cut
+* No break is made inside an inline code span, the destination of a link or an image, an autolink or an inline HTML tag,
+  nor where the next line would start with what Markdown reads as the start of a block, nor after a backslash. The line
+  is broken at an earlier space, and when there is none it goes past the width. The rest of a paragraph after a code
+  span left open, or after the destination of a link or an image that is followed by a title, is left as it is
+* A line that ends with a hard break keeps it, on the last part of the line
+* A part after the first has the quote markers and the indentation of its line, with each list marker as spaces, so it
+  lies in the containers its line lies in. A line whose leading characters the command does not read this way is left as
+  it is
+* The line endings of a file are kept, and a file whose text would not change is not written
 * Running the command again on its output changes nothing
 
-What it leaves as it is, byte for byte: fenced code blocks, fenced by backticks or tildes, indented code blocks, and
-any indented line after a blank line that is not a list item or a quote, headings of either kind and the underline of a
-setext heading, thematic breaks, link reference definitions, footnote definition lines, HTML lines and comments, the
-front matter at the top of a file, any line that holds a tab, and tables: every line of a block of lines that holds a
-table delimiter row, and every other line with a pipe outside an inline code span. A line it does not recognise as
-prose is left as it is too. The lines it leaves as they are can be longer than the width.
+What it leaves as it is, byte for byte: fenced and indented code, headings, thematic breaks, link reference definitions,
+footnote definition lines, HTML, the front matter at the top of a file, any line that holds a tab, and tables: every
+line of a block that holds a table delimiter row, and every other line with a pipe outside an inline code span. A line
+it does not recognise as prose is left as it is too. The lines it leaves as they are can be longer than the width.
 
 What it prints:
 
