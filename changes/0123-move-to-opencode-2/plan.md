@@ -98,54 +98,54 @@ Commit point 1: `feature-0123 Read the events of OpenCode 2`.
 
 ### Starting OpenCode
 
-- [ ] In `tests/agentrite-harness.test.mjs`, add `start.effortRefusal` and `start.interactiveConfiguration` after
+- [x] In `tests/agentrite-harness.test.mjs`, add `start.effortRefusal` and `start.interactiveConfiguration` after
   `start.effort` and `sandbox.versionRefusal` after `sandbox.readVersion` in the test of the members of the contract,
   renamed from thirty-three to thirty-six members (R3, R5)
-- [ ] In the same file, add tests of OpenCode's members: `start.effort('m', 'high')` gives
+- [x] In the same file, add tests of OpenCode's members: `start.effort('m', 'high')` gives
   `{ model: 'm#high', options: [] }` and every other harness's gives the model unchanged with its options of today;
   `start.effortRefusal` gives a message for `openai/gpt-6.2-sol#high` that names the model and the variant, and
   `undefined` for `openai/gpt-6.2-sol`, and every other harness's gives `undefined` for both;
   `wrappers.ownAgents` is `build`, `plan`, `general`, `explore`, `compaction`, `title` and `summary` (R5, R6)
-- [ ] In the same file, add tests of OpenCode's `start.interactiveConfiguration`: with no `OPENCODE_CONFIG_CONTENT`
+- [x] In the same file, add tests of OpenCode's `start.interactiveConfiguration`: with no `OPENCODE_CONFIG_CONTENT`
   and with an empty one it gives `{"default_agent":"<role>"}`, and with a model `"model"` too; a content that holds
   the bell's `plugins`, a `model` and a `default_agent` keeps `plugins`, and has the kit's role, and the kit's model
   when one is chosen and its own `model` when none is; a content with comments and trailing commas is read; a content
   of `not json`, `[]`, `"x"` and `null` throws a message that names `OPENCODE_CONFIG_CONTENT` and what is wrong; and
   every other harness's gives `undefined` (R5)
-- [ ] In `tests/agentrite-run.test.mjs`, change the rows of OpenCode in "the argument list of each harness in each
+- [x] In `tests/agentrite-run.test.mjs`, change the rows of OpenCode in "the argument list of each harness in each
   mode": headless as `run`, `--standalone`, the role, `--model=<model>#<level>` with an effort and `--model=<model>`
   without one, the permission flag, the caller's arguments, `--` and the prompt; interactive as `--standalone`,
   `--auto` with `--skip-permissions`, the caller's arguments, `--prompt` and the prompt, with no `--agent` and no
   `--model`, and `OPENCODE_CONFIG_CONTENT` in the returned environment. Change `EFFORTS` to say the model and the
   options of each harness, and the written-out rows of OpenCode in "the four rows with nothing of the caller". Every
   other harness's rows are unchanged and return an empty environment (R4, R5)
-- [ ] In the same file, add to "each argument run does not take is named" that `opencode` with
+- [x] In the same file, add to "each argument run does not take is named" that `opencode` with
   `--model openai/gpt-6.2-sol#high --effort low` is refused with the message of `effortRefusal` and the usage, and
   that the same arguments for `claude` are taken. Change `RUN_USAGE` to the new text of `--effort` (R5)
-- [ ] In the same file, change the end-to-end tests that run `agentrite run` with a fake `opencode` so that the fake
+- [x] In the same file, change the end-to-end tests that run `agentrite run` with a fake `opencode` so that the fake
   prints its environment's `OPENCODE_CONFIG_CONTENT` beside its arguments, and expect OpenCode 2's arguments. Add an
   end-to-end test that an interactive start with `OPENCODE_CONFIG_CONTENT` of `[]` exits 1, prints the refusal and
   starts no harness, that a headless start with the same exits as the fake does and gives it the content unchanged,
   and that `--model m#high --effort low` exits 2 and starts no harness (R4, R5)
-- [ ] In `scripts/agentrite-harness.mjs`, change `start.effort` and add the three members to the type `Harness` and
+- [x] In `scripts/agentrite-harness.mjs`, change `start.effort` and add the three members to the type `Harness` and
   to `HARNESS_CONTRACT`, each of kind `function` with its purpose (R3, R5)
-- [ ] In each module of `scripts/harnesses/`, change `start.effort` to its new signature, and add
+- [x] In each module of `scripts/harnesses/`, change `start.effort` to its new signature, and add
   `start.effortRefusal`, `start.interactiveConfiguration` and `sandbox.versionRefusal` as the approach gives them.
   `sandbox.versionRefusal` of OpenCode is written in the next section's tasks, and gives `undefined` until then
   (R3, R5)
-- [ ] In `scripts/harnesses/opencode.mjs`, add `--standalone` to `start.interactive` and `start.headless` before the
+- [x] In `scripts/harnesses/opencode.mjs`, add `--standalone` to `start.interactive` and `start.headless` before the
   options, implement `start.effort`, `start.effortRefusal` and `start.interactiveConfiguration`, and drop `scout` from
   `wrappers.ownAgents`, with the comment naming the date of OpenCode 2's list of agents (R4, R5, R6)
-- [ ] In `scripts/agentrite-run.mjs`, have `parseRunArgs` call `start.effortRefusal` of the harness named when an
+- [x] In `scripts/agentrite-run.mjs`, have `parseRunArgs` call `start.effortRefusal` of the harness named when an
   effort and a model are given and the harness is known, and refuse with its message and the usage. Have
   `harnessCommand` take `environment`, give the model through `start.effort`, and leave out the role and the model
   for an interactive start whose `interactiveConfiguration` gives entries, returning them. Change the text of
   `--effort` in `runUsage` to say that OpenCode gets the level joined to its model as `<model>#<level>` and that a
   model which names a variant is not given an effort, wrapped as the other options are. Update the JSDoc (R5, R13)
-- [ ] In `scripts/agentrite.mjs`, have the command `run` pass `process.env` to `harnessCommand` and spawn with the
+- [x] In `scripts/agentrite.mjs`, have the command `run` pass `process.env` to `harnessCommand` and spawn with the
   entries it returns over `process.env` (R5)
-- [ ] In `SETUP.md`, change the row of OpenCode in the table of the harnesses' own agents to OpenCode 2's list (R6)
-- [ ] Run `npm test`
+- [x] In `SETUP.md`, change the row of OpenCode in the table of the harnesses' own agents to OpenCode 2's list (R6)
+- [x] Run `npm test`
 
 Commit point 2: `feature-0123 Start OpenCode 2 with its role, model and effort`.
 
@@ -286,7 +286,7 @@ directory under it. Each check is logged in `record.md` with the versions it ran
 ## Commit Points
 
 - [x] `feature-0123 Read the events of OpenCode 2`
-- [ ] `feature-0123 Start OpenCode 2 with its role, model and effort`
+- [x] `feature-0123 Start OpenCode 2 with its role, model and effort`
 - [ ] `feature-0123 Install OpenCode 2 in the sandbox and refuse OpenCode 1`
 - [ ] `feature-0123 Ring the bell, turn updating off and give rg to OpenCode 2 in the sandbox`
 - [ ] `feature-0123 Describe OpenCode 2 in the documents`

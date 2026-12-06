@@ -169,7 +169,8 @@ usage: agentrite run <role> <harness> <unit> [--prompt <text>] [--model <id>] [-
                       gpt-6.2-sol, gemini-4-neon or gemini-4-hydrogen. Without it the harness decides: the
                       role's wrapper may pin one
   --effort <level>    the level of reasoning, as the harness's own word, such as high, given only with --model:
-                      --effort=<level> for claude, junie and agy, --variant=<level> for opencode and
+                      --effort=<level> for claude, junie and agy, the model joined to the level as
+                      <model>#<level> for opencode, which refuses a model that names a variant, and
                       -c model_reasoning_effort=<level> for codex
   --headless          run without a session: the harness works on the prompt and ends
   --skip-permissions  the harness asks no permission: --dangerously-skip-permissions for claude, which
@@ -477,8 +478,8 @@ const ROWS = {
   opencode: {
     command: 'opencode',
     skip: '--auto',
-    interactive: (options, extra) => [...options, ...extra, '--prompt', PROMPT],
-    headless: (options, extra) => ['run', ...options, ...extra, '--', PROMPT],
+    interactive: (options, extra) => ['--standalone', ...options, ...extra, '--prompt', PROMPT],
+    headless: (options, extra) => ['run', '--standalone', ...options, ...extra, '--', PROMPT],
   },
   junie: {
     command: 'junie',
@@ -509,6 +510,12 @@ const ROWS = {
 };
 // The options a row gives for `--skip-permissions` in a mode: its one option, or what it gives for the mode.
 const skipOf = (row, mode) => (typeof row.skip === 'string' ? [row.skip] : row.skip[mode]);
+// OpenCode's terminal client takes no --agent or --model, so a session is given its role and model, with the variant,
+// in the configuration of the start.
+const CONFIGURED = (harness, headless) => harness === 'opencode' && !headless;
+const configurationOf = (role, model) => ({
+  OPENCODE_CONFIG_CONTENT: JSON.stringify({ default_agent: role, ...(model === undefined ? {} : { model }) }),
+});
 const EXTRA = ['--resume', 'an id', '--allowedTools', 'Read', 'Grep'];
 const ROLE_FILE = 'node_modules/agentrite/roles/reviewer.md';
 const START = {
@@ -516,6 +523,7 @@ const START = {
   effort: undefined,
   headless: false, skipPermissions: false, harnessArguments: [],
   roleFile: ROLE_FILE,
+  environment: {},
 };
 
 test('every harness the kit has holds a row for each mode', () => {
@@ -529,14 +537,17 @@ test('every harness the kit has holds a row for each mode', () => {
   }
 });
 
-// What each harness is given for the effort `high`, as the unit's requirements write it, and not as its module does.
+// What each harness is given for the effort `high`, as the unit's requirements write it, and not as its module does:
+// the options beside the model, and the model, which OpenCode is given joined to the level.
 const EFFORTS = {
   claude: ['--effort=high'],
-  opencode: ['--variant=high'],
+  opencode: [],
   codex: ['-c', 'model_reasoning_effort=high'],
   junie: ['--effort=high'],
   agy: ['--effort=high'],
 };
+const effortModel = (harness, model, effort) =>
+  harness === 'opencode' && effort !== undefined ? `${model}#${effort}` : model;
 const EFFORT_CASES = [undefined, 'high'].flatMap((effort) =>
   [false, true].flatMap((skipPermissions) =>
     [[], EXTRA].map((harnessArguments) => [effort, skipPermissions, harnessArguments]),
@@ -548,10 +559,13 @@ test('the argument list of each harness in each mode is the row of the table, op
     for (const mode of ['interactive', 'headless']) {
       for (const model of [undefined, 'openai/gpt-6.1-sol']) {
         for (const [effort, skipPermissions, harnessArguments] of EFFORT_CASES) {
+          const given = effort === undefined || model === undefined ? model : effortModel(harness, model, effort);
+          const configured = CONFIGURED(harness, mode === 'headless');
           const options = [
-            ...(row.role ?? ['--agent', 'reviewer']),
-            ...(model === undefined ? [] : [`--model=${model}`]),
-            ...(effort === undefined ? [] : EFFORTS[harness]),
+            ...(configured ? [] : (row.role ?? ['--agent', 'reviewer'])),
+            ...(model === undefined || configured ? [] : [`--model=${given}`]),
+            // parseRunArgs refuses an effort without a model, so harnessCommand gives none for it.
+            ...(effort === undefined || model === undefined ? [] : EFFORTS[harness]),
             ...(skipPermissions ? skipOf(row, mode) : []),
           ];
           assert.deepEqual(
@@ -565,8 +579,13 @@ test('the argument list of each harness in each mode is the row of the table, op
               skipPermissions,
               prompt: PROMPT,
               harnessArguments,
+              environment: {},
             }),
-            { command: row.command, args: row[mode](options, harnessArguments) },
+            {
+              command: row.command,
+              args: row[mode](options, harnessArguments),
+              environment: configured ? configurationOf('reviewer', given) : {},
+            },
             `${harness} ${mode} ${model} ${effort} ${skipPermissions} ${harnessArguments.length}`,
           );
         }
@@ -587,12 +606,14 @@ test('the prompt is last in every row, and what the caller gave stands in front 
         skipPermissions: true,
         prompt: PROMPT,
         harnessArguments: EXTRA,
+        environment: {},
       });
       const at = args.indexOf(EXTRA[0]);
       assert.ok(args.at(-1).endsWith(PROMPT), `${harness} ${headless}`);
       assert.deepEqual(args.slice(at, at + EXTRA.length), EXTRA, `${harness} ${headless}`);
       // The prompt is an argument of its own, after a `--` or the option of the prompt, or joined to its option.
       assert.ok([1, 2].includes(args.length - (at + EXTRA.length)), `${harness} ${headless}`);
+      if (CONFIGURED(harness, headless)) continue;
       assert.ok(args.indexOf('--model=m') < at && args.indexOf('--agent') < at, `${harness} ${headless}`);
     }
   }
@@ -606,6 +627,7 @@ test('the four rows with nothing of the caller, written out', () => {
     skipPermissions: true,
     prompt: PROMPT,
     harnessArguments: [],
+    environment: {},
   };
   assert.deepEqual(harnessCommand({ ...all, harness: 'claude', headless: false }).args, [
     '--agent',
@@ -624,16 +646,12 @@ test('the four rows with nothing of the caller, written out', () => {
     '--',
     PROMPT,
   ]);
-  assert.deepEqual(harnessCommand({ ...all, harness: 'opencode', headless: false }).args, [
-    '--agent',
-    'implementer',
-    '--model=m',
-    '--auto',
-    '--prompt',
-    PROMPT,
-  ]);
+  const session = harnessCommand({ ...all, harness: 'opencode', headless: false });
+  assert.deepEqual(session.args, ['--standalone', '--auto', '--prompt', PROMPT]);
+  assert.deepEqual(session.environment, configurationOf('implementer', 'm'));
   assert.deepEqual(harnessCommand({ ...all, harness: 'opencode', headless: true }).args, [
     'run',
+    '--standalone',
     '--agent',
     'implementer',
     '--model=m',
@@ -650,7 +668,7 @@ test('each harness is given the model as --model=<model>, one argument, headless
       for (const model of ['claude-sonnet-5-5', '-x']) {
         const { args } = harnessCommand({ ...START, harness, role: 'reviewer', model, headless, prompt: PROMPT });
         const given = args.filter((argument) => argument.startsWith('--model'));
-        assert.deepEqual(given, [`--model=${model}`], `${harness} ${headless} ${model}`);
+        assert.deepEqual(given, CONFIGURED(harness, headless) ? [] : [`--model=${model}`], `${harness} ${headless}`);
         assert.ok(!args.includes(model), `${harness} ${headless} ${model}`);
       }
     }
@@ -673,8 +691,9 @@ test('each harness is given an effort after the model, before the permission fla
           harnessArguments: EXTRA,
           prompt: PROMPT,
         });
-        const given = harnessNamed(harness).start.effort(level);
-        const at = args.indexOf('--model=m') + 1;
+        const { model, options: given } = harnessNamed(harness).start.effort('m', level);
+        if (CONFIGURED(harness, headless)) continue;
+        const at = args.indexOf(`--model=${model}`) + 1;
         assert.deepEqual(args.slice(at, at + given.length), given, `${harness} ${headless} ${level}`);
         const skipped = harnessNamed(harness).start.skipPermissions[headless ? 'headless' : 'interactive'];
         assert.deepEqual(args.slice(at + given.length, at + given.length + skipped.length), skipped);
@@ -708,6 +727,7 @@ for (const name of ['claude', 'opencode']) {
 const FAKE_HARNESS = `#!/bin/sh
 printf '%s\\n' "\${0##*/}"
 for argument in "$@"; do printf '%s\\n' "$argument"; done
+if [ -n "$OPENCODE_CONFIG_CONTENT" ]; then printf 'OPENCODE_CONFIG_CONTENT=%s\\n' "$OPENCODE_CONFIG_CONTENT"; fi
 printf 'the harness, on standard error\\n' >&2
 if [ -n "$FAKE_READS" ]; then IFS= read -r line; printf 'read: %s\\n' "$line"; fi
 if [ -n "$FAKE_SIGNAL" ]; then kill -s "$FAKE_SIGNAL" $$; fi
@@ -765,8 +785,8 @@ const REVIEWER_FILE = 'node_modules/agentrite/roles/reviewer.md';
 const STARTED = {
   claude: (before, prompt) => ['--agent', 'reviewer', ...before, '--', prompt],
   'claude --headless': (before, prompt) => ['--print', '--agent', 'reviewer', ...before, '--', prompt],
-  opencode: (before, prompt) => ['--agent', 'reviewer', ...before, '--prompt', prompt],
-  'opencode --headless': (before, prompt) => ['run', '--agent', 'reviewer', ...before, '--', prompt],
+  opencode: (before, prompt) => ['--standalone', ...before, '--prompt', prompt],
+  'opencode --headless': (before, prompt) => ['run', '--standalone', '--agent', 'reviewer', ...before, '--', prompt],
   codex: (before, prompt) => [...before, '--', CODEX_OPENED('reviewer', REVIEWER_FILE, prompt)],
   'codex --headless': (before, prompt) => ['exec', ...before, '--', CODEX_OPENED('reviewer', REVIEWER_FILE, prompt)],
   junie: (before, prompt) => [
@@ -776,6 +796,11 @@ const STARTED = {
     '--share-anonymous-statistics=false', '--agent', 'reviewer', ...before, `--task=${prompt}`,
   ],
 };
+
+// What the fake prints of the configuration of the start: only OpenCode's session is given one.
+function configured(key, role, model) {
+  return key === 'opencode' ? `OPENCODE_CONFIG_CONTENT=${configurationOf(role, model).OPENCODE_CONFIG_CONTENT}\n` : '';
+}
 
 // The arguments of `run` for one of the keys of STARTED.
 function reviewerRun(key) {
@@ -791,7 +816,8 @@ test(
       const result = agentrite(reviewerRun(key));
 
       assert.equal(result.status, 0, result.stderr);
-      assert.equal(result.stdout, started(key.split(' ')[0], expected([], UNIT_PROMPT)), key);
+      const printed = started(key.split(' ')[0], expected([], UNIT_PROMPT)) + configured(key, 'reviewer');
+      assert.equal(result.stdout, printed, key);
       assert.equal(result.stderr, 'the harness, on standard error\n');
     }
   },
@@ -801,7 +827,7 @@ test('run specifier starts each harness as the specifier, in a project that has 
   const { agentrite, read } = project(testContext);
   const expected = {
     claude: ['--agent', 'specifier', '--', UNIT_PROMPT],
-    opencode: ['--agent', 'specifier', '--prompt', UNIT_PROMPT],
+    opencode: ['--standalone', '--prompt', UNIT_PROMPT],
     codex: ['--', CODEX_OPENED('specifier', 'node_modules/agentrite/roles/specifier.md', UNIT_PROMPT)],
     junie: ['--share-anonymous-statistics=false', '--agent', 'specifier', `--prompt=${UNIT_PROMPT}`],
     agy: [
@@ -815,7 +841,7 @@ test('run specifier starts each harness as the specifier, in a project that has 
     const result = agentrite(['run', 'specifier', harness, '0007']);
 
     assert.equal(result.status, 0, result.stderr);
-    assert.equal(result.stdout, started(harness, expected[harness]), harness);
+    assert.equal(result.stdout, started(harness, expected[harness]) + configured(harness, 'specifier'), harness);
   }
 });
 
@@ -858,7 +884,16 @@ test('run gives the harness the model, the permission flag and the text, and not
   assert.equal(opencode.status, 0, opencode.stderr);
   assert.equal(
     opencode.stdout,
-    started('opencode', ['run', '--agent', 'planner', '--model=openai/gpt-6.1-sol', '--auto', '--', UNIT_PROMPT]),
+    started('opencode', [
+      'run',
+      '--standalone',
+      '--agent',
+      'planner',
+      '--model=openai/gpt-6.1-sol',
+      '--auto',
+      '--',
+      UNIT_PROMPT,
+    ]),
   );
 });
 
@@ -877,10 +912,51 @@ test('run gives each harness in each mode the effort after the model, before the
     ]);
 
     const mode = key.split(' ')[1] === '--headless' ? 'headless' : 'interactive';
-    const before = ['--model=the-model', ...EFFORTS[harness], ...harnessNamed(harness).start.skipPermissions[mode]];
+    const skipped = harnessNamed(harness).start.skipPermissions[mode];
+    const model = effortModel(harness, 'the-model', 'high');
+    const before = key === 'opencode' ? skipped : [`--model=${model}`, ...EFFORTS[harness], ...skipped];
     assert.equal(result.status, 0, result.stderr);
-    assert.equal(result.stdout, started(harness, expected(before, `${UNIT_PROMPT}\n\nwhich word`)), key);
+    assert.equal(
+      result.stdout,
+      started(harness, expected(before, `${UNIT_PROMPT}\n\nwhich word`)) + configured(key, 'reviewer', model),
+      key,
+    );
   }
+});
+
+test('run refuses an effort whose model names a variant, for OpenCode only, with exit 2', (testContext) => {
+  const { agentrite } = project(testContext);
+  const given = ['--model', 'openai/gpt-6.2-sol#high', '--effort', 'low'];
+  const refusal = harnessNamed('opencode').start.effortRefusal('openai/gpt-6.2-sol#high');
+
+  const opencode = agentrite([...reviewerRun('opencode --headless'), ...given]);
+
+  assert.equal(opencode.status, 2, opencode.stderr);
+  assert.equal(opencode.stdout, '');
+  assert.equal(opencode.stderr, `${refusal}\n${RUN_USAGE}\n`);
+  assert.throws(() => parseRunArgs(['reviewer', 'opencode', '0007', ...given]), {
+    message: `${refusal}\n${RUN_USAGE}`,
+  });
+  assert.equal(parseRunArgs(['reviewer', 'claude', '0007', ...given]).effort, 'low');
+});
+
+test('run refuses an interactive OpenCode start with a configuration of no JSON object', (testContext) => {
+  const { agentrite } = project(testContext);
+
+  const session = agentrite(reviewerRun('opencode'), { env: { OPENCODE_CONFIG_CONTENT: '[]' } });
+
+  assert.equal(session.status, 1, session.stderr);
+  assert.equal(session.stdout, '');
+  assert.match(session.stderr, /OPENCODE_CONFIG_CONTENT is not a JSON object/);
+});
+
+test('run gives a headless OpenCode start its configuration unchanged, whatever it holds', (testContext) => {
+  const { agentrite } = project(testContext);
+
+  const headless = agentrite(reviewerRun('opencode --headless'), { env: { OPENCODE_CONFIG_CONTENT: '[]' } });
+
+  assert.equal(headless.status, 0, headless.stderr);
+  assert.match(headless.stdout, /^OPENCODE_CONFIG_CONTENT=\[\]$/m);
 });
 
 test('run refuses an effort without a model, with the usage, exit 2 and no harness', (testContext) => {
@@ -900,7 +976,7 @@ test('each harness in each mode gets what follows the -- before its prompt, as i
     const result = agentrite([...reviewerRun(key), '--prompt', 'which word', '--', ...extra]);
 
     assert.equal(result.status, 0, result.stderr);
-    assert.equal(result.stdout, started(key.split(' ')[0], expected(extra, prompt)), key);
+    assert.equal(result.stdout, started(key.split(' ')[0], expected(extra, prompt)) + configured(key, 'reviewer'), key);
   }
 });
 

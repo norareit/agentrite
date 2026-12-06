@@ -492,7 +492,7 @@ The default file, which `npx agentrite config` writes, and `npx agentrite init c
   | Harness         | Its own agents                                                                                  |
   |-----------------|-------------------------------------------------------------------------------------------------|
   | Claude Code     | `Explore`, `Plan`, `general-purpose`, `claude`, `statusline-setup`, `claude-code-guide`, `fork` |
-  | OpenCode        | `build`, `plan`, `general`, `explore`, `scout`, `compaction`, `title`, `summary`                |
+  | OpenCode        | `build`, `plan`, `general`, `explore`, `compaction`, `title`, `summary`                         |
   | Codex           | `default`, `worker`, `explorer`                                                                 |
   | Junie           | `junie-cli-docs`                                                                                |
   | Antigravity CLI | `research`, `browser`, `self`                                                                   |

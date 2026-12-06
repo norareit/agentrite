@@ -319,7 +319,9 @@ export const agy = {
     headless: (options, prompt) => [...options, `--print=${prompt}`],
     // A custom agent has only the tools its file lists, so a run opens with the role's words and keeps all its tools.
     role: (role, file) => ({ options: [], opening: openingWords(role, file) }),
-    effort: (level) => [`--effort=${level}`],
+    effort: (model, level) => ({ model, options: [`--effort=${level}`] }),
+    effortRefusal: () => undefined,
+    interactiveConfiguration: () => undefined,
   },
   headless: {
     // A new run chooses no conversation: `agy` makes it and prints its id on the `init` line.
@@ -365,6 +367,7 @@ export const agy = {
     install: { from: 'latest', shape: VERSION_SHAPE, latest: { url: manifestUrl, read: readLatest } },
     versionArgument: 'AGY_VERSION',
     readVersion,
+    versionRefusal: () => undefined,
     updates: { environment: ['AGY_CLI_DISABLE_AUTO_UPDATE=true'], mounts: [] },
     // Its login, its settings, its logs and its hooks file, which the agent writes.
     logDirectories: ['.gemini'],

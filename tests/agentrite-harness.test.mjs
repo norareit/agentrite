@@ -274,7 +274,7 @@ test('a harness that lacks a member, or has one of another kind, is named with t
 
 // R2
 
-test('the contract holds its thirty-three members, each with a kind and a purpose', () => {
+test('the contract holds its thirty-six members, each with a kind and a purpose', () => {
   assert.deepEqual(
     HARNESS_CONTRACT.map(({ member }) => member),
     [
@@ -293,6 +293,8 @@ test('the contract holds its thirty-three members, each with a kind and a purpos
       'start.headless',
       'start.role',
       'start.effort',
+      'start.effortRefusal',
+      'start.interactiveConfiguration',
       'headless.arguments',
       'headless.read',
       'headless.follow',
@@ -304,6 +306,7 @@ test('the contract holds its thirty-three members, each with a kind and a purpos
       'sandbox.install',
       'sandbox.versionArgument',
       'sandbox.readVersion',
+      'sandbox.versionRefusal',
       'sandbox.updates.environment',
       'sandbox.updates.mounts',
       'sandbox.logDirectories',
@@ -604,9 +607,32 @@ test("Claude Code's version is the first word of what it printed", () => {
   assert.equal(claude.sandbox.readVersion('2.1.288 (Claude Code)\nmore\n'), '2.1.288');
 });
 
-test("OpenCode's version is the first word of what it printed", () => {
-  assert.equal(opencode.sandbox.readVersion('1.18.33\n'), '1.18.33');
-  assert.equal(opencode.sandbox.readVersion('0.0.0-dev-202610030456\n'), '0.0.0-dev-202610030456');
+test("OpenCode's version is the first word of what it printed that has the shape of one, without its v", () => {
+  const { readVersion } = opencode.sandbox;
+  assert.equal(readVersion('opencode v2.4.2\nmore\n'), '2.4.2');
+  assert.equal(readVersion('2.4.2\nmore\n'), '2.4.2');
+  assert.equal(readVersion('opencode v0.0.0-dev-202611270456\nmore\n'), '0.0.0-dev-202611270456');
+  assert.equal(readVersion('0.0.0-dev-202611270456\n'), '0.0.0-dev-202611270456');
+  assert.equal(readVersion('opencode\n'), undefined);
+  assert.equal(readVersion(''), undefined);
+});
+
+test('OpenCode refuses a version below 2 with its origin and the ways out, and no other harness does', () => {
+  for (const version of ['1.19.6', '1.0.0-beta.1']) {
+    const refusal = opencode.sandbox.versionRefusal(version, 'sandbox/compose.project.yml');
+    assert.ok(refusal.includes(version), version);
+    assert.ok(refusal.includes('sandbox/compose.project.yml'), version);
+    assert.match(refusal, /needs OpenCode 2/);
+    assert.match(refusal, /Install OpenCode 2, @opencode\/cli, on the host/);
+    assert.match(refusal, /give a version of 2 in sandbox\/compose\.project\.yml/);
+    assert.match(refusal, /keep the release of the kit before/);
+  }
+  for (const version of ['2.0.0', '2.4.2', '0.0.0-dev-202611270456']) {
+    assert.equal(opencode.sandbox.versionRefusal(version, 'the host'), undefined, version);
+  }
+  for (const harness of HARNESSES.filter(({ name }) => name !== 'opencode')) {
+    assert.equal(harness.sandbox.versionRefusal('0.0.1', 'the host'), undefined, harness.name);
+  }
 });
 
 const HOME = '/home/developer';
@@ -897,18 +923,91 @@ test('Codex starts in a role by no option, and by words that name the role and i
   });
 });
 
-test('each harness gives an effort as one argument joined to its option, and Codex as -c and its key', () => {
+test('each harness gives an effort as an option joined to its own, Codex as -c, OpenCode in its model', () => {
   const expected = {
-    claude: (level) => [`--effort=${level}`],
-    opencode: (level) => [`--variant=${level}`],
-    codex: (level) => ['-c', `model_reasoning_effort=${level}`],
-    junie: (level) => [`--effort=${level}`],
-    agy: (level) => [`--effort=${level}`],
+    claude: (model, level) => ({ model, options: [`--effort=${level}`] }),
+    opencode: (model, level) => ({ model: `${model}#${level}`, options: [] }),
+    codex: (model, level) => ({ model, options: ['-c', `model_reasoning_effort=${level}`] }),
+    junie: (model, level) => ({ model, options: [`--effort=${level}`] }),
+    agy: (model, level) => ({ model, options: [`--effort=${level}`] }),
   };
   for (const harness of HARNESSES) {
     for (const level of ['high', '-x']) {
-      assert.deepEqual(harness.start.effort(level), expected[harness.name](level), `${harness.name} ${level}`);
+      assert.deepEqual(
+        harness.start.effort('m', level),
+        expected[harness.name]('m', level),
+        `${harness.name} ${level}`,
+      );
     }
+  }
+});
+
+test('only OpenCode refuses an effort for a model that names a variant', () => {
+  for (const harness of HARNESSES) {
+    assert.equal(harness.start.effortRefusal('openai/gpt-6.2-sol'), undefined, harness.name);
+    const refusal = harness.start.effortRefusal('openai/gpt-6.2-sol#high');
+    if (harness.name !== 'opencode') {
+      assert.equal(refusal, undefined, harness.name);
+      continue;
+    }
+    assert.match(refusal, /openai\/gpt-6\.2-sol#high/);
+    assert.match(refusal, /variant high/);
+  }
+});
+
+test("OpenCode's own agents are those of OpenCode 2", () => {
+  assert.deepEqual(opencode.wrappers.ownAgents, [
+    'build',
+    'plan',
+    'general',
+    'explore',
+    'compaction',
+    'title',
+    'summary',
+  ]);
+});
+
+test("OpenCode's interactive configuration gives the role and the model over what the content holds", () => {
+  const configure = (choice, content) =>
+    opencode.start.interactiveConfiguration(choice, { OPENCODE_CONFIG_CONTENT: content });
+  const reviewer = { role: 'reviewer', model: undefined };
+  assert.deepEqual(configure(reviewer, undefined), { OPENCODE_CONFIG_CONTENT: '{"default_agent":"reviewer"}' });
+  assert.deepEqual(configure(reviewer, ''), { OPENCODE_CONFIG_CONTENT: '{"default_agent":"reviewer"}' });
+  assert.deepEqual(configure({ role: 'reviewer', model: 'm#high' }, undefined), {
+    OPENCODE_CONFIG_CONTENT: '{"default_agent":"reviewer","model":"m#high"}',
+  });
+  const held = '{"plugins":["/p"],"model":"own","default_agent":"own"}';
+  assert.deepEqual(JSON.parse(configure({ role: 'reviewer', model: 'm' }, held).OPENCODE_CONFIG_CONTENT), {
+    plugins: ['/p'],
+    model: 'm',
+    default_agent: 'reviewer',
+  });
+  assert.deepEqual(JSON.parse(configure(reviewer, held).OPENCODE_CONFIG_CONTENT), {
+    plugins: ['/p'],
+    model: 'own',
+    default_agent: 'reviewer',
+  });
+  const commented = '// the bell\n{"plugins": ["/p",],}';
+  assert.deepEqual(JSON.parse(configure(reviewer, commented).OPENCODE_CONFIG_CONTENT), {
+    plugins: ['/p'],
+    default_agent: 'reviewer',
+  });
+});
+
+test('OpenCode refuses an interactive configuration that is no JSON object, naming the variable', () => {
+  for (const content of ['not json', '[]', '"x"', 'null']) {
+    assert.throws(
+      () =>
+        opencode.start.interactiveConfiguration({ role: 'r', model: undefined }, { OPENCODE_CONFIG_CONTENT: content }),
+      /OPENCODE_CONFIG_CONTENT is not (JSON|a JSON object)/,
+      content,
+    );
+  }
+});
+
+test('every harness but OpenCode takes its role and model as options', () => {
+  for (const harness of HARNESSES.filter(({ name }) => name !== 'opencode')) {
+    assert.equal(harness.start.interactiveConfiguration({ role: 'r', model: 'm' }, {}), undefined, harness.name);
   }
 });
 
@@ -1175,7 +1274,7 @@ test('Junie starts in a role by its option, and gives an effort joined to its op
     options: ['--agent', 'reviewer'],
     opening: undefined,
   });
-  assert.deepEqual(junie.start.effort('high'), ['--effort=high']);
+  assert.deepEqual(junie.start.effort('m', 'high'), { model: 'm', options: ['--effort=high'] });
 });
 
 test("Junie's session and headless run give the statistics option first and join the prompt to its option", () => {
@@ -1438,7 +1537,7 @@ test('Antigravity CLI starts a session and a headless run with the prompt joined
     '--prompt-interactive=the prompt',
   ]);
   assert.deepEqual(agy.start.headless(['--model', 'm'], '-x'), ['--model', 'm', '--print=-x']);
-  assert.deepEqual(agy.start.effort('high'), ['--effort=high']);
+  assert.deepEqual(agy.start.effort('m', 'high'), { model: 'm', options: ['--effort=high'] });
   assert.deepEqual(agy.start.role('planner', 'roles/planner.md'), {
     options: [],
     opening: openingWords('planner', 'roles/planner.md'),

@@ -264,7 +264,9 @@ export const claude = {
     interactive: (options, prompt) => [...options, '--', prompt],
     headless: (options, prompt) => ['--print', ...options, '--', prompt],
     role: (role) => ({ options: ['--agent', role], opening: undefined }),
-    effort: (level) => [`--effort=${level}`],
+    effort: (model, level) => ({ model, options: [`--effort=${level}`] }),
+    effortRefusal: () => undefined,
+    interactiveConfiguration: () => undefined,
   },
   headless: {
     arguments(session) {
@@ -315,6 +317,7 @@ export const claude = {
       const word = printed.split('\n')[0].trim().split(/\s+/)[0];
       return word === '' ? undefined : word;
     },
+    versionRefusal: () => undefined,
     // DISABLE_AUTOUPDATER stops Claude Code's background check; DISABLE_UPDATES also blocks `claude update`.
     updates: { environment: ['DISABLE_AUTOUPDATER=1', 'DISABLE_UPDATES=1'], mounts: [] },
     // Its sessions. Its login and its settings stay in the home volume, in the .claude above them.

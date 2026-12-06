@@ -49,7 +49,8 @@ export function runUsage() {
     '                      gpt-6.2-sol, gemini-4-neon or gemini-4-hydrogen. Without it the harness decides: the',
     "                      role's wrapper may pin one",
     "  --effort <level>    the level of reasoning, as the harness's own word, such as high, given only with --model:",
-    '                      --effort=<level> for claude, junie and agy, --variant=<level> for opencode and',
+    '                      --effort=<level> for claude, junie and agy, the model joined to the level as',
+    '                      <model>#<level> for opencode, which refuses a model that names a variant, and',
     '                      -c model_reasoning_effort=<level> for codex',
     '  --headless          run without a session: the harness works on the prompt and ends',
     '  --skip-permissions  the harness asks no permission: --dangerously-skip-permissions for claude, which',
@@ -153,7 +154,14 @@ export function parseRunArgs(args) {
     values.effort !== undefined && values.model === undefined
       ? '--effort is given only with --model, the model the level is for'
       : undefined;
-  const refusal = error ?? effortError;
+  const effortRefusal =
+    values.effort !== undefined &&
+    values.model !== undefined &&
+    positionals[1] !== undefined &&
+    HARNESS_NAMES.includes(positionals[1])
+      ? harnessNamed(positionals[1]).start.effortRefusal(values.model)
+      : undefined;
+  const refusal = error ?? effortError ?? effortRefusal;
   if (refusal !== undefined) throw new Error(`${refusal}\n${runUsage()}`);
 
   const [role, harness, unit] = positionals;
@@ -208,6 +216,9 @@ export function unitPrompt(directory, text) {
  * says how it starts in a role: by options, which stand first, or by words the prompt opens with, before an empty
  * line. The caller's own arguments for the harness stand after the command's and before the prompt.
  *
+ * A harness that gives an interactive start its role and model in its configuration is not given them as options: the
+ * entries of that configuration are returned as `environment`, to be set over the environment the harness inherits.
+ *
  * @param {{
  *   harness: string,
  *   role: string,
@@ -218,21 +229,31 @@ export function unitPrompt(directory, text) {
  *   skipPermissions: boolean,
  *   prompt: string,
  *   harnessArguments: string[],
+ *   environment: Record<string, string | undefined>,
  * }} run
- * @returns {{ command: string, args: string[] }}
+ * @returns {{ command: string, args: string[], environment: Record<string, string> }}
  */
 export function harnessCommand(run) {
-  const { harness, role, roleFile, model, effort, headless, skipPermissions, prompt, harnessArguments } = run;
+  const { harness, role, roleFile, model, effort, headless, skipPermissions, prompt, harnessArguments, environment } =
+    run;
   const { start } = harnessNamed(harness);
   const started = start.role(role, roleFile);
+  const given = effort === undefined || model === undefined ? { model, options: [] } : start.effort(model, effort);
+  const configuration = headless
+    ? undefined
+    : start.interactiveConfiguration({ role, model: given.model }, environment);
   const options = [
-    ...started.options,
+    ...(configuration === undefined ? started.options : []),
     // Joined to its option, so that a model that opens with a dash is not taken for an option of the harness.
-    ...(model === undefined ? [] : [`--model=${model}`]),
-    ...(effort === undefined ? [] : start.effort(effort)),
+    ...(configuration === undefined && given.model !== undefined ? [`--model=${given.model}`] : []),
+    ...given.options,
     ...(skipPermissions ? start.skipPermissions[headless ? 'headless' : 'interactive'] : []),
     ...harnessArguments,
   ];
   const opened = started.opening === undefined ? prompt : `${started.opening}\n\n${prompt}`;
-  return { command: start.command, args: (headless ? start.headless : start.interactive)(options, opened) };
+  return {
+    command: start.command,
+    args: (headless ? start.headless : start.interactive)(options, opened),
+    environment: configuration ?? {},
+  };
 }

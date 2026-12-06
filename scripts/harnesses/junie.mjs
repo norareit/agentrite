@@ -290,7 +290,9 @@ export const junie = {
     interactive: (options, prompt) => [STATISTICS_OFF, ...options, `--prompt=${prompt}`],
     headless: (options, prompt) => [STATISTICS_OFF, ...options, `--task=${prompt}`],
     role: (role) => ({ options: ['--agent', role], opening: undefined }),
-    effort: (level) => [`--effort=${level}`],
+    effort: (model, level) => ({ model, options: [`--effort=${level}`] }),
+    effortRefusal: () => undefined,
+    interactiveConfiguration: () => undefined,
   },
   headless: {
     // A new run chooses no session: Junie makes it and prints its id on the first line.
@@ -347,6 +349,7 @@ export const junie = {
     versionArgument: 'JUNIE_VERSION',
     // `Junie version: 26.11.4 (4231.3)`: the build in the brackets is what the installer takes.
     readVersion: readBuild,
+    versionRefusal: () => undefined,
     // Junie neither checks for an update nor applies one, and trusts /work in every run so that it reads the project's
     // AGENTS.md, .junie/AGENTS.md and .junie/agents/. Both are given to every run, and the bell's only with
     // "bell": true, so the trust is among the updates' entries, as Codex's managed configuration is for the same. So is

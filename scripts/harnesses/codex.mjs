@@ -262,7 +262,9 @@ export const codex = {
     // Codex has no option that starts a session as one of its agents, so the prompt opens with the role.
     role: (role, file) => ({ options: [], opening: openingWords(role, file) }),
     // Codex has no option for the effort: `-c` sets its configuration key for the one run.
-    effort: (level) => ['-c', `model_reasoning_effort=${level}`],
+    effort: (model, level) => ({ model, options: ['-c', `model_reasoning_effort=${level}`] }),
+    effortRefusal: () => undefined,
+    interactiveConfiguration: () => undefined,
   },
   headless: {
     // A new run chooses no session: Codex makes the thread, whose id it prints. Its options stand before `resume`.
@@ -310,6 +312,7 @@ export const codex = {
       const [name, version] = printed.split('\n')[0].trim().split(/\s+/);
       return name === 'codex-cli' && version !== undefined ? version : undefined;
     },
+    versionRefusal: () => undefined,
     // Codex's managed configuration, which stands above the home's and the project's configuration, so the agent can
     // neither turn the update check back on nor write the file. It also trusts /work, so that Codex loads the
     // project's .codex/ in every run: Codex reads one managed configuration, and the bell's file is given only with

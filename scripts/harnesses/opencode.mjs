@@ -7,7 +7,7 @@ import {
   messageOf,
   STANDARDS_PATH,
 } from '../agentrite-instructions.mjs';
-import { formattedLike } from '../agentrite-json.mjs';
+import { formattedLike, parseJsonc } from '../agentrite-json.mjs';
 import {
   chosenFile,
   configurationName,
@@ -161,6 +161,51 @@ function errorsOpencode(stdout) {
     .filter((event) => event.type === 'error')
     .map((event) => errorText(event.error))
     .filter((text) => text !== '');
+}
+
+/**
+ * Why an effort cannot be given with `model`: it already names a variant after a `#`, and the effort would be a
+ * second one.
+ *
+ * @param {string} model
+ * @returns {string | undefined}
+ */
+function opencodeEffortRefusal(model) {
+  const hash = model.indexOf('#');
+  if (hash === -1) return undefined;
+  return (
+    `--model ${model} names the variant ${model.slice(hash + 1)} and --effort gives another. ` +
+    'Give the effort in one of them only'
+  );
+}
+
+const CONFIGURATION_VARIABLE = 'OPENCODE_CONFIG_CONTENT';
+
+/**
+ * The configuration an interactive start is given: what `OPENCODE_CONFIG_CONTENT` holds in `environment`, read as
+ * OpenCode reads it, with the role as `default_agent` and the model, when one is chosen, as `model` over it. The
+ * terminal client of OpenCode 2 takes no `--agent` or `--model`, and takes this configuration only with
+ * `--standalone`. Throws for a content that is no JSON object.
+ *
+ * @param {{ role: string, model: string | undefined }} choice
+ * @param {Record<string, string | undefined>} environment
+ * @returns {Record<string, string>}
+ */
+function opencodeInteractiveConfiguration({ role, model }, environment) {
+  const given = environment[CONFIGURATION_VARIABLE];
+  let held = {};
+  if (given !== undefined && given !== '') {
+    /** @type {unknown} */ let parsed;
+    try {
+      parsed = parseJsonc(given);
+    } catch (error) {
+      throw new Error(`${CONFIGURATION_VARIABLE} is not JSON: ${messageOf(error)}`);
+    }
+    if (!isRecord(parsed)) throw new Error(`${CONFIGURATION_VARIABLE} is not a JSON object`);
+    held = parsed;
+  }
+  const content = { ...held, default_agent: role, ...(model === undefined ? {} : { model }) };
+  return { [CONFIGURATION_VARIABLE]: JSON.stringify(content) };
 }
 
 /** OpenCode's configuration file at the project root, whose `instructions` list loads the kit's instructions. */
@@ -347,6 +392,23 @@ function opencodeHost(home, read, { modelServer, readKit }) {
 }
 
 /**
+ * Why the sandbox cannot hold `version` of OpenCode, whose origin is `origin` as the message names it: the kit needs
+ * OpenCode 2. A pre-release of the shape `0.0.0-<tag>` is let through, since it is a build of the current line.
+ *
+ * @param {string} version
+ * @param {string} origin
+ * @returns {string | undefined}
+ */
+function opencodeVersionRefusal(version, origin) {
+  if (/^0\.0\.0-/.test(version) || Number.parseInt(version, 10) >= 2) return undefined;
+  return (
+    `the version ${version} of OpenCode, from ${origin}, is below 2, and the kit needs OpenCode 2. ` +
+    'Install OpenCode 2, @opencode/cli, on the host, or give a version of 2 in sandbox/compose.project.yml, ' +
+    'or keep the release of the kit before the one that holds OpenCode 2'
+  );
+}
+
+/**
  * OpenCode, as the kit knows it.
  *
  * @type {import('../agentrite-harness.mjs').Harness}
@@ -357,9 +419,9 @@ export const opencode = {
   wrappers: {
     directory: '.opencode/agents',
     render: opencodeFile,
-    // The names of the agents OpenCode has of its own, as its documentation writes them on 2026-10-19:
+    // The names of the agents OpenCode 2 has of its own, as its documentation writes them on 2026-11-27:
     // https://opencode.ai/docs/agents/
-    ownAgents: ['build', 'plan', 'general', 'explore', 'scout', 'compaction', 'title', 'summary'],
+    ownAgents: ['build', 'plan', 'general', 'explore', 'compaction', 'title', 'summary'],
     extension: '.md',
     isKit: isKitWrapper,
     refreshed: refreshedWrapper,
@@ -367,11 +429,14 @@ export const opencode = {
   start: {
     command: 'opencode',
     skipPermissions: { interactive: ['--auto'], headless: ['--auto'] },
-    interactive: (options, prompt) => [...options, '--prompt', prompt],
-    headless: (options, prompt) => ['run', ...options, '--', prompt],
+    // `--standalone` gives a start a server of its own, so that the configuration in its environment holds.
+    interactive: (options, prompt) => ['--standalone', ...options, '--prompt', prompt],
+    headless: (options, prompt) => ['run', '--standalone', ...options, '--', prompt],
     role: (role) => ({ options: ['--agent', role], opening: undefined }),
-    // A variant of the model, which is the provider's own reasoning effort.
-    effort: (level) => [`--variant=${level}`],
+    // OpenCode 2 takes a variant, the provider's own reasoning effort, only as part of the model.
+    effort: (model, level) => ({ model: `${model}#${level}`, options: [] }),
+    effortRefusal: opencodeEffortRefusal,
+    interactiveConfiguration: opencodeInteractiveConfiguration,
   },
   headless: {
     arguments(session) {
@@ -414,11 +479,13 @@ export const opencode = {
   sandbox: {
     install: { from: 'npm', package: 'opencode-ai' },
     versionArgument: 'OPENCODE_VERSION',
-    // `1.18.33`, or a pre-release as `0.0.0-dev-202610030456`: the version is the first word of the first line.
+    // `opencode v2.4.2`, `2.4.2`, or a pre-release as `0.0.0-dev-202611270456`: the first word of the first line that
+    // has the shape of a version once a leading `v` is taken off.
     readVersion(printed) {
-      const word = printed.split('\n')[0].trim().split(/\s+/)[0];
-      return word === '' ? undefined : word;
+      const words = printed.split('\n')[0].trim().split(/\s+/);
+      return words.map((word) => word.replace(/^v/, '')).find((word) => /^\d+\.\d+\.\d+/.test(word));
     },
+    versionRefusal: opencodeVersionRefusal,
     // OpenCode has no switch in the environment, so it is pointed at a configuration that sets autoupdate false. Its
     // project opencode.json does not override that key. A file the host member gives at the same target replaces the
     // mount.

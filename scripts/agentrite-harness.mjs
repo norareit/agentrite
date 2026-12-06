@@ -119,7 +119,12 @@ import { opencode } from './harnesses/opencode.mjs';
  *     interactive: (options: string[], prompt: string) => string[],
  *     headless: (options: string[], prompt: string) => string[],
  *     role: (role: string, file: string) => { options: string[], opening: string | undefined },
- *     effort: (level: string) => string[],
+ *     effort: (model: string, level: string) => { model: string, options: string[] },
+ *     effortRefusal: (model: string) => string | undefined,
+ *     interactiveConfiguration: (
+ *       choice: { role: string, model: string | undefined },
+ *       environment: Record<string, string | undefined>,
+ *     ) => Record<string, string> | undefined,
  *   },
  *   headless: {
  *     arguments: (session: string | undefined) => { args: string[], session: string | undefined },
@@ -140,6 +145,7 @@ import { opencode } from './harnesses/opencode.mjs';
  *     install: Install,
  *     versionArgument: string,
  *     readVersion: (printed: string) => string | undefined,
+ *     versionRefusal: (version: string, origin: string) => string | undefined,
  *     updates: { environment: string[], mounts: Mount[] },
  *     logDirectories: string[],
  *     hosts: { host: string, reason: string }[],
@@ -217,7 +223,20 @@ export const HARNESS_CONTRACT = [
   {
     member: 'start.effort',
     kind: 'function',
-    purpose: 'the arguments that give the harness an effort, from its level as it was given',
+    purpose:
+      'the model as the harness is to be given it and the options that give it an effort, from the model and the level',
+  },
+  {
+    member: 'start.effortRefusal',
+    kind: 'function',
+    purpose: 'why an effort cannot be given with the model, or none',
+  },
+  {
+    member: 'start.interactiveConfiguration',
+    kind: 'function',
+    purpose:
+      'the entries of the environment that give an interactive start its role and model, from the environment of the ' +
+      'start, or none for a harness that takes them as options',
   },
   {
     member: 'headless.arguments',
@@ -264,6 +283,11 @@ export const HARNESS_CONTRACT = [
     member: 'sandbox.readVersion',
     kind: 'function',
     purpose: "the version read from what the host's command printed for --version, or none",
+  },
+  {
+    member: 'sandbox.versionRefusal',
+    kind: 'function',
+    purpose: 'why the sandbox cannot hold the version of the harness, from the version and its origin, or none',
   },
   {
     member: 'sandbox.updates.environment',

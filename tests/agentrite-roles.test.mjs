@@ -364,7 +364,7 @@ test('no file under scripts/ has a shebang but the commands the package has', ()
 test('harnessesWithAgent names the harness of each of its own agents, without regard to case', () => {
   const table = {
     'Claude Code': ['Explore', 'Plan', 'general-purpose', 'claude', 'statusline-setup', 'claude-code-guide', 'fork'],
-    OpenCode: ['build', 'plan', 'general', 'explore', 'scout', 'compaction', 'title', 'summary'],
+    OpenCode: ['build', 'plan', 'general', 'explore', 'compaction', 'title', 'summary'],
   };
   for (const [title, names] of Object.entries(table)) {
     for (const name of names) {

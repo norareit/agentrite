@@ -2100,10 +2100,10 @@ test('a run whose every item ends runs the default definition and exits 0', (tes
   assert.equal(reviewer.harness, 'opencode');
   assert.deepEqual(reviewer.options, [
     'run',
+    '--standalone',
     '--agent',
     'reviewer',
-    '--model=openai/gpt-6.2-sol',
-    '--variant=high',
+    '--model=openai/gpt-6.2-sol#high',
     '--format',
     'json',
   ]);
@@ -2291,7 +2291,7 @@ test('a run whose repeat ends at its first round goes on with the item after the
 
   assert.equal(result.status, 0, result.stderr);
   assert.deepEqual(
-    calls().map((call) => [call.harness, call.options[2]]),
+    calls().map((call) => [call.harness, call.options[call.harness === 'opencode' ? 3 : 2]]),
     [
       ['opencode', 'reviewer'],
       ['claude', 'planner'],
@@ -2750,7 +2750,7 @@ test(
 
       assert.equal(result.status, 0, result.stderr);
       assert.equal(calls().length, 1);
-      assert.equal(calls()[0].options[3], '--model=theirs');
+      assert.equal(calls()[0].options[4], '--model=theirs');
       const run = runDirectoryOf(base);
       assert.equal(read(`${run.name}/definition.json`), text);
       assert.equal(JSON.parse(read(`${run.name}/state.json`)).definition, given);
@@ -3240,7 +3240,7 @@ test('a step with a limit that ends in time ends as it would without the limit',
   assert.equal(calls().length, 2);
   // A step of a definition that gives no effort is given none.
   for (const { options } of calls()) {
-    assert.ok(!options.some((option) => option.startsWith('--effort') || option.startsWith('--variant')), options);
+    assert.ok(!options.some((option) => option.startsWith('--effort') || option.includes('#')), options);
   }
   assert.match(stepLines(result.stdout)[1], /^step 0, implementer, claude, claude-sonnet-5-5: done after 0m 0\ds$/);
   assert.ok(result.stdout.includes('\nThe run ran every item of the definition to its end.\n'), result.stdout);
@@ -4177,7 +4177,7 @@ test('a resume runs the definition of the run it resumes, and not the one agentr
   // The rerun takes its efforts from the definition the run kept, and the one agentrite.json names now gives none.
   const [rerunPlanner, rerunReviewer] = calls().slice(2);
   assert.ok(rerunPlanner.options.includes('--effort=medium'), rerunPlanner.options.join(' '));
-  assert.ok(rerunReviewer.options.includes('--variant=high'), rerunReviewer.options.join(' '));
+  assert.ok(rerunReviewer.options.includes('--model=openai/gpt-6.2-sol#high'), rerunReviewer.options.join(' '));
   const resumed = runOf(1);
   assert.equal(read(`${resumed.directory}/definition.json`), read('node_modules/agentrite/orchestrator.json'));
   assert.equal(stateOf(context, resumed).definition, 'node_modules/agentrite/orchestrator.json');
@@ -4245,6 +4245,7 @@ test('a rerun whose role and harness the stopped run holds no session for starts
   assert.equal(result.status, 0, result.stderr);
   assert.deepEqual(context.calls()[1].options, [
     'run',
+    '--standalone',
     '--agent',
     'reviewer',
     '--model=openai/gpt-6.1-sol',

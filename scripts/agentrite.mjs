@@ -1985,10 +1985,17 @@ function run(root, { role, harness, unit, text, ...start }) {
   const directory = resolveUnit(unit, changeDirectories(root));
   checkWrapper(root, roles, harness, role);
   const prompt = unitPrompt(directory, text);
-  const { command, args } = harnessCommand({ ...start, harness, role, roleFile, prompt });
+  const { command, args, environment } = harnessCommand({
+    ...start,
+    harness,
+    role,
+    roleFile,
+    prompt,
+    environment: process.env,
+  });
 
   // The arguments go to the harness as they are, with no shell in between to read the prompt.
-  const result = spawnSync(command, args, { cwd: root, stdio: 'inherit' });
+  const result = spawnSync(command, args, { cwd: root, stdio: 'inherit', env: { ...process.env, ...environment } });
   if (result.error !== undefined) {
     const notFound = 'code' in result.error && result.error.code === 'ENOENT';
     throw notFound ? new Error(`the command ${command} was not found on the PATH`) : result.error;
