@@ -199,5 +199,9 @@ timestamp: 2026-11-27T13:24:19Z
   to standard error, which reaches the terminal outside the pipe, in an order that is not fixed. The test now keeps the
   input open until the command ends and leaves standard error out. It passed 40 runs in a row, and failed with
   `process.stdout.write` put back. `npm test` passed three times in a row
+- 2026-12-06T19:40:43Z [OpenCode, openai/gpt-6.2-sol] as the reviewer, reviewed unit 0123 at `3a2442b` as a delta
+  from `d1f04b7`. Returned `C3` in `.reviews/0123-move-to-opencode-2/review-2026-12-06T194024Z.md`. Ran `npm test`:
+  2598 passed, none failed, four skipped. The targeted terminal test, change check, whitespace check and Markdown
+  wrapping check passed. Did not independently repeat the live OpenCode 2 sandbox run
 
 ## Amendments
