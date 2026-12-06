@@ -1079,20 +1079,27 @@ test(
         if (output.includes('Press Enter to start OpenCode.')) resolve('asked');
       });
     });
-    const timeout = new Promise((resolve) => {
-      const timer = setTimeout(() => resolve('timeout'), 10000);
-      child.on('close', () => clearTimeout(timer));
-    });
-
     const closed = new Promise((resolve) => child.on('close', resolve));
-    const asked = await Promise.race([asking, timeout]);
+    // Each wait has its deadline, so that a run that never asks or never ends fails the test rather than hanging it.
+    const deadline = () =>
+      new Promise((resolve) => {
+        const timer = setTimeout(() => resolve('timeout'), 10000);
+        child.on('close', () => clearTimeout(timer));
+      });
+
+    const asked = await Promise.race([asking, deadline()]);
     // The input stays open until the command ends, since script would pass its end on to the terminal as an end of
     // input, which could reach the command before Enter has.
-    child.stdin.write('\n');
-    const status = await closed;
+    if (asked === 'asked') child.stdin.write('\n');
+    const status = asked === 'asked' ? await Promise.race([closed, deadline()]) : 'not asked';
+    if (asked !== 'asked' || status === 'timeout') {
+      child.kill('SIGKILL');
+      await closed;
+    }
     child.stdin.end();
 
     assert.equal(asked, 'asked', 'run did not print the line that asks for Enter while it waited');
+    assert.notEqual(status, 'timeout', 'run did not end after Enter');
     assert.equal(status, 0);
     const printed = output.replaceAll('\r\n', '\n');
     assert.ok(printed.includes(typedPrompt('OpenCode', `${UNIT_PROMPT}\n\n${text}`)), 'the notice is not whole');

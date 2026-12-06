@@ -203,5 +203,11 @@ timestamp: 2026-11-27T13:24:19Z
   from `d1f04b7`. Returned `C3` in `.reviews/0123-move-to-opencode-2/review-2026-12-06T194024Z.md`. Ran `npm test`:
   2598 passed, none failed, four skipped. The targeted terminal test, change check, whitespace check and Markdown
   wrapping check passed. Did not independently repeat the live OpenCode 2 sandbox run
+- 2026-12-06T19:46:46Z [Claude Code, anthropic/claude-opus-5-5] as the implementer, took C3 of
+  `review-2026-12-06T194024Z.md` on the human's decision: the end-to-end test of the wait for Enter gives the wait for
+  the end of the command a deadline too, as it gives the wait for the line that asks for Enter, and stops `script` when
+  either runs out. With the wait for Enter made endless the test failed after 10 seconds with `run did not end after
+  Enter`, and with `process.stdout.write` put back it failed with `run did not print the line that asks for Enter while
+  it waited`, neither leaving a process behind. The test passed 20 runs in a row, and `npm test` passed twice
 
 ## Amendments
