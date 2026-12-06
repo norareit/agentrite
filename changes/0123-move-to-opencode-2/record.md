@@ -106,5 +106,10 @@ timestamp: 2026-11-27T13:24:19Z
   above as partial evidence. `S1` is agreed with and not fixable in this session, which has no Docker and no model
   that answers: it stays open, and the checks of requirement 14 remain for the human. `npm test` on this tree:
   2562 passed, none failed
+- 2026-12-06T17:37:35Z [OpenCode, openai/gpt-6.1-sol] as the reviewer, reviewed unit 0123 at `e888ad5` as a delta
+  from `edbceab`. Returned the outstanding `S1`, with no new findings, in
+  `.reviews/0123-move-to-opencode-2/review-2026-12-06T173556Z.md`, which verifies the corrections of `P1` and `C1`.
+  Ran `npm test`: 2562 passed, none failed, 37 skipped; the change check, whitespace check and Markdown wrapping
+  check passed. Could not verify R14's live sandbox, answering-model and interactive terminal checks
 
 ## Amendments
