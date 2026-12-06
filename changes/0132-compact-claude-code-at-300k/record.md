@@ -38,5 +38,10 @@ The work:
 - 2026-12-06T16:41:00Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, added `.claude/settings.json` with
   the one `env` entry and changed the row of `.claude/` in `CONTRIBUTING.md`. The task has no plan. The setting's effect
   on a running session was not checked
+- 2026-12-06T16:38:15Z [OpenCode, openai/gpt-6.1-sol] as the reviewer, made a full review of 0132 at
+  `0447b68971f68058655d84bc8bbb91f6e8c505a5`, returning non-blocking C1 in
+  `.reviews/0132-compact-claude-code-at-300k/review-20261206T163815Z.md`. `npm test` passed with 2,545 tests passed,
+  37 skipped and none failed; `npm run check-changes` and `git diff --check` passed. Docker-dependent tests and
+  compaction in a live Claude Code session could not be verified. The status stays `in-progress`
 
 ## Amendments
