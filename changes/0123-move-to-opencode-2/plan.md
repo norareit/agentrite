@@ -151,35 +151,35 @@ Commit point 2: `feature-0123 Start OpenCode 2 with its role, model and effort`.
 
 ### The version
 
-- [ ] In `tests/agentrite-harness.test.mjs`, change the test of OpenCode's `readVersion` to `opencode v2.4.2`,
+- [x] In `tests/agentrite-harness.test.mjs`, change the test of OpenCode's `readVersion` to `opencode v2.4.2`,
   `2.4.2`, `opencode v0.0.0-dev-202611270456` and `0.0.0-dev-202611270456`, each with a line after it, which give the
   version, and an empty text and `opencode` alone, which give `undefined`. Add tests of OpenCode's
   `sandbox.versionRefusal`: `1.19.6` and `1.0.0-beta.1` are refused, with a message that names the version, the
   origin, that the kit needs OpenCode 2, and the three ways out of R3; `2.0.0`, `2.4.2` and `0.0.0-dev-202611270456`
   are not. Add that every other harness's refuses none, and that OpenCode's `sandbox.install` is
   `{ from: 'npm', package: '@opencode/cli' }` (R1, R2, R3)
-- [ ] In `tests/agentrite-sandbox.test.mjs`, add tests of the form `refusal`: it prints OpenCode's refusal of
+- [x] In `tests/agentrite-sandbox.test.mjs`, add tests of the form `refusal`: it prints OpenCode's refusal of
   `1.19.6` from each origin and exits 0, prints nothing for `2.4.2`, and prints the usage and exits 2 for an unknown
   harness, an unknown origin or a missing argument (R3)
-- [ ] In `tests/sandbox-wrapper.test.mjs`, add tests that a start whose project's `sandbox/compose.project.yml` gives
+- [x] In `tests/sandbox-wrapper.test.mjs`, add tests that a start whose project's `sandbox/compose.project.yml` gives
   `OPENCODE_VERSION: 1.19.6`, and one whose host's `opencode --version` prints `opencode v1.19.6`, are refused with
   exit 1 and the message on standard error before any build, run or `npm view`; that a host printing
   `opencode v2.4.2` is taken as `2.4.2`; and that a project whose `agentrite.json` does not name `opencode` starts
   with a host `opencode` of 1.19.6. Change the package `opencode-ai` to `@opencode/cli` in what the tests expect, and
   every fake `opencode` that prints a version below 2 to one of 2 (R1, R2, R3)
-- [ ] In `scripts/harnesses/opencode.mjs`, set `sandbox.install` to `@opencode/cli`, change `readVersion` as the
+- [x] In `scripts/harnesses/opencode.mjs`, set `sandbox.install` to `@opencode/cli`, change `readVersion` as the
   approach gives, and implement `sandbox.versionRefusal`. The message names the version, its origin as
   `sandbox/compose.project.yml` or the host's `opencode`, that the kit needs OpenCode 2, and that one installs
   OpenCode 2, `@opencode/cli`, on the host, gives a version of 2 in `sandbox/compose.project.yml`, or keeps the release
   of the kit before the one that holds OpenCode 2 (R1, R2, R3)
-- [ ] In `scripts/agentrite-sandbox.mjs`, add the form `refusal <harness> <origin> <version>`, where the origin is
+- [x] In `scripts/agentrite-sandbox.mjs`, add the form `refusal <harness> <origin> <version>`, where the origin is
   `project` or `host`, to `USAGE` and to the entry point (R3)
-- [ ] In `container/sandbox.sh`, in the loop that settles each harness's wanted version, after the version is settled
+- [x] In `container/sandbox.sh`, in the loop that settles each harness's wanted version, after the version is settled
   and when it has an origin, run the form `refusal` and, when it prints, print that on standard error and exit 1. Say
   so in the comment above the loop (R3)
-- [ ] In `tests/harness-versions.test.mjs`, change the samples that name `opencode-ai` to `@opencode/cli`, keeping one
+- [x] In `tests/harness-versions.test.mjs`, change the samples that name `opencode-ai` to `@opencode/cli`, keeping one
   of each form (R1)
-- [ ] Run `npm test`
+- [x] Run `npm test`
 
 Commit point 3: `feature-0123 Install OpenCode 2 in the sandbox and refuse OpenCode 1`.
 
@@ -287,7 +287,7 @@ directory under it. Each check is logged in `record.md` with the versions it ran
 
 - [x] `feature-0123 Read the events of OpenCode 2`
 - [x] `feature-0123 Start OpenCode 2 with its role, model and effort`
-- [ ] `feature-0123 Install OpenCode 2 in the sandbox and refuse OpenCode 1`
+- [x] `feature-0123 Install OpenCode 2 in the sandbox and refuse OpenCode 1`
 - [ ] `feature-0123 Ring the bell, turn updating off and give rg to OpenCode 2 in the sandbox`
 - [ ] `feature-0123 Describe OpenCode 2 in the documents`
 - [ ] `feature-0123 Record the checks of OpenCode 2`

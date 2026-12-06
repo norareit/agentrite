@@ -3,7 +3,7 @@ import { spawnSync } from 'node:child_process';
 import { chmodSync, mkdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { HARNESS_NAMES, HARNESSES } from '../scripts/agentrite-harness.mjs';
+import { HARNESS_NAMES, HARNESSES, harnessNamed } from '../scripts/agentrite-harness.mjs';
 import { configDirectory, linesText, logsReader, readPrivate, startLines } from '../scripts/agentrite-sandbox.mjs';
 import { temporaryDirectory } from './temporary-directory.mjs';
 
@@ -15,7 +15,7 @@ process.env.XDG_CONFIG_HOME = join(import.meta.dirname, 'no-such-configuration-d
 
 const USAGE =
   'usage: node agentrite-sandbox.mjs start <project root> <home> <log directory> | version <harness> | ' +
-  'latest <harness>\n';
+  'latest <harness> | refusal <harness> project|host <version>\n';
 
 // A project's log directory that holds nothing.
 const LOGS = join(import.meta.dirname, 'no-such-log-directory');
@@ -415,10 +415,35 @@ for (const harness of HARNESSES) {
   });
 }
 
+test('refusal prints the refusal of OpenCode for a version below 2 from each origin, and exits 0', () => {
+  const origins = { project: 'sandbox/compose.project.yml', host: "the host's opencode" };
+  for (const [origin, named] of Object.entries(origins)) {
+    const result = helper(['refusal', 'opencode', origin, '1.19.6']);
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(result.stdout, `${harnessNamed('opencode').sandbox.versionRefusal('1.19.6', named)}\n`);
+    assert.match(result.stdout, new RegExp(`1\\.19\\.6 of OpenCode, from ${named}`));
+  }
+});
+
+test('refusal prints nothing for a version the harness holds, and for a harness that refuses none', () => {
+  const held = [
+    ['opencode', 'host', '2.4.2'],
+    ['opencode', 'project', '0.0.0-dev-202611270456'],
+    ['claude', 'host', '0.0.1'],
+  ];
+  for (const args of held) {
+    const result = helper(['refusal', ...args]);
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(result.stdout, '', args.join(' '));
+  }
+});
+
 test('with arguments it does not take, it prints its usage and exits 2', () => {
   for (const args of [[], ['start'], ['start', '/x'], ['start', '/x', '/y'],
     ['start', '/x', '/y', 'z', 'w'], ['version'], ['version', 'nothing'],
-    ['version', 'claude', 'more'], ['latest'], ['latest', 'nothing'], ['latest', 'claude', 'more'], ['other']]) {
+    ['version', 'claude', 'more'], ['latest'], ['latest', 'nothing'], ['latest', 'claude', 'more'], ['other'],
+    ['refusal'], ['refusal', 'opencode'], ['refusal', 'opencode', 'host'], ['refusal', 'nothing', 'host', '1.0.0'],
+    ['refusal', 'opencode', 'nowhere', '1.0.0'], ['refusal', 'opencode', 'host', '']]) {
     const result = helper(args);
     assert.equal(result.status, 2, args.join(' '));
     assert.equal(result.stdout, '');

@@ -617,6 +617,10 @@ test("OpenCode's version is the first word of what it printed that has the shape
   assert.equal(readVersion(''), undefined);
 });
 
+test('the kit installs OpenCode 2 from @opencode/cli', () => {
+  assert.deepEqual(opencode.sandbox.install, { from: 'npm', package: '@opencode/cli' });
+});
+
 test('OpenCode refuses a version below 2 with its origin and the ways out, and no other harness does', () => {
   for (const version of ['1.19.6', '1.0.0-beta.1']) {
     const refusal = opencode.sandbox.versionRefusal(version, 'sandbox/compose.project.yml');

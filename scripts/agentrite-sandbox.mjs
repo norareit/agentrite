@@ -21,7 +21,15 @@ const KIT_HARNESSES = fileURLToPath(new URL('../container/harnesses/', import.me
 
 const USAGE =
   'usage: node agentrite-sandbox.mjs start <project root> <home> <log directory> | version <harness> | ' +
-  'latest <harness>';
+  'latest <harness> | refusal <harness> project|host <version>';
+
+/**
+ * Where a wanted version of the harness named comes from, as a refusal names it.
+ *
+ * @param {string} harness
+ * @returns {Record<string, string>}
+ */
+const originsOf = (harness) => ({ project: 'sandbox/compose.project.yml', host: `the host's ${harness}` });
 
 /**
  * A reader of the files under `home`, of the host or of the kit, by a path relative to it. A file that is not there
@@ -250,13 +258,22 @@ if (isMain()) {
   const isStart = form === 'start' && rest.length === 3;
   const isVersion = form === 'version' && rest.length === 1 && HARNESS_NAMES.includes(rest[0]);
   const isLatest = form === 'latest' && rest.length === 1 && HARNESS_NAMES.includes(rest[0]);
-  if (!isStart && !isVersion && !isLatest) {
+  const isRefusal =
+    form === 'refusal' &&
+    rest.length === 3 &&
+    HARNESS_NAMES.includes(rest[0]) &&
+    Object.hasOwn(originsOf(rest[0]), rest[1]) &&
+    rest[2] !== '';
+  if (!isStart && !isVersion && !isLatest && !isRefusal) {
     console.error(USAGE);
     process.exit(2);
   }
   try {
     if (isStart) {
       process.stdout.write(startText(rest[0], rest[1], rest[2]));
+    } else if (isRefusal) {
+      const refusal = harnessNamed(rest[0]).sandbox.versionRefusal(rest[2], originsOf(rest[0])[rest[1]]);
+      if (refusal !== undefined) process.stdout.write(`${refusal}\n`);
     } else if (isVersion) {
       const version = harnessNamed(rest[0]).sandbox.readVersion(readFileSync(0, 'utf-8'));
       if (version !== undefined) process.stdout.write(`${version}\n`);

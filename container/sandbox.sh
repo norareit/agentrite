@@ -1036,7 +1036,8 @@ fi
 # The wanted version of each harness and where it comes from. An origin left empty says
 # that neither the project nor the host gives one. A version the project's file gives
 # becomes part of an install that runs as root in the build, so one of another shape than
-# its harness's version is refused here, before anything is built.
+# its harness's version is refused here, before anything is built, and so is one that the
+# harness's module refuses, as a version of OpenCode below 2.
 harness_wanted=()
 harness_origins=()
 for ((index = 0; index < ${#harness_names[@]}; index++)); do
@@ -1067,6 +1068,17 @@ for ((index = 0; index < ${#harness_names[@]}; index++)); do
       echo "Give an exact version of the shape ${harness_shapes[$index]}." >&2
     fi
     exit 1
+  fi
+  # A version the harness's module cannot hold is refused before anything is built or the registry asked.
+  if [ -n "$origin" ]; then
+    refusal_origin=project
+    [ "$origin" != "the host" ] || refusal_origin=host
+    refusal="$(node "$here/../scripts/agentrite-sandbox.mjs" refusal "${harness_names[$index]}" \
+      "$refusal_origin" "$wanted")" || exit 1
+    if [ -n "$refusal" ]; then
+      echo "sandbox.sh: $refusal." >&2
+      exit 1
+    fi
   fi
   harness_wanted+=("$wanted")
   harness_origins+=("$origin")

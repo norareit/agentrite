@@ -154,14 +154,14 @@ const versionOfAHarness = new RegExp(
 test('the search for a version of a harness finds one in the forms a file may write it in', () => {
   for (const text of [
     'ARG CLAUDE_CODE_VERSION=2.1.266',
-    'ARG OPENCODE_VERSION="1.18.30"',
+    'ARG OPENCODE_VERSION="2.4.2"',
     'OPENCODE_VERSION: 1.2.3',
     'OPENCODE_VERSION: "1.2.3"',
     "CLAUDE_CODE_VERSION: '2.3.4'",
     '{"OPENCODE_VERSION": "1.2.3"}',
     '{ "CLAUDE_CODE_VERSION":"2.3.4" }',
     '"@anthropic-ai/claude-code@2.1.289"',
-    'opencode-ai@1.18.34',
+    '@opencode/cli@2.4.2',
     'the kit pins Claude Code 2.1.288',
     'OPENCODE_VERSION: 0.0.0-dev-202610030456',
   ]) {
@@ -174,7 +174,7 @@ test('the search for a version of a harness passes by an argument with no versio
     'ARG CLAUDE_CODE_VERSION',
     'ARG OPENCODE_VERSION',
     "CLAUDE_CODE_VERSION: ${SANDBOX_CLAUDE_CODE_VERSION:?run the sandbox through the project's sandbox.sh}",
-    '"opencode-ai@${OPENCODE_VERSION}"',
+    '"@opencode/cli@${OPENCODE_VERSION}"',
     'com.ritenoar.agentrite.opencode-version="${OPENCODE_VERSION}"',
     'RUN npm install -g --no-audit --no-fund ${HARNESS_PACKAGES}',
     'OpenCode fetches its model catalog from it',

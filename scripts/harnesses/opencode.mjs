@@ -477,7 +477,7 @@ export const opencode = {
     },
   },
   sandbox: {
-    install: { from: 'npm', package: 'opencode-ai' },
+    install: { from: 'npm', package: '@opencode/cli' },
     versionArgument: 'OPENCODE_VERSION',
     // `opencode v2.4.2`, `2.4.2`, or a pre-release as `0.0.0-dev-202611270456`: the first word of the first line that
     // has the shape of a version once a leading `v` is taken off.

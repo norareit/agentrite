@@ -67,7 +67,7 @@ const builtBefore = Object.fromEntries(
 );
 
 // An exact version of the harness that a project's compose file gives, which no host and no image holds.
-const projectVersionOf = (harness) => shapedVersion(harness, 1, 18);
+const projectVersionOf = (harness) => shapedVersion(harness, 2, 18);
 
 // The harnesses of the list other than `harness`, which a test that varies one harness keeps as they are.
 const othersOf = (harness) => STANDARD.filter((other) => other !== harness);
@@ -487,6 +487,47 @@ for (const harness of STANDARD) {
     assert.equal(result.stderr, holdsLine(title, builtBefore[name], hostVersions[name], "the project's compose file"));
     assert.deepEqual(dockerCalls(), buildAndRun(root, container, hostVersions));
   });
+
+  // 0123 R3: a version of OpenCode below 2 is refused before anything is built or the registry asked.
+  if (name === 'opencode') {
+    test('the wrapper refuses the version 1.19.6 of OpenCode that the project gives', (testContext) => {
+      const { root, run, dockerCalls, npmCalls, curlCalls } = setUp(testContext, kitPath, {
+        [sandbox.versionArgument]: '1.19.6',
+      });
+      const result = run(root, '--in-place', 'echo', 'hi');
+      assert.equal(result.status, 1);
+      assert.equal(result.stdout, '');
+      assert.equal(result.stderr, `sandbox.sh: ${sandbox.versionRefusal('1.19.6', 'sandbox/compose.project.yml')}.\n`);
+      assert.deepEqual(dockerCalls(), []);
+      assert.deepEqual(npmCalls(), []);
+      assert.deepEqual(curlCalls(), []);
+      assert.equal(existsSync(homeLogs(root)), false);
+    });
+
+    test('the wrapper refuses a host OpenCode of 1.19.6, and takes opencode v2.4.2 as 2.4.2', (testContext) => {
+      const { root, container, bin, run, dockerCalls, npmCalls } = setUp(testContext, kitPath);
+      writeCommand(bin, start.command, "echo 'opencode v1.19.6'");
+      const refused = run(root, '--in-place', 'echo', 'hi');
+      assert.equal(refused.status, 1);
+      assert.equal(refused.stderr, `sandbox.sh: ${sandbox.versionRefusal('1.19.6', "the host's opencode")}.\n`);
+      assert.deepEqual(dockerCalls(), []);
+      assert.deepEqual(npmCalls(), []);
+
+      writeCommand(bin, start.command, "echo 'opencode v2.4.2'");
+      const taken = run(root, '--in-place', 'echo', 'hi');
+      assert.equal(taken.status, 0, taken.stderr);
+      const versions = withVersion(hostVersions, name, '2.4.2');
+      assert.deepEqual(dockerCalls(), buildAndRun(root, container, versions));
+    });
+
+    test('the wrapper does not refuse a host OpenCode of 1.19.6 for a project that does not name it', (testContext) => {
+      const { root, bin, run } = setUp(testContext, kitPath);
+      writeFileSync(join(root, 'agentrite.json'), '{"bell": false, "modelServer": false, "harnesses": ["claude"]}\n');
+      writeCommand(bin, start.command, "echo 'opencode v1.19.6'");
+      const result = run(root, '--in-place', 'echo', 'hi');
+      assert.equal(result.status, 0, result.stderr);
+    });
+  }
 
   // 0097 R6: a version of the project's file is installed as root, so one of another shape is refused first.
   const refused =
@@ -1789,7 +1830,7 @@ test('the run of a project of claude and opencode, with everything a run can be 
   assert.equal(result.stderr, '');
   assert.deepEqual(dockerCalls(), [
     'AGENTRITE_CONTAINER=node_modules/agentrite/container ' +
-      'SANDBOX_HARNESS_PACKAGES=@anthropic-ai/claude-code@99.1.0 opencode-ai@98.2.0 SANDBOX_HARNESS_INSTALLS= ' +
+      'SANDBOX_HARNESS_PACKAGES=@anthropic-ai/claude-code@99.1.0 @opencode/cli@98.2.0 SANDBOX_HARNESS_INSTALLS= ' +
       'SANDBOX_HARNESS_RECORD=claude@99.1.0 opencode@98.2.0 ' +
       'SANDBOX_HARNESS_DIRECTORIES=.claude/projects .local/share/opencode ' +
       `SANDBOX_AGENTRITE_VERSION=${kitVersion} docker compose ` +
