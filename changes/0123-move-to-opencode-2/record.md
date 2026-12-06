@@ -126,5 +126,9 @@ timestamp: 2026-11-27T13:24:19Z
   the kit prints the prompt and waits for Enter before it starts the client. Changed "What was found", requirements 5
   and 14, and added a decision. Printing and starting at once, giving `build` the role's instructions, holding the unit
   for OpenCode's fix and `opencode mini` were weighed and declined by the human
+- 2026-12-06T18:56:26Z [Claude Code, anthropic/claude-opus-5-5] as the implementer, took the work over in a session on
+  the host, to make the checks of requirement 14 that need Docker, a model that answers and the human. Added to
+  `plan.md` the section "The prompt of an interactive start of OpenCode" and its commit point, for the corrected
+  requirement 5, and changed the check of the terminal client to the prompt given as the first message
 
 ## Amendments

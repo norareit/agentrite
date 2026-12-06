@@ -253,6 +253,38 @@ Commit point 4: `feature-0123 Ring the bell, turn updating off and give rg to Op
 
 Commit point 5: `feature-0123 Describe OpenCode 2 in the documents`.
 
+### The prompt of an interactive start of OpenCode
+
+Added after the spec was corrected on the human's decision, since OpenCode 2's terminal client sends a `--prompt` on
+`build` before it has read the agents (R5). A member of the contract says which harness takes no prompt at the start of
+a session, and the command `run` prints the prompt and waits for Enter before it starts such a harness.
+
+- [ ] In `tests/agentrite-harness.test.mjs`, add `start.typedPrompt` after `start.interactiveConfiguration` in the test
+  of the members of the contract, renamed to thirty-seven members, with the kind `boolean`, which the test's reading
+  of a kind gives for `true` and `false`; and a test that OpenCode's `start.typedPrompt` is `true` and every other
+  harness's `false`, and that OpenCode's `start.interactive(['--auto'], 'p')` is `['--standalone', '--auto']` (R5)
+- [ ] In `tests/agentrite-run.test.mjs`, change OpenCode's interactive rows, `STARTED` and the expected arguments of
+  "run specifier" to give no `--prompt` and no prompt; have `harnessCommand` return `typed`, the prompt as the harness
+  would have been given it, for an interactive start of OpenCode, and `undefined` for a headless one and for every
+  other harness; change "every harness the kit has holds a row for each mode" to find the prompt in `typed` where it
+  is not the last argument; and have the end-to-end tests expect, before what the fake prints, the lines that give the
+  prompt and ask for Enter, with the fake started once standard input ends (R5)
+- [ ] In `scripts/agentrite-harness.mjs`, add `start.typedPrompt` to the type `Harness` and to `HARNESS_CONTRACT`
+  with the kind `boolean` and its purpose, and `boolean` to the kinds the contract names (R5)
+- [ ] In each module of `scripts/harnesses/`, add `start.typedPrompt`: `true` for OpenCode, whose
+  `start.interactive` gives no `--prompt`, with a comment that names OpenCode's issue 63192, and `false` for the
+  others (R5)
+- [ ] In `scripts/agentrite-run.mjs`, have `harnessCommand` return `typed` and update its JSDoc; in
+  `scripts/agentrite.mjs`, have the command `run` print, when `typed` is given, that the harness is not given the
+  prompt at its start, the prompt, and that Enter starts it, and read standard input up to a line break or its end
+  before it starts the harness (R5)
+- [ ] `COMMANDS.md`, "agentrite run", and `CONTRIBUTING.md`, "Adding a harness": an interactive start of OpenCode
+  gives no `--prompt`, the command prints the prompt and waits for Enter, and the prompt is given as the first
+  message; and `start.typedPrompt` (R5, R13)
+- [ ] Run `npx agentrite wrap` on the Markdown changed, and `npm test`
+
+Commit point 6: `feature-0123 Have the developer give an interactive start of OpenCode its prompt`.
+
 ## Verification
 
 Done with OpenCode 2.4.2, or the latest of `@opencode/cli` then, given to `./sandbox-dev.sh` by
@@ -275,8 +307,9 @@ directory under it. Each check is logged in `record.md` with the versions it ran
   `OPENCODE_CONFIG_CONTENT=[]` exits 1 and starts no OpenCode; a headless start with it starts OpenCode
 - [ ] The terminal client started by `npx agentrite run` in a role of the project's, with a model, an effort and
   `--skip-permissions`, in the sandbox: the session runs in that role, on that model and variant, as OpenCode's
-  database records them; the prompt is sent; the colours are right; the bell rings when a turn ends; a login holds
-  into a new container. The human makes the checks of the colours and the bell, or the record says who made them
+  database records them; the prompt the command prints, given as the first message, runs in that role; the colours are
+  right; the bell rings when a turn ends; a login holds into a new container. The human makes the checks of the colours
+  and the bell, or the record says who made them
 - [ ] The terminal client started by `npx agentrite run` on the host, with OpenCode 2 installed in a scratch
   directory and the home and the XDG directories of its runs pointed at a scratch directory, in a role, with a model
   and an effort, as OpenCode's database records them
@@ -290,4 +323,5 @@ directory under it. Each check is logged in `record.md` with the versions it ran
 - [x] `feature-0123 Install OpenCode 2 in the sandbox and refuse OpenCode 1`
 - [x] `feature-0123 Ring the bell, turn updating off and give rg to OpenCode 2 in the sandbox`
 - [x] `feature-0123 Describe OpenCode 2 in the documents`
+- [ ] `feature-0123 Have the developer give an interactive start of OpenCode its prompt`
 - [ ] `feature-0123 Record the checks of OpenCode 2`
