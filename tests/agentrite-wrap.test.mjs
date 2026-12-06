@@ -58,7 +58,8 @@ test('a code span not closed on its line keeps the spaces after its opening', ()
 });
 
 test('no break is made inside the destination of a link or an image, an autolink or an inline tag', () => {
-  assert.equal(wrap('aa [t](u "a b") ee\n', 6), 'aa\n[t](u "a b")\nee\n');
+  assert.equal(wrap('aa [t](u) ee\n', 6), 'aa\n[t](u)\nee\n');
+  assert.equal(wrap('aa [t](u "a b") ee\n', 6), 'aa\n[t](u "a b") ee\n');
   assert.equal(wrap('aa ![t](u v) ee\n', 6), 'aa\n![t](u v)\nee\n');
   assert.equal(wrap('aa [t](a(b c)d) ee\n', 6), 'aa\n[t](a(b c)d)\nee\n');
   assert.equal(wrap('a <https://x.y/a> ee\n', 8), 'a <https://x.y/a>\nee\n');
@@ -351,5 +352,15 @@ test('a title opened after a destination protects its lines up to the blank line
     assert.deepEqual(wrapped.slice(0, 2), [first, continuation]);
     assert.ok(wrapped.slice(3).every((line) => line.length <= 100), 'the paragraph after the blank line is broken');
     assert.ok(wrapped.length > 5);
+  }
+});
+
+test('after a title opener the rest of the paragraph is left as it is, closed on its line or not', () => {
+  for (const [opener, closer] of [['"', '"'], ["'", "'"], ['(', ')']]) {
+    const lines = [`[word](/docs ${opener}Step 2${closer} ${PROSE} ${PROSE}`, `) ${PROSE} ${PROSE}`];
+    const wrapped = wrap(`${lines.join('\n')}\n\n${PROSE} ${PROSE} ${PROSE}\n`, 100).split('\n');
+    assert.deepEqual(wrapped.slice(0, 2), lines);
+    assert.ok(wrapped.slice(3).every((line) => line.length <= 100), 'the paragraph after the blank line is broken');
+    assert.ok(wrapped.length > 4);
   }
 });

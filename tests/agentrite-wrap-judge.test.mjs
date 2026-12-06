@@ -43,6 +43,8 @@ const FIXED_DOCUMENTS = [
   `See [word](/docs "Step 2) Review\nUse this checklist ${PROSE}").\n`,
   `See ![word](/img 'Step 2) Review\nUse this checklist ${PROSE}').\n`,
   `See [word](/docs "Step 2) Review\nUse this checklist ${PROSE}").\n\n${PROSE}\n`,
+  `See [word](/docs "Step 2) ${PROSE}"\n).\n`,
+  `See ![word](/img 'Step 2) ${PROSE}'\n).\n`,
   `- <!-- ${PROSE}\n- - <p>${PROSE}\n> <div>${PROSE}\n> <!-- ${PROSE} --> ${PROSE}\n> > ${PROSE}\n`,
 ];
 

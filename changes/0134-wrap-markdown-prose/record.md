@@ -345,5 +345,15 @@ timestamp: 2026-12-04T21:10:00Z
   layout of the titles of links that the reviews found. It is settled by a structural rule and a new decision of
   `spec.md`: once a destination is followed by a title opener, the rest of its paragraph, up to the next blank line, is
   not broken, whether or not the title or the link closes. The status is `in-progress`
+- 2026-12-06T01:40:00Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, applied the structural rule for
+  the finding S15 of the review of `301c63a`. A destination followed by a title opener now leaves the construct open at
+  once, without looking for the closing quote or `)`, so `titledDestinationEnd` became `titleOpens`, which only tells
+  whether an opener follows, and the code that looked for the end of a title is gone. Two fixed documents of the judge
+  (the double-quoted link and the single-quoted image, closed title with `)` inside it and the link's `)` on the next
+  line) and a unit test of the three openers with a paired paragraph after a blank line failed on the earlier code and
+  pass now. The unit test of destinations asserted that a line breaks after a link with a closed title on a single
+  line, which is the narrower behavior the rule replaces, so it now asserts the line is left as it is and has a case
+  with a plain destination that is still broken. `npm test` reported 2582 tests, 2578 passed, 0 failed and 4 skipped.
+  The status is `in-progress`
 
 ## Amendments

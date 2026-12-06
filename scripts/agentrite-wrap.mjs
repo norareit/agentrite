@@ -325,13 +325,16 @@ function destination(text, at) {
   return /`|<!--/.test(inside) ? { end: text.length, unclosed: true } : found;
 }
 
-/** Where the destination of a link or image whose `](` is at `at` ends, and whether it is left open. */
+/**
+ * Where the destination of a link or image whose `](` is at `at` ends, and whether it is left open. A title opener
+ * after the destination leaves it open at once, since where the title and the link close is a matter for the lines
+ * after it, up to the next blank line.
+ */
 function destinationEnd(text, at) {
   let depth = 1;
   let index = at + 2;
   while (text[index] === ' ') index += 1;
-  const titled = titledDestinationEnd(text, index);
-  if (titled !== null) return titled;
+  if (titleOpens(text, index)) return { end: text.length, unclosed: true };
   if (text[index] === '<') index = angleDestinationEnd(text, index);
   for (; index < text.length; index += 1) {
     if (text[index] === '\\') index += 1;
@@ -342,35 +345,27 @@ function destinationEnd(text, at) {
 }
 
 /**
- * Where a link or image ends whose destination, then a title in double quotes, single quotes or parentheses, then the
- * closing parenthesis start at `start`, as CommonMark reads them, so that a `)` inside the title does not end it. A
- * title not closed on its line may go on in the next, so it is left open like any construct not closed on its line.
- * null when it has no title or is not written so.
+ * Whether the destination that starts at `start`, in angle brackets or not, is followed by spaces and then a title
+ * opener: `"`, `'` or `(`.
  */
-function titledDestinationEnd(text, start) {
+function titleOpens(text, start) {
   let index = start;
   if (text[index] === '<') {
     const angleEnd = angleDestinationEnd(text, index);
-    if (angleEnd === index) return null;
+    if (angleEnd === index) return false;
     index = angleEnd;
   } else {
     let depth = 0;
     while (index < text.length && !/\s/.test(text[index])) {
       if (text[index] === '\\') index += 1;
       else if (text[index] === '(') depth += 1;
-      else if (text[index] === ')' && depth-- === 0) return null;
+      else if (text[index] === ')' && depth-- === 0) return false;
       index += 1;
     }
   }
-  const destinationEnd = index;
+  const destinationStop = index;
   while (text[index] === ' ') index += 1;
-  const closer = { '"': '"', "'": "'", '(': ')' }[text[index]];
-  if (closer === undefined || index === destinationEnd) return null;
-  for (index += 1; index < text.length && text[index] !== closer; index += 1) if (text[index] === '\\') index += 1;
-  if (index >= text.length) return { end: text.length, unclosed: true };
-  index += 1;
-  while (text[index] === ' ') index += 1;
-  return text[index] === ')' ? { end: index + 1, unclosed: false } : null;
+  return index > destinationStop && ['"', "'", '('].includes(text[index]);
 }
 
 /**
