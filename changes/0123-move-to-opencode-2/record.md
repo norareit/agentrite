@@ -120,11 +120,11 @@ timestamp: 2026-11-27T13:24:19Z
   `.reviews/0123-move-to-opencode-2/review-2026-12-06T173825Z.md`. Only the record changed; production and test files
   are identical to the previous review's tested tree, so the suite was not rerun. The change check, whitespace check
   and Markdown wrapping check passed. R14's live checks remain unverified
-- 2026-12-06T18:55:25Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, corrected the spec on the human's decision, after
-  the check of requirement 14 found that OpenCode 2's terminal client sends a `--prompt` on `build` before it has read
-  the agents, OpenCode's open issue 63192: an interactive start of OpenCode gives no `--prompt`, and the kit prints the
-  prompt and waits for Enter before it starts the client. Changed "What was found", requirements 5 and 14, and added
-  a decision. Printing and starting at once, giving `build` the role's instructions, holding the unit for OpenCode's
-  fix and `opencode mini` were weighed and declined by the human
+- 2026-12-06T18:55:25Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, corrected the spec on the human's
+  decision, after the check of requirement 14 found that OpenCode 2's terminal client sends a `--prompt` on `build`
+  before it has read the agents, OpenCode's open issue 63192: an interactive start of OpenCode gives no `--prompt`, and
+  the kit prints the prompt and waits for Enter before it starts the client. Changed "What was found", requirements 5
+  and 14, and added a decision. Printing and starting at once, giving `build` the role's instructions, holding the unit
+  for OpenCode's fix and `opencode mini` were weighed and declined by the human
 
 ## Amendments
