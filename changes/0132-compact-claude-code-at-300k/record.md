@@ -1,6 +1,6 @@
 ---
 kind: task
-status: in-progress
+status: implemented
 timestamp: 2026-12-04T18:34:51Z
 ---
 
@@ -53,5 +53,10 @@ The work:
   `.reviews/0132-compact-claude-code-at-300k/review-20261206T164148Z.md`. `npm test` passed with 2,545 passed,
   37 skipped and none failed; `npm run check-changes` and `git diff --check` passed. Docker-dependent tests and
   live Claude Code compaction remain unverified. The status stays `in-progress`
+- 2026-12-06T16:49:05Z [Claude Code, anthropic/claude-opus-5-5] on the human's word, set the unit to `implemented` by
+  hand, since `agentrite complete` refused: the last review's entry is not of the form it reads, which is a matter of
+  form, as its review file returns no finding. Finding C1 is corrected and no blocking finding is open, and the task has
+  no plan. The one commit after the last review, `da8e282`, only re-pads the table in `CONTRIBUTING.md`. The status is
+  `implemented`
 
 ## Amendments
