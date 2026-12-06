@@ -269,7 +269,7 @@ test("start gives OpenCode the kit's configuration with the host's local provide
   assert.match(configuration[0], /^opencode-configuration-[0-9a-f]{16}\.json$/);
   assert.deepEqual(JSON.parse(configuration[1]), {
     $schema: 'https://opencode.ai/config.json',
-    autoupdate: false,
+    update: 'disable',
     provider: { ollama: { options: { baseURL: 'http://host.docker.internal:11434/v1' } } },
   });
   assert.ok(!linesOf(result.stdout, 'mount').some((line) => line.includes('harnesses/opencode/opencode.json')));

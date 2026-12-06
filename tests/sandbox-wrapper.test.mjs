@@ -1360,7 +1360,7 @@ for (const [form, formArgs] of startForms) {
     assert.equal(file.name, `opencode-configuration-${hash}.json`);
     assert.deepEqual(JSON.parse(file.content), {
       $schema: 'https://opencode.ai/config.json',
-      autoupdate: false,
+      update: 'disable',
       provider: {
         ollama: {
           npm: '@ai-sdk/openai-compatible',
@@ -1837,7 +1837,7 @@ test('the run of a project of claude and opencode, with everything a run can be 
       `--project-directory ${root} -f ${container}/compose.yml -f ${root}/sandbox/compose.project.yml ` +
       'run --rm --env TERM=xterm-256color ' +
       '--env DISABLE_AUTOUPDATER=1 --env DISABLE_UPDATES=1 --env OPENCODE_CONFIG=/etc/opencode/opencode.json ' +
-      '--env OPENCODE_CONFIG_CONTENT={"plugin":["file:///etc/agentrite/bell/opencode-plugin.js"]} ' +
+      '--env OPENCODE_CONFIG_CONTENT={"plugins":["/etc/agentrite/bell/opencode-plugin"]} ' +
       `--volume ${root}:/work ` +
       `--volume ${container}/harnesses/opencode/opencode.json:/etc/opencode/opencode.json:ro ` +
       `--volume ${home}/.claude/statusline-command.sh:/etc/claude-code/statusline-command.sh:ro ` +
@@ -1845,7 +1845,7 @@ test('the run of a project of claude and opencode, with everything a run can be 
       `--volume ${container}/bell/ring-bell.sh:/etc/agentrite/bell/ring-bell.sh:ro ` +
       `--volume ${container}/harnesses/claude/bell-settings.json:` +
       '/etc/claude-code/managed-settings.d/agentrite-bell.json:ro ' +
-      `--volume ${container}/harnesses/opencode/bell-plugin.js:/etc/agentrite/bell/opencode-plugin.js:ro ` +
+      `--volume ${container}/harnesses/opencode/bell-plugin:/etc/agentrite/bell/opencode-plugin:ro ` +
       `--volume ${logs}/claude-cleanup-period-365.json:` +
       '/etc/claude-code/managed-settings.d/agentrite-cleanup-period.json:ro ' +
       `--volume ${logs}/.claude/projects:/home/agent/.claude/projects ` +

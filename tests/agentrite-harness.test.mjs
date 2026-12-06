@@ -213,7 +213,7 @@ test('a harness that lacks a member, or has one of another kind, is named with t
     ...opencode,
     sandbox: {
       ...opencode.sandbox,
-      bell: { ...opencode.sandbox.bell, mounts: [{ from: 'kit', path: 'bell-plugin.js', target: 5 }] },
+      bell: { ...opencode.sandbox.bell, mounts: [{ from: 'kit', path: 'bell-plugin', target: 5 }] },
     },
   };
   assert.deepEqual(contractFaults(numberTarget, HARNESS_CONTRACT), [
@@ -721,7 +721,7 @@ test('Claude Code is given the status line and the cleanup period together', () 
 
 // 0106 R1, R7, R8, R9, R10, R11: what OpenCode is given of the host's OpenCode configuration
 
-const KIT_OPENCODE = '{\n  "$schema": "https://opencode.ai/config.json",\n  "autoupdate": false\n}\n';
+const KIT_OPENCODE = '{\n  "$schema": "https://opencode.ai/config.json",\n  "update": "disable"\n}\n';
 const OPENCODE_DIRECTORY = `${HOME}/.config/opencode`;
 const LOCAL_PROVIDER = JSON.stringify({
   model: 'ollama/qwen3:8b',
@@ -759,7 +759,7 @@ test("OpenCode is given the kit's configuration with the local providers, and th
   assert.match(file.name, /^opencode-configuration-[0-9a-f]{16}\.json$/);
   assert.deepEqual(JSON.parse(file.content), {
     $schema: 'https://opencode.ai/config.json',
-    autoupdate: false,
+    update: 'disable',
     provider: {
       ollama: { options: { baseURL: 'http://host.docker.internal:11434/v1' }, models: { 'qwen3:8b': {} } },
     },
@@ -893,7 +893,7 @@ test('container/harnesses/ holds the files each harness mounts of its own, and n
 test('a file no mount names, a mount of a file not there and a directory of no harness are named', () => {
   const directories = new Map([
     ['claude', ['managed-settings.json', 'bell-settings.json', 'extra.json']],
-    ['opencode', ['bell-plugin.js']],
+    ['opencode', ['bell-plugin']],
     ['aider', ['config.toml']],
   ]);
   assert.deepEqual(kitFileFaults(directories, HARNESSES.slice(0, 2)), [

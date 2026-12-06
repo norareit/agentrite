@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { copyFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { copyFileSync, cpSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { HARNESS_NAMES } from '../scripts/agentrite-harness.mjs';
+import { HARNESS_NAMES, HARNESSES } from '../scripts/agentrite-harness.mjs';
 import { opencode } from '../scripts/harnesses/opencode.mjs';
 import { listEntries } from './compose-entries.mjs';
 import { skipReason } from './skip-reason.mjs';
@@ -82,46 +82,71 @@ test("Claude Code's managed settings of the bell hold the hooks of Notification 
   assert.deepEqual(settings, { hooks: { Notification: hook, Stop: hook } });
 });
 
-// The plugin of OpenCode copied into a directory of its own, beside a stand-in for the script that appends a line to
-// a file and then exits with `status`.
+// The plugin of OpenCode copied into a directory of its own, as the mount puts it, with a stand-in for the script above
+// it that appends a line to a file and then exits with `status`.
 function pluginBeside(testContext, status) {
   const base = temporaryDirectory(testContext, 'bell-plugin-');
-  const plugin = join(base, 'opencode-plugin.js');
+  const plugin = join(base, 'opencode-plugin');
   const rang = join(base, 'rang');
-  copyFileSync(new URL('../container/harnesses/opencode/bell-plugin.js', import.meta.url), plugin);
+  cpSync(new URL('../container/harnesses/opencode/bell-plugin', import.meta.url), plugin, { recursive: true });
   writeFileSync(join(base, 'ring-bell.sh'), `echo rang >> '${rang}'\nexit ${status}\n`);
   const times = () => (existsSync(rang) ? readFileSync(rang, 'utf-8').split('\n').length - 1 : 0);
-  return { plugin, times };
+  return { plugin: join(plugin, 'index.js'), times };
 }
 
-// R1
-test(
-  "OpenCode's plugin runs the script beside it at an idle session and at a permission asked",
-  async (testContext) => {
-    const { plugin, times } = pluginBeside(testContext, 0);
-    const module = await import(pathToFileURL(plugin).href);
-    assert.deepEqual(Object.keys(module), ['RingBell']);
-    const hooks = await module.RingBell();
+// A context of the shape OpenCode 2 gives a plugin's setup: the events of the types asked for are an async iterable.
+function contextOf(events) {
+  /** @type {string[][]} */ const asked = [];
+  const context = {
+    event: {
+      subscribe: ({ types }) => {
+        asked.push(types);
+        return (async function* () {
+          for (const type of events) if (types.includes(type)) yield { type, properties: {} };
+        })();
+      },
+    },
+  };
+  return { context, asked };
+}
 
-    await hooks.event({ event: { type: 'session.idle', properties: {} } });
-    assert.equal(times(), 1);
-    await hooks.event({ event: { type: 'permission.asked', properties: {} } });
-    assert.equal(times(), 2);
-    for (const type of ['message.updated', 'permission.updated', 'session.updated']) {
-      await hooks.event({ event: { type, properties: {} } });
-    }
-    assert.equal(times(), 2);
-  },
-);
+// Lets the loop that setup does not await run to its end.
+const settle = (times, wanted) =>
+  new Promise((resolve) => {
+    const check = (left) => (times() >= wanted || left === 0 ? resolve(undefined) : setTimeout(check, 20, left - 1));
+    check(100);
+  });
 
-// R3
+// 0123 R10
+test("OpenCode's plugin rings the script above it at a turn that ends or fails and a permission", async (context) => {
+  const { plugin, times } = pluginBeside(context, 0);
+  const module = await import(pathToFileURL(plugin).href);
+  assert.deepEqual(Object.keys(module), ['default']);
+  assert.equal(typeof module.default.id, 'string');
+
+  const { context: opencodeContext, asked } = contextOf([
+    'session.execution.succeeded',
+    'message.updated',
+    'session.execution.failed',
+    'permission.asked',
+    'session.idle',
+  ]);
+  await module.default.setup(opencodeContext);
+  await settle(times, 3);
+
+  assert.deepEqual(asked, [['session.execution.succeeded', 'session.execution.failed', 'permission.asked']]);
+  assert.equal(times(), 3);
+});
+
 test("OpenCode's plugin resolves and prints nothing when the script fails", (testContext) => {
   const { plugin, times } = pluginBeside(testContext, 1);
   const run = [
-    `const { RingBell } = await import(${JSON.stringify(pathToFileURL(plugin).href)});`,
-    'const hooks = await RingBell();',
-    "await hooks.event({ event: { type: 'session.idle', properties: {} } });",
-    "await hooks.event({ event: { type: 'permission.asked', properties: {} } });",
+    `const { default: plugin } = await import(${JSON.stringify(pathToFileURL(plugin).href)});`,
+    "const types = ['session.execution.succeeded', 'permission.asked'];",
+    'async function* events() { for (const type of types) yield { type }; }',
+    'const context = { event: { subscribe: events } };',
+    'await plugin.setup(context);',
+    'await new Promise((resolve) => setTimeout(resolve, 500));',
   ].join('\n');
 
   const result = spawnSync(process.execPath, ['--input-type=module', '--eval', run], { encoding: 'utf-8' });
@@ -133,6 +158,15 @@ test("OpenCode's plugin resolves and prints nothing when the script fails", (tes
 
 const compose = readFileSync(new URL('../container/compose.yml', import.meta.url), 'utf-8');
 const dockerfile = readFileSync(new URL('../container/Dockerfile', import.meta.url), 'utf-8');
+
+// 0123 R12: OpenCode's grep tool finds rg in the image and downloads nothing, so github.com is not admitted.
+test('the base stage of the image installs ripgrep, and no harness admits github.com', () => {
+  const base = dockerfile.slice(dockerfile.indexOf('AS base'), dockerfile.indexOf('AS base-with-browsers'));
+  assert.match(base, /apt-get install[^\n]*\\\n(?:\s+[\w.-]+ \\\n)*\s+ripgrep \\\n/);
+  for (const harness of HARNESSES) {
+    assert.ok(!harness.sandbox.hosts.some(({ host }) => host.endsWith('github.com')), harness.name);
+  }
+});
 
 const dockerLacking = !runs('docker', ['info']);
 
@@ -231,17 +265,17 @@ function bellMounts(testContext) {
 }
 
 // 0097 R3, R10
-test("the hooks run the script where the shared mount puts it, and the plugin's mount puts it beside it", (context) => {
+test("the hooks run the script where the shared mount puts it, and the plugin's mount puts it above it", (context) => {
   const mounts = bellMounts(context);
   assert.equal(RING, 'sh /etc/agentrite/bell/ring-bell.sh');
   assert.equal(mounts.get('/etc/agentrite/bell/ring-bell.sh'), 'bell/ring-bell.sh');
-  assert.equal(mounts.get('/etc/agentrite/bell/opencode-plugin.js'), 'harnesses/opencode/bell-plugin.js');
+  assert.equal(mounts.get('/etc/agentrite/bell/opencode-plugin'), 'harnesses/opencode/bell-plugin');
   assert.equal(
     mounts.get('/etc/claude-code/managed-settings.d/agentrite-bell.json'),
     'harnesses/claude/bell-settings.json',
   );
   assert.ok(opencode.sandbox.bell.environment.includes(
-    'OPENCODE_CONFIG_CONTENT={"plugin":["file:///etc/agentrite/bell/opencode-plugin.js"]}',
+    'OPENCODE_CONFIG_CONTENT={"plugins":["/etc/agentrite/bell/opencode-plugin"]}',
   ));
 });
 

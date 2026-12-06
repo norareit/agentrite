@@ -60,5 +60,17 @@ timestamp: 2026-11-27T13:24:19Z
   becoming `npx agentrite run`
 - 2026-12-06T17:30:00Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, began the work on the branch
   `feature-0123-move-to-opencode-2`. The status is `in-progress`
+- 2026-12-06T18:30:00Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, found the plugin's file without
+  the sandbox, since Docker is not in this session: with `@opencode/cli` 2.4.2 installed in a scratch directory and its
+  home and XDG directories in a scratch directory, `plugins` naming the plugin's directory by its path, as
+  `/tmp/oc2/bell/opencode-plugin`, made OpenCode log `loading plugin` with the entrypoint `index.js` of that
+  directory, with no `package.json` in it and no failure logged. The directory form is therefore a path and the file
+  `index.js`. Not checked: that the bell rings at the three events in a real turn, since the model call of the
+  session reached no server, so the check of requirement 14 for the bell stays for the sandbox with a model
+- 2026-12-06T18:31:00Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, ran `npm test` on the tree of
+  commit point 4: 2562 tests passed and none failed. The plugin's tests drive its `setup` with a fake `ctx`, and the
+  tests of the wrapper hold the mount of the directory, the environment and `"update": "disable"` as the harness
+  module gives them. The Dockerfile's `ripgrep` is held by a test of its text, and not built, since Docker is not
+  in this session
 
 ## Amendments

@@ -486,7 +486,7 @@ export const opencode = {
       return words.map((word) => word.replace(/^v/, '')).find((word) => /^\d+\.\d+\.\d+/.test(word));
     },
     versionRefusal: opencodeVersionRefusal,
-    // OpenCode has no switch in the environment, so it is pointed at a configuration that sets autoupdate false. Its
+    // OpenCode has no switch in the environment, so it is pointed at a configuration that sets update to disable. Its
     // project opencode.json does not override that key. A file the host member gives at the same target replaces the
     // mount.
     updates: {
@@ -500,11 +500,11 @@ export const opencode = {
       { host: 'auth.openai.com', reason: "OpenCode's login with a ChatGPT account, and every refresh of its token" },
       { host: 'chatgpt.com', reason: 'OpenCode sends the prompts of a ChatGPT login here' },
     ],
-    // Its plugin, named in a configuration that OpenCode merges over the others. The plugin runs ring-bell.sh, which
-    // the wrapper mounts beside it.
+    // Its plugin, a directory named under `plugins` in a configuration that OpenCode merges over the others. The plugin
+    // runs ring-bell.sh, which the wrapper mounts in the directory above it.
     bell: {
-      environment: ['OPENCODE_CONFIG_CONTENT={"plugin":["file:///etc/agentrite/bell/opencode-plugin.js"]}'],
-      mounts: [{ from: 'kit', path: 'bell-plugin.js', target: '/etc/agentrite/bell/opencode-plugin.js' }],
+      environment: ['OPENCODE_CONFIG_CONTENT={"plugins":["/etc/agentrite/bell/opencode-plugin"]}'],
+      mounts: [{ from: 'kit', path: 'bell-plugin', target: '/etc/agentrite/bell/opencode-plugin' }],
     },
     host: opencodeHost,
   },

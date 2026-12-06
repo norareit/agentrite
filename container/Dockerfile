@@ -34,7 +34,9 @@ FROM node:26-trixie AS base
 ENV DEBIAN_FRONTEND=noninteractive
 
 # iptables and dnsutils (dig) are for entrypoint.sh (the start-up firewall); git is
-# for the agent's commits; curl and jq are diagnostics the entrypoint's self-check uses.
+# for the agent's commits; curl and jq are diagnostics the entrypoint's self-check uses;
+# ripgrep is for OpenCode's grep tool, which would download it from github.com otherwise,
+# and the firewall refuses that host.
 RUN apt-get update && apt-get install -y --no-install-recommends \
       ca-certificates \
       curl \
@@ -43,6 +45,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
       iproute2 \
       iptables \
       jq \
+      ripgrep \
     && rm -rf /var/lib/apt/lists/*
 
 # The same image with Playwright's browser. Built from only when PLAYWRIGHT_VERSION is

@@ -19,7 +19,7 @@ import { environmentEntry } from './compose-entries.mjs';
 const DIRECTORY = '/home/developer/.config/opencode';
 const JSON_PATH = `${DIRECTORY}/opencode.json`;
 const JSONC_PATH = `${DIRECTORY}/opencode.jsonc`;
-const KIT = '{\n  "$schema": "https://opencode.ai/config.json",\n  "autoupdate": false\n}\n';
+const KIT = '{\n  "$schema": "https://opencode.ai/config.json",\n  "update": "disable"\n}\n';
 const NONE = /** @type {const} */ ({ found: false });
 
 /**
@@ -304,7 +304,7 @@ test("the configuration for OpenCode is the kit's with the local providers, and 
   const content = opencodeConfiguration(KIT, localProviders(host, JSON_PATH));
   assert.deepEqual(JSON.parse(content), {
     $schema: 'https://opencode.ai/config.json',
-    autoupdate: false,
+    update: 'disable',
     provider: { ollama: { options: { baseURL: 'http://host.docker.internal:11434/v1' } } },
   });
   assert.doesNotMatch(content, /[\n\r\t]/);

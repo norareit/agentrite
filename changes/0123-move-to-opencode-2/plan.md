@@ -185,33 +185,33 @@ Commit point 3: `feature-0123 Install OpenCode 2 in the sandbox and refuse OpenC
 
 ### The sandbox
 
-- [ ] In `tests/bell.test.mjs`, change the tests of the plugin to the directory: its module's default export has an
+- [x] In `tests/bell.test.mjs`, change the tests of the plugin to the directory: its module's default export has an
   `id` and a `setup`, and `setup` given a `ctx` whose `event.subscribe({ types })` yields fake events subscribes to
   `session.execution.succeeded`, `session.execution.failed` and `permission.asked`, runs the stand-in script of the
   directory above it once for each, and resolves and prints nothing when the script fails. Change the test of the
   mounts and the environment of the bell to the directory's mount and to `OPENCODE_CONFIG_CONTENT` naming it under
   `plugins` (R10)
-- [ ] In `tests/agentrite-harness.test.mjs`, change the test that `container/harnesses/` holds the files each harness
+- [x] In `tests/agentrite-harness.test.mjs`, change the test that `container/harnesses/` holds the files each harness
   mounts so that a mount of a directory accounts for every file under it (R10)
-- [ ] Find which file of the plugin's directory OpenCode 2.4.2 loads, and in which form `plugins` names the
+- [x] Find which file of the plugin's directory OpenCode 2.4.2 loads, and in which form `plugins` names the
   directory, a path or a `file://` address, by loading the plugin in `./sandbox-dev.sh` with the pin of R14 and
   reading OpenCode's log. The choice has to be one under which OpenCode logs no failure to load the plugin, and under
   which the bell rings at the end of a turn. Record the finding in `record.md` (R10)
-- [ ] Remove `container/harnesses/opencode/bell-plugin.js` and write `container/harnesses/opencode/bell-plugin/` with
+- [x] Remove `container/harnesses/opencode/bell-plugin.js` and write `container/harnesses/opencode/bell-plugin/` with
   the module, and a `package.json` only when the previous task found that OpenCode needs one. Its comment says what
   the old file's said, with the events of OpenCode 2. In `scripts/harnesses/opencode.mjs`, change `sandbox.bell` to
   mount the directory at `/etc/agentrite/bell/opencode-plugin` and to name it in `OPENCODE_CONFIG_CONTENT` under
   `plugins`, in the form the previous task found (R10)
-- [ ] In `tests/sandbox-wrapper.test.mjs` and `tests/agentrite-sandbox.test.mjs`, change what the tests expect of the
+- [x] In `tests/sandbox-wrapper.test.mjs` and `tests/agentrite-sandbox.test.mjs`, change what the tests expect of the
   bell's mount and environment and of the kit's configuration of OpenCode, `"update": "disable"` in the place of
   `"autoupdate": false`, in the file that holds the host's local providers too (R10, R11)
-- [ ] In `container/harnesses/opencode/opencode.json`, replace `"autoupdate": false` with `"update": "disable"`, and
+- [x] In `container/harnesses/opencode/opencode.json`, replace `"autoupdate": false` with `"update": "disable"`, and
   change the comment of `sandbox.updates` in `scripts/harnesses/opencode.mjs` to the new key (R11)
-- [ ] In `container/Dockerfile`, add `ripgrep` to the packages of the base stage and say in the comment above them that
+- [x] In `container/Dockerfile`, add `ripgrep` to the packages of the base stage and say in the comment above them that
   it is there for OpenCode's `grep` tool, which would download it otherwise. Add to a test of the Dockerfile, in
   `tests/bell.test.mjs` or the test that reads the Dockerfile already, that the base stage installs `ripgrep`, and to
   the allowlist's tests that `github.com` is not among the hosts of OpenCode (R12)
-- [ ] Run `npm test`
+- [x] Run `npm test`
 
 Commit point 4: `feature-0123 Ring the bell, turn updating off and give rg to OpenCode 2 in the sandbox`.
 
@@ -288,6 +288,6 @@ directory under it. Each check is logged in `record.md` with the versions it ran
 - [x] `feature-0123 Read the events of OpenCode 2`
 - [x] `feature-0123 Start OpenCode 2 with its role, model and effort`
 - [x] `feature-0123 Install OpenCode 2 in the sandbox and refuse OpenCode 1`
-- [ ] `feature-0123 Ring the bell, turn updating off and give rg to OpenCode 2 in the sandbox`
+- [x] `feature-0123 Ring the bell, turn updating off and give rg to OpenCode 2 in the sandbox`
 - [ ] `feature-0123 Describe OpenCode 2 in the documents`
 - [ ] `feature-0123 Record the checks of OpenCode 2`
