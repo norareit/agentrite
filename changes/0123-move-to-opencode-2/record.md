@@ -194,5 +194,10 @@ timestamp: 2026-11-27T13:24:19Z
   answer, since the sandbox's firewall does not allow the host of that free model and the call ended in a failed TLS
   handshake, which the check does not depend on. The pin was taken out again, and `git status` shows
   `sandbox/compose.project.yml` unchanged
+- 2026-12-06T19:37:33Z [Claude Code, anthropic/claude-opus-5-5] as the implementer, corrected the end-to-end test of C2,
+  which failed now and then: it ended the input of `script` at once after Enter, and it compared what the harness wrote
+  to standard error, which reaches the terminal outside the pipe, in an order that is not fixed. The test now keeps the
+  input open until the command ends and leaves standard error out. It passed 40 runs in a row, and failed with
+  `process.stdout.write` put back. `npm test` passed three times in a row
 
 ## Amendments

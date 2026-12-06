@@ -1065,7 +1065,8 @@ test(
     const { base } = project(testContext);
     // Longer than a pipe holds, so that a write left to finish later would still be waiting.
     const text = 'word '.repeat(20000);
-    const command = `"${process.execPath}" "${script}" run reviewer opencode 0007 --prompt "$TEXT" | cat`;
+    // Standard error goes to the terminal directly and not through the pipe, so it is left out of what is compared.
+    const command = `"${process.execPath}" "${script}" run reviewer opencode 0007 --prompt "$TEXT" 2>/dev/null | cat`;
     const child = spawn('script', ['--quiet', '--return', '--command', command, '/dev/null'], {
       cwd: base,
       env: { PATH: `${join(base, 'bin')}:/usr/bin:/bin`, SHELL: '/bin/sh', TEXT: text },
@@ -1083,15 +1084,22 @@ test(
       child.on('close', () => clearTimeout(timer));
     });
 
+    const closed = new Promise((resolve) => child.on('close', resolve));
     const asked = await Promise.race([asking, timeout]);
-    child.stdin.end('\n');
-    const status = await new Promise((resolve) => child.on('close', resolve));
+    // The input stays open until the command ends, since script would pass its end on to the terminal as an end of
+    // input, which could reach the command before Enter has.
+    child.stdin.write('\n');
+    const status = await closed;
+    child.stdin.end();
 
     assert.equal(asked, 'asked', 'run did not print the line that asks for Enter while it waited');
     assert.equal(status, 0);
     const printed = output.replaceAll('\r\n', '\n');
-    assert.ok(printed.includes(typedPrompt('OpenCode', `${UNIT_PROMPT}\n\n${text}`)));
-    assert.ok(printed.includes(started('opencode', STARTED.opencode([]))));
+    assert.ok(printed.includes(typedPrompt('OpenCode', `${UNIT_PROMPT}\n\n${text}`)), 'the notice is not whole');
+    assert.ok(
+      printed.includes(started('opencode', STARTED.opencode([]))),
+      `the harness did not start: ${printed.slice(-300)}`,
+    );
   },
 );
 
