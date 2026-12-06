@@ -26,8 +26,7 @@ The task, once a release holds the fix:
   starts a terminal client that sends the prompt on `build`
 * Change `COMMANDS.md`, "agentrite run", and `CONTRIBUTING.md`, "Adding a harness", to match
 * Check in a terminal, in the sandbox and on the host, that the prompt given by `--prompt` runs in the role, as
-  OpenCode's
-  database records it
+  OpenCode's database records it
 
 ## Log
 
