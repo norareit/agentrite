@@ -309,5 +309,15 @@ timestamp: 2026-12-04T21:10:00Z
   `.reviews/0134-wrap-markdown-prose/review-2026-12-05T220400Z-openai-gpt-6.2-sol.md`. The full suite reported 2575
   passed, 0 failed and 4 skipped, and `npm run check-changes` passed. The skipped in-image hook and Junie cases were not
   verified. The last fuzz run and its two exact failures were not reproduced.
+- 2026-12-05T22:40:00Z [Claude Code, anthropic/claude-sonnet-5-5] as the specifier, settled the findings of the review
+  of a08817c with the human. S15, a `)` inside the quoted title of a link or an image that lets the title be broken, is
+  to be fixed, and C1, the helper of the judge that can count one unchanged block for two identical ones, is to be
+  fixed. S16, a lazy line of a quote nested in a list whose code span pairs lie across lines, S17, an indented code
+  block after `+ >)<!--`, a bare `9.` and a backslash line, and S18, a list marker followed by five spaces with a quote
+  list and an indented `<a`, are documents that stack unrelated block constructs, and are recorded as outside the
+  supported usage that a new decision of `spec.md` defines. Their fixtures, written as the reviewer wrote them, are
+  ``0.\n    -\n       >\x60\n \x60 ${prose} \x60 \x60\n`` for S16, `+ >)<!--\n    9.\n\\\n\n    - ${prose} s\n` for S17 and
+  `2.     -\n> - ${prose}\n\n    <a\n> - ${prose}\n` for S18, with `prose` as 21 words of `word`. They are not
+  regression tests. The status is `in-progress`
 
 ## Amendments

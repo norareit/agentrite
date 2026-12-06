@@ -178,6 +178,16 @@ are extended, not replaced.
   What is left in `AGENTS.md` is not the rule: it is the command in this repository's form, which is the working tree's,
   and that code, which the command does not wrap, keeps its 120 characters. Without those two facts an agent here runs
   the wrong command or wraps code to nothing. The repository relies on the default width, so 120 is not set twice
+* **The supported usage is documents as people and agents write them.** The command is a tool that a developer runs on
+  the files of their own project, and it has no threat model of hostile input. It is supported for prose, lists, quotes,
+  tables, fences, code spans, links, images and HTML in the layouts that such documents hold. A document that stacks
+  unrelated block constructs at random, such as a bare list marker, a quote, an indented tag and a lazy line in a few
+  lines, is outside it, and so is a document that no reader would write. A requirement that fails only outside the
+  supported usage is not false, by `process.md`. The command must still never damage text in the supported usage, and
+  the judge and the generators of its tests are kept to constructs that such documents hold. Where the generators found
+  a document outside the supported usage, the document is a regression test only where it is a layout that could occur
+  in a real document, and the rest are recorded in `record.md` as outside it. Rejected: reading every combination of
+  block constructs, which three rounds of review and more than a hundred found documents showed to have no end
 * **No dependency of the kit on a Markdown parser library, and one for the tests.** The rules above are a line-based
   reading of the few structures that decide whether a line may be broken. The rule "a line it does not recognise as
   prose is left as it is" makes a construct the reader does not know an unchanged file and not a damaged one. A parser
