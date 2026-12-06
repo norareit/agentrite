@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { chmodSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
@@ -15,6 +15,7 @@ import {
   unitPrompt,
 } from '../scripts/agentrite-run.mjs';
 import { installKit, KIT_ROLES } from './installed-kit.mjs';
+import { skipReason } from './skip-reason.mjs';
 import { temporaryDirectory } from './temporary-directory.mjs';
 
 const script = join(import.meta.dirname, '..', 'scripts', 'agentrite.mjs');
@@ -1050,6 +1051,49 @@ test('run waits for Enter before it starts OpenCode, and leaves the rest of the 
       'read: typed\n',
   );
 });
+
+// `script` of util-linux, which gives a command a pseudo-terminal of its own. That of BSD and macOS takes other
+// arguments.
+const terminalSkip = spawnSync('script', ['--version'], { encoding: 'utf-8' }).stdout?.includes('util-linux')
+  ? false
+  : skipReason('needs script of util-linux, which the host lacks');
+
+test(
+  'with a terminal for its input and a pipe for its output, run has printed all it asks before it waits',
+  { skip: terminalSkip },
+  async (testContext) => {
+    const { base } = project(testContext);
+    // Longer than a pipe holds, so that a write left to finish later would still be waiting.
+    const text = 'word '.repeat(20000);
+    const command = `"${process.execPath}" "${script}" run reviewer opencode 0007 --prompt "$TEXT" | cat`;
+    const child = spawn('script', ['--quiet', '--return', '--command', command, '/dev/null'], {
+      cwd: base,
+      env: { PATH: `${join(base, 'bin')}:/usr/bin:/bin`, SHELL: '/bin/sh', TEXT: text },
+    });
+    let output = '';
+    // Enter is given only once the line that asks for it has arrived, and never without it.
+    const asking = new Promise((resolve) => {
+      child.stdout.on('data', (chunk) => {
+        output += chunk;
+        if (output.includes('Press Enter to start OpenCode.')) resolve('asked');
+      });
+    });
+    const timeout = new Promise((resolve) => {
+      const timer = setTimeout(() => resolve('timeout'), 10000);
+      child.on('close', () => clearTimeout(timer));
+    });
+
+    const asked = await Promise.race([asking, timeout]);
+    child.stdin.end('\n');
+    const status = await new Promise((resolve) => child.on('close', resolve));
+
+    assert.equal(asked, 'asked', 'run did not print the line that asks for Enter while it waited');
+    assert.equal(status, 0);
+    const printed = output.replaceAll('\r\n', '\n');
+    assert.ok(printed.includes(typedPrompt('OpenCode', `${UNIT_PROMPT}\n\n${text}`)));
+    assert.ok(printed.includes(started('opencode', STARTED.opencode([]))));
+  },
+);
 
 test('run exits with the status the harness exited with', (testContext) => {
   const { agentrite } = project(testContext);

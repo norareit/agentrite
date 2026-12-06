@@ -174,5 +174,11 @@ timestamp: 2026-11-27T13:24:19Z
   Ran `npm test`: 2597 passed, none failed, four skipped. The change check, whitespace check and Markdown wrapping
   check passed. Did not independently repeat the live OpenCode 2 sandbox, authenticated model, or interactive host
   checks
+- 2026-12-06T19:22:12Z [Claude Code, anthropic/claude-opus-5-5] as the implementer, took C2 of
+  `review-2026-12-06T191724Z.md` on the human's decision: the command `run` writes what it prints before the wait for
+  Enter whole to standard output before it waits, since a write of `process.stdout` to a pipe, with a terminal on
+  standard input, was left at 65536 bytes while it waited. An end-to-end test in a pseudo-terminal of `script`, with the
+  output piped, gives Enter only once the line that asks for it has arrived; it failed before the change and passes
+  after it. `npm test` passed
 
 ## Amendments

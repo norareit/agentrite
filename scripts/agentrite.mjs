@@ -1996,7 +1996,7 @@ function run(root, { role, harness, unit, text, ...start }) {
     environment: process.env,
   });
   if (typed !== undefined) {
-    process.stdout.write(typedPromptNotice(harnessNamed(harness).title, typed));
+    writeOut(typedPromptNotice(harnessNamed(harness).title, typed));
     readLine();
   }
 
@@ -2008,6 +2008,31 @@ function run(root, { role, harness, unit, text, ...start }) {
   }
   // A harness that a signal ended has no status of its own to hand on.
   return result.status ?? 1;
+}
+
+/** Waits a little, for a pipe that is not ready yet. */
+function pause() {
+  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 50);
+}
+
+/**
+ * Writes `text` to standard output whole before it returns. A write of `process.stdout` to a pipe may be left to
+ * finish later, which a wait for input that blocks would hold back, so the developer would not see what is asked.
+ *
+ * @param {string} text
+ */
+function writeOut(text) {
+  const bytes = Buffer.from(text);
+  let written = 0;
+  while (written < bytes.length) {
+    try {
+      written += writeSync(1, bytes, written);
+    } catch (error) {
+      // A non-blocking pipe that is full is waited on until its reader takes some.
+      if (!(error instanceof Error && 'code' in error && error.code === 'EAGAIN')) throw error;
+      pause();
+    }
+  }
 }
 
 /**
@@ -2025,7 +2050,7 @@ function readLine() {
       if (error instanceof Error && 'code' in error && (error.code === 'EOF' || error.code === 'EIO')) return;
       // A non-blocking input that has nothing yet is waited on, a little at a time, rather than taken for its end.
       if (error instanceof Error && 'code' in error && error.code === 'EAGAIN') {
-        Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 50);
+        pause();
         continue;
       }
       throw error;
