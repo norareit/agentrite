@@ -1,6 +1,6 @@
 ---
 kind: task
-status: draft
+status: approved
 timestamp: 2026-12-04T18:34:51Z
 ---
 
@@ -27,5 +27,6 @@ The work:
 
 - 2026-12-04T18:34:51Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, wrote the record. The status is
   `draft`
+- 2026-12-06T16:28:51Z [human] approved the record. The status is `approved`
 
 ## Amendments
