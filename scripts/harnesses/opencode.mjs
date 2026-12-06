@@ -99,7 +99,8 @@ const OPENCODE_TOOLS = { shell: 'shell', paths: ['path'] };
 // The error OpenCode gives a call it refused for lack of permission. It has no field of its own for a refusal, so this
 // text is the only thing that tells a refused call from one that failed otherwise.
 const OPENCODE_REFUSAL =
-  'This non-interactive run cannot ask the user for permission, so the request was rejected. Continue without this action.';
+  'This non-interactive run cannot ask the user for permission, so the request was rejected. ' +
+  'Continue without this action.';
 
 /**
  * What OpenCode makes known in one line of its JSON events: a text, or a tool call, which it prints once the call

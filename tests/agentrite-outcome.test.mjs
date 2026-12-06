@@ -639,7 +639,8 @@ test('claude: the refused calls are those of permission_denials of every result 
 
 test('opencode: the refused calls are the tool_use events that failed with the error of a rejected permission', () => {
   const rejected =
-    'This non-interactive run cannot ask the user for permission, so the request was rejected. Continue without this action.';
+    'This non-interactive run cannot ask the user for permission, so the request was rejected. ' +
+  'Continue without this action.';
   const used = (tool, state) => opencodeLine('tool_use', { type: 'tool', tool, state });
   const printed = [
     opencodeLine('step_start', { type: 'step-start' }),

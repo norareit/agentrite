@@ -2014,7 +2014,8 @@ function claudeRefusing(response, denials) {
 }
 
 const OPENCODE_REFUSAL =
-  'This non-interactive run cannot ask the user for permission, so the request was rejected. Continue without this action.';
+  'This non-interactive run cannot ask the user for permission, so the request was rejected. ' +
+  'Continue without this action.';
 
 // What OpenCode prints for a call of `tool` that it refused for lack of permission.
 function opencodeRefused(tool, input) {

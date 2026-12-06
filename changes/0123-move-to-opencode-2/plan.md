@@ -193,7 +193,7 @@ Commit point 3: `feature-0123 Install OpenCode 2 in the sandbox and refuse OpenC
   `plugins` (R10)
 - [x] In `tests/agentrite-harness.test.mjs`, change the test that `container/harnesses/` holds the files each harness
   mounts so that a mount of a directory accounts for every file under it (R10)
-- [x] Find which file of the plugin's directory OpenCode 2.4.2 loads, and in which form `plugins` names the
+- [ ] Find which file of the plugin's directory OpenCode 2.4.2 loads, and in which form `plugins` names the
   directory, a path or a `file://` address, by loading the plugin in `./sandbox-dev.sh` with the pin of R14 and
   reading OpenCode's log. The choice has to be one under which OpenCode logs no failure to load the plugin, and under
   which the bell rings at the end of a turn. Record the finding in `record.md` (R10)
