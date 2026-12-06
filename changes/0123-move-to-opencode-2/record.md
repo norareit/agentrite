@@ -53,5 +53,10 @@ timestamp: 2026-11-27T13:24:19Z
   `.reviews/0123-move-to-opencode-2/spec-review-2026-11-27T151917Z.md`. Did not run the OpenCode 2 sandbox build or
   the integration checks of requirement 14
 - 2026-11-27T15:25:31Z [human] approved the spec. The status is `approved`
+- 2026-12-06T16:56:23Z [Claude Code, anthropic/claude-opus-5-5] as the planner, wrote `plan.md` against `ab705c2`. Three
+  members are added to the harness contract and `start.effort` takes the model, so that OpenCode's module holds what
+  OpenCode 2 needs. Which file of the bell's plugin directory OpenCode 2 loads is left to a task that finds it in the
+  sandbox. `opencode --agent` in `WORKFLOWS.md`, which OpenCode 2's terminal client refuses, is read under R13 as
+  becoming `npx agentrite run`
 
 ## Amendments
