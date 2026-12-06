@@ -340,6 +340,10 @@ timestamp: 2026-12-04T21:10:00Z
   `d681710`. Finding S15 is in `.reviews/0134-wrap-markdown-prose/review-2026-12-06T010620Z-openai-gpt-6.2-sol.md`.
   The full suite reported 2577 passed, 0 failed and 4 skipped, and `npm run check-changes` passed. The skipped in-image
   hook and Junie cases were not verified here.
-
+- 2026-12-06T01:20:00Z [Claude Code, anthropic/claude-sonnet-5-5] as the specifier, settled the finding of the review
+  of 301c63a with the human. S15, a title that is closed with the closing `)` of its link on the next line, is the third
+  layout of the titles of links that the reviews found. It is settled by a structural rule and a new decision of
+  `spec.md`: once a destination is followed by a title opener, the rest of its paragraph, up to the next blank line, is
+  not broken, whether or not the title or the link closes. The status is `in-progress`
 
 ## Amendments

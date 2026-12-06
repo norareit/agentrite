@@ -178,6 +178,13 @@ are extended, not replaced.
   What is left in `AGENTS.md` is not the rule: it is the command in this repository's form, which is the working tree's,
   and that code, which the command does not wrap, keeps its 120 characters. Without those two facts an agent here runs
   the wrong command or wraps code to nothing. The repository relies on the default width, so 120 is not set twice
+* **After the title of a link, the rest of its paragraph is not broken.** A link or an image whose destination is
+  followed by a title opener, `"`, `'` or `(`, leaves every line after the opener, up to the next blank line, as it is,
+  whether or not the title or the link closes on that line. A title can hold a `)` and can span lines, and the closing
+  `)` of the link can come on a later line, so the rule that needs no end is the one that cannot be wrong. The cost is
+  that a long line after a titled link is not broken. This is a recorded limitation, and no document of this
+  repository holds a titled link. Rejected: reading each layout of title, which three rounds of review found to have no
+  end
 * **The supported usage is documents as people and agents write them.** The command is a tool that a developer runs on
   the files of their own project, and it has no threat model of hostile input. It is supported for prose, lists, quotes,
   tables, fences, code spans, links, images and HTML in the layouts that such documents hold. A document that stacks
