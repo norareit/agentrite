@@ -193,7 +193,7 @@ Commit point 3: `feature-0123 Install OpenCode 2 in the sandbox and refuse OpenC
   `plugins` (R10)
 - [x] In `tests/agentrite-harness.test.mjs`, change the test that `container/harnesses/` holds the files each harness
   mounts so that a mount of a directory accounts for every file under it (R10)
-- [ ] Find which file of the plugin's directory OpenCode 2.4.2 loads, and in which form `plugins` names the
+- [x] Find which file of the plugin's directory OpenCode 2.4.2 loads, and in which form `plugins` names the
   directory, a path or a `file://` address, by loading the plugin in `./sandbox-dev.sh` with the pin of R14 and
   reading OpenCode's log. The choice has to be one under which OpenCode logs no failure to load the plugin, and under
   which the bell rings at the end of a turn. Record the finding in `record.md` (R10)
@@ -293,28 +293,28 @@ out once the checks are done, and with a log directory of the sandbox of its own
 `XDG_DATA_HOME` pointed at a scratch directory for the starts of `./sandbox-dev.sh`, since the wrapper puts the log
 directory under it. Each check is logged in `record.md` with the versions it ran with (R14).
 
-- [ ] Before the pin, a start of `./sandbox-dev.sh` with `OPENCODE_VERSION: 1.19.6` in `sandbox/compose.project.yml`
+- [x] Before the pin, a start of `./sandbox-dev.sh` with `OPENCODE_VERSION: 1.19.6` in `sandbox/compose.project.yml`
   is refused before anything is built, with the message of R3
-- [ ] `npx agentrite orchestrate` with a definition of one step in OpenCode on a model with an effort, whose prompt has
+- [x] `npx agentrite orchestrate` with a definition of one step in OpenCode on a model with an effort, whose prompt has
   it call the shell and read a file, run with `--follow`: the followed output shows the call of the shell and the path
   of the file
-- [ ] A run whose step is stopped for the human and resumed: the step is resumed with its session, as OpenCode's
+- [x] A run whose step is stopped for the human and resumed: the step is resumed with its session, as OpenCode's
   database records it
-- [ ] A run without `--skip-permissions` whose step makes a call that OpenCode refuses: the run ends, and its stop
+- [x] A run without `--skip-permissions` whose step makes a call that OpenCode refuses: the run ends, and its stop
   reports the call
-- [ ] A run whose step names an unknown model: the run reports OpenCode's error, `Model unavailable: ...`
-- [ ] `agentrite run` with `--model <model>#high --effort low` exits 2; an interactive start with
+- [x] A run whose step names an unknown model: the run reports OpenCode's error, `Model unavailable: ...`
+- [x] `agentrite run` with `--model <model>#high --effort low` exits 2; an interactive start with
   `OPENCODE_CONFIG_CONTENT=[]` exits 1 and starts no OpenCode; a headless start with it starts OpenCode
-- [ ] The terminal client started by `npx agentrite run` in a role of the project's, with a model, an effort and
+- [x] The terminal client started by `npx agentrite run` in a role of the project's, with a model, an effort and
   `--skip-permissions`, in the sandbox: the session runs in that role, on that model and variant, as OpenCode's
   database records them; the prompt the command prints, given as the first message, runs in that role; the colours are
   right; the bell rings when a turn ends; a login holds into a new container. The human makes the checks of the colours
   and the bell, or the record says who made them
-- [ ] The terminal client started by `npx agentrite run` on the host, with OpenCode 2 installed in a scratch
+- [x] The terminal client started by `npx agentrite run` on the host, with OpenCode 2 installed in a scratch
   directory and the home and the XDG directories of its runs pointed at a scratch directory, in a role, with a model
   and an effort, as OpenCode's database records them
-- [ ] The pin is taken out of `sandbox/compose.project.yml`, and `git status` shows the file unchanged
-- [ ] `npm test` and `npm run check-changes` pass
+- [x] The pin is taken out of `sandbox/compose.project.yml`, and `git status` shows the file unchanged
+- [x] `npm test` and `npm run check-changes` pass
 
 ## Commit Points
 
@@ -324,4 +324,4 @@ directory under it. Each check is logged in `record.md` with the versions it ran
 - [x] `feature-0123 Ring the bell, turn updating off and give rg to OpenCode 2 in the sandbox`
 - [x] `feature-0123 Describe OpenCode 2 in the documents`
 - [x] `feature-0123 Have the developer give an interactive start of OpenCode its prompt`
-- [ ] `feature-0123 Record the checks of OpenCode 2`
+- [x] `feature-0123 Record the checks of OpenCode 2`

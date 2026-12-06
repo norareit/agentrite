@@ -135,5 +135,39 @@ timestamp: 2026-11-27T13:24:19Z
   `--prompt`, and the command `run`, which prints the prompt and reads its standard input up to a line break before it
   starts such a harness, so that what follows is the harness's. A start whose command is not on the PATH prints the
   prompt and waits before it is refused, as the spawn finds that out. `npm test` passed, 2597 tests
+- 2026-12-06T19:10:44Z [Claude Code, anthropic/claude-opus-5-5] as the implementer, found for R10, with OpenCode 2.4.5
+  in `./sandbox-dev.sh`, that `plugins` naming the plugin's directory by its plain path,
+  `/etc/agentrite/bell/opencode-plugin`, loads it: OpenCode's log has 21 lines of `loading plugin` with the entrypoint
+  `file:///etc/agentrite/bell/opencode-plugin/index.js` and no failure to load it, so the directory needs no
+  `package.json`. The human heard the bell ring at the end of a turn
+- 2026-12-06T19:10:44Z [Claude Code, anthropic/claude-opus-5-5] as the implementer, made the checks of R14 with OpenCode
+  2.4.5 in `./sandbox-dev.sh`, on Docker 28.4.0, with a log directory of its own under a scratch `XDG_DATA_HOME`, on a
+  scratch unit of a scratch clone of this repository, since the orchestrator starts no run of a unit that is
+  `in-progress`. A pin of `OPENCODE_VERSION: 1.19.6` was refused with the message of R3 before anything was built, exit
+  1. An orchestrated step of the reviewer on `openai/gpt-6.2-sol` with the effort `low`, run with `--follow`, showed the
+  call of the shell and the path of the file it read, exit 0. A step that stopped for the human was resumed in the same
+  session, which OpenCode's database records as `reviewer`, `gpt-6.2-sol` and `low`, and which still knew a word given
+  before the stop. A step without `--skip-permissions` whose call of the shell a rule of the clone's made OpenCode
+  refuse ended the run, exit 3, with the calls reported in its stop. A step on `openai/no-such-model` ended the run with
+  `Model unavailable: openai/no-such-model`, exit 3
+- 2026-12-06T19:10:44Z [Claude Code, anthropic/claude-opus-5-5] as the implementer, checked the refusals of R5 with
+  OpenCode 2.4.5 in `./sandbox-dev.sh`: `--model openai/gpt-6.2-sol#high --effort low` exits 2; an interactive start
+  with `OPENCODE_CONFIG_CONTENT=[]` exits 1 and starts no OpenCode; a headless start with it starts OpenCode, which a
+  stand-in on the PATH showed with the content unchanged
+- 2026-12-06T19:10:44Z [Claude Code, anthropic/claude-opus-5-5] as the implementer, checked the terminal client started
+  by `npx agentrite run reviewer opencode` with `--model openai/gpt-6.2-sol --effort low --skip-permissions` in
+  `./sandbox-dev.sh` with OpenCode 2.4.5, at `209d5e4`: the command printed the prompt and waited for Enter, and the
+  prompt the human gave as the first message ran in the session `ses_db33e945cffeZNnuyVOkD3gR5R`, which OpenCode's
+  database records as `reviewer`, `gpt-6.2-sol` and `low`. The human checked that the colours are right and that the
+  bell rang when a turn ended. A login with ChatGPT held into a new container. Before the correction of the spec, the
+  same start with `--prompt` ran its prompt on `build`, with OpenCode 2.4.2 and 2.4.5, in the sandbox and on the host
+- 2026-12-06T19:10:44Z [Claude Code, anthropic/claude-opus-5-5] as the implementer, checked the terminal client started
+  by `npx agentrite run reviewer opencode` on the host, at `209d5e4`, with OpenCode 2.4.5 installed in a scratch
+  directory, the home and the XDG directories pointed at a scratch directory, Node 26.9.0, and `--model
+  opencode/deepseek-v4.1-flash-free --effort high --skip-permissions`: the prompt the human gave as the first message
+  ran in the session `ses_db33cc4f2ffeRBxgmbneZssylr`, which OpenCode's database records as `reviewer`,
+  `deepseek-v4.1-flash-free` and `high`
+- 2026-12-06T19:10:44Z [Claude Code, anthropic/claude-opus-5-5] as the implementer, took the pin out of
+  `sandbox/compose.project.yml`, which `git status` shows unchanged. `npm test` and `npm run check-changes` passed
 
 ## Amendments
