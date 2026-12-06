@@ -341,3 +341,15 @@ test('the Markdown files of this repository are left as they are when given back
     assert.equal(wrapMarkdown(once, 120), once, name);
   }
 });
+
+test('a title opened after a destination protects its lines up to the blank line, whatever it holds', () => {
+  for (const [opener, closer] of [['"', '"'], ["'", "'"], ['(', ')']]) {
+    const first = `See [word](/docs ${opener}Step 2) Review`;
+    const continuation = `Use this checklist ${PROSE}${closer}).`;
+    const document = `${first}\n${continuation}\n\n${PROSE}\n`;
+    const wrapped = wrap(document, 100).split('\n');
+    assert.deepEqual(wrapped.slice(0, 2), [first, continuation]);
+    assert.ok(wrapped.slice(3).every((line) => line.length <= 100), 'the paragraph after the blank line is broken');
+    assert.ok(wrapped.length > 5);
+  }
+});

@@ -331,7 +331,7 @@ function destinationEnd(text, at) {
   let index = at + 2;
   while (text[index] === ' ') index += 1;
   const titled = titledDestinationEnd(text, index);
-  if (titled !== -1) return { end: titled, unclosed: false };
+  if (titled !== null) return titled;
   if (text[index] === '<') index = angleDestinationEnd(text, index);
   for (; index < text.length; index += 1) {
     if (text[index] === '\\') index += 1;
@@ -343,33 +343,34 @@ function destinationEnd(text, at) {
 
 /**
  * Where a link or image ends whose destination, then a title in double quotes, single quotes or parentheses, then the
- * closing parenthesis start at `start`, as CommonMark reads them, so that a `)` inside the title does not end it. -1
- * when it has no title or is not written so.
+ * closing parenthesis start at `start`, as CommonMark reads them, so that a `)` inside the title does not end it. A
+ * title not closed on its line may go on in the next, so it is left open like any construct not closed on its line.
+ * null when it has no title or is not written so.
  */
 function titledDestinationEnd(text, start) {
   let index = start;
   if (text[index] === '<') {
     const angleEnd = angleDestinationEnd(text, index);
-    if (angleEnd === index) return -1;
+    if (angleEnd === index) return null;
     index = angleEnd;
   } else {
     let depth = 0;
     while (index < text.length && !/\s/.test(text[index])) {
       if (text[index] === '\\') index += 1;
       else if (text[index] === '(') depth += 1;
-      else if (text[index] === ')' && depth-- === 0) return -1;
+      else if (text[index] === ')' && depth-- === 0) return null;
       index += 1;
     }
   }
   const destinationEnd = index;
   while (text[index] === ' ') index += 1;
   const closer = { '"': '"', "'": "'", '(': ')' }[text[index]];
-  if (closer === undefined || index === destinationEnd) return -1;
+  if (closer === undefined || index === destinationEnd) return null;
   for (index += 1; index < text.length && text[index] !== closer; index += 1) if (text[index] === '\\') index += 1;
-  if (index >= text.length) return -1;
+  if (index >= text.length) return { end: text.length, unclosed: true };
   index += 1;
   while (text[index] === ' ') index += 1;
-  return text[index] === ')' ? index + 1 : -1;
+  return text[index] === ')' ? { end: index + 1, unclosed: false } : null;
 }
 
 /**
