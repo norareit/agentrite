@@ -115,5 +115,10 @@ timestamp: 2026-11-27T13:24:19Z
   `.reviews/0123-move-to-opencode-2/review-2026-12-06T173556Z.md`: it confirms `P1` and `C1` as corrected and holds
   `S1` open, with no new finding. Nothing was changed in this round, since `S1` needs Docker and a model that
   answers, which this session lacks. The status stays `in-progress`
+- 2026-12-06T17:38:48Z [OpenCode, openai/gpt-6.1-sol] as the reviewer, reviewed unit 0123 at `8ca803c` as a delta
+  from `e888ad5`. Returned the outstanding `S1`, with no new findings, in
+  `.reviews/0123-move-to-opencode-2/review-2026-12-06T173825Z.md`. Only the record changed; production and test files
+  are identical to the previous review's tested tree, so the suite was not rerun. The change check, whitespace check
+  and Markdown wrapping check passed. R14's live checks remain unverified
 
 ## Amendments
