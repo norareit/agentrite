@@ -316,7 +316,8 @@ timestamp: 2026-12-04T21:10:00Z
   block after `+ >)<!--`, a bare `9.` and a backslash line, and S18, a list marker followed by five spaces with a quote
   list and an indented `<a`, are documents that stack unrelated block constructs, and are recorded as outside the
   supported usage that a new decision of `spec.md` defines. Their fixtures, written as the reviewer wrote them, are
-  ``0.\n    -\n       >\x60\n \x60 ${prose} \x60 \x60\n`` for S16, `+ >)<!--\n    9.\n\\\n\n    - ${prose} s\n` for S17 and
+  ``0.\n    -\n       >\x60\n \x60 ${prose} \x60 \x60\n`` for S16, `+ >)<!--\n    9.\n\\\n\n    - ${prose} s\n` for S17
+  and
   `2.     -\n> - ${prose}\n\n    <a\n> - ${prose}\n` for S18, with `prose` as 21 words of `word`. They are not
   regression tests. The status is `in-progress`
 
