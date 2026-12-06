@@ -28,5 +28,10 @@ The work:
 - 2026-12-04T18:34:51Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, wrote the record. The status is
   `draft`
 - 2026-12-06T16:28:51Z [human] approved the record. The status is `approved`
+- 2026-12-06T16:34:43Z [Claude Code, anthropic/claude-opus-5-5] as the planner, found that the task needs no plan: it is
+  two changes the record describes in full, a new `.claude/settings.json` and the row of `.claude/` in "What the
+  repository holds besides the package" of `CONTRIBUTING.md`, and both fit the tree. `.claude/settings.json` does not
+  exist yet, is not ignored and is outside the package's `files`, and no script of the kit writes it. The status stays
+  `approved`
 
 ## Amendments
