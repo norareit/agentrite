@@ -169,5 +169,10 @@ timestamp: 2026-11-27T13:24:19Z
   `deepseek-v4.1-flash-free` and `high`
 - 2026-12-06T19:10:44Z [Claude Code, anthropic/claude-opus-5-5] as the implementer, took the pin out of
   `sandbox/compose.project.yml`, which `git status` shows unchanged. `npm test` and `npm run check-changes` passed
+- 2026-12-06T19:17:52Z [OpenCode, openai/gpt-6.2-sol] as the reviewer, reviewed unit 0123 at `d1f04b7` as a delta
+  from `8ca803c`. Returned `S1`, `P2` and `C2` in `.reviews/0123-move-to-opencode-2/review-2026-12-06T191724Z.md`.
+  Ran `npm test`: 2597 passed, none failed, four skipped. The change check, whitespace check and Markdown wrapping
+  check passed. Did not independently repeat the live OpenCode 2 sandbox, authenticated model, or interactive host
+  checks
 
 ## Amendments
