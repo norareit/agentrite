@@ -1,6 +1,6 @@
 ---
 kind: task
-status: approved
+status: in-progress
 timestamp: 2026-12-04T18:34:51Z
 ---
 
@@ -33,5 +33,10 @@ The work:
   repository holds besides the package" of `CONTRIBUTING.md`, and both fit the tree. `.claude/settings.json` does not
   exist yet, is not ignored and is outside the package's `files`, and no script of the kit writes it. The status stays
   `approved`
+- 2026-12-06T16:40:00Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, began the work. The status is
+  `in-progress`
+- 2026-12-06T16:41:00Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, added `.claude/settings.json` with
+  the one `env` entry and changed the row of `.claude/` in `CONTRIBUTING.md`. The task has no plan. The setting's effect
+  on a running session was not checked
 
 ## Amendments

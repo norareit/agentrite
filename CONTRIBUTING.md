@@ -28,7 +28,7 @@ What the package holds is in "What is here" of `README.md`. The repository holds
 | `CLAUDE.md`                   | The bridge that imports the kit's instruction files and `AGENTS.md` into Claude Code |
 | `opencode.json`               | The configuration that loads the kit's instruction files into OpenCode               |
 | `.agentrite/`                 | The list of the instruction files in use, which `refresh` writes                     |
-| `.claude/`                    | The role wrappers for Claude Code, and the `/release` skill                          |
+| `.claude/`                    | The role wrappers for Claude Code, the `/release` skill and the project's settings of Claude Code |
 | `.opencode/`                  | The role wrappers for OpenCode                                                       |
 | `.codex/`                     | The role wrappers for Codex, and the configuration that loads the kit's instructions |
 | `extra-roles/`                | The roles of this repository's own, which are not in the package                     |
