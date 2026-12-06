@@ -209,5 +209,10 @@ timestamp: 2026-11-27T13:24:19Z
   either runs out. With the wait for Enter made endless the test failed after 10 seconds with `run did not end after
   Enter`, and with `process.stdout.write` put back it failed with `run did not print the line that asks for Enter while
   it waited`, neither leaving a process behind. The test passed 20 runs in a row, and `npm test` passed twice
+- 2026-12-06T19:51:23Z [OpenCode, openai/gpt-6.2-sol] as the reviewer, reviewed unit 0123 at `791d4ed` as a delta
+  from `3a2442b`. Returned no new findings in `.reviews/0123-move-to-opencode-2/review-2026-12-06T195049Z.md`.
+  Ran `npm test`: 2598 passed, none failed, four skipped. The targeted terminal test, post-Enter deadline probe,
+  change check, whitespace check and Markdown wrapping check gave the expected results. Did not rerun the live
+  OpenCode 2 sandbox checks
 
 ## Amendments
