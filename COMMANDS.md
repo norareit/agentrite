@@ -332,7 +332,9 @@ What it breaks:
 * A break is made at a single space only. It is not made inside an inline code span, inside the destination of a link
   or an image, inside an autolink, or inside an inline HTML tag, and the spaces there are kept as written. A code span
   that is not closed on its line keeps the spaces after its opening, and the lines after a line that leaves one open
-  are not broken up to the next blank line
+  are not broken up to the next blank line. The same holds after the destination of a link or an image that is followed
+  by a title, in `"`, `'` or `(`, even when the title closes on its line: the rest of its paragraph is left as it is, so
+  a long line there is not broken
 * A break is not made where the next line would start with what Markdown reads as the start of a block: a list marker, a
   `#`, a `>`, a code fence, a table pipe, a thematic break, a setext underline or an HTML tag. Nor is one made after a
   backslash, which would make a hard break, or so that the first part would read as a heading or a thematic break. The

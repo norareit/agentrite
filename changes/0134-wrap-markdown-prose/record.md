@@ -359,5 +359,9 @@ timestamp: 2026-12-04T21:10:00Z
   `301c63a`. Finding P3 is in `.reviews/0134-wrap-markdown-prose/review-2026-12-06T011612Z-openai-gpt-6.2-sol.md`.
   The full suite reported 2578 passed, 0 failed and 4 skipped, and `npm run check-changes` passed. The skipped in-image
   hook and Junie cases were not verified here.
+- 2026-12-06T01:40:00Z [Claude Code, anthropic/claude-sonnet-5-5] as the specifier, settled P3 of the review of
+  0730be6 with the human: `plan.md` now says that a title opener after the destination of a link or an image protects
+  the rest of the paragraph at once, and `COMMANDS.md` says that a long line after a titled link is not broken. The
+  status is `in-progress`
 
 ## Amendments

@@ -44,7 +44,9 @@ line based, with no parser dependency, as the spec decides, and it reads no cont
   destination
   in angle brackets may hold spaces and `)` and ends at its `>`, and a tag is read by its quotes, so a `>` inside a
   quoted attribute value does not end it. A code span, a destination, a tag or a comment that is not closed on its line
-  blocks the rest of it and keeps the lines after it up to a blank line, as an open code span does. It is no
+  blocks the rest of it and keeps the lines after it up to a blank line, as an open code span does. So does a title
+  opener, `"`, `'` or `(`, after the destination of a link or an image, at once and whether or not the title or the link
+  closes on that line, since the end of a title cannot be told without reading it in every layout. It is no
   break where the next line would start with a list marker, `#`, `>`, a fence, `|`, a run of `-`, `=`, `_` or `*`, or
   `<`, nor after a backslash, nor so that the first part would be a lone `#`, setext underline or thematic break
   (R9). Trailing spaces and a trailing backslash stay on the last part (R10)
