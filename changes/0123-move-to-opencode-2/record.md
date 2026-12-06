@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: approved
+status: in-progress
 timestamp: 2026-11-27T13:24:19Z
 ---
 
@@ -58,5 +58,7 @@ timestamp: 2026-11-27T13:24:19Z
   OpenCode 2 needs. Which file of the bell's plugin directory OpenCode 2 loads is left to a task that finds it in the
   sandbox. `opencode --agent` in `WORKFLOWS.md`, which OpenCode 2's terminal client refuses, is read under R13 as
   becoming `npx agentrite run`
+- 2026-12-06T17:30:00Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, began the work on the branch
+  `feature-0123-move-to-opencode-2`. The status is `in-progress`
 
 ## Amendments

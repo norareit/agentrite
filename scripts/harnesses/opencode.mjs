@@ -94,11 +94,12 @@ function readOpencode(stdout) {
   return { response: parts.size === 0 ? undefined : [...parts.values()].join('\n\n'), session };
 }
 
-const OPENCODE_TOOLS = { shell: 'bash', paths: ['filePath'] };
+const OPENCODE_TOOLS = { shell: 'shell', paths: ['path'] };
 
 // The error OpenCode gives a call it refused for lack of permission. It has no field of its own for a refusal, so this
 // text is the only thing that tells a refused call from one that failed otherwise.
-const OPENCODE_REFUSAL = 'The user rejected permission to use this specific tool call.';
+const OPENCODE_REFUSAL =
+  'This non-interactive run cannot ask the user for permission, so the request was rejected. Continue without this action.';
 
 /**
  * What OpenCode makes known in one line of its JSON events: a text, or a tool call, which it prints once the call
@@ -135,16 +136,16 @@ function refusedOpencode(stdout) {
 }
 
 /**
- * The text of one `error` event, as OpenCode itself words it: the `message` of the error's `data` when it has one, the
- * `name` of the error otherwise, and the JSON of the error when it has neither.
+ * The text of one `error` event, as OpenCode itself words it: the `message` of the error when it has one, its `type`
+ * otherwise, and the JSON of the error when it has neither.
  *
  * @param {unknown} error
  * @returns {string}
  */
 function errorText(error) {
   if (!isRecord(error)) return JSON.stringify(error) ?? '';
-  if (isRecord(error.data) && 'message' in error.data) return String(error.data.message);
-  if ('name' in error) return String(error.name);
+  if ('message' in error) return String(error.message);
+  if ('type' in error) return String(error.type);
   return JSON.stringify(error);
 }
 

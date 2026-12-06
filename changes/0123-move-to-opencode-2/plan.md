@@ -78,21 +78,21 @@ plugin of OpenCode 1 ran it from beside itself (R10).
 
 ### Reading a headless run
 
-- [ ] In `tests/agentrite-outcome.test.mjs`, change the events of OpenCode that the tests of `follow` and `refused`
+- [x] In `tests/agentrite-outcome.test.mjs`, change the events of OpenCode that the tests of `follow` and `refused`
   build to OpenCode 2's: the shell as `shell`, the path of a tool of files as `path`, and the error of a refusal as
   `This non-interactive run cannot ask the user for permission, so the request was rejected. Continue without this
   action.` Add that a `tool_use` of `shell` with a `description` is followed with that description, that a `read`
   with `path` is followed with the path, and that a call whose `state.error` is OpenCode 1's text is not a refused
   call (R7, R8)
-- [ ] In the same file, add the cases of `errors` for an `error` event with `error.message` and `error.type`, which
+- [x] In the same file, add the cases of `errors` for an `error` event with `error.message` and `error.type`, which
   gives the message; with `error.type` alone, which gives the type; and with neither, which gives the JSON of the
   error. An event of OpenCode 1's shape, `error.data.message` and `error.name`, gives its JSON (R9)
-- [ ] In `tests/agentrite-orchestrate.test.mjs`, change the events of OpenCode that the tests of a run write, the
+- [x] In `tests/agentrite-orchestrate.test.mjs`, change the events of OpenCode that the tests of a run write, the
   fake harness's among them, to the shell as `shell`, the path as `path` and the refusal as OpenCode 2's, and the
   lines they expect to match (R7, R8)
-- [ ] In `scripts/harnesses/opencode.mjs`, set `OPENCODE_TOOLS` to `{ shell: 'shell', paths: ['path'] }`,
+- [x] In `scripts/harnesses/opencode.mjs`, set `OPENCODE_TOOLS` to `{ shell: 'shell', paths: ['path'] }`,
   `OPENCODE_REFUSAL` to OpenCode 2's text, and `errorText` to the rule of R9, with their comments (R7, R8, R9)
-- [ ] Run `npm test`
+- [x] Run `npm test`
 
 Commit point 1: `feature-0123 Read the events of OpenCode 2`.
 
@@ -285,7 +285,7 @@ directory under it. Each check is logged in `record.md` with the versions it ran
 
 ## Commit Points
 
-- [ ] `feature-0123 Read the events of OpenCode 2`
+- [x] `feature-0123 Read the events of OpenCode 2`
 - [ ] `feature-0123 Start OpenCode 2 with its role, model and effort`
 - [ ] `feature-0123 Install OpenCode 2 in the sandbox and refuse OpenCode 1`
 - [ ] `feature-0123 Ring the bell, turn updating off and give rg to OpenCode 2 in the sandbox`

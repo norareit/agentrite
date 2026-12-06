@@ -1381,14 +1381,14 @@ test('calls OpenCode makes known in the reverse of the order made are printed as
     JSON.stringify({
       type: 'tool_use',
       timestamp: Date.UTC(2026, 9, 22, 17, 12, second),
-      part: { type: 'tool', tool: 'bash', state: { status: 'completed', input: { command } } },
+      part: { type: 'tool', tool: 'shell', state: { status: 'completed', input: { command } } },
     });
   /** @type {string[]} */ const written = [];
   const print = followPrinter((text) => written.push(text));
   for (const line of [ended(7, 'true'), ended(9, 'sleep 2')]) {
     print(timedItems(opencodeHarness.headless.follow(line), Date.now));
   }
-  assert.equal(written.join(''), `${dim('17:12:07 → bash true')}\n${dim('17:12:09 → bash sleep 2')}\n`);
+  assert.equal(written.join(''), `${dim('17:12:07 → shell true')}\n${dim('17:12:09 → shell sleep 2')}\n`);
 });
 
 test('callLabel cuts a command to its first 100 code points, splitting no character', () => {
@@ -2013,9 +2013,12 @@ function claudeRefusing(response, denials) {
     .join('');
 }
 
+const OPENCODE_REFUSAL =
+  'This non-interactive run cannot ask the user for permission, so the request was rejected. Continue without this action.';
+
 // What OpenCode prints for a call of `tool` that it refused for lack of permission.
 function opencodeRefused(tool, input) {
-  const state = { status: 'error', input, error: 'The user rejected permission to use this specific tool call.' };
+  const state = { status: 'error', input, error: OPENCODE_REFUSAL };
   const part = { messageID: 'msg_1', sessionID: 'ses_test', id: 'prt_t', type: 'tool', tool, state };
   return `${JSON.stringify({ type: 'tool_use', sessionID: 'ses_test', part })}\n`;
 }
@@ -2687,8 +2690,8 @@ test('a stopping ask again of OpenCode names the call refused before it, then it
   const { agentrite, answer, calls } = project(testContext);
   answerDefault(answer, [{}, {}]);
   const start = { type: 'step_start', sessionID: 'ses_test', part: { messageID: 'msg_1', id: 'prt_0' } };
-  answer(3, `${JSON.stringify(start)}\n${opencodeRefused('edit', { filePath: 'review.md' })}`);
-  answer(4, `${opencodeRefused('bash', { command: 'npm test' })}${opencodePrinted(NEEDS_HUMAN)}`);
+  answer(3, `${JSON.stringify(start)}\n${opencodeRefused('edit', { path: 'review.md' })}`);
+  answer(4, `${opencodeRefused('shell', { command: 'npm test' })}${opencodePrinted(NEEDS_HUMAN)}`);
 
   const result = agentrite('orchestrate', '0029');
 
@@ -2698,7 +2701,7 @@ test('a stopping ask again of OpenCode names the call refused before it, then it
     'Step 3 stopped the run: its outcome is needs-human.',
     'The harness refused 2 tool calls for lack of permission:',
     '  edit review.md',
-    '  bash npm test',
+    '  shell npm test',
   ]);
 });
 
@@ -3318,7 +3321,7 @@ function opencodeFollowed(response) {
     event('step_start', 1, 'msg_1', { type: 'step-start' }),
     event('reasoning', 2, 'msg_1', { type: 'reasoning', text: 'REASONING' }),
     event('text', 3, 'msg_1', { type: 'text', text: 'I will read the diff.' }),
-    event('tool_use', 4, 'msg_1', call('bash', { command: 'git diff', description: 'Show the diff' })),
+    event('tool_use', 4, 'msg_1', call('shell', { command: 'git diff', description: 'Show the diff' })),
     event('tool_use', 5, 'msg_1', call('todowrite', { todos: [] })),
     event('step_finish', 6, 'msg_1', { type: 'step-finish', reason: 'tool-calls' }),
     event('step_start', 7, 'msg_2', { type: 'step-start' }),
@@ -3379,7 +3382,7 @@ test(
         '',
         '15:00:03 I will read the diff.',
         '',
-        dim('15:00:04 → bash Show the diff'),
+        dim('15:00:04 → shell Show the diff'),
         dim('15:00:05 → todowrite'),
         '',
         `15:00:08 ${REVIEWED.replace(/\n+$/, '')}`,
@@ -3513,7 +3516,7 @@ test('the followed file of each step holds its messages and calls, with --follow
   ];
   const reviewer = [
     { time: '2026-10-22T15:00:03Z', kind: 'text', text: 'I will read the diff.' },
-    { time: '2026-10-22T15:00:04Z', kind: 'call', tool: 'bash', label: 'Show the diff' },
+    { time: '2026-10-22T15:00:04Z', kind: 'call', tool: 'shell', label: 'Show the diff' },
     { time: '2026-10-22T15:00:05Z', kind: 'call', tool: 'todowrite', label: null },
     { time: '2026-10-22T15:00:08Z', kind: 'text', text: REVIEWED },
   ];
@@ -5191,8 +5194,8 @@ const CLAUDE_FAILED = [
   .map((event) => `${JSON.stringify(event)}\n`)
   .join('');
 const OPENCODE_FAILED = [
-  { type: 'error', error: { name: 'APIError', data: { message: 'stub: Internal server error', statusCode: 500 } } },
-  { type: 'error', error: { name: 'APIError', data: { message: 'stub: usage limit reached', statusCode: 429 } } },
+  { type: 'error', error: { type: 'provider.no-route', message: 'stub: Internal server error' } },
+  { type: 'error', error: { type: 'provider.rate-limit', message: 'stub: usage limit reached' } },
 ]
   .map((event) => `${JSON.stringify(event)}\n`)
   .join('');

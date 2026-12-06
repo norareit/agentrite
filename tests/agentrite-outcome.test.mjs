@@ -566,16 +566,16 @@ test('opencode: a text event gives its text, and a tool_use event its call, at t
   ]);
   const call = (tool, fields) => [{ kind: 'call', time: 1792687180271, tool, ...NO_CALL, ...fields }];
   assert.deepEqual(
-    opencodeHarness.headless.follow(opencodeCall('bash', { command: 'npm test', description: 'Run the tests' })),
-    call('bash', { description: 'Run the tests', command: 'npm test' }),
+    opencodeHarness.headless.follow(opencodeCall('shell', { command: 'npm test', description: 'Run the tests' })),
+    call('shell', { description: 'Run the tests', command: 'npm test' }),
   );
   assert.deepEqual(
-    opencodeHarness.headless.follow(opencodeCall('read', { filePath: '/work/a.mjs' })),
+    opencodeHarness.headless.follow(opencodeCall('read', { path: '/work/a.mjs' })),
     call('read', { path: '/work/a.mjs' }),
   );
   assert.deepEqual(
     opencodeHarness.headless.follow(opencodeCall('grep', { pattern: 'follow', path: '/work' })),
-    call('grep', { pattern: 'follow' }),
+    call('grep', { pattern: 'follow', path: '/work' }),
   );
   assert.deepEqual(
     opencodeHarness.headless.follow(opencodeCall('task', { description: 'Look around' })),
@@ -638,21 +638,27 @@ test('claude: the refused calls are those of permission_denials of every result 
 });
 
 test('opencode: the refused calls are the tool_use events that failed with the error of a rejected permission', () => {
-  const rejected = 'The user rejected permission to use this specific tool call.';
+  const rejected =
+    'This non-interactive run cannot ask the user for permission, so the request was rejected. Continue without this action.';
   const used = (tool, state) => opencodeLine('tool_use', { type: 'tool', tool, state });
   const printed = [
     opencodeLine('step_start', { type: 'step-start' }),
     opencodeLine('text', { type: 'text', text: 'I will write it.' }),
     'not json',
-    used('edit', { status: 'error', input: { filePath: '/work/hello.txt' }, error: rejected }),
-    used('read', { status: 'completed', input: { filePath: '/work/a.mjs' } }),
-    used('read', { status: 'error', input: { filePath: '/work/b.mjs' }, error: 'File not found: /work/b.mjs' }),
-    used('bash', { status: 'error', input: { command: 'npm test', description: 'Run the tests' }, error: rejected }),
+    used('edit', { status: 'error', input: { path: '/work/hello.txt' }, error: rejected }),
+    used('read', { status: 'completed', input: { path: '/work/a.mjs' } }),
+    used('read', { status: 'error', input: { path: '/work/b.mjs' }, error: 'File not found: /work/b.mjs' }),
+    used('read', {
+      status: 'error',
+      input: { path: '/work/c.mjs' },
+      error: 'The user rejected permission to use this specific tool call.',
+    }),
+    used('shell', { status: 'error', input: { command: 'npm test', description: 'Run the tests' }, error: rejected }),
     opencodeLine('step_finish', { type: 'step-finish', reason: 'stop' }),
   ].join('\n');
   assert.deepEqual(opencodeHarness.headless.refused(printed), [
     refusedCall('edit', { path: '/work/hello.txt' }),
-    refusedCall('bash', { description: 'Run the tests', command: 'npm test' }),
+    refusedCall('shell', { description: 'Run the tests', command: 'npm test' }),
   ]);
   assert.deepEqual(opencodeHarness.headless.refused(''), []);
 });
@@ -725,7 +731,7 @@ test('codex: nothing is refused of any run', () => {
   }
 });
 
-// Unit 0110, R1 and R13: the errors that ended a step, as Claude Code 2.1.327, OpenCode 1.19.6 and Codex 0.167.0
+// Unit 0110, R1 and R13: the errors that ended a step, as Claude Code 2.1.327, OpenCode 2.4.2 and Codex 0.167.0
 // printed them on 2026-11-18, each pointed at a local server that answered with a status of 500 or 429, or with 500
 // before a valid answer. The fields the readers do not use are left out.
 
@@ -786,25 +792,30 @@ test('claude: an error it recovered from, one of an earlier turn and one of a to
 const OPENCODE_500 = {
   type: 'error',
   sessionID: 'ses_e106f0531ffespk7j7A10c4abU',
-  error: { name: 'APIError', data: { message: 'stub: Internal server error', statusCode: 500, isRetryable: true } },
+  error: { type: 'provider.no-route', message: 'stub: Internal server error' },
 };
 const OPENCODE_429 = {
   type: 'error',
   sessionID: 'ses_e106ee3f1ffeD3vtznaVSYRh2Z',
-  error: { name: 'APIError', data: { message: 'stub: usage limit reached', statusCode: 429 } },
+  error: { type: 'provider.rate-limit', message: 'stub: usage limit reached' },
 };
 
-test('opencode: every error event is read, in order, as the message of its data', () => {
+test('opencode: every error event is read, in order, as the message of its error', () => {
   assert.deepEqual(opencodeHarness.headless.errors(lines(OPENCODE_500, OPENCODE_429)), [
     'stub: Internal server error',
     'stub: usage limit reached',
   ]);
 });
 
-test('opencode: an error whose data holds no message gives its name, and one with neither gives its JSON', () => {
-  const named = { type: 'error', error: { name: 'UnknownError', data: {} } };
+test('opencode: an error that holds no message gives its type, and one with neither gives its JSON', () => {
+  const typed = { type: 'error', error: { type: 'provider.no-route' } };
   const bare = { type: 'error', error: { code: 7 } };
-  assert.deepEqual(opencodeHarness.headless.errors(lines(named, bare)), ['UnknownError', '{"code":7}']);
+  assert.deepEqual(opencodeHarness.headless.errors(lines(typed, bare)), ['provider.no-route', '{"code":7}']);
+});
+
+test('opencode: an error of OpenCode 1 shape, with a name and the message in its data, gives its JSON', () => {
+  const error = { name: 'APIError', data: { message: 'stub: Internal server error' } };
+  assert.deepEqual(opencodeHarness.headless.errors(lines({ type: 'error', error })), [JSON.stringify(error)]);
 });
 
 test('opencode: a tool call that failed, the refused one among them, is not an error that ended the step', () => {
