@@ -13,6 +13,7 @@ import {
   readdirSync,
   readFileSync,
   readlinkSync,
+  readSync,
   realpathSync,
   renameSync,
   rmSync,
@@ -149,6 +150,7 @@ import {
   rolesJson,
   rolesListing,
   RUN_FORM,
+  typedPromptNotice,
   unitPrompt,
 } from './agentrite-run.mjs';
 import {
@@ -1985,7 +1987,7 @@ function run(root, { role, harness, unit, text, ...start }) {
   const directory = resolveUnit(unit, changeDirectories(root));
   checkWrapper(root, roles, harness, role);
   const prompt = unitPrompt(directory, text);
-  const { command, args, environment } = harnessCommand({
+  const { command, args, environment, typed } = harnessCommand({
     ...start,
     harness,
     role,
@@ -1993,6 +1995,10 @@ function run(root, { role, harness, unit, text, ...start }) {
     prompt,
     environment: process.env,
   });
+  if (typed !== undefined) {
+    process.stdout.write(typedPromptNotice(harnessNamed(harness).title, typed));
+    readLine();
+  }
 
   // The arguments go to the harness as they are, with no shell in between to read the prompt.
   const result = spawnSync(command, args, { cwd: root, stdio: 'inherit', env: { ...process.env, ...environment } });
@@ -2002,6 +2008,30 @@ function run(root, { role, harness, unit, text, ...start }) {
   }
   // A harness that a signal ended has no status of its own to hand on.
   return result.status ?? 1;
+}
+
+/**
+ * Reads standard input up to a line break or its end, one byte at a time, so that what follows the line is left to
+ * the harness that inherits the input.
+ */
+function readLine() {
+  const byte = Buffer.alloc(1);
+  for (;;) {
+    let read;
+    try {
+      read = readSync(0, byte, 0, 1, null);
+    } catch (error) {
+      // An input that is closed, or that a terminal no longer holds, ends the wait as its end does.
+      if (error instanceof Error && 'code' in error && (error.code === 'EOF' || error.code === 'EIO')) return;
+      // A non-blocking input that has nothing yet is waited on, a little at a time, rather than taken for its end.
+      if (error instanceof Error && 'code' in error && error.code === 'EAGAIN') {
+        Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 50);
+        continue;
+      }
+      throw error;
+    }
+    if (read === 0 || byte[0] === 0x0a) return;
+  }
 }
 
 /** The directory of the project root that holds the orchestrator's runs, and nothing else. */

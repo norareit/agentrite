@@ -293,6 +293,7 @@ export const junie = {
     effort: (model, level) => ({ model, options: [`--effort=${level}`] }),
     effortRefusal: () => undefined,
     interactiveConfiguration: () => undefined,
+    typedPrompt: false,
   },
   headless: {
     // A new run chooses no session: Junie makes it and prints its id on the first line.

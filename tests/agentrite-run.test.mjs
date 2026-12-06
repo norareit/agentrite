@@ -478,7 +478,8 @@ const ROWS = {
   opencode: {
     command: 'opencode',
     skip: '--auto',
-    interactive: (options, extra) => ['--standalone', ...options, ...extra, '--prompt', PROMPT],
+    // The terminal client sends a --prompt on its own agent before it has read the kit's, so the developer types it.
+    interactive: (options, extra) => ['--standalone', ...options, ...extra],
     headless: (options, extra) => ['run', '--standalone', ...options, ...extra, '--', PROMPT],
   },
   junie: {
@@ -532,7 +533,7 @@ test('every harness the kit has holds a row for each mode', () => {
     for (const headless of [false, true]) {
       const started = harnessCommand({ ...START, harness, role: 'reviewer', headless, prompt: PROMPT });
       assert.equal(typeof started.command, 'string');
-      assert.ok(started.args.at(-1).endsWith(PROMPT));
+      assert.ok((started.typed ?? started.args.at(-1)).endsWith(PROMPT));
     }
   }
 });
@@ -585,6 +586,7 @@ test('the argument list of each harness in each mode is the row of the table, op
               command: row.command,
               args: row[mode](options, harnessArguments),
               environment: configured ? configurationOf('reviewer', given) : {},
+              typed: configured ? PROMPT : undefined,
             },
             `${harness} ${mode} ${model} ${effort} ${skipPermissions} ${harnessArguments.length}`,
           );
@@ -597,7 +599,7 @@ test('the argument list of each harness in each mode is the row of the table, op
 test('the prompt is last in every row, and what the caller gave stands in front of it, behind the options', () => {
   for (const harness of HARNESS_NAMES) {
     for (const headless of [false, true]) {
-      const { args } = harnessCommand({
+      const { args, typed } = harnessCommand({
         harness,
         role: 'reviewer',
         roleFile: ROLE_FILE,
@@ -609,11 +611,16 @@ test('the prompt is last in every row, and what the caller gave stands in front 
         environment: {},
       });
       const at = args.indexOf(EXTRA[0]);
-      assert.ok(args.at(-1).endsWith(PROMPT), `${harness} ${headless}`);
       assert.deepEqual(args.slice(at, at + EXTRA.length), EXTRA, `${harness} ${headless}`);
+      if (CONFIGURED(harness, headless)) {
+        assert.equal(typed, PROMPT, `${harness} ${headless}`);
+        assert.equal(args.length, at + EXTRA.length, `${harness} ${headless}`);
+        continue;
+      }
+      assert.equal(typed, undefined, `${harness} ${headless}`);
+      assert.ok(args.at(-1).endsWith(PROMPT), `${harness} ${headless}`);
       // The prompt is an argument of its own, after a `--` or the option of the prompt, or joined to its option.
       assert.ok([1, 2].includes(args.length - (at + EXTRA.length)), `${harness} ${headless}`);
-      if (CONFIGURED(harness, headless)) continue;
       assert.ok(args.indexOf('--model=m') < at && args.indexOf('--agent') < at, `${harness} ${headless}`);
     }
   }
@@ -647,7 +654,8 @@ test('the four rows with nothing of the caller, written out', () => {
     PROMPT,
   ]);
   const session = harnessCommand({ ...all, harness: 'opencode', headless: false });
-  assert.deepEqual(session.args, ['--standalone', '--auto', '--prompt', PROMPT]);
+  assert.deepEqual(session.args, ['--standalone', '--auto']);
+  assert.equal(session.typed, PROMPT);
   assert.deepEqual(session.environment, configurationOf('implementer', 'm'));
   assert.deepEqual(harnessCommand({ ...all, harness: 'opencode', headless: true }).args, [
     'run',
@@ -713,9 +721,11 @@ for (const name of ['claude', 'opencode']) {
       opening: undefined,
     });
     for (const headless of [false, true]) {
-      const { args } = harnessCommand({ ...START, harness: name, role: 'reviewer', headless, prompt: PROMPT });
-      assert.equal(args.at(-1), PROMPT);
-      assert.equal(args.filter((argument) => argument === PROMPT).length, 1);
+      const { args, typed } = harnessCommand({ ...START, harness: name, role: 'reviewer', headless, prompt: PROMPT });
+      // OpenCode's session is given no prompt, which the developer gives as it is.
+      const given = typed === undefined ? args : [...args, typed];
+      assert.equal(given.at(-1), PROMPT);
+      assert.equal(given.filter((argument) => argument === PROMPT).length, 1);
     }
   });
 }
@@ -785,7 +795,7 @@ const REVIEWER_FILE = 'node_modules/agentrite/roles/reviewer.md';
 const STARTED = {
   claude: (before, prompt) => ['--agent', 'reviewer', ...before, '--', prompt],
   'claude --headless': (before, prompt) => ['--print', '--agent', 'reviewer', ...before, '--', prompt],
-  opencode: (before, prompt) => ['--standalone', ...before, '--prompt', prompt],
+  opencode: (before) => ['--standalone', ...before],
   'opencode --headless': (before, prompt) => ['run', '--standalone', '--agent', 'reviewer', ...before, '--', prompt],
   codex: (before, prompt) => [...before, '--', CODEX_OPENED('reviewer', REVIEWER_FILE, prompt)],
   'codex --headless': (before, prompt) => ['exec', ...before, '--', CODEX_OPENED('reviewer', REVIEWER_FILE, prompt)],
@@ -796,6 +806,19 @@ const STARTED = {
     '--share-anonymous-statistics=false', '--agent', 'reviewer', ...before, `--task=${prompt}`,
   ],
 };
+
+// What run prints before it starts a harness that is not given the prompt at its start, and waits for Enter.
+function typedPrompt(title, prompt) {
+  return (
+    `${title} is not given the prompt at its start. Give it this as the first message:\n\n${prompt}\n\n` +
+    `Press Enter to start ${title}.\n`
+  );
+}
+
+// What run prints for one of the keys of STARTED, before the fake's own lines: only OpenCode's session asks.
+function asked(key, prompt) {
+  return key === 'opencode' ? typedPrompt('OpenCode', prompt) : '';
+}
 
 // What the fake prints of the configuration of the start: only OpenCode's session is given one.
 function configured(key, role, model) {
@@ -816,7 +839,8 @@ test(
       const result = agentrite(reviewerRun(key));
 
       assert.equal(result.status, 0, result.stderr);
-      const printed = started(key.split(' ')[0], expected([], UNIT_PROMPT)) + configured(key, 'reviewer');
+      const printed =
+        asked(key, UNIT_PROMPT) + started(key.split(' ')[0], expected([], UNIT_PROMPT)) + configured(key, 'reviewer');
       assert.equal(result.stdout, printed, key);
       assert.equal(result.stderr, 'the harness, on standard error\n');
     }
@@ -827,7 +851,7 @@ test('run specifier starts each harness as the specifier, in a project that has 
   const { agentrite, read } = project(testContext);
   const expected = {
     claude: ['--agent', 'specifier', '--', UNIT_PROMPT],
-    opencode: ['--standalone', '--prompt', UNIT_PROMPT],
+    opencode: ['--standalone'],
     codex: ['--', CODEX_OPENED('specifier', 'node_modules/agentrite/roles/specifier.md', UNIT_PROMPT)],
     junie: ['--share-anonymous-statistics=false', '--agent', 'specifier', `--prompt=${UNIT_PROMPT}`],
     agy: [
@@ -841,7 +865,11 @@ test('run specifier starts each harness as the specifier, in a project that has 
     const result = agentrite(['run', 'specifier', harness, '0007']);
 
     assert.equal(result.status, 0, result.stderr);
-    assert.equal(result.stdout, started(harness, expected[harness]) + configured(harness, 'specifier'), harness);
+    assert.equal(
+      result.stdout,
+      asked(harness, UNIT_PROMPT) + started(harness, expected[harness]) + configured(harness, 'specifier'),
+      harness,
+    );
   }
 });
 
@@ -918,7 +946,9 @@ test('run gives each harness in each mode the effort after the model, before the
     assert.equal(result.status, 0, result.stderr);
     assert.equal(
       result.stdout,
-      started(harness, expected(before, `${UNIT_PROMPT}\n\nwhich word`)) + configured(key, 'reviewer', model),
+      asked(key, `${UNIT_PROMPT}\n\nwhich word`) +
+        started(harness, expected(before, `${UNIT_PROMPT}\n\nwhich word`)) +
+        configured(key, 'reviewer', model),
       key,
     );
   }
@@ -976,7 +1006,11 @@ test('each harness in each mode gets what follows the -- before its prompt, as i
     const result = agentrite([...reviewerRun(key), '--prompt', 'which word', '--', ...extra]);
 
     assert.equal(result.status, 0, result.stderr);
-    assert.equal(result.stdout, started(key.split(' ')[0], expected(extra, prompt)) + configured(key, 'reviewer'), key);
+    assert.equal(
+      result.stdout,
+      asked(key, prompt) + started(key.split(' ')[0], expected(extra, prompt)) + configured(key, 'reviewer'),
+      key,
+    );
   }
 });
 
@@ -997,6 +1031,24 @@ test('the standard input of run is the harness own', (testContext) => {
 
   assert.equal(result.status, 0, result.stderr);
   assert.equal(result.stdout, `${started('claude', STARTED.claude([], UNIT_PROMPT))}read: typed\n`);
+});
+
+test('run waits for Enter before it starts OpenCode, and leaves the rest of the input to it', (testContext) => {
+  const { agentrite } = project(testContext);
+
+  const result = agentrite(['run', 'reviewer', 'opencode', '0007'], {
+    input: 'ignored\ntyped\n',
+    env: { FAKE_READS: '1' },
+  });
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(
+    result.stdout,
+    typedPrompt('OpenCode', UNIT_PROMPT) +
+      started('opencode', STARTED.opencode([])) +
+      configured('opencode', 'reviewer') +
+      'read: typed\n',
+  );
 });
 
 test('run exits with the status the harness exited with', (testContext) => {
@@ -1112,7 +1164,7 @@ test('a PATH without the command of the harness stops the run and names the comm
     const result = agentrite(['run', 'reviewer', absent, '0007']);
 
     assert.equal(result.status, 1, absent);
-    assert.equal(result.stdout, '');
+    assert.equal(result.stdout, asked(absent, UNIT_PROMPT));
     assert.equal(result.stderr, `agentrite: the command ${absent} was not found on the PATH\n`);
   }
 });

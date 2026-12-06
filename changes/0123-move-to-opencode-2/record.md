@@ -130,5 +130,10 @@ timestamp: 2026-11-27T13:24:19Z
   the host, to make the checks of requirement 14 that need Docker, a model that answers and the human. Added to
   `plan.md` the section "The prompt of an interactive start of OpenCode" and its commit point, for the corrected
   requirement 5, and changed the check of the terminal client to the prompt given as the first message
+- 2026-12-06T19:01:57Z [Claude Code, anthropic/claude-opus-5-5] as the implementer, built "The prompt of an interactive
+  start of OpenCode": the contract's member `start.typedPrompt`, `true` for OpenCode alone, whose session is given no
+  `--prompt`, and the command `run`, which prints the prompt and reads its standard input up to a line break before it
+  starts such a harness, so that what follows is the harness's. A start whose command is not on the PATH prints the
+  prompt and waits before it is refused, as the spawn finds that out. `npm test` passed, 2597 tests
 
 ## Amendments

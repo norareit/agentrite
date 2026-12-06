@@ -322,6 +322,7 @@ export const agy = {
     effort: (model, level) => ({ model, options: [`--effort=${level}`] }),
     effortRefusal: () => undefined,
     interactiveConfiguration: () => undefined,
+    typedPrompt: false,
   },
   headless: {
     // A new run chooses no conversation: `agy` makes it and prints its id on the `init` line.

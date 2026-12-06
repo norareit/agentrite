@@ -908,7 +908,8 @@ The options, which may stand anywhere among the arguments before a `--`:
   ```
 
 * `--headless` chooses between the two modes. Without it the harness opens a session on the terminal the command was run
-  on, with the prompt as its first. With it the harness is run without a session
+  on, with the prompt as its first, which for OpenCode the developer gives, as item 3 below says. With it the harness is
+  run without a session
 * `--model` takes an id such as `claude-sonnet-5-5` for Claude Code, `openai/gpt-6.2-sol` for OpenCode or `gpt-6.2-sol`
   for Codex, and `gemini-4-hydrogen` for Antigravity CLI. Junie takes the ids of its own list. The kit has no names of
   its own for models. The harness gets the id as it is written, joined to its option as one argument, `--model=<id>`, so
@@ -950,7 +951,10 @@ What the harness is given, in this order:
 2. Every argument after the `--`, as it is written and in the order given
 3. The prompt, which is the last argument the harness gets, opening with the role for Codex and Antigravity CLI. Where
    the harness takes it as an argument of its own, the command puts a `--` in front of it, except Antigravity CLI, whose
-   prompt is joined to its option, `--prompt-interactive=<prompt>` in a session and `--print=<prompt>` headless
+   prompt is joined to its option, `--prompt-interactive=<prompt>` in a session and `--print=<prompt>` headless. An
+   interactive start of OpenCode gets no prompt. Before it starts OpenCode, the command prints that OpenCode is not
+   given the prompt at its start, the prompt, to be given to OpenCode as the first message, and that Enter starts it,
+   and waits for a line of its standard input or the end of it. What follows that line is OpenCode's
 
 The command reads none of the arguments it passes on: it does not look whether one repeats or undoes an argument of
 its own, such as a second `--model`, and what the harness makes of that is the harness's. With no `--`, or with

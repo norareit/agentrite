@@ -265,6 +265,7 @@ export const codex = {
     effort: (model, level) => ({ model, options: ['-c', `model_reasoning_effort=${level}`] }),
     effortRefusal: () => undefined,
     interactiveConfiguration: () => undefined,
+    typedPrompt: false,
   },
   headless: {
     // A new run chooses no session: Codex makes the thread, whose id it prints. Its options stand before `resume`.

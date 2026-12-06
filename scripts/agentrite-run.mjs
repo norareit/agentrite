@@ -219,6 +219,9 @@ export function unitPrompt(directory, text) {
  * A harness that gives an interactive start its role and model in its configuration is not given them as options: the
  * entries of that configuration are returned as `environment`, to be set over the environment the harness inherits.
  *
+ * A harness whose interactive start is given no prompt has it returned as `typed`, as it would have been given, for
+ * the developer to give as the first message. It is `undefined` for every other start.
+ *
  * @param {{
  *   harness: string,
  *   role: string,
@@ -231,7 +234,7 @@ export function unitPrompt(directory, text) {
  *   harnessArguments: string[],
  *   environment: Record<string, string | undefined>,
  * }} run
- * @returns {{ command: string, args: string[], environment: Record<string, string> }}
+ * @returns {{ command: string, args: string[], environment: Record<string, string>, typed: string | undefined }}
  */
 export function harnessCommand(run) {
   const { harness, role, roleFile, model, effort, headless, skipPermissions, prompt, harnessArguments, environment } =
@@ -255,5 +258,21 @@ export function harnessCommand(run) {
     command: start.command,
     args: (headless ? start.headless : start.interactive)(options, opened),
     environment: configuration ?? {},
+    typed: !headless && start.typedPrompt ? opened : undefined,
   };
+}
+
+/**
+ * What the command `run` prints before it starts a harness that is not given the prompt at its start: that it is not,
+ * the prompt, to be given as the first message, and that Enter starts the harness, named by `title`.
+ *
+ * @param {string} title
+ * @param {string} prompt
+ * @returns {string}
+ */
+export function typedPromptNotice(title, prompt) {
+  return (
+    `${title} is not given the prompt at its start. Give it this as the first message:\n\n${prompt}\n\n` +
+    `Press Enter to start ${title}.\n`
+  );
 }

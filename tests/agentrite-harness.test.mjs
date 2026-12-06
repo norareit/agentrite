@@ -274,7 +274,7 @@ test('a harness that lacks a member, or has one of another kind, is named with t
 
 // R2
 
-test('the contract holds its thirty-six members, each with a kind and a purpose', () => {
+test('the contract holds its thirty-seven members, each with a kind and a purpose', () => {
   assert.deepEqual(
     HARNESS_CONTRACT.map(({ member }) => member),
     [
@@ -295,6 +295,7 @@ test('the contract holds its thirty-six members, each with a kind and a purpose'
       'start.effort',
       'start.effortRefusal',
       'start.interactiveConfiguration',
+      'start.typedPrompt',
       'headless.arguments',
       'headless.read',
       'headless.follow',
@@ -317,7 +318,10 @@ test('the contract holds its thirty-six members, each with a kind and a purpose'
     ],
   );
   for (const { member, kind, purpose, fields } of HARNESS_CONTRACT) {
-    assert.ok(['string', 'function', 'strings', 'records', 'install'].includes(kind), `${member} has the kind ${kind}`);
+    assert.ok(
+      ['string', 'boolean', 'function', 'strings', 'records', 'install'].includes(kind),
+      `${member} has the kind ${kind}`,
+    );
     assert.equal(typeof purpose, 'string', member);
     assert.notEqual(purpose.trim(), '', member);
     if (kind === 'records') {
@@ -1012,6 +1016,16 @@ test('OpenCode refuses an interactive configuration that is no JSON object, nami
 test('every harness but OpenCode takes its role and model as options', () => {
   for (const harness of HARNESSES.filter(({ name }) => name !== 'opencode')) {
     assert.equal(harness.start.interactiveConfiguration({ role: 'r', model: 'm' }, {}), undefined, harness.name);
+  }
+});
+
+// The corrected R5: OpenCode's terminal client sends a --prompt before it has read the agents, so it gets none.
+
+test('OpenCode alone takes its prompt typed by the developer, and its session is given none', () => {
+  assert.equal(opencode.start.typedPrompt, true);
+  assert.deepEqual(opencode.start.interactive(['--auto'], 'p'), ['--standalone', '--auto']);
+  for (const harness of HARNESSES.filter(({ name }) => name !== 'opencode')) {
+    assert.equal(harness.start.typedPrompt, false, harness.name);
   }
 });
 

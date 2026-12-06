@@ -430,14 +430,17 @@ export const opencode = {
   start: {
     command: 'opencode',
     skipPermissions: { interactive: ['--auto'], headless: ['--auto'] },
-    // `--standalone` gives a start a server of its own, so that the configuration in its environment holds.
-    interactive: (options, prompt) => ['--standalone', ...options, '--prompt', prompt],
+    // `--standalone` gives a start a server of its own, so that the configuration in its environment holds. A session
+    // is given no `--prompt`, since the terminal client sends it on its own agent `build` before it has read the
+    // others, OpenCode's issue 63192 of 2026-12-06: the developer gives the prompt as the first message.
+    interactive: (options) => ['--standalone', ...options],
     headless: (options, prompt) => ['run', '--standalone', ...options, '--', prompt],
     role: (role) => ({ options: ['--agent', role], opening: undefined }),
     // OpenCode 2 takes a variant, the provider's own reasoning effort, only as part of the model.
     effort: (model, level) => ({ model: `${model}#${level}`, options: [] }),
     effortRefusal: opencodeEffortRefusal,
     interactiveConfiguration: opencodeInteractiveConfiguration,
+    typedPrompt: true,
   },
   headless: {
     arguments(session) {

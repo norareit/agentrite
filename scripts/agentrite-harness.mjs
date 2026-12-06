@@ -100,7 +100,8 @@ import { opencode } from './harnesses/opencode.mjs';
  * In `start`, the prompt is the last argument. Where it is an argument of its own, a `--` stands before it, so that no
  * option before it takes it for a value, and where it is joined to its option, none is needed. An option the harness
  * gives every run, as an anonymous statistics switch, is put by `interactive` and `headless` before `options`, which
- * end with what the developer gives after `--`.
+ * end with what the developer gives after `--`. A harness whose `typedPrompt` is true is given no prompt by
+ * `interactive`, which leaves it out.
  *
  * @typedef {{
  *   name: string,
@@ -125,6 +126,7 @@ import { opencode } from './harnesses/opencode.mjs';
  *       choice: { role: string, model: string | undefined },
  *       environment: Record<string, string | undefined>,
  *     ) => Record<string, string> | undefined,
+ *     typedPrompt: boolean,
  *   },
  *   headless: {
  *     arguments: (session: string | undefined) => { args: string[], session: string | undefined },
@@ -158,13 +160,13 @@ import { opencode } from './harnesses/opencode.mjs';
 const MOUNT_FIELDS = ['from', 'path', 'target'];
 
 /**
- * The members of `Harness`, each by its path, its kind, and what it is for. A kind is `string`, `function`,
+ * The members of `Harness`, each by its path, its kind, and what it is for. A kind is `string`, `boolean`, `function`,
  * `strings` for a list of strings, `records` for a list of objects that each hold exactly the string fields
  * `fields`, or `install` for an `Install`.
  *
  * @type {{
  *   member: string,
- *   kind: 'string' | 'function' | 'strings' | 'records' | 'install',
+ *   kind: 'string' | 'boolean' | 'function' | 'strings' | 'records' | 'install',
  *   purpose: string,
  *   fields?: string[],
  * }[]}
@@ -237,6 +239,13 @@ export const HARNESS_CONTRACT = [
     purpose:
       'the entries of the environment that give an interactive start its role and model, from the environment of the ' +
       'start, or none for a harness that takes them as options',
+  },
+  {
+    member: 'start.typedPrompt',
+    kind: 'boolean',
+    purpose:
+      'whether an interactive start is given no prompt, which the developer gives as the first message instead, as ' +
+      'the kit prints it before the start',
   },
   {
     member: 'headless.arguments',

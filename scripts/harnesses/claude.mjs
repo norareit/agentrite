@@ -267,6 +267,7 @@ export const claude = {
     effort: (model, level) => ({ model, options: [`--effort=${level}`] }),
     effortRefusal: () => undefined,
     interactiveConfiguration: () => undefined,
+    typedPrompt: false,
   },
   headless: {
     arguments(session) {

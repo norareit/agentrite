@@ -336,6 +336,9 @@ How a run starts in a role, and the format of the role wrappers, are the module'
   as options, the entries of the environment that give them, computed from the environment of the start, and none for
   a harness that takes them as options. OpenCode's terminal client takes no `--agent` or `--model`, so it gets them in
   `OPENCODE_CONFIG_CONTENT`
+* `start.typedPrompt`: whether a session is given no prompt, `true` for OpenCode. For such a harness
+  `start.interactive` leaves the prompt out, and `agentrite run` prints it, to be given as the first message, and waits
+  for Enter before it starts the harness
 * `wrappers.ownAgents`: the names of the agents the harness has of its own, which a role is refused in every project,
   whatever harnesses it names, since a wrapper of that name and the harness's agent would take each other's place
 * `wrappers.extension`: what the name of a wrapper ends with after the role's name, as `.md`, or `.toml` for Codex
