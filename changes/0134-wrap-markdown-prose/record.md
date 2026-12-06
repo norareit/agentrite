@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: in-progress
+status: implemented
 timestamp: 2026-12-04T21:10:00Z
 ---
 
@@ -363,5 +363,10 @@ timestamp: 2026-12-04T21:10:00Z
   0730be6 with the human: `plan.md` now says that a title opener after the destination of a link or an image protects
   the rest of the paragraph at once, and `COMMANDS.md` says that a long line after a titled link is not broken. The
   status is `in-progress`
+- 2026-12-06T01:19:30Z [Claude Code, anthropic/claude-sonnet-5-5] on the human's word, set the unit to `implemented` by
+  hand, since `agentrite complete` refused: the last review's entry is not of the form it reads, which is a matter of
+  form, as its review file returns no blocking finding. Every blocking finding of the reviews is decided and every task
+  of `plan.md` is ticked, and the one commit after the last review, `cc8cf19`, changes only text. The limitations
+  recorded in the decisions of `spec.md` stand. The status is `implemented`
 
 ## Amendments
