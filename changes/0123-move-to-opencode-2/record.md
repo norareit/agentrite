@@ -180,5 +180,19 @@ timestamp: 2026-11-27T13:24:19Z
   standard input, was left at 65536 bytes while it waited. An end-to-end test in a pseudo-terminal of `script`, with the
   output piped, gives Enter only once the line that asks for it has arrived; it failed before the change and passes
   after it. `npm test` passed
+- 2026-12-06T19:24:43Z [Claude Code, anthropic/claude-opus-5-5] as the implementer, took P2 of
+  `review-2026-12-06T191724Z.md` on the human's decision: the checked task of the argument rows of OpenCode now says
+  that "The prompt of an interactive start of OpenCode" took the `--prompt` of the interactive row out again, and the
+  task that found the plugin's file names OpenCode 2.4.5, with which the check ran
+- 2026-12-06T19:24:43Z [Claude Code, anthropic/claude-opus-5-5] as the implementer, took S1 of
+  `review-2026-12-06T191724Z.md` on the human's decision and checked the headless start of R5 with the real OpenCode
+  2.4.5 in `./sandbox-dev.sh`, pinned again and on Docker 28.4.0, with a log directory of its own, on a scratch clone at
+  `b5e735d`: `npx agentrite run reviewer opencode 0123 --headless` with `OPENCODE_CONFIG_CONTENT=[]` and `--model
+  opencode/deepseek-v4.1-flash-free` was not refused by the kit and started OpenCode, which opened the session
+  `ses_db330ce2fffeoH6O0tlb9OQIYZ`. OpenCode's own log, and not the kit, gave the diagnostic `rejected configuration
+  because its root is not an object` for the source `OPENCODE_CONFIG_CONTENT`, and OpenCode ran on. The model did not
+  answer, since the sandbox's firewall does not allow the host of that free model and the call ended in a failed TLS
+  handshake, which the check does not depend on. The pin was taken out again, and `git status` shows
+  `sandbox/compose.project.yml` unchanged
 
 ## Amendments

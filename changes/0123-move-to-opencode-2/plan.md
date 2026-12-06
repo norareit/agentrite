@@ -116,7 +116,9 @@ Commit point 1: `feature-0123 Read the events of OpenCode 2`.
   mode": headless as `run`, `--standalone`, the role, `--model=<model>#<level>` with an effort and `--model=<model>`
   without one, the permission flag, the caller's arguments, `--` and the prompt; interactive as `--standalone`,
   `--auto` with `--skip-permissions`, the caller's arguments, `--prompt` and the prompt, with no `--agent` and no
-  `--model`, and `OPENCODE_CONFIG_CONTENT` in the returned environment. Change `EFFORTS` to say the model and the
+  `--model`, and `OPENCODE_CONFIG_CONTENT` in the returned environment. The `--prompt` and the prompt of the
+  interactive row were taken out again by "The prompt of an interactive start of OpenCode". Change `EFFORTS` to say the
+  model and the
   options of each harness, and the written-out rows of OpenCode in "the four rows with nothing of the caller". Every
   other harness's rows are unchanged and return an empty environment (R4, R5)
 - [x] In the same file, add to "each argument run does not take is named" that `opencode` with
@@ -193,7 +195,8 @@ Commit point 3: `feature-0123 Install OpenCode 2 in the sandbox and refuse OpenC
   `plugins` (R10)
 - [x] In `tests/agentrite-harness.test.mjs`, change the test that `container/harnesses/` holds the files each harness
   mounts so that a mount of a directory accounts for every file under it (R10)
-- [x] Find which file of the plugin's directory OpenCode 2.4.2 loads, and in which form `plugins` names the
+- [x] Find which file of the plugin's directory OpenCode 2.4.5, the latest then, loads, and in which form `plugins`
+  names the
   directory, a path or a `file://` address, by loading the plugin in `./sandbox-dev.sh` with the pin of R14 and
   reading OpenCode's log. The choice has to be one under which OpenCode logs no failure to load the plugin, and under
   which the bell rings at the end of a turn. Record the finding in `record.md` (R10)
