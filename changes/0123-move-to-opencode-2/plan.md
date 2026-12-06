@@ -217,16 +217,16 @@ Commit point 4: `feature-0123 Ring the bell, turn updating off and give rg to Op
 
 ### The documents
 
-- [ ] `COMMANDS.md`, "agentrite run": `--effort` gives OpenCode the level joined to its model, `--model=<id>#<level>`,
+- [x] `COMMANDS.md`, "agentrite run": `--effort` gives OpenCode the level joined to its model, `--model=<id>#<level>`,
   and a model that names a variant after a `#`, given with `--effort`, is refused with exit 2; every start of OpenCode
   gets `--standalone`; an interactive start of OpenCode gives the role and the model in `OPENCODE_CONFIG_CONTENT` as
   `default_agent` and `model`, keeping what the variable holds, and is refused with exit 1 when the variable is no JSON
   object once its comments and trailing commas are taken out, while a headless one passes it on as it is; "What the
   harness is given" says the same; an interactive session of OpenCode that the command resumes keeps the role, the
   model and the effort it was saved with, whatever the run gives (R4, R5, R13)
-- [ ] `COMMANDS.md`, "sandbox.sh": the refusal of a version of OpenCode below 2 among the refusals that exit 1 (R3,
+- [x] `COMMANDS.md`, "sandbox.sh": the refusal of a version of OpenCode below 2 among the refusals that exit 1 (R3,
   R13)
-- [ ] `SANDBOX.md`: the versions of OpenCode in "Holding a harness version" and in the label to versions of 2; that
+- [x] `SANDBOX.md`: the versions of OpenCode in "Holding a harness version" and in the label to versions of 2; that
   of what `opencode --version` prints, as `opencode v2.4.2`, the version is the word after the `v`; the bell of
   OpenCode at each turn that ends or fails and each permission asked; the kit's configuration of OpenCode holding
   `"update": "disable"`; OpenCode's login kept in `<logs>/.local/share/opencode/opencode.db`; the login without a
@@ -235,21 +235,21 @@ Commit point 4: `feature-0123 Ring the bell, turn updating off and give rg to Op
   OpenCode the developer starts, as that one or `opencode session list`, is not given `--standalone` by the kit and
   works through OpenCode's shared background server. The refusal of OpenCode 1 is not described there, since its
   message names why and what to do (R13)
-- [ ] `CONTRIBUTING.md`, "Adding a harness": `start.effort` in its new signature, with OpenCode's model joined to its
+- [x] `CONTRIBUTING.md`, "Adding a harness": `start.effort` in its new signature, with OpenCode's model joined to its
   level; `start.effortRefusal`, `start.interactiveConfiguration` and `sandbox.versionRefusal`; `start.role` saying that
   OpenCode takes `--agent` headless and its configuration in a session; and, among what the kit knows of a harness
   outside its module, that a program a harness needs in the sandbox is a package of the image, which names no harness,
   as `ripgrep` for OpenCode (R13)
-- [ ] `ORCHESTRATOR.md`: OpenCode 2's error of a refused call (R8, R13)
-- [ ] `WORKFLOWS.md`: `opencode --agent reviewer` and `opencode --agent security-reviewer`, which OpenCode 2's
+- [x] `ORCHESTRATOR.md`: OpenCode 2's error of a refused call (R8, R13)
+- [x] `WORKFLOWS.md`: `opencode --agent reviewer` and `opencode --agent security-reviewer`, which OpenCode 2's
   terminal client refuses, become `npx agentrite run reviewer opencode 0007` and
   `npx agentrite run security-reviewer opencode 0007`, and the sentence after the base flow that says its steps do not
   use `agentrite run` says that step 6 does. Log this reading in `record.md` (R13)
-- [ ] Search the documents, the help texts of the commands and the comments of the code for `--variant=`,
+- [x] Search the documents, the help texts of the commands and the comments of the code for `--variant=`,
   `opencode-ai`, `autoupdate`, `session.idle`, `auth.json` of OpenCode, `bell-plugin.js` and versions of OpenCode
   below 2, and change each that gives them as what the kit uses. The records of `changes/` and `CHANGELOG.md` are left
   as they are (R13)
-- [ ] Run `npx agentrite wrap` on the Markdown changed, and `npm test`
+- [x] Run `npx agentrite wrap` on the Markdown changed, and `npm test`
 
 Commit point 5: `feature-0123 Describe OpenCode 2 in the documents`.
 
@@ -289,5 +289,5 @@ directory under it. Each check is logged in `record.md` with the versions it ran
 - [x] `feature-0123 Start OpenCode 2 with its role, model and effort`
 - [x] `feature-0123 Install OpenCode 2 in the sandbox and refuse OpenCode 1`
 - [x] `feature-0123 Ring the bell, turn updating off and give rg to OpenCode 2 in the sandbox`
-- [ ] `feature-0123 Describe OpenCode 2 in the documents`
+- [x] `feature-0123 Describe OpenCode 2 in the documents`
 - [ ] `feature-0123 Record the checks of OpenCode 2`

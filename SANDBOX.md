@@ -251,6 +251,9 @@ And in another, while that runs:
 * Any number of commands may be connected to one run at a time. Two harnesses in one clone write the same files and
   commit on the same branch, and keeping them out of each other's way is the developer's, as it is with two
   terminals on the host
+* A command of OpenCode that is connected, as `./sandbox.sh --connect 0029 opencode` or `opencode session list`, is
+  not given `--standalone` by the kit, which gives it only to the starts it makes itself. It works through the
+  shared background server of OpenCode
 
 The first command owns the container, so end the first shell last:
 
@@ -478,7 +481,7 @@ services:
     build:
       args:
         CLAUDE_CODE_VERSION: 2.1.288
-        OPENCODE_VERSION: 1.18.33
+        OPENCODE_VERSION: 2.4.2
         CODEX_VERSION: 0.167.0
         JUNIE_VERSION: 4231.3
 ```
@@ -500,7 +503,8 @@ exception: neither the project nor the host chooses its version, as "Antigravity
 The host's version:
 
 * It is what `claude --version`, `opencode --version`, `codex --version` and `junie --version` print, for the command on
-  the `PATH` of whoever runs `./sandbox.sh`. Of what Codex prints, as `codex-cli 0.167.0`, the version is the word after
+  the `PATH` of whoever runs `./sandbox.sh`. Of what OpenCode prints, as `opencode v2.4.2`, the version is the word
+  after the `v`, `2.4.2`. Of what Codex prints, as `codex-cli 0.167.0`, the version is the word after
   `codex-cli`. Of what Junie prints, as `Junie version: 26.11.4 (4231.3)`, the version is the build in the brackets,
   `4231.3`, which is what `JUNIE_VERSION` gives too. Only the harnesses the project names are asked
 * Antigravity CLI's host version is not a source: of what `agy --version` prints, as `1.5.23`, a start only compares it
@@ -511,7 +515,7 @@ The host's version:
 A newer version:
 
 * At each start the wrapper compares the versions it wants with those the image was built with, which the image
-  holds in one label, `com.ritenoar.agentrite.harnesses`, as words such as `claude@2.1.288 opencode@1.18.33`, and
+  holds in one label, `com.ritenoar.agentrite.harnesses`, as words such as `claude@2.1.288 opencode@2.4.2`, and
   builds the image again by itself when they differ, saying which harness and why. So no flag is needed after a
   harness is updated on the host
 * A harness with neither source has the latest published version. The sandbox keeps that version until the image is
@@ -657,7 +661,7 @@ The harnesses in the sandbox ring the terminal's bell when they need the develop
 
 * Claude Code at each `Notification`, when it asks for a permission or waits for input, and at each `Stop`, when it
   ends a turn
-* OpenCode each time a session goes idle and each time it asks for a permission
+* OpenCode each time a turn ends, each time a turn fails and each time it asks for a permission
 * Codex each time it ends a turn
 * Antigravity CLI each time its loop ends, by a `Stop` hook
 * Junie rings none: it has no hook that runs a command when a turn ends
@@ -665,11 +669,11 @@ The harnesses in the sandbox ring the terminal's bell when they need the develop
 It rings in every project whose `agentrite.json` holds `"bell": true`, which the file `init` and `config` write
 holds. Nothing is set in the home volume or on the host: the wrapper mounts the kit's `container/bell/ring-bell.sh`
 read-only at each start, and for each harness the project names its file of `container/harnesses/<name>/`, Claude
-Code's hooks as managed settings, OpenCode's plugin named in its configuration and Codex's `notify` command in its
-system configuration, `/etc/codex/config.toml`, and Antigravity CLI's `Stop` hook in its hooks file under its log
-directory, `.gemini/config/hooks.json`, which the wrapper makes empty in the log directory first when it is missing, so
-that Docker does not make it as root. With `"bell": false` that file is not mounted. A `notify` the project's
-`.codex/config.toml` or the home sets stands above the kit's, and Codex then runs that one instead.
+Code's hooks as managed settings, OpenCode's plugin, a directory named in its configuration, and Codex's `notify`
+command in its system configuration, `/etc/codex/config.toml`, and Antigravity CLI's `Stop` hook in its hooks file
+under its log directory, `.gemini/config/hooks.json`, which the wrapper makes empty in the log directory first when it
+is missing, so that Docker does not make it as root. With `"bell": false` that file is not mounted. A `notify` the
+project's `.codex/config.toml` or the home sets stands above the kit's, and Codex then runs that one instead.
 
 * The bell is the one byte BEL, written to the session's terminal. It comes out on the terminal the sandbox was
   started from, and through it tmux, which marks the window whose pane rang
@@ -719,7 +723,7 @@ is not mounted, so an API key the file holds stays on the host. A secret written
 model's `options`, crosses as written, and the agent can read it.
 
 The local providers are in the kit's configuration of OpenCode, `/etc/opencode/opencode.json`, beside
-`"autoupdate": false`. It is the file of OpenCode's configuration that stands above every other, and the agent cannot
+`"update": "disable"`. It is the file of OpenCode's configuration that stands above every other, and the agent cannot
 write it. What else of OpenCode a developer wants in the sandbox, an API key or a default model among it, they set in
 the home volume's `~/.config/opencode/opencode.json`, where it stays for the project. A provider of the same name
 there loses to the kit's configuration the settings both of them set, and keeps the rest. A developer who wants
@@ -793,7 +797,7 @@ It holds, of each harness the project names or named before:
 * `<logs>/.claude/projects`, mounted at `/home/agent/.claude/projects`: Claude Code's sessions. A sandboxed session
   is started in `/work`, so Claude Code's sessions are under `.claude/projects/-work`
 * `<logs>/.local/share/opencode`, mounted at `/home/agent/.local/share/opencode`: OpenCode's data: its database,
-  its login. OpenCode's login is `<logs>/.local/share/opencode/auth.json`, a file of the host
+  its login. OpenCode's login is in its database, `<logs>/.local/share/opencode/opencode.db`, a file of the host
 * `<logs>/.codex`, mounted at `/home/agent/.codex`: the whole of Codex's home: its login, its configuration, its
   sessions, the SQLite files that index them, which resuming a session needs, and its logs. Codex's login is
   `<logs>/.codex/auth.json`, a file of the host. A session is resumed in a later container of the project, since
@@ -1132,10 +1136,11 @@ Why: the container publishes no port, and its firewall drops every inbound conne
 What to do: use a login that needs no callback. For OpenAI in OpenCode with a ChatGPT account, that is:
 
 ```
-opencode auth login -p openai -m "ChatGPT Pro/Plus (headless)"
+opencode auth login openai --method chatgpt-headless
 ```
 
-* The method's label is the one OpenCode used when this was written, and another version may name it differently
+* The method's name is the one OpenCode 2.4.2 listed when this was written, and another version may name it
+  differently
 * It prints an address and a code to enter there, in any browser, and completes on its own once the code is
   accepted
 * The kit admits the two hosts this login needs itself, so the project adds nothing for it. See "Reaching more

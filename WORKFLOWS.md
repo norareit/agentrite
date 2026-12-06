@@ -85,7 +85,7 @@ options and the keys of `agentrite.json` are in [`SETUP.md`](SETUP.md#installing
 6. The reviewer reviews it, in a session of another harness and model:
 
    ```sh
-   opencode --agent reviewer
+   npx agentrite run reviewer opencode 0007
    ```
 
 7. The implementer takes the reviewer's findings, in its session continued, and steps 6 and 7 repeat until no finding
@@ -109,7 +109,7 @@ Each role may run in a harness and on a model of its own, with the model given a
 be continued, as the implementer's is when it takes the findings of a review.
 
 `npx agentrite run <role> <harness> <unit>` starts such a session for one role and one unit, as in the example below.
-The steps above do not use it. It is in [agentrite run](COMMANDS.md#agentrite-run):
+Step 6 uses it. It is in [agentrite run](COMMANDS.md#agentrite-run):
 
 ```sh
 npx agentrite run reviewer opencode 0007 --model openai/gpt-6.2-sol
@@ -366,7 +366,7 @@ cp node_modules/agentrite/orchestrator.json orchestrator.json
 2. By hand, the role is taken on at its moment, as the roles of the base flow are, here after the reviewer:
 
    ```sh
-   opencode --agent security-reviewer
+   npx agentrite run security-reviewer opencode 0007
    ```
 
 3. By a definition, the project's own named in `orchestrator`, or one given for one run:

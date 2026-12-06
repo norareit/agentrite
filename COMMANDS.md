@@ -919,13 +919,14 @@ The options, which may stand anywhere among the arguments before a `--`:
   own configuration
 * `--effort` takes the harness's own word for a level of reasoning, such as `high`, and the command does not judge it:
   the harness refuses a level it does not know, with its own message. Claude Code, Junie and Antigravity CLI get
-  `--effort=<level>`,
-  OpenCode gets `--variant=<level>`, a variant of the model, which is the provider's own reasoning effort, and Codex
-  gets `-c` and `model_reasoning_effort=<level>`, which sets that configuration key for the run. Each level is joined to
-  its option or its key in one argument, so a level that opens with a dash is not taken for an option of the harness.
-  `--effort` without `--model` is refused, since a level is meant for a model: the command prints that an effort is
-  given only with `--model`, prints its usage, starts no harness and exits 2. Without `--effort` the harness gets no
-  effort and decides by itself
+  `--effort=<level>`, OpenCode gets the level joined to its model, `--model=<id>#<level>`, a variant of the model, which
+  is the provider's own reasoning effort, and Codex gets `-c` and `model_reasoning_effort=<level>`, which sets that
+  configuration key for the run. Each level is joined to its option or its key in one argument, so a level that opens
+  with a dash is not taken for an option of the harness. `--effort` without `--model` is refused, since a level is meant
+  for a model: the command prints that an effort is given only with `--model`, prints its usage, starts no harness and
+  exits 2. So is `--effort` with a `--model` for OpenCode that already names a variant after a `#`: the command prints
+  a line that names both and says to give the effort in one of them only, prints its usage, starts no harness and
+  exits 2. Without `--effort` the harness gets no effort and decides by itself
 * `--skip-permissions` holds in both modes. Claude Code gets `--dangerously-skip-permissions`, which bypasses every
   check, OpenCode gets `--auto`, which approves what is not explicitly denied, and Codex gets
   `--dangerously-bypass-approvals-and-sandbox`, which skips every approval and Codex's own sandbox, and Junie gets
@@ -937,7 +938,15 @@ The options, which may stand anywhere among the arguments before a `--`:
 What the harness is given, in this order:
 
 1. The role, as an option for Claude Code, OpenCode and Junie, the model as `--model=<id>`, the effort as the harness
-   takes it, and the permission flag
+   takes it, and the permission flag. Every start of OpenCode gets `--standalone` before these, so that it works in a
+   server of its own and not in the shared one that OpenCode starts in the background. A headless start of OpenCode
+   gets the role as `--agent <role>`. An interactive start, OpenCode's full terminal client, takes no `--agent` or
+   `--model`, so it gets them in `OPENCODE_CONFIG_CONTENT`, as `default_agent` and as `model`, with the level of
+   `--effort` joined to it, over what the variable holds already, which is read with comments and trailing commas as
+   OpenCode reads it and kept. The command refuses an interactive start of OpenCode whose `OPENCODE_CONFIG_CONTENT`
+   is no JSON object once read so, with a line that names the variable and what is wrong with it, starts no harness
+   and exits 1. An empty one is taken as not set, and a headless start passes the variable on as it is and is not
+   refused for it
 2. Every argument after the `--`, as it is written and in the order given
 3. The prompt, which is the last argument the harness gets, opening with the role for Codex and Antigravity CLI. Where
    the harness takes it as an argument of its own, the command puts a `--` in front of it, except Antigravity CLI, whose
@@ -997,7 +1006,8 @@ npx agentrite run reviewer codex 0032 --headless --prompt "go on" -- resume 01a1
 
 A resumed run gets the role as its agent again, and its prompt again: the unit, and the text when there is any.
 That holds with `--headless`. A session of OpenCode that is resumed so opens on what was said before and does not
-send the new prompt.
+send the new prompt. An interactive session of OpenCode that the command resumes keeps the role, the model and the
+effort it was saved with, whatever the run gives: OpenCode's terminal client does not replace them.
 
 The command starts nothing when:
 
@@ -1371,7 +1381,8 @@ Before the command in the container starts, or the one of `--connect`, it exits 
 `1` for every other refusal or failure of its own: among them an `agentrite.json` at fault, a unit that names no
 branch, a unit given by a number that names no branch and that is draft, implemented or cancelled on the default
 branch, a run under way for the branch or none to connect to, a clone not yet brought back, a project's compose file
-that gives a version of another shape or sets what is the kit's to set, the host's OpenCode configuration at fault,
+that gives a version of another shape or sets what is the kit's to set, a version of OpenCode below 2, from the
+project's `sandbox/compose.project.yml` or from the host's `opencode`, the host's OpenCode configuration at fault,
 and Docker or npm that cannot be asked. A Docker
 command it runs before that which fails, as Compose reading the configuration or the build of the image, ends it with
 Docker's status, which it passes on. Once the command started, it passes on the command's status, as

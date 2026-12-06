@@ -314,20 +314,28 @@ the harness contract. Add:
 How a run starts in a role, and the format of the role wrappers, are the module's too. Of a new harness they ask:
 
 * `start.role`: how a run starts in a role, given the role's name and the path of its file. It gives either options,
-  as `--agent <role>` for Claude Code and OpenCode, or words that the prompt opens with, before an empty line, as
-  Codex and Antigravity CLI, which have no option that starts a session as an agent, are told their role and the file
-  to read, by `openingWords` of `scripts/agentrite-roles.mjs`. The command that starts the harness names no option of
-  its own for the role
+  as `--agent <role>` for Claude Code, and for OpenCode in a headless run, whose terminal client takes none and gets
+  its role in its configuration by `start.interactiveConfiguration`, or words that the prompt opens with, before an
+  empty line, as Codex and Antigravity CLI, which have no option that starts a session as an agent, are told their
+  role and the file to read, by `openingWords` of `scripts/agentrite-roles.mjs`. The command that starts the harness
+  names no option of its own for the role
 * `start.interactive` and `start.headless`: the command line of a session and of a headless run, from the options and
   the prompt. They also carry an option the kit gives every run, as Junie's `--share-anonymous-statistics=false`, and
   where the prompt is joined to an option of the harness, as Junie's `--prompt=` and `--task=`, no `--` stands before it
 * `start.skipPermissions`: the options for `--skip-permissions`, given for a session as `interactive` and for a headless
   run as `headless`, since a harness may take one in a session and none headless, as Junie's `--brave`
-* `start.effort`: the arguments that give the harness an effort, from the level as it was given. The level is joined to
-  its option or its key in one argument, so that a level that opens with a dash is not taken for an option of the
-  harness: `--effort=<level>` for Claude Code, `--variant=<level>` for OpenCode, and `-c` with
-  `model_reasoning_effort=<level>` for Codex, which has no option for it. The command that starts the harness names no
-  option of its own for the effort
+* `start.effort`: the model as the harness is to be given it and the options that give it an effort, from the model and
+  the level as they were given. The level is joined to its option or its key in one argument, so that a level that
+  opens with a dash is not taken for an option of the harness: `--effort=<level>` for Claude Code, `-c` with
+  `model_reasoning_effort=<level>` for Codex, which has no option for it, and for OpenCode the model joined to the
+  level, `<model>#<level>`, with no option. The command that starts the harness names no option of its own for the
+  effort
+* `start.effortRefusal`: why an effort cannot be given with a model, or none. OpenCode refuses a model that names a
+  variant after a `#`, and `agentrite run` ends with a usage error for it
+* `start.interactiveConfiguration`: for a harness whose session takes its role and model in its configuration and not
+  as options, the entries of the environment that give them, computed from the environment of the start, and none for
+  a harness that takes them as options. OpenCode's terminal client takes no `--agent` or `--model`, so it gets them in
+  `OPENCODE_CONFIG_CONTENT`
 * `wrappers.ownAgents`: the names of the agents the harness has of its own, which a role is refused in every project,
   whatever harnesses it names, since a wrapper of that name and the harness's agent would take each other's place
 * `wrappers.extension`: what the name of a wrapper ends with after the role's name, as `.md`, or `.toml` for Codex
@@ -362,6 +370,9 @@ The member group `sandbox` asks of a new harness:
   `CLAUDE_CODE_VERSION`
 * `readVersion`: the version read from what its command on the host printed for `--version`, or none. The wrapper
   takes it only when it has the shape of a version
+* `versionRefusal`: why the sandbox cannot hold a version of the harness, from the version and its origin as the
+  message names it, or none. OpenCode refuses a version below 2, and the wrapper ends a start with it before anything
+  is built
 * `updates`: the environment entries and the files that turn off its own updates in the sandbox, so that the version
   the image holds is the one chosen
 * `logDirectories`: the directories of its logs and its own state, relative to the agent's home, which are made in
@@ -389,6 +400,9 @@ and nothing else.
 The rest of what the kit knows of a harness is outside its module, in the places below, which no test ties to the
 list. Each says what a new harness takes there.
 
+* **A program the harness needs in the sandbox**: a package of the image, in the Dockerfile, which names no harness,
+  as `ripgrep`, which OpenCode's `grep` tool would download from `github.com` otherwise, and the firewall refuses that
+  host
 * **Its login**: where the harness keeps it, which must survive a container in the home volume or in a directory of
   its logs, and a way to log in that needs no callback from a browser on the host into the sandbox. A harness that keeps
   none is given its credential at every run, from a file of the developer's on the host, as an environment variable

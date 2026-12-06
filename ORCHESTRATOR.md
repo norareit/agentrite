@@ -444,7 +444,8 @@ of the harness, and only for a run that stopped. They are those of the step that
 those of the step it asked, since its outcome stands for that step's. A refused call of a step that went on, and of a
 run that ran every item to its end, is not given. Claude Code makes a refused call known in `permission_denials` of the
 `result` event that ends each turn, and every turn of the step counts. OpenCode makes it known as a `tool_use` event
-whose status is `error` and whose error is `The user rejected permission to use this specific tool call.`. Codex asks
+whose status is `error` and whose error is `This non-interactive run cannot ask the user for permission, so the request
+was rejected. Continue without this action.`. Codex asks
 for no permission in a headless run, so a step of Codex never has a refused call, and never stops the run for one: a
 step that a refusal would have stopped goes on to its outcome. Junie asks for none in a headless run either, and a step
 of Junie never has a refused call. Antigravity CLI is run with every tool approved in the sandbox and prints a refusal

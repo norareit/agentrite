@@ -72,5 +72,26 @@ timestamp: 2026-11-27T13:24:19Z
   tests of the wrapper hold the mount of the directory, the environment and `"update": "disable"` as the harness
   module gives them. The Dockerfile's `ripgrep` is held by a test of its text, and not built, since Docker is not
   in this session
+- 2026-12-06T19:00:00Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, read `opencode --agent reviewer`
+  and `opencode --agent security-reviewer` of `WORKFLOWS.md` under requirement 13 as becoming
+  `npx agentrite run reviewer opencode 0007` and `npx agentrite run security-reviewer opencode 0007`, and the sentence
+  after the base flow as saying that step 6 uses `agentrite run`, as the plan says. The login command of `SANDBOX.md`
+  is `opencode auth login openai --method chatgpt-headless`: `opencode auth login --help` of `@opencode/cli` 2.4.2
+  lists `--method`, and running it on the host, in a scratch home, printed an address and a code. Also checked with
+  that scratch OpenCode 2.4.2 on the host: a headless run on the model `opencode/no-such-model` printed an `error`
+  event with `error.type` `provider.no-route` and `error.message` `Model unavailable: opencode/no-such-model`, exit 1,
+  and `headless.errors` of the module reads it as that message
+- 2026-12-06T19:05:00Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, ran `npm test` on the tree of
+  commit point 5: 2562 tests passed and none failed, and `npx agentrite wrap --check` reported nothing to wrap. The
+  documents were searched for `--variant=`, `opencode-ai`, `autoupdate`, `session.idle`, `bell-plugin.js` and versions
+  of OpenCode below 2: what is left names the sandbox's `--variant`, which is a different thing, and the tests that
+  hold OpenCode 1's values as what is refused or no longer read. Commits before this unit's own were not rewritten
+- 2026-12-06T19:06:00Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, did not do the checks of
+  requirement 14 that need Docker or a model that answers, since this session has neither: the refusal by
+  `./sandbox-dev.sh` with a pin of 1.19.6, the runs of `npx agentrite orchestrate` with a step on a model and effort,
+  its resume, its refused call and its follow output, the terminal client in the sandbox and on the host with the
+  database, the colours, the bell and the login into a new container, and the removal of the pin. The tests for the
+  wrapper and for each part stand in for them only as far as their fakes go. The Verification tasks of `plan.md` stay
+  unticked
 
 ## Amendments
