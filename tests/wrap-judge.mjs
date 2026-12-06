@@ -55,13 +55,13 @@ function containsRun(lines, run, from) {
   return -1;
 }
 
-function changedBlock(text, once) {
+export function changedBlock(text, once) {
   const output = once.split('\n');
   let from = 0;
   for (const run of protectedBlocks(text)) {
     const found = containsRun(output, run, from);
     if (found === -1) return run;
-    from = found;
+    from = found + run.length;
   }
   return null;
 }

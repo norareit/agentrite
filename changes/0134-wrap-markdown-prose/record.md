@@ -320,5 +320,11 @@ timestamp: 2026-12-04T21:10:00Z
   and
   `2.     -\n> - ${prose}\n\n    <a\n> - ${prose}\n` for S18, with `prose` as 21 words of `word`. They are not
   regression tests. The status is `in-progress`
+- 2026-12-06T09:00:00Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, fixed S15 and C1 of the review of
+  a08817c. The module reads a link or image destination with its quoted title in double quotes, single quotes or
+  parentheses as CommonMark does, so a `)` in the title does not end the construct, and the judge compares each
+  protected block with its own match in the output. Six fixed documents of the judge and a test of the helper with two
+  identical blocks failed on the earlier code and pass now. S16, S17 and S18 got no work. `npm test` reported 2580
+  tests, 2576 passed, 0 failed and 4 skipped
 
 ## Amendments

@@ -3,7 +3,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { wrapMarkdown } from '../scripts/agentrite-wrap.mjs';
-import { assertJudged } from './wrap-judge.mjs';
+import { assertJudged, changedBlock } from './wrap-judge.mjs';
 
 const PROSE = Array(30).fill('word').join(' ');
 
@@ -34,6 +34,12 @@ const FIXED_DOCUMENTS = [
   ['- ```', '- ```', `  ${PROSE}`, '  ```', ''].join('\n'),
   `See <span title="a > ${PROSE}">text</span> now.\n`,
   `${PROSE}\nRemaining heading\n---\n`,
+  `See [word](/a "the ) ${PROSE}").\n`,
+  `See [word](/a 'the ) ${PROSE}').\n`,
+  `See [word](/a (the \\) ${PROSE})).\n`,
+  `See ![word](/a "the ) ${PROSE}").\n`,
+  `See ![word](/a 'the ) ${PROSE}').\n`,
+  `See ![word](</a b> "the ) ${PROSE}").\n`,
   `- <!-- ${PROSE}\n- - <p>${PROSE}\n> <div>${PROSE}\n> <!-- ${PROSE} --> ${PROSE}\n> > ${PROSE}\n`,
 ];
 
@@ -241,4 +247,10 @@ test('the Markdown files at the root of this repository render the same and keep
       assert.ok(kept.has(line), `${name}: ${line}`);
     }
   }
+});
+
+test('the helper finds a changed block among two identical ones', () => {
+  const text = '```\na\n```\n\n```\na\n```\n';
+  assert.equal(changedBlock(text, text), null);
+  assert.deepEqual(changedBlock(text, '```\na\n```\n\n```\nb\n```\n'), ['```', 'a', '```']);
 });
