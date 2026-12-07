@@ -86,12 +86,26 @@ json.` A step that timed out is judged `timeout` before `none`, so its line is u
   nothing of the step reaching standard output, and the test of the group by the line of B cutting that of A. Every
   other test passes, the test of a line arriving while the step runs among them
 
+### What the relay keeps as it was
+
+- [x] In `tests/agentrite-orchestrate.test.mjs`, add a test that a step ends once its harness has exited and its
+  standard output has closed, while a process it left holds its standard error alone, and that what the harness printed
+  there without a line break reaches the command's standard error. It passes before the fix (R2, R4)
+- [x] In `tests/agentrite-orchestrate.test.mjs`, add a test that bytes on the harness's standard error that are not
+  UTF-8, and what stands after the last line break, reach the command's standard error as printed. It passes before the
+  fix (R2)
+
 ### The relay: the code
 
 - [ ] In `runGrouped` of `scripts/agentrite.mjs`, spawn with `stdio: ['ignore', 'pipe', 'pipe']`, set standard error's
   encoding to UTF-8, and relay it through a `lineSplitter` whose `line` writes `${text}\n` to `process.stderr` in one
   call. On the end of the stream, write the rest that `end` returns as it is, with no line break added, so that the
   text stays unchanged (R1, R2, R4)
+- [ ] In `runGrouped`, read and write standard error as `latin1`, which keeps every byte, in place of UTF-8 (R2)
+- [ ] In `runGrouped`, do not wait for the end of standard error to end a step: once the process has exited and standard
+  output has closed, wait for it for a short bounded time only, then write what is kept of an unfinished line, and go
+  on relaying what a process left behind prints without that pipe keeping the command running. `end` of `lineSplitter`
+  drops the rest it returns, so that it is written once (R2, R4)
 - [ ] Update the doc comments of `runGrouped` and `runStep`: the harness's standard error is a pipe whose lines are
   written to the command's standard error as they arrive, and no longer "reaches the terminal" by inheritance (R1, R2)
 - [ ] Run `npm test`; every test passes, the existing tests of a step past its limit, of a harness that ignores
@@ -130,6 +144,7 @@ json.` A step that timed out is judged `timeout` before `none`, so its line is u
 
 - [x] `bugfix-0141` the extraction of `lineSplitter` with its unit tests, a refactoring that changes no behavior
 - [x] `bugfix-0141` the tests of the relay and the fake's new mode, the regression test failing before the fix
+- [x] `bugfix-0141` the tests of what the relay keeps as it was, passing before the fix
 - [ ] `bugfix-0141` the relay of the harness's standard error, its doc comments and `ORCHESTRATOR.md` on it
 - [ ] `bugfix-0141` the test of the line of a step with no final response, failing before the fix
 - [ ] `bugfix-0141` the line of a step with no final response and `ORCHESTRATOR.md` on the two lines

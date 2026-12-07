@@ -22,5 +22,14 @@ timestamp: 2026-12-07T20:53:08Z
   when it is the orchestrator's own, and the end line of a step with no final response. The status is `approved`
 - 2026-12-07T21:03:46Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, began the work. The status is
   `in-progress`
+- 2026-12-07T21:09:04Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, saw on `a15ccf9` the regression
+  test of a Junie step fail, with exit 3, no final response read and the JSON lines on the standard error of the
+  command, and the test of a group fail with the line of one step cut by the line of the other. The other 2571 tests of
+  `npm test` passed and 37 were skipped. In the test of the group the second step also waits, a bounded time, for the
+  first half of the line of the first, so that its line falls between the halves
+- 2026-12-07T21:09:05Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, added two tests and two tasks to
+  `plan.md`. The plan holds that waiting for the standard error pipe leaves the end of a step as before, which does not
+  cover a process that holds standard error alone: such a process would keep the step open after its harness exited,
+  with no time limit left, against R4. And reading the pipe as UTF-8 would change bytes that are not UTF-8, against R2
 
 ## Amendments

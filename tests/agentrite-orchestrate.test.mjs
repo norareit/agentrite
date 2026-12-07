@@ -3519,6 +3519,38 @@ test('a line a step prints on standard error reaches that of the command while t
   assert.ok(await gone(harness), `the harness ${harness} is left`);
 });
 
+// Unit 0141, R2 and R4: only the sleep holds the standard error of the step, and not its standard output.
+test('a step ends though a process it left holds its standard error alone', async (testContext) => {
+  const { base, write, started, answer, before } = project(testContext);
+  write('one.json', JSON.stringify(ONE_STEP));
+  answer(1, claudePrinted(responseOf(DONE)));
+  before(1, `printf 'last words' >&2\nsleep 60 >/dev/null &\nprintf '%s\\n' "$!" > "$FAKE_DIR/holder"\n`);
+  const { ended, exited } = started('orchestrate', '0029', '--definition', 'one.json');
+
+  const { status, stderr } = await exited;
+  const holder = Number(readFileSync(join(base, 'fakes', 'holder'), 'utf-8'));
+  assert.equal(status, 0, stderr);
+  assert.doesNotThrow(() => process.kill(holder, 0), 'the command waited for the process left behind');
+
+  process.kill(holder, 'SIGKILL');
+  assert.ok((await ended).stderr.includes('last words'), (await ended).stderr);
+});
+
+// Unit 0141, R2.
+test('what a step prints on standard error reaches that of the command byte for byte', (testContext) => {
+  const { base, write, agentriteErrorToFile, answer, before } = project(testContext);
+  write('one.json', JSON.stringify(ONE_STEP));
+  answer(1, claudePrinted(responseOf(DONE)));
+  before(1, `printf 'caf\\351 \\303\\251\\r\\nno break' >&2\n`);
+
+  const result = agentriteErrorToFile('orchestrate', '0029', '--definition', 'one.json');
+
+  assert.equal(result.status, 0, result.stderr);
+  const printed = Buffer.from('caf\xe9 \xc3\xa9\r\nno break', 'latin1');
+  const reached = readFileSync(join(base, 'fakes', 'orchestrator.err'));
+  assert.ok(reached.includes(printed), reached.toString('latin1'));
+});
+
 // The lines of a followed file of the run, parsed, after the run ended; each file ends in a line break.
 function followedLinesOf(name, read) {
   const text = read(name);
