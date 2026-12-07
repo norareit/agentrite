@@ -45,5 +45,9 @@ Logging in to Antigravity CLI is the developer's, once per log directory, as "Lo
   the sandbox with `agy` and a run of `agy` in it. Noticed and left as it is, being outside the task: the list of
   instruction files under "This repository's own files" in "Adding a harness" of `CONTRIBUTING.md` names neither
   `.junie/` nor `.agents/`. The status stays `in-progress`
+- 2026-12-07T20:12:07Z [OpenCode, openai/gpt-6.2-sol] as the reviewer, reviewed the unit at
+  `27c979db3fcee8df61264c38188bc7bdcdbac1fe` for merging as a full review. Returned no findings. The review is in
+  `.reviews/0139-name-antigravity-cli-among-the-harnesses/review-2026-12-07T201143Z-openai-gpt-6.2-sol.md`. Did not
+  verify a real sandbox build or an authenticated `agy` run.
 
 ## Amendments
