@@ -5,6 +5,144 @@ The numbers in parentheses are change units. Each is a directory under `changes/
 holds the reasoning and is not in the package. The changelog begins at 2.3.0, and first shipped in the release after
 it.
 
+## 9.0.0
+
+### What changed
+
+* The kit moves to OpenCode 2 and drops OpenCode 1. The sandbox installs OpenCode from `@opencode/cli`, at the
+  version the project's `sandbox/compose.project.yml` gives, else the host's, else the latest. It refuses a start
+  whose chosen version is below 2, naming the version, where it came from and what to do. Every start of OpenCode
+  the kit makes, on the host and in the sandbox, passes `--standalone`. An effort reaches OpenCode as part of the
+  model, `<model>#<level>`, since OpenCode 2 has no `--variant`, and a `--model` that already names a variant is
+  refused together with `--effort`. An interactive start gives the role and the model through
+  `OPENCODE_CONFIG_CONTENT`, keeping what that variable already holds, and refuses a value that is no JSON object. It
+  no longer passes the prompt: the kit prints it, says to give it as the first message, and waits for Enter before
+  OpenCode starts, since OpenCode 2 sends a `--prompt` before it has read the agents. The readings of a headless run
+  follow OpenCode 2: the tool `shell`, the `path` of a tool of files, its refusal text and its `error` events. The
+  bell is a plugin of OpenCode 2 and rings when a turn ends, when it fails and when OpenCode asks for a permission.
+  The sandbox's configuration of OpenCode turns updating off with `"update": "disable"`, and the image holds Debian's
+  `ripgrep`, so OpenCode's `grep` tool needs no download (0123)
+* Two more harnesses, each optional and changing nothing for a project that does not name it, but for the names of
+  their own agents:
+    * JetBrains' Junie CLI, `junie`. The image installs it with the vendor's installer, at the build that
+      `JUNIE_VERSION` in `sandbox/compose.project.yml` gives, else the host's, else the latest. Wrappers in
+      `.junie/agents/`, and `init` writes `.junie/AGENTS.md`, which points Junie to the process and the standards.
+      Its token is read from `agentrite/junie-token` under `$XDG_CONFIG_HOME` or `~/.config` and given to every
+      sandbox run as `JUNIE_API_KEY`. A start refuses a token file that others can read. The sandbox admits
+      `ingrazzio-cloud-prod.labs.jb.gg`, and every run the kit starts passes `--share-anonymous-statistics=false`.
+      Junie has no bell (0129)
+    * Google's Antigravity CLI, `agy`. The image holds the latest release when it is built, checked against the
+      vendor's SHA-512, and no project or host version chooses it. Wrappers in `.agents/agents/`, and `init` writes
+      `.agents/AGENTS.md`, which imports the process and the standards. It is logged in inside the sandbox by pasting
+      the code its login prints, and keeps the login in its log directory. The sandbox admits its four Google hosts,
+      and with `"bell": true` it rings the bell (0130)
+* `npx agentrite complete <unit>` sets a unit to `implemented` on its branch when the record shows that the last
+  review saw the work as it stands and lists no blocking finding still open, that the human decided every proposed
+  decline, and that the plan is ticked. It commits `record.md` alone and needs no terminal. The rule for
+  `implemented` in `process.md` is that rule: a finding the implementer accepted and fixed needs no decision of the
+  human. The reviewer's entry, a proposed decline and the human's decision on one now have fixed forms, every review
+  after the first of a run accounts for every finding of the review before it, and a label is never used twice in a
+  run (0117). Whether the work changed since the review is read from the commits since the one that added the
+  review's entry, so a clean rebase on the default branch needs no new review, and any merge commit after the review
+  is refused (0120)
+* `npx agentrite log <unit>` writes an entry of `## Log`, with its instant, its author, its role and the variant's
+  phrase, and commits it alone with `--message` or leaves it with `--no-commit`. `process.md` has every entry of
+  `## Log` written with it, and `log`, `approve`, `cancel` and `complete` take one lock per working tree, waiting at
+  most 60 seconds. A definition of the orchestrator may hold a group, `{ "parallel": { "steps": [...] } }`, whose
+  steps run at the same time in the run's working tree. Every step of a group has a role whose role file says
+  `parallelizable: true`, a new optional line of a role's front matter that only the reviewer holds as `true`. A
+  group that changed the working tree gives a framed warning, which stops nothing and is kept in `warnings` of
+  `state.json` (0127)
+* A new role, the review-merger, merges the reviews of several reviewers of a round into one review, so that a round
+  can run reviewers on different models. A reviewer step directly before it is told that its review is merged. `init`
+  writes it to `roles`, and no command requires it there. Every review file saved under `.reviews` by any role now
+  opens with front matter, `harness`, `model`, `variant`, `commit` and `kind` among it, and is named
+  `<prefix>-<instant>-<model>.md`. A step of the orchestrator continues the session of the step of the same role,
+  harness and model, where it was the same role and harness (0125)
+* `npx agentrite wrap [--check] [<file>...]` breaks the lines of Markdown prose that are longer than `wrapWidth`, a
+  new optional key of `agentrite.json`, at least 100 and 120 when absent, which `config` and `init` write. It never
+  joins lines and leaves code, tables, headings, HTML and every line it cannot read as prose as they are. `init` and
+  `refresh` write a `pre-commit` hook that refuses a commit while a staged Markdown file would be changed by `wrap`,
+  but not in a sandbox-only project or in the sandbox. `process.md` says to run `wrap` before a commit rather than
+  wrap by hand. `log`, `approve`, `cancel` and `complete` wrap their entries the same way, at `wrapWidth` (0134)
+* `npx agentrite run` and a step of the orchestrator's definition take an effort, `--effort <level>` and `effort`,
+  given to the harness in its own form, and only with a model. The default definition gives the planner and the
+  implementer `medium` and the reviewer `high` (0112), and its reviewer runs on `openai/gpt-6.2-sol` (0114)
+* A step whose harness ends it with an error of its own, exits with a status other than 0 or is ended by a signal,
+  stops the run without being asked again. The end report gives the harness's error, which the run's directory keeps
+  as `<number>-<role>.error.txt`, and the command that resumes the run. `state.json` keeps its first line as `error`,
+  which `npx agentrite runs` shows (0110)
+* `./sandbox.sh` cuts no branch for a unit that is `draft` or `implemented` on the default branch, and says why and
+  what to do. The orchestrator's refusal of a `draft` unit says how to bring in an approval that the branch of the run
+  does not hold (0116)
+* The sandbox image is built on Debian 13, `node:26-trixie`, whose OpenSSL 3.5 lets curl negotiate the post-quantum
+  hybrid key exchange `X25519MLKEM768` with a server that offers it. git's HTTPS stays classical (0128)
+* The agent's command, and a command run with `--connect`, get the `PATH` that the project's `sandbox/Dockerfile`
+  sets, where the entrypoint used to replace it. The entrypoint still runs its own commands with a fixed `PATH` (0109)
+* `process.md` says that `<unit-directory>` under `.reviews` is the name of the unit's directory without `changes/`,
+  that an entry's timestamp is the output of `date -u` when it is written, and that an agent sets no date of a
+  commit (0108)
+* The planned tests get a commit point of their own, before the code they cover, where they may fail. A planned test
+  written late is a note of the review and not a finding, a test found needed during the work is welcome, and a
+  regression test is judged by a run that shows it failing without the fix (0118). An item of "Beyond the request"
+  keeps its number: a taken item leaves a line naming the requirement it became (0119)
+* `process.md`, the standards, the role files and the templates are trimmed, keeping every rule, its conditions and
+  its strength (0121). The standards add that an instruction file says each thing once, in the fewest words that keep
+  its meaning, and that shortening a rule keeps what it applies to, its conditions and its strength (0122)
+* `WORKFLOWS.md`, a new document in the package, describes the ways of using the kit, what each sets up and runs, and
+  how they combine (0126)
+* The package's homepage is `https://agentrite.dev`, and its npm keywords are new
+* Not in the package: step 8 of `RELEASING.md` creates the advisories at the release, from findings the security
+  reviewer writes with the fields of GitHub's form (0107); a test expects the new homepage (0111); this repository's
+  sandbox holds Codex (0113); `ANOMALIES.md` counts the anomalies seen of harnesses and models (0115); `AGENTS.md`
+  says that a command given to `./sandbox.sh` here runs the installed kit as `npm run kit --` (0124); and this
+  repository's Claude Code sessions compact at 300k tokens (0132)
+
+### Worth knowing when you update
+
+* This is a major release: a project that names `opencode` needs OpenCode 2. Until the host has it, every start of
+  the sandbox is refused, unless `sandbox/compose.project.yml` gives a version of 2. `@opencode/cli` and
+  `opencode-ai` both install `opencode`, so the host holds one of them. A version of 1 that
+  `sandbox/compose.project.yml` gives is refused as well. A project that wants to stay on OpenCode 1 stays on 8.5.0
+* On the host the kit does not check the version of OpenCode, and what OpenCode 1 does with `--standalone` and with
+  an effort in the model was not tested
+* Whether a login made under OpenCode 1 holds under OpenCode 2 was not tested: log in again where it does not.
+  OpenCode 2 converts the sessions of OpenCode 1 by itself. Going back to 8.5.0 after OpenCode 2 has run in a
+  project's sandbox is not supported
+* An interactive start of OpenCode prints the prompt and waits for Enter. Give the prompt as the first message once
+  OpenCode is open. An interactive session of OpenCode that the kit resumes keeps the role, model and effort it was
+  saved with, whatever the start gives
+* The host's local model providers are still read in OpenCode 1's shape, `provider` with `options.baseURL`. A host
+  file moved to OpenCode 2's shape gives the sandbox no local provider
+* The first start of the sandbox after the update builds the image again, now on Debian 13. A project's
+  `sandbox/Dockerfile` that installs a package Debian 13 lacks, as `openjdk-17-jdk-headless`, fails to build with
+  apt's error, and names another, as `openjdk-21-jdk-headless` or `openjdk-25-jdk-headless`. With
+  `PLAYWRIGHT_VERSION`, a Playwright older than its support of Debian 13 may fail to install its system libraries:
+  1.59.1 was tested and builds. Committed screenshots of Playwright tests may differ by pixels, since fonts and
+  libraries come from Debian 13
+* An `ENV PATH` in the project's `sandbox/Dockerfile` now reaches the agent's commands, so a project that set one
+  without effect now gets it
+* `npx agentrite refresh` writes the `pre-commit` hook. From then on, a commit that stages a Markdown file with a line
+  of prose over 120 characters, or over `wrapWidth`, is refused until `npx agentrite wrap` has wrapped it and it is
+  staged again. A file that was committed with longer lines is refused at the first commit that touches it. A
+  project that does not want the hook puts a file of its own at its path. `agentrite.json` needs no change
+* The names of the new harnesses' own agents, `junie-cli-docs`, `research`, `browser` and `self`, are refused as the
+  name of a role in every project, whatever harnesses it names. A project with a role of one of those names renames
+  it
+* A role file of the project's own whose front matter holds `parallelizable` with a value other than `true` or
+  `false` is refused
+* A project whose `agentrite.json` lacks the review-merger adds it to `roles` if it wants to merge reviews, as
+  "Updating a project to a newer kit" of `SETUP.md` gives, and runs `npx agentrite refresh`. Nothing requires it
+* For a unit in progress at the update: `npx agentrite complete` refuses a last review written in the old words, and
+  a delta review of the commit checked out, in the new form, lets it go on. A proposed decline written in the old
+  words is not seen by the command, so check those before running it. A run of the orchestrator stopped before the
+  update and resumed after it starts new sessions for its steps
+* A project that uses the default definition of the orchestrator now runs its steps with an effort, `high` for the
+  reviewer on `openai/gpt-6.2-sol`, and its reviews are saved under the new names, with front matter. Reviews saved
+  before are not renamed
+* `./sandbox.sh <unit>` now refuses a unit that is `draft` or `implemented` on the default branch, where it cut a
+  branch before. Approve the unit first, or work on a draft with `--in-place` or `--workdir`
+
 ## 8.5.0
 
 ### What changed
