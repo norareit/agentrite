@@ -30,7 +30,7 @@ timestamp: 2026-12-07T01:25:31Z
   also printed its notice on the sections of the root `AGENTS.md`, whose example names `.junie/agents/`. `AGENTS.md` is
   left as it is
 - 2026-12-07T16:58:54Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, could not confirm the Junie model
-  id `gemini-4-neon`: `command -v junie` finds nothing in this sandbox, and a search of its root file system by name
+  id `gemini-4-neon`: `which junie` finds nothing in this sandbox, and a search of its root file system by name
   found no Junie either. The confirmation against Junie's list is left to the human after the run
 - 2026-12-07T17:00:09Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, finished the work and left the
   status at `in-progress`. On `1253a4d`, `npm test` reported 2605 tests, 2568 passed, 0 failed and 37 skipped,
