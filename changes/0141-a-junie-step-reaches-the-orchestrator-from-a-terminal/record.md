@@ -53,5 +53,9 @@ timestamp: 2026-12-07T20:53:08Z
   full review. Returned `S1`, `P1` and `C1`. The findings are in
   `.reviews/0141-a-junie-step-reaches-the-orchestrator-from-a-terminal/review-2026-12-07T212701Z-google-gemini-4-neon.md`.
   Did not verify a run with the real Junie in the sandbox from a terminal
+- 2026-12-07T22:29:53Z [Junie, google/gemini-4-neon] as the reviewer, reviewed the unit at `22d52898` for merging as a
+  full review. Returned `S1`, `P1` and `C1`. The findings are in
+  `.reviews/0141-a-junie-step-reaches-the-orchestrator-from-a-terminal/review-2026-12-07T222926Z-google-gemini-4-neon.md`.
+  Did not verify a run with the real Junie in the sandbox from a terminal
 
 ## Amendments
