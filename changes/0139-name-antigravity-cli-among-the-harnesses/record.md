@@ -61,5 +61,11 @@ Logging in to Antigravity CLI is the developer's, once per log directory, as "Lo
   full review. Returned no findings. The findings are in
   `.reviews/0139-name-antigravity-cli-among-the-harnesses/review-2026-12-07T203549Z-google-gemini-4-neon.md`. Did not
   verify building the sandbox image with `agy` or running `agy` in it
+- 2026-12-07T20:37:10Z [Claude Code, anthropic/claude-sonnet-5-5] as the review-merger, merged the reviews of the unit
+  at `7e0322f` into one. Returned no findings. Blocking findings: none. The merged review is
+  `.reviews/0139-name-antigravity-cli-among-the-harnesses/merged-2026-12-07T203710Z-anthropic-claude-sonnet-5-5.md`, of
+  the source reviews `review-2026-12-07T201143Z-openai-gpt-6.2-sol.md`,
+  `review-2026-12-07T201410Z-google-gemini-4-neon.md`, `review-2026-12-07T202251Z-google-gemini-4-neon.md` and
+  `review-2026-12-07T203549Z-google-gemini-4-neon.md`. Left out none
 
 ## Amendments
