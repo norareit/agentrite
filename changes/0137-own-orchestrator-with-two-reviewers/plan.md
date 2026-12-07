@@ -72,10 +72,10 @@ approval, and is not built. The test of R5 below runs the installed release's co
   `["claude", "opencode", "codex", "junie"]`, and add `"review-merger": "node_modules/agentrite/roles/review-merger.md"`
   to `roles` directly after `reviewer`, leaving every other key as it is (R3, R4)
 - [x] Run `npm run kit -- refresh`, then `npm run kit -- init` with no argument. With `git status --porcelain`, confirm
-  that what is new or changed is the three `review-merger` wrappers of `.claude/`, `.opencode/` and `.codex/`, the
-  seven wrappers under `.junie/agents/` and `.junie/AGENTS.md`, beside the files changed by hand above. Restore any
-  other tracked file either command changed with `git restore`, and log in `record.md` which one and why. Read the
-  notices both print, and log in `record.md` any notice that names a file of this unit (R4)
+  that what is new or changed is the three `review-merger` wrappers of `.claude/`, `.opencode/` and `.codex/`, the seven
+  wrappers under `.junie/agents/`, `.junie/AGENTS.md` and `.agentrite/instructions.md`, beside the files changed by hand
+  above. Restore any other tracked file either command changed with `git restore`, and log in `record.md` which one and
+  why. Read the notices both print, and log in `record.md` any notice that names a file of this unit (R4)
 - [x] Confirm that `.junie/AGENTS.md` names `node_modules/agentrite/process.md` and
   `node_modules/agentrite/standards.md`, as the `.junie/AGENTS.md` that `init` writes in the installed `SETUP.md` does
   (R4)
@@ -94,6 +94,15 @@ approval, and is not built. The test of R5 below runs the installed release's co
   the list holds another id for Gemini 4 Neon, stop and log it in `record.md` for the specifier, since the spec names
   the id (R2)
 - [x] Commit the code as the second commit point (R1, R2, R3, R4, R6)
+- [ ] After the review of `372bddf`: move `juniePrinted` and its session id from `tests/agentrite-orchestrate.test.mjs`
+  to `tests/orchestrate-project.mjs`, and extract in `tests/repository-own-files.test.mjs` the copy of the tracked files
+  with the installed release linked, so that two tests use each. Commit this refactoring alone (C1)
+- [ ] In `tests/repository-own-files.test.mjs`, add an end-to-end test that runs the installed release's `orchestrate`,
+  with no `--definition`, in such a copy with an approved unit and a fake for Claude Code, OpenCode and Junie. It
+  asserts the harness, model and effort of each step of two rounds, that the two reviewers run at the same time, and
+  that the run ends at a merged review with no finding. See it fail with the kit's default in the place of the
+  definition, and name R5 alone at the test of acceptance (C1)
+- [ ] Correct the comment of the helper of the installed release and the name of the test of the roles (C2)
 
 ## Verification
 
