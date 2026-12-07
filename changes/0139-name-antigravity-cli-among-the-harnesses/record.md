@@ -57,5 +57,9 @@ Logging in to Antigravity CLI is the developer's, once per log directory, as "Lo
   full review. Returned no findings. The findings are in
   `.reviews/0139-name-antigravity-cli-among-the-harnesses/review-2026-12-07T202251Z-google-gemini-4-neon.md`. Did not
   verify building the sandbox image with `agy` or running `agy` in it
+- 2026-12-07T20:36:22Z [Junie, google/gemini-4-neon] as the reviewer, reviewed the unit at `7e0322f` for merging as a
+  full review. Returned no findings. The findings are in
+  `.reviews/0139-name-antigravity-cli-among-the-harnesses/review-2026-12-07T203549Z-google-gemini-4-neon.md`. Did not
+  verify building the sandbox image with `agy` or running `agy` in it
 
 ## Amendments
