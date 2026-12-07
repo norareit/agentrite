@@ -22,6 +22,7 @@ import {
   writeSync,
 } from 'node:fs';
 import { join } from 'node:path';
+import { PassThrough } from 'node:stream';
 import { test } from 'node:test';
 import { setTimeout as delay } from 'node:timers/promises';
 import { parseDefinition } from '../scripts/agentrite-definition.mjs';
@@ -63,6 +64,7 @@ import {
   heartbeatText,
   instantOf,
   lineSplitter,
+  relayStandardError,
   startHeartbeat,
   writeWhole,
 } from '../scripts/agentrite.mjs';
@@ -4756,6 +4758,91 @@ test('lineSplitter gives each complete line once and whole, and end returns the 
   splitter.add('four\n');
   assert.deepEqual(lines, ['one line', 'two', '', 'four']);
   assert.equal(splitter.end(), '');
+});
+
+// Unit 0141: a stream that stands for the standard error of a step, relayed with the timers of the test. `taken` says
+// whether `write` calls back at once, as a standard error that keeps up does.
+function relayed(testContext, { wholeLines = false, taken = true } = {}) {
+  testContext.mock.timers.enable({ apis: ['setTimeout'] });
+  const stream = Object.assign(new PassThrough(), { unref: testContext.mock.fn() });
+  const writes = [];
+  const waiting = [];
+  const write = (bytes, written) => {
+    if (bytes.length > 0) writes.push(bytes.toString('latin1'));
+    if (written === undefined) return;
+    if (taken) written();
+    else waiting.push(written);
+  };
+  const drained = relayStandardError(stream, write, wholeLines);
+  const state = { settled: false };
+  const exited = () => drained().then(() => (state.settled = true));
+  const turn = () => new Promise((resolve) => setImmediate(resolve));
+  return { stream, writes, waiting, exited, state, turn };
+}
+
+test('relayStandardError writes the bytes as they arrive, a line break or not', async (testContext) => {
+  const { stream, writes, turn } = relayed(testContext);
+
+  stream.write(Buffer.from('progress\r'));
+  stream.write(Buffer.from([0xe9]));
+  await turn();
+
+  assert.deepEqual(writes, ['progress\r', '\xe9']);
+});
+
+test('relayStandardError with whole lines holds a line until it is whole, and writes the rest', async (testContext) => {
+  const { stream, writes, turn } = relayed(testContext, { wholeLines: true });
+
+  stream.write('first ');
+  await turn();
+  assert.deepEqual(writes, []);
+  stream.end('half\nrest');
+  await turn();
+
+  assert.deepEqual(writes, ['first half\n', 'rest']);
+});
+
+test('relayStandardError settles when the stream closes, and then no longer waits the time', async (testContext) => {
+  const { stream, exited, state, turn } = relayed(testContext);
+  exited();
+
+  stream.end();
+  await turn();
+  assert.equal(state.settled, true);
+
+  testContext.mock.timers.tick(60_000);
+  assert.equal(stream.unref.mock.callCount(), 0);
+});
+
+test('relayStandardError settles after the time for a stream held open, and relays it on', async (testContext) => {
+  const { stream, writes, exited, state, turn } = relayed(testContext, { wholeLines: true });
+  stream.write('unfinished');
+  await turn();
+  exited();
+
+  await turn();
+  assert.equal(state.settled, false);
+  testContext.mock.timers.tick(500);
+  await turn();
+  assert.equal(state.settled, true);
+  assert.equal(stream.unref.mock.callCount(), 1);
+  stream.write('later\n');
+  await turn();
+
+  assert.deepEqual(writes, ['unfinished', 'later\n']);
+});
+
+test('relayStandardError settles only once what it wrote has been taken', async (testContext) => {
+  const { stream, waiting, exited, state, turn } = relayed(testContext, { taken: false });
+  exited();
+
+  stream.end('last');
+  await turn();
+  assert.equal(state.settled, false);
+  for (const written of waiting) written();
+  await turn();
+
+  assert.equal(state.settled, true);
 });
 
 // Unit 0129: a step of Junie, which is given its role by `--agent` and resumes its session by id.

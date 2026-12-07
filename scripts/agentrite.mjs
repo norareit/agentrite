@@ -2503,37 +2503,45 @@ export function lineSplitter(line) {
 }
 
 /**
- * Writes what arrives on `stream`, the standard error of a step, to that of the command: each line in one write as
- * soon as it is complete, so that no line of one step of a group is cut by a line of another, and what is left after
- * the last line break as it is. `latin1` keeps every byte as it was printed.
+ * Writes what arrives on `stream`, the standard error of a step, by `write`, which writes to that of the command and
+ * calls `written` once it has taken that and everything before it. The bytes are written as they arrive, or with
+ * `wholeLines` each line in one write as soon as it is complete, so that no line of one step of a group is cut by a
+ * line of another, and what is left after the last line break as it is.
  *
- * Gives the function for when the step has exited, which settles once the stream has closed. A process the step left
- * behind can hold the stream open, which does not hold the step: after `ERROR_DRAIN_MILLISECONDS` the function
- * settles all the same, with what had arrived written, and the stream is still relayed while the command runs, without
+ * Gives the function for when the step has exited, which settles once the stream has closed and what was written has
+ * been taken, since the command ends by `process.exit`, which drops what is still queued. A process the step left
+ * behind can hold the stream open, which does not hold the step: after `ERROR_DRAIN_MILLISECONDS` the stream is no
+ * longer waited for, what had arrived is written, and the stream is still relayed while the command runs, without
  * keeping it running.
  *
  * @param {import('node:stream').Readable} stream
+ * @param {(bytes: Buffer, written?: () => void) => void} write
+ * @param {boolean} wholeLines
  * @returns {() => Promise<void>}
  */
-function relayStandardError(stream) {
-  const write = (/** @type {string} */ text) => process.stderr.write(text, 'latin1');
-  const lines = lineSplitter((text) => write(`${text}\n`));
-  const writeRest = () => write(lines.end());
-  stream.setEncoding('latin1');
-  stream.on('data', lines.add);
+export function relayStandardError(stream, write, wholeLines) {
+  // `latin1` makes a character of each byte and back, so the split into lines changes none.
+  const writeText = (/** @type {string} */ text) => write(Buffer.from(text, 'latin1'));
+  const lines = lineSplitter((text) => writeText(`${text}\n`));
+  const writeRest = () => {
+    const rest = lines.end();
+    if (rest !== '') writeText(rest);
+  };
+  stream.on('data', (chunk) => (wholeLines ? lines.add(chunk.toString('latin1')) : write(chunk)));
   stream.on('end', writeRest);
   const closed = new Promise((settle) => stream.on('close', settle));
   return () =>
     new Promise((settle) => {
+      const taken = () => write(Buffer.alloc(0), () => settle());
       const drain = setTimeout(() => {
         writeRest();
         // The pipe of a child process is a socket.
         /** @type {import('node:net').Socket} */ (stream).unref();
-        settle();
+        taken();
       }, ERROR_DRAIN_MILLISECONDS);
       closed.then(() => {
         clearTimeout(drain);
-        settle();
+        taken();
       });
     });
 }
@@ -2545,11 +2553,12 @@ function relayStandardError(stream) {
  * `undefined` when the promise settles. `line` is given each line of standard
  * output as it arrives, without its line break, and what is left after the last line break when the output closes,
  * all before the promise settles. Its standard error is a pipe, never the terminal of the command, which
- * `relayStandardError` writes to that of the command.
+ * `relayStandardError` writes to that of the command, with `wholeLines` a line at a time.
  *
  * @param {string} root
  * @param {string[]} args
  * @param {number | undefined} timeoutMinutes
+ * @param {boolean} wholeLines
  * @param {(running: Running | undefined) => void} grouped
  * @param {(text: string) => void} line
  * @returns {Promise<{
@@ -2560,7 +2569,7 @@ function relayStandardError(stream) {
  *   timedOut: boolean,
  * }>}
  */
-function runGrouped(root, args, timeoutMinutes, grouped, line) {
+function runGrouped(root, args, timeoutMinutes, wholeLines, grouped, line) {
   return new Promise((settle, reject) => {
     const began = performance.now();
     let milliseconds = 0;
@@ -2604,7 +2613,11 @@ function runGrouped(root, args, timeoutMinutes, grouped, line) {
         end();
       }, timeoutMinutes * 60_000);
     }
-    const errorsRelayed = relayStandardError(child.stderr);
+    const errorsRelayed = relayStandardError(
+      child.stderr,
+      (bytes, written) => process.stderr.write(bytes, written),
+      wholeLines,
+    );
     child.stdout.setEncoding('utf-8');
     child.stdout.on('data', (chunk) => {
       stdout += chunk;
@@ -2645,7 +2658,8 @@ function runGrouped(root, args, timeoutMinutes, grouped, line) {
  * the request of an ask again alone, and gives how its harness ended, its final response, its session, whether it
  * ran past its time limit, the tool calls its harness refused for lack of permission and the errors it reported that
  * ended the step. The harness's standard
- * error is a pipe whose lines are written to that of the command as they arrive, and its standard output is read.
+ * error is a pipe whose bytes are written to that of the command as they arrive, for a step of a group a line at a
+ * time, and its standard output is read.
  * `grouped` is given the step's `Running` when it starts, and `undefined` when it has ended. `follow` is given what
  * the harness makes known of the step in each line it prints, as it arrives.
  *
@@ -2688,7 +2702,7 @@ async function runStep(root, directory, skipPermissions, words, planned, grouped
     ...start.args,
   ];
   const line = (/** @type {string} */ text) => follow(headless.follow(text));
-  const { stdout, ...ended } = await runGrouped(root, args, step.timeoutMinutes, grouped, line);
+  const { stdout, ...ended } = await runGrouped(root, args, step.timeoutMinutes, planned.grouped, grouped, line);
   const read = headless.read(stdout);
   return {
     ...ended,

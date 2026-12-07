@@ -139,12 +139,12 @@ json.` A step that timed out is judged `timeout` before `none`, so its line is u
   written while it runs. Both fail before their fix (`S1`, `S2`, R2)
 - [x] In the test of a process that holds standard error alone, end that process also when an assertion fails (`C3`)
 - [x] Run `npm test`; the two new tests fail, every other test passes
-- [ ] Export `relayStandardError`, given the stream, the function that writes and whether it writes whole lines, which
+- [x] Export `relayStandardError`, given the stream, the function that writes and whether it writes whole lines, which
   is so for a step of a group. It writes the chunks as they arrive otherwise, settles once what it wrote has been taken,
   and makes no empty write of a rest (`S1`, `S2`, `C2`, R2)
-- [ ] Unit test `relayStandardError`: the two ways of writing, a close before the bounded time, which cancels it, the
+- [x] Unit test `relayStandardError`: the two ways of writing, a close before the bounded time, which cancels it, the
   bounded time running out, after which it still relays, and its settling only once its writes are taken (`C1`)
-- [ ] In `ORCHESTRATOR.md`, say that only a step of a group has its lines held until they are whole (`S2`, R6)
+- [x] In `ORCHESTRATOR.md`, say that only a step of a group has its lines held until they are whole (`S2`, R6)
 - [ ] Run `npm test`, `npm run check-changes` and `npx agentrite wrap` on the Markdown files of the unit
 
 ## Verification
@@ -165,4 +165,4 @@ json.` A step that timed out is judged `timeout` before `none`, so its line is u
 - [x] `bugfix-0141` the test of the line of a step with no final response, failing before the fix
 - [x] `bugfix-0141` the line of a step with no final response and `ORCHESTRATOR.md` on the two lines
 - [x] `bugfix-0141` the tests of the findings on standard error, failing before their fix
-- [ ] `bugfix-0141` the fix of the findings, with the unit tests of the relay and `ORCHESTRATOR.md`
+- [x] `bugfix-0141` the fix of the findings, with the unit tests of the relay and `ORCHESTRATOR.md`
