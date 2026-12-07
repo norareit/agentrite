@@ -1,0 +1,14 @@
+---
+kind: feature
+status: draft
+timestamp: 2026-12-07T16:45:12Z
+---
+
+# 0138 Make it clear that a local model server needs the host's firewall opened to Docker's networks
+
+## Log
+
+- 2026-12-07T16:45:40Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, wrote the spec, and left the status at
+  `draft` for the human to approve
+
+## Amendments
