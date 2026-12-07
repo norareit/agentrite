@@ -4,20 +4,19 @@
 
 The step's `agentrite run` is spawned by `runGrouped` in `scripts/agentrite.mjs` with
 `stdio: ['ignore', 'pipe', 'inherit']`, so the harness inherits the orchestrator's standard error. The fix spawns it
-with `['ignore', 'pipe', 'pipe']` and relays the pipe to `process.stderr` line by line: each complete line is written,
-with its line break, in one `process.stderr.write` as soon as its line break arrives, and what is left after the last
-line break is written as it is, with no line break added, when the pipe ends. Every step of a group runs in the same
-process and writes whole lines in single calls, so no line of one step is cut by a line of another (R2). Only `\n` ends
-a line, as on standard output.
+with `['ignore', 'pipe', 'pipe']` and relays the pipe to `process.stderr`, byte for byte. A step outside a group has
+each chunk written as it arrives. A step of a group has each complete line written, with its line break, in one write as
+soon as its line break arrives, and what is left after the last line break when the pipe ends, so that no line of one
+step is cut by a line of another (R2). Only `\n` ends a line, as on standard output.
 
 `runGrouped` already splits standard output into lines with a `partial` buffer. The relay needs the same splitting, so
 the splitting is first extracted, unchanged in behavior, into one exported function used for both streams, in a commit
 of its own.
 
-`child.on('close')` now also waits for the standard error pipe. A process of the group that holds standard output holds
-standard error too, since both were handed down to it, so how and when a step ends stays as before (R4). The existing
-tests of a harness that ignores `SIGTERM`, that runs past its limit and that leaves a process holding its output prove
-it, unchanged.
+A step ends once its process has exited and its standard output has closed, and not at `child.on('close')`, which would
+wait for the standard error pipe too, however long a process the harness left holds it. That pipe is given a short
+bounded time to close, and the step then waits until what was written to the command's standard error has been taken,
+since the command exits by `process.exit`, which drops what is still queued (R2, R4).
 
 R3 follows from R1 by the cause the spec states, and is proven in a test by a fake Junie that behaves as the real one
 does: it prints its lines on standard error when its standard error is the orchestrator's own, and on standard output
@@ -97,8 +96,9 @@ json.` A step that timed out is judged `timeout` before `none`, so its line is u
 
 ### The relay: the code
 
-- [x] In `runGrouped` of `scripts/agentrite.mjs`, spawn with `stdio: ['ignore', 'pipe', 'pipe']`, set standard error's
-  encoding to UTF-8, and relay it through a `lineSplitter` whose `line` writes `${text}\n` to `process.stderr` in one
+- [x] In `runGrouped` of `scripts/agentrite.mjs`, spawn with `stdio: ['ignore', 'pipe', 'pipe']` and relay standard
+  error
+  through a `lineSplitter` whose `line` writes `${text}\n` to `process.stderr` in one
   call. On the end of the stream, write the rest that `end` returns as it is, with no line break added, so that the
   text stays unchanged (R1, R2, R4)
 - [x] In `runGrouped`, read and write standard error as `latin1`, which keeps every byte, in place of UTF-8 (R2)
@@ -132,13 +132,29 @@ json.` A step that timed out is judged `timeout` before `none`, so its line is u
   response with `Step <n> stopped the run: the harness gave no final response.` (R7)
 - [x] Run `npm test`; every test passes (R7)
 
+### The findings of the review
+
+- [ ] In `tests/agentrite-orchestrate.test.mjs`, add a test that all a step prints on standard error reaches a reader of
+  the command's standard error that reads late, and one that a step outside a group has text without a line break
+  written while it runs. Both fail before their fix (`S1`, `S2`, R2)
+- [ ] In the test of a process that holds standard error alone, end that process also when an assertion fails (`C3`)
+- [ ] Run `npm test`; the two new tests fail, every other test passes
+- [ ] Export `relayStandardError`, given the stream, the function that writes and whether it writes whole lines, which
+  is so for a step of a group. It writes the chunks as they arrive otherwise, settles once what it wrote has been taken,
+  and makes no empty write of a rest (`S1`, `S2`, `C2`, R2)
+- [ ] Unit test `relayStandardError`: the two ways of writing, a close before the bounded time, which cancels it, the
+  bounded time running out, after which it still relays, and its settling only once its writes are taken (`C1`)
+- [ ] In `ORCHESTRATOR.md`, say that only a step of a group has its lines held until they are whole (`S2`, R6)
+- [ ] Run `npm test`, `npm run check-changes` and `npx agentrite wrap` on the Markdown files of the unit
+
 ## Verification
 
 - [x] `npm test` passes
 - [x] `npx agentrite wrap` leaves `ORCHESTRATOR.md` and the unit's documents unchanged, and their lines that the
   command does not wrap are within 120 characters
 - [x] `npm run check-changes` passes
-- [x] Every requirement has a task: R1, R2, R3, R4, R5, R6 and R7, and every task names one
+- [x] Every requirement has a task: R1, R2, R3, R4, R5, R6 and R7, and every task but those that only run `npm test`
+  names one
 
 ## Commit Points
 
@@ -148,3 +164,5 @@ json.` A step that timed out is judged `timeout` before `none`, so its line is u
 - [x] `bugfix-0141` the relay of the harness's standard error, its doc comments and `ORCHESTRATOR.md` on it
 - [x] `bugfix-0141` the test of the line of a step with no final response, failing before the fix
 - [x] `bugfix-0141` the line of a step with no final response and `ORCHESTRATOR.md` on the two lines
+- [ ] `bugfix-0141` the tests of the findings on standard error, failing before their fix
+- [ ] `bugfix-0141` the fix of the findings, with the unit tests of the relay and `ORCHESTRATOR.md`
