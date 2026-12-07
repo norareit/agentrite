@@ -452,19 +452,15 @@ test('isWrapperBody is false for another opening, another closing, another body 
   }
 });
 
-// R10 of unit 0127, as the decision on the extra roles has it: every role file of the kit says whether it is
-// parallelizable, true for the reviewer alone, and the files of extra-roles leave the line out for now.
-test('each role file of the kit holds parallelizable, true for the reviewer alone, and extra-roles none', () => {
+// R10 of unit 0127: every role file of the kit and of extra-roles says whether it is parallelizable.
+test('each role file of the kit and of extra-roles holds parallelizable, true for the reviewer alone', () => {
   const files = [...KIT_ROLE_NAMES.map((name) => `roles/${name}.md`), 'roles/review-merger.md'];
+  files.push('extra-roles/spec-reviewer.md', 'extra-roles/security-reviewer.md');
   for (const file of files) {
     const text = readFileSync(new URL(`../${file}`, import.meta.url), 'utf-8');
-    assert.equal(parseRoleFrontMatter(text).parallelizable, file === 'roles/reviewer.md', file);
+    const result = parseRoleFrontMatter(text);
+    assert.equal(result.parallelizable, file === 'roles/reviewer.md', file);
     assert.match(text.split('\n---\n')[0], /\nparallelizable: (true|false)$/, file);
-  }
-  for (const file of ['extra-roles/spec-reviewer.md', 'extra-roles/security-reviewer.md']) {
-    const text = readFileSync(new URL(`../${file}`, import.meta.url), 'utf-8');
-    assert.equal(parseRoleFrontMatter(text).parallelizable, false, file);
-    assert.ok(!text.includes('parallelizable'), file);
   }
 });
 
