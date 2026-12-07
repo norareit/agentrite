@@ -1087,6 +1087,10 @@ test(
       'Step 1 stopped the run: its final response holds no block marked json.',
       `The final response of step 1 is at ${where.responsePath}.`,
     ]);
+    assert.deepEqual((await reportOf([done(), { response: undefined }], DEFAULT, where)).slice(3, 5), [
+      'Step 1 stopped the run: the harness gave no final response.',
+      'The harness gave step 1 no final response.',
+    ]);
     assert.equal(
       (await reportOf([done(), { response: `${responseOf(DONE)}${responseOf(DONE)}` }], DEFAULT, where))[3],
       'Step 1 stopped the run: its final response holds 2 blocks marked json, not one.',

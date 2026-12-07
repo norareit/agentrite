@@ -118,12 +118,12 @@ json.` A step that timed out is judged `timeout` before `none`, so its line is u
 
 ### The end line of no final response
 
-- [ ] In `tests/agentrite-orchestrate.test.mjs`, in the test "the report of a step with no outcome of the form gives
+- [x] In `tests/agentrite-orchestrate.test.mjs`, in the test "the report of a step with no outcome of the form gives
   the path of its response, or that there is none", add that a stop by `none` with `{ response: undefined }`, as an ask
   again or a step whose session is not known, gives `Step 1 stopped the run: the harness gave no final response.`
   followed by `The harness gave step 1 no final response.`, beside the existing assertion of the line for
   `{ response: 'No block.' }`, which stays (R7)
-- [ ] Run `npm test`; the new assertion fails, every other test passes (R7)
+- [x] Run `npm test`; the new assertion fails, every other test passes (R7)
 - [ ] In `endLine` of `scripts/agentrite-orchestrate.mjs`, make `none` give `the harness gave no final response.` when
   `result.response` is `undefined`, and `its final response holds no block marked json.` otherwise (R7)
 - [ ] In `ORCHESTRATOR.md`, "How a run ends", after the paragraph on the ask again that ends with "one not of the
@@ -146,5 +146,5 @@ json.` A step that timed out is judged `timeout` before `none`, so its line is u
 - [x] `bugfix-0141` the tests of the relay and the fake's new mode, the regression test failing before the fix
 - [x] `bugfix-0141` the tests of what the relay keeps as it was, passing before the fix
 - [x] `bugfix-0141` the relay of the harness's standard error, its doc comments and `ORCHESTRATOR.md` on it
-- [ ] `bugfix-0141` the test of the line of a step with no final response, failing before the fix
+- [x] `bugfix-0141` the test of the line of a step with no final response, failing before the fix
 - [ ] `bugfix-0141` the line of a step with no final response and `ORCHESTRATOR.md` on the two lines
