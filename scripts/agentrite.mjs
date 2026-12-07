@@ -2468,6 +2468,8 @@ function groupAlive(group) {
 
 /** How long a step that is ended is given to end after `SIGTERM`, before `SIGKILL` ends it. */
 const GRACE_MILLISECONDS = 10_000;
+/** How long a step that has exited is given to close its standard error, which a process it left may hold open. */
+const ERROR_DRAIN_MILLISECONDS = 500;
 
 /**
  * The process group of a step that runs, and the function that ends it: `SIGTERM` to the group, and `SIGKILL` when
@@ -2478,8 +2480,8 @@ const GRACE_MILLISECONDS = 10_000;
 
 /**
  * Splits a stream that arrives in chunks into its lines. `add` gives `line` each line that is complete with `chunk`,
- * without its line break, and keeps the rest. `end` returns that rest, which is empty when the last chunk ended in a
- * line break.
+ * without its line break, and keeps the rest. `end` returns that rest and drops it, which is empty when the last
+ * chunk ended in a line break.
  *
  * @param {(text: string) => void} line
  * @returns {{ add: (chunk: string) => void, end: () => string }}
@@ -2492,8 +2494,48 @@ export function lineSplitter(line) {
       partial = /** @type {string} */ (lines.pop());
       for (const complete of lines) line(complete);
     },
-    end: () => partial,
+    end() {
+      const rest = partial;
+      partial = '';
+      return rest;
+    },
   };
+}
+
+/**
+ * Writes what arrives on `stream`, the standard error of a step, to that of the command: each line in one write as
+ * soon as it is complete, so that no line of one step of a group is cut by a line of another, and what is left after
+ * the last line break as it is. `latin1` keeps every byte as it was printed.
+ *
+ * Gives the function for when the step has exited, which settles once the stream has closed. A process the step left
+ * behind can hold the stream open, which does not hold the step: after `ERROR_DRAIN_MILLISECONDS` the function
+ * settles all the same, with what had arrived written, and the stream is still relayed while the command runs, without
+ * keeping it running.
+ *
+ * @param {import('node:stream').Readable} stream
+ * @returns {() => Promise<void>}
+ */
+function relayStandardError(stream) {
+  const write = (/** @type {string} */ text) => process.stderr.write(text, 'latin1');
+  const lines = lineSplitter((text) => write(`${text}\n`));
+  const writeRest = () => write(lines.end());
+  stream.setEncoding('latin1');
+  stream.on('data', lines.add);
+  stream.on('end', writeRest);
+  const closed = new Promise((settle) => stream.on('close', settle));
+  return () =>
+    new Promise((settle) => {
+      const drain = setTimeout(() => {
+        writeRest();
+        // The pipe of a child process is a socket.
+        /** @type {import('node:net').Socket} */ (stream).unref();
+        settle();
+      }, ERROR_DRAIN_MILLISECONDS);
+      closed.then(() => {
+        clearTimeout(drain);
+        settle();
+      });
+    });
 }
 
 /**
@@ -2502,7 +2544,8 @@ export function lineSplitter(line) {
  * is ended as `Running` says. `grouped` is given the group and the function that ends it when it starts, and
  * `undefined` when the promise settles. `line` is given each line of standard
  * output as it arrives, without its line break, and what is left after the last line break when the output closes,
- * all before the promise settles.
+ * all before the promise settles. Its standard error is a pipe, never the terminal of the command, which
+ * `relayStandardError` writes to that of the command.
  *
  * @param {string} root
  * @param {string[]} args
@@ -2532,7 +2575,7 @@ function runGrouped(root, args, timeoutMinutes, grouped, line) {
     /** @type {NodeJS.Timeout | undefined} */ let grace;
     // A group of its own, so that the command can end the harness with it, which `agentrite run` does not pass a
     // signal on to.
-    const child = spawn(process.execPath, args, { cwd: root, stdio: ['ignore', 'pipe', 'inherit'], detached: true });
+    const child = spawn(process.execPath, args, { cwd: root, stdio: ['ignore', 'pipe', 'pipe'], detached: true });
     const group = /** @type {number} */ (child.pid);
     const settleWhenDone = () => {
       if (closed === undefined) return;
@@ -2561,6 +2604,7 @@ function runGrouped(root, args, timeoutMinutes, grouped, line) {
         end();
       }, timeoutMinutes * 60_000);
     }
+    const errorsRelayed = relayStandardError(child.stderr);
     child.stdout.setEncoding('utf-8');
     child.stdout.on('data', (chunk) => {
       stdout += chunk;
@@ -2576,14 +2620,20 @@ function runGrouped(root, args, timeoutMinutes, grouped, line) {
       grouped(undefined);
       reject(error);
     });
-    child.on('exit', () => {
-      milliseconds = performance.now() - began;
-      // The step's time ends here, though a process it left may hold its output open longer. A grace already
-      // started is kept, so that a harness that ignores SIGTERM is still ended.
-      clearTimeout(limit);
+    const exited = new Promise((resolve) => {
+      child.on('exit', (status, signal) => {
+        milliseconds = performance.now() - began;
+        // The step's time ends here, though a process it left may hold its output open longer. A grace already
+        // started is kept, so that a harness that ignores SIGTERM is still ended.
+        clearTimeout(limit);
+        resolve({ status, signal });
+      });
     });
-    child.on('close', (status, signal) => {
-      closed = { status, signal };
+    const outputClosed = new Promise((resolve) => child.stdout.on('close', resolve));
+    // Not the `close` of the child, which waits for standard error too, however long a process holds it.
+    Promise.all([exited, outputClosed]).then(async ([how]) => {
+      await errorsRelayed();
+      closed = how;
       settleWhenDone();
     });
   });
@@ -2595,9 +2645,9 @@ function runGrouped(root, args, timeoutMinutes, grouped, line) {
  * the request of an ask again alone, and gives how its harness ended, its final response, its session, whether it
  * ran past its time limit, the tool calls its harness refused for lack of permission and the errors it reported that
  * ended the step. The harness's standard
- * error reaches the terminal, and its standard output is read. `grouped` is given the step's `Running` when it
- * starts, and `undefined` when it has ended. `follow` is given what the harness makes known of the step in each line
- * it prints, as it arrives.
+ * error is a pipe whose lines are written to that of the command as they arrive, and its standard output is read.
+ * `grouped` is given the step's `Running` when it starts, and `undefined` when it has ended. `follow` is given what
+ * the harness makes known of the step in each line it prints, as it arrives.
  *
  * @param {string} root
  * @param {string} directory

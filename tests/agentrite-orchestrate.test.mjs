@@ -4705,8 +4705,8 @@ test('lineSplitter gives each complete line once and whole, and end returns the 
   splitter.add('ne\ntwo\n\nthr');
   assert.deepEqual(lines, ['one line', 'two', '']);
   assert.equal(splitter.end(), 'thr');
-  splitter.add('ee\n');
-  assert.deepEqual(lines, ['one line', 'two', '', 'three']);
+  splitter.add('four\n');
+  assert.deepEqual(lines, ['one line', 'two', '', 'four']);
   assert.equal(splitter.end(), '');
 });
 

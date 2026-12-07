@@ -97,20 +97,20 @@ json.` A step that timed out is judged `timeout` before `none`, so its line is u
 
 ### The relay: the code
 
-- [ ] In `runGrouped` of `scripts/agentrite.mjs`, spawn with `stdio: ['ignore', 'pipe', 'pipe']`, set standard error's
+- [x] In `runGrouped` of `scripts/agentrite.mjs`, spawn with `stdio: ['ignore', 'pipe', 'pipe']`, set standard error's
   encoding to UTF-8, and relay it through a `lineSplitter` whose `line` writes `${text}\n` to `process.stderr` in one
   call. On the end of the stream, write the rest that `end` returns as it is, with no line break added, so that the
   text stays unchanged (R1, R2, R4)
-- [ ] In `runGrouped`, read and write standard error as `latin1`, which keeps every byte, in place of UTF-8 (R2)
-- [ ] In `runGrouped`, do not wait for the end of standard error to end a step: once the process has exited and standard
+- [x] In `runGrouped`, read and write standard error as `latin1`, which keeps every byte, in place of UTF-8 (R2)
+- [x] In `runGrouped`, do not wait for the end of standard error to end a step: once the process has exited and standard
   output has closed, wait for it for a short bounded time only, then write what is kept of an unfinished line, and go
   on relaying what a process left behind prints without that pipe keeping the command running. `end` of `lineSplitter`
   drops the rest it returns, so that it is written once (R2, R4)
-- [ ] Update the doc comments of `runGrouped` and `runStep`: the harness's standard error is a pipe whose lines are
+- [x] Update the doc comments of `runGrouped` and `runStep`: the harness's standard error is a pipe whose lines are
   written to the command's standard error as they arrive, and no longer "reaches the terminal" by inheritance (R1, R2)
-- [ ] Run `npm test`; every test passes, the existing tests of a step past its limit, of a harness that ignores
+- [x] Run `npm test`; every test passes, the existing tests of a step past its limit, of a harness that ignores
   `SIGTERM`, of `lingers` and of `complains` among them unchanged (R4)
-- [ ] In `ORCHESTRATOR.md`, "How a run ends", replace "The harness's standard error reaches the terminal." with
+- [x] In `ORCHESTRATOR.md`, "How a run ends", replace "The harness's standard error reaches the terminal." with
   that the harness's standard error is not the terminal: the command reads it and writes each line to its own standard
   error as it arrives, unchanged, and the lines of the steps of a group whole. Read the rest of that paragraph, the
   paragraph on the frames of `--follow` ("what the harness prints on standard error then stands outside the frames")
@@ -145,6 +145,6 @@ json.` A step that timed out is judged `timeout` before `none`, so its line is u
 - [x] `bugfix-0141` the extraction of `lineSplitter` with its unit tests, a refactoring that changes no behavior
 - [x] `bugfix-0141` the tests of the relay and the fake's new mode, the regression test failing before the fix
 - [x] `bugfix-0141` the tests of what the relay keeps as it was, passing before the fix
-- [ ] `bugfix-0141` the relay of the harness's standard error, its doc comments and `ORCHESTRATOR.md` on it
+- [x] `bugfix-0141` the relay of the harness's standard error, its doc comments and `ORCHESTRATOR.md` on it
 - [ ] `bugfix-0141` the test of the line of a step with no final response, failing before the fix
 - [ ] `bugfix-0141` the line of a step with no final response and `ORCHESTRATOR.md` on the two lines

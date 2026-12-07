@@ -244,9 +244,11 @@ step 2, round 1 of 3, reviewer, opencode, openai/gpt-6.2-sol, effort high: start
 step 2, round 1 of 3, reviewer, opencode, openai/gpt-6.2-sol, effort high: done after 8m 12s
 ```
 
-The harness's standard error reaches the terminal. Without `--follow`, what it prints on standard output is read and
-not shown, and the command prints nothing of a step but its two lines. The step's session is in the harness's own
-logs.
+The harness's standard error reaches the terminal through the command: the harness is given a pipe and not the terminal,
+and the command writes each line it reads there to its own standard error as it arrives, unchanged, so that the lines of
+the steps of a group stay whole. A line is written once its line break arrives, or when the step ends. Without
+`--follow`, what the harness prints on standard output is read and not shown, and the command prints nothing of a step
+but its two lines. The step's session is in the harness's own logs.
 
 With `--follow`, the command prints between a step's two lines, while the step runs, the text messages the step's
 agent writes and the tool calls it makes, each once the harness has made it known, in that order. Claude Code makes

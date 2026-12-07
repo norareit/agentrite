@@ -31,5 +31,12 @@ timestamp: 2026-12-07T20:53:08Z
   `plan.md`. The plan holds that waiting for the standard error pipe leaves the end of a step as before, which does not
   cover a process that holds standard error alone: such a process would keep the step open after its harness exited,
   with no time limit left, against R4. And reading the pipe as UTF-8 would change bytes that are not UTF-8, against R2
+- 2026-12-07T21:13:15Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, built the relay. With only the
+  pipe and its relay in place, the test of a process that holds standard error alone failed after 60 s, the life of that
+  process, and it passes with the bounded wait of 500 ms. `end` of `lineSplitter` now drops what it returns, and its
+  unit test follows. Under a pseudo-terminal of `script`, with a fake harness, the standard streams of the harness were
+  no terminal. The real Junie was not run. A line of standard error is written once its line break arrives or the step
+  ends, as the plan has it, so text that a harness ends with a carriage return alone, as a progress line, shows later
+  than it did
 
 ## Amendments
