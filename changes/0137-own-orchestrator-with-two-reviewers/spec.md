@@ -21,7 +21,7 @@ and Junie as a harness.
       default implementer step
     - a group of two reviewer steps run at the same time: one in OpenCode on `openai/gpt-6.2-sol`, and one in Junie on
       `gemini-4-neon`, each at the effort `high`
-    - the review-merger in Claude Code on `claude-opus-5-5` at the effort `high`, directly after the group
+    - the review-merger in Claude Code on `claude-sonnet-5-5` at the effort `medium`, directly after the group
 - R3: `orchestrator` in this repository's `agentrite.json` names `orchestrator.project.json`, so that
   `npm run kit -- orchestrate <unit>` runs it without `--definition`
 - R4: `harnesses` in `agentrite.json` holds `junie`, and `roles` holds `review-merger` with the installed release's
@@ -44,9 +44,12 @@ and Junie as a harness.
 - The planner and the implementer, their models, efforts and the implementer's `prompt`, and the repeat's `times` and
   `until`, are those of the kit's default, since the request changes only the review. A later change of the default
   does not reach this file, which is the cost of a copy, as for any project that has its own
-- The review-merger runs in Claude Code on `claude-opus-5-5` at the effort `high`. The request names no model for it.
-  Opus is the model of the merger in the examples of `ORCHESTRATOR.md`, and is neither of the two reviewers' models, so
-  the merge is judged by a third model
+- The review-merger runs in Claude Code on `claude-sonnet-5-5` at the effort `medium`, as the human chose. It judges no
+  finding, so it needs care rather than depth: telling when two reviewers report one problem, keeping the labels and
+  the numbering across rounds, and writing its record entry in the form a command reads. Rejected: Opus at `high`, the
+  merger of the examples of `ORCHESTRATOR.md`, which costs more than the work needs; a smaller model, whose missed
+  duplicate or malformed entry costs a round or stops the run. It shares its model with the implementer, which does no
+  harm, since a step of another role has a session of its own
 - The id of Gemini 4 Neon in Junie is `gemini-4-neon`, the id the kit's own tests of the Junie wrappers use. Junie
   takes the ids of its own list, and a run with an unknown model exits `0`, as the Junie module of the kit records. The
   implementer therefore confirms the id against Junie's list in the sandbox before the unit is handed over, and records
