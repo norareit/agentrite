@@ -71,6 +71,10 @@ terminal, and Junie, finding no terminal there, prints its lines on standard out
   the fix, and passes after it, with the outcome read and the line on the orchestrator's standard error
 - R6: `ORCHESTRATOR.md` says that the harness's standard error reaches the terminal through the orchestrator, and the
   rest of what it says of a step's output stays true
+- R7: A step whose harness gave no final response, and that is not asked again, stops the run with the line
+  `Step <n> stopped the run: the harness gave no final response.`, and the line that ends in `its final response holds
+  no block marked json.` stands only for a final response without such a block. `ORCHESTRATOR.md` names the two cases
+  apart, and a test covers each line (was BTR1)
 
 ## Decisions
 
@@ -93,13 +97,7 @@ terminal, and Junie, finding no terminal there, prints its lines on standard out
 - `agentrite run --headless` started by a developer by hand. Its standard output is the developer's to send where they
   choose, and the orchestrator is the one reader the kit has of it
 - A change to Junie or a report to its vendor
-- Telling apart, in the line the run stops with, a final response without a block marked `json` from no final response
-  at all. See BTR1
 
 ## Beyond the request
 
-1. The run stops with `its final response holds no block marked json.` also when the harness gave no final response,
-   which `ORCHESTRATOR.md` documents as one case. A line of its own, as `the harness gave no final response.`, would
-   have sent this investigation to the harness's output at once rather than to its response. Cost: one line of the
-   stop, its test and a line of `ORCHESTRATOR.md`. Without it, the case keeps its present wording, and the end report
-   already says `The harness gave step <n> no final response.` below it
+1. BTR1: taken, now R7
