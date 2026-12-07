@@ -60,5 +60,9 @@ timestamp: 2026-12-07T01:25:31Z
   `orchestrator.project.json` nor `.junie/`, `npm run kit -- orchestrate 0000` was refused for the unit alone, and the
   files of R7 and `package.json` do not differ from `c4eeebe`. The fakes do not show that Junie takes the id
   `gemini-4-neon`
+- 2026-12-07T17:12:46Z [OpenCode, openai/gpt-6.2-sol] as the reviewer, reviewed the unit at `0910b99` as a delta review
+  from `372bddf`. Returned `C3`, `C4` and `C5`. Blocking findings: none. The findings are in
+  `.reviews/0137-own-orchestrator-with-two-reviewers/review-2026-12-07T171222Z-openai-gpt-6.2-sol.md`. Did not verify
+  the model ID against the live Junie CLI, which is not installed in this sandbox
 
 ## Amendments
