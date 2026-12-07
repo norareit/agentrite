@@ -335,6 +335,10 @@ the step's. An ask again is never asked again, so one whose final response holds
 step whose harness failed, also by an error it reported, or that ran past its time limit is not asked again, and neither
 is one whose final response holds more than one block marked `json` or one not of the form.
 
+The line of a run that stopped for want of an outcome block says which was missing:
+`Step <n> stopped the run: its final response holds no block marked json.` for a final response without a block marked
+`json`, and `Step <n> stopped the run: the harness gave no final response.` when the harness gave no final response.
+
 An ask again is a step of the run in every other respect: it has the next number, its lines before and after it, its
 files in the run's directory, its place as the step the run is at in `state.json` and its row in the end report.
 Its lines say that it asked again for the outcome:

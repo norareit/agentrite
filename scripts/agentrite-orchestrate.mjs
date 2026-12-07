@@ -780,7 +780,10 @@ export function endLine(end) {
       if (result.signal !== null) return `its harness was ended by ${result.signal}.`;
       return result.status === 0 ? 'its harness reported an error.' : `its harness exited with ${result.status}.`;
     },
-    none: () => 'its final response holds no block marked json.',
+    none: () =>
+      result.response === undefined
+        ? 'the harness gave no final response.'
+        : 'its final response holds no block marked json.',
     several: () =>
       `its final response holds ${reading.kind === 'several' ? reading.count : 0} blocks marked json, not one.`,
     malformed: () => `its outcome is not of the form asked for. ${reading.kind === 'malformed' ? reading.fault : ''}.`,
