@@ -82,5 +82,7 @@ timestamp: 2026-12-07T01:25:31Z
   from `0910b99`. Returned no findings. Blocking findings: none. The review is in
   `.reviews/0137-own-orchestrator-with-two-reviewers/review-2026-12-07T171640Z-openai-gpt-6.2-sol.md`. Did not verify
   the model ID against the live Junie CLI, which is not installed in this sandbox
+- 2026-12-07T17:22:31Z [Claude Code, anthropic/claude-opus-5-5] confirmed on the host that the Junie model id
+  `gemini-4-neon` is in Junie's list: `junie list-models` of Junie 26.11.4 holds it
 
 ## Amendments
