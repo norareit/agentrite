@@ -64,5 +64,19 @@ timestamp: 2026-12-07T01:25:31Z
   from `372bddf`. Returned `C3`, `C4` and `C5`. Blocking findings: none. The findings are in
   `.reviews/0137-own-orchestrator-with-two-reviewers/review-2026-12-07T171222Z-openai-gpt-6.2-sol.md`. Did not verify
   the model ID against the live Junie CLI, which is not installed in this sandbox
+- 2026-12-07T17:14:48Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, fixed `C3`, accepted by the
+  definition of the orchestrator, in `27cf1d3`: the reviewers of each round have markers of their own. Before the
+  commit, the test failed against a temporary copy of the installed release that ran the reviewers of the second round
+  one after the other
+- 2026-12-07T17:14:48Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, fixed `C4`, accepted by the
+  definition of the orchestrator, in `27cf1d3`: the first merged review holds a finding that does not block. Before the
+  commit, the test failed with `no-blocking-findings` as the `until` of the definition
+- 2026-12-07T17:14:48Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, fixed `C5`, accepted by the
+  definition of the orchestrator, in `27cf1d3`: "The kit's own tests" of `CONTRIBUTING.md` names the tests that need the
+  installed release without counting them
+- 2026-12-07T17:14:48Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, verified the fixes. On `27cf1d3`,
+  `npm test` reported 2606 tests, 2569 passed, 0 failed and 37 skipped, `npm pack --dry-run` listed neither
+  `orchestrator.project.json` nor `.junie/`, `npm run kit -- orchestrate 0000` was refused for the unit alone, and the
+  files of R7 and `package.json` do not differ from `c4eeebe`
 
 ## Amendments
