@@ -97,11 +97,10 @@ json.` A step that timed out is judged `timeout` before `none`, so its line is u
 ### The relay: the code
 
 - [x] In `runGrouped` of `scripts/agentrite.mjs`, spawn with `stdio: ['ignore', 'pipe', 'pipe']` and relay standard
-  error
-  through a `lineSplitter` whose `line` writes `${text}\n` to `process.stderr` in one
-  call. On the end of the stream, write the rest that `end` returns as it is, with no line break added, so that the
-  text stays unchanged (R1, R2, R4)
-- [x] In `runGrouped`, read and write standard error as `latin1`, which keeps every byte, in place of UTF-8 (R2)
+  error to `process.stderr`: for a step of a group through a `lineSplitter` whose `line` writes `${text}\n` in one call,
+  with the rest that `end` returns written at the end of the stream as it is, with no line break added, so that the text
+  stays unchanged (R1, R2, R4)
+- [x] In `runGrouped`, split the lines of a step of a group as `latin1`, which keeps every byte (R2)
 - [x] In `runGrouped`, do not wait for the end of standard error to end a step: once the process has exited and standard
   output has closed, wait for it for a short bounded time only, then write what is kept of an unfinished line, and go
   on relaying what a process left behind prints without that pipe keeping the command running. `end` of `lineSplitter`
@@ -137,15 +136,27 @@ json.` A step that timed out is judged `timeout` before `none`, so its line is u
 - [x] In `tests/agentrite-orchestrate.test.mjs`, add a test that all a step prints on standard error reaches a reader of
   the command's standard error that reads late, and one that a step outside a group has text without a line break
   written while it runs. Both fail before their fix (`S1`, `S2`, R2)
-- [x] In the test of a process that holds standard error alone, end that process also when an assertion fails (`C3`)
+- [x] In the test of a process that holds standard error alone, end that process also when an assertion fails (`C3`,
+  R4)
 - [x] Run `npm test`; the two new tests fail, every other test passes
 - [x] Export `relayStandardError`, given the stream, the function that writes and whether it writes whole lines, which
   is so for a step of a group. It writes the chunks as they arrive otherwise, settles once what it wrote has been taken,
   and makes no empty write of a rest (`S1`, `S2`, `C2`, R2)
 - [x] Unit test `relayStandardError`: the two ways of writing, a close before the bounded time, which cancels it, the
-  bounded time running out, after which it still relays, and its settling only once its writes are taken (`C1`)
+  bounded time running out, after which it still relays, and its settling only once its writes are taken (`C1`, R2)
 - [x] In `ORCHESTRATOR.md`, say that only a step of a group has its lines held until they are whole (`S2`, R6)
 - [x] Run `npm test`, `npm run check-changes` and `npx agentrite wrap` on the Markdown files of the unit
+
+### The findings of the second review
+
+- [x] In `tests/agentrite-orchestrate.test.mjs`, add a test that a step past its limit while a reader of the command's
+  standard error does not read is ended at its limit. It fails before the fix (`S3`, R4)
+- [x] Have the test of a late reader also cover a step that exits before the reader reads (R2)
+- [ ] In `relayStandardError`, stop reading the stream while the command's standard error has not taken what was
+  written, so that the harness waits as it did on the inherited one, and do not let the bounded time run out while the
+  stream is held back (`S3`, R2, R4)
+- [ ] Unit test both (`S3`, R4)
+- [ ] Run `npm test`, `npm run check-changes` and `npx agentrite wrap` on the Markdown files of the unit
 
 ## Verification
 
@@ -153,8 +164,8 @@ json.` A step that timed out is judged `timeout` before `none`, so its line is u
 - [x] `npx agentrite wrap` leaves `ORCHESTRATOR.md` and the unit's documents unchanged, and their lines that the
   command does not wrap are within 120 characters
 - [x] `npm run check-changes` passes
-- [x] Every requirement has a task: R1, R2, R3, R4, R5, R6 and R7, and every task but those that only run `npm test`
-  names one
+- [x] Every requirement has a task: R1, R2, R3, R4, R5, R6 and R7, and every task but those that only run checks names
+  one
 
 ## Commit Points
 
@@ -166,3 +177,5 @@ json.` A step that timed out is judged `timeout` before `none`, so its line is u
 - [x] `bugfix-0141` the line of a step with no final response and `ORCHESTRATOR.md` on the two lines
 - [x] `bugfix-0141` the tests of the findings on standard error, failing before their fix
 - [x] `bugfix-0141` the fix of the findings, with the unit tests of the relay and `ORCHESTRATOR.md`
+- [x] `bugfix-0141` the tests of a slow reader of standard error, that of the limit failing before its fix
+- [ ] `bugfix-0141` the holding back of a step's standard error, with its unit tests

@@ -3549,23 +3549,39 @@ test('a step ends though a process it left holds its standard error alone', asyn
   assert.ok((await ended).stderr.includes('last words'), (await ended).stderr);
 });
 
-// Unit 0141, R2: the reader takes nothing until well after the step is over, and the step prints more than the pipes
-// between hold.
-test('all a step prints on standard error reaches a reader of the command that reads late', async (testContext) => {
+// Unit 0141: a step that prints `lines` lines of 1000 bytes on standard error, while the reader of that of the command
+// takes nothing for two seconds.
+async function readLate(testContext, lines, step = {}) {
   const { write, started, answer, before } = project(testContext);
-  write('one.json', JSON.stringify(ONE_STEP));
+  write('one.json', JSON.stringify({ steps: [{ ...ONE_STEP.steps[0], ...step }] }));
   answer(1, claudePrinted(responseOf(DONE)));
-  const line = 'x'.repeat(999);
-  before(1, `printed=0\nwhile [ $printed -lt 1000 ]; do echo ${line} >&2; printed=$((printed + 1)); done\n`);
+  const loop = `printed=0\nwhile [ $printed -lt ${lines} ]; do echo ${'x'.repeat(999)} >&2; printed=$((printed + 1))`;
+  before(1, `${loop}; done\n`);
   const { child, ended } = started('orchestrate', '0029', '--definition', 'one.json');
 
   child.stderr.pause();
   await delay(2000);
   child.stderr.resume();
 
-  const { status, stderr } = await ended;
-  assert.equal(status, 0);
-  assert.equal(stderr.length, 1000 * (line.length + 1));
+  return ended;
+}
+
+// R2. 300 lines fit in what stands between, so that the step exits before the reader reads, and 1000 do not.
+for (const lines of [300, 1000]) {
+  test(`all ${lines} lines of a step on standard error reach a reader that reads late`, async (testContext) => {
+    const { status, stderr } = await readLate(testContext, lines);
+
+    assert.equal(status, 0);
+    assert.equal(stderr.length, lines * 1000);
+  });
+}
+
+// R4: the step cannot print what it has to print within its limit, as with the standard error of the command itself.
+test('a step whose standard error is not read is ended at its time limit', async (testContext) => {
+  const { status, stdout } = await readLate(testContext, 5000, { timeoutMinutes: 0.02 });
+
+  assert.equal(status, 3);
+  assert.match(stdout, /ran past its time limit/);
 });
 
 // Unit 0141, R2.
