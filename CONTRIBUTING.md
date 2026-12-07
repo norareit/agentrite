@@ -206,11 +206,10 @@ npm test
 ```
 
 * It runs node's built-in test runner over `tests/`
-* It needs `npm ci` first: three tests judge this repository's own files against the installed release, as "The
-  kit's own copy of the kit" says, and fail, naming `npm ci`, when `node_modules/agentrite` is missing. The test of
-  the wrapping of Markdown, `tests/agentrite-wrap-judge.test.mjs`, imports `markdown-it`, a devDependency that the
-  package does not ship, so it needs `npm ci` too. The other
-  tests need no install
+* It needs `npm ci` first: the tests that run the installed release to judge this repository's own files against it, as
+  "The kit's own copy of the kit" says, fail, naming `npm ci`, when `node_modules/agentrite` is missing. The test of the
+  wrapping of Markdown, `tests/agentrite-wrap-judge.test.mjs`, imports `markdown-it`, a devDependency that the package
+  does not ship, so it needs `npm ci` too. The other tests need no install
 
 A host other than Linux skips some of the tests. Each is skipped for what it needs and the host lacks:
 

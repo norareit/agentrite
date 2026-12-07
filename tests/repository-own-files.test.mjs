@@ -19,11 +19,11 @@ import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 import {
   APPROVED,
-  BLOCKING,
   claudePrinted,
   DONE,
   FAKE_HARNESS,
   juniePrinted,
+  MINOR,
   opencodePrinted,
   responseOf,
 } from './orchestrate-project.mjs';
@@ -97,13 +97,13 @@ test('the installed release accepts the definition of this repository', () => {
   assert.doesNotMatch(result.stderr, /orchestrator\.project\.json/);
 });
 
-// Commands of sh for a fake reviewer. It answers by its harness rather than by the number of its call, since the two
-// start in no fixed order, and it fails unless the other one starts while it waits.
-const REVIEWS_BESIDE_THE_OTHER = `
+// Commands of sh for a fake reviewer of `round`. It answers by its harness rather than by the number of its call, since
+// the two start in no fixed order, and it fails unless the other one of its round starts while it waits.
+const reviewsBesideTheOther = (round) => `
 count=\${0##*/}
-: > "$FAKE_DIR/started-$count"
+: > "$FAKE_DIR/started-${round}-$count"
 tries=0
-while [ ! -f "$FAKE_DIR/started-opencode" ] || [ ! -f "$FAKE_DIR/started-junie" ]; do
+while [ ! -f "$FAKE_DIR/started-${round}-opencode" ] || [ ! -f "$FAKE_DIR/started-${round}-junie" ]; do
   tries=$((tries + 1))
   if [ "$tries" -gt 200 ]; then exit 3; fi
   sleep 0.05
@@ -112,7 +112,7 @@ done
 
 // A copy of this repository with an approved unit, and a PATH that holds a fake of each harness the definition names.
 // The calls 1 to 9 are the planner and then two rounds of the implementer, both reviewers and the review-merger, whose
-// merged review holds a blocking finding in the first round and none in the second.
+// merged review holds a finding that does not block in the first round and none in the second.
 function projectWithFakeHarnesses(testContext, release) {
   const { copy } = copyOfRepository(testContext, release);
   const fakes = join(copy, 'fakes');
@@ -132,14 +132,17 @@ function projectWithFakeHarnesses(testContext, release) {
   const answers = {
     1: claudePrinted(done),
     2: claudePrinted(done),
-    5: claudePrinted(responseOf({ ...DONE, findings: [BLOCKING] })),
+    5: claudePrinted(responseOf({ ...DONE, findings: [MINOR] })),
     6: claudePrinted(done),
     9: claudePrinted(done),
     opencode: opencodePrinted(done),
     junie: juniePrinted(done),
   };
   for (const [call, printed] of Object.entries(answers)) writeFileSync(join(fakes, `out-${call}`), printed);
-  for (const call of [3, 4, 7, 8]) writeFileSync(join(fakes, `before-${call}`), REVIEWS_BESIDE_THE_OTHER);
+  const reviewerCalls = { 3: 1, 4: 1, 7: 2, 8: 2 };
+  for (const [call, round] of Object.entries(reviewerCalls)) {
+    writeFileSync(join(fakes, `before-${call}`), reviewsBesideTheOther(round));
+  }
   const env = { PATH: bin, FAKE_DIR: fakes, XDG_STATE_HOME: temporaryDirectory(testContext, 'agentrite-state-') };
   return { copy, fakes, env };
 }
