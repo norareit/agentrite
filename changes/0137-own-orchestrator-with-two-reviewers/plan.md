@@ -103,6 +103,11 @@ approval, and is not built. The test of R5 below runs the installed release's co
   that the run ends at a merged review with no finding. See it fail with the kit's default in the place of the
   definition, and name R5 alone at the test of acceptance (C1)
 - [x] Correct the comment of the helper of the installed release and the name of the test of the roles (C2)
+- [x] After the review of `0910b99`: in the end-to-end test, give the reviewers of each round markers of their own, so
+  that it checks that they run at the same time in both rounds, and let the first merged review hold a finding that does
+  not block, so that it tells `no-findings` from `no-blocking-findings`. See it fail for each of the two (C3, C4)
+- [x] In "The kit's own tests" of `CONTRIBUTING.md`, say which tests need the installed release without counting them
+  (C5)
 
 ## Verification
 
