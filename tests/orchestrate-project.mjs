@@ -2,8 +2,10 @@ import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
 import {
   chmodSync,
+  closeSync,
   existsSync,
   mkdirSync,
+  openSync,
   readdirSync,
   readFileSync,
   symlinkSync,
@@ -43,7 +45,9 @@ export const MINOR = { id: 'C1', blocking: false, summary: 'A name could be clea
 // linked into the PATH, since it holds no other command, and what before-<n> runs by its absolute path. The sleep is
 // exec'd, so that the harness stays one process whose id the test knows: a job started in the background would
 // ignore SIGINT, where the harness would not. Steps that run at the same time start in no fixed order, so a prompt
-// that holds slot=<name> makes the call take <name> for the number in the names of every file but call-<n>.
+// that holds slot=<name> makes the call take <name> for the number in the names of every file but call-<n>. With
+// own-err-<n>, it prints out-<n> on standard error when its standard error is the file orchestrator.err of FAKE_DIR,
+// as Junie prints its lines elsewhere than on standard output when its standard error is the orchestrator's terminal.
 export const FAKE_HARNESS = `#!/bin/sh
 count=0
 while :; do
@@ -65,7 +69,9 @@ if [ -f "$FAKE_DIR/seen-$count" ]; then
 fi
 if [ -f "$FAKE_DIR/before-$count" ]; then . "$FAKE_DIR/before-$count"; fi
 if [ -f "$FAKE_DIR/out-$count" ]; then
-  while IFS= read -r line || [ -n "$line" ]; do printf '%s\\n' "$line"; done < "$FAKE_DIR/out-$count"
+  to=1
+  if [ -f "$FAKE_DIR/own-err-$count" ] && [ /dev/stderr -ef "$FAKE_DIR/orchestrator.err" ]; then to=2; fi
+  while IFS= read -r line || [ -n "$line" ]; do printf '%s\\n' "$line" >&$to; done < "$FAKE_DIR/out-$count"
 fi
 if [ -f "$FAKE_DIR/err-$count" ]; then
   while IFS= read -r line || [ -n "$line" ]; do printf '%s\\n' "$line" >&2; done < "$FAKE_DIR/err-$count"
@@ -122,9 +128,18 @@ export function project(testContext) {
     const env = { ...options.env, NODE_OPTIONS: `--import=data:text/javascript,${clock}` };
     return spawnSync(process.execPath, [script, ...args], { ...options, env, encoding: 'utf-8' });
   };
+  // The command run with its standard error on a file of FAKE_DIR, which `printsOnOwnError` tells apart.
+  const agentriteErrorToFile = (...args) => {
+    const path = join(fakes, 'orchestrator.err');
+    const file = openSync(path, 'w');
+    const stdio = ['ignore', 'pipe', file];
+    const { status, stdout } = spawnSync(process.execPath, [script, ...args], { ...options, stdio, encoding: 'utf-8' });
+    closeSync(file);
+    return { status, stdout, stderr: readFileSync(path, 'utf-8') };
+  };
   // The command started and not waited on, with a promise of how it ended and what it printed, one of how it exited,
-  // which does not wait for whatever process it left holding its output, and what it printed on standard output so
-  // far.
+  // which does not wait for whatever process it left holding its output, and what it printed on standard output and on
+  // standard error so far.
   const started = (...args) => {
     const child = spawn(process.execPath, [script, ...args], { ...options, stdio: ['ignore', 'pipe', 'pipe'] });
     let stdout = '';
@@ -135,7 +150,7 @@ export function project(testContext) {
       child.on('close', (status, signal) => settle({ status, signal, stdout, stderr })),
     );
     const exited = new Promise((settle) => child.on('exit', (status, signal) => settle({ status, signal, stderr })));
-    return { child, ended, exited, output: () => stdout };
+    return { child, ended, exited, output: () => stdout, errorOutput: () => stderr };
   };
   write('agentrite.json', SETTINGS);
   assert.equal(agentrite('refresh').status, 0);
@@ -147,6 +162,9 @@ export function project(testContext) {
   };
   // What the fake prints on standard error at its call `number`, after what it prints on standard output.
   const complains = (number, printed) => writeFileSync(join(fakes, `err-${number}`), printed);
+  // That the fake at its call `number` prints on standard error what it would print on standard output, when its
+  // standard error is the command's own.
+  const printsOnOwnError = (number) => writeFileSync(join(fakes, `own-err-${number}`), '');
   // That the fake waits `seconds` at its call `number`, after it printed, and ignores SIGTERM with `ignoreTerm`.
   const waits = (number, seconds, ignoreTerm = false) => {
     writeFileSync(join(fakes, `wait-${number}`), `${seconds}\n`);
@@ -180,9 +198,11 @@ export function project(testContext) {
     read,
     agentrite,
     agentriteAt,
+    agentriteErrorToFile,
     started,
     answer,
     complains,
+    printsOnOwnError,
     waits,
     lingers,
     sees,

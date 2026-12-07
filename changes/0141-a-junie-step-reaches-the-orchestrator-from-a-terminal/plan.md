@@ -57,32 +57,32 @@ json.` A step that timed out is judged `timeout` before `none`, so its line is u
 
 ### The relay: tests first
 
-- [ ] In `tests/orchestrate-project.mjs`, add to `FAKE_HARNESS` a mode `own-err-<n>`: when the file exists and the
+- [x] In `tests/orchestrate-project.mjs`, add to `FAKE_HARNESS` a mode `own-err-<n>`: when the file exists and the
   fake's standard error is the file `$FAKE_DIR/orchestrator.err` by `-ef`, the lines of `out-<n>` are printed on
   standard error and not on standard output. The lines of `err-<n>` go to standard error in either case. Describe the
   mode in the comment above `FAKE_HARNESS`, and add a helper `printsOnOwnError(number)` that writes the marker, next to
   `complains` (R5)
-- [ ] In `tests/orchestrate-project.mjs`, add to what `project` returns `agentriteErrorToFile(...args)`: the command
+- [x] In `tests/orchestrate-project.mjs`, add to what `project` returns `agentriteErrorToFile(...args)`: the command
   run as `agentrite` runs it, but with standard error opened on `$FAKE_DIR/orchestrator.err`, giving its status, its
   standard output and the text of that file once it has exited (R5)
-- [ ] In `tests/agentrite-orchestrate.test.mjs`, next to the tests of unit 0129, add the regression test: in
+- [x] In `tests/agentrite-orchestrate.test.mjs`, next to the tests of unit 0129, add the regression test: in
   `junieProject`, step 1 answers `juniePrinted(responseOf({ ...DONE, summary: 'Reviewed.' }))` with
   `printsOnOwnError(1)` and complains `junie complains\n`; the command run by `agentriteErrorToFile` with
   `--definition junie.json --follow` exits 0, makes one call, prints `I read the unit.` and `Summary: Reviewed.` on
   standard output, records `JUNIE_SESSION` in `state.json`, and the file holds `junie complains\n` (R1, R3, R5)
-- [ ] In `tests/orchestrate-project.mjs`, add to what `started` returns `errorOutput()`, what the command printed on
+- [x] In `tests/orchestrate-project.mjs`, add to what `started` returns `errorOutput()`, what the command printed on
   standard error so far, beside `output()` (R2)
-- [ ] In `tests/agentrite-orchestrate.test.mjs`, add a test that a line the harness prints on standard error reaches
+- [x] In `tests/agentrite-orchestrate.test.mjs`, add a test that a line the harness prints on standard error reaches
   the command's standard error while the step still runs: the fake complains a line, then `waits` some seconds; the
   test starts the command with `started`, sees the line in `errorOutput()` before the fake's process ends, then ends
   it as the tests of `waits` do. It pins what the inherited standard error did already, and passes before the fix (R2)
-- [ ] In `tests/agentrite-orchestrate-group.test.mjs`, beside the end-to-end test of two steps of a group starting
+- [x] In `tests/agentrite-orchestrate-group.test.mjs`, beside the end-to-end test of two steps of a group starting
   together, add a test in which step A, by `before`, prints `first half ` on standard error, waits until step B has
   printed (by polling for a file B writes, through `sleep` in a loop) and then prints `second half\n`, while step B
   prints `other step\n` on standard error and writes that file. The command's standard error holds `first half second
   half\n` and `other step\n` as whole lines (R2)
-- [ ] In the test of the group, bound A's wait for B's file to some seconds, so that the test cannot hang (R2)
-- [ ] Run `npm test`. Two new tests fail, each for want of the fix: the regression test by its outcome not being read,
+- [x] In the test of the group, bound A's wait for B's file to some seconds, so that the test cannot hang (R2)
+- [x] Run `npm test`. Two new tests fail, each for want of the fix: the regression test by its outcome not being read,
   nothing of the step reaching standard output, and the test of the group by the line of B cutting that of A. Every
   other test passes, the test of a line arriving while the step runs among them
 
@@ -129,7 +129,7 @@ json.` A step that timed out is judged `timeout` before `none`, so its line is u
 ## Commit Points
 
 - [x] `bugfix-0141` the extraction of `lineSplitter` with its unit tests, a refactoring that changes no behavior
-- [ ] `bugfix-0141` the tests of the relay and the fake's new mode, the regression test failing before the fix
+- [x] `bugfix-0141` the tests of the relay and the fake's new mode, the regression test failing before the fix
 - [ ] `bugfix-0141` the relay of the harness's standard error, its doc comments and `ORCHESTRATOR.md` on it
 - [ ] `bugfix-0141` the test of the line of a step with no final response, failing before the fix
 - [ ] `bugfix-0141` the line of a step with no final response and `ORCHESTRATOR.md` on the two lines

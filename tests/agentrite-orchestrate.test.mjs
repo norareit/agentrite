@@ -3501,6 +3501,24 @@ test('with --follow a message of a step is printed while the step still runs', a
   assert.ok(await gone(harness), `the harness ${harness} is left`);
 });
 
+// Unit 0141, R2.
+test('a line a step prints on standard error reaches that of the command while the step runs', async (testContext) => {
+  const { write, started, complains, waits, pidOf } = project(testContext);
+  write('one.json', JSON.stringify(ONE_STEP));
+  complains(1, 'the harness warns\n');
+  waits(1, 60);
+  const { child, exited, errorOutput } = started('orchestrate', '0029', '--definition', 'one.json');
+  const harness = await pidOf(1);
+
+  for (let tries = 0; tries < 250 && !errorOutput().includes('the harness warns'); tries += 1) await delay(20);
+  assert.ok(errorOutput().includes('the harness warns\n'), errorOutput());
+  assert.doesNotThrow(() => process.kill(harness, 0), 'the harness ended before the line arrived');
+
+  process.kill(child.pid, 'SIGTERM');
+  assert.equal((await exited).signal, 'SIGTERM');
+  assert.ok(await gone(harness), `the harness ${harness} is left`);
+});
+
 // The lines of a followed file of the run, parsed, after the run ended; each file ends in a line break.
 function followedLinesOf(name, read) {
   const text = read(name);
@@ -4671,6 +4689,27 @@ function junieProject(context) {
   made.write('junie.json', JSON.stringify({ steps: [{ role: 'reviewer', harness: 'junie', model: 'some-model' }] }));
   return made;
 }
+
+// Unit 0141, R1, R3 and R5: the fake stands for Junie, which keeps its lines off standard output when its standard
+// error is the orchestrator's terminal.
+test('a step of Junie is read when the standard error of the command is not handed to the harness', (context) => {
+  const { base, agentriteErrorToFile, answer, complains, printsOnOwnError, calls, read } = junieProject(context);
+  answer(1, juniePrinted(responseOf({ ...DONE, summary: 'Reviewed.' })));
+  printsOnOwnError(1);
+  complains(1, 'junie complains\n');
+
+  const result = agentriteErrorToFile('orchestrate', '0029', '--definition', 'junie.json', '--follow');
+
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  assert.equal(calls().length, 1);
+  assert.ok(result.stdout.includes('I read the unit.'), result.stdout);
+  assert.ok(result.stdout.includes('Summary: Reviewed.'), result.stdout);
+  const state = JSON.parse(read(`${runDirectoryOf(base).name}/state.json`));
+  assert.deepEqual(state.sessions, [
+    { role: 'reviewer', harness: 'junie', model: 'some-model', session: JUNIE_SESSION },
+  ]);
+  assert.ok(result.stderr.includes('junie complains\n'), result.stderr);
+});
 
 test('a step of Junie starts in its role, is followed by its steps, and is asked again in its session', (context) => {
   const { base, agentrite, answer, calls, read } = junieProject(context);

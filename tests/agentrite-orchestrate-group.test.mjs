@@ -441,6 +441,27 @@ test('both steps of a group start before either ends, and state.json lists them'
   assert.match(result.stdout, /step 1, reviewer, opencode, gpt/);
 });
 
+// 0141 R2: B prints its line between the two halves of the line of A. Each waits for the other a bounded time, so
+// that the test cannot hang.
+const awaited = (name) =>
+  `tries=0\nwhile [ ! -f "$FAKE_DIR/${name}" ] && [ $tries -lt 100 ]; do sleep 0.1; tries=$((tries + 1)); done\n`;
+
+test('a line a step of a group prints on standard error is not cut by a line of another', async (testContext) => {
+  const { started, answer, before } = groupProject(testContext);
+  answer('a', claudePrinted(responseOf(DONE)));
+  answer('b', opencodePrinted(responseOf(DONE)));
+  answer('m', claudePrinted(responseOf(DONE)));
+  before('a', `printf 'first half ' >&2\n: > "$FAKE_DIR/a-printed"\n${awaited('b-printed')}echo 'second half' >&2\n`);
+  before('b', `${awaited('a-printed')}echo 'other step' >&2\n: > "$FAKE_DIR/b-printed"\n`);
+
+  const result = await started('orchestrate', '0029', '--definition', 'definitions/group.json').ended;
+
+  assert.equal(result.status, 0, result.stderr);
+  const lines = result.stderr.split('\n');
+  assert.ok(lines.includes('first half second half'), result.stderr);
+  assert.ok(lines.includes('other step'), result.stderr);
+});
+
 test('a signal to the command ends both steps of a group', async (testContext) => {
   const { started, answer, waits, pidOf } = groupProject(testContext);
   answer('a', claudePrinted(responseOf(DONE)));
