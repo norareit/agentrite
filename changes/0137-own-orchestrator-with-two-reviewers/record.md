@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: in-progress
+status: implemented
 timestamp: 2026-12-07T01:25:31Z
 ---
 
@@ -84,5 +84,6 @@ timestamp: 2026-12-07T01:25:31Z
   the model ID against the live Junie CLI, which is not installed in this sandbox
 - 2026-12-07T17:22:31Z [Claude Code, anthropic/claude-opus-5-5] confirmed on the host that the Junie model id
   `gemini-4-neon` is in Junie's list: `junie list-models` of Junie 26.11.4 holds it
+- 2026-12-07T17:22:33Z [human] set the unit to implemented, on the review at `781f701`. The status is `implemented`
 
 ## Amendments
