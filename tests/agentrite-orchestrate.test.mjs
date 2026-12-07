@@ -3533,11 +3533,55 @@ test('a step ends though a process it left holds its standard error alone', asyn
 
   const { status, stderr } = await exited;
   const holder = Number(readFileSync(join(base, 'fakes', 'holder'), 'utf-8'));
+  testContext.after(() => {
+    try {
+      process.kill(holder, 'SIGKILL');
+    } catch (error) {
+      if (error.code !== 'ESRCH') throw error;
+    }
+  });
   assert.equal(status, 0, stderr);
   assert.doesNotThrow(() => process.kill(holder, 0), 'the command waited for the process left behind');
 
   process.kill(holder, 'SIGKILL');
   assert.ok((await ended).stderr.includes('last words'), (await ended).stderr);
+});
+
+// Unit 0141, R2: the reader takes nothing until well after the step is over, and the step prints more than the pipes
+// between hold.
+test('all a step prints on standard error reaches a reader of the command that reads late', async (testContext) => {
+  const { write, started, answer, before } = project(testContext);
+  write('one.json', JSON.stringify(ONE_STEP));
+  answer(1, claudePrinted(responseOf(DONE)));
+  const line = 'x'.repeat(999);
+  before(1, `printed=0\nwhile [ $printed -lt 1000 ]; do echo ${line} >&2; printed=$((printed + 1)); done\n`);
+  const { child, ended } = started('orchestrate', '0029', '--definition', 'one.json');
+
+  child.stderr.pause();
+  await delay(2000);
+  child.stderr.resume();
+
+  const { status, stderr } = await ended;
+  assert.equal(status, 0);
+  assert.equal(stderr.length, 1000 * (line.length + 1));
+});
+
+// Unit 0141, R2.
+test('a step outside a group has text without a line break written while it runs', async (testContext) => {
+  const { write, started, before, waits, pidOf } = project(testContext);
+  write('one.json', JSON.stringify(ONE_STEP));
+  before(1, `printf 'progress\\r' >&2\n`);
+  waits(1, 60);
+  const { child, exited, errorOutput } = started('orchestrate', '0029', '--definition', 'one.json');
+  const harness = await pidOf(1);
+
+  for (let tries = 0; tries < 250 && !errorOutput().includes('progress'); tries += 1) await delay(20);
+  const arrived = errorOutput();
+
+  process.kill(child.pid, 'SIGTERM');
+  assert.equal((await exited).signal, 'SIGTERM');
+  assert.ok(await gone(harness), `the harness ${harness} is left`);
+  assert.equal(arrived, 'progress\r');
 });
 
 // Unit 0141, R2.

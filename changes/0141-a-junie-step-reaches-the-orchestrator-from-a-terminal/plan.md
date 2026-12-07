@@ -134,11 +134,11 @@ json.` A step that timed out is judged `timeout` before `none`, so its line is u
 
 ### The findings of the review
 
-- [ ] In `tests/agentrite-orchestrate.test.mjs`, add a test that all a step prints on standard error reaches a reader of
+- [x] In `tests/agentrite-orchestrate.test.mjs`, add a test that all a step prints on standard error reaches a reader of
   the command's standard error that reads late, and one that a step outside a group has text without a line break
   written while it runs. Both fail before their fix (`S1`, `S2`, R2)
-- [ ] In the test of a process that holds standard error alone, end that process also when an assertion fails (`C3`)
-- [ ] Run `npm test`; the two new tests fail, every other test passes
+- [x] In the test of a process that holds standard error alone, end that process also when an assertion fails (`C3`)
+- [x] Run `npm test`; the two new tests fail, every other test passes
 - [ ] Export `relayStandardError`, given the stream, the function that writes and whether it writes whole lines, which
   is so for a step of a group. It writes the chunks as they arrive otherwise, settles once what it wrote has been taken,
   and makes no empty write of a rest (`S1`, `S2`, `C2`, R2)
@@ -164,5 +164,5 @@ json.` A step that timed out is judged `timeout` before `none`, so its line is u
 - [x] `bugfix-0141` the relay of the harness's standard error, its doc comments and `ORCHESTRATOR.md` on it
 - [x] `bugfix-0141` the test of the line of a step with no final response, failing before the fix
 - [x] `bugfix-0141` the line of a step with no final response and `ORCHESTRATOR.md` on the two lines
-- [ ] `bugfix-0141` the tests of the findings on standard error, failing before their fix
+- [x] `bugfix-0141` the tests of the findings on standard error, failing before their fix
 - [ ] `bugfix-0141` the fix of the findings, with the unit tests of the relay and `ORCHESTRATOR.md`
