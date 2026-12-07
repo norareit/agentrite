@@ -1,6 +1,6 @@
 ---
 kind: task
-status: draft
+status: approved
 timestamp: 2026-12-07T17:20:55Z
 ---
 
@@ -28,5 +28,6 @@ Logging in to Antigravity CLI is the developer's, once per log directory, as "Lo
 
 - 2026-12-07T17:20:55Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, wrote the record, and left the status
   at `draft` for the human to approve
+- 2026-12-07T17:22:51Z [human] approved the record. The status is `approved`
 
 ## Amendments
