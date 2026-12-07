@@ -134,11 +134,11 @@ json.` A step that timed out is judged `timeout` before `none`, so its line is u
 
 ## Verification
 
-- [ ] `npm test` passes
-- [ ] `npx agentrite wrap` leaves `ORCHESTRATOR.md` and the unit's documents unchanged, and their lines that the
+- [x] `npm test` passes
+- [x] `npx agentrite wrap` leaves `ORCHESTRATOR.md` and the unit's documents unchanged, and their lines that the
   command does not wrap are within 120 characters
-- [ ] `npm run check-changes` passes
-- [ ] Every requirement has a task: R1, R2, R3, R4, R5, R6 and R7, and every task names one
+- [x] `npm run check-changes` passes
+- [x] Every requirement has a task: R1, R2, R3, R4, R5, R6 and R7, and every task names one
 
 ## Commit Points
 
