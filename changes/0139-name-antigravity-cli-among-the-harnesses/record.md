@@ -49,5 +49,9 @@ Logging in to Antigravity CLI is the developer's, once per log directory, as "Lo
   `27c979db3fcee8df61264c38188bc7bdcdbac1fe` for merging as a full review. Returned no findings. The review is in
   `.reviews/0139-name-antigravity-cli-among-the-harnesses/review-2026-12-07T201143Z-openai-gpt-6.2-sol.md`. Did not
   verify a real sandbox build or an authenticated `agy` run.
+- 2026-12-07T20:14:38Z [Junie, google/gemini-4-neon] as the reviewer, reviewed the unit at `27c979d` for merging as a
+  full review. Returned no findings. The review is in
+  `.reviews/0139-name-antigravity-cli-among-the-harnesses/review-2026-12-07T201410Z-google-gemini-4-neon.md`. Did not
+  verify building the sandbox image with `agy` or running `agy` in it
 
 ## Amendments
