@@ -29,5 +29,11 @@ Logging in to Antigravity CLI is the developer's, once per log directory, as "Lo
 - 2026-12-07T17:20:55Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, wrote the record, and left the status
   at `draft` for the human to approve
 - 2026-12-07T17:22:51Z [human] approved the record. The status is `approved`
+- 2026-12-07T17:24:02Z [Claude Code, anthropic/claude-opus-5-5] as the planner, found that the task needs no plan: it is
+  the four changes the record describes in full, and they fit the tree at `1364d70`, which holds unit 0137. The root's
+  `harnesses` ends with `junie`, the installed release 9.0.0 takes `agy` and writes `.agents/agents/` and
+  `.agents/AGENTS.md` for it, `.agents/` does not exist yet and is neither ignored nor in the package's `files`, and the
+  one list of the root's harnesses in "The kit's own copy of the kit" of `CONTRIBUTING.md` is the sentence that adds
+  `codex` and `junie` after the template's two. The status stays `approved`
 
 ## Amendments
