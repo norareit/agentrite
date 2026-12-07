@@ -13,16 +13,27 @@ import {
   statSync,
   symlinkSync,
   utimesSync,
+  writeFileSync,
 } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
+import {
+  APPROVED,
+  BLOCKING,
+  claudePrinted,
+  DONE,
+  FAKE_HARNESS,
+  juniePrinted,
+  opencodePrinted,
+  responseOf,
+} from './orchestrate-project.mjs';
 import { temporaryDirectory } from './temporary-directory.mjs';
 
 const root = join(import.meta.dirname, '..');
 const installed = join(root, 'node_modules', 'agentrite');
 const packageJson = JSON.parse(readFileSync(join(root, 'package.json'), 'utf-8'));
 
-// The installed release, which the two tests need. Without it they fail, naming the command that installs it.
+// The installed release. A test that needs it fails without it, naming the command that installs it.
 function installedRelease() {
   assert.ok(
     existsSync(join(installed, 'package.json')),
@@ -71,7 +82,7 @@ test('the root agentrite.json names the definition of this repository', () => {
   assert.equal(settings.orchestrator, 'orchestrator.project.json');
 });
 
-// Unit 0137, R2 and R5. The installed command checks the definition before it resolves the unit, so a refusal for a
+// Unit 0137, R5. The installed command checks the definition before it resolves the unit, so a refusal for a
 // unit that does not exist is one for no fault of the definition.
 test('the installed release accepts the definition of this repository', () => {
   const release = installedRelease();
@@ -86,6 +97,91 @@ test('the installed release accepts the definition of this repository', () => {
   assert.doesNotMatch(result.stderr, /orchestrator\.project\.json/);
 });
 
+// Commands of sh for a fake reviewer. It answers by its harness rather than by the number of its call, since the two
+// start in no fixed order, and it fails unless the other one starts while it waits.
+const REVIEWS_BESIDE_THE_OTHER = `
+count=\${0##*/}
+: > "$FAKE_DIR/started-$count"
+tries=0
+while [ ! -f "$FAKE_DIR/started-opencode" ] || [ ! -f "$FAKE_DIR/started-junie" ]; do
+  tries=$((tries + 1))
+  if [ "$tries" -gt 200 ]; then exit 3; fi
+  sleep 0.05
+done
+`;
+
+// A copy of this repository with an approved unit, and a PATH that holds a fake of each harness the definition names.
+// The calls 1 to 9 are the planner and then two rounds of the implementer, both reviewers and the review-merger, whose
+// merged review holds a blocking finding in the first round and none in the second.
+function projectWithFakeHarnesses(testContext, release) {
+  const { copy } = copyOfRepository(testContext, release);
+  const fakes = join(copy, 'fakes');
+  const bin = join(copy, 'bin');
+  mkdirSync(fakes);
+  mkdirSync(bin);
+  mkdirSync(join(copy, 'changes', '9999-try-the-definition'));
+  writeFileSync(join(copy, 'changes', '9999-try-the-definition', 'record.md'), APPROVED);
+  for (const harness of ['claude', 'opencode', 'junie']) {
+    writeFileSync(join(bin, harness), FAKE_HARNESS, { mode: 0o755 });
+  }
+  for (const command of ['git', 'sleep']) {
+    const path = execFileSync('sh', ['-c', `command -v ${command}`], { encoding: 'utf-8' }).trim();
+    symlinkSync(path, join(bin, command));
+  }
+  const done = responseOf(DONE);
+  const answers = {
+    1: claudePrinted(done),
+    2: claudePrinted(done),
+    5: claudePrinted(responseOf({ ...DONE, findings: [BLOCKING] })),
+    6: claudePrinted(done),
+    9: claudePrinted(done),
+    opencode: opencodePrinted(done),
+    junie: juniePrinted(done),
+  };
+  for (const [call, printed] of Object.entries(answers)) writeFileSync(join(fakes, `out-${call}`), printed);
+  for (const call of [3, 4, 7, 8]) writeFileSync(join(fakes, `before-${call}`), REVIEWS_BESIDE_THE_OTHER);
+  const env = { PATH: bin, FAKE_DIR: fakes, XDG_STATE_HOME: temporaryDirectory(testContext, 'agentrite-state-') };
+  return { copy, fakes, env };
+}
+
+// The harness of a call of the fake and the arguments that give its role, model and effort.
+function startOf(call) {
+  const [harness, ...args] = call.slice(0, call.indexOf('\n--\n')).split('\n');
+  const given = args.filter((arg, index) => /^--(agent|model|effort)\b/.test(arg) || args[index - 1] === '--agent');
+  return [harness, ...given].join(' ');
+}
+
+// Unit 0137, R2 and R3
+test('the installed release runs the units of this repository with two reviewers at once', (testContext) => {
+  const release = installedRelease();
+  const { copy, fakes, env } = projectWithFakeHarnesses(testContext, release);
+
+  const result = spawnSync(process.execPath, [join(release, 'scripts', 'agentrite.mjs'), 'orchestrate', '9999'], {
+    cwd: copy,
+    env,
+    encoding: 'utf-8',
+  });
+
+  assert.equal(result.status, 0, `${result.stdout}${result.stderr}`);
+  const calls = readdirSync(fakes)
+    .filter((name) => name.startsWith('call-'))
+    .sort()
+    .map((name) => readFileSync(join(fakes, name), 'utf-8'));
+  const starts = calls.map(startOf);
+  const implementer = 'claude --agent implementer --model=claude-sonnet-5-5 --effort=medium';
+  const reviewers = [
+    'junie --agent reviewer --model=gemini-4-neon --effort=high',
+    'opencode --agent reviewer --model=openai/gpt-6.2-sol#high',
+  ];
+  const merger = 'claude --agent review-merger --model=claude-sonnet-5-5 --effort=medium';
+  const round = [implementer, ...reviewers, merger];
+  // The two reviewers of a round are compared in the order of their names.
+  for (const first of [2, 6]) starts.splice(first, 2, ...starts.slice(first, first + 2).sort());
+  assert.deepEqual(starts, ['claude --agent planner --model=claude-opus-5-5 --effort=medium', ...round, ...round]);
+  const prompt = 'From round 2, this definition accepts review findings you agree with. Propose declining others.';
+  for (const call of [calls[1], calls[5]]) assert.ok(call.includes(prompt), call);
+});
+
 // Unit 0067, R2
 test('the package leaves extra-roles out', () => {
   const shipped = packageJson.files.filter((entry) => entry === 'extra-roles' || entry.startsWith('extra-roles/'));
@@ -93,7 +189,7 @@ test('the package leaves extra-roles out', () => {
 });
 
 // Unit 0067, R1 and R3; unit 0086, R2; unit 0137, R4
-test('the roles of the installed release lists the spec reviewer and the security reviewer after the four', () => {
+test('the installed release lists the spec reviewer and the security reviewer after the five roles of the kit', () => {
   const release = installedRelease();
   const output = execFileSync(process.execPath, [join(release, 'scripts', 'agentrite.mjs'), 'roles', '--json'], {
     cwd: root,
