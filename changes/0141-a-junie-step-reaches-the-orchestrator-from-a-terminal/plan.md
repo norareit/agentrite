@@ -45,15 +45,15 @@ json.` A step that timed out is judged `timeout` before `none`, so its line is u
 
 ### The splitter, a refactoring
 
-- [ ] In `scripts/agentrite.mjs`, extract from `runGrouped` the splitting of a stream into lines as an exported
+- [x] In `scripts/agentrite.mjs`, extract from `runGrouped` the splitting of a stream into lines as an exported
   function, as `lineSplitter(line)`, that returns `{ add(chunk), end() }`: `add` gives `line` each complete line of
   what is kept plus `chunk`, without its line break, and keeps the rest; `end` returns the rest, which may be empty.
   `runGrouped` uses it for standard output, giving `line` the rest on the end of the stream when it is not empty, with
   `stdout` still accumulated as before. No behavior changes (R2, R4)
-- [ ] Unit test `lineSplitter` in `tests/agentrite-orchestrate.test.mjs`: a line split across two chunks is given once
+- [x] Unit test `lineSplitter` in `tests/agentrite-orchestrate.test.mjs`: a line split across two chunks is given once
   and whole, two lines in one chunk are given in order, an empty line between two breaks is given as `''`, and `end`
   returns the rest after the last break, and `''` when the last chunk ended in a break (R2)
-- [ ] Run `npm test`; every test passes
+- [x] Run `npm test`; every test passes
 
 ### The relay: tests first
 
@@ -128,7 +128,7 @@ json.` A step that timed out is judged `timeout` before `none`, so its line is u
 
 ## Commit Points
 
-- [ ] `bugfix-0141` the extraction of `lineSplitter` with its unit tests, a refactoring that changes no behavior
+- [x] `bugfix-0141` the extraction of `lineSplitter` with its unit tests, a refactoring that changes no behavior
 - [ ] `bugfix-0141` the tests of the relay and the fake's new mode, the regression test failing before the fix
 - [ ] `bugfix-0141` the relay of the harness's standard error, its doc comments and `ORCHESTRATOR.md` on it
 - [ ] `bugfix-0141` the test of the line of a step with no final response, failing before the fix

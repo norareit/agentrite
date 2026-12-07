@@ -2477,6 +2477,26 @@ const GRACE_MILLISECONDS = 10_000;
  */
 
 /**
+ * Splits a stream that arrives in chunks into its lines. `add` gives `line` each line that is complete with `chunk`,
+ * without its line break, and keeps the rest. `end` returns that rest, which is empty when the last chunk ended in a
+ * line break.
+ *
+ * @param {(text: string) => void} line
+ * @returns {{ add: (chunk: string) => void, end: () => string }}
+ */
+export function lineSplitter(line) {
+  let partial = '';
+  return {
+    add(chunk) {
+      const lines = (partial + chunk).split('\n');
+      partial = /** @type {string} */ (lines.pop());
+      for (const complete of lines) line(complete);
+    },
+    end: () => partial,
+  };
+}
+
+/**
  * Runs `args` with this Node.js from `root` in a process group of its own, and gives how it ended, what it printed on
  * standard output, how long it ran until it exited and whether that reached `timeoutMinutes`. When it does, the step
  * is ended as `Running` says. `grouped` is given the group and the function that ends it when it starts, and
@@ -2502,8 +2522,7 @@ function runGrouped(root, args, timeoutMinutes, grouped, line) {
     const began = performance.now();
     let milliseconds = 0;
     let stdout = '';
-    // What arrived after the last line break, which the next chunk completes.
-    let partial = '';
+    const output = lineSplitter(line);
     let timedOut = false;
     let ending = false;
     let graceOver = false;
@@ -2545,12 +2564,11 @@ function runGrouped(root, args, timeoutMinutes, grouped, line) {
     child.stdout.setEncoding('utf-8');
     child.stdout.on('data', (chunk) => {
       stdout += chunk;
-      const lines = (partial + chunk).split('\n');
-      partial = /** @type {string} */ (lines.pop());
-      for (const complete of lines) line(complete);
+      output.add(chunk);
     });
     child.stdout.on('end', () => {
-      if (partial !== '') line(partial);
+      const rest = output.end();
+      if (rest !== '') line(rest);
     });
     child.on('error', (error) => {
       clearTimeout(limit);

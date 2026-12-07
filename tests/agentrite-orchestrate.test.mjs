@@ -62,6 +62,7 @@ import {
   followedFile,
   heartbeatText,
   instantOf,
+  lineSplitter,
   startHeartbeat,
   writeWhole,
 } from '../scripts/agentrite.mjs';
@@ -4642,6 +4643,21 @@ test('a step of Codex with an effort is given -c and model_reasoning_effort afte
   assert.equal(result.status, 0, result.stderr);
   assert.deepEqual(calls()[0].options, ['exec', '--model=gpt-6.1-sol', '-c', 'model_reasoning_effort=high', '--json']);
   assert.ok(stepLines(result.stdout)[0].startsWith('step 0, reviewer, codex, gpt-6.1-sol, effort high: started'));
+});
+
+// Unit 0141: the lines of a stream that arrives in chunks.
+test('lineSplitter gives each complete line once and whole, and end returns the rest after the last break', () => {
+  const lines = [];
+  const splitter = lineSplitter((text) => lines.push(text));
+
+  splitter.add('one li');
+  assert.deepEqual(lines, []);
+  splitter.add('ne\ntwo\n\nthr');
+  assert.deepEqual(lines, ['one line', 'two', '']);
+  assert.equal(splitter.end(), 'thr');
+  splitter.add('ee\n');
+  assert.deepEqual(lines, ['one line', 'two', '', 'three']);
+  assert.equal(splitter.end(), '');
 });
 
 // Unit 0129: a step of Junie, which is given its role by `--agent` and resumes its session by id.
