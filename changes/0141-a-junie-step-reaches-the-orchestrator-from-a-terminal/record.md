@@ -94,5 +94,19 @@ timestamp: 2026-12-07T20:53:08Z
 - 2026-12-07T23:14:50Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, accepted `S3` and `P1` of the
   merged review of `94c477cc`, by the definition of the orchestrator. Added tasks to `plan.md` for `S3`, and corrected
   for `P1` its tasks of the relay, the requirements its tasks name and its last item of verification
+- 2026-12-07T23:19:00Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, saw on `dbb274e` the test of a
+  step whose standard error is not read fail, with exit 0 where its time limit is to stop it with 3. Fixed `S3`: the
+  relay reads no more while the standard error of the command has not taken what was written, and does not give up on a
+  stream it holds back. Fixed `P1` in `plan.md`. The end-to-end test of 300 lines covers a step that has printed all
+  before the reader reads, and passes also without the wait for a stream held back, which the unit test of the relay
+  covers. On `f22179b` `npm test` reported 2586 tests passed, none failed and 37 skipped, and `npm run check-changes`
+  passed. A limitation that follows: a step whose standard error is never read ends only once it is read, also past its
+  time limit, since what it printed is not dropped
+- 2026-12-07T23:19:00Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, proposed to decline `S1`: it takes
+  both a reader of the standard error of the command that lags and a signal that ends the run. Ending by the signal only
+  after that reader has taken all would hang the command on a reader that never reads, and any wait before the end,
+  bounded too, lets the run go on in the meantime, so that it could judge the killed step, write its files and print a
+  report, which a run ended by a signal does not do now (R4). On `f22179b`, with the reader paused until after
+  `SIGTERM`, 135000 of 300000 and 148000 of 337000 printed bytes arrived
 
 ## Amendments

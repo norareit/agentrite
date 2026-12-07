@@ -156,7 +156,7 @@ json.` A step that timed out is judged `timeout` before `none`, so its line is u
   written, so that the harness waits as it did on the inherited one, and do not let the bounded time run out while the
   stream is held back (`S3`, R2, R4)
 - [x] Unit test both (`S3`, R4)
-- [ ] Run `npm test`, `npm run check-changes` and `npx agentrite wrap` on the Markdown files of the unit
+- [x] Run `npm test`, `npm run check-changes` and `npx agentrite wrap` on the Markdown files of the unit
 
 ## Verification
 
