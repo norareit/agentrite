@@ -25,5 +25,11 @@ The work:
 - 2026-12-07T01:14:03Z [human] approved the record. The status is `approved`
 - 2026-12-07T01:14:19Z [Claude Code, anthropic/claude-opus-5-5] as the implementer, began the work. The status is
   `in-progress`
+- 2026-12-07T01:15:36Z [Claude Code, anthropic/claude-opus-5-5] as the implementer, added `parallelizable: false` after
+  the description of `extra-roles/spec-reviewer.md` and `extra-roles/security-reviewer.md`, and changed the test of the
+  role files in `tests/agentrite-roles.test.mjs` back to the form of requirement 10 of unit 0127, in 8385207, by
+  reversing that unit's commit 2f72d00 for those three files. On 8385207, with AgentRite 9.0.0 installed, `npm test` ran
+  2602 tests: 2598 passed, 4 skipped and none failed, among them the two that run the installed release against this
+  repository, and `npm run check-changes` exited 0. The unit is handed over at `in-progress` for its review
 
 ## Amendments
