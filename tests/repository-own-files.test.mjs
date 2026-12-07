@@ -31,6 +31,21 @@ function installedRelease() {
   return realpathSync(installed);
 }
 
+// A directory with the files git tracks here, and the release linked where the project installs it.
+function copyOfRepository(testContext, release) {
+  const copy = temporaryDirectory(testContext, 'repository-own-files-');
+  const tracked = execFileSync('git', ['ls-files', '-z'], { cwd: root, encoding: 'utf-8' }).split('\0');
+  const files = tracked.filter((path) => path !== '' && existsSync(join(root, path)));
+  for (const path of files) {
+    mkdirSync(dirname(join(copy, path)), { recursive: true });
+    copyFileSync(join(root, path), join(copy, path));
+    chmodSync(join(copy, path), statSync(join(root, path)).mode & 0o777);
+  }
+  mkdirSync(join(copy, 'node_modules'));
+  symlinkSync(release, join(copy, 'node_modules', 'agentrite'), 'dir');
+  return { copy, files };
+}
+
 // Every path under `base`, node_modules apart.
 function pathsUnder(base, directory = '') {
   return readdirSync(join(base, directory), { withFileTypes: true }).flatMap((entry) => {
@@ -100,18 +115,9 @@ test(
   'the refresh of the installed release finds every file it writes at the root up to date, changing none',
   (testContext) => {
     const release = installedRelease();
-    const copy = temporaryDirectory(testContext, 'repository-own-files-');
-    const tracked = execFileSync('git', ['ls-files', '-z'], { cwd: root, encoding: 'utf-8' }).split('\0');
-    const files = tracked.filter((path) => path !== '' && existsSync(join(root, path)));
+    const { copy, files } = copyOfRepository(testContext, release);
     const longAgo = new Date('2020-01-01T00:00:00Z');
-    for (const path of files) {
-      mkdirSync(dirname(join(copy, path)), { recursive: true });
-      copyFileSync(join(root, path), join(copy, path));
-      chmodSync(join(copy, path), statSync(join(root, path)).mode & 0o777);
-      utimesSync(join(copy, path), longAgo, longAgo);
-    }
-    mkdirSync(join(copy, 'node_modules'));
-    symlinkSync(release, join(copy, 'node_modules', 'agentrite'), 'dir');
+    for (const path of files) utimesSync(join(copy, path), longAgo, longAgo);
 
     const result = spawnSync(process.execPath, [join(release, 'scripts', 'agentrite.mjs'), 'refresh'], {
       cwd: copy,

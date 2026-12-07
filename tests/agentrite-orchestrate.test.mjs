@@ -86,6 +86,8 @@ import {
   opencodePrinted,
   project,
   responseOf,
+  JUNIE_SESSION,
+  juniePrinted,
 } from './orchestrate-project.mjs';
 import { temporaryDirectory } from './temporary-directory.mjs';
 
@@ -4643,19 +4645,6 @@ test('a step of Codex with an effort is given -c and model_reasoning_effort afte
 });
 
 // Unit 0129: a step of Junie, which is given its role by `--agent` and resumes its session by id.
-
-const JUNIE_SESSION = '7f3c1a52-0b6e-4d0e-9a41-5c2d8e9b1a07';
-
-// What Junie prints for `--output-format json-stream`: its session, a step, and a result.
-function juniePrinted(response, errors = []) {
-  return [
-    { type: 'session', sessionId: JUNIE_SESSION },
-    { type: 'step', name: 'Read', output: 'I read the unit.' },
-    { type: 'result', result: response, ...(errors.length > 0 ? { errors } : {}) },
-  ]
-    .map((event) => `${JSON.stringify(event)}\n`)
-    .join('');
-}
 
 function junieProject(context) {
   const made = project(context);

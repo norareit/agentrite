@@ -235,3 +235,16 @@ export function opencodePrinted(response) {
     .map((event) => `${JSON.stringify(event)}\n`)
     .join('');
 }
+
+export const JUNIE_SESSION = '7f3c1a52-0b6e-4d0e-9a41-5c2d8e9b1a07';
+
+// What Junie prints for `--output-format json-stream`: its session, a step, and a result.
+export function juniePrinted(response, errors = []) {
+  return [
+    { type: 'session', sessionId: JUNIE_SESSION },
+    { type: 'step', name: 'Read', output: 'I read the unit.' },
+    { type: 'result', result: response, ...(errors.length > 0 ? { errors } : {}) },
+  ]
+    .map((event) => `${JSON.stringify(event)}\n`)
+    .join('');
+}
