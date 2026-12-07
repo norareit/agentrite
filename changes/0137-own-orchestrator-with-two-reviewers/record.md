@@ -1,0 +1,14 @@
+---
+kind: feature
+status: draft
+timestamp: 2026-12-07T01:25:31Z
+---
+
+# 0137 An orchestrator definition of this repository's own, with two reviewers at once
+
+## Log
+
+- 2026-12-07T01:25:35Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, wrote the spec, and left the status at
+  `draft` for the human to approve
+
+## Amendments
