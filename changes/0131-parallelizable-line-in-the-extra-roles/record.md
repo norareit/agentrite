@@ -1,6 +1,6 @@
 ---
 kind: task
-status: approved
+status: in-progress
 timestamp: 2026-12-04T11:00:00Z
 ---
 
@@ -23,5 +23,7 @@ The work:
 ## Log
 
 - 2026-12-07T01:14:03Z [human] approved the record. The status is `approved`
+- 2026-12-07T01:14:19Z [Claude Code, anthropic/claude-opus-5-5] as the implementer, began the work. The status is
+  `in-progress`
 
 ## Amendments
