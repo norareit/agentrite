@@ -32,6 +32,7 @@ What the package holds is in "What is here" of `README.md`. The repository holds
 | `.opencode/`                  | The role wrappers for OpenCode                                                                    |
 | `.codex/`                     | The role wrappers for Codex, and the configuration that loads the kit's instructions              |
 | `.junie/`                     | The role wrappers for Junie, and the file that loads the kit's instructions into Junie            |
+| `.agents/`                    | The role wrappers for Antigravity CLI, and the file that loads the kit's instructions into it     |
 | `extra-roles/`                | The roles of this repository's own, which are not in the package                                  |
 | `agentrite.json`              | This repository's own settings, which the kit's commands read                                     |
 | `orchestrator.project.json`   | The orchestrator's definition for this repository's own units, which `agentrite.json` names       |
@@ -259,7 +260,8 @@ The kit is also a devDependency of itself, installed from the npm registry at on
   sandbox
 * The root is a project of the installed release, and its own files are judged against that release, not against the
   working tree. The root's `agentrite.json` is the installed release's default file,
-  `node_modules/agentrite/templates/project/agentrite.json`, with `codex` and `junie` added to `harnesses` after the
+  `node_modules/agentrite/templates/project/agentrite.json`, with `codex`, `junie` and `agy` added to `harnesses` after
+  the
   two, with `orchestrator` naming this repository's own `orchestrator.project.json`, with the roles of this repository's
   own added to `roles` after the kit's five, and with each required key that a unit added after that release, which the
   installed release ignores. A unit that adds a required key to `agentrite.json` adds it to the root's file in the same

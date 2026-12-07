@@ -1,6 +1,6 @@
 {
   "defaultBranch": "master",
-  "harnesses": ["claude", "opencode", "codex", "junie"],
+  "harnesses": ["claude", "opencode", "codex", "junie", "agy"],
   "process": true,
   "sandbox": true,
   "bell": true,
