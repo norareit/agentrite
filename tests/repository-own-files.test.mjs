@@ -45,13 +45,39 @@ test('the root agentrite.json is not shipped', () => {
   assert.ok(!packageJson.files.includes('agentrite.json'), `files holds ${packageJson.files.join(', ')}`);
 });
 
+// Unit 0137, R1
+test('the definition of this repository is not shipped', () => {
+  assert.ok(!packageJson.files.includes('orchestrator.project.json'), `files holds ${packageJson.files.join(', ')}`);
+});
+
+// Unit 0137, R3
+test('the root agentrite.json names the definition of this repository', () => {
+  const settings = JSON.parse(readFileSync(join(root, 'agentrite.json'), 'utf-8'));
+  assert.equal(settings.orchestrator, 'orchestrator.project.json');
+});
+
+// Unit 0137, R2 and R5. The installed command checks the definition before it resolves the unit, so a refusal for a
+// unit that does not exist is one for no fault of the definition.
+test('the installed release accepts the definition of this repository', () => {
+  const release = installedRelease();
+  const result = spawnSync(
+    process.execPath,
+    [join(release, 'scripts', 'agentrite.mjs'), 'orchestrate', '0000', '--definition', 'orchestrator.project.json'],
+    { cwd: root, encoding: 'utf-8' },
+  );
+
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /0000/);
+  assert.doesNotMatch(result.stderr, /orchestrator\.project\.json/);
+});
+
 // Unit 0067, R2
 test('the package leaves extra-roles out', () => {
   const shipped = packageJson.files.filter((entry) => entry === 'extra-roles' || entry.startsWith('extra-roles/'));
   assert.deepEqual(shipped, []);
 });
 
-// Unit 0067, R1 and R3; unit 0086, R2
+// Unit 0067, R1 and R3; unit 0086, R2; unit 0137, R4
 test('the roles of the installed release lists the spec reviewer and the security reviewer after the four', () => {
   const release = installedRelease();
   const output = execFileSync(process.execPath, [join(release, 'scripts', 'agentrite.mjs'), 'roles', '--json'], {
@@ -61,9 +87,10 @@ test('the roles of the installed release lists the spec reviewer and the securit
   const { roles } = JSON.parse(output);
   assert.deepEqual(
     roles.map((role) => role.name),
-    ['specifier', 'planner', 'implementer', 'reviewer', 'spec-reviewer', 'security-reviewer'],
+    ['specifier', 'planner', 'implementer', 'reviewer', 'review-merger', 'spec-reviewer', 'security-reviewer'],
   );
-  assert.equal(roles[4].path, 'extra-roles/spec-reviewer.md');
+  assert.equal(roles[4].path, 'node_modules/agentrite/roles/review-merger.md');
+  assert.equal(roles[5].path, 'extra-roles/spec-reviewer.md');
   assert.equal(roles.at(-1).path, 'extra-roles/security-reviewer.md');
   assert.notEqual(roles.at(-1).description, '');
 });

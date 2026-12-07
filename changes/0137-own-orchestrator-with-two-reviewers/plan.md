@@ -36,11 +36,11 @@ approval, and is not built. The test of R5 below runs the installed release's co
 
 ## Tasks
 
-- [ ] In `tests/repository-own-files.test.mjs`, add beside the test "the root agentrite.json is not shipped" a test,
+- [x] In `tests/repository-own-files.test.mjs`, add beside the test "the root agentrite.json is not shipped" a test,
   headed `// Unit 0137, R1`, that `packageJson.files` holds no entry `orchestrator.project.json` (R1)
-- [ ] In the same file, add a test, headed `// Unit 0137, R3`, that `orchestrator` of the root `agentrite.json`, read
+- [x] In the same file, add a test, headed `// Unit 0137, R3`, that `orchestrator` of the root `agentrite.json`, read
   and parsed as JSON, is `orchestrator.project.json` (R3)
-- [ ] In the same file, add a test, headed `// Unit 0137, R2 and R5`, that runs the installed release's
+- [x] In the same file, add a test, headed `// Unit 0137, R2 and R5`, that runs the installed release's
   `scripts/agentrite.mjs` with `orchestrate 0000 --definition orchestrator.project.json` from the root, as the test of
   the roles runs `roles --json`, through `spawnSync` with `encoding: 'utf-8'`. It asserts that the status is not `0`,
   that the standard error names `0000`, and that it does not name `orchestrator.project.json`: the installed command
@@ -48,12 +48,12 @@ approval, and is not built. The test of R5 below runs the installed release's co
   `scripts/agentrite.mjs`, so a refusal for the unit that does not exist is one for no fault of the definition. Before
   committing, confirm that no directory of `changes/` is numbered `0000` and that the run writes nothing, as
   `git status --porcelain` shows (R2, R5)
-- [ ] In the same file, change the test "the roles of the installed release lists the spec reviewer and the security
+- [x] In the same file, change the test "the roles of the installed release lists the spec reviewer and the security
   reviewer after the four": the expected names become `specifier`, `planner`, `implementer`, `reviewer`,
   `review-merger`, `spec-reviewer`, `security-reviewer`, it asserts that `roles[4].path` is
   `node_modules/agentrite/roles/review-merger.md`, and the assertion on the spec reviewer's path reads `roles[5]`. Add
   `unit 0137, R4` to its heading comment (R4)
-- [ ] Run `npm test`, and confirm that the only failures are the changed test of the roles and the new tests of R3 and
+- [x] Run `npm test`, and confirm that the only failures are the changed test of the roles and the new tests of R3 and
   R5. Commit these as the first commit point (R1, R2, R3, R4, R5)
 - [ ] Write `orchestrator.project.json` at the root, in the layout of `orchestrator.json`, two spaces of indentation and
   each step on one line where it fits in 120 characters: the planner step and the implementer step as in
@@ -103,7 +103,7 @@ approval, and is not built. The test of R5 below runs the installed release's co
 
 ## Commit Points
 
-- [ ] `feature-0137 Test the repository's own definition and its settings`: the changed and the three new tests of
+- [x] `feature-0137 Test the repository's own definition and its settings`: the changed and the three new tests of
   `tests/repository-own-files.test.mjs`, before the code they cover
 - [ ] `feature-0137 Run this repository's units with two reviewers at once`: `orchestrator.project.json`,
   `agentrite.json`, the wrappers and `.junie/AGENTS.md`, `CONTRIBUTING.md`, and the record's entries
