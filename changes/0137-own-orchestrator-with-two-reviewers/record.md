@@ -43,5 +43,22 @@ timestamp: 2026-12-07T01:25:31Z
   Returned `P1`, `C1` and `C2`. Blocking findings: `C1`. The findings are in
   `.reviews/0137-own-orchestrator-with-two-reviewers/review-2026-12-07T170454Z-openai-gpt-6.2-sol.md`. Did not verify
   the model ID against the live Junie CLI, which is not installed in this sandbox
+- 2026-12-07T17:09:27Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, fixed `C1`, accepted by the
+  definition of the orchestrator: an end-to-end test in `tests/repository-own-files.test.mjs` runs the installed
+  release's `orchestrate` on a copy of this repository with fake harnesses, in `ae40fd9`, after the refactoring of the
+  test helpers in `b728901`. On `b728901` with that test not yet committed, it failed with the kit's default in the
+  place of `orchestrator.project.json`, and with the two reviewers one after the other, where the first fake reviewer
+  exited with 3
+- 2026-12-07T17:09:27Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, fixed `P1`, accepted by the
+  definition of the orchestrator: the task of `refresh` and `init` in the plan now names `.agentrite/instructions.md`
+  among the expected changes
+- 2026-12-07T17:09:27Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, fixed `C2`, accepted by the
+  definition of the orchestrator: the comment of the helper of the installed release and the name of the test of the
+  roles are corrected, in `ae40fd9`
+- 2026-12-07T17:09:27Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, verified the fixes. On `ae40fd9`,
+  `npm test` reported 2606 tests, 2569 passed, 0 failed and 37 skipped, `npm pack --dry-run` listed neither
+  `orchestrator.project.json` nor `.junie/`, `npm run kit -- orchestrate 0000` was refused for the unit alone, and the
+  files of R7 and `package.json` do not differ from `c4eeebe`. The fakes do not show that Junie takes the id
+  `gemini-4-neon`
 
 ## Amendments
