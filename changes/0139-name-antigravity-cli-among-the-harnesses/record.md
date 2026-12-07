@@ -1,6 +1,6 @@
 ---
 kind: task
-status: approved
+status: in-progress
 timestamp: 2026-12-07T17:20:55Z
 ---
 
@@ -35,5 +35,7 @@ Logging in to Antigravity CLI is the developer's, once per log directory, as "Lo
   `.agents/AGENTS.md` for it, `.agents/` does not exist yet and is neither ignored nor in the package's `files`, and the
   one list of the root's harnesses in "The kit's own copy of the kit" of `CONTRIBUTING.md` is the sentence that adds
   `codex` and `junie` after the template's two. The status stays `approved`
+- 2026-12-07T17:24:34Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, began the work. The status is
+  `in-progress`
 
 ## Amendments
