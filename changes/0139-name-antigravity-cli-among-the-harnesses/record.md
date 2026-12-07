@@ -1,6 +1,6 @@
 ---
 kind: task
-status: in-progress
+status: implemented
 timestamp: 2026-12-07T17:20:55Z
 ---
 
@@ -67,5 +67,6 @@ Logging in to Antigravity CLI is the developer's, once per log directory, as "Lo
   the source reviews `review-2026-12-07T201143Z-openai-gpt-6.2-sol.md`,
   `review-2026-12-07T201410Z-google-gemini-4-neon.md`, `review-2026-12-07T202251Z-google-gemini-4-neon.md` and
   `review-2026-12-07T203549Z-google-gemini-4-neon.md`. Left out none
+- 2026-12-07T20:55:03Z [human] set the unit to implemented, on the review at `7e0322f`. The status is `implemented`
 
 ## Amendments
