@@ -16,5 +16,7 @@ timestamp: 2026-12-07T01:25:31Z
 - 2026-12-07T16:52:46Z [Claude Code, anthropic/claude-opus-5-5] as the planner, wrote the plan. R4 is read as the files
   that `refresh` writes and the `.junie/AGENTS.md` that `init` with no argument writes, since `refresh` never writes
   that file, and item 1 of "Beyond the request" is not built, since the approval did not take it up
+- 2026-12-07T16:53:14Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, began the work. The status is
+  `in-progress`
 
 ## Amendments
