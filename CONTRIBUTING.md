@@ -31,8 +31,10 @@ What the package holds is in "What is here" of `README.md`. The repository holds
 | `.claude/`                    | The role wrappers for Claude Code, the `/release` skill and the project's settings of Claude Code |
 | `.opencode/`                  | The role wrappers for OpenCode                                                                    |
 | `.codex/`                     | The role wrappers for Codex, and the configuration that loads the kit's instructions              |
+| `.junie/`                     | The role wrappers for Junie, and the file that loads the kit's instructions into Junie            |
 | `extra-roles/`                | The roles of this repository's own, which are not in the package                                  |
 | `agentrite.json`              | This repository's own settings, which the kit's commands read                                     |
+| `orchestrator.project.json`   | The orchestrator's definition for this repository's own units, which `agentrite.json` names       |
 | `sandbox.sh`                  | The shim that runs the sandbox of the installed release                                           |
 | `sandbox/`                    | This repository's `compose.project.yml`                                                           |
 | `sandbox-dev.sh`              | Runs the sandbox of the working copy                                                              |
@@ -256,16 +258,16 @@ The kit is also a devDependency of itself, installed from the npm registry at on
   the host. See "Trying the working copy's sandbox"
 * `npm publish` stays on the host: releasing needs the npm login that owns the package, which never enters the
   sandbox
-* The root is a project of the installed release, and its own files are judged against that release, not against
-  the working tree. The root's `agentrite.json` is the installed release's default file,
-  `node_modules/agentrite/templates/project/agentrite.json`, with `codex` added to `harnesses` after the two, with
-  the roles of this repository's own added to `roles` after the four, and with each required key that a unit added
-  after that release, which the installed release ignores. A unit that adds a required key to `agentrite.json` adds
-  it to the root's file in the same unit, with the value this repository uses, because the working tree's
-  `npx agentrite` reads the whole file and refuses it without the key. The installed release's `refresh`, run at the
-  root with no argument as `npm run kit -- refresh`, prints `up to date` for every file it writes and changes none,
-  and the suite checks it. Apart from such a key, a unit that changes what a project holds changes the root's files
-  only when the repository moves to the release that holds it
+* The root is a project of the installed release, and its own files are judged against that release, not against the
+  working tree. The root's `agentrite.json` is the installed release's default file,
+  `node_modules/agentrite/templates/project/agentrite.json`, with `codex` and `junie` added to `harnesses` after the
+  two, with `orchestrator` naming this repository's own `orchestrator.project.json`, with the roles of this repository's
+  own added to `roles` after the kit's five, and with each required key that a unit added after that release, which the
+  installed release ignores. A unit that adds a required key to `agentrite.json` adds it to the root's file in the same
+  unit, with the value this repository uses, because the working tree's `npx agentrite` reads the whole file and refuses
+  it without the key. The installed release's `refresh`, run at the root with no argument as `npm run kit -- refresh`,
+  prints `up to date` for every file it writes and changes none, and the suite checks it. Apart from such a key, a unit
+  that changes what a project holds changes the root's files only when the repository moves to the release that holds it
 
 ## Trying the working copy's sandbox
 

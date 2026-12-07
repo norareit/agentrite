@@ -30,8 +30,10 @@ approval, and is not built. The test of R5 below runs the installed release's co
   written by `npm run kit -- refresh`
 - `.junie/agents/*.md`: new, a wrapper for each of the seven roles, written by `npm run kit -- refresh`
 - `.junie/AGENTS.md`: new, written by `npm run kit -- init` with no argument
+- `.agentrite/instructions.md`: the line of the review-merger, written by `npm run kit -- refresh`
 - `tests/repository-own-files.test.mjs`: the test of the roles changed, and three tests added
-- `CONTRIBUTING.md`: two rows in "What the repository holds besides the package"
+- `CONTRIBUTING.md`: two rows in "What the repository holds besides the package", and what "The kit's own copy of the
+  kit" says of the root's `agentrite.json`
 - `changes/0137-own-orchestrator-with-two-reviewers/record.md`: the log entries of the work
 
 ## Tasks
@@ -55,7 +57,7 @@ approval, and is not built. The test of R5 below runs the installed release's co
   `unit 0137, R4` to its heading comment (R4)
 - [x] Run `npm test`, and confirm that the only failures are the changed test of the roles and the new tests of R3 and
   R5. Commit these as the first commit point (R1, R2, R3, R4, R5)
-- [ ] Write `orchestrator.project.json` at the root, in the layout of `orchestrator.json`, two spaces of indentation and
+- [x] Write `orchestrator.project.json` at the root, in the layout of `orchestrator.json`, two spaces of indentation and
   each step on one line where it fits in 120 characters: the planner step and the implementer step as in
   `orchestrator.json`, with the implementer's `prompt` copied byte for byte, and in the repeat's `steps` after the
   implementer, in place of the reviewer step, the group
@@ -64,30 +66,34 @@ approval, and is not built. The test of R5 below runs the installed release's co
   `{ "role": "reviewer", "harness": "junie", "model": "gemini-4-neon", "effort": "high" }`, followed by
   `{ "role": "review-merger", "harness": "claude", "model": "claude-sonnet-5-5", "effort": "medium" }`. The repeat keeps
   `"times": 3` and `"until": "no-findings"`. No step holds `stopWhen` or `timeoutMinutes` (R2)
-- [ ] Confirm that `orchestrator.project.json` differs from `orchestrator.json` only in the reviewer part, with
+- [x] Confirm that `orchestrator.project.json` differs from `orchestrator.json` only in the reviewer part, with
   `diff orchestrator.json orchestrator.project.json` (R2, R7)
-- [ ] In `agentrite.json`, set `orchestrator` to `orchestrator.project.json`, set `harnesses` to
+- [x] In `agentrite.json`, set `orchestrator` to `orchestrator.project.json`, set `harnesses` to
   `["claude", "opencode", "codex", "junie"]`, and add `"review-merger": "node_modules/agentrite/roles/review-merger.md"`
   to `roles` directly after `reviewer`, leaving every other key as it is (R3, R4)
-- [ ] Run `npm run kit -- refresh`, then `npm run kit -- init` with no argument. With `git status --porcelain`, confirm
+- [x] Run `npm run kit -- refresh`, then `npm run kit -- init` with no argument. With `git status --porcelain`, confirm
   that what is new or changed is the three `review-merger` wrappers of `.claude/`, `.opencode/` and `.codex/`, the
   seven wrappers under `.junie/agents/` and `.junie/AGENTS.md`, beside the files changed by hand above. Restore any
   other tracked file either command changed with `git restore`, and log in `record.md` which one and why. Read the
   notices both print, and log in `record.md` any notice that names a file of this unit (R4)
-- [ ] Confirm that `.junie/AGENTS.md` names `node_modules/agentrite/process.md` and
+- [x] Confirm that `.junie/AGENTS.md` names `node_modules/agentrite/process.md` and
   `node_modules/agentrite/standards.md`, as the `.junie/AGENTS.md` that `init` writes in the installed `SETUP.md` does
   (R4)
-- [ ] In `CONTRIBUTING.md`, in the table "What the repository holds besides the package", add a row for
+- [x] In `CONTRIBUTING.md`, in the table "What the repository holds besides the package", add a row for
   `orchestrator.project.json`, as the definition of the orchestrator this repository runs its own units with, which
   `orchestrator` in `agentrite.json` names, and a row for `.junie/`, after `.codex/`, as the role wrappers for Junie and
   the file that loads the kit's instructions into Junie. Realign the columns of the whole table to the widest cell (R6)
-- [ ] Confirm the Junie model id: where `junie` is on the `PATH` of the session, find Junie's list of models by its
+- [x] In "The kit's own copy of the kit" of `CONTRIBUTING.md`, say of the root's `agentrite.json` also that `junie` is
+  in `harnesses`, that `roles` holds the review-merger, as the default file does, and that `orchestrator` names the
+  repository's own definition
+  (R3, R4)
+- [x] Confirm the Junie model id: where `junie` is on the `PATH` of the session, find Junie's list of models by its
   `--help` and confirm that it holds `gemini-4-neon`, and log in `record.md` the command run and what it showed. Where
   `junie` is not on the `PATH`, as in a sandbox started before `agentrite.json` named `junie`, log in `record.md` that
   the id could not be confirmed in this session and why, and give the confirmation to the human after the run. Where
   the list holds another id for Gemini 4 Neon, stop and log it in `record.md` for the specifier, since the spec names
   the id (R2)
-- [ ] Commit the code as the second commit point (R1, R2, R3, R4, R6)
+- [x] Commit the code as the second commit point (R1, R2, R3, R4, R6)
 
 ## Verification
 
@@ -105,5 +111,5 @@ approval, and is not built. The test of R5 below runs the installed release's co
 
 - [x] `feature-0137 Test the repository's own definition and its settings`: the changed and the three new tests of
   `tests/repository-own-files.test.mjs`, before the code they cover
-- [ ] `feature-0137 Run this repository's units with two reviewers at once`: `orchestrator.project.json`,
+- [x] `feature-0137 Run this repository's units with two reviewers at once`: `orchestrator.project.json`,
   `agentrite.json`, the wrappers and `.junie/AGENTS.md`, `CONTRIBUTING.md`, and the record's entries

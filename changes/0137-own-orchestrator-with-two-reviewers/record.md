@@ -18,5 +18,19 @@ timestamp: 2026-12-07T01:25:31Z
   that file, and item 1 of "Beyond the request" is not built, since the approval did not take it up
 - 2026-12-07T16:53:14Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, began the work. The status is
   `in-progress`
+- 2026-12-07T16:58:53Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, read R4 as including
+  `.agentrite/instructions.md`, which `refresh` changed for the review-merger and without which its up to date test
+  fails, and so did not restore it as the plan said of any other tracked file
+- 2026-12-07T16:58:54Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, added to the plan a change of "The
+  kit's own copy of the kit" in `CONTRIBUTING.md`, whose account of the root's `agentrite.json` the unit would have left
+  false. It also counts the kit's roles of the default file as five, as that file of the installed release holds the
+  review-merger
+- 2026-12-07T16:58:54Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, ran `refresh` and then `init`. The
+  one notice of `refresh` on a file of the unit said `.junie/AGENTS.md` was missing, and `init` then wrote it. `init`
+  also printed its notice on the sections of the root `AGENTS.md`, whose example names `.junie/agents/`. `AGENTS.md` is
+  left as it is
+- 2026-12-07T16:58:54Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, could not confirm the Junie model
+  id `gemini-4-neon`: `command -v junie` finds nothing in this sandbox, and a search of its root file system by name
+  found no Junie either. The confirmation against Junie's list is left to the human after the run
 
 ## Amendments

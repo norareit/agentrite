@@ -1,17 +1,18 @@
 {
   "defaultBranch": "master",
-  "harnesses": ["claude", "opencode", "codex"],
+  "harnesses": ["claude", "opencode", "codex", "junie"],
   "process": true,
   "sandbox": true,
   "bell": true,
   "modelServer": true,
   "standards": "node_modules/agentrite/standards.md",
-  "orchestrator": "node_modules/agentrite/orchestrator.json",
+  "orchestrator": "orchestrator.project.json",
   "roles": {
     "specifier": "node_modules/agentrite/roles/specifier.md",
     "planner": "node_modules/agentrite/roles/planner.md",
     "implementer": "node_modules/agentrite/roles/implementer.md",
     "reviewer": "node_modules/agentrite/roles/reviewer.md",
+    "review-merger": "node_modules/agentrite/roles/review-merger.md",
     "spec-reviewer": "extra-roles/spec-reviewer.md",
     "security-reviewer": "extra-roles/security-reviewer.md"
   }
