@@ -1,6 +1,6 @@
 ---
 kind: task
-status: in-progress
+status: implemented
 timestamp: 2026-12-04T11:00:00Z
 ---
 
@@ -34,5 +34,6 @@ The work:
 - 2026-12-07T01:18:41Z [OpenCode, openai/gpt-6.2-sol] as the reviewer, reviewed the unit at `47364e9` in full. Returned
   no findings. Blocking findings: none. The findings are in
   `.reviews/0131-parallelizable-line-in-the-extra-roles/review-2026-12-07T011828Z-openai-gpt-6.2-sol.md`.
+- 2026-12-07T01:19:07Z [human] set the unit to implemented, on the review at `47364e9`. The status is `implemented`
 
 ## Amendments
