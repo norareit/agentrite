@@ -67,5 +67,15 @@ timestamp: 2026-12-07T20:53:08Z
 - 2026-12-07T23:02:51Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, accepted `S1`, `S2`, `P1`, `C1`,
   `C2` and `C3` of the merged review of `22d52898`, by the definition of the orchestrator. Added tasks to `plan.md` for
   them, and corrected its approach, its task on the encoding and its last item of verification for `P1`
+- 2026-12-07T23:07:30Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, saw on `6df2285` the two tests of
+  `S1` and `S2` fail: a reader that read late got 125000 of 1000000 bytes, and nothing of the text without a line break
+  arrived while the step ran
+- 2026-12-07T23:07:30Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, fixed `S1`: a step ends only once
+  what was relayed has been taken by the standard error of the command. Fixed `S2`: only a step of a group has its lines
+  held until they are whole, which also replaces what the entry of the build says of a progress line for a step outside
+  a group. Fixed `C1` by unit tests of `relayStandardError`, `C2` by no write of an empty rest, `C3` by ending the
+  process after the test, and `P1` in `plan.md`. On `989caa20` `npm test` reported 2582 tests passed, none failed and 37
+  skipped, and `npm run check-changes` passed. Not verified: what is still queued for a late reader when a signal ends
+  the command, and a run with the real Junie
 
 ## Amendments

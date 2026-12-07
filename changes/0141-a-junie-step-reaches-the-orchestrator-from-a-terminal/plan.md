@@ -145,7 +145,7 @@ json.` A step that timed out is judged `timeout` before `none`, so its line is u
 - [x] Unit test `relayStandardError`: the two ways of writing, a close before the bounded time, which cancels it, the
   bounded time running out, after which it still relays, and its settling only once its writes are taken (`C1`)
 - [x] In `ORCHESTRATOR.md`, say that only a step of a group has its lines held until they are whole (`S2`, R6)
-- [ ] Run `npm test`, `npm run check-changes` and `npx agentrite wrap` on the Markdown files of the unit
+- [x] Run `npm test`, `npm run check-changes` and `npx agentrite wrap` on the Markdown files of the unit
 
 ## Verification
 
