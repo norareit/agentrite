@@ -4777,7 +4777,7 @@ test('lineSplitter gives each complete line once and whole, and end returns the 
 });
 
 // Unit 0141: a stream that stands for the standard error of a step, relayed with the timers of the test. `taken` says
-// whether `write` calls back at once, as a standard error that keeps up does.
+// whether `write` keeps up and calls back at once, as a standard error that is read does.
 function relayed(testContext, { wholeLines = false, taken = true } = {}) {
   testContext.mock.timers.enable({ apis: ['setTimeout'] });
   const stream = Object.assign(new PassThrough(), { unref: testContext.mock.fn() });
@@ -4785,9 +4785,11 @@ function relayed(testContext, { wholeLines = false, taken = true } = {}) {
   const waiting = [];
   const write = (bytes, written) => {
     if (bytes.length > 0) writes.push(bytes.toString('latin1'));
-    if (written === undefined) return;
-    if (taken) written();
-    else waiting.push(written);
+    if (written !== undefined) {
+      if (taken) written();
+      else waiting.push(written);
+    }
+    return taken;
   };
   const drained = relayStandardError(stream, write, wholeLines);
   const state = { settled: false };
@@ -4858,6 +4860,41 @@ test('relayStandardError settles only once what it wrote has been taken', async 
   for (const written of waiting) written();
   await turn();
 
+  assert.equal(state.settled, true);
+});
+
+test('relayStandardError reads no more until what it wrote has been taken', async (testContext) => {
+  const { stream, writes, waiting, turn } = relayed(testContext, { taken: false });
+
+  stream.write('one');
+  await turn();
+  stream.write('two');
+  await turn();
+  assert.deepEqual(writes, ['one']);
+  assert.equal(stream.isPaused(), true);
+  waiting.shift()();
+  await turn();
+
+  assert.deepEqual(writes, ['one', 'two']);
+});
+
+test('relayStandardError does not give up on a stream it holds back', async (testContext) => {
+  const { stream, waiting, exited, state, turn } = relayed(testContext, { taken: false });
+  stream.write('one');
+  await turn();
+  exited();
+
+  testContext.mock.timers.tick(500);
+  testContext.mock.timers.tick(500);
+  await turn();
+  assert.equal(stream.unref.mock.callCount(), 0);
+  waiting.shift()();
+  testContext.mock.timers.tick(500);
+  testContext.mock.timers.tick(500);
+  for (const written of waiting) written();
+  await turn();
+
+  assert.equal(stream.unref.mock.callCount(), 1);
   assert.equal(state.settled, true);
 });
 

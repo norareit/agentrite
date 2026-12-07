@@ -152,10 +152,10 @@ json.` A step that timed out is judged `timeout` before `none`, so its line is u
 - [x] In `tests/agentrite-orchestrate.test.mjs`, add a test that a step past its limit while a reader of the command's
   standard error does not read is ended at its limit. It fails before the fix (`S3`, R4)
 - [x] Have the test of a late reader also cover a step that exits before the reader reads (R2)
-- [ ] In `relayStandardError`, stop reading the stream while the command's standard error has not taken what was
+- [x] In `relayStandardError`, stop reading the stream while the command's standard error has not taken what was
   written, so that the harness waits as it did on the inherited one, and do not let the bounded time run out while the
   stream is held back (`S3`, R2, R4)
-- [ ] Unit test both (`S3`, R4)
+- [x] Unit test both (`S3`, R4)
 - [ ] Run `npm test`, `npm run check-changes` and `npx agentrite wrap` on the Markdown files of the unit
 
 ## Verification
@@ -178,4 +178,4 @@ json.` A step that timed out is judged `timeout` before `none`, so its line is u
 - [x] `bugfix-0141` the tests of the findings on standard error, failing before their fix
 - [x] `bugfix-0141` the fix of the findings, with the unit tests of the relay and `ORCHESTRATOR.md`
 - [x] `bugfix-0141` the tests of a slow reader of standard error, that of the limit failing before its fix
-- [ ] `bugfix-0141` the holding back of a step's standard error, with its unit tests
+- [x] `bugfix-0141` the holding back of a step's standard error, with its unit tests

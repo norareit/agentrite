@@ -2503,42 +2503,72 @@ export function lineSplitter(line) {
 }
 
 /**
- * Writes what arrives on `stream`, the standard error of a step, by `write`, which writes to that of the command and
- * calls `written` once it has taken that and everything before it. The bytes are written as they arrive, or with
- * `wholeLines` each line in one write as soon as it is complete, so that no line of one step of a group is cut by a
- * line of another, and what is left after the last line break as it is.
+ * Writes what arrives on `stream`, the standard error of a step, by `write`, which writes to that of the command,
+ * returns false when that has fallen behind, and calls `written` once it has taken those bytes and everything before
+ * them. The bytes are written as they arrive, or with `wholeLines` each line in one write as soon as it is complete,
+ * so that no line of one step of a group is cut by a line of another, and what is left after the last line break as it
+ * is. While the command's standard error is behind, the stream is not read, so that the step waits to print as it
+ * would on that standard error itself, and its time limit runs on.
  *
  * Gives the function for when the step has exited, which settles once the stream has closed and what was written has
  * been taken, since the command ends by `process.exit`, which drops what is still queued. A process the step left
- * behind can hold the stream open, which does not hold the step: after `ERROR_DRAIN_MILLISECONDS` the stream is no
- * longer waited for, what had arrived is written, and the stream is still relayed while the command runs, without
- * keeping it running.
+ * behind can hold the stream open, which does not hold the step: after `ERROR_DRAIN_MILLISECONDS` in which the stream
+ * was not held back, it is no longer waited for, what had arrived is written, and the stream is still relayed while
+ * the command runs, without keeping it running.
  *
  * @param {import('node:stream').Readable} stream
- * @param {(bytes: Buffer, written?: () => void) => void} write
+ * @param {(bytes: Buffer, written?: () => void) => boolean} write
  * @param {boolean} wholeLines
  * @returns {() => Promise<void>}
  */
 export function relayStandardError(stream, write, wholeLines) {
+  let behind = false;
+  // Whether the stream was held back since the bounded time began, so that more may wait in it than has arrived.
+  let heldBack = false;
+  const send = (/** @type {Buffer} */ bytes) => {
+    if (!write(bytes)) behind = true;
+  };
   // `latin1` makes a character of each byte and back, so the split into lines changes none.
-  const writeText = (/** @type {string} */ text) => write(Buffer.from(text, 'latin1'));
+  const writeText = (/** @type {string} */ text) => send(Buffer.from(text, 'latin1'));
+  const holdBack = () => {
+    heldBack = true;
+    stream.pause();
+    write(Buffer.alloc(0), () => {
+      behind = false;
+      stream.resume();
+    });
+  };
   const lines = lineSplitter((text) => writeText(`${text}\n`));
   const writeRest = () => {
     const rest = lines.end();
     if (rest !== '') writeText(rest);
   };
-  stream.on('data', (chunk) => (wholeLines ? lines.add(chunk.toString('latin1')) : write(chunk)));
+  stream.on('data', (chunk) => {
+    if (wholeLines) lines.add(chunk.toString('latin1'));
+    else send(chunk);
+    if (behind) holdBack();
+  });
   stream.on('end', writeRest);
   const closed = new Promise((settle) => stream.on('close', settle));
   return () =>
     new Promise((settle) => {
       const taken = () => write(Buffer.alloc(0), () => settle());
-      const drain = setTimeout(() => {
+      /** @type {NodeJS.Timeout} */ let drain;
+      const giveUp = () => {
+        if (heldBack || behind) {
+          waitForClose();
+          return;
+        }
         writeRest();
         // The pipe of a child process is a socket.
         /** @type {import('node:net').Socket} */ (stream).unref();
         taken();
-      }, ERROR_DRAIN_MILLISECONDS);
+      };
+      const waitForClose = () => {
+        heldBack = behind;
+        drain = setTimeout(giveUp, ERROR_DRAIN_MILLISECONDS);
+      };
+      waitForClose();
       closed.then(() => {
         clearTimeout(drain);
         taken();
