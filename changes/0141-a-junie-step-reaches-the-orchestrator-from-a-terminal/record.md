@@ -1,6 +1,6 @@
 ---
 kind: bug
-status: approved
+status: in-progress
 timestamp: 2026-12-07T20:53:08Z
 ---
 
@@ -20,5 +20,7 @@ timestamp: 2026-12-07T20:53:08Z
   error spawned as a pipe and relayed line by line to the orchestrator's, after the splitting of lines is extracted from
   `runGrouped` in a refactoring of its own, a regression test of a fake Junie that prints its lines on standard error
   when it is the orchestrator's own, and the end line of a step with no final response. The status is `approved`
+- 2026-12-07T21:03:46Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, began the work. The status is
+  `in-progress`
 
 ## Amendments
