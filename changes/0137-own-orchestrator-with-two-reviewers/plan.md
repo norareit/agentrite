@@ -97,15 +97,15 @@ approval, and is not built. The test of R5 below runs the installed release's co
 
 ## Verification
 
-- [ ] `npm test` passes in full
-- [ ] `npm pack --dry-run` lists no `orchestrator.project.json` and no `.junie/` (R1)
-- [ ] `npm run kit -- orchestrate 0000` from the root is refused for the unit, and its message names neither
+- [x] `npm test` passes in full
+- [x] `npm pack --dry-run` lists no `orchestrator.project.json` and no `.junie/` (R1)
+- [x] `npm run kit -- orchestrate 0000` from the root is refused for the unit, and its message names neither
   `orchestrator.project.json` nor a fault of a definition, which shows that `agentrite.json` names a definition the
   installed release accepts (R3, R5)
-- [ ] `git diff master -- orchestrator.json ORCHESTRATOR.md README.md WORKFLOWS.md package.json` prints nothing (R1, R7)
-- [ ] `npx agentrite wrap` leaves `CONTRIBUTING.md` and the unit's Markdown files unchanged, and no line of
+- [x] `git diff master -- orchestrator.json ORCHESTRATOR.md README.md WORKFLOWS.md package.json` prints nothing (R1, R7)
+- [x] `npx agentrite wrap` leaves `CONTRIBUTING.md` and the unit's Markdown files unchanged, and no line of
   `orchestrator.project.json` or of the test file exceeds 120 characters
-- [ ] `npm run check-changes` passes
+- [x] `npm run check-changes` passes
 
 ## Commit Points
 
