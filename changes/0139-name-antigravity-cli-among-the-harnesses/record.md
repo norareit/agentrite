@@ -37,5 +37,13 @@ Logging in to Antigravity CLI is the developer's, once per log directory, as "Lo
   `codex` and `junie` after the template's two. The status stays `approved`
 - 2026-12-07T17:24:34Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, began the work. The status is
   `in-progress`
+- 2026-12-07T20:09:14Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, made the changes of the task in
+  `109cfab` and rewrapped the edited bullet of `CONTRIBUTING.md` in `572a01c`. `npm run kit -- refresh` wrote the seven
+  wrappers of `.agents/agents/`, and `npm run kit -- init` wrote `.agents/AGENTS.md`. No definition of the orchestrator
+  changed. On `572a01c`, `npm test`, which holds the end-to-end tests, reported 2606 tests, 2569 passed, 37 skipped and
+  0 failed, and `npm run check-changes` exited 0. No test was added, the task adding no logic. Not verified: a build of
+  the sandbox with `agy` and a run of `agy` in it. Noticed and left as it is, being outside the task: the list of
+  instruction files under "This repository's own files" in "Adding a harness" of `CONTRIBUTING.md` names neither
+  `.junie/` nor `.agents/`. The status stays `in-progress`
 
 ## Amendments
