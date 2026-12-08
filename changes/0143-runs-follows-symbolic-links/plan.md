@@ -15,6 +15,10 @@ The fix replaces how those functions reach a file, and keeps who calls them:
   it is not, and returns `undefined` for `ELOOP`, which `O_NOFOLLOW` gives for a symbolic link at the name. It throws
   any other error as it comes, `ENOENT` and `EACCES` among them. The text is then read from the descriptor, so what is
   checked is what is read
+* The open of a socket fails instead of giving a descriptor, with an error that differs by system. So for any error of
+  the open, `openRegularRunFile` asks `lstatSync` what stands at the name, and returns `undefined` when it is there and
+  is no regular file, which covers `ELOOP` too. `stepFiles` keeps its check by `isRunFile` before it reads an outcome
+  file, so that a name no file can have, as one too long, stays no file rather than a fault (R2, R3, R4)
 * `readRunFile`, for `state.json`, `definition.json` and an outcome file, throws a `RunFault` of
   `<path> cannot be read: it is no regular file` for `undefined`, and of `<path> cannot be read: <error>` as now for an
   error (R1, R2, R6)
@@ -70,6 +74,11 @@ named pipe need no skip.
 - [ ] Add a unit test that a run whose step is of a role in `definition.json` that holds `/`, as `sub/shared`, and one
   of a role that holds `..`, as `a/../../shared`, each naming a followed file that exists outside the run's directory,
   gives `followed` `null`. The definition is read without the project's roles, so such a role is taken (R5, R7)
+- [ ] Add a unit test that a socket at `state.json` makes the run `faulty` with the same fault, and one that a socket
+  at `heartbeat` reads as no heartbeat (R2, R3)
+- [ ] Add an end-to-end test that a symbolic link at `definition.json` alone lists the run as `faulty` naming it, and
+  extend the one with `--json` below to a link at the outcome file, `response.md` and `error.txt` of a step (R2, R4,
+  R7)
 - [ ] Change the existing test `readRuns lists a run with a state.json that is a directory or links to itself as
   faulty` to assert the fault `cannot be read: it is no regular file` for both, in place of the match of `ELOOP` (R2)
 - [ ] Add an end-to-end test that runs the command, as `runsCommand` does, in a directory set up by the steps to
