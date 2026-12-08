@@ -108,5 +108,6 @@ timestamp: 2026-12-07T20:53:08Z
   bounded too, lets the run go on in the meantime, so that it could judge the killed step, write its files and print a
   report, which a run ended by a signal does not do now (R4). On `f22179b`, with the reader paused until after
   `SIGTERM`, 135000 of 300000 and 148000 of 337000 printed bytes arrived
+- 2026-12-08T00:39:40Z [human] decided the proposed decline of `S1`: declined
 
 ## Amendments
