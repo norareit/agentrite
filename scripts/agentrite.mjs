@@ -3367,9 +3367,13 @@ function openRegularRunFile(root, path) {
     if (lstatSync(file, { throwIfNoEntry: false })?.isFile() === false) return undefined;
     throw error;
   }
-  if (fstatSync(descriptor).isFile()) return descriptor;
-  closeSync(descriptor);
-  return undefined;
+  let isRegular = false;
+  try {
+    isRegular = fstatSync(descriptor).isFile();
+  } finally {
+    if (!isRegular) closeSync(descriptor);
+  }
+  return isRegular ? descriptor : undefined;
 }
 
 /**
