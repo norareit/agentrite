@@ -174,7 +174,7 @@ found in it as they were written.
 - [x] 11. In `scripts/agentrite.mjs`, add `reportStatus` and the reports of `started`, of the end and of the `catch`
   to `runPrepared`, and the parameter `ended` to `passSignalsOn`, as the approach gives them. Run the suite: every
   test passes. Commit the code (R1, R3 to R8)
-- [ ] 12. In `ORCHESTRATOR.md`, under "How a run ends", after the paragraph on the exit statuses, add the reports: that
+- [x] 12. In `ORCHESTRATOR.md`, under "How a run ends", after the paragraph on the exit statuses, add the reports: that
   the command reports the status of its run to its terminal by OSC 7501, the Program Status Protocol of herdr-core,
   when and only when its standard output is a terminal, on a run and a resume alike; the form of a report and its
   fields, `title` with the variant and `title` and `msg` in base64; `working` at each step that starts, a step of a
@@ -183,16 +183,16 @@ found in it as they were written.
   stands before the end report; `error` with its own `msg` for a run that ends by an error of the command after a
   step started; `clear` for a run a signal ends; no report for a run the command refuses; and that a terminal that
   does not know OSC 7501 shows nothing of them (R10)
-- [ ] 13. In `ORCHESTRATOR.md`, give the rule of R9 where `--follow` is described, after the list of what a text
+- [x] 13. In `ORCHESTRATOR.md`, give the rule of R9 where `--follow` is described, after the list of what a text
   message and a tool call print as, and where the end report is described, after its paragraph on what it takes from
   a step: which characters are written as `\x` and two lowercase digits, that the line feed and the tab are kept,
   that it holds on a pipe as on a terminal, that the warning of a tree that differs follows it too, and that the
   followed files, the outcome files and `state.json` keep the text as the harness gave it. Keep the sentence that a
   line break in a call's label is written as `\n` and a carriage return as `\r` (R9, R10)
-- [ ] 14. In `COMMANDS.md`, in the section "agentrite orchestrate", add after its first paragraph that the command
+- [x] 14. In `COMMANDS.md`, in the section "agentrite orchestrate", add after its first paragraph that the command
   reports the status of its run to its terminal, pointing to "How a run ends" in `ORCHESTRATOR.md`. The table at the
   top of `COMMANDS.md` is unchanged, since no argument or option changes (R10)
-- [ ] 15. Run `npx agentrite wrap` on `ORCHESTRATOR.md` and `COMMANDS.md`, check that no line it leaves is over 120
+- [x] 15. Run `npx agentrite wrap` on `ORCHESTRATOR.md` and `COMMANDS.md`, check that no line it leaves is over 120
   characters, and commit the documents (R10)
 
 ## Verification
@@ -211,4 +211,4 @@ found in it as they were written.
 
 - [x] After task 7: the tests, before the code they cover
 - [x] After task 11: the module, the reports and the escape
-- [ ] After task 15: the documents
+- [x] After task 15: the documents

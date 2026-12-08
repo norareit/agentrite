@@ -1045,6 +1045,9 @@ group, which it runs at the same time, and ends when every item of the definitio
 With `--resume`, it resumes the latest run of the unit, which stopped for the human, as "How a run ends" in
 `ORCHESTRATOR.md` gives. Run with no argument, it prints its usage.
 
+When its standard output is a terminal, the command reports the status of its run to it, as "How a run ends" in
+`ORCHESTRATOR.md` gives.
+
 | Argument or option    | What it is                                                                                                 |
 |-----------------------|------------------------------------------------------------------------------------------------------------|
 | `<unit>`              | A directory of `changes/`, by its name or by the four digits its name opens with                           |

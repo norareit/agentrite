@@ -267,6 +267,11 @@ call by the subagent's type, and its final response, with no label and no instan
   call runs, cut to its first 100 characters. A line break in the label is written as `\n`, and a carriage return
   as `\r`, so that the call stays on one line. A call that has none of them has no label
 
+In both, every other control character but the line break and the tab, U+0000 to U+001F, U+007F and U+0080 to U+009F,
+is written as `\x` and its two hexadecimal digits in lower case, as `\x1b`, so that no text of an agent passes an escape
+sequence to the terminal. This holds on a pipe as on a terminal. The followed files keep the text as the harness gave
+it.
+
 The time is the instant the harness gives for the message or the call, or, where it gives none, the instant the command
 learns of it, as `HH:MM:SS` in UTC. No result of a tool call, no reasoning of the agent and no other event of the
 harness is printed, in Claude Code, OpenCode, Codex, Junie and Antigravity CLI alike. Codex, Junie and Antigravity
@@ -384,6 +389,13 @@ gives the path of its final response in the run's directory instead, or says tha
 that ran past its time limit, it gives the limit, and the path of its final response or that the harness gave none.
 Nothing is taken from an earlier step but the non-blocking findings still open and the items of `afterwards`.
 
+In the end report, every control character but the line break and the tab, U+0000 to U+001F, U+007F and U+0080 to
+U+009F, is written as `\x` and its two hexadecimal digits in lower case, as `\x1b`, a carriage return as `\x0d`. This
+holds for everything the report takes from a step's outcome or from the harness: the summary, findings, questions,
+proposed declines, items of `afterwards`, the error the harness reported, the refused tool calls and the fault of an
+outcome not of the form. The warning of a tree that differs follows the same rule for its commit subjects and paths.
+This holds on a pipe as on a terminal. The outcome files and `state.json` keep the text as the harness gave it.
+
 When a step of a group stopped the run, the report gives, in place of the outcome of the step that ran last, the
 summary, the blocking findings still open, the questions and the proposed declines of every step of the group that
 stops the run, each after a line `Step <number>:`, in the order of the group, and for a failure of the harness the
@@ -476,6 +488,35 @@ Summary: The write of plan.md was refused.
 
 A run that ran every item to its end exits 0, and a run that stopped exits 3, which is the command's own status. A
 run that the command refused, and that started nothing, exits 1. See "agentrite orchestrate" in `COMMANDS.md`.
+
+The command reports the status of its run to its terminal by OSC 7501, the Program Status Protocol of herdr-core, on a
+run and a resume alike, when and only when its standard output is a terminal. On a pipe or a file it writes no report.
+A terminal that does not know OSC 7501 shows nothing of a report. A report is `ESC ] 7501 ;`, then its fields apart by
+`:`, then `ESC \`, and each report replaces the one before it. Its fields, in this order, are:
+
+* `state`, as below
+* `app=agentrite`
+* `title`, the name of the unit's directory, followed by `--` and the variant for a run on a variant's branch, as
+  `0081-export--opus`, encoded in base64
+* `msg`, as below, encoded in base64
+
+The command writes these reports:
+
+* `working`, when a step starts, a step of a group and an ask again among them, with the line before the step without
+  `: started` as `msg`. A step that a resume keeps runs nothing and reports nothing
+* `done`, when a run ran every item of the definition to its end, with the line that says how the run ended as `msg`
+* `error`, when a run stopped because its harness failed, by its exit status, a signal or an error it reported, because
+  the step ran past its time limit, or because its final response held no outcome of the form, also after an ask
+  again. `msg` is the line that says how the run ended, as `state.json` holds it
+* `blocked`, when a run stopped for any other reason: an outcome `needs-human` or `failed`, questions, proposed
+  declines, a blocking finding of a step with `stopWhen`, or a repeat that ran out. `msg` is as for `error`
+* `error`, when an error of the command itself ends a run after a step started, with `The orchestrator ended by an
+  error of its own.` as `msg`
+* `clear`, which removes the status, when `SIGINT`, `SIGTERM` or `SIGHUP` ends the run, before the command passes the
+  signal on, with `The run was ended by <signal>.` as `msg`
+
+The report of a run that ran to its end or stopped is written before the end report, and stands as the last status of
+the terminal. A run that the command refuses, and that starts nothing, writes no report.
 
 A run neither sets the unit's status nor commits. What the roles do to the unit, their commits and their entries in
 `record.md` among it, is theirs, as when they are started by hand.
