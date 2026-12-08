@@ -25,6 +25,12 @@ link at their names, and reads whatever the link names, wherever it is:
   the first ten characters of that file: `state.json is not JSON: Unexpected token 's', "secret-tok"... is not valid
   JSON`, for a file that opens with `secret-token=`
 
+Read from the code at `5ec4fb2b` and not reproduced: the name of a step's followed file is made of the step's number
+and its role, and the role is read from the run's `definition.json`. A role that holds `/` or `..` gives a name outside
+the run's directory, and `runs` checks whether a file is there and gives its path as `followed`, so a run's files tell
+whether a file elsewhere exists. Unit 0142 keeps the other files of a step to the run's directory, and found this one
+as it does.
+
 Not reproduced, and read from the code alone: a link to a file that is not a regular file, as a device that never
 ends or a named pipe nobody writes to, makes the read of `state.json`, `definition.json` or `heartbeat` run on or
 block, since nothing checks the kind of file before it is read.
@@ -32,8 +38,9 @@ block, since nothing checks the kind of file before it is read.
 ## Expected behavior
 
 `runs` follows no symbolic link at the name of a file of a run and reads no file of a run that is not a regular file,
-as a resume reads them. A link or another kind of file at the name of a file the run must have is a fault of the run,
-and one at the name of a file the run may lack reads as missing.
+as a resume reads them, and takes no name of a file of a run that is not that of a file directly in the run's
+directory. A link or another kind of file at the name of a file the run must have is a fault of the run, and one at
+the name of a file the run may lack reads as missing.
 
 ## Steps to reproduce
 
@@ -49,14 +56,17 @@ and one at the name of a file the run may lack reads as missing.
 
 Reproduced in a scratch project with the working tree's `agentrite` at `66953726`. The function that reads the runs of a
 project for `runs` reads `state.json` and `definition.json` by `readFileSync` on their paths, finds whether a run has
-a `state.json` by `statSync`, reads `heartbeat` after a check by `statSync`, and checks the followed file by `statSync`.
-Each of these follows a symbolic link at the name, and none checks that the file is a regular file before it reads
-it. The functions a resume reads the same files with, which open them with `O_NOFOLLOW`, are not used by `runs`.
+a `state.json` by `statSync`, reads `heartbeat` after a check by `statSync`, and checks the followed file by `statSync`,
+at the name it makes of the role the run's `definition.json` gives, with no check that the name is that of a file in
+the run's directory. Each of these follows a symbolic link at the name, and none checks that the file is a regular file
+before it reads it. The functions a resume reads the same files with, which open them with `O_NOFOLLOW`, are not used
+by `runs`.
 
 ## Fix
 
 `runs` opens each file of a run it reads or reports without following a symbolic link at its name, and reads it only
-when it is a regular file, without blocking on one that is not.
+when it is a regular file, without blocking on one that is not, and only at a name of a file directly in the run's
+directory.
 
 ## Requirements
 
@@ -71,11 +81,17 @@ when it is a regular file, without blocking on one that is not.
 - R4: A symbolic link, or a file that is not a regular file, at the name of a step's followed file reads as no followed
   file, so `followed` is `null`. The same holds for every other file of a step that `runs` gives or reads, those that
   unit 0142 adds among them, whichever of the two units is built first
-- R5: The message of a refusal, or of the fault of a run, quotes nothing of the text of a file that a symbolic link
+- R5: A name of a file of a run that `runs` makes from a value of the run's own files, as the followed file's name from
+  the role of a step in `definition.json`, is taken only when it is that of a file directly in the run's directory. One
+  that is not, as a role that holds `/` or `..` gives, reads as no such file, so `followed` is `null`, and `runs` checks
+  nothing at it
+- R6: The message of a refusal, or of the fault of a run, quotes nothing of the text of a file that a symbolic link
   names
-- R6: Unit tests and an end-to-end test of `runs` cover a symbolic link at the name of each file of R1 to R4, to a
+- R7: Unit tests and an end-to-end test of `runs` cover a symbolic link at the name of each file of R1 to R4, to a
   regular file outside `.orchestrator/`, and a named pipe at the name of `state.json` and of `heartbeat`, with the
-  listing or the refusal of R2 to R4 and no read of the file outside
+  listing or the refusal of R2 to R4 and no read of the file outside. They also cover a role in `definition.json` that
+  holds `/` and one that holds `..`, naming a followed file that exists outside the run's directory, with `followed`
+  `null` (R5)
 
 ## Decisions
 
@@ -87,6 +103,9 @@ when it is a regular file, without blocking on one that is not.
 - **A link at `state.json` is a fault, not a run left out (R2).** Leaving it out would hide a run by a link, where the
   listing's rule is that a run is not hidden by a fault of its files. Unit 0142 turns the refusal into an entry
   `faulty` of the listing, and this unit's fault is then one of them
+- **A name outside the run's directory reads as missing, not as a fault (R5).** Unit 0142 treats the names of the
+  other files of a step so, and the followed file is one the run may lack. A definition that a run kept is read with
+  any role that is a string that is not empty, so the listing judges the name it makes, and not the role
 - **Only regular files.** A link is one way to a file that never ends or blocks. A named pipe or a device made at the
   name itself is another, so the kind of file is checked too
 
