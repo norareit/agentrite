@@ -64,5 +64,12 @@ timestamp: 2026-12-07T20:20:33Z
   `.reviews/0140-report-run-status-to-the-terminal/merged-2026-12-08T141318Z-anthropic-claude-sonnet-5-5.md`, of the
   source reviews `review-2026-12-08T140754Z-openai-gpt-6.2-sol.md` and
   `review-2026-12-08T141219Z-google-gemini-4-neon.md`. No source review was left out
+- 2026-12-08T14:20:09Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, fixed `S1`, `C1` and `C3` of the
+  merged review of `af30af93`, each accepted by the definition of the orchestrator, and added tasks 21 to 23 to the plan
+  for them. The three tests of `S1` failed at `a2012a5b`, before the fix. One of them is a test of unit 0110, whose
+  report of an error left out a carriage return before a line feed and now prints it as `\x0d`, by R9. A message that
+  holds nothing but line feeds and carriage returns is still not followed at all, as before this unit. For `C1`, the
+  sandbox suite held the same check as the bell suite and takes the shared one too. On `ec545fa6`, `npm test` reported
+  2620 passed, 0 failed and 37 skipped, and `npm run check-changes` passed
 
 ## Amendments
