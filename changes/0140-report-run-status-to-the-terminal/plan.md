@@ -210,6 +210,14 @@ found in it as they were written.
 - [x] 19. Move the skip of a host without `script` of util-linux into `tests/terminal-skip.mjs`, which both suites
   import, in place of the export of task 5, and name the test context of the new end-to-end tests `testContext`
 - [x] 20. Run the two-step definition in the test of a run on a pipe that ends, as task 6 says
+- [x] 21. Tests of `S1` of the review of `af30af93`, seen to fail, and committed before the fix: that `followedText`
+  and the end report give as `\x0d` a carriage return before a line feed, at the end of a message, at the end of one
+  of two errors and inside one. The expectation of the report of an error ending in a carriage return and a line feed
+  changes with it (R9)
+- [ ] 22. Cut and split at line feeds alone what is printed of a message and of a harness's error, and say in
+  `ORCHESTRATOR.md` how the label of the followed file differs from the printed one. `endError` stays as it was (R9)
+- [ ] 23. Find `script` of util-linux in `tests/terminal-skip.mjs` alone, for the bell and sandbox suites too, each
+  keeping its own skip, and wrap the comment of `followedLine`
 
 ## Verification
 

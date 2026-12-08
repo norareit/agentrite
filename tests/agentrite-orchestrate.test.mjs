@@ -1652,7 +1652,7 @@ test('the report gives the error under its line, indented by two spaces, and the
     'The harness reported this error:',
     '  stub: Internal server error',
     '  second',
-    '  third',
+    '  third\\x0d',
     resumeLine(false),
     'The harness gave step 1 no final response.',
     '',
@@ -5843,21 +5843,20 @@ test('a carriage return is printed as \\x0d, and the label of the followed file 
   assert.equal(callLabel(made), 'first\\r\\nsecond');
   const message = { kind: 'text', time: undefined, text: 'Done.\r' };
   assert.equal(followedText(message, '14:03:31'), '14:03:31 Done.\\x0d');
-  const broken = { ...message, text: 'Done.\r\n\r\n' };
-  assert.equal(followedText(broken, '14:03:31'), '14:03:31 Done.');
+  const broken = { ...message, text: 'Done.\r\n\n' };
+  assert.equal(followedText(broken, '14:03:31'), '14:03:31 Done.\\x0d');
 });
 
-test(
-  'the report gives a lone carriage return at the end of an error, which the end of the run leaves out',
-  async () => {
-    const run = await runWith(DEFAULT, [done(), { status: 1, errors: ['Overloaded\r'] }]);
+test('the report gives every carriage return of an error, and the end of the run none that ends a line', async () => {
+  const errors = ['Overloaded\r', 'first\r\nlast\r\n'];
+  const run = await runWith(DEFAULT, [done(), { status: 1, errors }]);
 
-    const lines = endReport(run.ran, run.end, run.unfixed, WHERE).split('\n');
+  const lines = endReport(run.ran, run.end, run.unfixed, WHERE).split('\n');
 
-    assert.ok(lines.includes('  Overloaded\\x0d'), lines.join('\n'));
-    assert.equal(endError(run.end), 'Overloaded');
-  },
-);
+  const given = lines.indexOf('The harness reported this error:');
+  assert.deepEqual(lines.slice(given + 1, given + 4), ['  Overloaded\\x0d', '  first\\x0d', '  last\\x0d']);
+  assert.equal(endError(run.end), 'Overloaded');
+});
 
 test(
   'a run that a callback of the command ends by an error reports error',
