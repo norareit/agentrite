@@ -1,13 +1,17 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { chmodSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { parseDefinition } from '../scripts/agentrite-definition.mjs';
+import { readOutcomeText } from '../scripts/agentrite-outcome.mjs';
 import {
   detailOf,
+  faultyRun,
   isAskAgain,
   isRunDirectory,
+  listedSteps,
+  RunFault,
   parseRun,
   parseRunsArgs,
   runFrom,
@@ -239,7 +243,7 @@ test('a state.json that is not of the form the orchestrator writes is refused, n
   refuses(
     JSON.stringify({ ...withKey('extra', 1) }),
     `${STATE_FILE}: extra is no key of state.json. state.json holds unit, definition, branch, resumes, at, running, ` +
-      'warnings, group, sessions and ended',
+      'steps, warnings, group, sessions and ended',
   );
   const { unit, ...withoutUnit } = withKey('at', null);
   refuses(JSON.stringify(withoutUnit), `${STATE_FILE}: unit is missing. It must hold a string that is not empty`);
@@ -388,18 +392,172 @@ test('the JSON of a run holds the error of its end, null for an end with none an
 
 // Unit 0089, R6, R8: resumes, and asked in at.
 
-test('resumes is accepted as a string that is not empty, as null and missing, and refused otherwise', () => {
+test('resumes is accepted as the name of a run directory, as null and missing, and refused otherwise', () => {
   const texts = (overrides) => ({ state: stateText(overrides), definition: DEFAULT, heartbeat: undefined });
   for (const resumes of [INSTANT, `${INSTANT}--opus`, null, undefined]) {
-    assert.equal(runFrom('0029-x', INSTANT, texts({ resumes })).run, INSTANT, String(resumes));
+    assert.equal(parseRun('0029-x', INSTANT, texts({ resumes })).state.resumes, resumes, String(resumes));
   }
-  for (const [resumes, shown] of [
-    ['', '""'],
-    [1, '1'],
-    [false, 'false'],
+  for (const resumes of ['', 'latest', `../${INSTANT}`, 1, false]) {
+    refusesRun(
+      texts({ resumes }),
+      `${STATE_FILE}: resumes is ${JSON.stringify(resumes)}. It must hold null or the name of the directory of a run`,
+    );
+  }
+});
+
+// Unit 0142, R2, R4: the form of steps
+
+const ENTRY = {
+  number: 0,
+  round: null,
+  rounds: null,
+  role: 'planner',
+  harness: 'claude',
+  model: 'claude-opus-5-5',
+  effort: null,
+  asked: false,
+};
+
+test('steps is accepted as an empty list, as entries of the form and as missing in a run from before it', () => {
+  const inRepeat = { ...ENTRY, number: 1, round: 3, rounds: 3, effort: 'high', asked: true };
+  for (const steps of [[], [ENTRY, inRepeat], undefined]) {
+    const { state } = parseRun('0029-x', INSTANT, { state: stateText({ steps }), definition: DEFAULT });
+    assert.deepEqual(state.steps, steps);
+  }
+});
+
+test('steps that are not of the form are refused at their place', () => {
+  const refused = (steps, message) =>
+    refusesRun({ state: stateText({ steps }), definition: DEFAULT }, `${STATE_FILE}: ${message}`);
+  const entry = (overrides, message) => refused([{ ...ENTRY, ...overrides }], message);
+  const keys = 'number, round, rounds, role, harness, model, effort, asked';
+  refused('x', 'steps is "x". It must hold a list of the steps that started');
+  refused(null, 'steps is null. It must hold a list of the steps that started');
+  refused(['x'], `steps[0] is "x". It must hold an object of ${keys}`);
+  entry(
+    { extra: 1 },
+    'steps[0].extra is no key of a step of steps. ' +
+      'A step of steps holds number, round, rounds, role, harness, model, effort and asked',
+  );
+  const count = (least) => `It must hold a whole number of ${least} or more`;
+  const filled = 'It must hold a string that is not empty';
+  const missing = {
+    number: count(0),
+    round: count(1),
+    rounds: count(1),
+    role: filled,
+    harness: filled,
+    model: filled,
+    effort: filled,
+    asked: 'It must hold true or false',
+  };
+  for (const [key, must] of Object.entries(missing)) entry({ [key]: undefined }, `steps[0].${key} is missing. ${must}`);
+  entry({ number: -1 }, `steps[0].number is -1. ${count(0)}`);
+  entry({ number: 1.5 }, `steps[0].number is 1.5. ${count(0)}`);
+  entry({ round: 0, rounds: 3 }, `steps[0].round is 0. ${count(1)}`);
+  const pair = 'It must hold a round and rounds that are both null, or a round of at most rounds';
+  for (const rounds of [
+    { round: 1, rounds: null },
+    { round: null, rounds: 1 },
+    { round: 3, rounds: 2 },
   ]) {
-    refusesRun(texts({ resumes }), `${STATE_FILE}: resumes is ${shown}. It must hold a string that is not empty`);
+    entry(rounds, `steps[0] is ${JSON.stringify({ ...ENTRY, ...rounds })}. ${pair}`);
   }
+  for (const key of ['role', 'harness', 'model', 'effort']) entry({ [key]: '' }, `steps[0].${key} is "". ${filled}`);
+  entry({ effort: 1 }, `steps[0].effort is 1. ${filled}`);
+  entry({ asked: 'yes' }, 'steps[0].asked is "yes". It must hold true or false');
+});
+
+// Unit 0142, R2 to R5: the steps, the resumed run and the fault of a run
+
+test('a run gives the run it resumes as the path of a directory of its unit, and null for none', () => {
+  assert.equal(read({ resumes: `${INSTANT}--opus` }).resumes, `.orchestrator/0029-x/${INSTANT}--opus`);
+  assert.equal(read({ resumes: null }).resumes, null);
+  assert.equal(read({ resumes: undefined }).resumes, null);
+});
+
+test('a run from before steps has none, and one that started no step has an empty list', () => {
+  assert.equal(read({ steps: undefined }).steps, null);
+  assert.deepEqual(read({ steps: [] }).steps, []);
+});
+
+const DIRECTORY = `.orchestrator/0029-x/${INSTANT}`;
+const OUTCOME = { outcome: 'done', summary: 'Built.', questions: [], afterwards: [], findings: [], declines: [] };
+
+function stepsOfTwo() {
+  // The keys in another order than the one they are given in.
+  const { number, ...rest } = ENTRY;
+  return read({ steps: [{ ...rest, number }, { ...ENTRY, number: 1, role: 'implementer' }] }).steps;
+}
+
+test('listedSteps gives each step its keys, then a path for each file found and null for each not', () => {
+  const found = new Map([
+    ['00-planner.followed.jsonl', ''],
+    ['00-planner.outcome.json', `${JSON.stringify(OUTCOME)}\n`],
+    ['01-implementer.response.md', ''],
+    ['01-implementer.error.txt', ''],
+  ]);
+
+  const [planner, implementer] = listedSteps(DIRECTORY, stepsOfTwo(), found);
+
+  assert.deepEqual(Object.keys(planner), [...Object.keys(ENTRY), 'followed', 'outcome', 'response', 'error']);
+  assert.deepEqual(planner, {
+    ...ENTRY,
+    followed: `${DIRECTORY}/00-planner.followed.jsonl`,
+    outcome: OUTCOME,
+    response: null,
+    error: null,
+  });
+  assert.deepEqual(implementer, {
+    ...ENTRY,
+    number: 1,
+    role: 'implementer',
+    followed: null,
+    outcome: null,
+    response: `${DIRECTORY}/01-implementer.response.md`,
+    error: `${DIRECTORY}/01-implementer.error.txt`,
+  });
+});
+
+test('listedSteps throws the fault of an outcome file in the words of the check of an outcome', () => {
+  for (const text of ['not json', '{"outcome": "done"}']) {
+    const found = new Map([['00-planner.outcome.json', text]]);
+    const { fault } = readOutcomeText(text);
+    assert.throws(() => listedSteps(DIRECTORY, stepsOfTwo(), found), (error) => {
+      assert.ok(error instanceof RunFault);
+      assert.equal(error.message, `${DIRECTORY}/00-planner.outcome.json: ${fault}`);
+      return true;
+    });
+  }
+});
+
+test('faultyRun gives what the directory name gives, faulty, its fault on one line and every other key null', () => {
+  assert.deepEqual(faultyRun('0029-x', `${INSTANT}--opus`, 'a\nb\r\nc'), {
+    number: '0029',
+    unit: '0029-x',
+    variant: 'opus',
+    branch: null,
+    run: INSTANT,
+    directory: `.orchestrator/0029-x/${INSTANT}--opus`,
+    state: 'faulty',
+    heartbeat: null,
+    step: null,
+    followed: null,
+    ended: null,
+    resumes: null,
+    steps: null,
+    fault: 'a\\nb\\r\\nc',
+  });
+});
+
+test('a faulty run has its instant, unit, state and fault on its line, the columns lined up', () => {
+  const runs = [listed('0029-x', INSTANT, { at: null }), faultyRun('0030-y', `${INSTANT}--opus`, 'x is not JSON: y')];
+
+  assert.equal(
+    runsListing({ runs, total: 2 }, undefined),
+    `${INSTANT}  0029        running  before its first step\n` +
+      `${INSTANT}  0030--opus  faulty   x is not JSON: y\n`,
+  );
 });
 
 test('asked of at is accepted as true, false and missing, and refused otherwise', () => {
@@ -505,7 +663,7 @@ function listed(unit, name, overrides = {}) {
     definition: DEFAULT,
     heartbeat: '2026-10-21T11:59:30Z\n',
   });
-  return { ...run, state: runStateOf(run, NOW), followed: null };
+  return { ...run, state: runStateOf(run, NOW), followed: null, steps: null, fault: null };
 }
 
 test('runs come the latest first, runs of one instant by their unit, and a unit by its directory names', () => {
@@ -640,6 +798,9 @@ test('the document holds the keys of a run and of its step in order, each as a v
     'step',
     'followed',
     'ended',
+    'resumes',
+    'steps',
+    'fault',
   ]);
   assert.deepEqual(Object.keys(parsed.runs[0].step), [
     ...['number', 'round', 'rounds', 'role', 'harness', 'model', 'effort'],
@@ -664,6 +825,9 @@ test('the document holds the keys of a run and of its step in order, each as a v
     },
     followed: `.orchestrator/0029-x/${INSTANT}--opus/02-reviewer.followed.jsonl`,
     ended: ENDED,
+    resumes: null,
+    steps: null,
+    fault: null,
   });
   assert.equal(parsed.runs[1].variant, null);
   assert.equal(parsed.runs[1].branch, null);
@@ -715,17 +879,6 @@ test('readRuns reads only the directories that are runs, and a run without state
   );
 });
 
-test('readRuns refuses a state.json that is a directory or cannot be examined, naming it', (testContext) => {
-  const root = temporaryDirectory(testContext, 'agentrite-runs-');
-  const state = (name) => join(root, '.orchestrator', '0029-x', name, 'state.json');
-  mkdirSync(state(INSTANT), { recursive: true });
-  assert.throws(() => readRuns(root, undefined, NOW), new RegExp(`${INSTANT}/state\\.json cannot be read`));
-  rmSync(state(INSTANT), { recursive: true });
-
-  symlinkSync('state.json', state(INSTANT));
-  assert.throws(() => readRuns(root, undefined, NOW), new RegExp(`${INSTANT}/state\\.json cannot be read: .*ELOOP`));
-});
-
 test('readRuns of a number reads the runs of that unit, of every variant, and of no other', (testContext) => {
   const root = temporaryDirectory(testContext, 'agentrite-runs-');
   writeRun(root, '0029-x', INSTANT);
@@ -761,15 +914,122 @@ test('followed is the path of the followed file of the step when it is a file, a
   });
 });
 
-test('readRuns refuses a run whose definition.json is missing, naming the file', (testContext) => {
-  const root = temporaryDirectory(testContext, 'agentrite-runs-');
-  writeRun(root, '0029-x', INSTANT);
-  const file = `.orchestrator/0029-x/${INSTANT}/definition.json`;
-  rmSync(join(root, file));
+// Unit 0142, R4: a faulty run beside a sound run
 
-  assert.throws(() => readRuns(root, undefined, NOW), {
-    message: new RegExp(`^${file.replaceAll('.', '\\.')} cannot be read: `),
+const SOUND = '2026-10-21T09:00:00Z';
+const CANNOT_TAKE_PERMISSION = process.getuid?.() === 0 ? 'root reads a file without permission' : false;
+
+// A project with a sound run, and a later run written with `options` and then broken by `breakRun`, which takes the
+// path of a file of it. Gives the two runs, the faulty one first as the latest, and the path of its directory.
+function besideASoundRun(testContext, options = {}, breakRun = () => {}) {
+  const root = temporaryDirectory(testContext, 'agentrite-runs-');
+  writeRun(root, '0029-x', SOUND);
+  writeRun(root, '0029-x', INSTANT, options);
+  breakRun((file) => join(root, DIRECTORY, file));
+  const [faulty, sound] = selectRuns(readRuns(root, undefined, NOW), 0).runs;
+  assert.deepEqual([sound.run, sound.state, sound.fault], [SOUND, 'stale', null]);
+  return faulty;
+}
+
+function assertFaulty(run, file, said) {
+  assert.equal(run.state, 'faulty');
+  assert.equal(run.directory, DIRECTORY);
+  assert.ok(run.fault.startsWith(`${DIRECTORY}/${file}${said}`), run.fault);
+}
+
+const stepsState = (overrides = {}) => stateText({ steps: [ENTRY], ...overrides });
+
+for (const [what, options, file, said] of [
+  ['a state.json that is not JSON', { state: 'not json' }, 'state.json', ' is not JSON: '],
+  ['a state.json not of the form', { state: '{"unit": 1}' }, 'state.json', ': unit is 1.'],
+  ['steps not of the form', { state: stateText({ steps: 'x' }) }, 'state.json', ': steps is "x".'],
+  ['resumes not of the form', { state: stateText({ resumes: 'latest' }) }, 'state.json', ': resumes is "latest".'],
+  ['a definition.json not of the form', { definition: '{}' }, 'definition.json', ': steps is missing.'],
+  [
+    'an at that names no step',
+    { state: stateText({ at: { ...STEP_AT, item: 2 } }) },
+    'state.json',
+    ': at names a step that ',
+  ],
+]) {
+  test(`readRuns lists a run with ${what} as faulty, beside a sound run`, (testContext) => {
+    assertFaulty(besideASoundRun(testContext, options), file, said);
   });
+}
+
+test('readRuns lists a run with a state.json that is a directory or links to itself as faulty', (testContext) => {
+  const directory = besideASoundRun(testContext, {}, (path) => {
+    rmSync(path('state.json'));
+    mkdirSync(path('state.json'));
+  });
+  assertFaulty(directory, 'state.json', ' cannot be read: ');
+
+  const looped = besideASoundRun(testContext, {}, (path) => {
+    rmSync(path('state.json'));
+    symlinkSync('state.json', path('state.json'));
+  });
+  assertFaulty(looped, 'state.json', ' cannot be read: ');
+  assert.match(looped.fault, /ELOOP/);
+});
+
+test('readRuns lists a run without a definition.json as faulty', (testContext) => {
+  const run = besideASoundRun(testContext, {}, (path) => rmSync(path('definition.json')));
+  assertFaulty(run, 'definition.json', ' cannot be read: ');
+});
+
+for (const file of ['heartbeat', '00-planner.outcome.json']) {
+  test(`readRuns lists a run whose ${file} cannot be read as faulty`, { skip: CANNOT_TAKE_PERMISSION }, (context) => {
+    const run = besideASoundRun(context, { state: stepsState() }, (path) => {
+      writeFileSync(path(file), '');
+      chmodSync(path(file), 0o000);
+    });
+    assertFaulty(run, file, ' cannot be read: ');
+  });
+}
+
+for (const text of ['not json', '{"outcome": "done"}']) {
+  test(`readRuns lists a run whose outcome file holds ${text} as faulty`, (testContext) => {
+    const run = besideASoundRun(testContext, { state: stepsState() }, (path) =>
+      writeFileSync(path('00-planner.outcome.json'), text),
+    );
+    assertFaulty(run, '00-planner.outcome.json', `: ${readOutcomeText(text).fault.split('\n')[0]}`);
+  });
+}
+
+test('readRuns takes a missing heartbeat and missing files of a step as no fault', (testContext) => {
+  const run = besideASoundRun(testContext, { state: stepsState() });
+
+  assert.equal(run.fault, null);
+  assert.deepEqual(run.steps, [{ ...ENTRY, followed: null, outcome: null, response: null, error: null }]);
+});
+
+test('readRuns takes a directory at the name of a file of a step as no file', (testContext) => {
+  const run = besideASoundRun(testContext, { state: stepsState() }, (path) => {
+    for (const file of ['followed.jsonl', 'outcome.json', 'response.md', 'error.txt']) {
+      mkdirSync(path(`00-planner.${file}`));
+    }
+  });
+
+  assert.equal(run.fault, null);
+  assert.deepEqual(run.steps, [{ ...ENTRY, followed: null, outcome: null, response: null, error: null }]);
+});
+
+test('readRuns gives the files of each step that the directory of the run holds', (testContext) => {
+  const run = besideASoundRun(testContext, { state: stepsState() }, (path) => {
+    writeFileSync(path('00-planner.outcome.json'), `${JSON.stringify(OUTCOME)}\n`);
+    writeFileSync(path('00-planner.followed.jsonl'), '');
+    writeFileSync(path('00-planner.error.txt'), 'x');
+  });
+
+  assert.deepEqual(run.steps, [
+    {
+      ...ENTRY,
+      followed: `${DIRECTORY}/00-planner.followed.jsonl`,
+      outcome: OUTCOME,
+      response: null,
+      error: `${DIRECTORY}/00-planner.error.txt`,
+    },
+  ]);
 });
 
 // R26: the command, run in a directory with no agentrite.json, no changes/ and no git repository
@@ -850,15 +1110,19 @@ test('a number of no run says so, and a directory without .orchestrator lists no
   assert.equal(runsCommand(empty, '--json').status, 0);
 });
 
-test('a malformed state.json exits 1, printing nothing on standard output and naming the file', (testContext) => {
-  const { root } = projectOfRuns(testContext);
+test('a malformed state.json is listed as faulty in the text and in --json, and the command exits 0', (context) => {
+  const { root } = projectOfRuns(context);
   writeRun(root, '0032-w', INSTANT, { state: '{"unit": 1}' });
+  const fault = `.orchestrator/0032-w/${INSTANT}/state.json: unit is 1. It must hold a string that is not empty`;
 
-  const result = runsCommand(root);
+  const text = runsCommand(root, '0032');
+  const json = runsCommand(root, '0032', '--json');
 
-  assert.equal(result.status, 1);
-  assert.equal(result.stdout, '');
-  assert.match(result.stderr, new RegExp(`^agentrite: \\.orchestrator/0032-w/${INSTANT}/state\\.json: `));
+  assert.equal(text.status, 0, text.stderr);
+  assert.equal(text.stdout, `${INSTANT}  0032  faulty  ${fault}\n`);
+  assert.equal(json.status, 0, json.stderr);
+  const [run] = JSON.parse(json.stdout).runs;
+  assert.deepEqual([run.state, run.fault, run.steps], ['faulty', fault, null]);
 });
 
 test('a wrong argument exits 2, printing the line and the usage on standard error', (testContext) => {

@@ -54,6 +54,7 @@ import {
   parseOrchestrateArgs,
   ranTable,
   runName,
+  stepEntry,
   stepFileName,
   stepHead,
   startedMessage,
@@ -968,6 +969,18 @@ test('the table gives the effort in the cell of the model, aligned to the widest
       '2  planner   claude    claude-opus-5-5, effort medium   12m 04s',
     ].join('\n'),
   );
+});
+
+// Unit 0142, R1
+test('stepEntry gives the keys of a step that starts, null for no round and no effort', () => {
+  const step = { role: 'planner', harness: 'claude', model: 'claude-opus-5-5' };
+  const outside = stepEntry({ number: 0, round: undefined, step, asked: false });
+  assert.deepEqual(Object.keys(outside), [
+    ...['number', 'round', 'rounds', 'role', 'harness', 'model', 'effort', 'asked'],
+  ]);
+  assert.deepEqual(outside, { number: 0, round: null, rounds: null, ...step, effort: null, asked: false });
+  const inRepeat = { number: 3, round: { at: 2, of: 3 }, step: { ...step, effort: 'high' }, asked: true };
+  assert.deepEqual(stepEntry(inRepeat), { number: 3, round: 2, rounds: 3, ...step, effort: 'high', asked: true });
 });
 
 // Unit 0088, R4
@@ -2954,6 +2967,10 @@ test('agentrite runs lists a run the orchestrator wrote, with its end, step and 
   assert.equal(runs[0].step.role, 'implementer');
   assert.equal(runs[0].followed, `${run.name}/00-implementer.followed.jsonl`);
   assert.equal(runs[0].ended.status, 0);
+  // Unit 0142, R8
+  assert.equal(runs[0].steps.length, 1);
+  assert.equal(runs[0].steps[0].followed, runs[0].followed);
+  assert.equal(runs[0].steps[0].outcome.summary, 'Built.');
 });
 
 const TRY_BRANCH = 'feature-0029-try-the-orchestrator';
@@ -4143,14 +4160,96 @@ test('a run writes resumes as null, and at with asked, true at an ask again', (t
     'resumes',
     'at',
     'running',
+    'steps',
     'warnings',
     'group',
     'sessions',
     'ended',
   ]);
   assert.deepEqual(state.running, []);
+  assert.deepEqual(
+    state.steps.map(({ number, role, asked }) => [number, role, asked]),
+    [
+      [0, 'planner', false],
+      [1, 'implementer', false],
+      [2, 'implementer', true],
+    ],
+  );
   assert.equal(state.resumes, null);
   assert.deepEqual(state.at, { number: 2, item: 1, round: { at: 1, of: 3 }, index: 0, place: null, asked: true });
+});
+
+// Unit 0142, R8: the steps of a run, its resume and a faulty run, in `runs`.
+
+const listedRuns = (context) => {
+  const result = context.agentrite('runs', '--json');
+  assert.equal(result.status, 0, result.stderr);
+  return JSON.parse(result.stdout).runs;
+};
+
+test('runs --json gives every step of a stopped run and of its resume, with what each left', (testContext) => {
+  const context = stoppedRun(testContext, NO_OUTCOME());
+  const { stopped } = context;
+  const fileOf = (run, name) => `${run.directory}/${name}`;
+  const planner = { role: 'planner', harness: 'claude', model: 'claude-opus-5-5', effort: 'medium' };
+  const implementer = { role: 'implementer', harness: 'claude', model: 'claude-sonnet-5-5', effort: 'medium' };
+  const reviewer = { role: 'reviewer', harness: 'opencode', model: 'openai/gpt-6.2-sol', effort: 'high' };
+  const entry = (run, number, round, step, asked, left) => ({
+    number,
+    round,
+    rounds: round === null ? null : 3,
+    ...step,
+    asked,
+    followed: fileOf(run, `0${number}-${step.role}.followed.jsonl`),
+    outcome: null,
+    response: null,
+    error: null,
+    ...left,
+  });
+  const outcome = (summary) => ({ outcome: { ...DONE, summary } });
+  const response = (number) => ({ response: fileOf(stopped, `0${number}-implementer.response.md`) });
+
+  const [before] = listedRuns(context);
+
+  assert.deepEqual([before.resumes, before.fault], [null, null]);
+  assert.deepEqual(before.steps, [
+    entry(stopped, 0, null, planner, false, outcome('Planned.')),
+    entry(stopped, 1, 1, implementer, false, response(1)),
+    entry(stopped, 2, 1, implementer, true, response(2)),
+  ]);
+
+  context.answer(4, claudePrinted(responseOf({ ...DONE, summary: 'Built.' })));
+  context.answer(5, opencodePrinted(responseOf({ ...DONE, summary: 'Reviewed.' })));
+  assert.equal(resume(context, 1).status, 0);
+  const [after, resumedRun] = listedRuns(context);
+  const resumed = runOf(1);
+
+  assert.equal(resumedRun.directory, stopped.directory);
+  assert.equal(after.directory, resumed.directory);
+  assert.equal(after.resumes, resumedRun.directory);
+  assert.deepEqual(after.steps, [
+    entry(resumed, 1, 1, implementer, false, outcome('Built.')),
+    entry(resumed, 2, 1, reviewer, false, outcome('Reviewed.')),
+  ]);
+});
+
+test('runs lists a faulty run and a sound run of a project, and exits 0', (testContext) => {
+  const context = stoppedRun(testContext, NO_OUTCOME());
+  const faulty = runOf(1);
+  context.write(`${faulty.directory}/state.json`, 'not json');
+  context.write(`${faulty.directory}/definition.json`, context.read(`${context.stopped.directory}/definition.json`));
+
+  const text = context.agentrite('runs');
+  const [first, second] = listedRuns(context);
+
+  assert.equal(text.status, 0, text.stderr);
+  assert.deepEqual([first.directory, first.state], [faulty.directory, 'faulty']);
+  assert.ok(first.fault.startsWith(`${faulty.directory}/state.json is not JSON: `), first.fault);
+  assert.deepEqual([second.directory, second.state, second.fault], [context.stopped.directory, 'ended', null]);
+  const lines = text.stdout.trimEnd().split('\n');
+  assert.equal(lines.length, 2);
+  assert.ok(lines[0].endsWith(`faulty  ${first.fault}`), lines[0]);
+  assert.match(lines[1], /  ended   /);
 });
 
 // R2, R3, R6, R10, R11: a missing outcome.

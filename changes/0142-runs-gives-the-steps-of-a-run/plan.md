@@ -121,17 +121,17 @@ run from before it, and its paragraph on a resume says that the resume's `steps`
   `callLabel` pass unchanged (R4)
 - [x] Take the keys of a step that the JSON of a run gives out of `runFrom` into a function `stepKeys` of
   `scripts/agentrite-orchestrate.mjs`, which `stepEntry` builds on. The tests pass unchanged (R1)
-- [ ] Write the unit tests of R1 in `tests/agentrite-orchestrate.test.mjs`: `stepEntry` of a step outside a repeat
+- [x] Write the unit tests of R1 in `tests/agentrite-orchestrate.test.mjs`: `stepEntry` of a step outside a repeat
   gives `round` and `rounds` `null`, of a step in round 2 of 3 gives `2` and `3`, of a step without an effort gives
   `effort: null`, of one with an effort gives it, and gives `asked` `true` for an ask again and `false` otherwise, the
   keys in the order of R1 (R1, R8)
-- [ ] Write the unit tests of the form of `steps` and `resumes` in `tests/agentrite-runs.test.mjs`, by `parseRun`: a
+- [x] Write the unit tests of the form of `steps` and `resumes` in `tests/agentrite-runs.test.mjs`, by `parseRun`: a
   `state.json` with `steps` an empty list and with entries of the form is taken, one without `steps` is taken; each
   of these is a fault at its place: `steps` no list, an entry no object, an entry with a key more and with each key
   missing, `number` `-1` or `1.5`, `round` `0`, `round` set and `rounds` `null`, `round` `3` of `rounds` `2`, `role`,
   `harness` or `model` `""`, `effort` `""` or `1`, `asked` `"yes"`; `resumes` `null`, missing and the name of a run
   directory with and without a variant are taken, and `""`, `"latest"` and `1` are faults (R2, R3, R4, R8)
-- [ ] Write the unit tests of the run in `tests/agentrite-runs.test.mjs`: `runFrom` gives `resumes` as the path of the
+- [x] Write the unit tests of the run in `tests/agentrite-runs.test.mjs`: `runFrom` gives `resumes` as the path of the
   run's directory in the same unit, `null` for `null` and for a `state.json` without it, and `steps` `null` for a
   `state.json` without `steps`; `listedSteps` gives each step its keys of R1 then `followed`, `outcome`, `response`
   and `error`, a path for each file found and `null` for each not, the outcome as the object the file holds, and
@@ -140,7 +140,7 @@ run from before it, and its paragraph on a resume says that the resume's `steps`
   `\n` and `\r` for a line feed and a carriage return, and every other key `null`; `runsJson` gives `resumes`,
   `steps` and `fault` after `ended`, `fault` `null` for a sound run; `runsListing` gives a faulty run's line as its
   instant, unit, `faulty` and its fault, the columns lined up with the other runs (R2, R3, R4, R5, R8)
-- [ ] Write the tests of `readRuns` in `tests/agentrite-runs.test.mjs`, one faulty run beside a sound run in each, the
+- [x] Write the tests of `readRuns` in `tests/agentrite-runs.test.mjs`, one faulty run beside a sound run in each, the
   faulty one listed in its place with its fault and the sound one as it is: `state.json` not JSON, not of the form, a
   `steps` and a `resumes` not of the form, a `state.json` that is a directory and one that is a symbolic link to
   itself, `definition.json` missing and not of the form, an `at` naming no step, a `heartbeat` that cannot be read, as
@@ -150,10 +150,10 @@ run from before it, and its paragraph on a resume says that the resume's `steps`
   reads as missing. Change the tests "readRuns refuses a state.json that is a directory", "readRuns refuses a run whose
   definition.json is missing" and "a malformed state.json exits 1" to find the run faulty, the command exiting 0 and
   printing the run's line, in the text and in `--json` (R4, R8)
-- [ ] Change the test "a run writes resumes as null" in `tests/agentrite-orchestrate.test.mjs` to the keys of
+- [x] Change the test "a run writes resumes as null" in `tests/agentrite-orchestrate.test.mjs` to the keys of
   `state.json` with `steps` after `running`, and to find in it the three steps of the stopped run, the last an ask
   again (R1, R8)
-- [ ] Write the end-to-end tests of R8 in `tests/agentrite-orchestrate.test.mjs`, with the stub harness, by `stoppedRun`
+- [x] Write the end-to-end tests of R8 in `tests/agentrite-orchestrate.test.mjs`, with the stub harness, by `stoppedRun`
   and `resume`: the run that stops at the ask again of `NO_OUTCOME`, whose `runs --json` holds its three steps, 0 to 2,
   with their `role`, `harness`, `model`, `effort`, `round`, `rounds` and `followed`, the planner with its `outcome`, the
   implementer with its `response` and `asked` `false`, and the ask again with its `response` and `asked` `true`, and
@@ -162,7 +162,9 @@ run from before it, and its paragraph on a resume says that the resume's `steps`
   the stopped run and its two steps numbered 1 and 2, the rerun of the implementer and the reviewer, each with its
   `outcome`; and a project with one run whose `state.json` is not JSON and one sound run, where `runs` and `runs --json`
   exit 0 and give both, the faulty one with its line (R1, R2, R3, R4, R8)
-- [ ] Commit the tests. Those of `oneLine` pass, and the new and changed tests of the other tasks fail
+- [x] Assert in the test "a resume reruns the step that stopped the run under its number and keeps the other" of
+  `tests/agentrite-orchestrate-group.test.mjs` that the resume's `steps` leaves the kept step out (R1)
+- [x] Commit the tests. Those of `oneLine` pass, and the new and changed tests of the other tasks fail
 - [ ] Add `stepEntry` and `StepEntry` to `scripts/agentrite-orchestrate.mjs`, and write `steps` in `runPrepared` of
   `scripts/agentrite.mjs`, after `running` (R1)
 - [ ] Add `RunFault`, the checks of `steps` and `resumes`, and `steps` in `STATE_PLACE` and `RunState`, to
@@ -190,6 +192,6 @@ run from before it, and its paragraph on a resume says that the resume's `steps`
 
 - [x] `oneLine` taken out of `callLabel`, with its test
 - [x] `stepKeys` taken out of `runFrom`
-- [ ] The tests of R1 to R5 and R8, failing but those that pin existing behavior
+- [x] The tests of R1 to R5 and R8, failing but those that pin existing behavior
 - [ ] The orchestrator writes `steps`, and `runs` gives `steps`, `resumes` and `fault` and lists a faulty run
 - [ ] `COMMANDS.md` and `ORCHESTRATOR.md`

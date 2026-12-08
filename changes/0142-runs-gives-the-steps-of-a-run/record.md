@@ -38,5 +38,9 @@ timestamp: 2026-12-08T13:53:42Z
 - 2026-12-08T14:50:20Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, added to the plan a refactoring
   that takes `stepKeys` out of `runFrom`, since `stepEntry` would otherwise map a planned step to the same keys a second
   time
+- 2026-12-08T14:53:00Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, added to the plan a test that a
+  group resume leaves a kept step out of `steps`, which R1 states and no planned test covered. The new and changed tests
+  were run with empty stand-ins for the missing exports, not committed: 33 of 384 tests of the three test files failed,
+  each one a new or changed test
 
 ## Amendments

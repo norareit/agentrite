@@ -794,8 +794,16 @@ test('a resume reruns the step that stopped the run under its number and keeps t
   assert.ok(!lines.some((line) => line.startsWith('step 0, ')), 'a kept step prints no line of its own');
   assert.match(result.stdout, /^0 +reviewer +claude +opus +kept$/m);
   assert.match(result.stdout, /^2 +review-merger +claude +opus +\d+m \d\ds$/m);
-  const { group, resumes } = stateOf();
+  const { group, resumes, steps } = stateOf();
   assert.ok(resumes.startsWith('2'), 'the run names the one it resumes');
+  // Unit 0142, R1: the kept step 0 is not among the steps the resume started.
+  assert.deepEqual(
+    steps.map(({ number, role }) => [number, role]),
+    [
+      [1, 'reviewer'],
+      [2, 'review-merger'],
+    ],
+  );
   assert.deepEqual(
     group.steps.map(({ number, ran }) => [number, ran]),
     [
