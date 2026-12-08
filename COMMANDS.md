@@ -1176,14 +1176,18 @@ A run is `faulty` when:
 
 * its `state.json` or `definition.json` cannot be read, a missing `definition.json` among it, is not JSON or is not of
   the form the orchestrator writes
+* anything but a regular file, such as a symbolic link, a directory or a named pipe, stands at the name of its
+  `state.json` or `definition.json`. `runs` neither follows nor reads it, and the fault says that it is no regular file.
+  A run whose directory holds a symbolic link at `state.json` is listed, also when the link names nothing
 * its `at` names a step its definition does not have
 * its `heartbeat` is there and cannot be read
 * the outcome file of a step of its `steps` is there and cannot be read, is not JSON or is not an outcome of the form
   of "The outcome of a step" in `ORCHESTRATOR.md`
 
-A missing `heartbeat`, followed file, outcome file, `response.md` or `error.txt` is no fault, and neither is anything
-other than a file at its name, such as a directory. A faulty run is listed in its place among the others, and the
-command exits `0`.
+A missing `heartbeat`, followed file, outcome file, `response.md` or `error.txt` is no fault. A symbolic link, or
+anything else but a regular file, at its name is read as missing and is no fault either. So is a file of a step whose
+name is not that of a file directly in the run's directory, as a role that holds `/` makes. A faulty run is listed in
+its place among the others, and the command exits `0`.
 
 ```text
 2026-10-23T10:05:00Z  0081--opus  running  step 2, round 1 of 3, reviewer, opencode, openai/gpt-6.2-sol
@@ -1219,13 +1223,16 @@ later release may change in the document is in [The JSON documents](#the-json-do
   for a run without one, as one from before `state.json` held it
 * `run`, the instant it started, and `directory`, the path of its directory from the directory the command runs in
 * `state`, one of `running`, `stale`, `ended` and `faulty`
-* `heartbeat`, the instant its `heartbeat` holds, or `null` when it holds none of the form or is missing
+* `heartbeat`, the instant its `heartbeat` holds, or `null` when it holds none of the form, is missing, or is a
+  symbolic link or anything else but a regular file
 * `step`, `null` for a run that is not at a step yet, or an object with the step's `number`, its `round` and the
   `rounds` of its repeat, both `null` for a step outside a repeat, its `role`, its `harness`, its `model` and its
   `effort`, or `null` for a step without one
 * `followed`, the path from the directory the command runs in of the file that holds the followed output of the run's
   step, or `null` for a run with no step and when the run's directory holds no such file, as for a run from before the
-  followed files or a step whose file is not yet made. The command reads whether the file is there and not what it holds
+  followed files or a step whose file is not yet made. It is also `null` for a symbolic link or anything else but a
+  regular file at the file's name, and for a name that is not that of a file directly in the run's directory. The
+  command reads whether the file is there and not what it holds
 * `ended`, `null` for a run without an end, or its end as `state.json` holds it, with its `status`, its `line` and its
   `error`, a string for a run that a failure of its harness stopped and that reported an error, and `null` otherwise,
   also for an end written before `state.json` held it
