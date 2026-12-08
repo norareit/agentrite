@@ -155,7 +155,7 @@ end-to-end test of the admission it extends. The existing suite, Docker tests in
 - [x] The warning's text names the entry by the opening words that the entry of `SANDBOX.md` has
 - [x] Each of R1 to R8 is checked against the documents and the tests as committed: R1 to R3 in "The local model
   server", R4 in `SETUP.md`, R5 and R6 in the entrypoint and its tests, R7 in the entry, R8 in the test file
-- [ ] `npm run check-changes` passes
+- [x] `npm run check-changes` passes
 
 ## Commit Points
 
