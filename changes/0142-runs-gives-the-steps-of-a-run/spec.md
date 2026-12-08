@@ -24,10 +24,12 @@ which is a unit of its own.
 ## Requirements
 
 - R1: When a step starts, the orchestrator adds it to a list `steps` in the run's `state.json`, in the order the steps
-  start. Each entry holds the step's `number`, its `round` and the `rounds` of its repeat, both `null` for a step
-  outside a repeat, its `role`, its `harness`, its `model`, its `effort`, or `null` for a step without one, and
-  `asked`, `true` for an ask again and `false` for any other step. A run that starts no step has an empty list. A step
-  of a group that a resume keeps runs nothing and is not in the resume's list
+  start. Each entry holds the step's `number`, a whole number of at least 0 as that of `at`, its `round` and the
+  `rounds` of its repeat, whole numbers of at least 1 with `round` at most `rounds` as those of `at`, both `null` for a
+  step outside a repeat, its `role`, its `harness` and its `model`, each a string that is not empty as in the
+  definition, its `effort`, such a string, or `null` for a step without one, and `asked`, `true` for an ask again and
+  `false` for any other step. A run that starts no step has an empty list. A step of a group that a resume keeps runs
+  nothing and is not in the resume's list
 - R2: Each run of the JSON document of `runs` holds `steps`: for a run whose `state.json` holds `steps`, a list with
   one object for each of its entries, in that order, holding the keys of R1 and:
     - `followed`, the path, from the directory the command runs in, of the step's followed file, or `null` when the
@@ -39,7 +41,7 @@ which is a unit of its own.
 
   For a run whose `state.json` holds no `steps`, as one from before this unit, `steps` is `null`. A `steps` that
   `state.json` holds is of the form only when it is a list whose every entry holds the keys of R1 alone, each of the
-  type R1 gives, `round` and `rounds` both `null` or both whole numbers with `round` at most `rounds`
+  type and within the bounds R1 gives
 - R3: Each run of the JSON document holds `resumes`: the path, in the form of `directory`, of the run it resumes, or
   `null` for a run that resumes none, also for one from before `state.json` held it. A `resumes` that `state.json`
   holds is of the form only when it is `null` or the name of a run's directory, an instant alone or followed by `--`
@@ -50,13 +52,16 @@ which is a unit of its own.
   have, when its `heartbeat` is there and cannot be read, and when an outcome file of a step of R2 is there and cannot
   be read, is not JSON or is not an outcome of the form. A missing `heartbeat`, followed file, outcome file,
   `response.md` or `error.txt` is no fault, and a missing `definition.json` is one, as a file that cannot be read. A
+  file is there only when `runs` reads it as there: one that its way of reading the files of a run takes as missing,
+  as unit 0143 takes a symbolic link, or a file that is not a regular file, at the name of one of these, is missing. A
   faulty run no longer makes the command refuse. It is listed in its place among the others, by the instant its
   directory's name gives, with the state `faulty`, and the command exits 0
     - In the JSON document a faulty run holds `number`, `unit`, `variant`, `run` and `directory`, read from its
       directory's name as for any run, `state`, which is `faulty`, and `fault`, the line that names the file and what
-      is wrong with it, as the command's refusal names it today. For an outcome file, the line names the file and
-      what is wrong with the outcome in the words the orchestrator's own check of an outcome gives. Every other key of
-      a run is `null` in it
+      is wrong with it, in the form of the command's refusals today. For an outcome file that can be read, what is
+      wrong with the outcome is in the words the orchestrator's own check of an outcome gives. A file that cannot be
+      read, an outcome file among them, has the line of any file that cannot be read. Every other key of a run is
+      `null` in it
     - `fault` is one line: a line break in it is written as `\n` and a carriage return as `\r`, as the label of a tool
       call is
     - In the text listing its line gives, after its instant, its unit and its state, the same line as `fault`
