@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: in-progress
+status: implemented
 timestamp: 2026-12-07T16:45:12Z
 ---
 
@@ -79,5 +79,6 @@ timestamp: 2026-12-07T16:45:12Z
   `.reviews/0138-model-server-host-firewall/merged-2026-12-08T120544Z-anthropic-claude-sonnet-5-5.md`, of the source
   reviews `review-2026-12-08T120154Z-openai-gpt-6.2-sol.md` and `review-2026-12-08T120403Z-google-gemini-4-neon.md`.
   None was left out
+- 2026-12-08T12:11:21Z [human] set the unit to implemented, on the review at `53b42b9f`. The status is `implemented`
 
 ## Amendments
