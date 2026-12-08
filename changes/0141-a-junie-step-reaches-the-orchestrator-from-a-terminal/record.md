@@ -109,5 +109,8 @@ timestamp: 2026-12-07T20:53:08Z
   report, which a run ended by a signal does not do now (R4). On `f22179b`, with the reader paused until after
   `SIGTERM`, 135000 of 300000 and 148000 of 337000 printed bytes arrived
 - 2026-12-08T00:39:40Z [human] decided the proposed decline of `S1`: declined
+- 2026-12-08T00:41:22Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, acted on the decision that `S1` is
+  declined, which leaves no finding to apply: `S3` and `P1` were fixed before it. On `afaa7dd` `npm test` reported 2586
+  tests passed, none failed and 37 skipped, and `npm run check-changes` passed. The status stays `in-progress`
 
 ## Amendments
