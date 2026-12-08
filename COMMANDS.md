@@ -480,9 +480,10 @@ the text as it is given, and changes neither the status nor any other
 field of the front matter, which stay edits by hand, and writes no entry of `## Amendments`.
 
 With `--message`, the command commits `record.md` alone, on the branch checked out, with the prefix of the unit's
-commits, as `feature-0127`, a space and the subject as its message. A subject that opens with the unit's own prefix,
-followed by a space or nothing, is committed with the prefix once: the command removes it and the spaces after it, and
-the line of success shows the message committed. The command adds the entry to each of the three versions of
+commits, as `feature-0127`, a space and the subject as its message. A subject that opens with the unit's own prefix and
+a space is committed with the prefix once: the command removes the prefix and the spaces after it, and the line of
+success shows the message committed. One that then holds nothing, or opens with a prefix again, is refused, as said
+below. The command adds the entry to each of the three versions of
 `record.md`, and to nothing else of them: the commit holds `record.md` as the commit checked out holds it, with the
 entry, the index holds it as the index held it, with the entry, and the working tree holds it as the working tree held
 it, with the entry. A change of `record.md` staged before the command stays staged, and one only in the working tree
