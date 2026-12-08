@@ -64,5 +64,9 @@ timestamp: 2026-12-07T16:45:12Z
 - 2026-12-08T11:58:37Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, ran the suites on `7c0492a2`:
   `npm test` reported 2631 tests, 2594 passing, none failing and 37 skipped, and `bash -n container/entrypoint.sh`
   passed. This host has no Docker, so the tests that need it did not run
+- 2026-12-08T12:02:15Z [OpenCode, openai/gpt-6.2-sol] as the reviewer, reviewed the unit at `53b42b9f` for merging as a
+  delta review from `a28d67fb`. Returned no findings. The findings file is
+  `.reviews/0138-model-server-host-firewall/review-2026-12-08T120154Z-openai-gpt-6.2-sol.md`. Docker was unavailable, so
+  Docker-dependent tests and a live sandbox startup with the host firewall in place could not be verified.
 
 ## Amendments
