@@ -1157,14 +1157,24 @@ function labelSource({ description, path, pattern, command }) {
 }
 
 /**
- * The label of a tool call as the followed file holds it: its text, with a line feed or a carriage return written as
- * `\n` or `\r`, so that the call stays on one line.
+ * `text` on one line, a line feed written as `\n` and a carriage return as `\r`.
+ *
+ * @param {string} text
+ * @returns {string}
+ */
+export function oneLine(text) {
+  return text.replaceAll('\n', '\\n').replaceAll('\r', '\\r');
+}
+
+/**
+ * The label of a tool call as the followed file holds it: its text on one line, as `oneLine` writes it.
  *
  * @param {Extract<Followed, { kind: 'call' }>} call
  * @returns {string | undefined}
  */
 export function callLabel(call) {
-  return labelSource(call)?.replaceAll('\n', '\\n').replaceAll('\r', '\\r');
+  const source = labelSource(call);
+  return source === undefined ? undefined : oneLine(source);
 }
 
 /**

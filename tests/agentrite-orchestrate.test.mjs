@@ -46,6 +46,7 @@ import {
   judgeStep,
   isSession,
   modelText,
+  oneLine,
   resumePosition,
   orchestrate,
   openingLine,
@@ -1402,6 +1403,12 @@ test('calls OpenCode makes known in the reverse of the order made are printed as
     print(timedItems(opencodeHarness.headless.follow(line), Date.now));
   }
   assert.equal(written.join(''), `${dim('17:12:07 → shell true')}\n${dim('17:12:09 → shell sleep 2')}\n`);
+});
+
+// Unit 0142, R4
+test('oneLine writes a line feed as \\n and a carriage return as \\r, and leaves other text as it is', () => {
+  assert.equal(oneLine('a\nb\r\nc'), 'a\\nb\\r\\nc');
+  assert.equal(oneLine('a\tb \\n é'), 'a\tb \\n é');
 });
 
 test('callLabel cuts a command to its first 100 code points, splitting no character', () => {
