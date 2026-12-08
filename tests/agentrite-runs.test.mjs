@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { chmodSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { chmodSync, mkdirSync, readFileSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { createServer } from 'node:net';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { parseDefinition } from '../scripts/agentrite-definition.mjs';
@@ -963,14 +964,13 @@ test('readRuns lists a run with a state.json that is a directory or links to its
     rmSync(path('state.json'));
     mkdirSync(path('state.json'));
   });
-  assertFaulty(directory, 'state.json', ' cannot be read: ');
+  assertFaulty(directory, 'state.json', NO_REGULAR_FILE);
 
   const looped = besideASoundRun(testContext, {}, (path) => {
     rmSync(path('state.json'));
     symlinkSync('state.json', path('state.json'));
   });
-  assertFaulty(looped, 'state.json', ' cannot be read: ');
-  assert.match(looped.fault, /ELOOP/);
+  assertFaulty(looped, 'state.json', NO_REGULAR_FILE);
 });
 
 test('readRuns lists a run without a definition.json as faulty', (testContext) => {
@@ -1073,6 +1073,138 @@ test('readRuns gives the files of each step that the directory of the run holds'
   ]);
 });
 
+// Unit 0143: a symbolic link, or anything else but a regular file, at the name of a file of a run
+
+const NO_REGULAR_FILE = ' cannot be read: it is no regular file';
+const STEP_FILES = ['followed.jsonl', 'outcome.json', 'response.md', 'error.txt'];
+
+// Replaces what is at `path` by a symbolic link to a regular file that holds `text`, outside `.orchestrator/`, and
+// gives the path of that file.
+function linkOutside(testContext, path, text) {
+  const target = join(temporaryDirectory(testContext, 'agentrite-outside-'), 'target');
+  writeFileSync(target, text);
+  rmSync(path, { force: true });
+  symlinkSync(target, path);
+  return target;
+}
+
+function makePipe(path) {
+  rmSync(path, { force: true });
+  assert.equal(spawnSync('mkfifo', [path]).status, 0);
+}
+
+// Gives the path of a socket, to be renamed to where a test wants one: the path a socket is bound at has a low limit
+// of length, which that of a file of a run may pass.
+async function socketToMove(testContext) {
+  const path = join(temporaryDirectory(testContext, 's-'), 's');
+  const server = createServer();
+  testContext.after(() => server.close());
+  await new Promise((listening) => server.listen(path, listening));
+  return path;
+}
+
+for (const [file, text] of [
+  ['state.json', stateText()],
+  ['definition.json', DEFAULT],
+]) {
+  test(`readRuns lists a run whose ${file} is a symbolic link as faulty, reading nothing of it`, (testContext) => {
+    const run = besideASoundRun(testContext, {}, (path) => linkOutside(testContext, path(file), text));
+
+    assert.equal(run.fault, `${DIRECTORY}/${file}${NO_REGULAR_FILE}`);
+    assert.deepEqual([run.state, run.step, run.branch], ['faulty', null, null]);
+  });
+}
+
+test('readRuns quotes nothing of the file that a symbolic link at state.json names', (testContext) => {
+  const run = besideASoundRun(testContext, {}, (path) =>
+    linkOutside(testContext, path('state.json'), 'secret-token=abc123'),
+  );
+
+  assert.equal(run.fault, `${DIRECTORY}/state.json${NO_REGULAR_FILE}`);
+});
+
+test('readRuns lists a run whose state.json is a dangling symbolic link as faulty', (testContext) => {
+  const run = besideASoundRun(testContext, {}, (path) => {
+    rmSync(path('state.json'));
+    symlinkSync(path('nothing'), path('state.json'));
+  });
+
+  assert.equal(run.fault, `${DIRECTORY}/state.json${NO_REGULAR_FILE}`);
+});
+
+test('readRuns lists a run whose state.json is a named pipe as faulty, without waiting for it', (testContext) => {
+  const run = besideASoundRun(testContext, {}, (path) => makePipe(path('state.json')));
+
+  assert.equal(run.fault, `${DIRECTORY}/state.json${NO_REGULAR_FILE}`);
+});
+
+test('readRuns lists a run whose state.json is a socket as faulty', async (testContext) => {
+  const socket = await socketToMove(testContext);
+
+  const run = besideASoundRun(testContext, {}, (path) => renameSync(socket, path('state.json')));
+
+  assert.equal(run.fault, `${DIRECTORY}/state.json${NO_REGULAR_FILE}`);
+});
+
+function assertNoHeartbeat(run) {
+  assert.deepEqual([run.fault, run.heartbeat, run.state], [null, null, 'stale']);
+}
+
+test('readRuns reads a symbolic link at heartbeat as no heartbeat', (testContext) => {
+  const beat = `${new Date(NOW).toISOString().replace('.000', '')}\n`;
+
+  assertNoHeartbeat(besideASoundRun(testContext, {}, (path) => linkOutside(testContext, path('heartbeat'), beat)));
+});
+
+test('readRuns reads a named pipe at heartbeat as no heartbeat', (testContext) => {
+  assertNoHeartbeat(besideASoundRun(testContext, {}, (path) => makePipe(path('heartbeat'))));
+});
+
+test('readRuns reads a socket at heartbeat as no heartbeat', async (testContext) => {
+  const socket = await socketToMove(testContext);
+
+  assertNoHeartbeat(besideASoundRun(testContext, {}, (path) => renameSync(socket, path('heartbeat'))));
+});
+
+test('readRuns reads a symbolic link at the followed file of the step as no followed file', (testContext) => {
+  const run = besideASoundRun(testContext, {}, (path) =>
+    linkOutside(testContext, path('02-reviewer.followed.jsonl'), ''),
+  );
+
+  assert.deepEqual([run.fault, run.followed], [null, null]);
+});
+
+test('readRuns reads a symbolic link at each file of a step of steps as no such file', (testContext) => {
+  const run = besideASoundRun(testContext, { state: stepsState() }, (path) => {
+    for (const file of STEP_FILES) {
+      linkOutside(testContext, path(`00-planner.${file}`), JSON.stringify(OUTCOME));
+    }
+  });
+
+  assert.equal(run.fault, null);
+  assert.deepEqual(run.steps, [{ ...ENTRY, followed: null, outcome: null, response: null, error: null }]);
+});
+
+// The role of the only step of a definition, and where from the run's directory the followed file it names is.
+const ROLES_OUTSIDE = [
+  ['sub/shared', '00-sub/shared.followed.jsonl'],
+  ['a/../../shared', '../shared.followed.jsonl'],
+];
+const definitionOfRole = (role) => JSON.stringify({ steps: [{ role, harness: 'claude', model: 'm' }] });
+
+for (const [role, followed] of ROLES_OUTSIDE) {
+  test(`followed is null for the role ${role}, which names a file outside the run's directory`, (testContext) => {
+    const options = { state: stateText({ at: FIRST_AT }), definition: definitionOfRole(role) };
+
+    const run = besideASoundRun(testContext, options, (path) => {
+      mkdirSync(dirname(path(followed)), { recursive: true });
+      writeFileSync(path(followed), '');
+    });
+
+    assert.deepEqual([run.fault, run.step.role, run.followed], [null, role, null]);
+  });
+}
+
 // R26: the command, run in a directory with no agentrite.json, no changes/ and no git repository
 
 function runsCommand(root, ...args) {
@@ -1174,4 +1306,75 @@ test('a wrong argument exits 2, printing the line and the usage on standard erro
   assert.equal(result.status, 2);
   assert.equal(result.stdout, '');
   assert.equal(result.stderr, `--limit takes a whole number of zero or more, not x\n${RUNS_FORM}\n`);
+});
+
+// Unit 0143: the command on a run whose files are not regular files
+
+// A project with one run without an end, at the step of the default definition that STEP_AT names.
+function projectOfOneRun(testContext, options = {}) {
+  const root = temporaryDirectory(testContext, 'agentrite-runs-');
+  writeRun(root, '0029-x', INSTANT, options);
+  return { root, path: (file) => join(root, DIRECTORY, file) };
+}
+
+const currentBeat = () => `${new Date().toISOString().replace(/\.\d+/, '')}\n`;
+
+test('the command lists a run of symbolic links as faulty, quoting nothing of the files they name', (testContext) => {
+  const { root, path } = projectOfOneRun(testContext);
+  const state = linkOutside(testContext, path('state.json'), stateText({ at: null }));
+  linkOutside(testContext, path('definition.json'), KIT_DEFAULT);
+  linkOutside(testContext, path('heartbeat'), currentBeat());
+  const line = `${INSTANT}  0029  faulty  ${DIRECTORY}/state.json${NO_REGULAR_FILE}\n`;
+
+  const sound = runsCommand(root);
+  writeFileSync(state, 'secret-token=abc123');
+  const secret = runsCommand(root);
+
+  for (const result of [sound, secret]) {
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(result.stdout, line);
+  }
+  assert.doesNotMatch(`${secret.stdout}${secret.stderr}`, /secret-tok/);
+});
+
+test('the command lists a run whose definition.json alone is a symbolic link as faulty', (testContext) => {
+  const { root, path } = projectOfOneRun(testContext);
+  linkOutside(testContext, path('definition.json'), DEFAULT);
+
+  const result = runsCommand(root);
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.stdout, `${INSTANT}  0029  faulty  ${DIRECTORY}/definition.json${NO_REGULAR_FILE}\n`);
+});
+
+test('the command reads links and a named pipe at files a run may lack as missing', (testContext) => {
+  const { root, path } = projectOfOneRun(testContext, { state: stepsState() });
+  linkOutside(testContext, path('heartbeat'), currentBeat());
+  linkOutside(testContext, path('02-reviewer.followed.jsonl'), '');
+  for (const file of STEP_FILES) linkOutside(testContext, path(`00-planner.${file}`), JSON.stringify(OUTCOME));
+  const assertAllMissing = () => {
+    const result = runsCommand(root, '--json');
+    assert.equal(result.status, 0, result.stderr);
+    const [run] = JSON.parse(result.stdout).runs;
+    assert.deepEqual([run.state, run.heartbeat, run.followed], ['stale', null, null]);
+    assert.deepEqual(run.steps, [{ ...ENTRY, followed: null, outcome: null, response: null, error: null }]);
+  };
+
+  assertAllMissing();
+  makePipe(path('heartbeat'));
+  assertAllMissing();
+});
+
+test('the command gives followed null for a role that holds /, whatever is at the name it makes', (testContext) => {
+  const [role, followed] = ROLES_OUTSIDE[0];
+  const options = { state: stateText({ at: FIRST_AT }), definition: definitionOfRole(role) };
+  const { root, path } = projectOfOneRun(testContext, options);
+  mkdirSync(dirname(path(followed)), { recursive: true });
+  writeFileSync(path(followed), '');
+
+  const result = runsCommand(root, '--json');
+
+  assert.equal(result.status, 0, result.stderr);
+  const [run] = JSON.parse(result.stdout).runs;
+  assert.deepEqual([run.step.role, run.followed], [role, null]);
 });

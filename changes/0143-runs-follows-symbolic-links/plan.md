@@ -51,47 +51,47 @@ named pipe need no skip.
 
 ## Tasks
 
-- [ ] In `tests/agentrite-runs.test.mjs`, add a helper that makes, outside `.orchestrator/`, a regular file a test
+- [x] In `tests/agentrite-runs.test.mjs`, add a helper that makes, outside `.orchestrator/`, a regular file a test
   names, and replaces a file of the run by a symbolic link to it, and one that makes a named pipe at a name by
   `spawnSync('mkfifo', [path])`, asserting its status is 0. Each test below that reads a file outside asserts that
   the listing holds nothing of it
-- [ ] Add unit tests of `readRuns`, beside a sound run by `besideASoundRun`, that a symbolic link to a regular file
+- [x] Add unit tests of `readRuns`, beside a sound run by `besideASoundRun`, that a symbolic link to a regular file
   outside `.orchestrator/` at `state.json`, and one at `definition.json`, each holding a sound state or definition,
   makes the run `faulty` with the fault `<directory>/<file> cannot be read: it is no regular file` (R1, R2, R7)
-- [ ] Add a unit test that a symbolic link at `state.json` to a file outside that holds `secret-token=abc123` makes the
+- [x] Add a unit test that a symbolic link at `state.json` to a file outside that holds `secret-token=abc123` makes the
   run `faulty` with the same fault, and that the fault holds neither `secret` nor any other part of that text (R6,
   R7)
-- [ ] Add a unit test that a dangling symbolic link at `state.json` makes the run `faulty` with the same fault rather
+- [x] Add a unit test that a dangling symbolic link at `state.json` makes the run `faulty` with the same fault rather
   than leaving it out, and keep the test that a run with no `state.json` is left out passing as it is (R2)
-- [ ] Add a unit test that a named pipe at `state.json` makes the run `faulty` with the same fault, and that
+- [x] Add a unit test that a named pipe at `state.json` makes the run `faulty` with the same fault, and that
   `readRuns` returns, which a test that blocks would never do (R1, R2, R7)
-- [ ] Add unit tests that a symbolic link at `heartbeat` to a file outside that holds the instant of `NOW` and a line
+- [x] Add unit tests that a symbolic link at `heartbeat` to a file outside that holds the instant of `NOW` and a line
   break, and a named pipe at `heartbeat`, each give the run without an end `heartbeat` `null` and the state `stale`
   (R3, R7)
-- [ ] Add a unit test that a symbolic link at the followed file of the run's step to a regular file outside gives
+- [x] Add a unit test that a symbolic link at the followed file of the run's step to a regular file outside gives
   `followed` `null`, and one that a link at each of the four files of a step of `steps`, the outcome file holding an
   outcome of the form, gives that step `followed`, `outcome`, `response` and `error` `null` (R4, R7)
-- [ ] Add a unit test that a run whose step is of a role in `definition.json` that holds `/`, as `sub/shared`, and one
+- [x] Add a unit test that a run whose step is of a role in `definition.json` that holds `/`, as `sub/shared`, and one
   of a role that holds `..`, as `a/../../shared`, each naming a followed file that exists outside the run's directory,
   gives `followed` `null`. The definition is read without the project's roles, so such a role is taken (R5, R7)
-- [ ] Add a unit test that a socket at `state.json` makes the run `faulty` with the same fault, and one that a socket
+- [x] Add a unit test that a socket at `state.json` makes the run `faulty` with the same fault, and one that a socket
   at `heartbeat` reads as no heartbeat (R2, R3)
-- [ ] Add an end-to-end test that a symbolic link at `definition.json` alone lists the run as `faulty` naming it, and
+- [x] Add an end-to-end test that a symbolic link at `definition.json` alone lists the run as `faulty` naming it, and
   extend the one with `--json` below to a link at the outcome file, `response.md` and `error.txt` of a step (R2, R4,
   R7)
-- [ ] Change the existing test `readRuns lists a run with a state.json that is a directory or links to itself as
+- [x] Change the existing test `readRuns lists a run with a state.json that is a directory or links to itself as
   faulty` to assert the fault `cannot be read: it is no regular file` for both, in place of the match of `ELOOP` (R2)
-- [ ] Add an end-to-end test that runs the command, as `runsCommand` does, in a directory set up by the steps to
+- [x] Add an end-to-end test that runs the command, as `runsCommand` does, in a directory set up by the steps to
   reproduce of the spec: `state.json`, `definition.json` and `heartbeat` of a run each a symbolic link to a file
   outside `.orchestrator/` holding a sound run without an end, a definition and the current instant. The run is
   listed as `faulty` with the fault on `state.json`, and not as `running`. With the file `state.json` names then holding
   `secret-token=abc123`, the output holds no `secret-tok`. The command exits 0 both times (R1, R2, R6, R7)
-- [ ] Add an end-to-end test that runs the command with `--json` on a sound run whose `heartbeat` and followed file are
+- [x] Add an end-to-end test that runs the command with `--json` on a sound run whose `heartbeat` and followed file are
   each a symbolic link to a file outside, and whose `heartbeat` is then a named pipe: the run is `stale`, its
   `heartbeat` and `followed` are `null`, and the command exits 0 (R3, R4, R7)
-- [ ] Add an end-to-end test that runs the command with `--json` on a run whose step's role in `definition.json` holds
+- [x] Add an end-to-end test that runs the command with `--json` on a run whose step's role in `definition.json` holds
   `/`, with the followed file it names there outside the run's directory: `followed` is `null` (R5, R7)
-- [ ] Run `npm test` and confirm that only the tests added or changed above fail, and each for the behavior it pins,
+- [x] Run `npm test` and confirm that only the tests added or changed above fail, and each for the behavior it pins,
   not for an error in the test
 - [ ] In `scripts/agentrite.mjs`, add `openRegularRunFile` as in "Approach", and change `readRunFile` and
   `readOptionalRunFile` to read through it, by the descriptor it returns, closing it in a `finally` (R1, R2, R3, R6)
@@ -122,7 +122,7 @@ named pipe need no skip.
 
 ## Commit Points
 
-- [ ] `bugfix-0143` The tests of `runs` for links, named pipes and names outside the run's directory, after the task
+- [x] `bugfix-0143` The tests of `runs` for links, named pipes and names outside the run's directory, after the task
   that runs `npm test` on them
 - [ ] `bugfix-0143` `runs` reads a file of a run without following a link, only when it is a regular file, and only
   at a name directly in the run's directory, with the code tasks and their doc comments
