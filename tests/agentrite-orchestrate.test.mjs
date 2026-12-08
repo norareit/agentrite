@@ -5831,3 +5831,57 @@ test('a run with --follow on a pipe writes out the control characters and keeps 
   assert.equal(JSON.parse(read(`${run}/00-implementer.outcome.json`)).summary, 'Red \x1b[31m');
   assert.ok(JSON.parse(read(`${run}/00-implementer.followed.jsonl`).split('\n')[0]).text.includes('\x1b[32m'));
 });
+
+test('a carriage return is printed as \\x0d, and the label of the followed file writes it as \\r', () => {
+  const made = call({ pattern: 'first\r\nsecond' }, undefined);
+
+  assert.equal(callText(made), 'Bash first\\x0d\\nsecond');
+  assert.equal(callLabel(made), 'first\\r\\nsecond');
+  const message = { kind: 'text', time: undefined, text: 'Done.\r' };
+  assert.equal(followedText(message, '14:03:31'), '14:03:31 Done.\\x0d');
+  const broken = { ...message, text: 'Done.\r\n\r\n' };
+  assert.equal(followedText(broken, '14:03:31'), '14:03:31 Done.');
+});
+
+test('the report gives a lone carriage return at the end of an error, which the end of the run leaves out', async () => {
+  const run = await runWith(DEFAULT, [done(), { status: 1, errors: ['Overloaded\r'] }]);
+
+  const lines = endReport(run.ran, run.end, run.unfixed, WHERE).split('\n');
+
+  assert.ok(lines.includes('  Overloaded\\x0d'), lines.join('\n'));
+  assert.equal(endError(run.end), 'Overloaded');
+});
+
+test(
+  'a run that a callback of the command ends by an error reports error',
+  { skip: TERMINAL_SKIP },
+  async (testContext) => {
+    const definition = { steps: [{ role: 'reviewer', harness: 'opencode', model: 'openai/gpt-6.1-sol' }] };
+    const { inTerminal, answer, args } = reportingProject(testContext, definition);
+    // No date holds this time, so writing the item out throws while the output of the harness is read.
+    const part = { id: 'prt_1', messageID: 'msg_1', type: 'text', text: 'Hello.' };
+    answer(1, `${JSON.stringify({ type: 'text', timestamp: 1e20, sessionID: 'ses_test', part })}\n`);
+
+    const { status, output } = await inTerminal(...args, '--follow').ended;
+
+    assert.equal(status, 1, output);
+    assert.deepEqual(lastReport(output), ['error', 'The orchestrator ended by an error of its own.']);
+  },
+);
+
+test('an error of the command writes out the control characters of a path it names', (testContext) => {
+  const { agentrite, answer, before, args } = reportingProject(testContext, ONE_STEP);
+  const outside = join(temporaryDirectory(testContext, 'agentrite-outside-'), 'red\x1b[31m');
+  mkdirSync(outside);
+  before(
+    1,
+    `for run in .orchestrator/*/*; do "${MV}" "$run" "$FAKE_DIR/away"; "${LN}" -s '${outside}' "$run"; done\n`,
+  );
+  answer(1, claudePrinted(responseOf(DONE)));
+
+  const result = agentrite(...args);
+
+  assert.equal(result.status, 1, result.stderr);
+  assert.ok(result.stderr.includes('red\\x1b[31m'), result.stderr);
+  assert.ok(!result.stderr.includes('\x1b'), result.stderr);
+});

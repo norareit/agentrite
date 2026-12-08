@@ -194,6 +194,22 @@ found in it as they were written.
   top of `COMMANDS.md` is unchanged, since no argument or option changes (R10)
 - [x] 15. Run `npx agentrite wrap` on `ORCHESTRATOR.md` and `COMMANDS.md`, check that no line it leaves is over 120
   characters, and commit the documents (R10)
+- [x] 16. Tests of the findings of the review of `dc809c2e`, seen to fail, and committed before the fixes: that
+  `callText` and `followedText` give a carriage return as `\x0d`, a trailing one of a message among it, while
+  `callLabel` still gives `\r`; that the end report gives a lone carriage return at the end of a harness's error as
+  `\x0d`, while `endError` is as before; end to end, that a run under the terminal that a callback of the command ends,
+  by a time of an OpenCode event that no date holds, reports `error` last; and that the error of a run whose
+  directory is replaced by a link to a path that holds ESC gives it as `\x1b` (R7, R9)
+- [ ] 17. Give the carriage return as `\x0d` where it is printed: `callText` labels from the text before `callLabel`
+  rewrites it, `followedText` cuts only line breaks from the end of a message, and the end report splits an error of
+  the harness at line breaks alone. `callLabel`, the followed file and `endError` stay as they were. This replaces,
+  for what is printed, the sentence task 13 keeps, which then holds for the followed file (R9)
+- [ ] 18. Report the `error` of R7 when the process exits, with a status other than 0 and 3 after a `working` report,
+  in place of the `catch` of task 11, so that an error a callback throws and one after the report of the end are
+  covered too. Escape what `orchestrate` throws, by `visibleText` (R7, R9)
+- [ ] 19. Move the skip of a host without `script` of util-linux into `tests/terminal-skip.mjs`, which both suites
+  import, in place of the export of task 5, and name the test context of the new end-to-end tests `testContext`
+- [ ] 20. Run the two-step definition in the test of a run on a pipe that ends, as task 6 says
 
 ## Verification
 
