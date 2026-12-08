@@ -73,7 +73,7 @@ import {
 import { logEntries } from './agentrite-log-forms.mjs';
 import { LOG_FORM, logEntry, logMessage, logRefusal, parseLogArgs } from './agentrite-log.mjs';
 import { takeLock } from './agentrite-record-lock.mjs';
-import { statusReport } from './agentrite-terminal.mjs';
+import { statusReport, visibleText } from './agentrite-terminal.mjs';
 import { treeDifference, warningFrame, warningOf, warningText } from './agentrite-tree-check.mjs';
 import {
   appendedEntry,
@@ -3036,8 +3036,13 @@ function prepareResume(root, { unit, definition: given }) {
  * @returns {Promise<number>}
  */
 async function orchestrateCommand(root, parsed) {
-  const prepared = parsed.resume ? prepareResume(root, parsed) : prepareRun(root, parsed);
-  return runPrepared(root, prepared, parsed);
+  try {
+    const prepared = parsed.resume ? prepareResume(root, parsed) : prepareRun(root, parsed);
+    return await runPrepared(root, prepared, parsed);
+  } catch (error) {
+    // A message may name a path or hold a value that an agent wrote.
+    throw new Error(visibleText(messageOf(error)));
+  }
 }
 
 /**
@@ -3147,8 +3152,12 @@ async function runPrepared(root, prepared, { skipPermissions, follow, prompt: wo
   ) => {
     if (terminal) process.stdout.write(statusReport(state, title, message));
   };
-  // Whether the status last reported is `working`, which an error of the command must not leave standing.
-  let working = false;
+  // Taken at the exit of the process, so that an error that no `catch` here sees, as one a callback throws, is reported
+  // too. Added once, by the first step that starts, since a run that started none reports nothing.
+  let stepReported = false;
+  const reportOwnError = (/** @type {number} */ status) => {
+    if (status !== 0 && status !== 3) reportStatus('error', OWN_ERROR_MESSAGE);
+  };
   /** @type {Map<number, Running>} */ const running = new Map();
   // The first check of the run's directory that failed. The heartbeat and the followed lines drop their own
   // failures, so a failure there is kept here, ends the step that runs, and is thrown by the next write.
@@ -3229,7 +3238,8 @@ async function runPrepared(root, prepared, { skipPermissions, follow, prompt: wo
         if (planned.grouped) runningAt.set(number, at);
         writeState(null);
         reportStatus('working', startedMessage(planned));
-        working = true;
+        if (!stepReported) process.once('exit', reportOwnError);
+        stepReported = true;
         output.started(stepLine(planned), planned.grouped);
       },
       run: (planned) => {
@@ -3300,7 +3310,6 @@ async function runPrepared(root, prepared, { skipPermissions, follow, prompt: wo
     group = groupState(ran, end, groupStart?.head ?? null);
     writeState({ status, line: endLine(end), error: endError(end) });
     reportStatus(endState(end), endLine(end));
-    working = false;
     const last = /** @type {number} */ (ran.at(-1)?.planned.number);
     const stopped = end.kind === 'complete' ? last : end.ran.planned.number;
     output.report(
@@ -3316,9 +3325,6 @@ async function runPrepared(root, prepared, { skipPermissions, follow, prompt: wo
     // Printed again after the report, in the order found, so that the report does not bury them.
     process.stdout.write(warningFrames.join(''));
     return status;
-  } catch (error) {
-    if (working) reportStatus('error', OWN_ERROR_MESSAGE);
-    throw error;
   } finally {
     stopHeartbeat();
   }

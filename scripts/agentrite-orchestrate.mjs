@@ -1007,7 +1007,11 @@ function harnessLines(end, { unitDirectory, errorPath, skipPermissions }) {
       resume,
     ];
   }
-  const all = errorLines(errors);
+  // Not `errorLines`: a carriage return that ends no line is printed, written out, and not dropped.
+  const all = errors
+    .join('\n')
+    .replace(/(?:\r?\n)+$/, '')
+    .split(/\r?\n/);
   const left = all.length - ERROR_LINES;
   const rest =
     left <= 0
@@ -1146,28 +1150,38 @@ export function clockTime(time) {
 const COMMAND_LENGTH = 100;
 
 /**
- * What a tool call is labelled by: the first of its description, the path it acts on, the pattern it searches for and
- * the first line of its command, cut to `COMMAND_LENGTH` code points, that is not empty, or `undefined` for none. A
- * line feed or a carriage return in it is written as `\n` or `\r`, so that the call stays on one line.
+ * The text a tool call is labelled by, as the harness gave it: the first of its description, the path it acts on, the
+ * pattern it searches for and the first line of its command, cut to `COMMAND_LENGTH` code points, that is not empty,
+ * or `undefined` for none.
  *
  * @param {Extract<Followed, { kind: 'call' }>} call
  * @returns {string | undefined}
  */
-export function callLabel({ description, path, pattern, command }) {
+function labelSource({ description, path, pattern, command }) {
   const firstLine = command === undefined ? undefined : Array.from(command.split('\n')[0]).slice(0, COMMAND_LENGTH);
-  const label = [description, path, pattern, firstLine?.join('')].find((text) => text !== undefined && text !== '');
-  return label?.replaceAll('\n', '\\n').replaceAll('\r', '\\r');
+  return [description, path, pattern, firstLine?.join('')].find((text) => text !== undefined && text !== '');
 }
 
 /**
- * A tool call as one line of text: the tool's name, and its label after a space, or the name alone for a call
- * without a label.
+ * The label of a tool call as the followed file holds it: its text, with a line feed or a carriage return written as
+ * `\n` or `\r`, so that the call stays on one line.
+ *
+ * @param {Extract<Followed, { kind: 'call' }>} call
+ * @returns {string | undefined}
+ */
+export function callLabel(call) {
+  return labelSource(call)?.replaceAll('\n', '\\n').replaceAll('\r', '\\r');
+}
+
+/**
+ * A tool call as one line of text to print: the tool's name, and its label after a space, or the name alone for a
+ * call without a label. A carriage return is written as every other control character is, and not as in `callLabel`.
  *
  * @param {Extract<Followed, { kind: 'call' }>} call
  * @returns {string}
  */
 export function callText(call) {
-  const label = callLabel(call);
+  const label = labelSource(call)?.replaceAll('\n', '\\n');
   return visibleText(`${call.tool}${label === undefined ? '' : ` ${label}`}`);
 }
 
@@ -1183,13 +1197,13 @@ export function callText(call) {
  */
 export function followedText(item, time, number) {
   const label = number === undefined ? '' : `step ${number} `;
-  if (item.kind === 'text') return `${label}${time} ${visibleText(item.text.replace(/[\r\n]+$/, ''))}`;
+  if (item.kind === 'text') return `${label}${time} ${visibleText(item.text.replace(/(?:\r?\n)+$/, ''))}`;
   return `\x1b[2m${label}${time} → ${callText(item)}\x1b[22m`;
 }
 
 /**
- * The line of the followed file for one item: a JSON object and a line break. The label is the one the terminal
- * prints, so that the two cannot drift apart, and `JSON.stringify` writes a line break of a text as `\n`, so the line
+ * The line of the followed file for one item: a JSON object and a line break. The label is of the same text as the
+ * one the terminal prints, so that the two cannot drift apart, and `JSON.stringify` writes a line break of a text as `\n`, so the line
  * holds none but its last.
  *
  * @param {Followed} item

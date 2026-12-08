@@ -200,11 +200,11 @@ found in it as they were written.
   `\x0d`, while `endError` is as before; end to end, that a run under the terminal that a callback of the command ends,
   by a time of an OpenCode event that no date holds, reports `error` last; and that the error of a run whose
   directory is replaced by a link to a path that holds ESC gives it as `\x1b` (R7, R9)
-- [ ] 17. Give the carriage return as `\x0d` where it is printed: `callText` labels from the text before `callLabel`
+- [x] 17. Give the carriage return as `\x0d` where it is printed: `callText` labels from the text before `callLabel`
   rewrites it, `followedText` cuts only line breaks from the end of a message, and the end report splits an error of
   the harness at line breaks alone. `callLabel`, the followed file and `endError` stay as they were. This replaces,
   for what is printed, the sentence task 13 keeps, which then holds for the followed file (R9)
-- [ ] 18. Report the `error` of R7 when the process exits, with a status other than 0 and 3 after a `working` report,
+- [x] 18. Report the `error` of R7 when the process exits, with a status other than 0 and 3 after a `working` report,
   in place of the `catch` of task 11, so that an error a callback throws and one after the report of the end are
   covered too. Escape what `orchestrate` throws, by `visibleText` (R7, R9)
 - [ ] 19. Move the skip of a host without `script` of util-linux into `tests/terminal-skip.mjs`, which both suites

@@ -264,8 +264,8 @@ call by the subagent's type, and its final response, with no label and no instan
 * a tool call is printed dimmed, on one line: its time, `→`, the name of the tool as the harness gives it, and a
   label. The label is the first of these that the call has: the description the agent gave a call of the shell tool,
   the path of the file the call acts on, the pattern the call searches for, and the first line of the command the
-  call runs, cut to its first 100 characters. A line break in the label is written as `\n`, and a carriage return
-  as `\r`, so that the call stays on one line. A call that has none of them has no label
+  call runs, cut to its first 100 characters. A line break in the label is written as `\n`, so that the call stays
+  on one line, and a carriage return as `\x0d`. A call that has none of them has no label
 
 In both, every other control character but the line break and the tab, U+0000 to U+001F, U+007F and U+0080 to U+009F,
 is written as `\x` and its two hexadecimal digits in lower case, as `\x1b`, so that no text of an agent passes an escape
@@ -393,7 +393,9 @@ In the end report, every control character but the line break and the tab, U+000
 U+009F, is written as `\x` and its two hexadecimal digits in lower case, as `\x1b`, a carriage return as `\x0d`. This
 holds for everything the report takes from a step's outcome or from the harness: the summary, findings, questions,
 proposed declines, items of `afterwards`, the error the harness reported, the refused tool calls and the fault of an
-outcome not of the form. The warning of a tree that differs follows the same rule for its commit subjects and paths.
+outcome not of the form. The warning of a tree that differs follows the same rule for its commit subjects and paths,
+and so does the message of an error or a refusal of the command, which may name a path or hold a value that an agent
+wrote.
 This holds on a pipe as on a terminal. The outcome files and `state.json` keep the text as the harness gave it.
 
 When a step of a group stopped the run, the report gives, in place of the outcome of the step that ran last, the
@@ -510,8 +512,8 @@ The command writes these reports:
   again. `msg` is the line that says how the run ended, as `state.json` holds it
 * `blocked`, when a run stopped for any other reason: an outcome `needs-human` or `failed`, questions, proposed
   declines, a blocking finding of a step with `stopWhen`, or a repeat that ran out. `msg` is as for `error`
-* `error`, when an error of the command itself ends a run after a step started, with `The orchestrator ended by an
-  error of its own.` as `msg`
+* `error`, when the command exits with a status other than 0 and 3 after a step started, as by an error of its own,
+  also after the report of how the run ended, with `The orchestrator ended by an error of its own.` as `msg`
 * `clear`, which removes the status, when `SIGINT`, `SIGTERM` or `SIGHUP` ends the run, before the command passes the
   signal on, with `The run was ended by <signal>.` as `msg`
 
@@ -639,7 +641,9 @@ and outside a git repository has no variant, and its directory is the instant al
   agent and no other event of the harness. A line is one JSON object and a line break. A text message is
   `{"time": ..., "kind": "text", "text": ...}`, with its text in full, and a tool call is
   `{"time": ..., "kind": "call", "tool": ..., "label": ...}`, with the name of the tool as the harness gives it, and
-  the label that `--follow` prints for it, or `null` for a call with none. `time` is the instant `--follow` prints,
+  the label that `--follow` prints for it, or `null` for a call with none, except that the file writes a carriage
+  return as `\r` and keeps every other control character as the harness gave it. `time` is the instant `--follow`
+  prints,
   as a whole instant in UTC with its date, as `2026-10-23T10:00:05Z`. The file is left in the run's directory when
   the step and the run end, however they end. A step that ran past its time limit, or whose harness a signal ended,
   keeps what was known of it. Two lines of one:
