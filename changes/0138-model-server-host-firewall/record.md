@@ -26,5 +26,10 @@ timestamp: 2026-12-07T16:45:12Z
   full review. Returned `S1`, `S2`, `P1`, `P2` and `C1`. The findings are in
   `.reviews/0138-model-server-host-firewall/review-2026-12-08T112608Z-openai-gpt-6.2-sol.md`. Docker was unavailable, so
   Docker-dependent tests and an actual sandbox startup could not be verified.
+- 2026-12-08T11:29:49Z [Junie, google/gemini-4-neon] as the reviewer, reviewed the unit at `2c44aead` for merging as a
+  full review. Returned `C1` and `C2`. The findings are in
+  `.reviews/0138-model-server-host-firewall/review-2026-12-08T112920Z-google-gemini-4-neon.md`. Did not verify the
+  Docker-dependent tests or starting a sandbox built from the changed entrypoint on a host with Docker and a host
+  firewall
 
 ## Amendments
