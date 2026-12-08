@@ -75,5 +75,10 @@ timestamp: 2026-12-07T20:20:33Z
   delta review from `af30af93`. Returned `C4`. The findings are in
   `.reviews/0140-report-run-status-to-the-terminal/review-2026-12-08T142202Z-openai-gpt-6.2-sol.md`. The suites and
   change check passed. The Herdr desktop pane was not verified.
+- 2026-12-08T14:24:48Z [Junie, google/gemini-4-neon] as the reviewer, reviewed the unit at `17ac66ab` for merging as a
+  delta review from `af30af93`. Returned no findings. The review is in
+  `.reviews/0140-report-run-status-to-the-terminal/review-2026-12-08T142425Z-google-gemini-4-neon.md`. Did not verify
+  that a pane of `herdr-app` shows the status on the host or through `./sandbox.sh`, or the Docker-dependent tests
+  skipped in the sandbox
 
 ## Amendments
