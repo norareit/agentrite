@@ -91,3 +91,9 @@ timestamp: 2026-12-07T20:20:33Z
 - 2026-12-08T14:30:37Z [human] set the unit to implemented, on the review at `17ac66ab`. The status is `implemented`
 
 ## Amendments
+
+- 2026-12-08T15:57:41Z [Claude Code, anthropic/claude-opus-5-5] noted what the human found in `herdr-app`: a run in the
+  sandbox showed as working in the agents tab, and its entry left the tab when the orchestrator ended. herdr-core
+  removes a status when the program that reported it ends, not only when the pane's shell ends, as the decision on
+  `clear` took it, so the `done`, `blocked` and `error` of R4 and R5 do not stay in the pane. A run that ended is seen
+  by what lists the runs, as `npx agentrite runs`, and not by the pane's status
