@@ -93,16 +93,16 @@ named pipe need no skip.
   `/`, with the followed file it names there outside the run's directory: `followed` is `null` (R5, R7)
 - [x] Run `npm test` and confirm that only the tests added or changed above fail, and each for the behavior it pins,
   not for an error in the test
-- [ ] In `scripts/agentrite.mjs`, add `openRegularRunFile` as in "Approach", and change `readRunFile` and
+- [x] In `scripts/agentrite.mjs`, add `openRegularRunFile` as in "Approach", and change `readRunFile` and
   `readOptionalRunFile` to read through it, by the descriptor it returns, closing it in a `finally` (R1, R2, R3, R6)
-- [ ] Change `isRunFile` to the check by `lstatSync` of "Approach", and `hasRunState` to `lstatSync` (R2, R4)
-- [ ] Change `stepFiles` to read the outcome file by `readOptionalRunFile`, entering it in `found` only when it gives a
+- [x] Change `isRunFile` to the check by `lstatSync` of "Approach", and `hasRunState` to `lstatSync` (R2, R4)
+- [x] Change `stepFiles` to read the outcome file by `readOptionalRunFile`, entering it in `found` only when it gives a
   text, and to check the other three files by `isRunFile` (R4)
-- [ ] Add `runFilePath`, and take from it the path of each file of a step in `stepFiles` and of the followed file in
+- [x] Add `runFilePath`, and take from it the path of each file of a step in `stepFiles` and of the followed file in
   `soundRun`, checking nothing at a `null` (R5)
-- [ ] Update the doc comments of the functions changed to say what each does with a link, a file that is not a regular
+- [x] Update the doc comments of the functions changed to say what each does with a link, a file that is not a regular
   file and a name outside the run's directory
-- [ ] In `COMMANDS.md`, section `agentrite runs`, say that a run is `faulty` when anything but a regular file, a
+- [x] In `COMMANDS.md`, section `agentrite runs`, say that a run is `faulty` when anything but a regular file, a
   symbolic link among it, stands at the name of its `state.json` or `definition.json`, which `runs` neither follows nor
   reads, and that a run whose directory holds a symbolic link at `state.json` is listed. Say that a symbolic link or
   anything but a regular file at the name of `heartbeat`, a followed file, an outcome file, `response.md` or
@@ -112,18 +112,18 @@ named pipe need no skip.
 
 ## Verification
 
-- [ ] `npm test` passes
-- [ ] The steps to reproduce of the spec, run by hand in a scratch directory with the working tree's
+- [x] `npm test` passes
+- [x] The steps to reproduce of the spec, run by hand in a scratch directory with the working tree's
   `npx agentrite runs`,
   list the run as `faulty` naming `state.json`, and the output with `secret-token=abc123` holds no `secret-tok`
-- [ ] `npx agentrite runs` in a scratch run with a named pipe at `heartbeat` returns at once, listing the run as
+- [x] `npx agentrite runs` in a scratch run with a named pipe at `heartbeat` returns at once, listing the run as
   `stale`
-- [ ] `npx agentrite wrap` leaves `COMMANDS.md` and the unit's documents unchanged, and `npm run check-changes` passes
+- [x] `npx agentrite wrap` leaves `COMMANDS.md` and the unit's documents unchanged, and `npm run check-changes` passes
 
 ## Commit Points
 
 - [x] `bugfix-0143` The tests of `runs` for links, named pipes and names outside the run's directory, after the task
   that runs `npm test` on them
-- [ ] `bugfix-0143` `runs` reads a file of a run without following a link, only when it is a regular file, and only
+- [x] `bugfix-0143` `runs` reads a file of a run without following a link, only when it is a regular file, and only
   at a name directly in the run's directory, with the code tasks and their doc comments
-- [ ] `bugfix-0143` `COMMANDS.md` on what `runs` makes of a link or another kind of file
+- [x] `bugfix-0143` `COMMANDS.md` on what `runs` makes of a link or another kind of file

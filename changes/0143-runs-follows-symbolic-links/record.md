@@ -23,5 +23,21 @@ timestamp: 2026-12-08T14:08:46Z
   a socket, whose open fails rather than giving a descriptor, so the planned opener would not have met R2 and R3 for
   one, with its tests. Also added end-to-end cases for a link at `definition.json`, an outcome file, `response.md` and
   `error.txt`, which R7 asks for
+- 2026-12-08T21:14:16Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, saw the regression tests fail
+  without the fix on e13fbe8d: the whole suite, with the test of a named pipe at `state.json` skipped, reported 2705
+  tests, 2653 passed, 37 skipped and 15 failed, the 15 being tests added or changed by this unit. That test, run alone
+  under `timeout 20`, did not return and was stopped. The tests of a named pipe and of a socket at `heartbeat` passed
+  there, since the old code read neither
+- 2026-12-08T21:15:49Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, built the fix in 51029bbe and
+  described it in `COMMANDS.md` in ae289fef. `node --test tests/*.test.mjs`, the suite `npm test` runs, end-to-end tests
+  among it, reported on the tree of ae289fef 2706 tests, 2669 passed, 37 skipped and none failed. By hand, with the
+  working tree's `scripts/agentrite.mjs` run by `node` in a scratch directory, the steps to reproduce of the spec listed
+  the run as `faulty` naming `state.json`, also with `secret-token=abc123` in the linked file, whose text the output did
+  not hold, and a run with a named pipe at `heartbeat` was listed as `stale` at once. The tests ran on Linux only, not
+  on macOS
+- 2026-12-08T21:15:49Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, noticed, from the code and without
+  reproducing it, that the readers of a resume open a file of a run without `O_NONBLOCK`, so a named pipe at
+  `state.json`, `definition.json` or `heartbeat` would make a resume wait for a writer. This unit leaves them as they
+  are, since its spec asks nothing of the resume
 
 ## Amendments
