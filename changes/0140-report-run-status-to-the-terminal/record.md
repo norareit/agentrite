@@ -35,5 +35,11 @@ timestamp: 2026-12-07T20:20:33Z
   `.reviews/0140-report-run-status-to-the-terminal/review-2026-12-08T135816Z-google-gemini-4-neon.md`. Did not verify
   that a pane of `herdr-app` shows the status on the host or through `./sandbox.sh`, or the Docker-dependent tests
   skipped in the sandbox
+- 2026-12-08T13:59:48Z [Claude Code, anthropic/claude-sonnet-5-5] as the review-merger, merged the reviews of the unit
+  at `dc809c2e` into one. Returned `S1`, `S2`, `S3`, `P1`, `C1` and `C2`. Blocking findings: `S1`, `S2`, `S3`, `C1`,
+  `C2`. The merged review is
+  `.reviews/0140-report-run-status-to-the-terminal/merged-2026-12-08T135931Z-anthropic-claude-sonnet-5-5.md`, of the
+  source reviews `review-2026-12-08T135133Z-openai-gpt-6.2-sol.md` and
+  `review-2026-12-08T135816Z-google-gemini-4-neon.md`. No source review was left out
 
 ## Amendments
