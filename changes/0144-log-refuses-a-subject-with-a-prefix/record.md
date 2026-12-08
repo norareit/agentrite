@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: in-progress
+status: implemented
 timestamp: 2026-12-08T14:47:20Z
 ---
 
@@ -83,5 +83,6 @@ timestamp: 2026-12-08T14:47:20Z
   `.reviews/0144-log-refuses-a-subject-with-a-prefix/merged-2026-12-08T221948Z-anthropic-claude-sonnet-5-5.md`, of the
   source reviews `review-2026-12-08T221830Z-openai-gpt-6.2-sol.md` and
   `review-2026-12-08T221859Z-google-gemini-4-neon.md`. Left out no source review
+- 2026-12-08T22:28:27Z [human] set the unit to implemented, on the review at `841d7da3`. The status is `implemented`
 
 ## Amendments
