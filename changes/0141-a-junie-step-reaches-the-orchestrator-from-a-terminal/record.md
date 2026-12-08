@@ -136,5 +136,6 @@ timestamp: 2026-12-07T20:53:08Z
   was ended at its limit, a timeout the lagging reader caused and not the step. A step that runs past its limit is still
   ended at its limit, and only its result and the report wait for the reader, which is the lagging reader of `S1`,
   declined by the human
+- 2026-12-08T09:59:38Z [human] decided the proposed decline of `S3`: declined
 
 ## Amendments
