@@ -20,5 +20,9 @@ timestamp: 2026-12-08T13:53:42Z
   fault only for `definition.json`; `F3` `fault` kept to one line, and the fault of an outcome file named in the words
   of the orchestrator's check; `F4` the promise of R6 held within a major version; `F5` the context and the first
   decision say what `state.json` keeps today; `F6` a resume added to the end-to-end test of R8
+- 2026-12-08T14:30:59Z [OpenCode, openai/gpt-6.2-sol] as the spec-reviewer, reviewed `spec.md` and `record.md` at
+  `275740e2` as a delta from `f2925fde`. Findings F1, F2 and F3 are in
+  `.reviews/0142-runs-gives-the-steps-of-a-run/spec-review-2026-12-08T142946Z-openai-gpt-6.2-sol.md`. Could not check
+  the original milestone request or how the Herdr front end handles older versions of the kit
 
 ## Amendments
