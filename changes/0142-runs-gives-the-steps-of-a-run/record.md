@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: draft
+status: approved
 timestamp: 2026-12-08T13:53:42Z
 ---
 
@@ -28,5 +28,6 @@ timestamp: 2026-12-08T13:53:42Z
   with the human, who accepted all three findings: `F1` R1 gives the types and bounds of each entry of `steps`, as those
   of `at` and of the definition; `F2` R4 gives the line of `fault` for the faults no refusal names today; `F3` R4 judges
   whether a file is there by how `runs` reads it, so that what unit 0143 takes as missing is missing
+- 2026-12-08T14:45:14Z [human] approved the spec. The status is `approved`
 
 ## Amendments
