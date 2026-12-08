@@ -45,5 +45,11 @@ timestamp: 2026-12-08T13:53:42Z
 - 2026-12-08T15:00:17Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, added to the plan a change of
   `tests/document-links.test.mjs`, whose test of the table of commands took every section of `COMMANDS.md` but "Exit
   statuses" for a command, and failed on `5c864030` for the new section "The JSON documents"
+- 2026-12-08T15:01:44Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, finished the plan. On `cb6bd141`,
+  `npm test` reports 2682 tests, 2645 passing, 0 failing and 37 skipped, and the two tests of a `heartbeat` and an
+  outcome file without read permission ran. `runs` and `runs --json` from `scripts/agentrite.mjs`, in a scratch
+  directory with a sound run and a run whose `state.json` is not JSON, listed both and exited 0. `wrap --check` passed
+  on `COMMANDS.md`, `ORCHESTRATOR.md` and the documents of the unit, and `check-changes` passed on `5c864030`. The
+  status stays `in-progress` for the review
 
 ## Amendments
