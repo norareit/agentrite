@@ -86,5 +86,9 @@ timestamp: 2026-12-08T13:53:42Z
   delta review from `8f2f7315`. Returned no findings. The review is in
   `.reviews/0142-runs-gives-the-steps-of-a-run/review-2026-12-08T172035Z-openai-gpt-6.2-sol.md`. Did not verify the 37
   skipped cases or rerun the recorded pre-fix suite
+- 2026-12-08T17:24:42Z [Junie, google/gemini-4-neon] as the reviewer, reviewed the unit at `99f4ab90` for merging as a
+  delta review from `8f2f7315`. Returned no findings. The findings are in
+  `.reviews/0142-runs-gives-the-steps-of-a-run/review-2026-12-08T172407Z-google-gemini-4-neon.md`. Did not verify the 37
+  skipped tests in the sandbox, the Node 22.23.5 nested-value run, the TypeScript compiler check, or the Herdr front end
 
 ## Amendments
