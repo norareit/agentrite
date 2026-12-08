@@ -480,7 +480,9 @@ the text as it is given, and changes neither the status nor any other
 field of the front matter, which stay edits by hand, and writes no entry of `## Amendments`.
 
 With `--message`, the command commits `record.md` alone, on the branch checked out, with the prefix of the unit's
-commits, as `feature-0127`, a space and the subject as its message. It adds the entry to each of the three versions of
+commits, as `feature-0127`, a space and the subject as its message. A subject that opens with the unit's own prefix,
+followed by a space or nothing, is committed with the prefix once: the command removes it and the spaces after it, and
+the line of success shows the message committed. The command adds the entry to each of the three versions of
 `record.md`, and to nothing else of them: the commit holds `record.md` as the commit checked out holds it, with the
 entry, the index holds it as the index held it, with the entry, and the working tree holds it as the working tree held
 it, with the entry. A change of `record.md` staged before the command stays staged, and one only in the working tree
@@ -527,14 +529,19 @@ With no `<unit>`, a second one, `--` or an option it does not take, an option gi
 neither of `--message` and `--no-commit`, no `--author` or no `--text`, a value that is empty or holds a line break, or
 an `--author` that holds `]`, it prints what is wrong, then its usage, and exits 2.
 
-| Argument or option    | What it is                                                                                          |
-|-----------------------|-----------------------------------------------------------------------------------------------------|
-| `<unit>`              | A directory of `changes/`, by its name, with or without `changes/` before it, or by its four digits |
-| `--author <author>`   | Required. Who made the entry, in square brackets: harness, provider and model, or `human`           |
-| `--role <role>`       | The role the author acts in, a role of `agentrite.json`. Left out for an entry of no role           |
-| `--text <text>`       | Required. The text of the entry, one line, after the author, the role and the variant               |
-| `--message <subject>` | Commits `record.md` alone, with the unit's prefix and this subject. Not with `--no-commit`          |
-| `--no-commit`         | Commits nothing. Not given with `--message`                                                         |
+It does the same, writing and committing nothing, for a `--message` subject that opens with the prefix of another unit,
+or with the unit's digits under another kind, and for one that holds nothing after the unit's own prefix or opens with a
+prefix again after it. Such a subject is refused once the unit's `record.md` is read, so a refusal of that reading, or
+of a frozen unit, comes first and exits 1.
+
+| Argument or option    | What it is                                                                                                                                                                                      |
+|-----------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `<unit>`              | A directory of `changes/`, by its name, with or without `changes/` before it, or by its four digits                                                                                             |
+| `--author <author>`   | Required. Who made the entry, in square brackets: harness, provider and model, or `human`                                                                                                       |
+| `--role <role>`       | The role the author acts in, a role of `agentrite.json`. Left out for an entry of no role                                                                                                       |
+| `--text <text>`       | Required. The text of the entry, one line, after the author, the role and the variant                                                                                                           |
+| `--message <subject>` | Commits `record.md` alone, with the unit's prefix and this subject. Give the subject without the prefix, which the command adds: the unit's own at its start is removed. Not with `--no-commit` |
+| `--no-commit`         | Commits nothing. Not given with `--message`                                                                                                                                                     |
 
 Each option that takes a value is also taken as `--name=<value>`. It exits with `0`, `1` when it refuses or fails, and
 `2` for a wrong argument, as [Exit statuses](#exit-statuses) says.
