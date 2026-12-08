@@ -251,6 +251,44 @@ iptables -t nat -A OUTPUT -p tcp --dport 443 -j REDIRECT --to-ports "$PROXY_PORT
 iptables -A OUTPUT -p tcp -d 127.0.0.1 --dport "$PROXY_PORT" -j ACCEPT
 iptables -A OUTPUT -p tcp --dport 443 -m owner --uid-owner "$proxy_uid" -j ACCEPT
 
+# Whether the admitted server answers, which the sandbox's firewall cannot say: a host
+# whose own firewall denies incoming traffic drops the request, and a harness's request
+# then hangs with no error. The check warns and does not refuse the start, because the
+# server is the developer's to start and may not be running yet, and work that does not
+# use the model needs none. As for the canary below, a connect() that hangs until it is
+# killed, status 124, is what a firewall that drops gives, while a server that is not
+# running, or a firewall that rejects, answers before that.
+#
+# The timeout is short and fixed, since a failed check adds at most that to a start.
+probe_model_server() {
+  timeout 3 bash -c 'exec 3<>"/dev/tcp/$1/$2"' probe "$1" "$2" 2>/dev/null
+}
+# The IPv4 subnet of the container's own network, which is what the host's firewall has
+# to admit, or nothing when it cannot be read.
+sandbox_subnet() {
+  local interface
+  interface="$(ip -4 route show default | awk '{ for (i = 1; i < NF; i++) if ($i == "dev") print $(i + 1) }' \
+    | head -1 || true)"
+  [ -n "$interface" ] || return 0
+  ip -4 route show dev "$interface" proto kernel scope link | awk '{print $1}' | head -1 || true
+}
+check_model_server() {
+  local address="$1" port="$2" status=0 subnet network see
+  probe_model_server "$address" "$port" || status=$?
+  [ "$status" -ne 0 ] || return 0
+  subnet="$(sandbox_subnet)"
+  network="the sandbox's network ${subnet:-(its subnet could not be read)}"
+  see='See "The container cannot reach the model of the local model server" in SANDBOX.md. The start carries on.'
+  if [ "$status" -eq 124 ]; then
+    log "WARNING: the connection to $address:$port timed out. The likely cause is a firewall of the host that drops" \
+      "incoming traffic: the host's firewall must admit $network to port $port. $see"
+  else
+    log "WARNING: the connection to $address:$port was refused or failed. The likely cause is that the server is not" \
+      "running on the host or not listening on port $port, or a firewall of the host that rejects rather than drops," \
+      "which must then admit $network to the port. $see"
+  fi
+}
+
 # The host gateway address, on the local model server's port only. Its IPv4 address
 # alone: iptables takes no IPv6 address, and the firewall denies every IPv6 address but
 # loopback's, so the model server is reached at nothing else. A host may have both, as
@@ -263,6 +301,7 @@ allow_model_server() {
   if [ -n "$gw_ip" ]; then
     iptables -A OUTPUT -p tcp -d "$gw_ip" --dport "$port" -j ACCEPT
     log "allowed local model server at $gw_ip:$port"
+    check_model_server "$gw_ip" "$port"
   else
     log "WARNING: $host did not resolve; the local model server will be unreachable"
   fi

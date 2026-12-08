@@ -225,7 +225,7 @@ test('a probe that connects logs nothing more, and tries the admitted address on
 test('a probe that times out warns of the host\'s firewall, with the subnet, and the start goes on', (testContext) => {
   const warning = warningAfterProbe(testContext, '124');
   assert.match(warning, /timed out/);
-  assert.match(warning, /host's firewall that drops/);
+  assert.match(warning, /firewall of the host that drops/);
   assert.ok(warning.includes('172.18.0.0/16'), warning);
 });
 
@@ -233,7 +233,7 @@ test('a probe that is refused warns of both causes, with the subnet, and the sta
   const warning = warningAfterProbe(testContext, '1');
   assert.match(warning, /was refused or failed/);
   assert.match(warning, /not running/);
-  assert.match(warning, /firewall that rejects/);
+  assert.match(warning, /firewall of the host that rejects/);
   assert.doesNotMatch(warning, /timed out/);
   assert.ok(warning.includes('172.18.0.0/16'), warning);
 });

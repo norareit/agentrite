@@ -115,7 +115,7 @@ end-to-end test of the admission it extends. The existing suite, Docker tests in
 - [x] 4. Add the skip of task 3 as an item to the list of tests a host other than Linux
   skips, in "The kit's own tests" of `CONTRIBUTING.md`: the real probe of the local model server needs GNU
   `timeout`, which macOS lacks (R8)
-- [ ] 5. In `container/entrypoint.sh`, add `probe_model_server`, `sandbox_subnet` and `check_model_server` as the
+- [x] 5. In `container/entrypoint.sh`, add `probe_model_server`, `sandbox_subnet` and `check_model_server` as the
   approach describes, above `allow_model_server`, with a comment that says why the check warns and does not refuse,
   and why a timeout is told apart from a refusal, as the comment of `blocked` does for the canary. Call
   `check_model_server "$gw_ip" "$port"` in `allow_model_server` after the line that logs the admitted address. Run
@@ -160,6 +160,6 @@ end-to-end test of the admission it extends. The existing suite, Docker tests in
 ## Commit Points
 
 - [x] After tasks 1 to 4: the tests of the check, before the code they cover
-- [ ] After task 5: the check in the entrypoint
+- [x] After task 5: the check in the entrypoint
 - [ ] After tasks 6 to 8: the documents
 - [ ] After task 9: the record
