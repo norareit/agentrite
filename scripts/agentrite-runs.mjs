@@ -1,7 +1,15 @@
 import { parseArgs } from 'node:util';
 import { parseDefinition } from './agentrite-definition.mjs';
 import { isObject, jsonFault, jsonKeyFault, jsonPath } from './agentrite-json.mjs';
-import { INSTANT_PATTERN, stepFileName, stepHead, stepKeys, VARIANT_PATTERN } from './agentrite-orchestrate.mjs';
+import {
+  INSTANT_PATTERN,
+  oneLine,
+  stepFileName,
+  stepHead,
+  stepKeys,
+  VARIANT_PATTERN,
+} from './agentrite-orchestrate.mjs';
+import { readOutcomeText } from './agentrite-outcome.mjs';
 import { optionError } from './agentrite-run.mjs';
 import { DEFAULT_LIMIT, limitError, numberError } from './agentrite-units.mjs';
 
@@ -26,10 +34,31 @@ const OPTION_VALUES = { limit: 'a count' };
  * @property {boolean} json
  */
 
+/** What is wrong with the files of one run, so that `runs` lists that run as faulty and goes on with the others. */
+export class RunFault extends Error {}
+
+/**
+ * @typedef {import('./agentrite-orchestrate.mjs').StepEntry} StepEntry
+ */
+
+/**
+ * @typedef {{ followed: string, outcome: string, response: string, error: string }} StepNames The names of the files
+ *   a run may keep for a step
+ */
+
+/**
+ * @typedef {StepEntry & {
+ *   followed: string | null,
+ *   outcome: import('./agentrite-outcome.mjs').Outcome | null,
+ *   response: string | null,
+ *   error: string | null,
+ * }} ListedStep A step with the paths of its files that are there, and its outcome
+ */
+
 /**
  * A run as its directory holds it. `variant` is the one its directory's name gives, and `branch` the one its
  * `state.json` holds. `followedName` is the name of the file that holds the followed output of its step, which may
- * not be made yet.
+ * not be made yet, as the files `names` of each of its `steps` may not be.
  *
  * @typedef {object} Run
  * @property {string} number
@@ -43,11 +72,35 @@ const OPTION_VALUES = { limit: 'a count' };
  * @property {string | null} followedName
  * @property {string | null} head
  * @property {{ status: number, line: string, error: string | null } | null} ended
+ * @property {string | null} resumes
+ * @property {(StepEntry & { names: StepNames })[] | null} steps
  */
 
 /**
- * @typedef {Run & { state: 'running' | 'stale' | 'ended', followed: string | null }} Listed A run with its state and
- *   the path of its followed file, which are judged when the run is read
+ * @typedef {Omit<Run, 'steps'> & {
+ *   state: 'running' | 'stale' | 'ended',
+ *   followed: string | null,
+ *   steps: ListedStep[] | null,
+ *   fault: null,
+ * }} Sound A run with its state and what its directory holds of its steps, which are judged when the run is read
+ */
+
+/**
+ * @typedef {Pick<Run, 'number' | 'unit' | 'variant' | 'run' | 'directory'> & {
+ *   state: 'faulty',
+ *   fault: string,
+ *   branch: null,
+ *   heartbeat: null,
+ *   step: null,
+ *   followed: null,
+ *   ended: null,
+ *   resumes: null,
+ *   steps: null,
+ * }} Faulty A run whose files are not of the form or cannot be read, of which its directory's name alone is given
+ */
+
+/**
+ * @typedef {Sound | Faulty} Listed
  */
 
 /**
@@ -166,10 +219,15 @@ const ENDED_PLACE = {
   keys: ['status', 'line', 'error'],
   holds: 'ended holds status, line and error',
 };
+const STEP_PLACE = {
+  name: 'a step of steps',
+  keys: ['number', 'round', 'rounds', 'role', 'harness', 'model', 'effort', 'asked'],
+  holds: 'A step of steps holds number, round, rounds, role, harness, model, effort and asked',
+};
 const STATE_PLACE = {
   name: 'state.json',
-  keys: ['unit', 'definition', 'branch', 'resumes', 'at', 'running', 'warnings', 'group', 'sessions', 'ended'],
-  holds: 'state.json holds unit, definition, branch, resumes, at, running, warnings, group, sessions and ended',
+  keys: ['unit', 'definition', 'branch', 'resumes', 'at', 'running', 'steps', 'warnings', 'group', 'sessions', 'ended'],
+  holds: 'state.json holds unit, definition, branch, resumes, at, running, steps, warnings, group, sessions and ended',
 };
 
 /**
@@ -214,6 +272,51 @@ function runningFault(value, path) {
     if (fault !== undefined) return fault;
   }
   return undefined;
+}
+
+/**
+ * @param {unknown} value
+ * @param {string} path
+ * @returns {string | undefined}
+ */
+function stepEntryFault(value, path) {
+  const fault = objectFault(value, path, STEP_PLACE, {
+    number: countAt(0),
+    round: nullOr(countAt(1)),
+    rounds: nullOr(countAt(1)),
+    role: filledAt,
+    harness: filledAt,
+    model: filledAt,
+    effort: nullOr(filledAt),
+    asked: (asked, askedPath) => valueFault(askedPath, asked, isBoolean, 'true or false'),
+  });
+  if (fault !== undefined || !isObject(value)) return fault;
+  const { round, rounds } = value;
+  const paired = round === null ? rounds === null : rounds !== null && Number(round) <= Number(rounds);
+  return paired
+    ? undefined
+    : jsonFault(path, value, 'a round and rounds that are both null, or a round of at most rounds');
+}
+
+/**
+ * @param {unknown} value
+ * @param {string} path
+ * @returns {string | undefined}
+ */
+function stepsFault(value, path) {
+  if (value === undefined) return undefined;
+  return listOf(stepEntryFault, 'a list of the steps that started')(value, path);
+}
+
+/**
+ * @param {unknown} value
+ * @param {string} path
+ * @returns {string | undefined}
+ */
+function resumesFault(value, path) {
+  if (value === undefined || value === null) return undefined;
+  const isRunName = (/** @type {unknown} */ given) => typeof given === 'string' && isRunDirectory(given);
+  return valueFault(path, value, isRunName, 'null or the name of the directory of a run');
 }
 
 const WARNING_PLACE = {
@@ -337,7 +440,7 @@ function endedFault(value, path) {
  * that is missing is no fault, since a run from before unit 0081 has none, and neither is a `resumes` or an `asked` of
  * `at` that is missing, since a run from before unit 0089 has neither, nor an `error` of `ended`, since an end from
  * before unit 0110 has none, nor a `running`, a `warnings`, a `group` or a `place` of `at`, since a run from before
- * groups has none.
+ * groups has none, nor a `steps`, since a run from before unit 0142 has none.
  *
  * @param {unknown} state
  * @returns {string | undefined}
@@ -347,9 +450,10 @@ function stateFault(state) {
     unit: filledAt,
     definition: filledAt,
     branch: nullableFilledAt,
-    resumes: nullableFilledAt,
+    resumes: resumesFault,
     at: atFault,
     running: runningFault,
+    steps: stepsFault,
     warnings: warningsFault,
     group: groupFault,
     sessions: sessionsFault,
@@ -358,8 +462,8 @@ function stateFault(state) {
 }
 
 /**
- * The value of the JSON `text` of the file `file`, judged by `fault`. Throws, naming the file, when the text is not
- * JSON or has a fault.
+ * The value of the JSON `text` of the file `file`, judged by `fault`. Throws a `RunFault` naming the file when the
+ * text is not JSON or has a fault.
  *
  * @param {string} text
  * @param {string} file
@@ -370,11 +474,11 @@ function parseState(text, file) {
   try {
     state = JSON.parse(text);
   } catch (error) {
-    throw new Error(`${file} is not JSON: ${error instanceof Error ? error.message : String(error)}`);
+    throw new RunFault(`${file} is not JSON: ${error instanceof Error ? error.message : String(error)}`);
   }
-  if (!isObject(state)) throw new Error(`${file} holds ${JSON.stringify(state)}, which is no JSON object`);
+  if (!isObject(state)) throw new RunFault(`${file} holds ${JSON.stringify(state)}, which is no JSON object`);
   const fault = stateFault(state);
-  if (fault !== undefined) throw new Error(`${file}: ${fault}`);
+  if (fault !== undefined) throw new RunFault(`${file}: ${fault}`);
   return state;
 }
 
@@ -422,7 +526,7 @@ function heartbeatInstant(text) {
 
 /**
  * The `state.json` of a run, with every key the orchestrator reads of it. `branch` is missing in a run from before
- * unit 0081, and `resumes` and `asked` of `at` in a run from before unit 0089.
+ * unit 0081, `resumes` and `asked` of `at` in a run from before unit 0089, and `steps` in one from before unit 0142.
  *
  * @typedef {{
  *   unit: string,
@@ -437,6 +541,7 @@ function heartbeatInstant(text) {
  *     place?: number | null,
  *     asked?: boolean,
  *   } | null,
+ *   steps?: StepEntry[],
  *   group?: import('./agentrite-orchestrate.mjs').GroupState | null,
  *   sessions: { role: string, harness: string, model?: string, session: string }[],
  *   ended: { status: number, line: string, error?: string | null } | null,
@@ -444,10 +549,25 @@ function heartbeatInstant(text) {
  */
 
 /**
+ * The definition of a run, as `parseDefinition` reads it, whose error is thrown as a `RunFault`.
+ *
+ * @param {string} text
+ * @param {Parameters<typeof parseDefinition>[1]} options
+ * @returns {import('./agentrite-definition.mjs').Definition}
+ */
+function parseRunDefinition(text, options) {
+  try {
+    return parseDefinition(text, options);
+  } catch (error) {
+    throw new RunFault(error instanceof Error ? error.message : String(error), { cause: error });
+  }
+}
+
+/**
  * What the directory `name` of the unit directory `unit` holds, from the text of its `state.json` and of its
  * `definition.json`: the state, the definition, and the step of the definition that `at` names, or `null` for a run
- * before its first step. Throws, naming the file by its path from the project root, when a file is not of the form
- * the orchestrator writes, or `at` names a step the definition does not have.
+ * before its first step. Throws a `RunFault`, naming the file by its path from the project root, when a file is not of
+ * the form the orchestrator writes, or `at` names a step the definition does not have.
  *
  * @param {string} unit
  * @param {string} name
@@ -464,10 +584,10 @@ export function parseRun(unit, name, texts, names = {}) {
   const directory = `.orchestrator/${unit}/${name}`;
   const [stateFile, definitionFile] = [`${directory}/state.json`, `${directory}/definition.json`];
   const state = /** @type {RunState} */ (parseState(texts.state, stateFile));
-  const definition = parseDefinition(texts.definition, { path: definitionFile, ...names });
+  const definition = parseRunDefinition(texts.definition, { path: definitionFile, ...names });
   const step = state.at === null ? null : (stepNamedBy(definition, state.at) ?? null);
   if (state.at !== null && step === null) {
-    throw new Error(`${stateFile}: at names a step that ${definitionFile} does not have`);
+    throw new RunFault(`${stateFile}: at names a step that ${definitionFile} does not have`);
   }
   return { state, definition, step };
 }
@@ -494,8 +614,8 @@ export function isAskAgain(definition, { number, asked }, role, names) {
 
 /**
  * The run that the directory `name` of the unit directory `unit` holds, from the text of its `state.json`, of its
- * `definition.json` and of its `heartbeat`, which is `undefined` when it is missing. Throws, naming the file by its
- * path from the directory `runs` runs in, when a file is not of the form the orchestrator writes.
+ * `definition.json` and of its `heartbeat`, which is `undefined` when it is missing. Throws a `RunFault`, naming the
+ * file by its path from the directory `runs` runs in, when a file is not of the form the orchestrator writes.
  *
  * @param {string} unit
  * @param {string} name
@@ -503,7 +623,6 @@ export function isAskAgain(definition, { number, asked }, role, names) {
  * @returns {Run}
  */
 export function runFrom(unit, name, texts) {
-  const directory = `.orchestrator/${unit}/${name}`;
   const { state, definition, step: found } = parseRun(unit, name, texts);
   const { at } = state;
   const planned =
@@ -511,17 +630,111 @@ export function runFrom(unit, name, texts) {
   const step = planned === null ? null : stepKeys(planned);
 
   return {
-    number: unit.slice(0, 4),
-    unit,
-    variant: variantOfRun(name),
+    ...namedBy(unit, name),
     branch: state.branch ?? null,
-    run: name.slice(0, 20),
-    directory,
     heartbeat: heartbeatInstant(texts.heartbeat),
     step,
     followedName: step === null ? null : stepFileName(definition, step.number, step.role, 'followed.jsonl'),
     head: planned === null ? null : stepHead(planned),
     ended: state.ended === null ? null : { ...state.ended, error: state.ended.error ?? null },
+    resumes: state.resumes ? `.orchestrator/${unit}/${state.resumes}` : null,
+    steps: state.steps?.map((entry) => ({ ...entry, names: stepNames(definition, entry) })) ?? null,
+  };
+}
+
+/**
+ * @param {import('./agentrite-definition.mjs').Definition} definition
+ * @param {StepEntry} entry
+ * @returns {StepNames}
+ */
+function stepNames(definition, { number, role }) {
+  const nameOf = (/** @type {string} */ kind) => stepFileName(definition, number, role, kind);
+  return {
+    followed: nameOf('followed.jsonl'),
+    outcome: nameOf('outcome.json'),
+    response: nameOf('response.md'),
+    error: nameOf('error.txt'),
+  };
+}
+
+/**
+ * The outcome that the text of the outcome file at `path` holds.
+ *
+ * @param {string} path
+ * @param {string} text
+ * @returns {import('./agentrite-outcome.mjs').Outcome}
+ */
+function outcomeOfFile(path, text) {
+  const reading = readOutcomeText(text);
+  if (reading.kind === 'malformed') throw new RunFault(`${path}: ${reading.fault}`);
+  return /** @type {{ outcome: import('./agentrite-outcome.mjs').Outcome }} */ (reading).outcome;
+}
+
+/**
+ * The steps of the run at `directory` as the JSON document gives them, from what its directory holds of their files.
+ * Throws a `RunFault` for an outcome file that holds no outcome of the form.
+ *
+ * @param {string} directory
+ * @param {NonNullable<Run['steps']>} steps
+ * @param {Map<string, string>} found the text of each file that is there, by its name, empty for a file other than
+ *   an outcome file, whose text is not read
+ * @returns {ListedStep[]}
+ */
+export function listedSteps(directory, steps, found) {
+  const pathOf = (/** @type {string} */ name) => (found.has(name) ? `${directory}/${name}` : null);
+  return steps.map(({ names, ...entry }) => {
+    const text = found.get(names.outcome);
+    // In the order of the keys of a step, whatever order `state.json` holds them in.
+    const keys = /** @type {StepEntry} */ (
+      Object.fromEntries(STEP_PLACE.keys.map((key) => [key, entry[/** @type {keyof StepEntry} */ (key)]]))
+    );
+    return {
+      ...keys,
+      followed: pathOf(names.followed),
+      outcome: text === undefined ? null : outcomeOfFile(`${directory}/${names.outcome}`, text),
+      response: pathOf(names.response),
+      error: pathOf(names.error),
+    };
+  });
+}
+
+/**
+ * The run of the directory `name` of the unit directory `unit` whose files have the fault `message`.
+ *
+ * @param {string} unit
+ * @param {string} name
+ * @param {string} message
+ * @returns {Faulty}
+ */
+export function faultyRun(unit, name, message) {
+  return {
+    ...namedBy(unit, name),
+    state: 'faulty',
+    fault: oneLine(message),
+    branch: null,
+    heartbeat: null,
+    step: null,
+    followed: null,
+    ended: null,
+    resumes: null,
+    steps: null,
+  };
+}
+
+/**
+ * What the names of the directories of a run give of it.
+ *
+ * @param {string} unit
+ * @param {string} name
+ * @returns {Pick<Run, 'number' | 'unit' | 'variant' | 'run' | 'directory'>}
+ */
+function namedBy(unit, name) {
+  return {
+    number: unit.slice(0, 4),
+    unit,
+    variant: variantOfRun(name),
+    run: name.slice(0, 20),
+    directory: `.orchestrator/${unit}/${name}`,
   };
 }
 
@@ -553,7 +766,7 @@ function compared(first, second) {
  * unit in the order of their directories' names, cut to `limit` unless it is 0. `total` is how many there are before
  * the cut.
  *
- * @template {Run} Kind
+ * @template {Pick<Run, 'run' | 'unit' | 'directory'>} Kind
  * @param {Kind[]} runs
  * @param {number} limit
  * @returns {{ runs: Kind[], total: number }}
@@ -571,10 +784,12 @@ export function selectRuns(runs, limit) {
 /**
  * What the state of a run gives on its line.
  *
- * @param {Listed} listed
+ * @param {Pick<Sound, 'state' | 'head' | 'heartbeat' | 'ended'> | Faulty} listed
  * @returns {string}
  */
-export function detailOf({ state, head, heartbeat, ended }) {
+export function detailOf(listed) {
+  if (listed.state === 'faulty') return listed.fault;
+  const { state, head, heartbeat, ended } = listed;
   if (state === 'ended') {
     const { line, error } = /** @type {{ line: string, error: string | null }} */ (ended);
     return error === null ? line : `${line} The harness reported: ${error}`;
@@ -588,7 +803,7 @@ export function detailOf({ state, head, heartbeat, ended }) {
 /**
  * The unit of a run as its line names it: its four digits, and for a run on a variant `--` and the variant.
  *
- * @param {Run} run
+ * @param {Pick<Run, 'number' | 'variant'>} run
  * @returns {string}
  */
 function unitCell({ number, variant }) {
@@ -641,6 +856,9 @@ export function runsJson({ runs, total }) {
     step: run.step,
     followed: run.followed,
     ended: run.ended,
+    resumes: run.resumes,
+    steps: run.steps,
+    fault: run.fault,
   }));
   return `${JSON.stringify({ runs: listed, total }, null, 2)}\n`;
 }

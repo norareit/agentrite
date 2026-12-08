@@ -121,6 +121,7 @@ import {
   resumePosition,
   runName,
   SESSION_WORDS,
+  stepEntry,
   stepFileName,
   stepLine,
   variantOf,
@@ -135,10 +136,13 @@ import {
 } from './agentrite-outcome.mjs';
 import {
   detailOf,
+  faultyRun,
   isAskAgain,
   isRunDirectory,
+  listedSteps,
   parseRun,
   parseRunsArgs,
+  RunFault,
   runFrom,
   runsJson,
   runsListing,
@@ -2989,7 +2993,7 @@ function prepareResume(root, { unit, definition: given }) {
   const listed = runFrom(directory, name, { ...texts, heartbeat: readRunHeartbeat(root, run) });
   const runState = runStateOf(listed, Date.now());
   if (runState !== 'ended' || state.ended?.status !== 3 || state.at === null || step === null) {
-    const detail = detailOf({ ...listed, state: runState, followed: null });
+    const detail = detailOf({ ...listed, state: runState });
     throw new Error(`the latest run, ${run}/, is ${runState}: ${detail}\n${RESUME_TAKES}`);
   }
   checkRunBranch(run, state.branch ?? null, branch);
@@ -3181,6 +3185,7 @@ async function runPrepared(root, prepared, { skipPermissions, follow, prompt: wo
     stepFileName(definition, planned.number, planned.step.role, kind);
   const sessions = prepared.sessions.map((session) => ({ ...session }));
   /** @type {object | null} */ let at = null;
+  /** @type {import('./agentrite-orchestrate.mjs').StepEntry[]} */ const steps = [];
   /** @type {import('./agentrite-tree-check.mjs').Warning[]} */ const warnings = [];
   /** @type {string[]} */ const warningFrames = [];
   const recordPath = `changes/${directory}/record.md`;
@@ -3191,7 +3196,19 @@ async function runPrepared(root, prepared, { skipPermissions, follow, prompt: wo
   // The record holds the digests of the bytes written, taken of what is written and not of a file read back.
   const writeState = (/** @type {object | null} */ ended) => {
     const running = [...runningAt.values()];
-    const held = { unit: directory, definition: path, branch, resumes, at, running, warnings, group, sessions, ended };
+    const held = {
+      unit: directory,
+      definition: path,
+      branch,
+      resumes,
+      at,
+      running,
+      steps,
+      warnings,
+      group,
+      sessions,
+      ended,
+    };
     const content = `${JSON.stringify(held, null, 2)}\n`;
     write('state.json', content);
     mkdirSync(records, { recursive: true });
@@ -3236,6 +3253,7 @@ async function runPrepared(root, prepared, { skipPermissions, follow, prompt: wo
         at = { number, item, round: round ?? null, index: index ?? null, place: place ?? null, asked };
         // Only a step of a group runs beside another, so only it is listed as running.
         if (planned.grouped) runningAt.set(number, at);
+        steps.push(stepEntry(planned));
         writeState(null);
         reportStatus('working', startedMessage(planned));
         if (!stepReported) process.once('exit', reportOwnError);
@@ -3331,7 +3349,8 @@ async function runPrepared(root, prepared, { skipPermissions, follow, prompt: wo
 }
 
 /**
- * The text of the file at `path`, from the root, of a run. A read that throws is thrown again naming the file.
+ * The text of the file at `path`, from the root, of a run. A read that throws is thrown again as a `RunFault` naming
+ * the file.
  *
  * @param {string} root
  * @param {string} path
@@ -3341,26 +3360,46 @@ function readRunFile(root, path) {
   try {
     return readFileSync(resolve(root, path), 'utf-8');
   } catch (error) {
-    throw new Error(`${path} cannot be read: ${messageOf(error)}`);
+    throw new RunFault(`${path} cannot be read: ${messageOf(error)}`);
   }
 }
 
 /**
- * Whether the run in `directory`, relative to `root`, has a `state.json`. A run without one is left out, and any other
- * fault of the path, as a state.json that is a directory or a path that cannot be examined, is refused so that the run
- * is not hidden from the listing.
+ * Whether a file that a run may lack is there, at `path` from the root.
+ *
+ * @param {string} root
+ * @param {string} path
+ * @returns {boolean}
+ */
+function isRunFile(root, path) {
+  return isRegularFile(resolve(root, path));
+}
+
+/**
+ * The text of a file that a run may lack, or `undefined` when it is not there.
+ *
+ * @param {string} root
+ * @param {string} path
+ * @returns {string | undefined}
+ */
+function readOptionalRunFile(root, path) {
+  return isRunFile(root, path) ? readRunFile(root, path) : undefined;
+}
+
+/**
+ * Whether the run in `directory`, relative to `root`, has a `state.json`. A run without one is left out. A path with
+ * any other fault, as one that cannot be examined, counts as one, so that reading it names the fault and the run is
+ * not hidden from the listing.
  *
  * @param {string} root
  * @param {string} directory
  * @returns {boolean}
  */
 function hasRunState(root, directory) {
-  const path = join(directory, 'state.json');
   try {
-    statSync(resolve(root, path));
+    statSync(resolve(root, directory, 'state.json'));
   } catch (error) {
-    if (/** @type {NodeJS.ErrnoException} */ (error).code === 'ENOENT') return false;
-    throw new Error(`${path} cannot be read: ${messageOf(error)}`);
+    return /** @type {NodeJS.ErrnoException} */ (error).code !== 'ENOENT';
   }
   return true;
 }
@@ -3405,18 +3444,6 @@ function runTexts(root, directory) {
     state: readRunFile(root, join(directory, 'state.json')),
     definition: readRunFile(root, join(directory, 'definition.json')),
   };
-}
-
-/**
- * The text of the `heartbeat` of the run at `directory`, from the root, or `undefined` when it has none.
- *
- * @param {string} root
- * @param {string} directory
- * @returns {string | undefined}
- */
-function readHeartbeat(root, directory) {
-  const heartbeat = resolve(root, directory, 'heartbeat');
-  return isRegularFile(heartbeat) ? readFileSync(heartbeat, 'utf-8') : undefined;
 }
 
 /** The flags a resume reads a file of a run with: never through a symbolic link at its name. */
@@ -3480,8 +3507,8 @@ function readRecord(root, run) {
 
 /**
  * The runs of the orchestrator of the project at `root`, each judged at the instant `now`, only those of the unit
- * `number` names when one is given. It reads `.orchestrator/` and nothing else, and refuses a run whose files are not
- * of the form the orchestrator writes.
+ * `number` names when one is given. It reads `.orchestrator/` and nothing else, and gives a run whose files are not
+ * of the form the orchestrator writes, or cannot be read, as faulty.
  *
  * @param {string} root
  * @param {string | undefined} number
@@ -3493,24 +3520,73 @@ export function readRuns(root, number, now) {
   if (!exists(orchestrator)) return [];
   return directoriesOf(orchestrator)
     .filter((unit) => isUnitDirectory(unit) && (number === undefined || unit.startsWith(`${number}-`)))
-    .flatMap((unit) =>
-      runDirectoryNames(root, unit)
-        .map((name) => {
-          const directory = join(ORCHESTRATOR_DIRECTORY, unit, name);
-          const run = runFrom(unit, name, { ...runTexts(root, directory), heartbeat: readHeartbeat(root, directory) });
-          const followed = run.followedName === null ? null : `${run.directory}/${run.followedName}`;
-          return {
-            ...run,
-            state: runStateOf(run, now),
-            followed: followed !== null && isRegularFile(resolve(root, followed)) ? followed : null,
-          };
-        }),
-    );
+    .flatMap((unit) => runDirectoryNames(root, unit).map((name) => listedRun(root, unit, name, now)));
 }
 
 /**
- * Prints the runs of the project, or the JSON document of them, and returns 0. Nothing is printed before every run
- * was read, so that a run that is refused leaves standard output empty.
+ * The run of the directory `name` of the unit directory `unit`, judged at the instant `now`, or the faulty run that
+ * stands for it.
+ *
+ * @param {string} root
+ * @param {string} unit
+ * @param {string} name
+ * @param {number} now
+ * @returns {import('./agentrite-runs.mjs').Listed}
+ */
+function listedRun(root, unit, name, now) {
+  try {
+    return soundRun(root, unit, name, now);
+  } catch (error) {
+    if (error instanceof RunFault) return faultyRun(unit, name, error.message);
+    throw error;
+  }
+}
+
+/**
+ * @param {string} root
+ * @param {string} unit
+ * @param {string} name
+ * @param {number} now
+ * @returns {import('./agentrite-runs.mjs').Sound}
+ */
+function soundRun(root, unit, name, now) {
+  const directory = join(ORCHESTRATOR_DIRECTORY, unit, name);
+  const heartbeat = readOptionalRunFile(root, join(directory, 'heartbeat'));
+  const run = runFrom(unit, name, { ...runTexts(root, directory), heartbeat });
+  const followed = run.followedName === null ? null : `${run.directory}/${run.followedName}`;
+  return {
+    ...run,
+    state: runStateOf(run, now),
+    followed: followed !== null && isRunFile(root, followed) ? followed : null,
+    steps: run.steps === null ? null : listedSteps(run.directory, run.steps, stepFiles(root, run.directory, run.steps)),
+    fault: null,
+  };
+}
+
+/**
+ * The files of the steps of the run at `directory` that are there, by name, each with its text when it is an outcome
+ * file and with the empty string otherwise.
+ *
+ * @param {string} root
+ * @param {string} directory
+ * @param {NonNullable<import('./agentrite-runs.mjs').Run['steps']>} steps
+ * @returns {Map<string, string>}
+ */
+function stepFiles(root, directory, steps) {
+  /** @type {Map<string, string>} */ const found = new Map();
+  for (const { names } of steps) {
+    for (const name of [names.followed, names.response, names.error]) {
+      if (isRunFile(root, `${directory}/${name}`)) found.set(name, '');
+    }
+    const outcome = readOptionalRunFile(root, `${directory}/${names.outcome}`);
+    if (outcome !== undefined) found.set(names.outcome, outcome);
+  }
+  return found;
+}
+
+/**
+ * Prints the runs of the project, or the JSON document of them, and returns 0, also when a run is faulty. Nothing is
+ * printed before every run was read.
  *
  * @param {string} root
  * @param {ReturnType<typeof parseRunsArgs>} parsed

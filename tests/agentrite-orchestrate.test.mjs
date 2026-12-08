@@ -4741,7 +4741,7 @@ test('a resume refuses a latest run of no branch or another, and files not of th
     [
       (context) => writeRun(context, 0, { state: { extra: 1 } }),
       `${STATE}: extra is no key of state.json. state.json holds unit, definition, branch, resumes, at, running, ` +
-        'warnings, group, sessions and ended',
+        'steps, warnings, group, sessions and ended',
     ],
     [
       (context) => writeRun(context, 0, { state: { at: null } }),

@@ -165,14 +165,14 @@ run from before it, and its paragraph on a resume says that the resume's `steps`
 - [x] Assert in the test "a resume reruns the step that stopped the run under its number and keeps the other" of
   `tests/agentrite-orchestrate-group.test.mjs` that the resume's `steps` leaves the kept step out (R1)
 - [x] Commit the tests. Those of `oneLine` pass, and the new and changed tests of the other tasks fail
-- [ ] Add `stepEntry` and `StepEntry` to `scripts/agentrite-orchestrate.mjs`, and write `steps` in `runPrepared` of
+- [x] Add `stepEntry` and `StepEntry` to `scripts/agentrite-orchestrate.mjs`, and write `steps` in `runPrepared` of
   `scripts/agentrite.mjs`, after `running` (R1)
-- [ ] Add `RunFault`, the checks of `steps` and `resumes`, and `steps` in `STATE_PLACE` and `RunState`, to
+- [x] Add `RunFault`, the checks of `steps` and `resumes`, and `steps` in `STATE_PLACE` and `RunState`, to
   `scripts/agentrite-runs.mjs`, and throw `RunFault` from `parseState` and `parseRun` (R2, R3, R4)
-- [ ] Give `runFrom` `resumes` and `steps`, and add `listedSteps` (R2, R3)
-- [ ] Add `faultyRun`, `fault` of a sound run, `faulty` in `Listed`, and `faulty` in `detailOf`, and add `resumes`,
+- [x] Give `runFrom` `resumes` and `steps`, and add `listedSteps` (R2, R3)
+- [x] Add `faultyRun`, `fault` of a sound run, `faulty` in `Listed`, and `faulty` in `detailOf`, and add `resumes`,
   `steps` and `fault` to `runsJson` (R2, R3, R4, R5)
-- [ ] In `scripts/agentrite.mjs`, add `isRunFile` and `readOptionalRunFile`, throw `RunFault` from `readRunFile`, make
+- [x] In `scripts/agentrite.mjs`, add `isRunFile` and `readOptionalRunFile`, throw `RunFault` from `readRunFile`, make
   `readHeartbeat` read by `readOptionalRunFile`, make `hasRunState` refuse nothing, and make `readRuns` read the files
   of each step, give each run its `steps`, and list a run that throws a `RunFault` as faulty. Update the comments of
   `readRuns` and `runs` (R2, R4)
@@ -193,5 +193,5 @@ run from before it, and its paragraph on a resume says that the resume's `steps`
 - [x] `oneLine` taken out of `callLabel`, with its test
 - [x] `stepKeys` taken out of `runFrom`
 - [x] The tests of R1 to R5 and R8, failing but those that pin existing behavior
-- [ ] The orchestrator writes `steps`, and `runs` gives `steps`, `resumes` and `fault` and lists a faulty run
+- [x] The orchestrator writes `steps`, and `runs` gives `steps`, `resumes` and `fault` and lists a faulty run
 - [ ] `COMMANDS.md` and `ORCHESTRATOR.md`

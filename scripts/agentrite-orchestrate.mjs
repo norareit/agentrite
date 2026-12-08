@@ -758,6 +758,19 @@ export function stepKeys({ number, round, step }) {
 }
 
 /**
+ * @typedef {StepKeys & { asked: boolean }} StepEntry A step that started, as `steps` of `state.json` holds it. `asked`
+ *   is true for an ask again.
+ */
+
+/**
+ * @param {Pick<Planned, 'number' | 'round' | 'step' | 'asked'>} planned
+ * @returns {StepEntry}
+ */
+export function stepEntry(planned) {
+  return { ...stepKeys(planned), asked: planned.asked };
+}
+
+/**
  * The line a resume prints first, before its first step: the directory of the run it resumes and the step it reruns,
  * or each step of a group it reruns, apart by `; `.
  *
