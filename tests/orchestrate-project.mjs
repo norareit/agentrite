@@ -8,12 +8,14 @@ import {
   openSync,
   readdirSync,
   readFileSync,
+  rmSync,
   symlinkSync,
   writeFileSync,
 } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { installKit } from './installed-kit.mjs';
+import { skipReason } from './skip-reason.mjs';
 import { temporaryDirectory } from './temporary-directory.mjs';
 
 // What the end-to-end tests of the orchestrator share: a project with the kit installed, an approved unit, and a fake
@@ -94,6 +96,12 @@ exit "$status"
 const script = join(import.meta.dirname, '..', 'scripts', 'agentrite.mjs');
 const SLEEP = spawnSync('sh', ['-c', 'command -v sleep'], { encoding: 'utf-8' }).stdout.trim();
 const GIT = spawnSync('sh', ['-c', 'command -v git'], { encoding: 'utf-8' }).stdout.trim();
+const SCRIPT = spawnSync('sh', ['-c', 'command -v script'], { encoding: 'utf-8' }).stdout.trim();
+// `script` of util-linux, which gives a command a pseudo-terminal of its own. That of BSD and macOS takes other
+// arguments.
+export const TERMINAL_SKIP = spawnSync('script', ['--version'], { encoding: 'utf-8' }).stdout?.includes('util-linux')
+  ? false
+  : skipReason('needs script of util-linux, which the host lacks');
 export const [MV, LN] = ['mv', 'ln'].map((name) =>
   spawnSync('sh', ['-c', `command -v ${name}`], { encoding: 'utf-8' }).stdout.trim(),
 );
@@ -152,6 +160,35 @@ export function project(testContext) {
     const exited = new Promise((settle) => child.on('exit', (status, signal) => settle({ status, signal, stderr })));
     return { child, ended, exited, output: () => stdout, errorOutput: () => stderr };
   };
+  // The command started under a pseudo-terminal, with a promise of how it ended and all that the terminal got, and
+  // its process id. The shell writes its own id and then becomes the command, so that the id is the command's.
+  const inTerminal = (...args) => {
+    const quoted = (word) => `'${word.replaceAll("'", `'\\''`)}'`;
+    const pidPath = join(fakes, 'terminal-pid');
+    rmSync(pidPath, { force: true });
+    const words = [process.execPath, script, ...args].map(quoted).join(' ');
+    const command = `printf '%s\\n' "$$" > ${quoted(pidPath)}; exec ${words}`;
+    const env = { ...options.env, SHELL: '/bin/sh' };
+    const child = spawn(SCRIPT, ['--quiet', '--return', '--command', command, '/dev/null'], { ...options, env });
+    let output = '';
+    child.stdout.on('data', (chunk) => (output += chunk));
+    // A run that never ends fails the test rather than hanging it.
+    const deadline = setTimeout(() => child.kill('SIGKILL'), 60000);
+    // The input stays open until `script` has ended, since `script` would pass its end on to the terminal as an end
+    // of input.
+    const ended = new Promise((settle) =>
+      child.on('close', (status, signal) => {
+        clearTimeout(deadline);
+        child.stdin.end();
+        settle({ status, signal, output });
+      }),
+    );
+    const pid = async () => {
+      for (let tries = 0; tries < 500 && !existsSync(pidPath); tries += 1) await delay(20);
+      return Number(readFileSync(pidPath, 'utf-8'));
+    };
+    return { ended, pid };
+  };
   write('agentrite.json', SETTINGS);
   assert.equal(agentrite('refresh').status, 0);
   write(`changes/${UNIT}/record.md`, APPROVED);
@@ -200,6 +237,7 @@ export function project(testContext) {
     agentriteAt,
     agentriteErrorToFile,
     started,
+    inTerminal,
     answer,
     complains,
     printsOnOwnError,

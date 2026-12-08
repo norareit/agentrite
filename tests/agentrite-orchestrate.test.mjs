@@ -34,6 +34,7 @@ import {
   endError,
   endLine,
   endReport,
+  endState,
   exitStatus,
   followedLine,
   followedText,
@@ -54,6 +55,8 @@ import {
   runName,
   stepFileName,
   stepHead,
+  startedMessage,
+  statusTitle,
   stepLine,
   timedItems,
   variantOf,
@@ -82,6 +85,7 @@ import {
   MINOR,
   MV,
   SETTINGS,
+  TERMINAL_SKIP,
   UNIT,
   UUID,
   claudePrinted,
@@ -5532,4 +5536,294 @@ test('a resume of a run that a failure of its harness stopped reruns the step, n
   assert.equal(result.status, 0, result.stderr);
   assert.deepEqual(startedLines(result.stdout), [`${IMPLEMENTER_ROUND_1}: started`, `${REVIEWER_ROUND_1}: started`]);
   assert.equal(stateOf(context, runOf(1)).ended.error, null);
+});
+
+// 0140: the status of a run, reported to its terminal by OSC 7501, and no control character of an agent printed.
+
+test('the state of an end is done, error for a stop outside the step judgement, and blocked otherwise', async () => {
+  const stopsAtReview = { steps: [{ ...ONE_STEP.steps[0], stopWhen: 'blocking-findings' }] };
+  const limited = { steps: [{ ...ONE_STEP.steps[0], timeoutMinutes: 30 }] };
+  const twice = `${responseOf(DONE)}${responseOf(DONE)}`;
+  const decline = { finding: 'S1', reason: 'No.' };
+  for (const [by, result, state, definition = ONE_STEP] of [
+    ['timeout', TIMED_OUT, 'error', limited],
+    ['harness', { status: 1 }, 'error'],
+    ['none', { response: 'No block.' }, 'error'],
+    ['several', { response: twice }, 'error'],
+    ['malformed', { response: responseOf({ outcome: 'done' }) }, 'error'],
+    ['needs-human', done({ outcome: 'needs-human' }), 'blocked'],
+    ['failed', done({ outcome: 'failed' }), 'blocked'],
+    ['questions', done({ questions: ['Which?'] }), 'blocked'],
+    ['declines', done({ declines: [decline] }), 'blocked'],
+    ['stopWhen', blocked(), 'blocked', stopsAtReview],
+  ]) {
+    const { end } = await runWith(definition, [result]);
+
+    assert.equal(end.by, by);
+    assert.equal(endState(end), state, by);
+  }
+  const complete = await runWith(ONE_STEP, [done()]);
+  assert.equal(endState(complete.end), 'done');
+  const ranOut = await runWith(DEFAULT, [done(), done(), blocked(), done(), blocked(), done(), blocked()]);
+  assert.equal(ranOut.end.kind, 'ran-out');
+  assert.equal(endState(ranOut.end), 'blocked');
+});
+
+test('the message of a step that starts is the line before it without ": started"', () => {
+  const effort = { ...reviewer, step: { ...reviewer.step, effort: 'high' } };
+  const asked = { ...effort, asked: true };
+  const head = 'step 2, round 1 of 3, reviewer, opencode, openai/gpt-6.2-sol, effort high';
+
+  assert.equal(startedMessage(effort), head);
+  assert.equal(startedMessage(asked), `${head}, asked again for its outcome`);
+  for (const planned of [effort, asked]) assert.equal(stepLine(planned), `${startedMessage(planned)}: started`);
+});
+
+test('the title of a report is the unit directory, followed by -- and the variant of a run with one', () => {
+  assert.equal(statusTitle('0081-export', 'opus'), '0081-export--opus');
+  assert.equal(statusTitle('0081-export', null), '0081-export');
+});
+
+test('a followed message and call are printed with their control characters written out, and kept in the file', () => {
+  const message = { kind: 'text', time: undefined, text: 'Red \x1b[31m and \x07\n' };
+  const made = call({ tool: 'Ba\x1bsh', description: 'Do\x1b it' }, undefined);
+
+  assert.equal(followedText(message, '14:03:31'), '14:03:31 Red \\x1b[31m and \\x07');
+  assert.equal(followedText(made, '14:03:31'), dim('14:03:31 → Ba\\x1bsh Do\\x1b it'));
+  assert.equal(JSON.parse(followedLine(message, 'now')).text, message.text);
+  assert.deepEqual(JSON.parse(followedLine(made, 'now')), {
+    time: 'now',
+    kind: 'call',
+    tool: 'Ba\x1bsh',
+    label: 'Do\x1b it',
+  });
+});
+
+const UNSEEN = /[\x00-\x09\x0b-\x1f\x7f-\x9f]/;
+
+test('the report writes out the control characters of every part of an outcome', async () => {
+  const bad = (word) => `${word}\x1b\u009b`;
+  const written = (word) => `${word}\\x1b\\x9b`;
+  const outcome = done({
+    outcome: 'needs-human',
+    summary: bad('summary'),
+    findings: [{ id: bad('id'), blocking: false, summary: bad('finding') }],
+    questions: [bad('question')],
+    declines: [{ finding: bad('declined'), reason: bad('reason') }],
+    afterwards: [bad('after')],
+  });
+  const run = await runWith(ONE_STEP, [outcome]);
+
+  const report = endReport(run.ran, run.end, [run.ran[0]], WHERE);
+
+  for (const line of [
+    `Summary: ${written('summary')}`,
+    `  ${written('id')}: ${written('finding')}`,
+    `  - ${written('question')}`,
+    `  ${written('declined')}: ${written('reason')}`,
+    `    - ${written('after')}`,
+  ]) {
+    assert.ok(report.split('\n').includes(line), `${line}\n${report}`);
+  }
+  assert.doesNotMatch(report, UNSEEN);
+});
+
+test('the report writes out the control characters of a harness error and of the refused calls', async () => {
+  const refused = [call({ tool: 'Wr\x1bite', path: '/a\x1bb' }, undefined)];
+  const lines = await reportOf([done(), { status: 1, errors: ['Bad\x1b and\rmore'], refused }]);
+
+  assert.ok(lines.includes('  Bad\\x1b and\\x0dmore'), lines.join('\n'));
+  assert.ok(lines.includes('  Wr\\x1bite /a\\x1bb'), lines.join('\n'));
+  assert.doesNotMatch(lines.join('\n'), UNSEEN);
+});
+
+test('the report writes out the fault of an outcome, which the line state.json holds keeps', async () => {
+  const run = await runWith(ONE_STEP, [{ response: responseOf({ ...DONE, 'key\u009b': 1 }) }]);
+
+  const report = endReport(run.ran, run.end, run.unfixed, WHERE);
+
+  assert.ok(report.includes('key\\x9b'), report);
+  assert.doesNotMatch(report, UNSEEN);
+  assert.ok(endLine(run.end).includes('key\u009b'), endLine(run.end));
+});
+
+const REPORT = /\x1b\]7501;state=([a-z]+):app=([^:]*):title=([A-Za-z0-9+/=]*):msg=([A-Za-z0-9+/=]*)\x1b\\/g;
+
+// The reports in what a terminal got, in their order, each with where it stood.
+function reportsIn(output) {
+  const text = (encoded) => Buffer.from(encoded, 'base64').toString('utf-8');
+  return [...output.matchAll(REPORT)].map(({ 1: state, 2: app, 3: title, 4: msg, index }) => ({
+    state,
+    app,
+    title: text(title),
+    msg: text(msg),
+    index,
+  }));
+}
+
+const statesAndMessages = (output) => reportsIn(output).map(({ state, msg }) => [state, msg]);
+const lastReport = (output) => statesAndMessages(output).at(-1);
+const endedLineOf = (base, name) => JSON.parse(readFileSync(join(base, name, 'state.json'), 'utf-8')).ended.line;
+
+// A project with the definition `definition` in `run.json`, and the command that runs it.
+function reportingProject(testContext, definition) {
+  const context = project(testContext);
+  context.write('run.json', JSON.stringify(definition));
+  return { ...context, args: ['orchestrate', '0029', '--definition', 'run.json'] };
+}
+
+const COMPLETE_LINE = 'The run ran every item of the definition to its end.';
+const IMPLEMENTER_MESSAGE = 'step 0, implementer, claude, claude-sonnet-5-5';
+
+test(
+  'a run on a terminal reports working at each step and done before its report',
+  { skip: TERMINAL_SKIP },
+  async (t) => {
+    const { inTerminal, answer, args } = reportingProject(t, TWO_STEPS);
+    answer(1, claudePrinted(responseOf(DONE)));
+    answer(2, claudePrinted(responseOf(DONE)));
+
+    const { status, output } = await inTerminal(...args).ended;
+
+    assert.equal(status, 0, output);
+    assert.deepEqual(statesAndMessages(output), [
+      ['working', IMPLEMENTER_MESSAGE],
+      ['working', 'step 1, reviewer, claude, claude-sonnet-5-5'],
+      ['done', COMPLETE_LINE],
+    ]);
+    for (const { app, title } of reportsIn(output)) assert.deepEqual([app, title], ['agentrite', UNIT]);
+    assert.ok(reportsIn(output).at(-1).index < output.indexOf('0  implementer'), output);
+  },
+);
+
+test(
+  'a stop reports blocked with the line of the end, and its resume working and then done',
+  { skip: TERMINAL_SKIP },
+  async (t) => {
+    const { base, inTerminal, answer, args } = reportingProject(t, ONE_STEP);
+    answer(1, claudePrinted(responseOf({ ...DONE, outcome: 'needs-human' })));
+    answer(2, claudePrinted(responseOf(DONE)));
+
+    const stopped = await inTerminal(...args).ended;
+
+    assert.equal(stopped.status, 3, stopped.output);
+    const line = endedLineOf(base, runDirectoryOf(base).name);
+    assert.deepEqual(statesAndMessages(stopped.output), [
+      ['working', IMPLEMENTER_MESSAGE],
+      ['blocked', line],
+    ]);
+    assert.ok(reportsIn(stopped.output).at(-1).index < stopped.output.indexOf('0  implementer'), stopped.output);
+
+    const resumed = await inTerminal(...args, '--resume').ended;
+
+    assert.equal(resumed.status, 0, resumed.output);
+    const rerun = resumed.output.match(/^(step .*): started\r$/m)[1];
+    assert.deepEqual(statesAndMessages(resumed.output), [
+      ['working', rerun],
+      ['done', COMPLETE_LINE],
+    ]);
+  },
+);
+
+test('a run whose harness fails reports error with the line of the end', { skip: TERMINAL_SKIP }, async (t) => {
+  const { base, inTerminal, answer, args } = reportingProject(t, ONE_STEP);
+  answer(1, claudePrinted(responseOf(DONE)), 1);
+
+  const { status, output } = await inTerminal(...args).ended;
+
+  assert.equal(status, 3, output);
+  assert.deepEqual(lastReport(output), ['error', endedLineOf(base, runDirectoryOf(base).name)]);
+});
+
+test(
+  'a step without a block, also when asked again, reports working twice and error',
+  { skip: TERMINAL_SKIP },
+  async (t) => {
+    const { base, inTerminal, answer, args } = reportingProject(t, ONE_STEP);
+    answer(1, claudePrinted('No block.', 'session-1'));
+    answer(2, claudePrinted('No block.', 'session-1'));
+
+    const { status, output } = await inTerminal(...args).ended;
+
+    assert.equal(status, 3, output);
+    assert.deepEqual(statesAndMessages(output), [
+      ['working', IMPLEMENTER_MESSAGE],
+      ['working', 'step 1, implementer, claude, claude-sonnet-5-5, asked again for its outcome'],
+      ['error', endedLineOf(base, runDirectoryOf(base).name)],
+    ]);
+  },
+);
+
+test('a run that ends by an error of the command reports error', { skip: TERMINAL_SKIP }, async (t) => {
+  const { inTerminal, answer, waits, before, args } = reportingProject(t, TWO_STEPS);
+  const outside = temporaryDirectory(t, 'agentrite-outside-');
+  before(
+    1,
+    `for run in .orchestrator/*/*; do "${MV}" "$run" "$FAKE_DIR/away"; "${LN}" -s '${outside}' "$run"; done\n`,
+  );
+  answer(1, claudePrinted(responseOf(DONE)));
+  waits(1, 30);
+
+  const { status, output } = await inTerminal(...args).ended;
+
+  assert.equal(status, 1, output);
+  assert.deepEqual(lastReport(output), ['error', 'The orchestrator ended by an error of its own.']);
+});
+
+test('a run that a signal ends reports clear and ends by the signal', { skip: TERMINAL_SKIP }, async (t) => {
+  const { inTerminal, waits, pidOf, args } = reportingProject(t, ONE_STEP);
+  waits(1, 60);
+  const run = inTerminal(...args);
+  const harness = await pidOf(1);
+
+  process.kill(await run.pid(), 'SIGTERM');
+
+  const { status, output } = await run.ended;
+  // `script` gives a command that a signal ended the status 128 and the number of the signal.
+  assert.equal(status, 128 + 15, output);
+  assert.deepEqual(statesAndMessages(output), [
+    ['working', IMPLEMENTER_MESSAGE],
+    ['clear', 'The run was ended by SIGTERM.'],
+  ]);
+  assert.ok(await gone(harness), `the harness ${harness} is left`);
+});
+
+test('a run the command refuses reports nothing', { skip: TERMINAL_SKIP }, async (t) => {
+  const { write, inTerminal, args } = reportingProject(t, ONE_STEP);
+  write(`changes/${UNIT}/record.md`, APPROVED.replace('status: approved', 'status: draft'));
+
+  const { status, output } = await inTerminal(...args).ended;
+
+  assert.equal(status, 1, output);
+  assert.ok(!output.includes('\x1b]7501'), output);
+});
+
+test('a run whose output is a pipe reports nothing, whether it ends or stops', (t) => {
+  for (const [outcome, status] of [
+    ['done', 0],
+    ['needs-human', 3],
+  ]) {
+    const { agentrite, answer, args } = reportingProject(t, ONE_STEP);
+    answer(1, claudePrinted(responseOf({ ...DONE, outcome })));
+
+    const result = agentrite(...args);
+
+    assert.equal(result.status, status, result.stderr);
+    assert.ok(!result.stdout.includes('\x1b]7501'), result.stdout);
+  }
+});
+
+test('a run with --follow on a pipe writes out the control characters and keeps them in its files', (t) => {
+  const { base, read, agentrite, answer, args } = reportingProject(t, ONE_STEP);
+  answer(1, claudePrinted(`Colour \x1b[32m\n\n${responseOf({ ...DONE, summary: 'Red \x1b[31m' })}`));
+
+  const result = agentrite(...args, '--follow');
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.ok(result.stdout.includes('Colour \\x1b[32m'), result.stdout);
+  assert.ok(result.stdout.includes('Summary: Red \\x1b[31m'), result.stdout);
+  assert.ok(!result.stdout.includes('\x1b'), result.stdout);
+  const run = runDirectoryOf(base).name;
+  assert.equal(JSON.parse(read(`${run}/00-implementer.outcome.json`)).summary, 'Red \x1b[31m');
+  assert.ok(JSON.parse(read(`${run}/00-implementer.followed.jsonl`).split('\n')[0]).text.includes('\x1b[32m'));
 });

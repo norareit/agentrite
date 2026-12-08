@@ -83,6 +83,7 @@ test('package.json keeps the one command and the files the package holds', () =>
     'scripts/agentrite-outcome.mjs',
     'scripts/agentrite-headless.mjs',
     'scripts/agentrite-orchestrate.mjs',
+    'scripts/agentrite-terminal.mjs',
     'scripts/agentrite-instructions.mjs',
     'scripts/agentrite-roles.mjs',
     'scripts/agentrite-harness.mjs',

@@ -95,7 +95,7 @@ found in it as they were written.
 
 ## Tasks
 
-- [ ] 1. Add `tests/agentrite-terminal.test.mjs` (R2, R9, R11):
+- [x] 1. Add `tests/agentrite-terminal.test.mjs` (R2, R9, R11):
     * `statusReport('working', '0029-x', 'step 0, planner, claude, claude-opus-5-5: x')` equals the exact string
       `\x1b]7501;state=working:app=agentrite:title=<base64>:msg=<base64>\x1b\\`, with the base64 computed in the
       test by `Buffer`, and its fields in that order
@@ -107,7 +107,7 @@ found in it as they were written.
       U+009F as `\x` with two lowercase digits, checked for all of them in a loop, as U+001B as `\x1b` and U+009B as
       `\x9b`; keeps the line feed and the tab; keeps `é`, U+00A0 and a character outside the BMP; and gives its own
       output back unchanged
-- [ ] 2. In `tests/agentrite-orchestrate.test.mjs`, add unit tests (R2, R3, R4, R5, R9, R11):
+- [x] 2. In `tests/agentrite-orchestrate.test.mjs`, add unit tests (R2, R3, R4, R5, R9, R11):
     * `endState` of `complete` is `done`; of a stop by each of `timeout`, `harness`, `none`, `several` and
       `malformed` is `error`; of a stop by each of `needs-human`, `failed`, `questions`, `declines` and `stopWhen`,
       and of `ran-out`, is `blocked`. Build the ends with the helpers the file has for `endLine`
@@ -126,11 +126,11 @@ found in it as they were written.
       calls whose tool and label hold ESC, gives them escaped, the carriage return as `\x0d`
     * `endReport` of a stop by `malformed` whose fault holds U+009B gives it as `\x9b` in the line that says how the
       run ended, while `endLine` of the same end keeps it, since that line is what `state.json` holds
-- [ ] 3. In `tests/agentrite-tree-check.test.mjs`, add a test that `warningText` of a commit whose subject holds ESC
+- [x] 3. In `tests/agentrite-tree-check.test.mjs`, add a test that `warningText` of a commit whose subject holds ESC
   and of a path that holds U+009B gives them escaped, and that `warningOf` keeps them as they were (R9, R11)
-- [ ] 4. In `tests/package-documents.test.mjs`, add `scripts/agentrite-terminal.mjs` to the expected `files`, after
+- [x] 4. In `tests/package-documents.test.mjs`, add `scripts/agentrite-terminal.mjs` to the expected `files`, after
   `scripts/agentrite-orchestrate.mjs` (R1)
-- [ ] 5. In `tests/orchestrate-project.mjs`, add to what `project` returns `inTerminal(...args)`, which runs the
+- [x] 5. In `tests/orchestrate-project.mjs`, add to what `project` returns `inTerminal(...args)`, which runs the
   command with those arguments under `script --quiet --return --command <command> /dev/null`, with the project's
   environment and `SHELL=/bin/sh`, the path of `script` looked up on the test's own `PATH` as `SLEEP` and `GIT` are.
   The command is a line of `sh` that writes `$$` to `terminal-pid` of `FAKE_DIR` and then `exec`s node with the
@@ -139,7 +139,7 @@ found in it as they were written.
   gives a promise of `{ status, signal, output }`, with `output` all that `script` printed, and the process id read
   from `terminal-pid` once the file is there. Export the skip of a host without `script` of util-linux from the same
   file, with the reason of `tests/agentrite-run.test.mjs` (R11)
-- [ ] 6. In `tests/agentrite-orchestrate.test.mjs`, add the end-to-end tests, each with the skip of task 5, and a
+- [x] 6. In `tests/agentrite-orchestrate.test.mjs`, add the end-to-end tests, each with the skip of task 5, and a
   helper that gives the reports found in an output, each decoded to its state, app, title and msg, in their order
   (R1, R3 to R8, R11):
     * a definition of two steps whose steps give done, run under the terminal: it exits 0 and the reports are, in
@@ -163,7 +163,7 @@ found in it as they were written.
       `\x1b]7501`, nor does that of a run that stops
     * a run with `--follow` on a pipe whose step's text message and outcome summary hold ESC: its standard output
       holds them as `\x1b` written out, and the step's `outcome.json` and followed file keep the character (R9)
-- [ ] 7. Run the suite. The tests of tasks 1, 2, 3, 4 and 6 fail, those of task 1 and those that import the new
+- [x] 7. Run the suite. The tests of tasks 1, 2, 3, 4 and 6 fail, those of task 1 and those that import the new
   functions for want of them, and every other test passes. Commit the tests (R11)
 - [ ] 8. Add `scripts/agentrite-terminal.mjs` with `statusReport` and `visibleText` as the approach gives them, each
   with a JSDoc that names the protocol and the rule of R9, and add it to `files` in `package.json` (R1, R2, R9)
@@ -209,6 +209,6 @@ found in it as they were written.
 
 ## Commit Points
 
-- [ ] After task 7: the tests, before the code they cover
+- [x] After task 7: the tests, before the code they cover
 - [ ] After task 11: the module, the reports and the escape
 - [ ] After task 15: the documents

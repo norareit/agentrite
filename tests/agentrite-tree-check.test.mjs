@@ -98,3 +98,17 @@ test('the frame is an opening rule of 80 characters, the text and a closing rule
   const paint = (line) => `\x1b[1;33m${line}\x1b[0m`;
   assert.equal(colored, `${[opening, 'one', '!'.repeat(80)].map(paint).join('\n')}\n`);
 });
+
+// 0140 R9: the subjects and paths of a warning were written by the agents of the steps.
+
+test('the warning writes the control characters of a subject and a path out, and the item kept holds them', () => {
+  const warning = warningOf([0, 1], { commits: [commit('c1', ['x'], 'Bad \x1b[31m')], paths: ['p\x9bq'] });
+
+  const text = warningText(warning, new Map([[0, 'reviewer'], [1, 'reviewer']]));
+
+  assert.ok(text.includes('  c1 Bad \\x1b[31m'), text);
+  assert.ok(text.includes('  p\\x9bq'), text);
+  assert.doesNotMatch(text, /[\x1b\x9b]/);
+  assert.deepEqual(warning.commits, ['c1 Bad \x1b[31m']);
+  assert.deepEqual(warning.paths, ['p\x9bq']);
+});
