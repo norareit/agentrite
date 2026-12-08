@@ -90,5 +90,10 @@ timestamp: 2026-12-08T13:53:42Z
   delta review from `8f2f7315`. Returned no findings. The findings are in
   `.reviews/0142-runs-gives-the-steps-of-a-run/review-2026-12-08T172407Z-google-gemini-4-neon.md`. Did not verify the 37
   skipped tests in the sandbox, the Node 22.23.5 nested-value run, the TypeScript compiler check, or the Herdr front end
+- 2026-12-08T17:25:12Z [Claude Code, anthropic/claude-sonnet-5-5] as the review-merger, merged the reviews of the unit
+  at `99f4ab90` into one. Returned no findings. Blocking findings: none. The merged review is
+  `.reviews/0142-runs-gives-the-steps-of-a-run/merged-2026-12-08T172512Z-anthropic-claude-sonnet-5-5.md`, of the source
+  reviews `review-2026-12-08T172035Z-openai-gpt-6.2-sol.md` and `review-2026-12-08T172407Z-google-gemini-4-neon.md`. No
+  source review was left out
 
 ## Amendments
