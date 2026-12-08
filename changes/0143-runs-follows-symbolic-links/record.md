@@ -67,5 +67,9 @@ timestamp: 2026-12-08T14:08:46Z
   definition of the orchestrator: its test, in 064233c1, failed there on a descriptor left open and passes with the fix
   of c4064d8e. `node --test tests/*.test.mjs` reported on the tree of c4064d8e 2709 tests, 2672 passed, 37 skipped and
   none failed, on Linux only
+- 2026-12-08T21:32:31Z [OpenCode, openai/gpt-6.2-sol] as the reviewer, reviewed the unit at `237761e9` for merging as a
+  delta review from `1edf45fa`. Returned no findings. The findings are in
+  `.reviews/0143-runs-follows-symbolic-links/review-2026-12-08T213211Z-openai-gpt-6.2-sol.md`. Did not check macOS or
+  rerun the pre-fix cases other than the failed descriptor check
 
 ## Amendments
