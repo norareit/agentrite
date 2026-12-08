@@ -126,5 +126,9 @@ timestamp: 2026-12-07T20:53:08Z
   `.reviews/0141-a-junie-step-reaches-the-orchestrator-from-a-terminal/merged-2026-12-08T004838Z-anthropic-claude-sonnet-5-5.md`,
   of the source reviews `review-2026-12-08T004313Z-openai-gpt-6.2-sol.md` and
   `review-2026-12-08T004734Z-google-gemini-4-neon.md`. Left none out
+- 2026-12-08T09:59:38Z [Claude Code, anthropic/claude-opus-5-5] as the implementer, fixed `P2` of
+  `merged-2026-12-08T004838Z-anthropic-claude-sonnet-5-5.md`: the Approach of `plan.md` and its task of the bounded wait
+  for the standard error pipe now say that the bounded time starts again while the relay holds the stream back, as the
+  task of `S3` built it. Changed only `plan.md`
 
 ## Amendments

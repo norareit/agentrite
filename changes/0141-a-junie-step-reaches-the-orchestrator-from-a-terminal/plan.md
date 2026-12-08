@@ -15,7 +15,9 @@ of its own.
 
 A step ends once its process has exited and its standard output has closed, and not at `child.on('close')`, which would
 wait for the standard error pipe too, however long a process the harness left holds it. That pipe is given a short
-bounded time to close, and the step then waits until what was written to the command's standard error has been taken,
+bounded time to close, which starts again for as long as the relay holds the stream back because the command's
+standard error has not taken what was written, and the step then waits until what was written to the command's standard
+error has been taken,
 since the command exits by `process.exit`, which drops what is still queued (R2, R4).
 
 R3 follows from R1 by the cause the spec states, and is proven in a test by a fake Junie that behaves as the real one
@@ -102,7 +104,8 @@ json.` A step that timed out is judged `timeout` before `none`, so its line is u
   stays unchanged (R1, R2, R4)
 - [x] In `runGrouped`, split the lines of a step of a group as `latin1`, which keeps every byte (R2)
 - [x] In `runGrouped`, do not wait for the end of standard error to end a step: once the process has exited and standard
-  output has closed, wait for it for a short bounded time only, then write what is kept of an unfinished line, and go
+  output has closed, wait for it for a short bounded time only, which the task of `S3` below starts again while the
+  stream is held back, then write what is kept of an unfinished line, and go
   on relaying what a process left behind prints without that pipe keeping the command running. `end` of `lineSplitter`
   drops the rest it returns, so that it is written once (R2, R4)
 - [x] Update the doc comments of `runGrouped` and `runStep`: the harness's standard error is a pipe whose lines are
