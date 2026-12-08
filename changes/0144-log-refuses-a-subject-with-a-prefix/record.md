@@ -25,5 +25,9 @@ timestamp: 2026-12-08T14:47:20Z
   `npm run check-changes` passed there. In a scratch clone with `node_modules` linked in, the working tree's `log`
   committed `feature-0144 Log` for a subject with the own prefix, and for `feature-0143 Log` exited 2 with `HEAD`
   unchanged and nothing changed but the untracked link. The status stays `in-progress` for review
+- 2026-12-08T22:04:12Z [OpenCode, openai/gpt-6.2-sol] as the reviewer, reviewed the unit at `13e4ce32` for merging in
+  full. Returned `S1`, `P1` and `C1`. The findings are in
+  `.reviews/0144-log-refuses-a-subject-with-a-prefix/review-2026-12-08T220338Z-openai-gpt-6.2-sol.md`. Did not verify
+  the 37 cases skipped by npm test.
 
 ## Amendments
