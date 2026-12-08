@@ -39,7 +39,7 @@ names the prefix given and the unit's own, and says that the command adds the ow
 
 ## Tasks
 
-- [ ] In `tests/agentrite-log.test.mjs`, rewrite the test `logMessage is the prefix of the unit commits, a space and the
+- [x] In `tests/agentrite-log.test.mjs`, rewrite the test `logMessage is the prefix of the unit commits, a space and the
   subject` to expect `{ message: ... }` for its three cases, and add unit tests of `logMessage` on the feature `0140-x`
   for each case of R6, asserting the whole value returned (R1, R2, R3, R4, R6):
     - `feature-0140 Record the decision` and `feature-0140   Record the decision` give
@@ -52,23 +52,23 @@ names the prefix given and the unit's own, and says that the command adds the ow
       `feature-0140 task-0139 Record` with `feature-0140` and `task-0139`
     - `Record the merge of feature-0140`, `feature-0140: Record`, `Feature-0140 Record` and `Record the decision` give
       `{ message: 'feature-0140 <the subject as given>' }`
-- [ ] In the same file, add an end-to-end test that runs `log` on the fixture's feature `0010` with
+- [x] In the same file, add an end-to-end test that runs `log` on the fixture's feature `0010` with
   `--message 'feature-0010 Log the work'`, and asserts exit status 0, the line of success naming
   `feature-0010 Log the work`, and `feature-0010 Log the work` as the message of `HEAD` (R1, R6)
-- [ ] Add an end-to-end test that runs `log` with `--message 'feature-0009 Log the work'`, and asserts exit status 2, a
+- [x] Add an end-to-end test that runs `log` with `--message 'feature-0009 Log the work'`, and asserts exit status 2, a
   standard error that holds `feature-0009`, `feature-0010` and `LOG_FORM`, and `HEAD`, `git status --porcelain`, the
   index's `record.md` by `git show :<record>` and the working `record.md` as they were before the call (R2, R6)
-- [ ] Commit the tests, of which the new and rewritten tests of `logMessage` and the first end-to-end test fail
-- [ ] In `scripts/agentrite-log.mjs`, make `logMessage` decide as the approach says, returning
+- [x] Commit the tests, of which the new and rewritten tests of `logMessage` and the first end-to-end test fail
+- [x] In `scripts/agentrite-log.mjs`, make `logMessage` decide as the approach says, returning
   `{ message: string } | { refusal: string }`, with the pattern and the closing sentence as module constants, and its
   JSDoc saying what it returns (R1, R2, R3, R4)
-- [ ] In `log` of `scripts/agentrite.mjs`, call `logMessage` directly after `logRefusal`, and only when `message` is
+- [x] In `log` of `scripts/agentrite.mjs`, call `logMessage` directly after `logRefusal`, and only when `message` is
   given. On a refusal print `${refusal}\n${LOG_FORM}` with `console.error` and return 2 from the work under the lock,
   before `logEntry`; return what `underRecordLock` returns, 0 on the paths that log. Commit with the `message` of the
   value returned (R1, R2, R3)
-- [ ] Run `npm test` and see every test pass
-- [ ] Commit the code
-- [ ] In `COMMANDS.md`, section "agentrite log" (R5):
+- [x] Run `npm test` and see every test pass
+- [x] Commit the code
+- [x] In `COMMANDS.md`, section "agentrite log" (R5):
     - in the paragraph that begins `With --message`, after the sentence that gives the message, add that a subject
       that opens with the unit's own prefix, followed by a space or nothing, is committed with the prefix once: the
       command removes it and the spaces after it, and the line of success shows the message committed
@@ -78,19 +78,19 @@ names the prefix given and the unit's own, and says that the command adds the ow
       for the record
     - in the table of options, the row of `--message` says that the subject is given without the prefix, which the
       command adds, and that the unit's own prefix at its start is removed. Keep `Not with --no-commit`
-- [ ] Run `npx agentrite wrap` on `COMMANDS.md` and on the unit's documents, and commit them
+- [x] Run `npx agentrite wrap` on `COMMANDS.md` and on the unit's documents, and commit them
 
 ## Verification
 
-- [ ] `npm test` passes
-- [ ] `npm run check-changes` passes
-- [ ] `npx agentrite wrap --check COMMANDS.md changes/0144-log-refuses-a-subject-with-a-prefix/*.md` passes
-- [ ] On the unit's branch, in a scratch clone, `npx agentrite log <unit> ... --message '<own prefix> Log'` commits
+- [x] `npm test` passes
+- [x] `npm run check-changes` passes
+- [x] `npx agentrite wrap --check COMMANDS.md changes/0144-log-refuses-a-subject-with-a-prefix/*.md` passes
+- [x] On the unit's branch, in a scratch clone, `npx agentrite log <unit> ... --message '<own prefix> Log'` commits
   `<own prefix> Log`, and with another unit's prefix it exits 2 and leaves `git status` empty
 
 ## Commit Points
 
-- [ ] `feature-0144 Test the prefix of a subject given to log`: the unit and end-to-end tests, before the code
-- [ ] `feature-0144 Remove the unit's own prefix from a subject given to log`: `scripts/agentrite-log.mjs` and
+- [x] `feature-0144 Test the prefix of a subject given to log`: the unit and end-to-end tests, before the code
+- [x] `feature-0144 Remove the unit's own prefix from a subject given to log`: `scripts/agentrite-log.mjs` and
   `scripts/agentrite.mjs`
-- [ ] `feature-0144 Describe the prefix of a subject in COMMANDS.md`: `COMMANDS.md`
+- [x] `feature-0144 Describe the prefix of a subject in COMMANDS.md`: `COMMANDS.md`

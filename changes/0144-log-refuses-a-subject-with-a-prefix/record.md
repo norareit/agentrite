@@ -18,5 +18,12 @@ timestamp: 2026-12-08T14:47:20Z
   `approved`
 - 2026-12-08T21:55:13Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, began the work. The status is
   `in-progress`
+- 2026-12-08T21:58:52Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, built the plan. At `cfedfff3`, the
+  commit of the tests before the code, `tests/agentrite-log.test.mjs` reported 37 passing and 8 failing: the 6 tests of
+  `logMessage` and both new end-to-end tests, the one of another unit's prefix also failing there though the plan named
+  only the first. `npm test` on the tree of `e6db9306` reported 2679 passing, 0 failing and 37 skipped, and
+  `npm run check-changes` passed there. In a scratch clone with `node_modules` linked in, the working tree's `log`
+  committed `feature-0144 Log` for a subject with the own prefix, and for `feature-0143 Log` exited 2 with `HEAD`
+  unchanged and nothing changed but the untracked link. The status stays `in-progress` for review
 
 ## Amendments
