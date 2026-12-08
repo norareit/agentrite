@@ -41,5 +41,13 @@ timestamp: 2026-12-07T20:20:33Z
   `.reviews/0140-report-run-status-to-the-terminal/merged-2026-12-08T135931Z-anthropic-claude-sonnet-5-5.md`, of the
   source reviews `review-2026-12-08T135133Z-openai-gpt-6.2-sol.md` and
   `review-2026-12-08T135816Z-google-gemini-4-neon.md`. No source review was left out
+- 2026-12-08T14:05:42Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, fixed `S1`, `S2`, `S3`, `P1`, `C1`
+  and `C2` of the merged review of `dc809c2e`, each accepted by the definition of the orchestrator, and added tasks 16
+  to 20 to the plan for them. The four tests of `S1` to `S3` failed before the fixes, run on the tree committed as
+  `6c0ee6f2`. For `S2` the `error` report is written at the exit of the process rather than by routing callback errors
+  into the run's promise, so an error a callback throws still ends the command without ending the step that runs, as
+  before this unit. No test makes the building of the end report fail. On `c869d165`, `npm test` reported 2620 passed, 0
+  failed and 37 skipped, and `npm run check-changes` passed. Seen on the way and left unchanged: a time of an OpenCode
+  event that no date holds ends the command by an error
 
 ## Amendments
