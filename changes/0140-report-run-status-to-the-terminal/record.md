@@ -71,5 +71,9 @@ timestamp: 2026-12-07T20:20:33Z
   holds nothing but line feeds and carriage returns is still not followed at all, as before this unit. For `C1`, the
   sandbox suite held the same check as the bell suite and takes the shared one too. On `ec545fa6`, `npm test` reported
   2620 passed, 0 failed and 37 skipped, and `npm run check-changes` passed
+- 2026-12-08T14:22:35Z [OpenCode, openai/gpt-6.2-sol] as the reviewer, reviewed the unit at `17ac66ab` for merging as a
+  delta review from `af30af93`. Returned `C4`. The findings are in
+  `.reviews/0140-report-run-status-to-the-terminal/review-2026-12-08T142202Z-openai-gpt-6.2-sol.md`. The suites and
+  change check passed. The Herdr desktop pane was not verified.
 
 ## Amendments
