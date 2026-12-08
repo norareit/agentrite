@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { chmodSync, mkdirSync, readFileSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import fs, { chmodSync, mkdirSync, readFileSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { syncBuiltinESMExports } from 'node:module';
 import { createServer } from 'node:net';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
+import { pathToFileURL } from 'node:url';
 import { parseDefinition } from '../scripts/agentrite-definition.mjs';
 import { readOutcomeText } from '../scripts/agentrite-outcome.mjs';
 import {
@@ -922,12 +924,12 @@ const CANNOT_TAKE_PERMISSION = process.getuid?.() === 0 ? 'root reads a file wit
 
 // A project with a sound run, and a later run written with `options` and then broken by `breakRun`, which takes the
 // path of a file of it. Gives the two runs, the faulty one first as the latest, and the path of its directory.
-function besideASoundRun(testContext, options = {}, breakRun = () => {}) {
+function besideASoundRun(testContext, options = {}, breakRun = () => {}, reader = readRuns) {
   const root = temporaryDirectory(testContext, 'agentrite-runs-');
   writeRun(root, '0029-x', SOUND);
   writeRun(root, '0029-x', INSTANT, options);
   breakRun((file) => join(root, DIRECTORY, file));
-  const [faulty, sound] = selectRuns(readRuns(root, undefined, NOW), 0).runs;
+  const [faulty, sound] = selectRuns(reader(root, undefined, NOW), 0).runs;
   assert.deepEqual([sound.run, sound.state, sound.fault], [SOUND, 'stale', null]);
   return faulty;
 }
@@ -1093,6 +1095,26 @@ function makePipe(path) {
   assert.equal(spawnSync('mkfifo', [path]).status, 0);
 }
 
+// How long a read of a run may take before a test takes it to be waiting for a named pipe.
+const DEADLINE = 30_000;
+
+// `readRuns` in a process of its own: a read that waits for a pipe blocks the process that makes it, which no timeout
+// of a test can end.
+function readRunsApart(root, number, now) {
+  const program = `
+    import { readRuns } from ${JSON.stringify(pathToFileURL(script).href)};
+    const [root, now] = process.argv.slice(1);
+    process.stdout.write(JSON.stringify(readRuns(root, undefined, Number(now))));
+  `;
+  assert.equal(number, undefined);
+  const result = spawnSync(process.execPath, ['--input-type=module', '--eval', program, root, String(now)], {
+    encoding: 'utf-8',
+    timeout: DEADLINE,
+  });
+  assert.equal(result.status, 0, result.error?.message ?? result.stderr);
+  return JSON.parse(result.stdout);
+}
+
 // Gives the path of a socket, to be renamed to where a test wants one: the path a socket is bound at has a low limit
 // of length, which that of a file of a run may pass.
 async function socketToMove(testContext) {
@@ -1133,7 +1155,7 @@ test('readRuns lists a run whose state.json is a dangling symbolic link as fault
 });
 
 test('readRuns lists a run whose state.json is a named pipe as faulty, without waiting for it', (testContext) => {
-  const run = besideASoundRun(testContext, {}, (path) => makePipe(path('state.json')));
+  const run = besideASoundRun(testContext, {}, (path) => makePipe(path('state.json')), readRunsApart);
 
   assert.equal(run.fault, `${DIRECTORY}/state.json${NO_REGULAR_FILE}`);
 });
@@ -1157,7 +1179,7 @@ test('readRuns reads a symbolic link at heartbeat as no heartbeat', (testContext
 });
 
 test('readRuns reads a named pipe at heartbeat as no heartbeat', (testContext) => {
-  assertNoHeartbeat(besideASoundRun(testContext, {}, (path) => makePipe(path('heartbeat'))));
+  assertNoHeartbeat(besideASoundRun(testContext, {}, (path) => makePipe(path('heartbeat')), readRunsApart));
 });
 
 test('readRuns reads a socket at heartbeat as no heartbeat', async (testContext) => {
@@ -1185,6 +1207,29 @@ test('readRuns reads a symbolic link at each file of a step of steps as no such 
   assert.deepEqual(run.steps, [{ ...ENTRY, followed: null, outcome: null, response: null, error: null }]);
 });
 
+test('readRuns leaves no file of a run open when the check of what it opened fails', (testContext) => {
+  const opened = [];
+  const failing = testContext.mock.method(fs, 'fstatSync', (descriptor) => {
+    opened.push(descriptor);
+    throw new Error('no status');
+  });
+  const restore = () => {
+    failing.mock.restore();
+    syncBuiltinESMExports();
+  };
+  testContext.after(restore);
+  syncBuiltinESMExports();
+  const root = temporaryDirectory(testContext, 'agentrite-runs-');
+  writeRun(root, '0029-x', INSTANT);
+
+  const [run] = readRuns(root, undefined, NOW);
+  restore();
+
+  assert.equal(run.state, 'faulty');
+  assert.notEqual(opened.length, 0);
+  for (const descriptor of opened) assert.throws(() => fs.fstatSync(descriptor), { code: 'EBADF' });
+});
+
 // The role of the only step of a definition, and where from the run's directory the followed file it names is.
 const ROLES_OUTSIDE = [
   ['sub/shared', '00-sub/shared.followed.jsonl'],
@@ -1208,7 +1253,7 @@ for (const [role, followed] of ROLES_OUTSIDE) {
 // R26: the command, run in a directory with no agentrite.json, no changes/ and no git repository
 
 function runsCommand(root, ...args) {
-  return spawnSync(process.execPath, [script, 'runs', ...args], { cwd: root, encoding: 'utf-8' });
+  return spawnSync(process.execPath, [script, 'runs', ...args], { cwd: root, encoding: 'utf-8', timeout: DEADLINE });
 }
 
 function projectOfRuns(testContext) {
@@ -1365,16 +1410,27 @@ test('the command reads links and a named pipe at files a run may lack as missin
   assertAllMissing();
 });
 
-test('the command gives followed null for a role that holds /, whatever is at the name it makes', (testContext) => {
-  const [role, followed] = ROLES_OUTSIDE[0];
-  const options = { state: stateText({ at: FIRST_AT }), definition: definitionOfRole(role) };
-  const { root, path } = projectOfOneRun(testContext, options);
-  mkdirSync(dirname(path(followed)), { recursive: true });
-  writeFileSync(path(followed), '');
+test('the command lists a run whose state.json is a named pipe as faulty, without waiting for it', (testContext) => {
+  const { root, path } = projectOfOneRun(testContext);
+  makePipe(path('state.json'));
 
-  const result = runsCommand(root, '--json');
+  const result = runsCommand(root);
 
-  assert.equal(result.status, 0, result.stderr);
-  const [run] = JSON.parse(result.stdout).runs;
-  assert.deepEqual([run.step.role, run.followed], [role, null]);
+  assert.equal(result.status, 0, result.error?.message ?? result.stderr);
+  assert.equal(result.stdout, `${INSTANT}  0029  faulty  ${DIRECTORY}/state.json${NO_REGULAR_FILE}\n`);
 });
+
+for (const [role, followed] of ROLES_OUTSIDE) {
+  test(`the command gives followed null for the role ${role}, whatever is at the name it makes`, (testContext) => {
+    const options = { state: stateText({ at: FIRST_AT }), definition: definitionOfRole(role) };
+    const { root, path } = projectOfOneRun(testContext, options);
+    mkdirSync(dirname(path(followed)), { recursive: true });
+    writeFileSync(path(followed), '');
+
+    const result = runsCommand(root, '--json');
+
+    assert.equal(result.status, 0, result.stderr);
+    const [run] = JSON.parse(result.stdout).runs;
+    assert.deepEqual([run.step.role, run.followed], [role, null]);
+  });
+}
