@@ -151,7 +151,7 @@ end-to-end test of the admission it extends. The existing suite, Docker tests in
 - [x] 13. In `SANDBOX.md`: state the condition of the `ufw` rule for `172.16.0.0/12` directly before it, in both places,
   with the rule by subnet for the other cases (`S1`); give the causes of the two warnings in the entry as likely ones
   (`S2`); take the hang and its cause out of "The host's firewall" (`S3`); name the `/20` ranges (`P1`)
-- [ ] 14. Log in `record.md` the outcome of each finding, and when the committed status changed (`P2`)
+- [x] 14. Log in `record.md` the outcome of each finding, and when the committed status changed (`P2`)
 
 ## Verification
 

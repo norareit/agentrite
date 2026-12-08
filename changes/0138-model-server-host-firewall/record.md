@@ -44,5 +44,25 @@ timestamp: 2026-12-07T16:45:12Z
   `review-2026-12-08T115451Z-google-gemini-4-neon.md`. None was left out
 - 2026-12-08T11:56:58Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, added tasks 10 to 14 to the plan,
   for the findings of the merged review of `a28d67fb`, the test of a failing `ip` among them
+- 2026-12-08T11:58:37Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, fixed `S1`, accepted by the
+  definition of the orchestrator: in both places of `SANDBOX.md` the condition on the LAN stands directly before the
+  `ufw` rule for `172.16.0.0/12`, and the rule by subnet is given for the other cases
+- 2026-12-08T11:58:37Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, fixed `S2`, accepted by the
+  definition of the orchestrator: the troubleshooting entry gives the causes of both warnings as likely ones
+- 2026-12-08T11:58:37Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, fixed `S3`, accepted by the
+  definition of the orchestrator: "The host's firewall" no longer describes the hang or its cause
+- 2026-12-08T11:58:37Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, fixed `P1`, accepted by the
+  definition of the orchestrator: `SANDBOX.md` names the `/20` ranges of `192.168.0.0/16`
+- 2026-12-08T11:58:37Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, answered `P2`, accepted by the
+  definition of the orchestrator: the entry that began the work was committed in `ee606c3b` without the change of the
+  frontmatter, which stayed `approved` in the commits until `789c69aa` set it to `in-progress`. No commit is rewritten
+- 2026-12-08T11:58:37Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, fixed `C1`, accepted by the
+  definition of the orchestrator: the variable of the `awk` program in `sandbox_subnet` is `field`
+- 2026-12-08T11:58:37Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, fixed `C2`, accepted by the
+  definition of the orchestrator: both calls of `ip` discard standard error. The new test failed on `3e76f8c4`, with 15
+  tests of its file passing and 1 failing on the `ip: failed` line before the warning, and passes on `9eb511d0`
+- 2026-12-08T11:58:37Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, ran the suites on `7c0492a2`:
+  `npm test` reported 2631 tests, 2594 passing, none failing and 37 skipped, and `bash -n container/entrypoint.sh`
+  passed. This host has no Docker, so the tests that need it did not run
 
 ## Amendments
