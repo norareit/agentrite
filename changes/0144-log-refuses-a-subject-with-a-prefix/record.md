@@ -61,5 +61,10 @@ timestamp: 2026-12-08T14:47:20Z
   delta review from `13e4ce32`. Returned `P2`. The findings are in
   `.reviews/0144-log-refuses-a-subject-with-a-prefix/review-2026-12-08T221356Z-google-gemini-4-neon.md`. Did not verify
   the 37 environment-dependent tests skipped in this sandbox, none of which are in `tests/agentrite-log.test.mjs`
+- 2026-12-08T22:15:11Z [Claude Code, anthropic/claude-sonnet-5-5] as the review-merger, merged the reviews of the unit
+  at `4f5d3967` into one. Returned `P2`, with `S1`, `P1` and `C1` corrected. Blocking findings: none. The merged review
+  is `.reviews/0144-log-refuses-a-subject-with-a-prefix/merged-2026-12-08T221511Z-anthropic-claude-sonnet-5-5.md`, of
+  the source reviews `review-2026-12-08T221136Z-openai-gpt-6.2-sol.md` and
+  `review-2026-12-08T221356Z-google-gemini-4-neon.md`. Left out no source review
 
 ## Amendments
