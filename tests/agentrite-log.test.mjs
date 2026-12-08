@@ -112,9 +112,62 @@ test('logRefusal refuses a frozen unit, naming its status and saying that an ent
 });
 
 test('logMessage is the prefix of the unit commits, a space and the subject', () => {
-  assert.equal(logMessage('feature', '0127-x', 'Review the unit'), 'feature-0127 Review the unit');
-  assert.equal(logMessage('bug', '0128-x', 'Review'), 'bugfix-0128 Review');
-  assert.equal(logMessage('task', '0129-x', 'Review'), 'task-0129 Review');
+  assert.deepEqual(logMessage('feature', '0127-x', 'Review the unit'), { message: 'feature-0127 Review the unit' });
+  assert.deepEqual(logMessage('bug', '0128-x', 'Review'), { message: 'bugfix-0128 Review' });
+  assert.deepEqual(logMessage('task', '0129-x', 'Review'), { message: 'task-0129 Review' });
+});
+
+// What each refusal of a subject ends with, for the unit whose own prefix is `own`.
+function refusalOf(opening, own) {
+  return { refusal: `${opening} The command adds ${own} itself, so give the subject without a prefix` };
+}
+
+function otherPrefix(given, own) {
+  return refusalOf(`--message opens with ${given}, which is not ${own}, the prefix of this unit.`, own);
+}
+
+test('logMessage removes the unit own prefix and the spaces after it, so that the message holds it once', () => {
+  for (const subject of ['feature-0140 Record the decision', 'feature-0140   Record the decision']) {
+    assert.deepEqual(logMessage('feature', '0140-x', subject), { message: 'feature-0140 Record the decision' });
+  }
+});
+
+test('logMessage refuses the prefix of another number, or of the unit digits under another kind', () => {
+  assert.deepEqual(
+    logMessage('feature', '0140-x', 'feature-0139 Record'),
+    otherPrefix('feature-0139', 'feature-0140'),
+  );
+  assert.deepEqual(logMessage('bug', '0140-x', 'feature-0140 Record'), otherPrefix('feature-0140', 'bugfix-0140'));
+  assert.deepEqual(logMessage('feature', '0140-x', 'bugfix-0140 Record'), otherPrefix('bugfix-0140', 'feature-0140'));
+});
+
+test('logMessage refuses a subject that holds nothing after the unit own prefix', () => {
+  for (const subject of ['feature-0140', 'feature-0140   ']) {
+    assert.deepEqual(
+      logMessage('feature', '0140-x', subject),
+      refusalOf('--message holds nothing after feature-0140.', 'feature-0140'),
+    );
+  }
+});
+
+test('logMessage refuses a prefix that is left after the unit own prefix is removed', () => {
+  for (const second of ['feature-0140', 'task-0139']) {
+    assert.deepEqual(
+      logMessage('feature', '0140-x', `feature-0140 ${second} Record`),
+      refusalOf(`--message opens with feature-0140 and then ${second}.`, 'feature-0140'),
+    );
+  }
+});
+
+test('logMessage takes a subject as given when it does not open with a prefix', () => {
+  for (const subject of [
+    'Record the merge of feature-0140',
+    'feature-0140: Record',
+    'Feature-0140 Record',
+    'Record the decision',
+  ]) {
+    assert.deepEqual(logMessage('feature', '0140-x', subject), { message: `feature-0140 ${subject}` });
+  }
 });
 
 // The command, in a git repository.
@@ -178,6 +231,39 @@ test('log commits the entry with --message, alone, and prints one line', (contex
   assert.equal(git(base, project, 'status', '--porcelain'), '');
   assert.match(workingRecord(given), entryPattern(''));
   assert.equal(workingRecord(given), git(base, project, 'show', `HEAD:${RECORD_PATH}`));
+});
+
+test('log commits a subject that opens with the unit own prefix with the prefix once', (context) => {
+  const given = fixture(context);
+  const { base, project } = given;
+  const result = logIn(given, ...ENTRY_ARGS, '--message', 'feature-0010 Log the work');
+
+  assert.equal(result.status, 0, result.stderr);
+  const hash = git(base, project, 'rev-parse', '--short', 'HEAD').trim();
+  const message = 'feature-0010 Log the work';
+  assert.equal(result.stdout, `${RECORD_PATH}: logged on feature-${FEATURE}, in ${hash} ${message}\n`);
+  assert.equal(git(base, project, 'log', '-1', '--format=%B').trim(), message);
+});
+
+test('log refuses a subject with another unit prefix with exit 2, and writes and commits nothing', (context) => {
+  const given = fixture(context);
+  const { base, project } = given;
+  const state = () => ({
+    head: git(base, project, 'rev-parse', 'HEAD'),
+    status: git(base, project, 'status', '--porcelain'),
+    staged: git(base, project, 'show', `:${RECORD_PATH}`),
+    record: workingRecord(given),
+  });
+  const before = state();
+
+  const result = logIn(given, ...ENTRY_ARGS, '--message', 'feature-0009 Log the work');
+
+  assert.equal(result.status, 2, result.stderr);
+  assert.equal(result.stdout, '');
+  assert.match(result.stderr, /feature-0009/);
+  assert.match(result.stderr, /feature-0010/);
+  assert.ok(result.stderr.includes(LOG_FORM), result.stderr);
+  assert.deepEqual(state(), before);
 });
 
 test('log wraps the entry at the wrapWidth of the project, which wrap --check leaves as it is', (context) => {
