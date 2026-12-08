@@ -22,5 +22,9 @@ timestamp: 2026-12-07T16:45:12Z
   passed. This host has no Docker, so the tests that need it did not run, and no sandbox was started with the changed
   entrypoint. Run on this host outside the tests, `check_model_server` gave the refused warning for `127.0.0.1:1` and,
   after 3 seconds, the timed-out warning for `10.255.255.1:11434`, each naming the subnet of its network
+- 2026-12-08T11:26:36Z [OpenCode, openai/gpt-6.2-sol] as the reviewer, reviewed the unit at `2c44aead` for merging as a
+  full review. Returned `S1`, `S2`, `P1`, `P2` and `C1`. The findings are in
+  `.reviews/0138-model-server-host-firewall/review-2026-12-08T112608Z-openai-gpt-6.2-sol.md`. Docker was unavailable, so
+  Docker-dependent tests and an actual sandbox startup could not be verified.
 
 ## Amendments
