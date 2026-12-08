@@ -603,7 +603,12 @@ and outside a git repository has no variant, and its directory is the instant al
   `resumes`, which is `null` for a run that resumes none, the step and round it is at as `at`, which is the step last
   started, with `asked`, `true` for an ask again and `false` for any other step, and `place`, the index of that step
   in its group, or `null` for a step outside one, the steps of a group that run as `running`, a list that is empty when
-  none does, the warnings of the run as `warnings`, each `{ "steps", "commits", "paths", "more" }`, the numbers of the
+  none does, every step the run started as `steps`, in the order they started, a list that is empty for a run that
+  started none and missing in a run from before it, each
+  `{ "number", "round", "rounds", "role", "harness", "model", "effort", "asked" }`: the step's number, its round and
+  the rounds of its repeat, both `null` for a step outside a repeat, its role, harness and model, its effort or `null`
+  for a step without one, and whether it is an ask again, the warnings of the run as `warnings`, each
+  `{ "steps", "commits", "paths", "more" }`, the numbers of the
   steps of the group, the commits as `<short hash> <subject>`, the paths and how many more there were, an empty list
   for a run with none, and missing in a run from before it, the last group the run ran as `group`, `null` when it ran
   none and missing in a run from before it, `{ "item", "round", "index", "commit", "steps" }`, with the commit `HEAD`
@@ -657,7 +662,8 @@ and outside a git repository has no variant, and its directory is the instant al
 A resume has a directory of its own, named as any run's is by the instant it started and its variant, and the
 directory of the run it resumes is not changed. Its `definition.json` holds the text of the `definition.json` of the
 run it resumes, and its `state.json` holds that run's definition path as `definition`, that run's directory name as
-`resumes`, and that run's sessions, to which the resume's own are added. Its step files are numbered on from the run
+`resumes`, and that run's sessions, to which the resume's own are added. Its `steps` holds only the steps the resume
+starts, so not a step of a group that it keeps. Its step files are numbered on from the run
 it resumes: the rerun has the number that the step of the definition it reruns had in that run, which for a run that
 stopped at an ask again is the number of the step that was asked, and every step after it, an ask again among them,
 has the next number, as in a run.

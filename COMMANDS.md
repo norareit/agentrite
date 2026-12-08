@@ -428,7 +428,8 @@ command exits `0`.
 With `--json` the command prints one JSON document instead: an object with the key `units`, an array of the units
 listed in the same order, and the key `total`, the number of units there are after the filters and before the limit.
 Each unit is an object with its `number`, a string of the four digits, its `directory`, its `status`, its `kind` and
-its `title`. When there is nothing to show, `units` is an empty array and no line of text is printed.
+its `title`. When there is nothing to show, `units` is an empty array and no line of text is printed. What a later
+release may change in the document is in [The JSON documents](#the-json-documents).
 
 It refuses a unit whose `record.md` is missing, or has no `status` field, no `kind` field or no `#` heading, naming
 the file and what is missing in it, a `<number>` that opens no directory of `changes/`, and a directory with no
@@ -1103,8 +1104,8 @@ progress. Beside these, it refuses, starts nothing, writes nothing and exits 1 w
   whose files are as that run left them, and that `npx agentrite orchestrate <unit>` starts a new run. Where the
   records are kept is in "What .orchestrator holds" in `ORCHESTRATOR.md`
 * the latest run's `state.json` or `definition.json` cannot be read, a symbolic link at its name among it, or is not
-  of the form the command writes, as `agentrite runs` refuses them, or its `state.json` holds an end and no step it
-  was at. It names the file and what is wrong with it
+  of the form the command writes, for which `agentrite runs` lists a run as `faulty`, or its `state.json` holds an
+  end and no step it was at. It names the file and what is wrong with it
 * the latest run's `definition.json` names a role or a harness that `agentrite.json` does not, as a run refuses its
   definition. It names the file, where in it the fault is, what is wrong and what it must hold
 * the latest run's `state.json` holds a session that is not a letter or a digit followed by up to 127 letters, digits,
@@ -1168,6 +1169,21 @@ runs on:
   `state.json` holds it, and for a run that a failure of its harness stopped and that reported an error, after it a
   space, `The harness reported:`, a space and the first line of the error, cut to its first 100 characters, as
   `state.json` holds it
+* `faulty`: a file of the run cannot be read or is not of the form the orchestrator writes. The line gives the fault,
+  which names the file and what is wrong with it, a line break in it written as `\n` and a carriage return as `\r`
+
+A run is `faulty` when:
+
+* its `state.json` or `definition.json` cannot be read, a missing `definition.json` among it, is not JSON or is not of
+  the form the orchestrator writes
+* its `at` names a step its definition does not have
+* its `heartbeat` is there and cannot be read
+* the outcome file of a step of its `steps` is there and cannot be read, is not JSON or is not an outcome of the form
+  of "The outcome of a step" in `ORCHESTRATOR.md`
+
+A missing `heartbeat`, followed file, outcome file, `response.md` or `error.txt` is no fault, and neither is anything
+other than a file at its name, such as a directory. A faulty run is listed in its place among the others, and the
+command exits `0`.
 
 ```text
 2026-10-23T10:05:00Z  0081--opus  running  step 2, round 1 of 3, reviewer, opencode, openai/gpt-6.2-sol
@@ -1195,14 +1211,14 @@ When there is nothing to show, because there is no `.orchestrator/`, it holds no
 exits `0`.
 
 With `--json` the command prints one JSON document instead: an object with the key `runs`, an array of the runs listed
-in the same order, and the key `total`, the number of runs there are after `<number>` and before the limit. Each run is
-an object with:
+in the same order, and the key `total`, the number of runs there are after `<number>` and before the limit. What a
+later release may change in the document is in [The JSON documents](#the-json-documents). Each run is an object with:
 
 * `number`, a string of the four digits of its unit, and `unit`, the name of its unit directory
 * `variant`, its variant, or `null` for a run without one, and `branch`, the branch its `state.json` holds, or `null`
   for a run without one, as one from before `state.json` held it
 * `run`, the instant it started, and `directory`, the path of its directory from the directory the command runs in
-* `state`, one of `running`, `stale` and `ended`
+* `state`, one of `running`, `stale`, `ended` and `faulty`
 * `heartbeat`, the instant its `heartbeat` holds, or `null` when it holds none of the form or is missing
 * `step`, `null` for a run that is not at a step yet, or an object with the step's `number`, its `round` and the
   `rounds` of its repeat, both `null` for a step outside a repeat, its `role`, its `harness`, its `model` and its
@@ -1213,13 +1229,29 @@ an object with:
 * `ended`, `null` for a run without an end, or its end as `state.json` holds it, with its `status`, its `line` and its
   `error`, a string for a run that a failure of its harness stopped and that reported an error, and `null` otherwise,
   also for an end written before `state.json` held it
+* `resumes`, the path of the directory of the run it resumes, in the form of `directory`, or `null` for a run that
+  resumes none, also for one from before `state.json` held it. The run it names need not be there
+* `steps`, `null` for a run from before `state.json` held them, or an array with one object for each step the run
+  started, in the order they started, empty for a run that started none. A step of a group that a resume keeps is not
+  among the resume's steps. Each object holds:
+    * `number`, `round`, `rounds`, `role`, `harness`, `model` and `effort`, as those of `step`
+    * `asked`, `true` for an ask again and `false` for any other step
+    * `followed`, the path from the directory the command runs in of the step's followed file, or `null` when the run's
+      directory holds no such file
+    * `outcome`, the outcome as the step's outcome file holds it, an object of the form of "The outcome of a step" in
+      `ORCHESTRATOR.md`, or `null` when the run's directory holds no outcome file of the step
+    * `response`, the path of the step's `response.md`, or `null` when there is none
+    * `error`, the path of the step's `error.txt`, or `null` when there is none
+* `fault`, `null` for a run that is not `faulty`, or the line that names the file and what is wrong with it
+
+A faulty run holds `number`, `unit`, `variant`, `run` and `directory`, read from the name of its directory as for any
+run, `state` and `fault`. Every other key of it is `null`.
 
 When there is nothing to show, `runs` is an empty array and no line of text is printed.
 
-It refuses a run whose `state.json` or `definition.json` cannot be read, is not JSON, or is not of the form the
-orchestrator writes, or whose `at` names a step its definition does not have, naming the file and what is wrong with it.
-It prints nothing on standard output and exits 1. It prints what is wrong, then its usage, and exits 2 for a `<number>`
-that is not four digits, a second `<number>`, `--limit` without a value or given twice, a `<count>` that is not a whole
+A faulty run is listed and does not make the command refuse. It prints what is wrong, then its usage, and exits 2 for
+a `<number>` that is not four digits, a second `<number>`, `--limit` without a value or given twice, a `<count>` that is
+not a whole
 number of zero or more, and an option the command does not take.
 
 | Argument or option | What it is                                                                          |
@@ -1412,6 +1444,17 @@ the sandbox" in [`SANDBOX.md`](SANDBOX.md).
 See in `SANDBOX.md` "Before the first run", "Running a unit", "Running on a branch without the change process",
 "Getting the work back", "Two agents on one unit", "Two implementations of one unit", "Running on the tree as it is",
 "Reaching more hosts", "Holding a harness version", "The bell" and "Where things are kept on the host".
+
+## The JSON documents
+
+The form of the JSON documents of [`agentrite runs`](#agentrite-runs) and [`agentrite units`](#agentrite-units) with
+`--json` holds within a major version of the kit:
+
+* a later release only adds keys, and a key keeps its name and its meaning
+* a value of a key that is one of several words, as `state` or `status`, may be added
+
+So a reader ignores a key it does not know, and takes an unknown word as one it does not know. A major release may
+change the form, and its section of `CHANGELOG.md` says how.
 
 ## Exit statuses
 

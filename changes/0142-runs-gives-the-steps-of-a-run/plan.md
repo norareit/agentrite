@@ -176,8 +176,8 @@ run from before it, and its paragraph on a resume says that the resume's `steps`
   `readHeartbeat` read by `readOptionalRunFile`, make `hasRunState` refuse nothing, and make `readRuns` read the files
   of each step, give each run its `steps`, and list a run that throws a `RunFault` as faulty. Update the comments of
   `readRuns` and `runs` (R2, R4)
-- [ ] Add "The JSON documents" to `COMMANDS.md` and point "agentrite units" and "agentrite runs" to it (R6)
-- [ ] Change "agentrite runs" and the refusal of a resume in "agentrite orchestrate" in `COMMANDS.md`, and "What
+- [x] Add "The JSON documents" to `COMMANDS.md` and point "agentrite units" and "agentrite runs" to it (R6)
+- [x] Change "agentrite runs" and the refusal of a resume in "agentrite orchestrate" in `COMMANDS.md`, and "What
   .orchestrator holds" in `ORCHESTRATOR.md`, as the approach says (R7)
 
 ## Verification
@@ -194,4 +194,4 @@ run from before it, and its paragraph on a resume says that the resume's `steps`
 - [x] `stepKeys` taken out of `runFrom`
 - [x] The tests of R1 to R5 and R8, failing but those that pin existing behavior
 - [x] The orchestrator writes `steps`, and `runs` gives `steps`, `resumes` and `fault` and lists a faulty run
-- [ ] `COMMANDS.md` and `ORCHESTRATOR.md`
+- [x] `COMMANDS.md` and `ORCHESTRATOR.md`
