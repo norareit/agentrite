@@ -219,6 +219,7 @@ A host other than Linux skips some of the tests. Each is skipped for what it nee
 * The terminal that `--connect` gives the command needs `script` of util-linux, and macOS has BSD's
 * The tests of the script that rings the bell need `setsid`, and those of them that give it a terminal need `script`
   of util-linux besides. macOS has neither
+* The real probe of the local model server by the entrypoint needs GNU `timeout`, which macOS lacks
 
 A host without Docker skips the tests that need it, such as that a signal to the sandbox leaves it running, and that
 a bell the agent writes to the sandbox's terminal comes out on the host's side. Each says so in the reason it prints.

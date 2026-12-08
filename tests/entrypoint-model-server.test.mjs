@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { createServer } from 'node:net';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { entrypointFunctions } from './entrypoint-function.mjs';
+import { skipReason } from './skip-reason.mjs';
 import { temporaryDirectory } from './temporary-directory.mjs';
 
 // A stand-in for getent that answers as glibc's did in the sandbox's image on Docker Desktop 4.95.0, for
@@ -34,17 +36,47 @@ const getentStandIn = [
   '',
 ].join('\n');
 
-// Runs `call` with the entrypoint's functions `names` defined, with the stand-in getent above and a stand-in iptables
-// first on the PATH. The iptables stand-in records its arguments, one call to a line, and exits 0.
-function runFunctions(testContext, addresses, names, call) {
+// A stand-in for ip that answers the two lookups of the sandbox's own network, with nothing when NO_ROUTE is set.
+const ipStandIn = [
+  '#!/usr/bin/env bash',
+  '[ -z "${NO_ROUTE:-}" ] || exit 0',
+  'case "$*" in',
+  "  '-4 route show default') echo 'default via 172.18.0.1 dev eth0' ;;",
+  "  '-4 route show dev eth0 proto kernel scope link') echo '172.18.0.0/16 proto kernel scope link src 172.18.0.2' ;;",
+  '  *) exit 2 ;;',
+  'esac',
+  '',
+].join('\n');
+
+// A stand-in that appends its arguments to `calls`, one call to a line, and exits with `status`.
+function recordingStandIn(calls, status) {
+  return `#!/usr/bin/env bash\nprintf '%s\\n' "$*" >> "${calls}"\nexit ${status}\n`;
+}
+
+function recordedCalls(calls) {
+  return existsSync(calls) ? readFileSync(calls, 'utf-8').split('\n').filter(Boolean) : [];
+}
+
+// Runs `call` with the entrypoint's functions `names` defined, with the stand-ins for getent, iptables, ip and timeout
+// first on the PATH. The iptables stand-in records its arguments and exits 0. The timeout stand-in records its
+// arguments and exits with PROBE_STATUS, 0 when it is unset, so that each outcome of the probe is given and not
+// provoked. With `realTimeout` the host's timeout runs instead.
+function runFunctions(testContext, addresses, names, call, { environment = {}, realTimeout = false } = {}) {
   const base = temporaryDirectory(testContext, 'entrypoint-model-server-');
   const bin = join(base, 'bin');
-  const calls = join(base, 'iptables-calls');
+  const iptablesFile = join(base, 'iptables-calls');
+  const timeoutFile = join(base, 'timeout-calls');
   mkdirSync(bin);
-  writeFileSync(join(bin, 'getent'), getentStandIn);
-  writeFileSync(join(bin, 'iptables'), `#!/usr/bin/env bash\nprintf '%s\\n' "$*" >> "${calls}"\n`);
-  chmodSync(join(bin, 'getent'), 0o755);
-  chmodSync(join(bin, 'iptables'), 0o755);
+  const standIns = {
+    getent: getentStandIn,
+    ip: ipStandIn,
+    iptables: recordingStandIn(iptablesFile, '0'),
+    ...(realTimeout ? {} : { timeout: recordingStandIn(timeoutFile, '"${PROBE_STATUS:-0}"') }),
+  };
+  for (const [name, source] of Object.entries(standIns)) {
+    writeFileSync(join(bin, name), source);
+    chmodSync(join(bin, name), 0o755);
+  }
   const script = join(base, 'allow.sh');
   writeFileSync(script, `
     set -euo pipefail
@@ -53,19 +85,21 @@ function runFunctions(testContext, addresses, names, call) {
   `);
   const result = spawnSync('bash', [script], {
     encoding: 'utf-8',
-    env: { ...process.env, PATH: `${bin}:${process.env.PATH}`, ADDRESSES: addresses.join(' ') },
+    env: { ...process.env, PATH: `${bin}:${process.env.PATH}`, ADDRESSES: addresses.join(' '), ...environment },
   });
-  const iptablesCalls = existsSync(calls) ? readFileSync(calls, 'utf-8').split('\n').filter(Boolean) : [];
-  return { iptablesCalls, ...result };
+  return { iptablesCalls: recordedCalls(iptablesFile), timeoutCalls: recordedCalls(timeoutFile), ...result };
 }
 
+const checkFunctions = ['probe_model_server', 'sandbox_subnet', 'check_model_server'];
+
 // Runs allow_model_server of the entrypoint for host.docker.internal on 11434.
-function allowModelServer(testContext, addresses) {
+function allowModelServer(testContext, addresses, environment) {
   return runFunctions(
     testContext,
     addresses,
-    ['log', 'allow_model_server'],
+    ['log', ...checkFunctions, 'allow_model_server'],
     'allow_model_server host.docker.internal 11434',
+    { environment },
   );
 }
 
@@ -74,7 +108,7 @@ function admitModelServer(testContext, admitted, addresses) {
   return runFunctions(
     testContext,
     addresses,
-    ['log', 'die', 'allow_model_server', 'admit_model_server'],
+    ['log', 'die', ...checkFunctions, 'allow_model_server', 'admit_model_server'],
     `admit_model_server '${admitted}' host.docker.internal 11434`,
   );
 }
@@ -159,4 +193,101 @@ test('admit_model_server with anything but true or false stops the start, naming
       value,
     );
   }
+});
+
+// 0138 R5, R6: each start with the server admitted tries a connection to it, and warns when it fails.
+const entry = '"The container cannot reach the model of the local model server"';
+
+// The warning that follows the line of the admission, after a probe that gave `status`. The start goes on.
+function warningAfterProbe(testContext, status, environment = {}) {
+  const result = allowModelServer(testContext, [ipv4], { PROBE_STATUS: status, ...environment });
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual(result.iptablesCalls, admitted);
+  assert.ok(result.stderr.startsWith(allowedLine), result.stderr);
+  const warning = result.stderr.slice(allowedLine.length);
+  assert.match(warning, /^\[entrypoint\] WARNING: [^\n]*\n$/);
+  assert.ok(warning.includes(`${ipv4}:11434`), warning);
+  assert.ok(warning.includes(entry), warning);
+  assert.match(warning, /SANDBOX\.md/);
+  assert.match(warning, /The start carries on/);
+  return warning;
+}
+
+test('a probe that connects logs nothing more, and tries the admitted address once, for 3 seconds', (testContext) => {
+  const result = allowModelServer(testContext, [ipv4]);
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.stderr, allowedLine);
+  assert.equal(result.timeoutCalls.length, 1);
+  assert.ok(result.timeoutCalls[0].startsWith('3 bash '), result.timeoutCalls[0]);
+  assert.ok(result.timeoutCalls[0].endsWith(` ${ipv4} 11434`), result.timeoutCalls[0]);
+});
+
+test('a probe that times out warns of the host\'s firewall, with the subnet, and the start goes on', (testContext) => {
+  const warning = warningAfterProbe(testContext, '124');
+  assert.match(warning, /timed out/);
+  assert.match(warning, /host's firewall that drops/);
+  assert.ok(warning.includes('172.18.0.0/16'), warning);
+});
+
+test('a probe that is refused warns of both causes, with the subnet, and the start goes on', (testContext) => {
+  const warning = warningAfterProbe(testContext, '1');
+  assert.match(warning, /was refused or failed/);
+  assert.match(warning, /not running/);
+  assert.match(warning, /firewall that rejects/);
+  assert.doesNotMatch(warning, /timed out/);
+  assert.ok(warning.includes('172.18.0.0/16'), warning);
+});
+
+test('a failed probe with no route says the subnet could not be read, and the start goes on', (testContext) => {
+  for (const status of ['124', '1']) {
+    const warning = warningAfterProbe(testContext, status, { NO_ROUTE: '1' });
+    assert.match(warning, /subnet could not be read/);
+  }
+});
+
+test('no connection is tried when no address was admitted', (testContext) => {
+  for (const result of [allowModelServer(testContext, []), admitModelServer(testContext, 'false', [ipv4])]) {
+    assert.equal(result.status, 0, result.stderr);
+    assert.deepEqual(result.timeoutCalls, []);
+  }
+});
+
+// The probe itself, with the host's timeout. A dropped connection is not provoked: no address drops reliably on every
+// host that runs the tests.
+const noTimeout = spawnSync('bash', ['-c', 'command -v timeout']).status === 0
+  ? false
+  : skipReason('needs timeout, which is not on the PATH');
+
+function probe(testContext, port) {
+  return runFunctions(testContext, [], ['probe_model_server'], `probe_model_server 127.0.0.1 ${port}`, {
+    realTimeout: true,
+  });
+}
+
+async function listen() {
+  const server = createServer();
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  return server;
+}
+
+function close(server) {
+  return new Promise((resolve) => server.close(resolve));
+}
+
+test('the probe of a port that is listened on gives 0', { skip: noTimeout }, async (testContext) => {
+  const server = await listen();
+  testContext.after(() => close(server));
+  // The kernel completes the handshake while spawnSync holds the event loop, so the server need not accept.
+  const result = probe(testContext, server.address().port);
+  assert.equal(result.status, 0, result.stderr);
+});
+
+test('the probe of a port nothing listens on gives neither 0 nor 124', { skip: noTimeout }, async (testContext) => {
+  const server = await listen();
+  const { port } = server.address();
+  await close(server);
+  const result = probe(testContext, port);
+  assert.notEqual(result.status, 0);
+  assert.notEqual(result.status, 124);
+  assert.equal(result.stderr, '');
 });

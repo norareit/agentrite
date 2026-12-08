@@ -85,7 +85,7 @@ end-to-end test of the admission it extends. The existing suite, Docker tests in
 
 ## Tasks
 
-- [ ] 1. In `tests/entrypoint-model-server.test.mjs`, extend `runFunctions` with a stand-in `timeout` that appends its
+- [x] 1. In `tests/entrypoint-model-server.test.mjs`, extend `runFunctions` with a stand-in `timeout` that appends its
   arguments to a file, one call to a line, and exits with the status in the environment variable `PROBE_STATUS`,
   `0` when it is unset, and a stand-in `ip` that answers `-4 route show default` with
   `default via 172.18.0.1 dev eth0` and `-4 route show dev eth0 proto kernel scope link` with
@@ -94,7 +94,7 @@ end-to-end test of the admission it extends. The existing suite, Docker tests in
   `sandbox_subnet` and `check_model_server` to the names `allowModelServer` and `admitModelServer` extract, so that
   the existing cases run the call of the check and keep their exact `stderr`, which proves that a check that succeeds
   logs nothing more (R5, R8)
-- [ ] 2. Add cases to the same file (R5, R6, R8):
+- [x] 2. Add cases to the same file (R5, R6, R8):
     * an admitted server whose probe succeeds logs only the line it logs today, and `timeout` was called once with
       `3` and the admitted address `192.168.65.254` and port `11434`
     * a probe that gives `124` logs, after the line of today, one warning that names `192.168.65.254:11434`,
@@ -106,13 +106,13 @@ end-to-end test of the admission it extends. The existing suite, Docker tests in
     * with `NO_ROUTE` set and a probe that fails, the warning says the subnet could not be read, and the start goes
       on
     * a host that did not resolve, and `admit_model_server false`, call `timeout` not at all
-- [ ] 3. Add the cases of the real probe: run `probe_model_server` without the stand-in `timeout`, against a
+- [x] 3. Add the cases of the real probe: run `probe_model_server` without the stand-in `timeout`, against a
   `net.createServer` of the test listening on `127.0.0.1` at a port the system chose, which gives `0`, and against a
   port of `127.0.0.1` that was listened on and closed again, which gives neither `0` nor `124`. Skip both, with a
   reason that names it, on a host where `timeout` is not on the `PATH`, as macOS by default. Run the tests and see
   the cases of tasks 1 to 3 fail for the missing functions, and the cases that pin today's behavior pass, apart from
   those that fail only because a function the extraction names is not defined yet (R6, R8)
-- [ ] 4. Add the skip of task 3 as an item to the list of tests a host other than Linux
+- [x] 4. Add the skip of task 3 as an item to the list of tests a host other than Linux
   skips, in "The kit's own tests" of `CONTRIBUTING.md`: the real probe of the local model server needs GNU
   `timeout`, which macOS lacks (R8)
 - [ ] 5. In `container/entrypoint.sh`, add `probe_model_server`, `sandbox_subnet` and `check_model_server` as the
@@ -147,7 +147,7 @@ end-to-end test of the admission it extends. The existing suite, Docker tests in
 ## Verification
 
 - [ ] `npm test` passes, the Docker tests included on a host that has Docker, after every commit point but the first
-- [ ] At the first commit point, the only failing tests are the new and extended cases of tasks 1 to 3, failing for
+- [x] At the first commit point, the only failing tests are the new and extended cases of tasks 1 to 3, failing for
   the functions not yet defined
 - [ ] `bash -n container/entrypoint.sh` passes
 - [ ] `npx agentrite wrap` has been run on every Markdown file of each commit, and no line the command leaves is over
@@ -159,7 +159,7 @@ end-to-end test of the admission it extends. The existing suite, Docker tests in
 
 ## Commit Points
 
-- [ ] After tasks 1 to 4: the tests of the check, before the code they cover
+- [x] After tasks 1 to 4: the tests of the check, before the code they cover
 - [ ] After task 5: the check in the entrypoint
 - [ ] After tasks 6 to 8: the documents
 - [ ] After task 9: the record
