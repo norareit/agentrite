@@ -267,7 +267,8 @@ probe_model_server() {
 # to admit, or nothing when it cannot be read.
 sandbox_subnet() {
   local interface
-  interface="$(ip -4 route show default | awk '{ for (field = 1; field < NF; field++) if ($field == "dev") print $(field + 1) }' \
+  interface="$(ip -4 route show default \
+    | awk '{ for (field = 1; field < NF; field++) if ($field == "dev") print $(field + 1) }' \
     | head -1 || true)"
   [ -n "$interface" ] || return 0
   ip -4 route show dev "$interface" proto kernel scope link | awk '{print $1}' | head -1 || true
