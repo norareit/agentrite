@@ -119,6 +119,8 @@ run from before it, and its paragraph on a resume says that the resume's `steps`
 - [x] Take `oneLine` out of `callLabel` into an exported function of `scripts/agentrite-orchestrate.mjs`, and add a unit
   test that it writes a line feed as `\n` and a carriage return as `\r` and leaves other text as it is. The tests of
   `callLabel` pass unchanged (R4)
+- [x] Take the keys of a step that the JSON of a run gives out of `runFrom` into a function `stepKeys` of
+  `scripts/agentrite-orchestrate.mjs`, which `stepEntry` builds on. The tests pass unchanged (R1)
 - [ ] Write the unit tests of R1 in `tests/agentrite-orchestrate.test.mjs`: `stepEntry` of a step outside a repeat
   gives `round` and `rounds` `null`, of a step in round 2 of 3 gives `2` and `3`, of a step without an effort gives
   `effort: null`, of one with an effort gives it, and gives `asked` `true` for an ask again and `false` otherwise, the
@@ -187,6 +189,7 @@ run from before it, and its paragraph on a resume says that the resume's `steps`
 ## Commit Points
 
 - [x] `oneLine` taken out of `callLabel`, with its test
+- [x] `stepKeys` taken out of `runFrom`
 - [ ] The tests of R1 to R5 and R8, failing but those that pin existing behavior
 - [ ] The orchestrator writes `steps`, and `runs` gives `steps`, `resumes` and `fault` and lists a faulty run
 - [ ] `COMMANDS.md` and `ORCHESTRATOR.md`

@@ -1,7 +1,7 @@
 import { parseArgs } from 'node:util';
 import { parseDefinition } from './agentrite-definition.mjs';
 import { isObject, jsonFault, jsonKeyFault, jsonPath } from './agentrite-json.mjs';
-import { INSTANT_PATTERN, stepFileName, stepHead, VARIANT_PATTERN } from './agentrite-orchestrate.mjs';
+import { INSTANT_PATTERN, stepFileName, stepHead, stepKeys, VARIANT_PATTERN } from './agentrite-orchestrate.mjs';
 import { optionError } from './agentrite-run.mjs';
 import { DEFAULT_LIMIT, limitError, numberError } from './agentrite-units.mjs';
 
@@ -27,17 +27,6 @@ const OPTION_VALUES = { limit: 'a count' };
  */
 
 /**
- * @typedef {object} RunStep
- * @property {number} number
- * @property {number | null} round
- * @property {number | null} rounds
- * @property {string} role
- * @property {string} harness
- * @property {string} model
- * @property {string | null} effort
- */
-
-/**
  * A run as its directory holds it. `variant` is the one its directory's name gives, and `branch` the one its
  * `state.json` holds. `followedName` is the name of the file that holds the followed output of its step, which may
  * not be made yet.
@@ -50,7 +39,7 @@ const OPTION_VALUES = { limit: 'a count' };
  * @property {string} run
  * @property {string} directory
  * @property {string | null} heartbeat
- * @property {RunStep | null} step
+ * @property {import('./agentrite-orchestrate.mjs').StepKeys | null} step
  * @property {string | null} followedName
  * @property {string | null} head
  * @property {{ status: number, line: string, error: string | null } | null} ended
@@ -517,18 +506,9 @@ export function runFrom(unit, name, texts) {
   const directory = `.orchestrator/${unit}/${name}`;
   const { state, definition, step: found } = parseRun(unit, name, texts);
   const { at } = state;
-  const step =
-    at === null || found === null
-      ? null
-      : {
-          number: at.number,
-          round: at.round?.at ?? null,
-          rounds: at.round?.of ?? null,
-          role: found.role,
-          harness: found.harness,
-          model: found.model,
-          effort: found.effort ?? null,
-        };
+  const planned =
+    at === null || found === null ? null : { number: at.number, round: at.round ?? undefined, step: found };
+  const step = planned === null ? null : stepKeys(planned);
 
   return {
     number: unit.slice(0, 4),
@@ -540,10 +520,7 @@ export function runFrom(unit, name, texts) {
     heartbeat: heartbeatInstant(texts.heartbeat),
     step,
     followedName: step === null ? null : stepFileName(definition, step.number, step.role, 'followed.jsonl'),
-    head:
-      at === null || found === null
-        ? null
-        : stepHead({ number: at.number, round: at.round ?? undefined, step: found }),
+    head: planned === null ? null : stepHead(planned),
     ended: state.ended === null ? null : { ...state.ended, error: state.ended.error ?? null },
   };
 }

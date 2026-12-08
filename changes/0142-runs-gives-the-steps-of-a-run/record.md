@@ -35,5 +35,8 @@ timestamp: 2026-12-08T13:53:42Z
   out
 - 2026-12-08T14:49:35Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, began the work. The status is
   `in-progress`
+- 2026-12-08T14:50:20Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, added to the plan a refactoring
+  that takes `stepKeys` out of `runFrom`, since `stepEntry` would otherwise map a planned step to the same keys a second
+  time
 
 ## Amendments

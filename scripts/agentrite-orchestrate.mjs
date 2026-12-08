@@ -730,6 +730,34 @@ export function stepHead({ number, round, step }) {
 }
 
 /**
+ * @typedef {object} StepKeys What the JSON of a run gives of a step. `round` and `rounds` are `null` for a step
+ *   outside a repeat, and `effort` for a step without one.
+ * @property {number} number
+ * @property {number | null} round
+ * @property {number | null} rounds
+ * @property {string} role
+ * @property {string} harness
+ * @property {string} model
+ * @property {string | null} effort
+ */
+
+/**
+ * @param {Pick<Planned, 'number' | 'round' | 'step'>} planned
+ * @returns {StepKeys}
+ */
+export function stepKeys({ number, round, step }) {
+  return {
+    number,
+    round: round?.at ?? null,
+    rounds: round?.of ?? null,
+    role: step.role,
+    harness: step.harness,
+    model: step.model,
+    effort: step.effort ?? null,
+  };
+}
+
+/**
  * The line a resume prints first, before its first step: the directory of the run it resumes and the step it reruns,
  * or each step of a group it reruns, apart by `; `.
  *
