@@ -130,5 +130,11 @@ timestamp: 2026-12-07T20:53:08Z
   `merged-2026-12-08T004838Z-anthropic-claude-sonnet-5-5.md`: the Approach of `plan.md` and its task of the bounded wait
   for the standard error pipe now say that the bounded time starts again while the relay holds the stream back, as the
   task of `S3` built it. Changed only `plan.md`
+- 2026-12-08T09:59:38Z [Claude Code, anthropic/claude-opus-5-5] as the implementer, proposed to decline `S3`: both of
+  its cases need a reader of the command's standard error that lags. A step that ends within its limit while that reader
+  lags now exits and is judged by its outcome, where before it blocked on its writes to the inherited standard error and
+  was ended at its limit, a timeout the lagging reader caused and not the step. A step that runs past its limit is still
+  ended at its limit, and only its result and the report wait for the reader, which is the lagging reader of `S1`,
+  declined by the human
 
 ## Amendments
