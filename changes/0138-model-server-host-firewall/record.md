@@ -42,5 +42,7 @@ timestamp: 2026-12-07T16:45:12Z
   `.reviews/0138-model-server-host-firewall/merged-2026-12-08T115627Z-anthropic-claude-sonnet-5-5.md`, of the source
   reviews `review-2026-12-08T112608Z-openai-gpt-6.2-sol.md`, `review-2026-12-08T112920Z-google-gemini-4-neon.md` and
   `review-2026-12-08T115451Z-google-gemini-4-neon.md`. None was left out
+- 2026-12-08T11:56:58Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, added tasks 10 to 14 to the plan,
+  for the findings of the merged review of `a28d67fb`, the test of a failing `ip` among them
 
 ## Amendments

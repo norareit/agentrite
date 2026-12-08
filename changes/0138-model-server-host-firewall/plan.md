@@ -143,6 +143,15 @@ end-to-end test of the admission it extends. The existing suite, Docker tests in
   added in task 6 (R4)
 - [x] 9. Log in `record.md`, with `npx agentrite log`, the timeout chosen for the check, 3 seconds, and why, as the
   spec's decision asks the implementer to record it (R5)
+- [ ] 10. Rename the one-character variable of the `awk` program in `sandbox_subnet` to `field`, in a commit of its own
+  (review finding `C1`)
+- [ ] 11. Add a case in which each of the two calls of `ip` fails with text on standard error, and the warning is still
+  the only line after that of the admission, saying the subnet could not be read. See it fail (`C2`)
+- [ ] 12. Discard the standard error of both calls of `ip` in `sandbox_subnet` (`C2`)
+- [ ] 13. In `SANDBOX.md`: state the condition of the `ufw` rule for `172.16.0.0/12` directly before it, in both places,
+  with the rule by subnet for the other cases (`S1`); give the causes of the two warnings in the entry as likely ones
+  (`S2`); take the hang and its cause out of "The host's firewall" (`S3`); name the `/20` ranges (`P1`)
+- [ ] 14. Log in `record.md` the outcome of each finding, and when the committed status changed (`P2`)
 
 ## Verification
 
