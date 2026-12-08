@@ -4,6 +4,9 @@ import { fieldFrom } from './check-changes.mjs';
 /** The prefix of the commits of each kind of unit, as `process.md` gives them. */
 const PREFIXES = { feature: 'feature', bug: 'bugfix', task: 'task' };
 
+/** Every prefix a unit's commits may have, whatever its kind. */
+export const COMMIT_PREFIXES = Object.values(PREFIXES);
+
 /**
  * The prefix of the commits of a kind of unit.
  *

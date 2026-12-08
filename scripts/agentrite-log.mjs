@@ -1,5 +1,5 @@
 import { parseArgs } from 'node:util';
-import { commitPrefix, wrappedEntry } from './agentrite-record.mjs';
+import { COMMIT_PREFIXES, commitPrefix, wrappedEntry } from './agentrite-record.mjs';
 import { optionError } from './agentrite-run.mjs';
 
 /** How `log` is run, on one line. */
@@ -15,7 +15,7 @@ const LOG_OPTIONS = /** @type {const} */ ({
 });
 
 /** A unit's prefix at the start of a subject: followed by a space or the end, and in lower case only. */
-const UNIT_PREFIX = /^(?:feature|bugfix|task)-[0-9]{4}(?= |$)/;
+const UNIT_PREFIX = new RegExp(`^(?:${COMMIT_PREFIXES.join('|')})-[0-9]{4}(?= |$)`);
 
 /** What each option that takes a value takes, as the line that says none was given names it. */
 const LOG_VALUES = { author: 'an author', role: 'a role', text: 'a text', message: 'a subject' };
