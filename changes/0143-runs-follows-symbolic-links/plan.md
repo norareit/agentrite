@@ -113,7 +113,7 @@ named pipe need no skip.
   (R7)
 - [x] Review finding `C1`: give every run of the command in the tests a deadline, and make the unit tests of a named
   pipe call `readRuns` in a process of their own with the same deadline, so that a read that blocks fails the test
-- [ ] Review finding `C2`: add a unit test that `readRuns` leaves no descriptor open when `fstatSync` throws, and then
+- [x] Review finding `C2`: add a unit test that `readRuns` leaves no descriptor open when `fstatSync` throws, and then
   close the descriptor in `openRegularRunFile` on every path that does not give it to the caller
 
 ## Verification
@@ -134,4 +134,4 @@ named pipe need no skip.
   at a name directly in the run's directory, with the code tasks and their doc comments
 - [x] `bugfix-0143` `COMMANDS.md` on what `runs` makes of a link or another kind of file
 - [x] `bugfix-0143` The tests of the review findings
-- [ ] `bugfix-0143` The close of the descriptor on a failed check
+- [x] `bugfix-0143` The close of the descriptor on a failed check

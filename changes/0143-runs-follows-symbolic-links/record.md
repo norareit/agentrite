@@ -55,5 +55,17 @@ timestamp: 2026-12-08T14:08:46Z
 - 2026-12-08T21:26:05Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, took `S1`, `C1` and `C2` of the
   merged review of `1edf45fa` as accepted by the definition of the orchestrator, agreeing with each, and added their
   tasks to the plan
+- 2026-12-08T21:30:09Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, fixed `S1`, accepted by the
+  definition of the orchestrator: 064233c1 adds the end-to-end cases of a named pipe at `state.json` and of the role
+  `a/../../shared`. Run against the code of eaae764a, which is without the fix, with the test file of 064233c1, those
+  two and the case of the role `sub/shared` failed, the one of the pipe by its deadline
+- 2026-12-08T21:30:09Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, fixed `C1`, accepted by the
+  definition of the orchestrator: in 064233c1 every run of the command in these tests has a deadline of 30 seconds, and
+  the two unit tests of a named pipe call `readRuns` in a process of their own with it. On a copy of 064233c1 with
+  `O_NONBLOCK` taken out, the four tests with a named pipe in their name failed and the run ended
+- 2026-12-08T21:30:09Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, fixed `C2`, accepted by the
+  definition of the orchestrator: its test, in 064233c1, failed there on a descriptor left open and passes with the fix
+  of c4064d8e. `node --test tests/*.test.mjs` reported on the tree of c4064d8e 2709 tests, 2672 passed, 37 skipped and
+  none failed, on Linux only
 
 ## Amendments
