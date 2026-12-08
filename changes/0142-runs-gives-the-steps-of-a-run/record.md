@@ -29,5 +29,9 @@ timestamp: 2026-12-08T13:53:42Z
   of `at` and of the definition; `F2` R4 gives the line of `fault` for the faults no refusal names today; `F3` R4 judges
   whether a file is there by how `runs` reads it, so that what unit 0143 takes as missing is missing
 - 2026-12-08T14:45:14Z [human] approved the spec. The status is `approved`
+- 2026-12-08T14:49:02Z [Claude Code, anthropic/claude-opus-5-5] as the planner, wrote the plan. Took the one reading
+  that works for a `state.json` that is not a regular file or cannot be examined: R4 lists it as missing only for the
+  files it names, so such a run is listed as faulty with the line that it cannot be read, rather than refused or left
+  out
 
 ## Amendments
