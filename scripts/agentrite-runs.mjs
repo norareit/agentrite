@@ -667,7 +667,7 @@ function stepNames(definition, { number, role }) {
 function outcomeOfFile(path, text) {
   const reading = readOutcomeText(text);
   if (reading.kind === 'malformed') throw new RunFault(`${path}: ${reading.fault}`);
-  return /** @type {{ outcome: import('./agentrite-outcome.mjs').Outcome }} */ (reading).outcome;
+  return reading.outcome;
 }
 
 /**

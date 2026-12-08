@@ -191,7 +191,7 @@ run from before it, and its paragraph on a resume says that the resume's `steps`
 - [x] Add `shownValue` to `scripts/agentrite-json.mjs`, which does not throw, and give the value of a fault by it there
   and where `agentrite-runs.mjs`, `agentrite-definition.mjs` and `agentrite-outcome.mjs` say that a value is no JSON
   object (R4, review finding S2)
-- [ ] Narrow what `readOutcomeText` returns to an outcome or a malformed block, and drop the cast of its consumer
+- [x] Narrow what `readOutcomeText` returns to an outcome or a malformed block, and drop the cast of its consumer
   (review finding C1)
 - [ ] Name the ended run in the sentence of `COMMANDS.md` before the line of a harness error (review finding C2)
 

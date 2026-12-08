@@ -217,7 +217,7 @@ export function readOutcome(response) {
  * of an outcome, or the fault that says it is not.
  *
  * @param {string} text
- * @returns {Reading}
+ * @returns {Extract<Reading, { kind: 'outcome' | 'malformed' }>}
  */
 export function readOutcomeText(text) {
   /** @type {unknown} */ let value;
