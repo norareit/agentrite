@@ -73,5 +73,13 @@ timestamp: 2026-12-08T13:53:42Z
   tests of the checkpoint `6f5aad8f` import exports that did not exist yet, so two of its files could not load, and each
   new or changed test was seen to fail with empty stand-ins, as logged. Changing what that commit shows would rewrite
   it, which the project does not allow without a request
+- 2026-12-08T15:16:06Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, fixed `S1`, `S2`, `S3`, `C1` and
+  `C2`. On `852aeaaa`, the tests before the fixes, `tests/agentrite-runs.test.mjs` and `tests/agentrite-json.test.mjs`
+  reported 98 tests with 2 failing on Node 26.14.0, of a value that cannot be serialized and of the files of a step, and
+  6 failing on Node 22.23.5, those two and four of nested values. All 98 passed on both on `2afdcda3`. The test of `S3`
+  passed before the fixes, as the behavior was there. On `7e1cd349`, `npm test` reports 2689 tests, 2652 passing, 0
+  failing and 37 skipped, `wrap --check` passes on `COMMANDS.md`, `ORCHESTRATOR.md` and the documents of the unit, and
+  `check-changes` passes, which answers `P2`. A type check of `agentrite-runs.mjs` and `agentrite-outcome.mjs` reported
+  no error in either. `P1` waits for the decision of the human
 
 ## Amendments
