@@ -1726,24 +1726,28 @@ function log(root, { unit, author, role, text, message }) {
   const { branch } = branchCommittedOn(root, 'an entry is written on a branch');
   const directory = resolveUnit(unit, changeDirectories(root));
   const recordFile = `changes/${directory}/record.md`;
-  underRecordLock(root, () => {
+  return underRecordLock(root, () => {
     if (!isRegularFile(resolve(root, recordFile))) throw new Error(`${recordFile} does not exist`);
     const working = readFileSync(resolve(root, recordFile), 'utf-8');
     const { status, kind } = recordFields(working, recordFile);
     const refusal = logRefusal(directory, status);
     if (refusal !== undefined) throw new Error(refusal);
+    const commit = message === undefined ? undefined : logMessage(kind, directory, message);
+    if (commit !== undefined && 'refusal' in commit) {
+      console.error(`${commit.refusal}\n${LOG_FORM}`);
+      return 2;
+    }
     const entry = logEntry(instantOf(Date.now()), { author, role, variant: variantOf(branch), text }, wrapWidth);
-    if (message === undefined) {
+    if (commit === undefined) {
       writeFileSync(resolve(root, recordFile), appendedEntry(working, entry));
       console.log(`${recordFile}: logged on ${branch}, not committed`);
-      return;
+      return 0;
     }
-    const subject = logMessage(kind, directory, message);
     const indexPath = `${repositoryPrefix(root)}${recordFile}`;
-    const hash = commitEntryAlone(root, { recordFile, indexPath, entry, message: subject }, working);
-    console.log(`${recordFile}: logged on ${branch}, in ${hash} ${subject}`);
+    const hash = commitEntryAlone(root, { recordFile, indexPath, entry, message: commit.message }, working);
+    console.log(`${recordFile}: logged on ${branch}, in ${hash} ${commit.message}`);
+    return 0;
   });
-  return 0;
 }
 
 /**
