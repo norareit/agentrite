@@ -267,11 +267,11 @@ probe_model_server() {
 # to admit, or nothing when it cannot be read.
 sandbox_subnet() {
   local interface
-  interface="$(ip -4 route show default \
+  interface="$(ip -4 route show default 2>/dev/null \
     | awk '{ for (field = 1; field < NF; field++) if ($field == "dev") print $(field + 1) }' \
     | head -1 || true)"
   [ -n "$interface" ] || return 0
-  ip -4 route show dev "$interface" proto kernel scope link | awk '{print $1}' | head -1 || true
+  ip -4 route show dev "$interface" proto kernel scope link 2>/dev/null | awk '{print $1}' | head -1 || true
 }
 check_model_server() {
   local address="$1" port="$2" status=0 subnet network see
