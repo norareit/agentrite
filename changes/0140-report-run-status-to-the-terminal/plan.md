@@ -197,15 +197,15 @@ found in it as they were written.
 
 ## Verification
 
-- [ ] At the commit of the tests, the only failing tests are those tasks 1 to 6 add or change, and they fail for want
+- [x] At the commit of the tests, the only failing tests are those tasks 1 to 6 add or change, and they fail for want
   of the new module, the new functions and the reports
-- [ ] `npm test` passes after the commit of the code and after that of the documents, on a host with `script` of
+- [x] `npm test` passes after the commit of the code and after that of the documents, on a host with `script` of
   util-linux, so that the end-to-end tests of task 6 run rather than skip
-- [ ] Each of R1 to R11 is checked against the code, the tests and the documents as committed, and each task's
+- [x] Each of R1 to R11 is checked against the code, the tests and the documents as committed, and each task's
   requirements are delivered
-- [ ] `npx agentrite wrap` was run on every Markdown file of each commit, and no line it leaves is over 120
+- [x] `npx agentrite wrap` was run on every Markdown file of each commit, and no line it leaves is over 120
   characters
-- [ ] `npm run check-changes` passes
+- [x] `npm run check-changes` passes
 
 ## Commit Points
 

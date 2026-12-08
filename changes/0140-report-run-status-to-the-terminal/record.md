@@ -17,5 +17,13 @@ timestamp: 2026-12-07T20:20:33Z
   agents wrote
 - 2026-12-08T12:26:38Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, began the work. The status is
   `in-progress`
+- 2026-12-08T13:47:30Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, built tasks 1 to 15. At the commit
+  of the tests, `ce627c10`, `npm test` reported 4 failures: the two test files that import what did not exist yet, the
+  test of the escape of the warning and the test of the package's files, so the end-to-end tests were not seen failing
+  one by one. The commit of the code, `6e12d2a3`, also corrects the end-to-end test of a resume, which passed
+  `--definition` with `--resume`, had no branch checked out, started the resume in the second of the run it resumes and
+  looked for the step's line at the start of a terminal line. On `d75d1750`, `npm test` reported 2616 passed, 0 failed
+  and 37 skipped, with `script` of util-linux on the host, and `npm run check-changes` passed. That a pane of
+  `herdr-app` shows the status was not checked here
 
 ## Amendments
