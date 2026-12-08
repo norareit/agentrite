@@ -1,6 +1,6 @@
 ---
 kind: bug
-status: in-progress
+status: implemented
 timestamp: 2026-12-08T14:08:46Z
 ---
 
@@ -80,5 +80,6 @@ timestamp: 2026-12-08T14:08:46Z
   review is `.reviews/0143-runs-follows-symbolic-links/merged-2026-12-08T213508Z-anthropic-claude-sonnet-5-5.md`, of the
   source reviews `review-2026-12-08T213211Z-openai-gpt-6.2-sol.md` and
   `review-2026-12-08T213353Z-google-gemini-4-neon.md`. No source review was left out
+- 2026-12-08T22:28:19Z [human] set the unit to implemented, on the review at `237761e9`. The status is `implemented`
 
 ## Amendments
