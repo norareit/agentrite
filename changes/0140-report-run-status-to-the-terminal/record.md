@@ -85,5 +85,8 @@ timestamp: 2026-12-07T20:20:33Z
   `.reviews/0140-report-run-status-to-the-terminal/merged-2026-12-08T142515Z-anthropic-claude-sonnet-5-5.md`, of the
   source reviews `review-2026-12-08T142202Z-openai-gpt-6.2-sol.md` and
   `review-2026-12-08T142425Z-google-gemini-4-neon.md`. No source review was left out
+- 2026-12-08T14:29:19Z [Claude Code, anthropic/claude-opus-5-5] recorded the human's decision on `C4` of the merged
+  review of `17ac66ab`: left unfixed, since the shared check for `script` of util-linux skips the terminal tests wrongly
+  only on a `PATH` that holds a `script` that is not executable before it
 
 ## Amendments
