@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: approved
+status: in-progress
 timestamp: 2026-12-08T14:47:20Z
 ---
 
@@ -16,5 +16,7 @@ timestamp: 2026-12-08T14:47:20Z
 - 2026-12-08T21:18:35Z [human] approved the spec. The status is `approved`
 - 2026-12-08T21:54:55Z [Claude Code, anthropic/claude-opus-5-5] as the planner, wrote the plan. The status stays
   `approved`
+- 2026-12-08T21:55:13Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, began the work. The status is
+  `in-progress`
 
 ## Amendments
