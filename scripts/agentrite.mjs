@@ -6,6 +6,7 @@ import {
   closeSync,
   constants,
   existsSync,
+  fstatSync,
   ftruncateSync,
   lstatSync,
   mkdirSync,
@@ -3349,47 +3350,122 @@ async function runPrepared(root, prepared, { skipPermissions, follow, prompt: wo
 }
 
 /**
- * The text of the file at `path`, from the root, of a run. A read that throws is thrown again as a `RunFault` naming
- * the file.
+ * A descriptor of the file at `path`, from the root, of a run, or `undefined` when what stands there is no regular
+ * file. A symbolic link at the name is not followed, and a named pipe is not waited for.
+ *
+ * @param {string} root
+ * @param {string} path
+ * @returns {number | undefined}
+ */
+function openRegularRunFile(root, path) {
+  const file = resolve(root, path);
+  let descriptor;
+  try {
+    descriptor = openSync(file, READ_FLAGS | constants.O_NONBLOCK);
+  } catch (error) {
+    // A link and a socket fail to open, with an error that differs by system, so what stands there is asked instead.
+    if (lstatSync(file, { throwIfNoEntry: false })?.isFile() === false) return undefined;
+    throw error;
+  }
+  if (fstatSync(descriptor).isFile()) return descriptor;
+  closeSync(descriptor);
+  return undefined;
+}
+
+/**
+ * The text of the file at `path`, from the root, of a run, read from what was checked to be a regular file, or
+ * `undefined` when what stands there is none.
+ *
+ * @param {string} root
+ * @param {string} path
+ * @returns {string | undefined}
+ */
+function regularRunText(root, path) {
+  const descriptor = openRegularRunFile(root, path);
+  if (descriptor === undefined) return undefined;
+  try {
+    return readFileSync(descriptor, 'utf-8');
+  } finally {
+    closeSync(descriptor);
+  }
+}
+
+/**
+ * @param {string} path
+ * @param {string} reason
+ * @returns {RunFault}
+ */
+function unreadableRunFile(path, reason) {
+  return new RunFault(`${path} cannot be read: ${reason}`);
+}
+
+/**
+ * The text of a file that a run must have, at `path` from the root. A symbolic link or anything else but a regular
+ * file at its name, and a read that throws, are thrown as a `RunFault` naming the file.
  *
  * @param {string} root
  * @param {string} path
  * @returns {string}
  */
 function readRunFile(root, path) {
+  let text;
   try {
-    return readFileSync(resolve(root, path), 'utf-8');
+    text = regularRunText(root, path);
   } catch (error) {
-    throw new RunFault(`${path} cannot be read: ${messageOf(error)}`);
+    throw unreadableRunFile(path, messageOf(error));
   }
+  if (text === undefined) throw unreadableRunFile(path, 'it is no regular file');
+  return text;
 }
 
 /**
- * Whether a file that a run may lack is there, at `path` from the root.
+ * Whether a file that a run may lack is there, at `path` from the root: a regular file, and not a symbolic link to one.
  *
  * @param {string} root
  * @param {string} path
  * @returns {boolean}
  */
 function isRunFile(root, path) {
-  return isRegularFile(resolve(root, path));
+  try {
+    return lstatSync(resolve(root, path), { throwIfNoEntry: false })?.isFile() ?? false;
+  } catch {
+    return false;
+  }
 }
 
 /**
- * The text of a file that a run may lack, or `undefined` when it is not there.
+ * The text of a file that a run may lack, or `undefined` when it is not there, or a symbolic link or anything else but
+ * a regular file stands at its name. Any other read that throws is thrown as a `RunFault` naming the file.
  *
  * @param {string} root
  * @param {string} path
  * @returns {string | undefined}
  */
 function readOptionalRunFile(root, path) {
-  return isRunFile(root, path) ? readRunFile(root, path) : undefined;
+  try {
+    return regularRunText(root, path);
+  } catch (error) {
+    if (/** @type {NodeJS.ErrnoException} */ (error).code === 'ENOENT') return undefined;
+    throw unreadableRunFile(path, messageOf(error));
+  }
 }
 
 /**
- * Whether the run in `directory`, relative to `root`, has a `state.json`. A run without one is left out. A path with
- * any other fault, as one that cannot be examined, counts as one, so that reading it names the fault and the run is
- * not hidden from the listing.
+ * The path of the file `name` of the run at `directory`, or `null` when the name is not that of a file directly in it.
+ * A name is made with a role, which is any string.
+ *
+ * @param {string} directory
+ * @param {string} name
+ * @returns {string | null}
+ */
+function runFilePath(directory, name) {
+  return basename(name) === name ? `${directory}/${name}` : null;
+}
+
+/**
+ * Whether the run in `directory`, relative to `root`, has a `state.json`. A run without one is left out. Anything at
+ * the name, a symbolic link that names nothing among it, and a path that cannot be examined count as one, so that
+ * reading it names the fault and the run is not hidden from the listing.
  *
  * @param {string} root
  * @param {string} directory
@@ -3397,7 +3473,7 @@ function readOptionalRunFile(root, path) {
  */
 function hasRunState(root, directory) {
   try {
-    statSync(resolve(root, directory, 'state.json'));
+    lstatSync(resolve(root, directory, 'state.json'));
   } catch (error) {
     return /** @type {NodeJS.ErrnoException} */ (error).code !== 'ENOENT';
   }
@@ -3553,7 +3629,7 @@ function soundRun(root, unit, name, now) {
   const directory = join(ORCHESTRATOR_DIRECTORY, unit, name);
   const heartbeat = readOptionalRunFile(root, join(directory, 'heartbeat'));
   const run = runFrom(unit, name, { ...runTexts(root, directory), heartbeat });
-  const followed = run.followedName === null ? null : `${run.directory}/${run.followedName}`;
+  const followed = run.followedName === null ? null : runFilePath(run.directory, run.followedName);
   return {
     ...run,
     state: runStateOf(run, now),
@@ -3565,7 +3641,8 @@ function soundRun(root, unit, name, now) {
 
 /**
  * The files of the steps of the run at `directory` that are there, by name, each with its text when it is an outcome
- * file and with the empty string otherwise.
+ * file and with the empty string otherwise. Only a regular file directly in the run's directory is there: a symbolic
+ * link is not, and nothing is checked at a name outside the directory.
  *
  * @param {string} root
  * @param {string} directory
@@ -3576,10 +3653,11 @@ function stepFiles(root, directory, steps) {
   /** @type {Map<string, string>} */ const found = new Map();
   for (const { names } of steps) {
     for (const name of Object.values(names)) {
-      const path = `${directory}/${name}`;
-      // A role is any string, so a name made with one need not be that of a file directly in the run's directory.
-      if (basename(name) !== name || !isRunFile(root, path)) continue;
-      found.set(name, name === names.outcome ? readRunFile(root, path) : '');
+      const path = runFilePath(directory, name);
+      // Asked before an outcome file is read, so that a name no file can have, as one too long, is no fault.
+      if (path === null || !isRunFile(root, path)) continue;
+      const text = name === names.outcome ? readOptionalRunFile(root, path) : '';
+      if (text !== undefined) found.set(name, text);
     }
   }
   return found;
