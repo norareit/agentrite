@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: draft
+status: approved
 timestamp: 2026-12-07T16:45:12Z
 ---
 
@@ -10,5 +10,6 @@ timestamp: 2026-12-07T16:45:12Z
 
 - 2026-12-07T16:45:40Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, wrote the spec, and left the status at
   `draft` for the human to approve
+- 2026-12-08T11:00:36Z [human] approved the spec. The status is `approved`
 
 ## Amendments
