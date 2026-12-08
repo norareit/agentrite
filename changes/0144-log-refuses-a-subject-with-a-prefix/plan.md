@@ -60,8 +60,9 @@ names the prefix given and the unit's own, and says that the command adds the ow
   index's `record.md` by `git show :<record>` and the working `record.md` as they were before the call (R2, R6)
 - [x] Commit the tests, of which the new and rewritten tests of `logMessage` and the first end-to-end test fail
 - [x] In `scripts/agentrite-log.mjs`, make `logMessage` decide as the approach says, returning
-  `{ message: string } | { refusal: string }`, with the pattern and the closing sentence as module constants, and its
-  JSDoc saying what it returns (R1, R2, R3, R4)
+  `{ message: string } | { refusal: string }`, with the pattern as a module constant, the closing sentence written once
+  in a helper inside `logMessage`, since it names the unit's own prefix, and its JSDoc saying what it returns (R1, R2,
+  R3, R4)
 - [x] In `log` of `scripts/agentrite.mjs`, call `logMessage` directly after `logRefusal`, and only when `message` is
   given. On a refusal print `${refusal}\n${LOG_FORM}` with `console.error` and return 2 from the work under the lock,
   before `logEntry`; return what `underRecordLock` returns, 0 on the paths that log. Commit with the `message` of the
@@ -70,7 +71,8 @@ names the prefix given and the unit's own, and says that the command adds the ow
 - [x] Commit the code
 - [x] In `COMMANDS.md`, section "agentrite log" (R5):
     - in the paragraph that begins `With --message`, after the sentence that gives the message, add that a subject
-      that opens with the unit's own prefix, followed by a space or nothing, is committed with the prefix once: the
+      that opens with the unit's own prefix, followed by a space, is committed with the prefix once, unless what is left
+      is refused: the
       command removes it and the spaces after it, and the line of success shows the message committed
     - in the paragraph of wrong arguments that exit 2, add a `--message` subject that opens with the prefix of another
       unit, or the unit's digits under another kind, and one that holds nothing after the unit's own prefix or opens
@@ -79,6 +81,10 @@ names the prefix given and the unit's own, and says that the command adds the ow
     - in the table of options, the row of `--message` says that the subject is given without the prefix, which the
       command adds, and that the unit's own prefix at its start is removed. Keep `Not with --no-commit`
 - [x] Run `npx agentrite wrap` on `COMMANDS.md` and on the unit's documents, and commit them
+- [ ] In `scripts/agentrite-record.mjs`, export the prefixes of `PREFIXES` as `COMMIT_PREFIXES`, and build the prefix
+  pattern of `scripts/agentrite-log.mjs` from them, so that the names are written once (finding `C1`)
+- [ ] In `COMMANDS.md`, make the sentence on the unit's own prefix say nothing against the refusal of a subject that
+  holds nothing after it (R5, finding `S1`)
 
 ## Verification
 
