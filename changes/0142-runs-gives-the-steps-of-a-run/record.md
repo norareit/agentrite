@@ -65,5 +65,13 @@ timestamp: 2026-12-08T13:53:42Z
   `.reviews/0142-runs-gives-the-steps-of-a-run/merged-2026-12-08T151234Z-anthropic-claude-sonnet-5-5.md`, of the source
   reviews `review-2026-12-08T150421Z-openai-gpt-6.2-sol.md` and `review-2026-12-08T151103Z-google-gemini-4-neon.md`. No
   source review was left out
+- 2026-12-08T15:14:00Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, `S1`, `S2`, `S3`, `C1`, `C2` and
+  `P2` of the merged review of `8f2f7315` are accepted by the definition of the orchestrator. Added the fixes of the
+  first five to the plan. `P2` is answered by running `check-changes` on the final tree of this round and logging that
+  commit
+- 2026-12-08T15:14:00Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, proposed to decline `P1`: the
+  tests of the checkpoint `6f5aad8f` import exports that did not exist yet, so two of its files could not load, and each
+  new or changed test was seen to fail with empty stand-ins, as logged. Changing what that commit shows would rewrite
+  it, which the project does not allow without a request
 
 ## Amendments
