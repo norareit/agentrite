@@ -55,5 +55,9 @@ timestamp: 2026-12-08T13:53:42Z
   full review. Returned `S1`, `S2`, `S3`, `P1` and `C1`. The findings are in
   `.reviews/0142-runs-gives-the-steps-of-a-run/review-2026-12-08T150421Z-openai-gpt-6.2-sol.md`. Did not verify the 37
   skipped cases or the test-first run with uncommitted stand-ins
+- 2026-12-08T15:11:34Z [Junie, google/gemini-4-neon] as the reviewer, reviewed the unit at `8f2f7315` for merging as a
+  full review. Returned `P1`, `C1` and `C2`. The findings are in
+  `.reviews/0142-runs-gives-the-steps-of-a-run/review-2026-12-08T151103Z-google-gemini-4-neon.md`. Did not verify the 37
+  skipped tests in the sandbox or the Herdr front end
 
 ## Amendments
