@@ -14,5 +14,11 @@ timestamp: 2026-12-08T13:53:42Z
   at `f2925fde`. Findings F1, F2, F3, F4, F5 and F6 are in
   `.reviews/0142-runs-gives-the-steps-of-a-run/spec-review-2026-12-08T141144Z-openai-gpt-6.2-sol.md`. Could not check
   the original milestone request or how the Herdr front end handles older versions of the kit
+- 2026-12-08T14:25:40Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, settled the findings of the spec
+  review on the human's decisions, each taken as proposed: `F1` the form of `steps` and of `resumes` in R2 and R3, and a
+  run not of it faulty; `F2` a file of one run that cannot be read makes that run faulty in R4, and a missing file is a
+  fault only for `definition.json`; `F3` `fault` kept to one line, and the fault of an outcome file named in the words
+  of the orchestrator's check; `F4` the promise of R6 held within a major version; `F5` the context and the first
+  decision say what `state.json` keeps today; `F6` a resume added to the end-to-end test of R8
 
 ## Amendments
