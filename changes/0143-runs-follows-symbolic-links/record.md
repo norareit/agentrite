@@ -47,5 +47,10 @@ timestamp: 2026-12-08T14:08:46Z
   full review. Returned no findings. The findings are in
   `.reviews/0143-runs-follows-symbolic-links/review-2026-12-08T212418Z-google-gemini-4-neon.md`. Did not verify the 37
   skipped tests in the sandbox or behavior on macOS
+- 2026-12-08T21:25:28Z [Claude Code, anthropic/claude-sonnet-5-5] as the review-merger, merged the reviews of the unit
+  at `1edf45fa` into one. Returned `S1`, `C1` and `C2`. Blocking findings: `S1`. The merged review is
+  `.reviews/0143-runs-follows-symbolic-links/merged-2026-12-08T212527Z-anthropic-claude-sonnet-5-5.md`, of the source
+  reviews `review-2026-12-08T211849Z-openai-gpt-6.2-sol.md` and `review-2026-12-08T212418Z-google-gemini-4-neon.md`. No
+  source review was left out
 
 ## Amendments
