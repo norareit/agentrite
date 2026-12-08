@@ -15,7 +15,6 @@ import {
 import { dirname, join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { installKit } from './installed-kit.mjs';
-import { skipReason } from './skip-reason.mjs';
 import { temporaryDirectory } from './temporary-directory.mjs';
 
 // What the end-to-end tests of the orchestrator share: a project with the kit installed, an approved unit, and a fake
@@ -97,11 +96,6 @@ const script = join(import.meta.dirname, '..', 'scripts', 'agentrite.mjs');
 const SLEEP = spawnSync('sh', ['-c', 'command -v sleep'], { encoding: 'utf-8' }).stdout.trim();
 const GIT = spawnSync('sh', ['-c', 'command -v git'], { encoding: 'utf-8' }).stdout.trim();
 const SCRIPT = spawnSync('sh', ['-c', 'command -v script'], { encoding: 'utf-8' }).stdout.trim();
-// `script` of util-linux, which gives a command a pseudo-terminal of its own. That of BSD and macOS takes other
-// arguments.
-export const TERMINAL_SKIP = spawnSync('script', ['--version'], { encoding: 'utf-8' }).stdout?.includes('util-linux')
-  ? false
-  : skipReason('needs script of util-linux, which the host lacks');
 export const [MV, LN] = ['mv', 'ln'].map((name) =>
   spawnSync('sh', ['-c', `command -v ${name}`], { encoding: 'utf-8' }).stdout.trim(),
 );

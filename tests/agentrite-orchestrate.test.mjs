@@ -85,7 +85,6 @@ import {
   MINOR,
   MV,
   SETTINGS,
-  TERMINAL_SKIP,
   UNIT,
   UUID,
   claudePrinted,
@@ -97,6 +96,7 @@ import {
   juniePrinted,
 } from './orchestrate-project.mjs';
 import { temporaryDirectory } from './temporary-directory.mjs';
+import { TERMINAL_SKIP } from './terminal-skip.mjs';
 
 const NAMES = { roles: ['specifier', 'planner', 'implementer', 'reviewer'], harnesses: ['claude', 'opencode'] };
 const KIT_DEFAULT = parseDefinition(readFileSync(new URL('../orchestrator.json', import.meta.url), 'utf-8'), {
@@ -5678,8 +5678,8 @@ const IMPLEMENTER_MESSAGE = 'step 0, implementer, claude, claude-sonnet-5-5';
 test(
   'a run on a terminal reports working at each step and done before its report',
   { skip: TERMINAL_SKIP },
-  async (t) => {
-    const { inTerminal, answer, args } = reportingProject(t, TWO_STEPS);
+  async (testContext) => {
+    const { inTerminal, answer, args } = reportingProject(testContext, TWO_STEPS);
     answer(1, claudePrinted(responseOf(DONE)));
     answer(2, claudePrinted(responseOf(DONE)));
 
@@ -5699,8 +5699,8 @@ test(
 test(
   'a stop reports blocked with the line of the end, and its resume working and then done',
   { skip: TERMINAL_SKIP },
-  async (t) => {
-    const { base, inTerminal, answer, args } = reportingProject(t, ONE_STEP);
+  async (testContext) => {
+    const { base, inTerminal, answer, args } = reportingProject(testContext, ONE_STEP);
     answer(1, claudePrinted(responseOf({ ...DONE, outcome: 'needs-human' })));
     answer(2, claudePrinted(responseOf(DONE)));
     // A resume runs on the branch of the run it resumes.
@@ -5729,21 +5729,25 @@ test(
   },
 );
 
-test('a run whose harness fails reports error with the line of the end', { skip: TERMINAL_SKIP }, async (t) => {
-  const { base, inTerminal, answer, args } = reportingProject(t, ONE_STEP);
-  answer(1, claudePrinted(responseOf(DONE)), 1);
+test(
+  'a run whose harness fails reports error with the line of the end',
+  { skip: TERMINAL_SKIP },
+  async (testContext) => {
+    const { base, inTerminal, answer, args } = reportingProject(testContext, ONE_STEP);
+    answer(1, claudePrinted(responseOf(DONE)), 1);
 
-  const { status, output } = await inTerminal(...args).ended;
+    const { status, output } = await inTerminal(...args).ended;
 
-  assert.equal(status, 3, output);
-  assert.deepEqual(lastReport(output), ['error', endedLineOf(base, runDirectoryOf(base).name)]);
-});
+    assert.equal(status, 3, output);
+    assert.deepEqual(lastReport(output), ['error', endedLineOf(base, runDirectoryOf(base).name)]);
+  },
+);
 
 test(
   'a step without a block, also when asked again, reports working twice and error',
   { skip: TERMINAL_SKIP },
-  async (t) => {
-    const { base, inTerminal, answer, args } = reportingProject(t, ONE_STEP);
+  async (testContext) => {
+    const { base, inTerminal, answer, args } = reportingProject(testContext, ONE_STEP);
     answer(1, claudePrinted('No block.', 'session-1'));
     answer(2, claudePrinted('No block.', 'session-1'));
 
@@ -5758,9 +5762,9 @@ test(
   },
 );
 
-test('a run that ends by an error of the command reports error', { skip: TERMINAL_SKIP }, async (t) => {
-  const { inTerminal, answer, waits, before, args } = reportingProject(t, TWO_STEPS);
-  const outside = temporaryDirectory(t, 'agentrite-outside-');
+test('a run that ends by an error of the command reports error', { skip: TERMINAL_SKIP }, async (testContext) => {
+  const { inTerminal, answer, waits, before, args } = reportingProject(testContext, TWO_STEPS);
+  const outside = temporaryDirectory(testContext, 'agentrite-outside-');
   before(
     1,
     `for run in .orchestrator/*/*; do "${MV}" "$run" "$FAKE_DIR/away"; "${LN}" -s '${outside}' "$run"; done\n`,
@@ -5774,8 +5778,8 @@ test('a run that ends by an error of the command reports error', { skip: TERMINA
   assert.deepEqual(lastReport(output), ['error', 'The orchestrator ended by an error of its own.']);
 });
 
-test('a run that a signal ends reports clear and ends by the signal', { skip: TERMINAL_SKIP }, async (t) => {
-  const { inTerminal, waits, pidOf, args } = reportingProject(t, ONE_STEP);
+test('a run that a signal ends reports clear and ends by the signal', { skip: TERMINAL_SKIP }, async (testContext) => {
+  const { inTerminal, waits, pidOf, args } = reportingProject(testContext, ONE_STEP);
   waits(1, 60);
   const run = inTerminal(...args);
   const harness = await pidOf(1);
@@ -5792,8 +5796,8 @@ test('a run that a signal ends reports clear and ends by the signal', { skip: TE
   assert.ok(await gone(harness), `the harness ${harness} is left`);
 });
 
-test('a run the command refuses reports nothing', { skip: TERMINAL_SKIP }, async (t) => {
-  const { write, inTerminal, args } = reportingProject(t, ONE_STEP);
+test('a run the command refuses reports nothing', { skip: TERMINAL_SKIP }, async (testContext) => {
+  const { write, inTerminal, args } = reportingProject(testContext, ONE_STEP);
   write(`changes/${UNIT}/record.md`, APPROVED.replace('status: approved', 'status: draft'));
 
   const { status, output } = await inTerminal(...args).ended;
@@ -5802,12 +5806,12 @@ test('a run the command refuses reports nothing', { skip: TERMINAL_SKIP }, async
   assert.ok(!output.includes('\x1b]7501'), output);
 });
 
-test('a run whose output is a pipe reports nothing, whether it ends or stops', (t) => {
+test('a run whose output is a pipe reports nothing, whether it ends or stops', (testContext) => {
   for (const [outcome, status] of [
     ['done', 0],
     ['needs-human', 3],
   ]) {
-    const { agentrite, answer, args } = reportingProject(t, ONE_STEP);
+    const { agentrite, answer, args } = reportingProject(testContext, ONE_STEP);
     answer(1, claudePrinted(responseOf({ ...DONE, outcome })));
 
     const result = agentrite(...args);
@@ -5817,8 +5821,8 @@ test('a run whose output is a pipe reports nothing, whether it ends or stops', (
   }
 });
 
-test('a run with --follow on a pipe writes out the control characters and keeps them in its files', (t) => {
-  const { base, read, agentrite, answer, args } = reportingProject(t, ONE_STEP);
+test('a run with --follow on a pipe writes out the control characters and keeps them in its files', (testContext) => {
+  const { base, read, agentrite, answer, args } = reportingProject(testContext, ONE_STEP);
   answer(1, claudePrinted(`Colour \x1b[32m\n\n${responseOf({ ...DONE, summary: 'Red \x1b[31m' })}`));
 
   const result = agentrite(...args, '--follow');
@@ -5843,14 +5847,17 @@ test('a carriage return is printed as \\x0d, and the label of the followed file 
   assert.equal(followedText(broken, '14:03:31'), '14:03:31 Done.');
 });
 
-test('the report gives a lone carriage return at the end of an error, which the end of the run leaves out', async () => {
-  const run = await runWith(DEFAULT, [done(), { status: 1, errors: ['Overloaded\r'] }]);
+test(
+  'the report gives a lone carriage return at the end of an error, which the end of the run leaves out',
+  async () => {
+    const run = await runWith(DEFAULT, [done(), { status: 1, errors: ['Overloaded\r'] }]);
 
-  const lines = endReport(run.ran, run.end, run.unfixed, WHERE).split('\n');
+    const lines = endReport(run.ran, run.end, run.unfixed, WHERE).split('\n');
 
-  assert.ok(lines.includes('  Overloaded\\x0d'), lines.join('\n'));
-  assert.equal(endError(run.end), 'Overloaded');
-});
+    assert.ok(lines.includes('  Overloaded\\x0d'), lines.join('\n'));
+    assert.equal(endError(run.end), 'Overloaded');
+  },
+);
 
 test(
   'a run that a callback of the command ends by an error reports error',

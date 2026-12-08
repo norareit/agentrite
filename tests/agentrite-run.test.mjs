@@ -15,8 +15,8 @@ import {
   unitPrompt,
 } from '../scripts/agentrite-run.mjs';
 import { installKit, KIT_ROLES } from './installed-kit.mjs';
-import { skipReason } from './skip-reason.mjs';
 import { temporaryDirectory } from './temporary-directory.mjs';
+import { TERMINAL_SKIP } from './terminal-skip.mjs';
 
 const script = join(import.meta.dirname, '..', 'scripts', 'agentrite.mjs');
 
@@ -1052,15 +1052,9 @@ test('run waits for Enter before it starts OpenCode, and leaves the rest of the 
   );
 });
 
-// `script` of util-linux, which gives a command a pseudo-terminal of its own. That of BSD and macOS takes other
-// arguments.
-const terminalSkip = spawnSync('script', ['--version'], { encoding: 'utf-8' }).stdout?.includes('util-linux')
-  ? false
-  : skipReason('needs script of util-linux, which the host lacks');
-
 test(
   'with a terminal for its input and a pipe for its output, run has printed all it asks before it waits',
-  { skip: terminalSkip },
+  { skip: TERMINAL_SKIP },
   async (testContext) => {
     const { base } = project(testContext);
     // Longer than a pipe holds, so that a write left to finish later would still be waiting.
