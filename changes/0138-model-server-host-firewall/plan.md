@@ -120,7 +120,7 @@ end-to-end test of the admission it extends. The existing suite, Docker tests in
   and why a timeout is told apart from a refusal, as the comment of `blocked` does for the canary. Call
   `check_model_server "$gw_ip" "$port"` in `allow_model_server` after the line that logs the admitted address. Run
   `bash -n container/entrypoint.sh` and the tests of tasks 1 to 3, which now pass (R5, R6)
-- [ ] 6. In "The local model server" of `SANDBOX.md`, add the part on the host's firewall, as the approach places it
+- [x] 6. In "The local model server" of `SANDBOX.md`, add the part on the host's firewall, as the approach places it
   and with the facts it lists: that on a host whose firewall denies incoming traffic, `ufw` for example, the host's
   firewall must admit the sandbox's Docker networks to the server's port and `"modelServer": true` alone does not do
   it; the network of each Compose project, its name and where the name comes from, the pools in their order, that a
@@ -129,7 +129,7 @@ end-to-end test of the admission it extends. The existing suite, Docker tests in
   opens the server to the LAN, and that the rules leave the LAN's range out, with the `ufw` rules; and that each
   start checks the connection and warns, pointing to the entry of task 7. Keep the sentence of the section that the
   entrypoint logs the address it admitted (R1, R2, R3)
-- [ ] 7. Rewrite the entry of "When something goes wrong" in `SANDBOX.md` for the request that hangs, keeping its
+- [x] 7. Rewrite the entry of "When something goes wrong" in `SANDBOX.md` for the request that hangs, keeping its
   form of what is seen, why and what to do. What is seen includes the two warnings of the start, the timed-out one
   and the refused one, besides the hang. Why gives for each warning its likely cause, and keeps the case of
   `"modelServer"` not being `true`. What to do gives, for the timeout, the host's firewall, the subnet the warning
@@ -138,7 +138,7 @@ end-to-end test of the admission it extends. The existing suite, Docker tests in
   the port on an address the container reaches, or a firewall that rejects, handled as for the timeout. Make the
   bold line's opening words the ones the warning of task 5 names, and check that the warning and the entry agree
   (R6, R7)
-- [ ] 8. In `SETUP.md`, add to the description of `modelServer` that admitting the server may also need the host's
+- [x] 8. In `SETUP.md`, add to the description of `modelServer` that admitting the server may also need the host's
   firewall opened to the sandbox's Docker networks, and point to the part of "The local model server" in `SANDBOX.md`
   added in task 6 (R4)
 - [ ] 9. Log in `record.md`, with `npx agentrite log`, the timeout chosen for the check, 3 seconds, and why, as the
@@ -161,5 +161,5 @@ end-to-end test of the admission it extends. The existing suite, Docker tests in
 
 - [x] After tasks 1 to 4: the tests of the check, before the code they cover
 - [x] After task 5: the check in the entrypoint
-- [ ] After tasks 6 to 8: the documents
+- [x] After tasks 6 to 8: the documents
 - [ ] After task 9: the record

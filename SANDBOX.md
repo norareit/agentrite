@@ -704,6 +704,45 @@ With the port admitted, the container reaches the server's whole API, as any pro
 what a harness uses of it. What the server does for a caller, such as pulling a model from a registry the caller
 names, it does from the host, beyond the allowlist and the firewall of the container.
 
+**The host's firewall**
+
+On a host whose firewall denies incoming traffic, `ufw` for example, you must open that firewall yourself: it has to
+admit the sandbox's Docker networks to the server's port. `"modelServer": true` alone does not do this. It opens the
+sandbox's own firewall and changes nothing on the host, which still drops the container's requests, and a harness's
+request to the model then hangs with no error.
+
+The sandbox runs on the default network of its Compose project, `<name>_default`, where `<name>` is the `name:` in the
+project's `sandbox/compose.project.yml`. Each project has a network of its own. Docker gives each new network a range
+from its default pools: `172.17.0.0/16` to `172.31.0.0/16` first, and parts of `192.168.0.0/16` once those are taken.
+A network keeps its range until it is removed, so the range depends on which networks existed when it was made, and
+your rules may admit one project and not another. Read the subnet of a project's network on the host with:
+
+```sh
+docker network inspect <name>_default --format '{{range .IPAM.Config}}{{.Subnet}} {{end}}'
+```
+
+`docker network prune` removes the networks that no container uses, which gives their ranges back.
+
+Leave the range of the host's own LAN out of the rules: a rule that admits a range holding it opens the server to the
+LAN as well. All of `192.168.0.0/16` may hold it, as it holds the LAN of most homes, so admit a network there by its
+own subnet only. With `ufw`, one rule covers the `172` ranges, unless your LAN lies in `172.16.0.0/12`, in which case
+admit each network by its own subnet:
+
+```sh
+sudo ufw allow from 172.16.0.0/12 to any port 11434 proto tcp
+```
+
+and a network outside that range needs a rule of its own:
+
+```sh
+sudo ufw allow from <subnet> to any port 11434 proto tcp
+```
+
+A rule holds at once, with no new start of the sandbox.
+
+Each start that admits the server tries a connection to it, and warns when it fails, naming the subnet of the
+sandbox's network. The start carries on. For the warning, see "When something goes wrong".
+
 **OpenCode and the host's local providers**
 
 With `"modelServer": true` and `opencode` among `harnesses`, each start but `--connect` reads the host's OpenCode
@@ -1219,27 +1258,52 @@ Why: the kit checks no version of either harness. What it promises for no versio
 What to do, in the order of least effort: add the refused host to the project's `ALLOWLIST`, or hold a version that
 works in the project's `sandbox/compose.project.yml`.
 
-**The container cannot reach the model of the local model server: a harness's request to it hangs, with no
-error.**
+**The container cannot reach the model of the local model server: the start warns that the connection to it failed,
+or a harness's request to it hangs, with no error.**
 
-Why: what is not admitted is dropped, so a request gets no answer and waits until the harness's own timeout, which
-may be long. Either the project's `agentrite.json` lacks `"modelServer": true`, so the firewall admits nothing of the
-host, and the entrypoint logs at the start that the local model server is not admitted. Or the server is admitted,
-and the host is a Linux host whose firewall denies incoming traffic by default, `ufw` for example. Inside the
-sandbox, `curl -m 5 http://host.docker.internal:11434/api/tags` times out in both cases, and the entrypoint's line at
-the start tells them apart.
+What you see is one or more of:
 
-What to do: when the entrypoint logged that the local model server is not admitted, set `"modelServer": true` in the
-project's `agentrite.json`, and start the sandbox again. When it logged the server admitted, allow the networks
-Docker makes to `MODEL_SERVER_PORT` on the host. A sandbox's network is not always Docker's default `172.17.0.0/16`:
-Compose makes one for each project, by default in `172.16.0.0/12`, which one rule covers, with `ufw`:
+* at the start, `WARNING: the connection to <address>:<port> timed out`
+* at the start, `WARNING: the connection to <address>:<port> was refused or failed`
+* a request of a harness to the model that hangs
 
-```sh
-sudo ufw allow from 172.16.0.0/12 to any port 11434 proto tcp
-```
+Why, by what the entrypoint logged at the start:
 
-The rule holds at once, with no new start of the sandbox. A network of the project outside that range, such as one
-in `192.168.0.0/16`, needs a rule of its own.
+* That the local model server is not admitted: the project's `agentrite.json` lacks `"modelServer": true`, so the
+  firewall admits nothing of the host. What is not admitted is dropped, so a request gets no answer and waits until
+  the harness's own timeout, which may be long
+* The warning that the connection timed out: the server is admitted, and a firewall of the host drops the request,
+  as on a Linux host whose firewall denies incoming traffic by default, `ufw` for example
+* The warning that the connection was refused or failed: the server is not running on the host, or is not listening
+  on the port at an address the container reaches, or a firewall of the host rejects the request rather than dropping
+  it
+
+Inside the sandbox, `curl -m 5 http://host.docker.internal:11434/api/tags` tries the connection again. It times out
+both when the server is not admitted and when the host drops the request, and the entrypoint's line at the start tells
+the two apart.
+
+What to do:
+
+* Not admitted: set `"modelServer": true` in the project's `agentrite.json`, and start the sandbox again
+* Timed out: open the host's firewall to the subnet the warning names, on the server's port, `MODEL_SERVER_PORT`.
+  With `ufw`, for a subnet in `172.16.0.0/12`:
+
+  ```sh
+  sudo ufw allow from 172.16.0.0/12 to any port 11434 proto tcp
+  ```
+
+  and for a subnet outside it, or where your LAN lies inside it:
+
+  ```sh
+  sudo ufw allow from <subnet> to any port 11434 proto tcp
+  ```
+
+  Leave the range of the host's own LAN out of the rules, or the server answers the LAN too. "The host's firewall" in
+  "The local model server" says which ranges the sandbox's networks take. A rule holds at once, with no new start of
+  the sandbox
+* Refused or failed: start the server on the host, and see that it listens on the port at an address the container
+  reaches: on a Linux host, a server that listens on the host's loopback address alone is not reached. Where a
+  firewall of the host rejects, open it as for the timeout
 
 **Either harness continues or lists another project's sessions, a reader cannot tell the two projects' sessions
 apart, and the two share one OpenCode login.**

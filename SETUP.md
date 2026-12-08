@@ -465,9 +465,10 @@ The default file, which `npx agentrite config` writes, and `npx agentrite init c
   has no effect outside the sandbox: the harnesses on the host are the developer's, and the kit changes nothing of
   their configuration
 * `modelServer` says whether the sandbox's firewall admits the port of the local model server on the host, as "The
-  local model server" in `SANDBOX.md` says. It is `false` in the file `config` and `init` write, and a project that
-  uses a local model server sets it to `true`. It is read at each start of the sandbox, so a change holds from the
-  next start, with no rebuild of the image. It has no effect outside the sandbox
+  local model server" in `SANDBOX.md` says. Admitting it may also need the host's firewall opened to the sandbox's
+  Docker networks, which the kit does not do: see "The host's firewall" there. It is `false` in the file `config` and
+  `init` write, and a project that uses a local model server sets it to `true`. It is read at each start of the
+  sandbox, so a change holds from the next start, with no rebuild of the image. It has no effect outside the sandbox
 * `wrapWidth` is the width above which `npx agentrite wrap` breaks a line of Markdown prose, and the `pre-commit` hook
   checks it at, a whole number of 100 or more. It is `120` in the file `config` and `init` write, and where the key is
   missing the command and the hook use `120`, so a project set up before the key needs no change and `refresh` does not
