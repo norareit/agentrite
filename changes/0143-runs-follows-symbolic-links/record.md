@@ -1,6 +1,6 @@
 ---
 kind: bug
-status: draft
+status: approved
 timestamp: 2026-12-08T14:08:46Z
 ---
 
@@ -14,5 +14,6 @@ timestamp: 2026-12-08T14:08:46Z
   name of a file of a run that `runs` makes from the run's own files, as the followed file's from a role in
   `definition.json`, is taken only when it names a file directly in the run's directory. The implementer of unit 0142
   found it, which keeps the other files of a step so. The requirements after it are renumbered
+- 2026-12-08T21:08:18Z [human] approved the spec. The status is `approved`
 
 ## Amendments
