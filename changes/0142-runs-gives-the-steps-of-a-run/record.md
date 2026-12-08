@@ -42,5 +42,8 @@ timestamp: 2026-12-08T13:53:42Z
   group resume leaves a kept step out of `steps`, which R1 states and no planned test covered. The new and changed tests
   were run with empty stand-ins for the missing exports, not committed: 33 of 384 tests of the three test files failed,
   each one a new or changed test
+- 2026-12-08T15:00:17Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, added to the plan a change of
+  `tests/document-links.test.mjs`, whose test of the table of commands took every section of `COMMANDS.md` but "Exit
+  statuses" for a command, and failed on `5c864030` for the new section "The JSON documents"
 
 ## Amendments

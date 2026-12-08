@@ -96,12 +96,15 @@ test('every link between the documents, and to a section of one, resolves', () =
   assert.deepEqual(faults, [], faults.join('\n'));
 });
 
+// The sections of COMMANDS.md that are of no command.
+const OTHER_SECTIONS = ['The JSON documents', 'Exit statuses'];
+
 // The forms of each command as the first block of its section in COMMANDS.md gives them, a line that continues a form
 // joined to it, with the anchor of the section.
 function commandForms(text) {
   const sections = text.split(/^## /m).slice(1);
   return sections
-    .filter((section) => !section.startsWith('Exit statuses'))
+    .filter((section) => !OTHER_SECTIONS.includes(section.split('\n')[0]))
     .flatMap((section) => {
       const [heading] = section.split('\n');
       const block = /^```sh\n([\s\S]*?)^```/m.exec(section)[1];

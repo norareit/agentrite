@@ -177,6 +177,8 @@ run from before it, and its paragraph on a resume says that the resume's `steps`
   of each step, give each run its `steps`, and list a run that throws a `RunFault` as faulty. Update the comments of
   `readRuns` and `runs` (R2, R4)
 - [x] Add "The JSON documents" to `COMMANDS.md` and point "agentrite units" and "agentrite runs" to it (R6)
+- [x] Name "The JSON documents" in `tests/document-links.test.mjs` among the sections of `COMMANDS.md` that are of no
+  command, for which its test of the table of commands asks no form (R6)
 - [x] Change "agentrite runs" and the refusal of a resume in "agentrite orchestrate" in `COMMANDS.md`, and "What
   .orchestrator holds" in `ORCHESTRATOR.md`, as the approach says (R7)
 
