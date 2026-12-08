@@ -184,11 +184,11 @@ run from before it, and its paragraph on a resume says that the resume's `steps`
 
 ## Verification
 
-- [ ] `npm test` passes in full, the end-to-end tests of `tests/agentrite-orchestrate.test.mjs` among them
-- [ ] In a scratch directory, `npx agentrite runs` and `npx agentrite runs --json` of a project with a sound run and a
+- [x] `npm test` passes in full, the end-to-end tests of `tests/agentrite-orchestrate.test.mjs` among them
+- [x] In a scratch directory, `npx agentrite runs` and `npx agentrite runs --json` of a project with a sound run and a
   run whose `state.json` is `not json` list both, the faulty one with `faulty` and the line, and exit 0
-- [ ] `npx agentrite wrap --check` passes on the Markdown files changed
-- [ ] `npm run check-changes` passes
+- [x] `npx agentrite wrap --check` passes on the Markdown files changed
+- [x] `npm run check-changes` passes
 
 ## Commit Points
 
