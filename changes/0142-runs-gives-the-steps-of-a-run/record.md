@@ -82,5 +82,9 @@ timestamp: 2026-12-08T13:53:42Z
   `check-changes` passes, which answers `P2`. A type check of `agentrite-runs.mjs` and `agentrite-outcome.mjs` reported
   no error in either. `P1` waits for the decision of the human
 - 2026-12-08T17:16:35Z [human] decided the proposed decline of `P1`: declined
+- 2026-12-08T17:20:58Z [OpenCode, openai/gpt-6.2-sol] as the reviewer, reviewed the unit at `99f4ab90` for merging as a
+  delta review from `8f2f7315`. Returned no findings. The review is in
+  `.reviews/0142-runs-gives-the-steps-of-a-run/review-2026-12-08T172035Z-openai-gpt-6.2-sol.md`. Did not verify the 37
+  skipped cases or rerun the recorded pre-fix suite
 
 ## Amendments
