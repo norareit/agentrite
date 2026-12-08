@@ -51,5 +51,9 @@ timestamp: 2026-12-08T13:53:42Z
   directory with a sound run and a run whose `state.json` is not JSON, listed both and exited 0. `wrap --check` passed
   on `COMMANDS.md`, `ORCHESTRATOR.md` and the documents of the unit, and `check-changes` passed on `5c864030`. The
   status stays `in-progress` for the review
+- 2026-12-08T15:04:54Z [OpenCode, openai/gpt-6.2-sol] as the reviewer, reviewed the unit at `8f2f7315` for merging as a
+  full review. Returned `S1`, `S2`, `S3`, `P1` and `C1`. The findings are in
+  `.reviews/0142-runs-gives-the-steps-of-a-run/review-2026-12-08T150421Z-openai-gpt-6.2-sol.md`. Did not verify the 37
+  skipped cases or the test-first run with uncommitted stand-ins
 
 ## Amendments
