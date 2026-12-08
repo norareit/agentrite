@@ -145,7 +145,7 @@ end-to-end test of the admission it extends. The existing suite, Docker tests in
   spec's decision asks the implementer to record it (R5)
 - [x] 10. Rename the one-character variable of the `awk` program in `sandbox_subnet` to `field`, in a commit of its own
   (review finding `C1`)
-- [ ] 11. Add a case in which each of the two calls of `ip` fails with text on standard error, and the warning is still
+- [x] 11. Add a case in which each of the two calls of `ip` fails with text on standard error, and the warning is still
   the only line after that of the admission, saying the subnet could not be read. See it fail (`C2`)
 - [ ] 12. Discard the standard error of both calls of `ip` in `sandbox_subnet` (`C2`)
 - [ ] 13. In `SANDBOX.md`: state the condition of the `ufw` rule for `172.16.0.0/12` directly before it, in both places,

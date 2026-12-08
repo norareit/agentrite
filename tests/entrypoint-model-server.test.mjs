@@ -36,10 +36,12 @@ const getentStandIn = [
   '',
 ].join('\n');
 
-// A stand-in for ip that answers the two lookups of the sandbox's own network, with nothing when NO_ROUTE is set.
+// A stand-in for ip that answers the two lookups of the sandbox's own network, with nothing when NO_ROUTE is set. The
+// lookup whose arguments hold IP_FAILS fails, with text on standard error.
 const ipStandIn = [
   '#!/usr/bin/env bash',
   '[ -z "${NO_ROUTE:-}" ] || exit 0',
+  'if [ -n "${IP_FAILS:-}" ] && [[ "$*" == *"$IP_FAILS"* ]]; then echo "ip: failed" >&2; exit 2; fi',
   'case "$*" in',
   "  '-4 route show default') echo 'default via 172.18.0.1 dev eth0' ;;",
   "  '-4 route show dev eth0 proto kernel scope link') echo '172.18.0.0/16 proto kernel scope link src 172.18.0.2' ;;",
@@ -241,6 +243,13 @@ test('a probe that is refused warns of both causes, with the subnet, and the sta
 test('a failed probe with no route says the subnet could not be read, and the start goes on', (testContext) => {
   for (const status of ['124', '1']) {
     const warning = warningAfterProbe(testContext, status, { NO_ROUTE: '1' });
+    assert.match(warning, /subnet could not be read/);
+  }
+});
+
+test('a lookup of ip that fails adds no line of its own to the warning, and the start goes on', (testContext) => {
+  for (const failing of ['default', 'dev eth0']) {
+    const warning = warningAfterProbe(testContext, '124', { IP_FAILS: failing });
     assert.match(warning, /subnet could not be read/);
   }
 });
