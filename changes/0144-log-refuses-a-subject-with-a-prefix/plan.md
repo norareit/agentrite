@@ -32,6 +32,7 @@ names the prefix given and the unit's own, and says that the command adds the ow
 
 - `scripts/agentrite-log.mjs`: the prefix pattern, the closing sentence of the refusals, and `logMessage` returning
   `{ message } | { refusal }`
+- `scripts/agentrite-record.mjs`: exports `COMMIT_PREFIXES`, which the prefix pattern is built from
 - `scripts/agentrite.mjs`: `log` calls `logMessage` before `logEntry`, and returns 2 on a refusal
 - `tests/agentrite-log.test.mjs`: the unit tests of `logMessage` and two end-to-end tests of `log`
 - `COMMANDS.md`: the section "agentrite log", its paragraph on `--message`, its list of wrong arguments and its row of

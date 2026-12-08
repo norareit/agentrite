@@ -66,5 +66,7 @@ timestamp: 2026-12-08T14:47:20Z
   is `.reviews/0144-log-refuses-a-subject-with-a-prefix/merged-2026-12-08T221511Z-anthropic-claude-sonnet-5-5.md`, of
   the source reviews `review-2026-12-08T221136Z-openai-gpt-6.2-sol.md` and
   `review-2026-12-08T221356Z-google-gemini-4-neon.md`. Left out no source review
+- 2026-12-08T22:15:22Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, fixed `P2`, accepted by the
+  definition of the orchestrator: the list of files of the plan now names `scripts/agentrite-record.mjs`
 
 ## Amendments
