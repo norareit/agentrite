@@ -15,5 +15,7 @@ timestamp: 2026-12-07T20:20:33Z
   report of R7 the msg `The run was ended by <signal>.`, since R2 asks for a msg in every report and the spec gives none
   for clear, and it applies the escape of R9 to the warning of a tree that differs, whose commit subjects and paths the
   agents wrote
+- 2026-12-08T12:26:38Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, began the work. The status is
+  `in-progress`
 
 ## Amendments
