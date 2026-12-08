@@ -81,5 +81,6 @@ timestamp: 2026-12-08T13:53:42Z
   failing and 37 skipped, `wrap --check` passes on `COMMANDS.md`, `ORCHESTRATOR.md` and the documents of the unit, and
   `check-changes` passes, which answers `P2`. A type check of `agentrite-runs.mjs` and `agentrite-outcome.mjs` reported
   no error in either. `P1` waits for the decision of the human
+- 2026-12-08T17:16:35Z [human] decided the proposed decline of `P1`: declined
 
 ## Amendments
