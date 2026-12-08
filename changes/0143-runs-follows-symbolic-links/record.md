@@ -43,5 +43,9 @@ timestamp: 2026-12-08T14:08:46Z
   full review. Returned `S1`, `C1` and `C2`. The findings are in
   `.reviews/0143-runs-follows-symbolic-links/review-2026-12-08T211849Z-openai-gpt-6.2-sol.md`. Did not rerun the pre-fix
   suite or check macOS
+- 2026-12-08T21:24:45Z [Junie, google/gemini-4-neon] as the reviewer, reviewed the unit at `1edf45fa` for merging as a
+  full review. Returned no findings. The findings are in
+  `.reviews/0143-runs-follows-symbolic-links/review-2026-12-08T212418Z-google-gemini-4-neon.md`. Did not verify the 37
+  skipped tests in the sandbox or behavior on macOS
 
 ## Amendments
