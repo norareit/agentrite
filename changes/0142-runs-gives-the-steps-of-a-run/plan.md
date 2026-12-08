@@ -182,13 +182,13 @@ run from before it, and its paragraph on a resume says that the resume's `steps`
 - [x] Change "agentrite runs" and the refusal of a resume in "agentrite orchestrate" in `COMMANDS.md`, and "What
   .orchestrator holds" in `ORCHESTRATOR.md`, as the approach says (R7)
 
-- [ ] Test that a step whose file names are not names of files directly in the run's directory has none of them, that
+- [x] Test that a step whose file names are not names of files directly in the run's directory has none of them, that
   a deeply nested value in `state.json`, `definition.json` or an outcome file makes its run faulty, that a fault names
   a value that cannot be serialized, and that a `definition.json` that is not JSON makes its run faulty (R2, R4, R8,
   review findings S1, S2 and S3)
-- [ ] Look in `stepFiles` of `scripts/agentrite.mjs` only for names of files directly in the run's directory (R2,
+- [x] Look in `stepFiles` of `scripts/agentrite.mjs` only for names of files directly in the run's directory (R2,
   review finding S1)
-- [ ] Add `shownValue` to `scripts/agentrite-json.mjs`, which does not throw, and give the value of a fault by it there
+- [x] Add `shownValue` to `scripts/agentrite-json.mjs`, which does not throw, and give the value of a fault by it there
   and where `agentrite-runs.mjs`, `agentrite-definition.mjs` and `agentrite-outcome.mjs` say that a value is no JSON
   object (R4, review finding S2)
 - [ ] Narrow what `readOutcomeText` returns to an outcome or a malformed block, and drop the cast of its consumer

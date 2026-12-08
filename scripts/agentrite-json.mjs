@@ -33,6 +33,21 @@ export function jsonPath(parent, key) {
 }
 
 /**
+ * `value` as the words of a fault give it. This does not throw, since serializing a value can fail where parsing it did
+ * not, as for a deeply nested one on Node 22.
+ *
+ * @param {unknown} value
+ * @returns {string}
+ */
+export function shownValue(value) {
+  try {
+    return JSON.stringify(value);
+  } catch {
+    return 'a value that cannot be shown';
+  }
+}
+
+/**
  * The words of a fault at `path` of a JSON value: what the place holds, or that it is missing, and what it must hold.
  *
  * @param {string} path
@@ -41,7 +56,7 @@ export function jsonPath(parent, key) {
  * @returns {string}
  */
 export function jsonFault(path, value, must) {
-  const found = value === undefined ? 'missing' : JSON.stringify(value);
+  const found = value === undefined ? 'missing' : shownValue(value);
   return `${path} is ${found}. It must hold ${must}`;
 }
 

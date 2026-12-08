@@ -1,4 +1,4 @@
-import { isObject, jsonFault, jsonKeyFault, jsonPath } from './agentrite-json.mjs';
+import { isObject, jsonFault, jsonKeyFault, jsonPath, shownValue } from './agentrite-json.mjs';
 
 /**
  * @typedef {{ id: string, blocking: boolean, summary: string }} Finding
@@ -351,6 +351,6 @@ const OUTCOME_CHECKS = [
  * @returns {string | undefined}
  */
 function outcomeFault(value) {
-  if (!isObject(value)) return `the block holds ${JSON.stringify(value)}, which is no JSON object`;
+  if (!isObject(value)) return `the block holds ${shownValue(value)}, which is no JSON object`;
   return objectFault(value, '', PLACES.outcome, OUTCOME_CHECKS);
 }

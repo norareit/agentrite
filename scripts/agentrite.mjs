@@ -3575,11 +3575,12 @@ function soundRun(root, unit, name, now) {
 function stepFiles(root, directory, steps) {
   /** @type {Map<string, string>} */ const found = new Map();
   for (const { names } of steps) {
-    for (const name of [names.followed, names.response, names.error]) {
-      if (isRunFile(root, `${directory}/${name}`)) found.set(name, '');
+    for (const name of Object.values(names)) {
+      const path = `${directory}/${name}`;
+      // A role is any string, so a name made with one need not be that of a file directly in the run's directory.
+      if (basename(name) !== name || !isRunFile(root, path)) continue;
+      found.set(name, name === names.outcome ? readRunFile(root, path) : '');
     }
-    const outcome = readOptionalRunFile(root, `${directory}/${names.outcome}`);
-    if (outcome !== undefined) found.set(names.outcome, outcome);
   }
   return found;
 }

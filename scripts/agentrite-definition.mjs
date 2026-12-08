@@ -1,5 +1,5 @@
 import { SETTINGS_FILE } from './agentrite-settings.mjs';
-import { isObject, jsonFault, jsonKeyFault, jsonPath } from './agentrite-json.mjs';
+import { isObject, jsonFault, jsonKeyFault, jsonPath, shownValue } from './agentrite-json.mjs';
 
 /**
  * @typedef {{
@@ -403,7 +403,7 @@ export function parseDefinition(text, { path, ...names }) {
     throw new Error(`${path} is not JSON: ${error instanceof Error ? error.message : String(error)}. ${OBJECT_MUST}`);
   }
   if (!isObject(parsed)) {
-    throw new Error(`${path} holds ${JSON.stringify(parsed)}, which is no JSON object. ${OBJECT_MUST}`);
+    throw new Error(`${path} holds ${shownValue(parsed)}, which is no JSON object. ${OBJECT_MUST}`);
   }
   try {
     return parseItems(parsed, names);

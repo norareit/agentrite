@@ -1,6 +1,6 @@
 import { parseArgs } from 'node:util';
 import { parseDefinition } from './agentrite-definition.mjs';
-import { isObject, jsonFault, jsonKeyFault, jsonPath } from './agentrite-json.mjs';
+import { isObject, jsonFault, jsonKeyFault, jsonPath, shownValue } from './agentrite-json.mjs';
 import {
   INSTANT_PATTERN,
   oneLine,
@@ -476,7 +476,7 @@ function parseState(text, file) {
   } catch (error) {
     throw new RunFault(`${file} is not JSON: ${error instanceof Error ? error.message : String(error)}`);
   }
-  if (!isObject(state)) throw new RunFault(`${file} holds ${JSON.stringify(state)}, which is no JSON object`);
+  if (!isObject(state)) throw new RunFault(`${file} holds ${shownValue(state)}, which is no JSON object`);
   const fault = stateFault(state);
   if (fault !== undefined) throw new RunFault(`${file}: ${fault}`);
   return state;
