@@ -71,5 +71,9 @@ timestamp: 2026-12-08T14:08:46Z
   delta review from `1edf45fa`. Returned no findings. The findings are in
   `.reviews/0143-runs-follows-symbolic-links/review-2026-12-08T213211Z-openai-gpt-6.2-sol.md`. Did not check macOS or
   rerun the pre-fix cases other than the failed descriptor check
+- 2026-12-08T21:34:33Z [Junie, google/gemini-4-neon] as the reviewer, reviewed the unit at `237761e9` for merging as a
+  delta review from `1edf45fa`. Returned no findings. The findings are in
+  `.reviews/0143-runs-follows-symbolic-links/review-2026-12-08T213353Z-google-gemini-4-neon.md`. Did not verify the 37
+  skipped tests in the sandbox, the four-test `O_NONBLOCK`-removal batch, or behavior on macOS
 
 ## Amendments
