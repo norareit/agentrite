@@ -117,5 +117,9 @@ timestamp: 2026-12-07T20:53:08Z
   findings are in
   `.reviews/0141-a-junie-step-reaches-the-orchestrator-from-a-terminal/review-2026-12-08T004313Z-openai-gpt-6.2-sol.md`.
   Did not verify real Junie in the terminal sandbox or independently rerun the entire pre-fix suite.
+- 2026-12-08T00:47:59Z [Junie, google/gemini-4-neon] as the reviewer, reviewed the unit at `1e8f214c` for merging as a
+  delta review from `94c477cc`. Returned no findings. The findings are in
+  `.reviews/0141-a-junie-step-reaches-the-orchestrator-from-a-terminal/review-2026-12-08T004734Z-google-gemini-4-neon.md`.
+  Did not verify a run with the real Junie in the sandbox from a terminal
 
 ## Amendments
