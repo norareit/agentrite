@@ -81,9 +81,9 @@ names the prefix given and the unit's own, and says that the command adds the ow
     - in the table of options, the row of `--message` says that the subject is given without the prefix, which the
       command adds, and that the unit's own prefix at its start is removed. Keep `Not with --no-commit`
 - [x] Run `npx agentrite wrap` on `COMMANDS.md` and on the unit's documents, and commit them
-- [ ] In `scripts/agentrite-record.mjs`, export the prefixes of `PREFIXES` as `COMMIT_PREFIXES`, and build the prefix
+- [x] In `scripts/agentrite-record.mjs`, export the prefixes of `PREFIXES` as `COMMIT_PREFIXES`, and build the prefix
   pattern of `scripts/agentrite-log.mjs` from them, so that the names are written once (finding `C1`)
-- [ ] In `COMMANDS.md`, make the sentence on the unit's own prefix say nothing against the refusal of a subject that
+- [x] In `COMMANDS.md`, make the sentence on the unit's own prefix say nothing against the refusal of a subject that
   holds nothing after it (R5, finding `S1`)
 
 ## Verification

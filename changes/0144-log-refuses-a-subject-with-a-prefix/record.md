@@ -40,5 +40,18 @@ timestamp: 2026-12-08T14:47:20Z
   `review-2026-12-08T220624Z-google-gemini-4-neon.md`. Left out no source review
 - 2026-12-08T22:08:02Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, added two tasks to the plan for
   the findings `C1` and `S1` of the merged review of `13e4ce32`
+- 2026-12-08T22:09:31Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, fixed `S1`, accepted by the
+  definition of the orchestrator: `COMMANDS.md` now says that a subject of the own prefix and a space is committed with
+  the prefix once, and that one that then holds nothing, or opens with a prefix again, is refused. The plan's task on
+  that paragraph is reworded to match
+- 2026-12-08T22:09:32Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, fixed `P1`, accepted by the
+  definition of the orchestrator, in the plan and not in the code: the closing sentence of the refusals names the unit's
+  own prefix, so it is written once in a helper inside `logMessage` and is no module constant
+- 2026-12-08T22:09:32Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, fixed `C1`, accepted by the
+  definition of the orchestrator: the prefix pattern is built from `COMMIT_PREFIXES`, which
+  `scripts/agentrite-record.mjs` takes from `PREFIXES`
+- 2026-12-08T22:09:32Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, `npm test` on `11748cea` reported
+  2679 passing, 0 failing and 37 skipped, and `npm run check-changes` passed there. The status stays `in-progress` for
+  review
 
 ## Amendments
