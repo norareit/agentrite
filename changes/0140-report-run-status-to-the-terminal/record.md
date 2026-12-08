@@ -49,5 +49,10 @@ timestamp: 2026-12-07T20:20:33Z
   before this unit. No test makes the building of the end report fail. On `c869d165`, `npm test` reported 2620 passed, 0
   failed and 37 skipped, and `npm run check-changes` passed. Seen on the way and left unchanged: a time of an OpenCode
   event that no date holds ends the command by an error
+- 2026-12-08T14:08:53Z [OpenCode, openai/gpt-6.2-sol] as the reviewer, reviewed the unit at `af30af93` for merging as a
+  delta review from `dc809c2e`. Returned `S1`, `C1` and `C3`. The findings are in
+  `.reviews/0140-report-run-status-to-the-terminal/review-2026-12-08T140754Z-openai-gpt-6.2-sol.md`. The suites and
+  change check passed. The end-report rendering failure was checked by inspection, not by forcing it, and the Herdr
+  desktop pane was not verified.
 
 ## Amendments
