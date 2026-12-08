@@ -16,6 +16,7 @@ import { dirname, join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { installKit } from './installed-kit.mjs';
 import { temporaryDirectory } from './temporary-directory.mjs';
+import { UTIL_LINUX_SCRIPT } from './terminal-skip.mjs';
 
 // What the end-to-end tests of the orchestrator share: a project with the kit installed, an approved unit, and a fake
 // harness, and what the fake prints.
@@ -95,7 +96,6 @@ exit "$status"
 const script = join(import.meta.dirname, '..', 'scripts', 'agentrite.mjs');
 const SLEEP = spawnSync('sh', ['-c', 'command -v sleep'], { encoding: 'utf-8' }).stdout.trim();
 const GIT = spawnSync('sh', ['-c', 'command -v git'], { encoding: 'utf-8' }).stdout.trim();
-const SCRIPT = spawnSync('sh', ['-c', 'command -v script'], { encoding: 'utf-8' }).stdout.trim();
 export const [MV, LN] = ['mv', 'ln'].map((name) =>
   spawnSync('sh', ['-c', `command -v ${name}`], { encoding: 'utf-8' }).stdout.trim(),
 );
@@ -163,7 +163,8 @@ export function project(testContext) {
     const words = [process.execPath, script, ...args].map(quoted).join(' ');
     const command = `printf '%s\\n' "$$" > ${quoted(pidPath)}; exec ${words}`;
     const env = { ...options.env, SHELL: '/bin/sh' };
-    const child = spawn(SCRIPT, ['--quiet', '--return', '--command', command, '/dev/null'], { ...options, env });
+    const scriptArgs = ['--quiet', '--return', '--command', command, '/dev/null'];
+    const child = spawn(UTIL_LINUX_SCRIPT, scriptArgs, { ...options, env });
     let output = '';
     child.stdout.on('data', (chunk) => (output += chunk));
     // A run that never ends fails the test rather than hanging it.

@@ -1197,8 +1197,8 @@ export function followedText(item, time, number) {
 
 /**
  * The line of the followed file for one item: a JSON object and a line break. The label is of the same text as the
- * one the terminal prints, so that the two cannot drift apart, and `JSON.stringify` writes a line break of a text as `\n`, so the line
- * holds none but its last.
+ * one the terminal prints, so that the two cannot drift apart, and `JSON.stringify` writes a line break of a text as
+ * `\n`, so the line holds none but its last.
  *
  * @param {Followed} item
  * @param {string} instant the item's time, as `instantOf` gives it

@@ -216,7 +216,7 @@ found in it as they were written.
   changes with it (R9)
 - [x] 22. Cut and split at line feeds alone what is printed of a message and of a harness's error, and say in
   `ORCHESTRATOR.md` how the label of the followed file differs from the printed one. `endError` stays as it was (R9)
-- [ ] 23. Find `script` of util-linux in `tests/terminal-skip.mjs` alone, for the bell and sandbox suites too, each
+- [x] 23. Find `script` of util-linux in `tests/terminal-skip.mjs` alone, for the bell and sandbox suites too, each
   keeping its own skip, and wrap the comment of `followedLine`
 
 ## Verification

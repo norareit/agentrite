@@ -9,6 +9,7 @@ import { opencode } from '../scripts/harnesses/opencode.mjs';
 import { listEntries } from './compose-entries.mjs';
 import { skipReason } from './skip-reason.mjs';
 import { temporaryDirectory } from './temporary-directory.mjs';
+import { UTIL_LINUX_SCRIPT } from './terminal-skip.mjs';
 
 const ringBell = fileURLToPath(new URL('../container/bell/ring-bell.sh', import.meta.url));
 
@@ -19,9 +20,7 @@ function runs(command, args) {
   return spawnSync(command, args, { stdio: 'ignore' }).status === 0;
 }
 
-// `script` of util-linux, which runs a command in a pseudo-terminal of its own and prints what the command wrote to
-// it. That of BSD and macOS takes other arguments.
-const scriptLacking = !spawnSync('script', ['--version'], { encoding: 'utf-8' }).stdout?.includes('util-linux');
+const scriptLacking = UTIL_LINUX_SCRIPT === undefined;
 const setsidLacking = !runs('setsid', ['true']);
 const terminalSkip =
   scriptLacking || setsidLacking ? skipReason('needs script of util-linux and setsid, which the host lacks') : false;

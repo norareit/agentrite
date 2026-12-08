@@ -13,7 +13,7 @@ import {
   symlinkSync,
   writeFileSync,
 } from 'node:fs';
-import { delimiter, join } from 'node:path';
+import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { commandWrapperPath } from './entrypoint-drop.mjs';
@@ -35,6 +35,7 @@ import {
   writeCommand,
 } from './wrapper-fixture.mjs';
 import { temporaryDirectory } from './temporary-directory.mjs';
+import { UTIL_LINUX_SCRIPT } from './terminal-skip.mjs';
 
 const kitContainer = fileURLToPath(new URL('../container/', import.meta.url));
 const kitScripts = fileURLToPath(new URL('../scripts/', import.meta.url));
@@ -1452,20 +1453,8 @@ for (const [shell, env, given] of [
 // `script` of util-linux runs a command on a terminal of its own. It is the suite's, not the wrapper's, so it is
 // taken from the suite's PATH and is not in the stand-in's `bin`. A host without it skips the test, and the reason
 // says where the whole suite runs.
-function utilLinuxScript() {
-  const found = (process.env.PATH ?? '')
-    .split(delimiter)
-    .filter((directory) => directory !== '')
-    .map((directory) => join(directory, 'script'))
-    .find((candidate) => existsSync(candidate));
-  if (found === undefined) return undefined;
-  const version = spawnSync(found, ['--version'], { encoding: 'utf-8' });
-  return version.status === 0 && version.stdout.includes('util-linux') ? found : undefined;
-}
-
 test('--connect gives the command a terminal when the wrapper is run from one', (testContext) => {
-  const script = utilLinuxScript();
-  if (script === undefined) {
+  if (UTIL_LINUX_SCRIPT === undefined) {
     testContext.skip(
       skipReason('script of util-linux, which runs the wrapper on a terminal, is not on the PATH of the suite'),
     );
@@ -1474,7 +1463,7 @@ test('--connect gives the command a terminal when the wrapper is run from one', 
   const host = setUp(testContext);
   markRunning(host);
   const wrapper = `'${join(host.container, 'sandbox.sh')}' '${host.root}' --connect ${branch} echo hi`;
-  const result = spawnSync(script, ['--quiet', '--return', '--command', wrapper, '/dev/null'], {
+  const result = spawnSync(UTIL_LINUX_SCRIPT, ['--quiet', '--return', '--command', wrapper, '/dev/null'], {
     encoding: 'utf-8',
     env: { HOME: host.home, PATH: host.bin },
   });
