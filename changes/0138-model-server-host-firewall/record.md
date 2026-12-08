@@ -14,5 +14,13 @@ timestamp: 2026-12-07T16:45:12Z
 - 2026-12-08T11:13:44Z [Claude Code, anthropic/claude-opus-5-5] as the planner, wrote the plan
 - 2026-12-08T11:14:49Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, began the work. The status is
   `in-progress`
+- 2026-12-08T11:21:06Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, chose 3 seconds as the timeout of
+  the check of the local model server: a failed check adds at most that to a start, and a server on the host answers a
+  connection well within it
+- 2026-12-08T11:21:06Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, built the plan. `npm test` on
+  `39eb044f` reported 2630 tests, 2593 passing, none failing and 37 skipped, and `bash -n container/entrypoint.sh`
+  passed. This host has no Docker, so the tests that need it did not run, and no sandbox was started with the changed
+  entrypoint. Run on this host outside the tests, `check_model_server` gave the refused warning for `127.0.0.1:1` and,
+  after 3 seconds, the timed-out warning for `10.255.255.1:11434`, each naming the subnet of its network
 
 ## Amendments

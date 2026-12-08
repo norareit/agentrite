@@ -141,19 +141,19 @@ end-to-end test of the admission it extends. The existing suite, Docker tests in
 - [x] 8. In `SETUP.md`, add to the description of `modelServer` that admitting the server may also need the host's
   firewall opened to the sandbox's Docker networks, and point to the part of "The local model server" in `SANDBOX.md`
   added in task 6 (R4)
-- [ ] 9. Log in `record.md`, with `npx agentrite log`, the timeout chosen for the check, 3 seconds, and why, as the
+- [x] 9. Log in `record.md`, with `npx agentrite log`, the timeout chosen for the check, 3 seconds, and why, as the
   spec's decision asks the implementer to record it (R5)
 
 ## Verification
 
-- [ ] `npm test` passes, the Docker tests included on a host that has Docker, after every commit point but the first
+- [x] `npm test` passes, the Docker tests included on a host that has Docker, after every commit point but the first
 - [x] At the first commit point, the only failing tests are the new and extended cases of tasks 1 to 3, failing for
   the functions not yet defined
-- [ ] `bash -n container/entrypoint.sh` passes
-- [ ] `npx agentrite wrap` has been run on every Markdown file of each commit, and no line the command leaves is over
+- [x] `bash -n container/entrypoint.sh` passes
+- [x] `npx agentrite wrap` has been run on every Markdown file of each commit, and no line the command leaves is over
   120 characters
-- [ ] The warning's text names the entry by the opening words that the entry of `SANDBOX.md` has
-- [ ] Each of R1 to R8 is checked against the documents and the tests as committed: R1 to R3 in "The local model
+- [x] The warning's text names the entry by the opening words that the entry of `SANDBOX.md` has
+- [x] Each of R1 to R8 is checked against the documents and the tests as committed: R1 to R3 in "The local model
   server", R4 in `SETUP.md`, R5 and R6 in the entrypoint and its tests, R7 in the entry, R8 in the test file
 - [ ] `npm run check-changes` passes
 
@@ -162,4 +162,4 @@ end-to-end test of the admission it extends. The existing suite, Docker tests in
 - [x] After tasks 1 to 4: the tests of the check, before the code they cover
 - [x] After task 5: the check in the entrypoint
 - [x] After tasks 6 to 8: the documents
-- [ ] After task 9: the record
+- [x] After task 9: the record
