@@ -73,6 +73,7 @@ import {
 import { logEntries } from './agentrite-log-forms.mjs';
 import { LOG_FORM, logEntry, logMessage, logRefusal, parseLogArgs } from './agentrite-log.mjs';
 import { takeLock } from './agentrite-record-lock.mjs';
+import { statusReport } from './agentrite-terminal.mjs';
 import { treeDifference, warningFrame, warningOf, warningText } from './agentrite-tree-check.mjs';
 import {
   appendedEntry,
@@ -99,6 +100,11 @@ import { formattedLike } from './agentrite-json.mjs';
 import {
   endError,
   endLine,
+  endState,
+  OWN_ERROR_MESSAGE,
+  signalMessage,
+  startedMessage,
+  statusTitle,
   endReport,
   exitStatus,
   followedLine,
@@ -2770,10 +2776,12 @@ function withSessionOfForm(planned, result) {
  * had a group of their own. With its listener gone, the signal sent to the command itself takes its default action.
  *
  * @param {() => number[]} running the groups of the steps that run, none between steps
+ * @param {(signal: NodeJS.Signals) => void} ended called before the signal is passed on
  */
-function passSignalsOn(running) {
+function passSignalsOn(running, ended) {
   for (const signal of /** @type {const} */ (['SIGINT', 'SIGTERM', 'SIGHUP'])) {
     process.once(signal, () => {
+      ended(signal);
       for (const group of running()) signalGroup(group, signal);
       process.kill(process.pid, signal);
     });
@@ -3129,6 +3137,18 @@ async function runPrepared(root, prepared, { skipPermissions, follow, prompt: wo
   const records = recordDirectory(process.env, homedir());
   const record = join(records, recordName(realpathSync(resolve(root, runDirectory))));
   const output = (follow ? framedOutput : plainOutput)((text) => process.stdout.write(text));
+  const title = statusTitle(directory, variantOf(branch));
+  const terminal = process.stdout.isTTY === true;
+  // Written past `output`, whose frames follow what was written last. A write to a terminal is synchronous, so a
+  // report written just before the command ends is not lost.
+  const reportStatus = (
+    /** @type {import('./agentrite-terminal.mjs').ProgramState} */ state,
+    /** @type {string} */ message,
+  ) => {
+    if (terminal) process.stdout.write(statusReport(state, title, message));
+  };
+  // Whether the status last reported is `working`, which an error of the command must not leave standing.
+  let working = false;
   /** @type {Map<number, Running>} */ const running = new Map();
   // The first check of the run's directory that failed. The heartbeat and the followed lines drop their own
   // failures, so a failure there is kept here, ends the step that runs, and is thrown by the next write.
@@ -3173,7 +3193,10 @@ async function runPrepared(root, prepared, { skipPermissions, follow, prompt: wo
   try {
     write('definition.json', text);
     writeState(null);
-    passSignalsOn(() => [...running.values()].map(({ group }) => group));
+    passSignalsOn(
+      () => [...running.values()].map(({ group }) => group),
+      (signal) => reportStatus('clear', signalMessage(signal)),
+    );
     /** @type {Map<number, string>} */ const responsePaths = new Map();
     /** @type {Map<number, string>} */ const errorPaths = new Map();
     if (opening !== undefined) output.opening(opening);
@@ -3192,7 +3215,7 @@ async function runPrepared(root, prepared, { skipPermissions, follow, prompt: wo
           difference,
         );
         const roles = new Map(ran.map(({ planned }) => [planned.number, planned.step.role]));
-        const frame = warningFrame(warningText(warning, roles), process.stdout.isTTY === true);
+        const frame = warningFrame(warningText(warning, roles), terminal);
         warnings.push(warning);
         warningFrames.push(frame);
         writeState(null);
@@ -3205,6 +3228,8 @@ async function runPrepared(root, prepared, { skipPermissions, follow, prompt: wo
         // Only a step of a group runs beside another, so only it is listed as running.
         if (planned.grouped) runningAt.set(number, at);
         writeState(null);
+        reportStatus('working', startedMessage(planned));
+        working = true;
         output.started(stepLine(planned), planned.grouped);
       },
       run: (planned) => {
@@ -3274,6 +3299,8 @@ async function runPrepared(root, prepared, { skipPermissions, follow, prompt: wo
     stopHeartbeat();
     group = groupState(ran, end, groupStart?.head ?? null);
     writeState({ status, line: endLine(end), error: endError(end) });
+    reportStatus(endState(end), endLine(end));
+    working = false;
     const last = /** @type {number} */ (ran.at(-1)?.planned.number);
     const stopped = end.kind === 'complete' ? last : end.ran.planned.number;
     output.report(
@@ -3289,6 +3316,9 @@ async function runPrepared(root, prepared, { skipPermissions, follow, prompt: wo
     // Printed again after the report, in the order found, so that the report does not bury them.
     process.stdout.write(warningFrames.join(''));
     return status;
+  } catch (error) {
+    if (working) reportStatus('error', OWN_ERROR_MESSAGE);
+    throw error;
   } finally {
     stopHeartbeat();
   }

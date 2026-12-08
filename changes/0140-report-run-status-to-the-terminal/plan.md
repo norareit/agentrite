@@ -165,13 +165,13 @@ found in it as they were written.
       holds them as `\x1b` written out, and the step's `outcome.json` and followed file keep the character (R9)
 - [x] 7. Run the suite. The tests of tasks 1, 2, 3, 4 and 6 fail, those of task 1 and those that import the new
   functions for want of them, and every other test passes. Commit the tests (R11)
-- [ ] 8. Add `scripts/agentrite-terminal.mjs` with `statusReport` and `visibleText` as the approach gives them, each
+- [x] 8. Add `scripts/agentrite-terminal.mjs` with `statusReport` and `visibleText` as the approach gives them, each
   with a JSDoc that names the protocol and the rule of R9, and add it to `files` in `package.json` (R1, R2, R9)
-- [ ] 9. In `scripts/agentrite-orchestrate.mjs`, add `startedMessage`, `endState`, `statusTitle`,
+- [x] 9. In `scripts/agentrite-orchestrate.mjs`, add `startedMessage`, `endState`, `statusTitle`,
   `OWN_ERROR_MESSAGE` and `signalMessage`, and make `stepLine` use `startedMessage` (R2 to R5, R7)
-- [ ] 10. Apply `visibleText` in `followedText`, `callText` and `endReport`, and in `warningText` of
+- [x] 10. Apply `visibleText` in `followedText`, `callText` and `endReport`, and in `warningText` of
   `scripts/agentrite-tree-check.mjs`, as the approach gives it (R9)
-- [ ] 11. In `scripts/agentrite.mjs`, add `reportStatus` and the reports of `started`, of the end and of the `catch`
+- [x] 11. In `scripts/agentrite.mjs`, add `reportStatus` and the reports of `started`, of the end and of the `catch`
   to `runPrepared`, and the parameter `ended` to `passSignalsOn`, as the approach gives them. Run the suite: every
   test passes. Commit the code (R1, R3 to R8)
 - [ ] 12. In `ORCHESTRATOR.md`, under "How a run ends", after the paragraph on the exit statuses, add the reports: that
@@ -210,5 +210,5 @@ found in it as they were written.
 ## Commit Points
 
 - [x] After task 7: the tests, before the code they cover
-- [ ] After task 11: the module, the reports and the escape
+- [x] After task 11: the module, the reports and the escape
 - [ ] After task 15: the documents

@@ -2,6 +2,7 @@ import { parseArgs } from 'node:util';
 import { mergedReviewerSteps } from './agentrite-definition.mjs';
 import { readOutcome, readOutcomeText } from './agentrite-outcome.mjs';
 import { optionError } from './agentrite-run.mjs';
+import { visibleText } from './agentrite-terminal.mjs';
 
 /**
  * @typedef {import('./agentrite-definition.mjs').Definition} Definition
@@ -579,6 +580,45 @@ export function exitStatus(end) {
 }
 
 /**
+ * The state a run reports to its terminal when it ends: `error` for a stop for a reason outside the step's judgement
+ * of its work, and `blocked` for a stop that waits for the human's judgement.
+ *
+ * @param {End} end
+ * @returns {'done' | 'blocked' | 'error'}
+ */
+export function endState(end) {
+  if (end.kind === 'complete') return 'done';
+  if (end.kind === 'ran-out') return 'blocked';
+  /** @type {Record<Stop, 'blocked' | 'error'>} */ const states = {
+    timeout: 'error',
+    harness: 'error',
+    none: 'error',
+    several: 'error',
+    malformed: 'error',
+    'needs-human': 'blocked',
+    failed: 'blocked',
+    questions: 'blocked',
+    declines: 'blocked',
+    stopWhen: 'blocked',
+  };
+  return states[end.by];
+}
+
+/** What a run says in its report when an error of the command ends it. */
+export const OWN_ERROR_MESSAGE = 'The orchestrator ended by an error of its own.';
+
+/**
+ * What the report that clears the status of a run says when a signal ends it. A terminal removes the status, and so
+ * shows it nowhere.
+ *
+ * @param {string} signal
+ * @returns {string}
+ */
+export function signalMessage(signal) {
+  return `The run was ended by ${signal}.`;
+}
+
+/**
  * How long a step took, in whole seconds: `12m 04s`, and from an hour on `1h 02m 03s`.
  *
  * @param {number} milliseconds
@@ -659,6 +699,17 @@ export function runName(instant, variant) {
 }
 
 /**
+ * The title a run's reports give: the unit's directory, and for a run on a variant `--` and the variant.
+ *
+ * @param {string} directory
+ * @param {string | null} variant
+ * @returns {string}
+ */
+export function statusTitle(directory, variant) {
+  return variant === null ? directory : `${directory}--${variant}`;
+}
+
+/**
  * The model of a step, and after it, for a step that has one, its effort.
  *
  * @param {Pick<Step, 'model' | 'effort'>} step
@@ -723,6 +774,16 @@ export function stepFileName(definition, number, role, kind) {
 }
 
 /**
+ * What names a step that starts: its head, and for an ask again that it is one.
+ *
+ * @param {Planned} planned
+ * @returns {string}
+ */
+export function startedMessage(planned) {
+  return `${stepHead(planned)}${planned.asked ? ', asked again for its outcome' : ''}`;
+}
+
+/**
  * The line before a step, and with `ended` the line after it, each saying of an ask again that it is one.
  *
  * @param {Planned} planned
@@ -730,7 +791,7 @@ export function stepFileName(definition, number, role, kind) {
  * @returns {string}
  */
 export function stepLine(planned, ended) {
-  const head = `${stepHead(planned)}${planned.asked ? ', asked again for its outcome' : ''}`;
+  const head = startedMessage(planned);
   if (ended === undefined) return `${head}: started`;
   return `${head}: ${stepResult(ended)} after ${duration(ended.result.milliseconds)}`;
 }
@@ -1053,7 +1114,7 @@ export function endReport(
   { runDirectory, unitDirectory, responsePath, errorPath, responsePaths, skipPermissions },
 ) {
   const responsePathOf = (/** @type {number} */ number) => responsePaths?.get(number) ?? responsePath;
-  return [
+  const report = [
     ranTable(ran),
     '',
     endLine(end),
@@ -1067,6 +1128,8 @@ export function endReport(
     `The reviewer's findings are under .reviews/${unitDirectory}/.`,
     '',
   ].join('\n');
+  // Escaped as a whole, so that no part taken from a step or its harness can be left out.
+  return visibleText(report);
 }
 
 /**
@@ -1105,7 +1168,7 @@ export function callLabel({ description, path, pattern, command }) {
  */
 export function callText(call) {
   const label = callLabel(call);
-  return `${call.tool}${label === undefined ? '' : ` ${label}`}`;
+  return visibleText(`${call.tool}${label === undefined ? '' : ` ${label}`}`);
 }
 
 /**
@@ -1120,7 +1183,7 @@ export function callText(call) {
  */
 export function followedText(item, time, number) {
   const label = number === undefined ? '' : `step ${number} `;
-  if (item.kind === 'text') return `${label}${time} ${item.text.replace(/[\r\n]+$/, '')}`;
+  if (item.kind === 'text') return `${label}${time} ${visibleText(item.text.replace(/[\r\n]+$/, ''))}`;
   return `\x1b[2m${label}${time} → ${callText(item)}\x1b[22m`;
 }
 

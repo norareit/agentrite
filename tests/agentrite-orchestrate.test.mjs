@@ -5703,6 +5703,8 @@ test(
     const { base, inTerminal, answer, args } = reportingProject(t, ONE_STEP);
     answer(1, claudePrinted(responseOf({ ...DONE, outcome: 'needs-human' })));
     answer(2, claudePrinted(responseOf(DONE)));
+    // A resume runs on the branch of the run it resumes.
+    onBranch(base, `feature-${UNIT}`);
 
     const stopped = await inTerminal(...args).ended;
 
@@ -5714,10 +5716,12 @@ test(
     ]);
     assert.ok(reportsIn(stopped.output).at(-1).index < stopped.output.indexOf('0  implementer'), stopped.output);
 
-    const resumed = await inTerminal(...args, '--resume').ended;
+    // The directory of a run is named by the second it starts in.
+    await delay(1000);
+    const resumed = await inTerminal('orchestrate', '0029', '--resume').ended;
 
     assert.equal(resumed.status, 0, resumed.output);
-    const rerun = resumed.output.match(/^(step .*): started\r$/m)[1];
+    const rerun = resumed.output.match(/(step [^\x1b\r\n]*): started\r\n/)[1];
     assert.deepEqual(statesAndMessages(resumed.output), [
       ['working', rerun],
       ['done', COMPLETE_LINE],

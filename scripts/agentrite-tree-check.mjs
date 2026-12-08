@@ -1,3 +1,5 @@
+import { visibleText } from './agentrite-terminal.mjs';
+
 /**
  * @typedef {{ hash: string, subject: string, files: string[] | null }} Commit A commit made since a group started.
  *   `files` are the paths it changes, and `null` for a merge, which the check counts as a change of its own
@@ -76,7 +78,8 @@ export function warningText(warning, roles) {
     lines.push('Commits that change a file other than record.md:', ...indented(warning.commits));
   if (warning.paths.length > 0) lines.push('Paths whose uncommitted change differs:', ...indented(warning.paths));
   if (warning.more > 0) lines.push(`and ${warning.more} more`);
-  return lines.join('\n');
+  // The subjects and the paths were written by the agents of the steps.
+  return visibleText(lines.join('\n'));
 }
 
 /**
