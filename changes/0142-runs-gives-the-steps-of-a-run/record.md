@@ -33,5 +33,7 @@ timestamp: 2026-12-08T13:53:42Z
   that works for a `state.json` that is not a regular file or cannot be examined: R4 lists it as missing only for the
   files it names, so such a run is listed as faulty with the line that it cannot be read, rather than refused or left
   out
+- 2026-12-08T14:49:35Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, began the work. The status is
+  `in-progress`
 
 ## Amendments
