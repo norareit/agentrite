@@ -148,7 +148,7 @@ end-to-end test of the admission it extends. The existing suite, Docker tests in
 - [x] 11. Add a case in which each of the two calls of `ip` fails with text on standard error, and the warning is still
   the only line after that of the admission, saying the subnet could not be read. See it fail (`C2`)
 - [x] 12. Discard the standard error of both calls of `ip` in `sandbox_subnet` (`C2`)
-- [ ] 13. In `SANDBOX.md`: state the condition of the `ufw` rule for `172.16.0.0/12` directly before it, in both places,
+- [x] 13. In `SANDBOX.md`: state the condition of the `ufw` rule for `172.16.0.0/12` directly before it, in both places,
   with the rule by subnet for the other cases (`S1`); give the causes of the two warnings in the entry as likely ones
   (`S2`); take the hang and its cause out of "The host's firewall" (`S3`); name the `/20` ranges (`P1`)
 - [ ] 14. Log in `record.md` the outcome of each finding, and when the committed status changed (`P2`)

@@ -708,14 +708,13 @@ names, it does from the host, beyond the allowlist and the firewall of the conta
 
 On a host whose firewall denies incoming traffic, `ufw` for example, you must open that firewall yourself: it has to
 admit the sandbox's Docker networks to the server's port. `"modelServer": true` alone does not do this. It opens the
-sandbox's own firewall and changes nothing on the host, which still drops the container's requests, and a harness's
-request to the model then hangs with no error.
+sandbox's own firewall and changes nothing on the host.
 
 The sandbox runs on the default network of its Compose project, `<name>_default`, where `<name>` is the `name:` in the
 project's `sandbox/compose.project.yml`. Each project has a network of its own. Docker gives each new network a range
-from its default pools: `172.17.0.0/16` to `172.31.0.0/16` first, and parts of `192.168.0.0/16` once those are taken.
-A network keeps its range until it is removed, so the range depends on which networks existed when it was made, and
-your rules may admit one project and not another. Read the subnet of a project's network on the host with:
+from its default pools: `172.17.0.0/16` to `172.31.0.0/16` first, and `/20` ranges of `192.168.0.0/16` once those are
+taken. A network keeps its range until it is removed, so the range depends on which networks existed when it was made,
+and your rules may admit one project and not another. Read the subnet of a project's network on the host with:
 
 ```sh
 docker network inspect <name>_default --format '{{range .IPAM.Config}}{{.Subnet}} {{end}}'
@@ -725,14 +724,16 @@ docker network inspect <name>_default --format '{{range .IPAM.Config}}{{.Subnet}
 
 Leave the range of the host's own LAN out of the rules: a rule that admits a range holding it opens the server to the
 LAN as well. All of `192.168.0.0/16` may hold it, as it holds the LAN of most homes, so admit a network there by its
-own subnet only. With `ufw`, one rule covers the `172` ranges, unless your LAN lies in `172.16.0.0/12`, in which case
-admit each network by its own subnet:
+own subnet only.
+
+With `ufw`, only where your LAN does not lie in `172.16.0.0/12`, one rule covers all the `172` ranges:
 
 ```sh
 sudo ufw allow from 172.16.0.0/12 to any port 11434 proto tcp
 ```
 
-and a network outside that range needs a rule of its own:
+Where your LAN lies in `172.16.0.0/12`, do not add that rule. There, and for a network outside that range, add a rule
+for the network's own subnet:
 
 ```sh
 sudo ufw allow from <subnet> to any port 11434 proto tcp
@@ -1272,11 +1273,12 @@ Why, by what the entrypoint logged at the start:
 * That the local model server is not admitted: the project's `agentrite.json` lacks `"modelServer": true`, so the
   firewall admits nothing of the host. What is not admitted is dropped, so a request gets no answer and waits until
   the harness's own timeout, which may be long
-* The warning that the connection timed out: the server is admitted, and a firewall of the host drops the request,
-  as on a Linux host whose firewall denies incoming traffic by default, `ufw` for example
-* The warning that the connection was refused or failed: the server is not running on the host, or is not listening
-  on the port at an address the container reaches, or a firewall of the host rejects the request rather than dropping
-  it
+* The warning that the connection timed out: the server is admitted, and the likely cause is a firewall of the host
+  that drops the request, as on a Linux host whose firewall denies incoming traffic by default, `ufw` for example.
+  Anything else that leaves the connection unanswered gives the same warning
+* The warning that the connection was refused or failed: the likely cause is that the server is not running on the
+  host, or is not listening on the port at an address the container reaches, or that a firewall of the host rejects
+  the request rather than dropping it
 
 Inside the sandbox, `curl -m 5 http://host.docker.internal:11434/api/tags` tries the connection again. It times out
 both when the server is not admitted and when the host drops the request, and the entrypoint's line at the start tells
@@ -1286,13 +1288,13 @@ What to do:
 
 * Not admitted: set `"modelServer": true` in the project's `agentrite.json`, and start the sandbox again
 * Timed out: open the host's firewall to the subnet the warning names, on the server's port, `MODEL_SERVER_PORT`.
-  With `ufw`, for a subnet in `172.16.0.0/12`:
+  With `ufw`, only where that subnet lies in `172.16.0.0/12` and your LAN does not:
 
   ```sh
   sudo ufw allow from 172.16.0.0/12 to any port 11434 proto tcp
   ```
 
-  and for a subnet outside it, or where your LAN lies inside it:
+  Where your LAN lies in `172.16.0.0/12`, or the subnet lies outside it, add this rule instead:
 
   ```sh
   sudo ufw allow from <subnet> to any port 11434 proto tcp
