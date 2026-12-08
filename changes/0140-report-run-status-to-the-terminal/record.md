@@ -25,5 +25,10 @@ timestamp: 2026-12-07T20:20:33Z
   looked for the step's line at the start of a terminal line. On `d75d1750`, `npm test` reported 2616 passed, 0 failed
   and 37 skipped, with `script` of util-linux on the host, and `npm run check-changes` passed. That a pane of
   `herdr-app` shows the status was not checked here
+- 2026-12-08T13:52:26Z [OpenCode, openai/gpt-6.2-sol] as the reviewer, reviewed the unit at `dc809c2e` for merging as a
+  full review. Returned `S1`, `S2`, `S3`, `C1` and `C2`. The findings are in
+  `.reviews/0140-report-run-status-to-the-terminal/review-2026-12-08T135133Z-openai-gpt-6.2-sol.md`. The suites and
+  change check passed. The pre-code import failures prevented checking individual end-to-end assertions there, and the
+  Herdr desktop pane was not verified.
 
 ## Amendments
