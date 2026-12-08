@@ -641,10 +641,11 @@ and outside a git repository has no variant, and its directory is the instant al
   agent and no other event of the harness. A line is one JSON object and a line break. A text message is
   `{"time": ..., "kind": "text", "text": ...}`, with its text in full, and a tool call is
   `{"time": ..., "kind": "call", "tool": ..., "label": ...}`, with the name of the tool as the harness gives it, and
-  the label that `--follow` prints for it, or `null` for a call with none, except that the file writes a carriage
-  return as `\r` and keeps every other control character as the harness gave it. `time` is the instant `--follow`
-  prints,
-  as a whole instant in UTC with its date, as `2026-10-23T10:00:05Z`. The file is left in the run's directory when
+  the label that `--follow` prints for it, or `null` for a call with none. The file and `--follow` both write a line
+  break of a label as `\n`. They differ in the other control characters: the file writes a carriage return as `\r` and
+  keeps the rest as the harness gave them, and `--follow` writes each out as `\x` and two digits, but the tab. `time` is
+  the instant `--follow` prints, as a whole instant in UTC with its date, as `2026-10-23T10:00:05Z`. The file is left in
+  the run's directory when
   the step and the run end, however they end. A step that ran past its time limit, or whose harness a signal ended,
   keeps what was known of it. Two lines of one:
 

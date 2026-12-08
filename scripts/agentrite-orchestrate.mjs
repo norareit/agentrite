@@ -971,18 +971,14 @@ function resumeCommand(unitDirectory, skipPermissions) {
 const ERROR_LINES = 20;
 
 /**
- * The lines of the errors a harness reported: the errors joined by a line break, split at each line break, with the
- * line breaks at its end and the carriage return before each left out.
+ * The lines of the errors a harness reported, as they are printed: the errors joined by a line feed and split at each,
+ * with the line feeds at the end left out. A carriage return stays on its line, to be printed written out.
  *
  * @param {string[]} errors
  * @returns {string[]}
  */
 function errorLines(errors) {
-  return errors
-    .join('\n')
-    .replace(/\n+$/, '')
-    .split('\n')
-    .map((line) => line.replace(/\r$/, ''));
+  return errors.join('\n').replace(/\n+$/, '').split('\n');
 }
 
 /**
@@ -1007,11 +1003,7 @@ function harnessLines(end, { unitDirectory, errorPath, skipPermissions }) {
       resume,
     ];
   }
-  // Not `errorLines`: a carriage return that ends no line is printed, written out, and not dropped.
-  const all = errors
-    .join('\n')
-    .replace(/(?:\r?\n)+$/, '')
-    .split(/\r?\n/);
+  const all = errorLines(errors);
   const left = all.length - ERROR_LINES;
   const rest =
     left <= 0
@@ -1038,7 +1030,9 @@ function harnessLines(end, { unitDirectory, errorPath, skipPermissions }) {
  */
 export function endError(end) {
   if (end.kind !== 'stopped' || end.by !== 'harness' || end.ran.result.errors.length === 0) return null;
-  return Array.from(errorLines(end.ran.result.errors)[0]).slice(0, COMMAND_LENGTH).join('');
+  // The run keeps its first line without the carriage return that ends it, which `agentrite runs` prints.
+  const first = errorLines(end.ran.result.errors)[0].replace(/\r$/, '');
+  return Array.from(first).slice(0, COMMAND_LENGTH).join('');
 }
 
 /**
@@ -1197,7 +1191,7 @@ export function callText(call) {
  */
 export function followedText(item, time, number) {
   const label = number === undefined ? '' : `step ${number} `;
-  if (item.kind === 'text') return `${label}${time} ${visibleText(item.text.replace(/(?:\r?\n)+$/, ''))}`;
+  if (item.kind === 'text') return `${label}${time} ${visibleText(item.text.replace(/\n+$/, ''))}`;
   return `\x1b[2m${label}${time} → ${callText(item)}\x1b[22m`;
 }
 

@@ -214,7 +214,7 @@ found in it as they were written.
   and the end report give as `\x0d` a carriage return before a line feed, at the end of a message, at the end of one
   of two errors and inside one. The expectation of the report of an error ending in a carriage return and a line feed
   changes with it (R9)
-- [ ] 22. Cut and split at line feeds alone what is printed of a message and of a harness's error, and say in
+- [x] 22. Cut and split at line feeds alone what is printed of a message and of a harness's error, and say in
   `ORCHESTRATOR.md` how the label of the followed file differs from the printed one. `endError` stays as it was (R9)
 - [ ] 23. Find `script` of util-linux in `tests/terminal-skip.mjs` alone, for the bell and sandbox suites too, each
   keeping its own skip, and wrap the comment of `followedLine`
