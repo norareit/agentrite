@@ -1,6 +1,6 @@
 ---
 kind: bug
-status: in-progress
+status: implemented
 timestamp: 2026-12-07T20:53:08Z
 ---
 
@@ -141,5 +141,6 @@ timestamp: 2026-12-07T20:53:08Z
   from `1e8f214c`. Returned no findings. Blocking findings: none. The findings are in
   `.reviews/0141-a-junie-step-reaches-the-orchestrator-from-a-terminal/review-2026-12-08T101504Z-openai-gpt-6.2-sol.md`.
   Did not verify real Junie in the terminal sandbox or independently rerun the entire pre-fix suite.
+- 2026-12-08T10:19:00Z [human] set the unit to implemented, on the review at `65f25aa3`. The status is `implemented`
 
 ## Amendments
