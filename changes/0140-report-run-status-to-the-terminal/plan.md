@@ -209,7 +209,7 @@ found in it as they were written.
   covered too. Escape what `orchestrate` throws, by `visibleText` (R7, R9)
 - [x] 19. Move the skip of a host without `script` of util-linux into `tests/terminal-skip.mjs`, which both suites
   import, in place of the export of task 5, and name the test context of the new end-to-end tests `testContext`
-- [ ] 20. Run the two-step definition in the test of a run on a pipe that ends, as task 6 says
+- [x] 20. Run the two-step definition in the test of a run on a pipe that ends, as task 6 says
 
 ## Verification
 

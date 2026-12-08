@@ -5807,12 +5807,12 @@ test('a run the command refuses reports nothing', { skip: TERMINAL_SKIP }, async
 });
 
 test('a run whose output is a pipe reports nothing, whether it ends or stops', (testContext) => {
-  for (const [outcome, status] of [
-    ['done', 0],
-    ['needs-human', 3],
+  for (const [definition, outcome, status] of [
+    [TWO_STEPS, 'done', 0],
+    [ONE_STEP, 'needs-human', 3],
   ]) {
-    const { agentrite, answer, args } = reportingProject(testContext, ONE_STEP);
-    answer(1, claudePrinted(responseOf({ ...DONE, outcome })));
+    const { agentrite, answer, args } = reportingProject(testContext, definition);
+    definition.steps.forEach((_step, index) => answer(index + 1, claudePrinted(responseOf({ ...DONE, outcome }))));
 
     const result = agentrite(...args);
 
