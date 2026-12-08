@@ -1191,7 +1191,7 @@ command exits `0`.
 2026-10-22T16:00:00Z  0080        ended    The run ran every item of the definition to its end.
 ```
 
-The state of such a run, after its instant, its unit and its state, reads:
+What the line of an `ended` run with an error of its harness gives, after its instant, its unit and its state, reads:
 
 ```text
 Step 1 stopped the run: its harness exited with 1. The harness reported: API Error: 500 stub: Internal server error.

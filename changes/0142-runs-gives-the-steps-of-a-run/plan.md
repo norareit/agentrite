@@ -193,7 +193,7 @@ run from before it, and its paragraph on a resume says that the resume's `steps`
   object (R4, review finding S2)
 - [x] Narrow what `readOutcomeText` returns to an outcome or a malformed block, and drop the cast of its consumer
   (review finding C1)
-- [ ] Name the ended run in the sentence of `COMMANDS.md` before the line of a harness error (review finding C2)
+- [x] Name the ended run in the sentence of `COMMANDS.md` before the line of a harness error (review finding C2)
 
 ## Verification
 
