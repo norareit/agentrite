@@ -944,6 +944,7 @@ for (const [what, options, file, said] of [
   ['a state.json not of the form', { state: '{"unit": 1}' }, 'state.json', ': unit is 1.'],
   ['steps not of the form', { state: stateText({ steps: 'x' }) }, 'state.json', ': steps is "x".'],
   ['resumes not of the form', { state: stateText({ resumes: 'latest' }) }, 'state.json', ': resumes is "latest".'],
+  ['a definition.json that is not JSON', { definition: 'not json' }, 'definition.json', ' is not JSON: '],
   ['a definition.json not of the form', { definition: '{}' }, 'definition.json', ': steps is missing.'],
   [
     'an at that names no step',
@@ -995,6 +996,46 @@ for (const text of ['not json', '{"outcome": "done"}']) {
     assertFaulty(run, '00-planner.outcome.json', `: ${readOutcomeText(text).fault.split('\n')[0]}`);
   });
 }
+
+// Deeper than `JSON.stringify` of Node 22 follows, which `JSON.parse` reads.
+const NESTED = `${'['.repeat(100_000)}${']'.repeat(100_000)}`;
+
+for (const [what, options, file, said] of [
+  ['state.json that is a nested list', { state: NESTED }, 'state.json', ' holds '],
+  ['state.json with a nested value', { state: `{"unit": ${NESTED}}` }, 'state.json', ': unit is '],
+  ['definition.json that is a nested list', { definition: NESTED }, 'definition.json', ' holds '],
+]) {
+  test(`readRuns lists a run with a ${what} as faulty, naming the file`, (testContext) => {
+    assertFaulty(besideASoundRun(testContext, options), file, said);
+  });
+}
+
+test('readRuns lists a run with an outcome file that is a nested list as faulty, naming the file', (testContext) => {
+  const run = besideASoundRun(testContext, { state: stepsState() }, (path) =>
+    writeFileSync(path('00-planner.outcome.json'), NESTED),
+  );
+  assertFaulty(run, '00-planner.outcome.json', ': the block holds ');
+});
+
+// Unit 0142, review finding S1
+test('readRuns gives a step none of the files that its role names outside the directory of the run', (testContext) => {
+  const roles = ['a/../../shared', 'sub/shared'];
+  const steps = roles.map((role, number) => ({ ...ENTRY, number, role }));
+  const run = besideASoundRun(testContext, { state: stateText({ steps }) }, (path) => {
+    for (const directory of ['..', '00-a', '01-sub']) mkdirSync(path(directory), { recursive: true });
+    for (const kind of ['followed.jsonl', 'outcome.json', 'response.md', 'error.txt']) {
+      writeFileSync(path(`../shared.${kind}`), JSON.stringify(OUTCOME));
+      writeFileSync(path(`01-sub/shared.${kind}`), JSON.stringify(OUTCOME));
+    }
+  });
+
+  assert.equal(run.fault, null);
+  const none = { followed: null, outcome: null, response: null, error: null };
+  assert.deepEqual(
+    run.steps,
+    steps.map((step) => ({ ...step, ...none })),
+  );
+});
 
 test('readRuns takes a missing heartbeat and missing files of a step as no fault', (testContext) => {
   const run = besideASoundRun(testContext, { state: stepsState() });

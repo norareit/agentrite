@@ -109,3 +109,11 @@ test('parseJsonc refuses a comma with no value before it, also one before a clos
     assert.throws(() => parseJsonc(text), SyntaxError, text);
   }
 });
+
+// Unit 0142, review finding S2
+test('jsonFault gives a fault for a value that cannot be serialized', () => {
+  const itself = [];
+  itself.push(itself);
+
+  assert.equal(jsonFault('unit', itself, 'a string'), 'unit is a value that cannot be shown. It must hold a string');
+});
