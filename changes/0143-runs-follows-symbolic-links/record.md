@@ -39,5 +39,9 @@ timestamp: 2026-12-08T14:08:46Z
   reproducing it, that the readers of a resume open a file of a run without `O_NONBLOCK`, so a named pipe at
   `state.json`, `definition.json` or `heartbeat` would make a resume wait for a writer. This unit leaves them as they
   are, since its spec asks nothing of the resume
+- 2026-12-08T21:19:15Z [OpenCode, openai/gpt-6.2-sol] as the reviewer, reviewed the unit at `1edf45fa` for merging as a
+  full review. Returned `S1`, `C1` and `C2`. The findings are in
+  `.reviews/0143-runs-follows-symbolic-links/review-2026-12-08T211849Z-openai-gpt-6.2-sol.md`. Did not rerun the pre-fix
+  suite or check macOS
 
 ## Amendments
