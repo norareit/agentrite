@@ -1434,3 +1434,31 @@ for (const [role, followed] of ROLES_OUTSIDE) {
     assert.deepEqual([run.step.role, run.followed], [role, null]);
   });
 }
+
+// The command's output is the same through a pipe whose reader starts late as in a file
+
+test('runs --limit 0 --json gives through a slow pipe what it writes to a file, and exits 0', (testContext) => {
+  const root = temporaryDirectory(testContext, 'agentrite-runs-');
+  for (let index = 0; index < 200; index += 1) {
+    const [minute, second] = [Math.floor(index / 60), index % 60].map((part) => String(part).padStart(2, '0'));
+    const instant = `2026-10-21T10:${minute}:${second}Z`;
+    writeRun(root, '0029-x', instant, {
+      state: stateText({ ended: { status: 0, line: `ended ${'x'.repeat(1000)}` } }),
+    });
+  }
+  const command = `node ${JSON.stringify(script)} runs --limit 0 --json`;
+  const toFile = join(root, 'whole.json');
+  const written = spawnSync('bash', ['-c', `${command} >${JSON.stringify(toFile)}`], { cwd: root, timeout: DEADLINE });
+  assert.equal(written.status, 0);
+  const size = readFileSync(toFile).length;
+  assert.ok(size > 131_072, `the output is ${size} bytes`);
+
+  const piped = spawnSync('bash', ['-c', `${command} | (sleep 1; wc -c); exit \${PIPESTATUS[0]}`], {
+    cwd: root,
+    encoding: 'utf-8',
+    timeout: DEADLINE,
+  });
+
+  assert.equal(piped.status, 0, piped.stderr);
+  assert.equal(Number(piped.stdout), size);
+});
