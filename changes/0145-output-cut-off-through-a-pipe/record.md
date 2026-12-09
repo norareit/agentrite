@@ -1,0 +1,16 @@
+---
+kind: bug
+status: draft
+timestamp: 2026-12-09T10:46:13Z
+---
+
+# 0145 A command's output is cut off at 65536 bytes through a pipe
+
+## Log
+
+- 2026-12-09T10:46:32Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, wrote the spec of a bug the work on
+  the Herdr mod found: a command's output through a pipe stops at 65536 bytes, since the command ends by process.exit
+  and drops what the pipe had not yet taken. Reproduced with runs --json on this repository and with a two-line Node
+  program. Status left at draft for the human's approval
+
+## Amendments
