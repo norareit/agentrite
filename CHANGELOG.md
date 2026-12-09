@@ -5,6 +5,78 @@ The numbers in parentheses are change units. Each is a directory under `changes/
 holds the reasoning and is not in the package. The changelog begins at 2.3.0, and first shipped in the release after
 it.
 
+## 9.1.0
+
+### What changed
+
+* `npx agentrite orchestrate`, a run and a resume alike, reports the status of its run to its terminal by OSC 7501,
+  the Program Status Protocol of herdr-core, so that a terminal that shows a program's status, such as the Herdr
+  desktop app, shows the run's. It reports only when its standard output is a terminal, never to a pipe or a file, and
+  has no setting to turn it off. A report holds `state`, `app=agentrite`, `title`, the unit's directory with `--` and
+  the variant on a variant's branch, and `msg`, both in base64. `working` is reported as each step starts, with the
+  step's line as `msg`; `done` when the run ran to its end; `blocked` when it stopped for the human's judgement, as an
+  outcome `needs-human` or `failed`, questions, proposed declines, a blocking finding or a repeat that ran out; and
+  `error` when it stopped for a reason outside the work, as a harness that failed, a time limit or a final response
+  without an outcome, or by an error of the command itself. A signal reports `clear` before the command passes it on.
+  A run refused before it starts reports nothing. `ORCHESTRATOR.md` gives the reports under "How a run ends".
+  Every text a harness or an agent gave that `orchestrate` prints, with `--follow` and in the end report, on a
+  terminal and on a pipe alike, now has each control character but the line break and the tab written as `\x` and two
+  hexadecimal digits, as `\x1b`. The files of the run keep the text as the harness gave it (0140)
+* The harness of each step of the orchestrator gets a standard error of its own, a pipe, whose text the orchestrator
+  writes to its own standard error as it arrives, unchanged, and whole lines at a time for the steps of a group. A
+  step of Junie in a run started from a terminal, as every run in `./sandbox.sh` is, is now read: Junie printed its
+  output to the terminal and not to the orchestrator when its standard error was one, and the run stopped at its step.
+  A step whose harness gave no final response now stops the run with `Step <n> stopped the run: the harness gave no
+  final response.`, and the line that its final response holds no block marked `json` stands only for a response
+  without one (0141)
+* `npx agentrite runs --json` gives for each run `steps`, every step the run started in the order they started, with
+  its number, round, role, harness, model, effort, whether it was an ask again, and the paths of its followed file,
+  `response.md` and `error.txt` and its outcome, each `null` when missing, and `resumes`, the directory of the run it
+  resumes. The orchestrator records the steps in a new list `steps` of `state.json`. A run from before this release
+  gives `steps: null`. A run whose files cannot be read or are not of the form no longer makes `runs` refuse the whole
+  listing: it is listed in its place with the state `faulty` and a line `fault` that names the file and what is wrong,
+  and the command exits 0. "The JSON documents" of `COMMANDS.md` promises the form of the JSON of `runs` and `units`:
+  within a major version a release only adds keys, keeps each key's name and meaning, and may add a word to a key of
+  several words, as `state` (0142)
+* `npx agentrite runs` follows no symbolic link at the name of a file of a run and reads only regular files, as a
+  resume does, without blocking on a named pipe. A link or another kind of file at `state.json` or `definition.json`
+  makes the run `faulty`, and one at `heartbeat`, a followed file or another file of a step reads as missing. A file
+  name made from a role that holds `/` or `..` reads as missing too. No message quotes the text of a file a link names
+  (0143)
+* `npx agentrite log --message` takes a subject that opens with the unit's own prefix, as `feature-0140 Record ...`,
+  and commits it with the prefix once. A subject that opens with another unit's prefix, or with the unit's digits under
+  another kind, or that holds nothing or a prefix again after the unit's own, is refused with exit status 2, and
+  nothing is written or committed (0144)
+* At each start of the sandbox with `"modelServer": true`, the entrypoint tries a connection to the local model
+  server, for at most 3 seconds. When it fails it logs a warning that names the address and port, the subnet of the
+  sandbox's network and the entry of `SANDBOX.md` that covers it, and tells a connection that timed out, as a host's
+  firewall that drops gives, from one refused, as a server that is not running gives. The start goes on either way.
+  `SANDBOX.md` says where it describes the local model server that a host whose firewall denies incoming traffic must
+  admit the sandbox's Docker networks to the server's port, which ranges Docker gives those networks, how to read a
+  project's subnet, and that a rule covering the host's own LAN opens the server to the LAN. `SETUP.md` points there
+  from `modelServer` (0138)
+* Not in the package: this repository's own definition of the orchestrator, which reviews each round with two
+  reviewers at once, in OpenCode and Junie, and merges their reviews (0137); Antigravity CLI among this repository's
+  harnesses (0139); and the line `parallelizable: false` in this repository's extra roles (0131)
+
+### Worth knowing when you update
+
+* The first start of the sandbox after the update builds the image again, as after every update of the kit
+* With `"modelServer": true`, a start whose check of the server fails takes up to 3 seconds longer and logs the
+  warning, also when the server is simply not started yet. Nothing is refused
+* A harness's standard error is no longer a terminal in a step of the orchestrator. A harness that colours or shapes
+  what it prints there by whether it is a terminal now prints it as it does to a pipe. Only Junie was seen to change
+  its output by it, and Codex and Antigravity CLI were not tried
+* A terminal that does not know OSC 7501 shows nothing of the reports. Running the orchestrator with its output on a
+  pipe or a file writes none. In the Herdr desktop app the status was seen to show while the run works and to leave
+  the agents tab when the orchestrator ends, so `done`, `blocked` and `error` do not stay in the pane: a run that
+  ended is seen in `npx agentrite runs`. The reports were not tried in any other terminal
+* A script that took exit status 1 of `npx agentrite runs` as a sign of a faulty run now finds the state `faulty` in
+  the listing, and exit status 0
+* The `state.json` of a run made by this release holds `steps`, which 9.0.0 does not take as of the form. Going back
+  to 9.0.0 after a run, its `runs` refuses the listing and its resume refuses such a run
+* A `log --message` subject that opened with another unit's prefix was committed before and is refused now
+
 ## 9.0.0
 
 ### What changed
