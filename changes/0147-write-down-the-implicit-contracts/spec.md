@@ -30,7 +30,7 @@ the review before it, and that a label is never used for two findings within a r
     * where each side is stated, by file and line, or that the side is only implied, by the file where it would be
       stated
     * what breaks when one side changes and the other does not
-    * whether it binds a project that replaces or adds a role
+    * the roles it binds: the role that writes the form and the role that relies on it, where either side is a role
     * the test that guards it, or that none does and why
 3. The id of an entry never changes and is never given to another entry, also when an entry is removed
 4. The entries cover every contract of the kit as it is when the unit is implemented, among them:
@@ -45,13 +45,13 @@ the review before it, and that a label is never used for two findings within a r
     * the numbering of "Beyond the request" and the `BTR<n>` form
     * the `**Needed from you**` list
     * the front matter of a role file
-5. The inventory is complete when two searches find no contract without an entry, and the record names what each
-   searched, so that the reviewer can repeat them:
-    * from the code: every place in `scripts/` where a command reads a document of a unit, a file of `.reviews`, a
-      role file or the response of an agent
+5. The inventory is complete when, and only when, two searches find no contract without an entry, and the record
+   names what each searched, so that the reviewer can repeat them:
+    * from the code: every place in the kit's code, under `scripts/`, `container/` and `templates/project/`, where it
+      reads a document of a unit, a file of `.reviews`, a role file, a commit message or the response of an agent
     * from the text: every passage of `process.md`, `standards.md`, the files under `roles/` and `extra-roles/` and
       the templates under `templates/` that tells a piece to write something in a fixed form, or to rely on what
-      another piece wrote
+      another piece wrote. Each form this search finds is traced to every place in the kit's code that reads it
 6. Every contract with code on one side has a test in `tests/`. The test fails when either side changes so that the
    other no longer holds, and its failure message names the entry by its id and `CONTRACTS.md`. Where one side is the
    text of an instruction file, the test reads the form from that text, as the example entry a role file gives, and
@@ -59,14 +59,16 @@ the review before it, and that a label is never used for two findings within a r
    human or a role relies on, has no test, and its entry says that no code reads or writes it
 7. Where an example in an instruction file contradicts the rule it illustrates, the example is corrected to follow the
    rule, as the name of the review file in the example entry of `roles/reviewer.md`, which lacks the model that
-   `process.md` requires in it
+   `process.md` requires in it. The correction adds no test where no code reads the form
 8. `CONTRACTS.md` ships in the package. "What is here" of `README.md` lists it, and "The documents" of `README.md`
    gives the question it answers
 9. "The documents" of `AGENTS.md` has a row for `CONTRACTS.md`. `AGENTS.md` holds no other text on when to read it
 10. "Replacing a role or the standards" of `SETUP.md` no longer holds the paragraph on what a project's own reviewer
     and implementer write and do. Everything that paragraph requires is in entries of `CONTRACTS.md` that bind a
     project replacing a role. "Replacing a role or the standards" and "Adding a role" each say that a project's own
-    role file keeps the entries of `CONTRACTS.md` that bind a project replacing or adding a role
+    role file writes and relies on the forms of the entries of `CONTRACTS.md` that name its role: for a role that
+    replaces one of the kit's, the entries naming that role, and for an added role, the entries of every form it
+    writes or relies on. The role file may point to an entry rather than restate it
 
 ## Decisions
 
@@ -76,8 +78,9 @@ the review before it, and that a label is never used for two findings within a r
   implemented, while the document has to follow every later change to a contract. The unit's record keeps the why
 - It ships in the package, and `SETUP.md` points to it rather than listing forms itself, so that each contract is
   written in one place and a project that replaces or adds a role reads the same entries as the kit's maintainers. The
-  field of requirement 2 on whether an entry binds such a project lets that reader skip the entries between the kit's
-  own pieces. The alternatives were a document outside the package, with `SETUP.md` keeping its own list, which
+  field of requirement 2 on the roles an entry binds lets that reader find the entries of the role they replace or
+  add, and skip the entries between the kit's own pieces. The alternatives were a document outside the package, with
+  `SETUP.md` keeping its own list, which
   writes those contracts twice, and a section of `CONTRIBUTING.md`, which answers another question
 - A contract is an entry whether its sides state it or not. `SETUP.md` points a project to `CONTRACTS.md` for forms
   that the role files state, as the reviewer's entry, so those need entries too, and the field on where each side is
@@ -91,7 +94,9 @@ the review before it, and that a label is never used for two findings within a r
 - A test needs code on one side. Two sides that are both text, as a role file and `process.md`, are not compared by a
   test, which would hold the wording of instruction files still rather than guard a reader
 - An example that contradicts its own rule is corrected in this unit, since it is a mistake of the example and not a
-  second form, and a test of the contract could otherwise not pass. Correcting text in a role file is checked against
+  second form, and it teaches a role that follows it the wrong form. Where no code reads the form, as the name of a
+  review file, the correction comes with no test, under the decision above that a test needs code on one side.
+  Correcting text in a role file is checked against
   the units that wrote it by `git log -S`, as "The length of the kit's instructions" of `AGENTS.md` requires
 - `CONTRACTS.md` is not a file in scope of "The length of the kit's instructions" of `AGENTS.md`. It is a reference
   document that no session loads, read in the entries a change touches

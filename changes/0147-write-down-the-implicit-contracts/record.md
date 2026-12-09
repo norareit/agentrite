@@ -25,5 +25,9 @@ timestamp: 2026-12-09T23:39:59Z
   `F6` and `F7` in
   `.reviews/0147-write-down-the-implicit-contracts/spec-review-2026-12-09T235244Z-openai-gpt-6.2-sol.md`. Could not
   check the original request or the epic design against the tracked material.
+- 2026-12-09T23:58:36Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, revised the spec for `F5`, `F6` and
+  `F7` of the delta spec review, as the human accepted: the code search covers all the kit's code and traces each form
+  to its readers, the two searches define completeness, the correction of the example adds no test where no code reads
+  the form, and an entry names the roles it binds, which a project's own role file follows
 
 ## Amendments
