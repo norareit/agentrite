@@ -90,7 +90,7 @@
     "diagrams": "./generate-diagrams.sh"
   },
   "devDependencies": {
-    "agentrite": "9.0.0",
+    "agentrite": "9.1.0",
     "markdown-it": "15.0.3"
   }
 }
