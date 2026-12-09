@@ -20,5 +20,10 @@ timestamp: 2026-12-09T23:39:59Z
   readers and a test needs code on one side, an example that contradicts its rule is corrected, and the rules of the
   removed paragraph of `SETUP.md` move to entries. Added the two searches that make the inventory complete, at the
   human's question, and left configuration out of it
+- 2026-12-09T23:53:17Z [OpenCode, openai/gpt-6.2-sol] as the spec-reviewer, Reviewed the spec and record at
+  `064fe6a79e63ca85ebf997176bcc851fe77186e8` as a delta from `b56702ab52a9fb255d59b5c1fa86092831b023e3`. Returned `F5`,
+  `F6` and `F7` in
+  `.reviews/0147-write-down-the-implicit-contracts/spec-review-2026-12-09T235244Z-openai-gpt-6.2-sol.md`. Could not
+  check the original request or the epic design against the tracked material.
 
 ## Amendments
