@@ -1,6 +1,6 @@
 ---
 kind: bug
-status: draft
+status: approved
 timestamp: 2026-12-09T12:08:48Z
 ---
 
@@ -12,5 +12,6 @@ timestamp: 2026-12-09T12:08:48Z
   the Herdr mod found: units --json through a pipe stops at 65536 bytes. Reproduced with release 9.1.0 in a project of
   600 draft units, and seen whole with the branch of unit 0145 at 5f2f81b9. A unit of its own, as the developer asked,
   that adds a regression test for units to the fix of 0145. Status left at draft for the human's approval
+- 2026-12-09T12:13:37Z [human] approved the spec. The status is `approved`
 
 ## Amendments
