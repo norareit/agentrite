@@ -15,5 +15,10 @@ timestamp: 2026-12-09T23:39:59Z
   `b56702ab52a9fb255d59b5c1fa86092831b023e3`. Returned `F1`, `F2`, `F3` and `F4` in
   `.reviews/0147-write-down-the-implicit-contracts/spec-review-2026-12-09T234351Z-openai-gpt-6.2-sol.md`. Could not
   check the original request or the epic design against the tracked material.
+- 2026-12-09T23:50:26Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, revised the spec for `F1` to `F4` of
+  the spec review, as the human accepted: a contract is an entry whether stated or not, the human and the roles are
+  readers and a test needs code on one side, an example that contradicts its rule is corrected, and the rules of the
+  removed paragraph of `SETUP.md` move to entries. Added the two searches that make the inventory complete, at the
+  human's question, and left configuration out of it
 
 ## Amendments

@@ -2,25 +2,28 @@
 
 ## Context
 
-Pieces of the kit rely on what other pieces write, in forms that neither side's file names as a contract. An example:
-`npx agentrite complete` reads the reviewer's entry in `record.md`, the commit reviewed and whether a finding still
-blocks, while `roles/reviewer.md` does not say that a command depends on the wording of that entry. A unit that
-rewords the role, as 0121 and 0122 did with many files, can then break the command without anyone seeing it until it
-runs.
+Pieces of the kit rely on what other pieces write, in forms that the files of the two sides often do not name as a
+contract, or name on one side only. An example: `npx agentrite complete` reads the reviewer's entry in `record.md`,
+the commit reviewed and whether a finding still blocks. `roles/reviewer.md` gives the form and says that a command
+reads it, but not which, and the other rules `complete` relies on, as a label never used for two findings within a
+run, are not tied to it. A unit that rewords a role, as 0121 and 0122 did with many files, can then break a command
+without anyone seeing it until it runs. Other forms have no code on either side and are relied on by the human or by
+a role, as the numbers of "Beyond the request" that the human refers to as `BTR<n>`.
 
 The epic, designed on 2026-12-09, will add roles that read what other roles write, a spec-approver and an
 epic-reviewer, and a loop that reads them all. The human wants the contracts that exist today known before any of
 them is specified, and wants them guarded so that breaking one is seen when it happens.
 
 A project that replaces or adds a role meets the same contracts. "Replacing a role or the standards" of `SETUP.md`
-tells such a project of two of them, the reviewer's entry and the implementer's proposed decline that `complete`
-reads, and of no other.
+tells such a project of some of them, in one paragraph: the forms of the reviewer's entry and of the implementer's
+proposed decline that `complete` reads, that every review after the first accounts for every finding still open of
+the review before it, and that a label is never used for two findings within a run.
 
 ## Requirements
 
-1. `CONTRACTS.md` at the root of the repository holds one entry per contract. A contract is a form that one piece,
-   a role, the human, a command or a template, writes, and that another piece, a command, a role or the orchestrator,
-   relies on, where at least one of the two sides does not state it
+1. `CONTRACTS.md` at the root of the repository holds one entry per contract. A contract is a form that one piece, a
+   role, the human, a command or a template, writes in the course of the process, and that another piece, a command,
+   a role, the orchestrator or the human, relies on. It is an entry whether its sides state it or not
 2. Every entry has an id of the form `C<n>`, and holds:
     * what is written, and in what form
     * who writes it, and who relies on it
@@ -31,25 +34,39 @@ reads, and of no other.
     * the test that guards it, or that none does and why
 3. The id of an entry never changes and is never given to another entry, also when an entry is removed
 4. The entries cover every contract of the kit as it is when the unit is implemented, among them:
-    * the entries of `record.md` that `complete` and the log forms read, and the reviewer's and the implementer's
-      entries among them
+    * the entries of `record.md` that `complete` and the log forms read, the reviewer's and the implementer's entries
+      among them
+    * that every review after the first in a run accounts for every finding still open of the review before it, and
+      that a label is never used for two findings within a run
     * the frontmatter of `record.md` and the form of an entry of `## Log` and `## Amendments` that `check-changes.mjs`
       reads
     * the block a role ends its work with, that the outcome reader and the orchestrator read
     * the names and the frontmatter of the files of `.reviews`, and who reads them
     * the numbering of "Beyond the request" and the `BTR<n>` form
     * the `**Needed from you**` list
-    * the front matter of a role file, where a side of it is not stated
-5. Every contract whose two sides can both be read by a test has a test in `tests/`. The test fails when either side
-   changes so that the other no longer holds, and its failure message names the entry by its id and `CONTRACTS.md`.
-   Where one side is the text of an instruction file, the test reads the form from that text, as the example entry a
-   role file gives, and checks it against the code that reads it
-6. `CONTRACTS.md` ships in the package. "What is here" of `README.md` lists it, and "The documents" of `README.md`
+    * the front matter of a role file
+5. The inventory is complete when two searches find no contract without an entry, and the record names what each
+   searched, so that the reviewer can repeat them:
+    * from the code: every place in `scripts/` where a command reads a document of a unit, a file of `.reviews`, a
+      role file or the response of an agent
+    * from the text: every passage of `process.md`, `standards.md`, the files under `roles/` and `extra-roles/` and
+      the templates under `templates/` that tells a piece to write something in a fixed form, or to rely on what
+      another piece wrote
+6. Every contract with code on one side has a test in `tests/`. The test fails when either side changes so that the
+   other no longer holds, and its failure message names the entry by its id and `CONTRACTS.md`. Where one side is the
+   text of an instruction file, the test reads the form from that text, as the example entry a role file gives, and
+   checks it against the code that reads or writes it. A contract with no code on either side, as one that only the
+   human or a role relies on, has no test, and its entry says that no code reads or writes it
+7. Where an example in an instruction file contradicts the rule it illustrates, the example is corrected to follow the
+   rule, as the name of the review file in the example entry of `roles/reviewer.md`, which lacks the model that
+   `process.md` requires in it
+8. `CONTRACTS.md` ships in the package. "What is here" of `README.md` lists it, and "The documents" of `README.md`
    gives the question it answers
-7. "The documents" of `AGENTS.md` has a row for `CONTRACTS.md`. `AGENTS.md` holds no other text on when to read it
-8. "Replacing a role or the standards" of `SETUP.md` no longer holds the paragraph on the forms that a project's own
-   reviewer and implementer write. It and "Adding a role" each say that a project's own role file keeps the forms of
-   the entries of `CONTRACTS.md` that bind a project replacing or adding a role
+9. "The documents" of `AGENTS.md` has a row for `CONTRACTS.md`. `AGENTS.md` holds no other text on when to read it
+10. "Replacing a role or the standards" of `SETUP.md` no longer holds the paragraph on what a project's own reviewer
+    and implementer write and do. Everything that paragraph requires is in entries of `CONTRACTS.md` that bind a
+    project replacing a role. "Replacing a role or the standards" and "Adding a role" each say that a project's own
+    role file keeps the entries of `CONTRACTS.md` that bind a project replacing or adding a role
 
 ## Decisions
 
@@ -62,29 +79,36 @@ reads, and of no other.
   field of requirement 2 on whether an entry binds such a project lets that reader skip the entries between the kit's
   own pieces. The alternatives were a document outside the package, with `SETUP.md` keeping its own list, which
   writes those contracts twice, and a section of `CONTRIBUTING.md`, which answers another question
+- A contract is an entry whether its sides state it or not. `SETUP.md` points a project to `CONTRACTS.md` for forms
+  that the role files state, as the reviewer's entry, so those need entries too, and the field on where each side is
+  stated shows which sides are implied
 - The tests are what warns a change that breaks a contract, and `AGENTS.md` names no moment to read `CONTRACTS.md`. A
   sentence there that lists the changes that should send an agent to the document costs words in every session of
   this repository and grows with every new reader of a contract, while a test costs no words and speaks only when a
   contract breaks, and its message leads to the entry. A contract no test can check has no warning, and its entry is
   read by whoever designs a change to it, as the specifier of a new role
 - The tests are in this unit and not in a second one, as the human decided
+- A test needs code on one side. Two sides that are both text, as a role file and `process.md`, are not compared by a
+  test, which would hold the wording of instruction files still rather than guard a reader
+- An example that contradicts its own rule is corrected in this unit, since it is a mistake of the example and not a
+  second form, and a test of the contract could otherwise not pass. Correcting text in a role file is checked against
+  the units that wrote it by `git log -S`, as "The length of the kit's instructions" of `AGENTS.md` requires
 - `CONTRACTS.md` is not a file in scope of "The length of the kit's instructions" of `AGENTS.md`. It is a reference
   document that no session loads, read in the entries a change touches
-- A contract that both sides state, and that a command enforces with a refusal naming the form, as the front matter of
-  a role file that `refresh` refuses, is not an implicit one, and needs no entry. Requirement 4 names the front matter
-  only for a side of it that is not stated
 
 ## Non-goals
 
 - Stating a side that is only implied in the instruction file of that side. The entry says where it is implied, and
-  the test guards it, without adding words to a file every session or every role loads
+  a test guards it where code is on the other side, without adding words to a file every session or every role loads
 - The contracts of the roles and the loop the epic will add. Each unit of the epic that adds or changes a contract
   changes its entry, as every later unit does
 - Forms that only the kit's code writes and only the kit's code reads, with no role, template or human on either side,
   as the run records of `.orchestrator` between `orchestrate` and `runs`. Their two sides are code that the kit's
   existing tests cover
-- Changing any form. Where the inventory finds two sides that already disagree, the entry says so, and fixing it is a
-  unit of its own
+- Configuration a project writes, as `agentrite.json` and the orchestrator's definition. `SETUP.md` and
+  `ORCHESTRATOR.md` describe it, and the commands that read it refuse an invalid one and name what is wrong
+- Changing any form. Where two forms disagree and neither is an example of the other, the entry says so, has no test,
+  and fixing it is a unit of its own
 
 ## Beyond the request
 
