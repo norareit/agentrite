@@ -1,6 +1,6 @@
 ---
 kind: bug
-status: draft
+status: approved
 timestamp: 2026-12-09T10:46:13Z
 ---
 
@@ -12,5 +12,6 @@ timestamp: 2026-12-09T10:46:13Z
   the Herdr mod found: a command's output through a pipe stops at 65536 bytes, since the command ends by process.exit
   and drops what the pipe had not yet taken. Reproduced with runs --json on this repository and with a two-line Node
   program. Status left at draft for the human's approval
+- 2026-12-09T10:56:54Z [human] approved the spec. The status is `approved`
 
 ## Amendments
