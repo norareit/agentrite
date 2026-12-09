@@ -35,5 +35,9 @@ timestamp: 2026-12-09T12:08:48Z
   full review. Returned no findings. The findings are in
   `.reviews/0146-units-cut-off-through-a-pipe/review-2026-12-09T122135Z-google-gemini-4-neon.md`. Did not verify the 37
   skipped environment-dependent tests or behavior on another operating system
+- 2026-12-09T12:22:55Z [Claude Code, anthropic/claude-sonnet-5-5] as the review-merger, merged the reviews of the unit
+  at `3a44bdaf` into one. Returned `S1`, `S2` and `C1`. Blocking findings: `S1`, `S2`, `C1`. The merged review is
+  `.reviews/0146-units-cut-off-through-a-pipe/merged-2026-12-09T122247Z-anthropic-claude-sonnet-5-5.md`, of the source
+  reviews `review-2026-12-09T121918Z-openai-gpt-6.2-sol.md` and `review-2026-12-09T122135Z-google-gemini-4-neon.md`
 
 ## Amendments
