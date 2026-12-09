@@ -71,5 +71,9 @@ timestamp: 2026-12-09T10:46:13Z
   standard error fails on the module of `3efd12af` and passes on `234fe04d`, where npm test reports 2687 passing and 0
   failing. No test counts the listeners: that they stay bounded follows from the listeners being installed once. The
   Docker tests are skipped here
+- 2026-12-09T11:44:14Z [OpenCode, openai/gpt-6.2-sol] as the reviewer, reviewed the unit at `949f63f8` for merging as a
+  delta review from `50afba40`. Returned no findings. The review is in
+  `.reviews/0145-output-cut-off-through-a-pipe/review-2026-12-09T114356Z-openai-gpt-6.2-sol.md`. Did not verify the
+  Docker image build, Docker-dependent tests or another operating system.
 
 ## Amendments
