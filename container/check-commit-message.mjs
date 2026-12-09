@@ -8,6 +8,7 @@
 
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
+import { exitAfterOutput } from './exit-after-output.mjs';
 
 // Git reads a trailer's name whatever its case, so the names are matched the same way.
 const FORBIDDEN_TRAILER = /^(?:co-authored-by|claude-session):/i;
@@ -48,7 +49,7 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
         : `check-commit-message: it takes one commit message file, and was given ${paths.length}.`,
     );
     console.error(USAGE);
-    process.exit(2);
+    await exitAfterOutput(2);
   }
 
   const [path] = paths;
@@ -57,12 +58,12 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
     text = readFileSync(path, 'utf-8');
   } catch (error) {
     console.error(`check-commit-message: cannot read ${path}: ${error instanceof Error ? error.message : error}`);
-    process.exit(1);
+    await exitAfterOutput(1);
   }
 
   const lines = offendingLines(text);
   if (lines.length > 0) {
     console.error(refusal(lines));
-    process.exit(1);
+    await exitAfterOutput(1);
   }
 }

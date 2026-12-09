@@ -15,6 +15,7 @@ import {
   updateMounts,
   writeStartSettings,
 } from './wrapper-fixture.mjs';
+import { copyExitModule } from './installed-kit.mjs';
 import { temporaryDirectory } from './temporary-directory.mjs';
 
 const shim = fileURLToPath(new URL('../sandbox-dev.sh', import.meta.url));
@@ -51,6 +52,7 @@ function setUp(testContext) {
   copyFileSync(baseCompose, join(root, 'container', 'compose.yml'));
   // The checkout's own package.json, from which the wrapper reads the kit's version.
   installKitPackage(root);
+  copyExitModule(root);
   // The wrapper reads the start's settings and the harnesses with the kit's helper, in the checkout's scripts/.
   mkdirSync(join(root, 'scripts'));
   for (const file of [

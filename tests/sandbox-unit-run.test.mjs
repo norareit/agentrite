@@ -17,7 +17,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { commandWrapperPath } from './entrypoint-drop.mjs';
-import { copyKitInstructions, kitSettingsText } from './installed-kit.mjs';
+import { copyExitModule, copyKitInstructions, kitSettingsText } from './installed-kit.mjs';
 import { skipReason } from './skip-reason.mjs';
 import {
   assertFormsListed,
@@ -76,6 +76,7 @@ function setUp(testContext, { imageExists = true, recorded = ['AGENTRITE_CONTAIN
   cpSync(kitScripts, join(container, '..', 'scripts'), { recursive: true });
   // The files agentrite.json names, which the reader checks.
   copyKitInstructions(join(container, '..'));
+  copyExitModule(join(container, '..'));
   installKitPackage(join(container, '..'));
   writeFileSync(join(root, 'agentrite.json'), settingsFor('master'));
   mkdirSync(join(root, 'sandbox'));

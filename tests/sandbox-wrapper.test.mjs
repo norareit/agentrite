@@ -54,6 +54,7 @@ import {
 import { parseCleanupPeriod } from '../scripts/agentrite-cleanup-period.mjs';
 import { parseJsonc } from '../scripts/agentrite-json.mjs';
 import { HARNESS_NAMES, HARNESSES } from '../scripts/agentrite-harness.mjs';
+import { copyExitModule } from './installed-kit.mjs';
 import { temporaryDirectory } from './temporary-directory.mjs';
 
 const wrapper = fileURLToPath(new URL('../container/sandbox.sh', import.meta.url));
@@ -138,6 +139,7 @@ function setUp(
   copyFileSync(join(dirname(wrapper), 'compose.yml'), join(container, 'compose.yml'));
   chmodSync(join(container, 'sandbox.sh'), 0o755);
   installKitPackage(join(container, '..'));
+  copyExitModule(join(container, '..'));
   // The wrapper reads the start's settings and the harnesses with the kit's helper, in the kit's scripts/ beside its
   // container/, and mounts files of the kit's container/harnesses/ and container/bell/.
   mkdirSync(join(container, '..', 'scripts'));
@@ -807,7 +809,7 @@ test("the wrapper stops with the build's own error when the build fails, and run
 
 test('the wrapper runs with no Dockerfile beside it to read a version from', (testContext) => {
   const { root, container, run, dockerCalls } = setUp(testContext, kitPath);
-  assert.deepEqual(readdirSync(container).sort(), ['compose.yml', 'harnesses', 'sandbox.sh']);
+  assert.deepEqual(readdirSync(container).sort(), ['compose.yml', 'exit-after-output.mjs', 'harnesses', 'sandbox.sh']);
   const result = run(root, '--in-place', 'echo', 'hi');
   assert.equal(result.status, 0, result.stderr);
   assert.deepEqual(dockerCalls(), runOnly(root, container, hostVersions));

@@ -14,7 +14,7 @@ import {
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { agentsListNotice } from '../scripts/agentrite-instructions.mjs';
-import { copyKitInstructions, kitSettingsText } from './installed-kit.mjs';
+import { copyExitModule, copyKitInstructions, kitSettingsText } from './installed-kit.mjs';
 import { fakeHost, installKitPackage } from './wrapper-fixture.mjs';
 import { withoutGitEnvironmentConfiguration } from './git-environment.mjs';
 import { temporaryDirectory } from './temporary-directory.mjs';
@@ -88,6 +88,7 @@ function setUp(testContext) {
   mkdirSync(join(root, 'agent'));
   writeFileSync(join(root, 'package.json'), '{\n  "name": "my-app"\n}\n');
   copyKitInstructions(join(root, 'node_modules', 'agentrite'));
+  copyExitModule(join(root, 'node_modules', 'agentrite'));
   installKitPackage(join(root, 'node_modules', 'agentrite'));
   // The wrapper reads bell at each start with the kit's reader of agentrite.json, in the kit's scripts/.
   cpSync(kitScripts, join(root, 'node_modules', 'agentrite', 'scripts'), { recursive: true });

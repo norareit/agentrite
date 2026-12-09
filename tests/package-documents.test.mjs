@@ -126,7 +126,8 @@ test('every file that a listed script imports by a relative path is itself liste
     const imported = [...source.matchAll(/\bfrom '(\.[^']+)'/g)].map((match) => match[1]);
     for (const specifier of imported) {
       const path = posix.join(posix.dirname(script), specifier);
-      assert.ok(packageJson.files.includes(path), `${script} imports ${path}, which files does not list`);
+      const listed = packageJson.files.some((entry) => path === entry || path.startsWith(`${entry}/`));
+      assert.ok(listed, `${script} imports ${path}, which files does not list`);
       found.push(path);
     }
   }

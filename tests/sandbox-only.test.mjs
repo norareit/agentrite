@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { withoutGitEnvironmentConfiguration } from './git-environment.mjs';
-import { copyKitInstructions, kitSettingsText } from './installed-kit.mjs';
+import { copyExitModule, copyKitInstructions, kitSettingsText } from './installed-kit.mjs';
 import { temporaryDirectory } from './temporary-directory.mjs';
 import {
   fakeHost,
@@ -60,6 +60,7 @@ function setUp(testContext, { imageExists = true } = {}) {
   chmodSync(join(container, 'sandbox.sh'), 0o755);
   cpSync(kitScripts, join(container, '..', 'scripts'), { recursive: true });
   copyKitInstructions(join(container, '..'));
+  copyExitModule(join(container, '..'));
   installKitPackage(join(container, '..'));
   writeFileSync(join(root, 'agentrite.json'), settingsFor('master'));
   mkdirSync(join(root, 'sandbox'));

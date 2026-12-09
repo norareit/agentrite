@@ -182,6 +182,7 @@ import {
   UNITS_FORM,
 } from './agentrite-units.mjs';
 import { run as checkChanges, statusFrom } from './check-changes.mjs';
+import { exitAfterOutput } from '../container/exit-after-output.mjs';
 
 const CHECK_CHANGES = 'node node_modules/agentrite/scripts/check-changes.mjs';
 // The kit's container/ directory as a project installs it, from which the image build copies its files.
@@ -3743,12 +3744,12 @@ if (isMain()) {
     parsed = parseArgs(process.argv.slice(2));
   } catch (error) {
     console.error(messageOf(error));
-    process.exit(2);
+    await exitAfterOutput(2);
   }
   try {
-    process.exit(await COMMANDS[parsed.command].run(process.cwd(), parsed));
+    await exitAfterOutput(await COMMANDS[parsed.command].run(process.cwd(), parsed));
   } catch (error) {
     console.error(`agentrite: ${messageOf(error)}`);
-    process.exit(1);
+    await exitAfterOutput(1);
   }
 }

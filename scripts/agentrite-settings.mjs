@@ -1,6 +1,7 @@
 import { lstatSync, readFileSync, realpathSync, statSync } from 'node:fs';
 import { isAbsolute, posix, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { exitAfterOutput } from '../container/exit-after-output.mjs';
 import { HARNESS_NAMES, harnessesWithAgent } from './agentrite-harness.mjs';
 import { ROLE_NAMES } from './agentrite-roles.mjs';
 
@@ -447,12 +448,12 @@ if (isMain()) {
   const [root, ...rest] = process.argv.slice(2);
   if (root === undefined || rest.length > 0) {
     console.error('usage: node agentrite-settings.mjs <project root>');
-    process.exit(2);
+    await exitAfterOutput(2);
   }
   try {
     console.log(readSettings(root).defaultBranch);
   } catch (error) {
     console.error(`agentrite: ${messageOf(error)}`);
-    process.exit(1);
+    await exitAfterOutput(1);
   }
 }

@@ -15,6 +15,7 @@
 import { lookup } from 'node:dns/promises';
 import { connect, createServer } from 'node:net';
 import { pathToFileURL } from 'node:url';
+import { exitAfterOutput } from './exit-after-output.mjs';
 import { parseClientHello } from './sni.mjs';
 
 // A fatal unrecognized_name alert, so that a refused client reports why it failed rather
@@ -140,7 +141,7 @@ function main([portArgument, ...allowlist]) {
   const port = Number(portArgument);
   if (!Number.isInteger(port) || port < 1 || port > 65535 || allowlist.length === 0) {
     console.error('usage: egress-proxy.mjs PORT HOSTNAME...');
-    process.exit(2);
+    return exitAfterOutput(2);
   }
   const log = (line) => console.log(`[egress-proxy] ${line}`);
   const proxy = createEgressProxy({ allowlist, resolve: resolveIPv4, log });

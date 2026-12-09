@@ -6,7 +6,7 @@ import { chmodSync, copyFileSync, cpSync, existsSync, mkdirSync, writeFileSync }
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { withoutGitEnvironmentConfiguration } from './git-environment.mjs';
-import { copyKitInstructions } from './installed-kit.mjs';
+import { copyExitModule, copyKitInstructions } from './installed-kit.mjs';
 import { temporaryDirectory } from './temporary-directory.mjs';
 import {
   fakeHost,
@@ -37,6 +37,7 @@ function setUp(testContext) {
   chmodSync(join(installed, 'container', 'sandbox.sh'), 0o755);
   cpSync(kitScripts, join(installed, 'scripts'), { recursive: true });
   copyKitInstructions(installed);
+  copyExitModule(installed);
   installKitPackage(installed);
   writeFileSync(join(root, 'package.json'), '{\n  "name": "my-app"\n}\n');
   writeFileSync(join(root, '.gitignore'), 'node_modules\n');

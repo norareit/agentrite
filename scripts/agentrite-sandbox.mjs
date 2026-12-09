@@ -1,6 +1,7 @@
 import { lstatSync, readFileSync, realpathSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { exitAfterOutput } from '../container/exit-after-output.mjs';
 import { HARNESS_NAMES, HARNESSES, harnessNamed } from './agentrite-harness.mjs';
 import { messageOf } from './agentrite-instructions.mjs';
 import { readStart } from './agentrite-settings.mjs';
@@ -266,7 +267,7 @@ if (isMain()) {
     rest[2] !== '';
   if (!isStart && !isVersion && !isLatest && !isRefusal) {
     console.error(USAGE);
-    process.exit(2);
+    await exitAfterOutput(2);
   }
   try {
     if (isStart) {
@@ -284,6 +285,6 @@ if (isMain()) {
     }
   } catch (error) {
     console.error(`agentrite: ${messageOf(error)}`);
-    process.exit(1);
+    await exitAfterOutput(1);
   }
 }

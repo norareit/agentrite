@@ -183,13 +183,15 @@ COPY ${KIT_CONTAINER}/entrypoint.sh /usr/local/bin/entrypoint.sh
 COPY ${KIT_CONTAINER}/known-terminal.sh /usr/local/bin/known-terminal.sh
 COPY ${KIT_CONTAINER}/install-dependencies.sh /usr/local/bin/install-dependencies.sh
 COPY ${KIT_CONTAINER}/egress-proxy.mjs ${KIT_CONTAINER}/sni.mjs /usr/local/lib/egress-proxy/
+COPY ${KIT_CONTAINER}/exit-after-output.mjs /usr/local/lib/egress-proxy/
 # The checker of commit messages and the commit-msg hook that runs it, whose directory
 # compose.yml names as git's hooks directory in a project with the process. They come
 # from the kit alone, so that the check needs nothing of the project, and a unit run's
-# clone has it before npm ci. no-hooks is the hooks directory of a sandbox-only project,
-# and holds no hook, so that no commit message is checked there and no hook of a mounted
-# repository runs either.
+# clone has it before npm ci. The checker takes its end from exit-after-output.mjs beside
+# it. no-hooks is the hooks directory of a sandbox-only project, and holds no hook, so that
+# no commit message is checked there and no hook of a mounted repository runs either.
 COPY ${KIT_CONTAINER}/check-commit-message.mjs /usr/local/lib/agentrite/
+COPY ${KIT_CONTAINER}/exit-after-output.mjs /usr/local/lib/agentrite/
 COPY ${KIT_CONTAINER}/hooks/commit-msg /usr/local/lib/agentrite/hooks/
 RUN chmod +x /usr/local/bin/entrypoint.sh /usr/local/bin/known-terminal.sh \
   /usr/local/bin/install-dependencies.sh /usr/local/lib/agentrite/hooks/commit-msg \

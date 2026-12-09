@@ -1,6 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { exitAfterOutput } from '../container/exit-after-output.mjs';
 import { readSettings, SETTINGS_FILE } from './agentrite-settings.mjs';
 
 /**
@@ -287,12 +288,12 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   if (rest.length > 0) {
     console.error('check-changes takes one argument, the repository root.');
     console.error('usage: node check-changes.mjs [<repository root>]');
-    process.exit(2);
+    await exitAfterOutput(2);
   }
   try {
     run(root);
   } catch (error) {
     console.error(error instanceof Error ? error.message : error);
-    process.exit(1);
+    await exitAfterOutput(1);
   }
 }

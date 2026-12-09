@@ -16,6 +16,7 @@ import {
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { copyExitModule } from './installed-kit.mjs';
 import { temporaryDirectory } from './temporary-directory.mjs';
 
 const setupScript = fileURLToPath(new URL('../setup-security-audit.sh', import.meta.url));
@@ -49,6 +50,7 @@ function setUp(testContext) {
     chmodSync(join(repository, name), 0o755);
   }
   cpSync(kitScripts, join(repository, 'scripts'), { recursive: true });
+  copyExitModule(repository);
   writeFileSync(join(repository, 'agentrite.json'), `${JSON.stringify({ ...ownSettings, defaultBranch: 'trunk' })}\n`);
   // The reader refuses settings that name a file the tree does not hold, so each is there, empty.
   for (const path of [ownSettings.standards, ownSettings.orchestrator, ...Object.values(ownSettings.roles)]) {
