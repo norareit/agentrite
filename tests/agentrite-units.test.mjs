@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import {
@@ -15,6 +15,7 @@ import {
   unitsListing,
   UNITS_FORM,
 } from '../scripts/agentrite-units.mjs';
+import { outputInFileAndThroughSlowPipe } from './slow-pipe.mjs';
 import { temporaryDirectory } from './temporary-directory.mjs';
 
 const NO_FILTER = {
@@ -482,21 +483,12 @@ test('units --limit 0 --json gives through a slow pipe what it writes to a file,
     writeUnit(root, `${digits}-unit-${digits}`, { kind: 'task', status: 'draft', title });
   }
   const command = `node ${JSON.stringify(script)} units --limit 0 --json`;
-  const toFile = join(root, 'whole.json');
-  const written = spawnSync('bash', ['-c', `${command} >${JSON.stringify(toFile)}`], { cwd: root, timeout: 30_000 });
-  assert.equal(written.status, 0);
-  const size = readFileSync(toFile).length;
-  assert.ok(size > 131_072, `the output is ${size} bytes`);
 
-  const piped = spawnSync('bash', ['-c', `${command} | (sleep 1; cat); exit \${PIPESTATUS[0]}`], {
-    cwd: root,
-    encoding: 'utf-8',
-    timeout: 30_000,
-  });
+  const { inFile, piped } = outputInFileAndThroughSlowPipe(root, command, 30_000);
 
   assert.equal(piped.status, 0, piped.stderr);
-  assert.equal(Buffer.byteLength(piped.stdout), size);
-  const document = JSON.parse(piped.stdout);
-  assert.equal(document.units.length, unitCount);
-  assert.equal(document.total, unitCount);
+  assert.equal(piped.stdout, inFile);
+  const numbers = JSON.parse(piped.stdout).units.map((listed) => listed.number).sort();
+  const expected = Array.from({ length: unitCount }, (_, index) => String(index + 1).padStart(4, '0'));
+  assert.deepEqual(numbers, expected);
 });
