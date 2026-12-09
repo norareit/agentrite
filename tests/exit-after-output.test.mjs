@@ -13,24 +13,29 @@ const DEADLINE = 20_000;
 
 // A program that keeps two handles open, as a step's process left behind would, writes to the stream and ends by
 // `exitAfterOutput`, so that only the end of the command, and not the handles, decides when it ends.
-function program(stream) {
+function program(stream, lateStandardError = false) {
   const url = pathToFileURL(join(root, MODULE)).href;
   return `
     import { createServer } from 'node:net';
     import { exitAfterOutput } from ${JSON.stringify(url)};
     setInterval(() => {}, 1000);
     createServer().listen(0);
+    // The program ends itself if the test's time limit reached only the shell around it.
+    setTimeout(() => process.kill(process.pid, 'SIGKILL'), ${DEADLINE - 2000}).unref();
     process.${stream}.write('x'.repeat(${BYTES}));
+    ${lateStandardError ? `setTimeout(() => process.stderr.write('y'.repeat(${BYTES})), 200);` : ''}
     await exitAfterOutput(3);
   `;
 }
 
-function run(testContext, stream, pipeline) {
+const EXIT_WITH_PROGRAM_STATUS = () => 'exit ${PIPESTATUS[0]}';
+
+function run(testContext, stream, pipeline, { lateStandardError = false, ending = EXIT_WITH_PROGRAM_STATUS } = {}) {
   const directory = temporaryDirectory(testContext, 'exit-after-output-');
   const file = join(directory, 'program.mjs');
-  writeFileSync(file, program(stream));
+  writeFileSync(file, program(stream, lateStandardError));
   const command = `node ${JSON.stringify(file)}`;
-  const result = spawnSync('bash', ['-c', `${pipeline(command, directory)}; exit \${PIPESTATUS[0]}`], {
+  const result = spawnSync('bash', ['-c', `${pipeline(command, directory)}; ${ending(directory)}`], {
     encoding: 'utf-8',
     timeout: DEADLINE,
   });
@@ -64,14 +69,29 @@ test('standard output arrives whole in a file, and the status is kept', (testCon
   assert.equal(result.status, 3);
 });
 
-// R2
-test('a reader that closed the pipe does not hold the command, and no EPIPE is thrown', (testContext) => {
-  const result = run(testContext, 'stdout', (command) => `${command} 2>&1 | head -c 10 >/dev/null`);
+// R1: a write to one stream while the other is awaited is not lost
+test('standard error written while standard output is awaited arrives whole, and the status is kept', (testContext) => {
+  const result = run(
+    testContext,
+    'stdout',
+    (command, directory) =>
+      `${command} 2> >(sleep 3; wc -c >${JSON.stringify(join(directory, 'err'))}) | (sleep 1; wc -c)`,
+    {
+      lateStandardError: true,
+      ending: (directory) => {
+        const reported = JSON.stringify(join(directory, 'err'));
+        return `status=\${PIPESTATUS[0]}; until [ -s ${reported} ]; do sleep 0.2; done; exit $status`;
+      },
+    },
+  );
 
+  assert.equal(result.stdout.trim(), String(BYTES));
   assert.equal(result.status, 3);
+  assert.equal(readFileSync(join(result.directory, 'err'), 'utf-8').trim(), String(BYTES));
 });
 
-test('a reader that closed the pipe leaves no uncaught error on standard error', (testContext) => {
+// R2
+test('a reader that closed the pipe does not hold the command, and no uncaught error is written', (testContext) => {
   const result = run(
     testContext,
     'stdout',
@@ -84,9 +104,11 @@ test('a reader that closed the pipe leaves no uncaught error on standard error',
 
 // R1
 function mjsFiles(directory) {
-  return readdirSync(join(root, directory), { withFileTypes: true })
-    .filter((entry) => entry.isFile() && entry.name.endsWith('.mjs'))
-    .map((entry) => `${directory}/${entry.name}`);
+  return readdirSync(join(root, directory), { withFileTypes: true }).flatMap((entry) => {
+    const path = `${directory}/${entry.name}`;
+    if (entry.isDirectory()) return mjsFiles(path);
+    return entry.isFile() && entry.name.endsWith('.mjs') ? [path] : [];
+  });
 }
 
 test('no script of the package ends a command by process.exit but the module that waits for its output', () => {

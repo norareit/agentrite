@@ -69,5 +69,8 @@ export function copyKitInstructions(installed) {
 // of `installed`, a directory that stands for an installed kit, for a test that copies those scripts into one.
 export function copyExitModule(installed) {
   mkdirSync(join(installed, 'container'), { recursive: true });
-  copyFileSync(join(KIT_ROOT, 'container', 'exit-after-output.mjs'), join(installed, 'container', 'exit-after-output.mjs'));
+  copyFileSync(
+    join(KIT_ROOT, 'container', 'exit-after-output.mjs'),
+    join(installed, 'container', 'exit-after-output.mjs'),
+  );
 }

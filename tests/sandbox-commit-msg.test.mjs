@@ -15,6 +15,7 @@ const dockerfile = readFileSync(new URL('../container/Dockerfile', import.meta.u
 const wrapper = readFileSync(new URL('../container/sandbox.sh', import.meta.url), 'utf-8');
 const hookFile = fileURLToPath(new URL('../container/hooks/commit-msg', import.meta.url));
 const checkerFile = fileURLToPath(new URL('../container/check-commit-message.mjs', import.meta.url));
+const exitFile = fileURLToPath(new URL('../container/exit-after-output.mjs', import.meta.url));
 
 const dockerLacking = spawnSync('docker', ['info'], { stdio: 'ignore' }).status !== 0;
 const skip = dockerLacking
@@ -97,6 +98,9 @@ test('the image holds the hook, executable, and the checker the hook runs', () =
   assert.notEqual(statSync(hookFile).mode & 0o100, 0);
   const runs = /^exec node (\S+) "\$1"$/m.exec(readFileSync(hookFile, 'utf-8'))?.[1];
   assert.equal(runs, posix.join(checkerDirectory, 'check-commit-message.mjs'));
+  // The checker imports its end from the file beside it.
+  const copiedBeside = lastStage().includes(`COPY \${KIT_CONTAINER}/exit-after-output.mjs ${checkerDirectory}\n`);
+  assert.ok(copiedBeside, `the last stage copies exit-after-output.mjs to ${checkerDirectory}`);
 });
 
 // What a container of the base image runs: a new repository, a commit with a trailer, then the same without it.
@@ -141,6 +145,8 @@ test('in a container, git commit with a trailer is refused and the same commit w
       `${hookFile}:${posix.join(hooksDirectory, 'commit-msg')}:ro`,
       '--volume',
       `${checkerFile}:${posix.join(checkerDirectory, 'check-commit-message.mjs')}:ro`,
+      '--volume',
+      `${exitFile}:${posix.join(checkerDirectory, 'exit-after-output.mjs')}:ro`,
       image,
       'sh',
       '-c',
