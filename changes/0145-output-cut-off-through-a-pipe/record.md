@@ -79,5 +79,9 @@ timestamp: 2026-12-09T10:46:13Z
   delta review from `50afba40`. Returned no findings. The findings are in
   `.reviews/0145-output-cut-off-through-a-pipe/review-2026-12-09T114534Z-google-gemini-4-neon.md`. Did not verify the
   Docker-dependent tests, building the sandbox image, or a reader on another platform
+- 2026-12-09T11:46:22Z [Claude Code, anthropic/claude-sonnet-5-5] as the review-merger, merged the reviews of the unit
+  at `949f63f8` into one. Returned none. Blocking findings: none. The merged review is
+  `.reviews/0145-output-cut-off-through-a-pipe/merged-2026-12-09T114622Z-anthropic-claude-sonnet-5-5.md`, of the source
+  reviews `review-2026-12-09T114356Z-openai-gpt-6.2-sol.md` and `review-2026-12-09T114534Z-google-gemini-4-neon.md`
 
 ## Amendments
