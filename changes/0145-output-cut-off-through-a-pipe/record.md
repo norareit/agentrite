@@ -64,5 +64,12 @@ timestamp: 2026-12-09T10:46:13Z
   at `50afba40` into one. Returned `S2` and `C5`. Blocking findings: `S2`. The merged review is
   `.reviews/0145-output-cut-off-through-a-pipe/merged-2026-12-09T113951Z-anthropic-claude-sonnet-5-5.md`, of the source
   reviews `review-2026-12-09T113546Z-openai-gpt-6.2-sol.md` and `review-2026-12-09T113828Z-google-gemini-4-neon.md`
+- 2026-12-09T11:41:49Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, accepted, by the definition of the
+  orchestrator, `S2` and `C5` of the merged review of `50afba40`, and applied them on `234fe04d`. The wait installs one
+  `error` and `close` listener on each of the two streams for its whole length, the empty one included, so that a late
+  failing write is not thrown and the count of listeners stays at two a stream. The test of a late write to a closed
+  standard error fails on the module of `3efd12af` and passes on `234fe04d`, where npm test reports 2687 passing and 0
+  failing. No test counts the listeners: that they stay bounded follows from the listeners being installed once. The
+  Docker tests are skipped here
 
 ## Amendments
