@@ -1,6 +1,6 @@
 ---
 kind: bug
-status: approved
+status: in-progress
 timestamp: 2026-12-09T10:46:13Z
 ---
 
@@ -17,5 +17,18 @@ timestamp: 2026-12-09T10:46:13Z
   waits until standard output and standard error have taken what was written, or are closed or failed, and then ends by
   process.exit, and every entry of the kit's scripts that ends by process.exit ends by it. publish-check.mjs and the
   pointer package agentrite-roles are left out, as they are not commands of the kit
+- 2026-12-09T11:19:30Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, began the work. The status is
+  `in-progress`
+- 2026-12-09T11:19:30Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, added to the plan two tasks the
+  work needed: a helper that copies the module into the stand-in installs of every test that copies the kit's scripts or
+  checker, and the test of imports of package-documents accepting a file under a listed directory. The Dockerfile copies
+  the module on a COPY line of its own beside each of its two users, since a test reads the destination of a COPY line
+  with one source
+- 2026-12-09T11:19:30Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, showed the regression test failing
+  without the fix: on 236a0e79, the commit of the tests, the test of runs --limit 0 --json through a slow pipe fails
+  with 65536 bytes where the file holds 329435. On 3fc56e39, the fix, npm test reports 2686 passing and 0 failing, node
+  scripts/agentrite.mjs runs --json gives 79764 bytes through a pipe and into a file alike, runs --limit 0 --json piped
+  to head -c 10 ends with status 0, and check-changes and agentrite wrap --check on the unit's documents pass. Not
+  verified: the sandbox image build, which needs Docker, and a reader on another platform
 
 ## Amendments

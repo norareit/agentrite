@@ -55,7 +55,7 @@ the new wait does not, and this unit changes no behavior of it.
 
 ## Tasks
 
-- [ ] Create `tests/exit-after-output.test.mjs`. Each test runs a short Node program, by
+- [x] Create `tests/exit-after-output.test.mjs`. Each test runs a short Node program, by
   `node --input-type=module --eval`, that imports `exitAfterOutput` from the module by its file URL, keeps a handle
   open by `setInterval` and by a `net` server listening on port 0, writes what the test says and ends with
   `await exitAfterOutput(3)`. The program is run by `spawnSync('bash', ['-c', ...])` with a time limit of 20 seconds,
@@ -67,43 +67,48 @@ the new wait does not, and this unit changes no behavior of it.
       pins how a file is written now (R1)
     - 200000 bytes on standard output, piped to `head -c 10 >/dev/null`: the program ends before the time limit with
       status 3, and its standard error holds no uncaught `EPIPE` (R2)
-- [ ] In the same file, add a test that reads every `.mjs` file under `scripts/` and `container/` and asserts that
+- [x] In the same file, add a test that reads every `.mjs` file under `scripts/` and `container/` and asserts that
   none but `container/exit-after-output.mjs` holds `process.exit(`, so that a script added later ends the same way
   (R1)
-- [ ] In `tests/agentrite-runs.test.mjs`, beside the tests of the command under R26, add the regression test of this
+- [x] In `tests/agentrite-runs.test.mjs`, beside the tests of the command under R26, add the regression test of this
   bug: write runs into a temporary project with the file's `writeRun`, enough that `runs --limit 0 --json` redirected to
   a file writes more than 131072 bytes, twice the pipe's buffer, which the test asserts first. Then run the same
   command in that project through `bash -c` piped to `(sleep 1; wc -c)`, and assert that the count equals the size
   of the file and that the command's status, by `exit ${PIPESTATUS[0]}` after the pipeline, is 0 (R4, R1)
-- [ ] Run `npm test` and see that only the tests added above fail, the regression test with 65536 bytes or another
+- [x] Run `npm test` and see that only the tests added above fail, the regression test with 65536 bytes or another
   short count
-- [ ] Commit the tests
-- [ ] Create `container/exit-after-output.mjs` with `exitAfterOutput` as the approach says, with a JSDoc that says
+- [x] Commit the tests
+- [x] Create `container/exit-after-output.mjs` with `exitAfterOutput` as the approach says, with a JSDoc that says
   why it waits and why it still ends by `process.exit`, and the wait for one stream in a helper of the module that is
   not exported (R1, R2, R3)
-- [ ] Replace every `process.exit` listed in the approach by `exitAfterOutput` with the same status, importing it in
+- [x] Replace every `process.exit` listed in the approach by `exitAfterOutput` with the same status, importing it in
   each file. In `container/egress-proxy.mjs`, `main` returns after the call, so that the proxy is not started (R1, R3)
-- [ ] In `container/Dockerfile`, add `${KIT_CONTAINER}/exit-after-output.mjs` to the `COPY` of `egress-proxy.mjs` and
+- [x] In `container/Dockerfile`, add `${KIT_CONTAINER}/exit-after-output.mjs` to the `COPY` of `egress-proxy.mjs` and
   `sni.mjs`, and to that of `check-commit-message.mjs`, and say in the comment above the latter that the checker
   takes its end from the file beside it (R1)
-- [ ] In the stand-in installs of `tests/pre-commit-hook.test.mjs`, `tests/sandbox-only-setup.test.mjs` and
+- [x] In the stand-in installs of `tests/pre-commit-hook.test.mjs`, `tests/sandbox-only-setup.test.mjs` and
   `tests/sandbox-only.test.mjs`, copy `container/exit-after-output.mjs` into the install's `container/` as well. Search
   `tests/` for other copies of `scripts/` or of a script of `container/` and do the same there
-- [ ] Run `npm test` and see every test pass
-- [ ] Commit the code
+- [x] In `tests/installed-kit.mjs`, add `copyExitModule`, which copies `container/exit-after-output.mjs` into the
+  `container/` of a stand-in install, and call it from the stand-in installs of every test that copies the kit's
+  `scripts/` or its checker (added during the work, since the stand-ins named above were not all of them)
+- [x] In `tests/package-documents.test.mjs`, let the test of imports accept a file under a listed directory such as
+  `container`, and in `tests/sandbox-wrapper.test.mjs` add the module to the files its test expects beside the wrapper
+- [x] Run `npm test` and see every test pass
+- [x] Commit the code
 
 ## Verification
 
-- [ ] `npm test` passes
-- [ ] `node scripts/agentrite.mjs runs --json | wc -c` in this repository prints the size that
+- [x] `npm test` passes
+- [x] `node scripts/agentrite.mjs runs --json | wc -c` in this repository prints the size that
   `node scripts/agentrite.mjs runs --json > <file>` writes, and so does `runs --limit 0 --json`
-- [ ] `node scripts/agentrite.mjs runs --limit 0 --json | head -c 10` ends at once
-- [ ] `npm run check-changes` passes
-- [ ] `npx agentrite wrap --check changes/0145-output-cut-off-through-a-pipe/*.md` passes
+- [x] `node scripts/agentrite.mjs runs --limit 0 --json | head -c 10` ends at once
+- [x] `npm run check-changes` passes
+- [x] `npx agentrite wrap --check changes/0145-output-cut-off-through-a-pipe/*.md` passes
 
 ## Commit Points
 
-- [ ] `bugfix-0145 Test that a command's output through a pipe arrives whole`: `tests/exit-after-output.test.mjs` and
+- [x] `bugfix-0145 Test that a command's output through a pipe arrives whole`: `tests/exit-after-output.test.mjs` and
   `tests/agentrite-runs.test.mjs`, before the code
-- [ ] `bugfix-0145 Wait for a command's output to be taken before it exits`: the module, the scripts that end by it,
+- [x] `bugfix-0145 Wait for a command's output to be taken before it exits`: the module, the scripts that end by it,
   `container/Dockerfile` and the stand-in installs of the tests
