@@ -39,5 +39,19 @@ timestamp: 2026-12-09T12:08:48Z
   at `3a44bdaf` into one. Returned `S1`, `S2` and `C1`. Blocking findings: `S1`, `S2`, `C1`. The merged review is
   `.reviews/0146-units-cut-off-through-a-pipe/merged-2026-12-09T122247Z-anthropic-claude-sonnet-5-5.md`, of the source
   reviews `review-2026-12-09T121918Z-openai-gpt-6.2-sol.md` and `review-2026-12-09T122135Z-google-gemini-4-neon.md`
+- 2026-12-09T12:24:52Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, accepted `S2` by the definition of
+  the orchestrator: the test now compares the numbers of the units that arrived with the 600 of the fixture, and the
+  piped output with the file's byte for byte. Fixed in 0eab524e
+- 2026-12-09T12:24:52Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, accepted `C1` by the definition of
+  the orchestrator: the run of a command to a file and through a slow pipe is in tests/slow-pipe.mjs, used by this test
+  and by the test of runs, in a commit of its own that changes no behavior. The runs test passed on it, 102 of 102
+- 2026-12-09T12:24:52Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, proposed to decline `S1`: the one
+  second of the reader is the delay the test of unit 0145 for runs uses. The fixture is over 131072 bytes, so the pipe
+  fills at 65536 whenever the reader starts after the first write, and a reader that starts early only drains it, which
+  the fix also needs. The test failed on efca6577, before the fix of 0145, with the shared mechanism, so a delay that is
+  too short is not what the test passes on. A signal of the writer would need a wrapper whose own timing is as uncertain
+- 2026-12-09T12:24:52Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, ran npm test on 0eab524e: 2725
+  tests, 2688 passed, 0 failed, the rest skipped. The units test failed again on efca6577 with the shared mechanism and
+  the number check
 
 ## Amendments
