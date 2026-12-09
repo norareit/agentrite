@@ -1,6 +1,6 @@
 ---
 kind: bug
-status: in-progress
+status: implemented
 timestamp: 2026-12-09T10:46:13Z
 ---
 
@@ -83,5 +83,6 @@ timestamp: 2026-12-09T10:46:13Z
   at `949f63f8` into one. Returned none. Blocking findings: none. The merged review is
   `.reviews/0145-output-cut-off-through-a-pipe/merged-2026-12-09T114622Z-anthropic-claude-sonnet-5-5.md`, of the source
   reviews `review-2026-12-09T114356Z-openai-gpt-6.2-sol.md` and `review-2026-12-09T114534Z-google-gemini-4-neon.md`
+- 2026-12-09T12:05:07Z [human] set the unit to implemented, on the review at `949f63f8`. The status is `implemented`
 
 ## Amendments
