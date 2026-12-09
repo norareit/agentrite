@@ -80,8 +80,8 @@ the review before it, and that a label is never used for two findings within a r
   written in one place and a project that replaces or adds a role reads the same entries as the kit's maintainers. The
   field of requirement 2 on the roles an entry binds lets that reader find the entries of the role they replace or
   add, and skip the entries between the kit's own pieces. The alternatives were a document outside the package, with
-  `SETUP.md` keeping its own list, which
-  writes those contracts twice, and a section of `CONTRIBUTING.md`, which answers another question
+  `SETUP.md` keeping its own list, which writes those contracts twice, and a section of `CONTRIBUTING.md`, which answers
+  another question
 - A contract is an entry whether its sides state it or not. `SETUP.md` points a project to `CONTRACTS.md` for forms
   that the role files state, as the reviewer's entry, so those need entries too, and the field on where each side is
   stated shows which sides are implied
@@ -96,8 +96,8 @@ the review before it, and that a label is never used for two findings within a r
 - An example that contradicts its own rule is corrected in this unit, since it is a mistake of the example and not a
   second form, and it teaches a role that follows it the wrong form. Where no code reads the form, as the name of a
   review file, the correction comes with no test, under the decision above that a test needs code on one side.
-  Correcting text in a role file is checked against
-  the units that wrote it by `git log -S`, as "The length of the kit's instructions" of `AGENTS.md` requires
+  Correcting text in a role file is checked against the units that wrote it by `git log -S`, as "The length of the kit's
+  instructions" of `AGENTS.md` requires
 - `CONTRACTS.md` is not a file in scope of "The length of the kit's instructions" of `AGENTS.md`. It is a reference
   document that no session loads, read in the entries a change touches
 
