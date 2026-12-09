@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import {
@@ -469,4 +469,34 @@ test('agentrite units with a wrong argument prints the usage on standard error a
     result.stderr,
     `unknown status: done. --status takes draft, approved, in-progress, implemented or cancelled\n${UNITS_FORM}\n`,
   );
+});
+
+// The command's output is the same through a pipe whose reader starts late as in a file
+
+test('units --limit 0 --json gives through a slow pipe what it writes to a file, and exits 0', (testContext) => {
+  const root = temporaryDirectory(testContext, 'agentrite units');
+  const unitCount = 600;
+  for (let number = 1; number <= unitCount; number += 1) {
+    const digits = String(number).padStart(4, '0');
+    const title = `${digits} ${'x'.repeat(100)}`;
+    writeUnit(root, `${digits}-unit-${digits}`, { kind: 'task', status: 'draft', title });
+  }
+  const command = `node ${JSON.stringify(script)} units --limit 0 --json`;
+  const toFile = join(root, 'whole.json');
+  const written = spawnSync('bash', ['-c', `${command} >${JSON.stringify(toFile)}`], { cwd: root, timeout: 30_000 });
+  assert.equal(written.status, 0);
+  const size = readFileSync(toFile).length;
+  assert.ok(size > 131_072, `the output is ${size} bytes`);
+
+  const piped = spawnSync('bash', ['-c', `${command} | (sleep 1; cat); exit \${PIPESTATUS[0]}`], {
+    cwd: root,
+    encoding: 'utf-8',
+    timeout: 30_000,
+  });
+
+  assert.equal(piped.status, 0, piped.stderr);
+  assert.equal(Buffer.byteLength(piped.stdout), size);
+  const document = JSON.parse(piped.stdout);
+  assert.equal(document.units.length, unitCount);
+  assert.equal(document.total, unitCount);
 });
