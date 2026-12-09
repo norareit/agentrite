@@ -25,6 +25,7 @@ import {
   selectRuns,
 } from '../scripts/agentrite-runs.mjs';
 import { readRuns } from '../scripts/agentrite.mjs';
+import { outputInFileAndThroughSlowPipe } from './slow-pipe.mjs';
 import { temporaryDirectory } from './temporary-directory.mjs';
 
 const script = join(import.meta.dirname, '..', 'scripts', 'agentrite.mjs');
@@ -1447,18 +1448,9 @@ test('runs --limit 0 --json gives through a slow pipe what it writes to a file, 
     });
   }
   const command = `node ${JSON.stringify(script)} runs --limit 0 --json`;
-  const toFile = join(root, 'whole.json');
-  const written = spawnSync('bash', ['-c', `${command} >${JSON.stringify(toFile)}`], { cwd: root, timeout: DEADLINE });
-  assert.equal(written.status, 0);
-  const size = readFileSync(toFile).length;
-  assert.ok(size > 131_072, `the output is ${size} bytes`);
 
-  const piped = spawnSync('bash', ['-c', `${command} | (sleep 1; wc -c); exit \${PIPESTATUS[0]}`], {
-    cwd: root,
-    encoding: 'utf-8',
-    timeout: DEADLINE,
-  });
+  const { inFile, piped } = outputInFileAndThroughSlowPipe(root, command, DEADLINE);
 
   assert.equal(piped.status, 0, piped.stderr);
-  assert.equal(Number(piped.stdout), size);
+  assert.equal(piped.stdout, inFile);
 });
