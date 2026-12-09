@@ -1,6 +1,6 @@
 ---
 kind: bug
-status: approved
+status: in-progress
 timestamp: 2026-12-09T12:08:48Z
 ---
 
@@ -17,5 +17,14 @@ timestamp: 2026-12-09T12:08:48Z
   fix of unit 0145 is in it, and what is left is one regression test of units --limit 0 --json through a slow pipe in
   tests/agentrite-units.test.mjs, beside the test of 0145 for runs, with no change to code or documents. The fix needs
   no plan
+- 2026-12-09T12:16:14Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, began the work. The status is
+  `in-progress`
+- 2026-12-09T12:16:17Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, added the regression test of units
+  --limit 0 --json through a slow pipe to tests/agentrite-units.test.mjs, with 600 draft units and a document over
+  131072 bytes, checking the size equals the file's, that it parses, lists every unit and exits 0. It failed on
+  efca6577, the commit of unit 0145 before its fix, run with the test copied there, and passes on 9ea2f13c. No code or
+  document changed, and the fix needs no plan
+- 2026-12-09T12:16:17Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, ran npm test on 9ea2f13c: 2725
+  tests, 2688 passed, 0 failed, the rest skipped
 
 ## Amendments
