@@ -30,5 +30,9 @@ timestamp: 2026-12-09T10:46:13Z
   scripts/agentrite.mjs runs --json gives 79764 bytes through a pipe and into a file alike, runs --limit 0 --json piped
   to head -c 10 ends with status 0, and check-changes and agentrite wrap --check on the unit's documents pass. Not
   verified: the sandbox image build, which needs Docker, and a reader on another platform
+- 2026-12-09T11:23:57Z [OpenCode, openai/gpt-6.2-sol] as the reviewer, reviewed the unit at `d0286b9a` for merging as a
+  full review. Returned `S1`, `P1`, `P2`, `C1` and `C2`. The findings are in
+  `.reviews/0145-output-cut-off-through-a-pipe/review-2026-12-09T112320Z-openai-gpt-6.2-sol.md`. Did not verify the
+  Docker image build or another operating system.
 
 ## Amendments
