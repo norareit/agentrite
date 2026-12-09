@@ -100,6 +100,8 @@ the new wait does not, and this unit changes no behavior of it.
   Dockerfile copies the two to one directory (added after the review)
 - [x] Test that output written to one stream while the other is awaited arrives, and make the wait look at both
   streams again until neither holds output (added after the review)
+- [x] Keep one set of `error` and `close` listeners on both streams for the whole wait, an empty stream's included, and
+  test that a late failing write to one stream does not cut off the other (added after the second review)
 - [x] Run `npm test` and see every test pass
 - [x] Commit the code
 

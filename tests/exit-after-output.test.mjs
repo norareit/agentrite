@@ -90,6 +90,19 @@ test('standard error written while standard output is awaited arrives whole, and
   assert.equal(readFileSync(join(result.directory, 'err'), 'utf-8').trim(), String(BYTES));
 });
 
+// R1: a late write that fails does not cut off the other stream
+test('a late write to a closed standard error does not cut off standard output', (testContext) => {
+  const result = run(
+    testContext,
+    'stdout',
+    (command) => `${command} 2> >(true) | (sleep 1; wc -c)`,
+    { lateStandardError: true },
+  );
+
+  assert.equal(result.stdout.trim(), String(BYTES));
+  assert.equal(result.status, 3);
+});
+
 // R2
 test('a reader that closed the pipe does not hold the command, and no uncaught error is written', (testContext) => {
   const result = run(
