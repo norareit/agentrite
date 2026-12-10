@@ -264,5 +264,9 @@ timestamp: 2026-12-09T23:39:59Z
   `P4`. Blocking findings: none. The findings are in
   `.reviews/0147-write-down-the-implicit-contracts/review-2026-12-10T103519Z-openai-gpt-6.2-sol.md`. Did not verify the
   37 skipped tests or rerun the previous mutation matrix.
+- 2026-12-10T10:36:20Z [Claude Code, anthropic/claude-opus-5-5] as the implementer, accepted `P4` of the review of
+  `cbdc9cc8`: the ticked task of the plan on breaking each guarded entry now asks for a break of the form or its
+  delivery, and leaves a change to how the reading code acts on a form to that code's own tests, as R6 says since its
+  correction
 
 ## Amendments

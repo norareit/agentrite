@@ -172,8 +172,10 @@ that writes or relies on the form. The rest bind the roles they name.
 - [x] `npx agentrite wrap` on the changed Markdown files leaves them as they are, and no line outside a table exceeds
   120 characters
 - [x] For every entry of `CONTRACTS.md` whose Guarded by field names a test, and for each separate thing it covers,
-  break that thing alone in a scratch copy of the tree, run its test, and see that the first failing assertion names
-  the entry. Fix each case that passes or fails unlabelled, and log what was broken and what failed
+  break the form or its delivery to its reader alone in a scratch copy of the tree, run its test, and see that the
+  first failing assertion names the entry. Fix each case that passes or fails unlabelled, and log what was broken and
+  what failed. A change to how the reading code acts on a form it has read is left to that code's own tests, as R6
+  says
 - [x] `npm run check-changes` passes after the last commit
 
 ## Commit Points
