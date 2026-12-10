@@ -18,6 +18,9 @@ export function statusReport(state, title, message) {
   return `\x1b]7501;state=${state}:app=agentrite:title=${base64(title)}:msg=${base64(message)}\x1b\\`;
 }
 
+/** @type {(character: string) => string} */
+const writtenOut = (character) => `\\x${character.charCodeAt(0).toString(16).padStart(2, '0')}`;
+
 // Every control character of C0 and C1 and DEL, but the tab and the line feed.
 const HIDDEN_CONTROL = /[\x00-\x08\x0b-\x1f\x7f-\x9f]/g;
 
@@ -30,5 +33,5 @@ const HIDDEN_CONTROL = /[\x00-\x08\x0b-\x1f\x7f-\x9f]/g;
  * @returns {string}
  */
 export function visibleText(text) {
-  return text.replace(HIDDEN_CONTROL, (character) => `\\x${character.charCodeAt(0).toString(16).padStart(2, '0')}`);
+  return text.replace(HIDDEN_CONTROL, writtenOut);
 }
