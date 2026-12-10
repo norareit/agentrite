@@ -89,5 +89,9 @@ timestamp: 2026-12-10T13:30:11Z
 - 2026-12-10T15:50:58Z [human] decided the proposed decline of `P2`: declined
 - 2026-12-10T15:50:58Z [human] decided the proposed decline of `C1`: declined
 - 2026-12-10T15:50:58Z [human] decided the proposed decline of `C3`: declined
+- 2026-12-10T15:56:05Z [Claude Code, anthropic/claude-fable-5-2] as the reviewer, reviewed the unit at `022b1b86` for
+  merging as a delta review from `8405a567`. Returned `P3`. The findings are in
+  `.reviews/0151-name-the-unit-in-the-terminal-title/review-2026-12-10T155547Z-anthropic-claude-fable-5-2.md`. Did not
+  verify the title in a live row of the Herdr desktop app, nor anything on an operating system other than Linux
 
 ## Amendments
