@@ -46,6 +46,17 @@ committed (R3). An entry the searches add takes the next free id.
 | C17 | The listing of `npx agentrite units --open` and `npx agentrite units <number>`, its status column               | the command; read by a role, as `process.md` tells it                           | `parseUnitsArgs` and `unitsListing` of `agentrite-units.mjs`                                                       | yes  |
 | C18 | A task of `plan.md` as a checkbox `- [ ]`, ticked as `- [x]`                                                     | the planner, from `templates/changes/plan.md`, and the implementer; read by `complete` and `check-changes.mjs` | `untickedTaskCount` of `check-changes.mjs`                                          | yes  |
 | C19 | The requirement numbers `R<n>` and the finding labels by axis, `S<n>`, `P<n>`, `C<n>`, that the plan, the review and the record name | the specifier and the reviewer; read by the planner, the implementer, the reviewer and the human | none                                                  | no   |
+| C20 | The branch of a unit: its kind's prefix, a hyphen, its directory name, and `--<variant>` | the sandbox or the session; read by `complete`, `variantOf` and `unit-clone.sh` | `runOfBranch`, `variantOf` | yes |
+| C21 | The commit of a review entry, and every commit after it, touches no file outside the unit's directory | the reviewer and the review-merger; read by `complete` | `filesOutside`, `reviewAddingCommit` | yes |
+| C22 | The unit directory `<number>-<name>` and its documents | the specifier and the planner; read by `units`, `approve`, `complete`, `check-changes.mjs` | `isUnitDirectory`, `planRefusal` | yes |
+| C23 | The entry an extra role writes, as `as the <name>` | the extra role; read by the reviewer | none | no |
+| C24 | `.reviews/security-accepted.md` | the human; read by the security reviewer | none | no |
+| C25 | What the orchestrator adds to a prompt: the source review, the group and the merger's findings | the orchestrator; relied on by the reviewer, the review-merger and the roles of a group | `MERGED_REVIEW_REQUEST`, `GROUP_REQUEST`, `MERGER_FINDINGS_REQUEST` | yes |
+| C26 | The list `.agentrite/instructions.md` | the kit; read by every role | `instructionsList`, `agentsNamesList` | yes |
+| C27 | The spec-reviewer's `F<n>` labels and entry | the spec-reviewer; read by the specifier, the human and the next spec-reviewer | none | no |
+| C28 | The security reviewer's `SEC<n>` labels, advisory fields and entry | the security reviewer; read by the human | none | no |
+| C29 | The log entry that a bug needs no plan | the planner; read by the implementer | none | no |
+| C30 | Markdown as `npx agentrite wrap` leaves it | every role; refused by the `pre-commit` hook | `wrapMarkdown` | yes |
 
 The binding of each entry (R2) is written in the document: C3, C4 and C8 bind the reviewer, C5 the review-merger, C6
 the implementer, C8 and C9 the reviewer and the review-merger, and C1, C2, C10, C11, C14, C15 and C16 bind every role
@@ -55,7 +66,8 @@ that writes or relies on the form. The rest bind the roles they name.
 
 - `CONTRACTS.md`: new, the inventory, one section per entry
 - `tests/contracts.test.mjs`: new, the tests of the entries with code on one side
-- `tests/package-documents.test.mjs`: `CONTRACTS.md` joins the loop of documents the package ships
+- `tests/package-documents.test.mjs`: `CONTRACTS.md` joins the loop of documents the package ships and the exact list
+  of the `files` that the package holds
 - `package.json`: `CONTRACTS.md` in `files`
 - `roles/reviewer.md`: the file name of the example entry gets the model, as
   `review-2026-11-22T140100Z-openai-gpt-6.2-sol.md`
@@ -149,13 +161,13 @@ that writes or relies on the form. The rest bind the roles they name.
 
 ## Verification
 
-- [ ] `npm test` passes on the final tree, and its result is logged in `record.md`
+- [x] `npm test` passes on the final tree, and its result is logged in `record.md`
 - [x] Changing a form on one side fails its test with a message that names the entry: for C3, alter the example entry
   of `roles/reviewer.md` in the working tree, as `Blocking findings` without the colon, run
   `node --test tests/contracts.test.mjs`, see the failure name `C3 of CONTRACTS.md`, and restore the file. Log it
-- [ ] `npx agentrite wrap` on the changed Markdown files leaves them as they are, and no line outside a table exceeds
+- [x] `npx agentrite wrap` on the changed Markdown files leaves them as they are, and no line outside a table exceeds
   120 characters
-- [ ] `npm run check-changes` passes after the last commit
+- [x] `npm run check-changes` passes after the last commit
 
 ## Commit Points
 
