@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: in-progress
+status: implemented
 timestamp: 2026-12-09T23:39:59Z
 ---
 
@@ -268,5 +268,7 @@ timestamp: 2026-12-09T23:39:59Z
   `cbdc9cc8`: the ticked task of the plan on breaking each guarded entry now asks for a break of the form or its
   delivery, and leaves a change to how the reading code acts on a form to that code's own tests, as R6 says since its
   correction
+- 2026-12-10T10:36:32Z [human] set the unit to implemented, on the review at `cbdc9cc82fdcc63c1c92a1822292aea41fc386e1`.
+  The status is `implemented`
 
 ## Amendments
