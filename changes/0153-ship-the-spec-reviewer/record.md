@@ -44,5 +44,15 @@ timestamp: 2026-12-10T14:16:17Z
   The status stays `approved`
 - 2026-12-10T16:15:33Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, began the work. The status is
   `in-progress`
+- 2026-12-10T16:31:10Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, implemented R1 to R12 except the
+  SVG of R12. R1, R2: `roles/spec-reviewer.md` moved by `git mv`, its two links to `../process.md`, and
+  `npx agentrite wrap` rewrapped the paragraph of its first link, which changes no word. R3, R4: the template and the
+  tests of part 1. R5 to R9, R11: the documents of part 3. R10: `agentrite.json` and the wrappers by
+  `npm run kit -- refresh`. R12: the source of the diagram is committed. Beyond the plan, tests that the new default
+  file changed were updated: `tests/agentrite-run.test.mjs`, `tests/agentrite-config.test.mjs`,
+  `tests/agentrite-definition.test.mjs` and `tests/settings-update.test.mjs`. `npm test` passed 2759 tests with none
+  failing on `1bdcf0ef`, `npm run check-changes` passed, and `npm run kit -- refresh` wrote nothing. `npm run diagrams`
+  did not finish in the sandbox, so `diagrams/components.svg` waits for the host and its task is open. The status stays
+  `in-progress`
 
 ## Amendments
