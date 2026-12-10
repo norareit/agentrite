@@ -126,5 +126,21 @@ timestamp: 2026-12-10T14:02:55Z
   the source reviews `review-2026-12-10T193849Z-openai-gpt-6.2-sol.md`,
   `review-2026-12-10T194003Z-anthropic-claude-fable-5-2.md` and `review-2026-12-10T194137Z-google-gemini-4-neon.md`.
   None was left out
+- 2026-12-10T19:45:37Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, accepted by the definition of the
+  orchestrator, and not as a decision of the human, `S2` and applied it at `19512dbe`: a unit test renders the prompt
+  for a block that is not JSON and checks its parse fault
+- 2026-12-10T19:45:37Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, accepted by the definition of the
+  orchestrator `S4` and applied it at `19512dbe`: the item of `ORCHESTRATOR.md` ends with no full stop
+- 2026-12-10T19:45:37Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, accepted by the definition of the
+  orchestrator `P5` and applied it at `19512dbe`: `plan.md` says the fault is given with its full stop, the cut counts
+  that text, the end-to-end test of a block that is not JSON, and `CONTRACTS.md` among the files
+- 2026-12-10T19:45:37Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, accepted by the definition of the
+  orchestrator `P6` and `C5` and applied them at `19512dbe`: the lines of entries C10, C11 and C25 of `CONTRACTS.md` are
+  those of the moved text
+- 2026-12-10T19:45:37Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, accepted by the definition of the
+  orchestrator `C4` and applied it at `19512dbe`: `faultText` of `scripts/agentrite-outcome.mjs` adds the full stop for
+  the stop line and the prompt alike
+- 2026-12-10T19:45:38Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, ran `npm test` on `19512dbe`: 2776
+  tests, 0 failures. The status stays `in-progress`
 
 ## Amendments
