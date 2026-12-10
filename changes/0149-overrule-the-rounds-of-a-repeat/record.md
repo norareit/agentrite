@@ -18,5 +18,28 @@ timestamp: 2026-12-10T10:33:03Z
   at `f2dfa6671e4b6b95a25e78e1868d026696e2a2bc`. Findings: F1, F2, F3, F4 and F5, in
   `.reviews/0149-overrule-the-rounds-of-a-repeat/spec-review-2026-12-10T121139Z-openai-gpt-6.2-sol.md`. Checked scope
   against the recorded request; the original handover was not available.
+- 2026-12-10T12:31:46Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, revised `spec.md` on the spec review's
+  findings and the human's decisions. The repeat of the kit's default and of this repository's definition keeps the name
+  `review`. The human took BTR1, now R12, and left out BTR2, which stays as written and is named in Non-goals. The
+  requirements are renumbered: R8 and R9 are one rule, R8, and the old R10 to R12 are now R9 to R11
+- 2026-12-10T12:31:46Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, F1 accepted and fixed: R7 and the
+  decision on `--prompt` say that when a new round starts with a group, every step of the group gets the words of
+  `--prompt`, and the first line names each step, as a group resume does, as the human decided
+- 2026-12-10T12:31:47Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, F2 accepted and fixed: `--rounds` only
+  raises, as the human decided. R8 refuses, with a new run and a resume, a count not greater than the repeat's current
+  limit, its `times` or the limit the resumed run holds, and replaces the old R8 and R9. R9 keeps the rerun of the
+  stopped step after another stop, with the new limit. The lowering test and "or fewer" in the supported usage are
+  removed. With limits that never fall, the digits of the numbers of a run's files never shrink
+- 2026-12-10T12:31:47Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, F3 accepted and settled by a decision:
+  a count, or a step number it leads to, beyond `Number.MAX_SAFE_INTEGER` is outside the supported usage, as for `times`
+  today, with no cap and no code, as the human decided
+- 2026-12-10T12:31:47Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, F4 accepted and fixed: R2 says every
+  repeat `ORCHESTRATOR.md` and `WORKFLOWS.md` show holds a name, every whole definition they show is one the command
+  takes, and a fragment is valid once placed in a definition. The decision on `WORKFLOWS.md` says the fragments stay
+  fragments
+- 2026-12-10T12:31:47Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, F5 settled by R12, which was BTR1: a
+  stored `definition.json` whose repeats have no name is read as of the form, so the limitation on older runs is
+  removed. A resume of such a run given `--rounds` is refused by R4, the message saying the definition holds no repeat
+  with a name. The status stays `draft`
 
 ## Amendments

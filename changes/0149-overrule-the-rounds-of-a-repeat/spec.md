@@ -19,8 +19,9 @@ changing the definition. To name the repeat on the command line, every repeat ge
   definition not of the form is, the message naming the definition's path and the place of the fault, as
   `steps[1].repeat.name`, what is wrong and what it must hold
 - R2: The repeat of the kit's default definition, `orchestrator.json`, and that of this repository's own,
-  `orchestrator.project.json`, are named `review`. Every definition and every repeat that `ORCHESTRATOR.md` and
-  `WORKFLOWS.md` show holds a name, and is a definition the command takes
+  `orchestrator.project.json`, are named `review`. Every repeat that `ORCHESTRATOR.md` and `WORKFLOWS.md` show holds a
+  name. Every whole definition they show, one with `steps` at its root, is a definition the command takes, and every
+  fragment they show, as a repeat shown alone, is valid once placed in `steps` of a definition
 - R3: `agentrite orchestrate` takes `--rounds <name>=<count>`, also written `--rounds=<name>=<count>`, with a new run
   and with `--resume`. It may be given once for each repeat. For the run it starts, the repeat of that name has
   `<count>` rounds at most in the place of its `times`, and everything that `times` governs follows the count: when
@@ -30,7 +31,7 @@ changing the definition. To name the repeat on the command line, every repeat ge
 - R4: The command refuses, starts nothing, writes nothing and exits 1, after reading the definition the run would run,
   the one `agentrite.json` names or `--definition` names for a new run, and the run's `definition.json` for a resume,
   when a name given to `--rounds` is that of no repeat of it. The message names the name and lists the names of the
-  repeats the definition holds, or says that it holds none
+  repeats the definition holds, or says that it holds no repeat with a name
 - R5: The command refuses with the usage, as it does wrong arguments, a value of `--rounds` that is not a name of the
   form of R1, `=` and a whole number of one or more in decimal digits, and two `--rounds` of one name
 - R6: The definition is never altered by `--rounds`. A run's `definition.json` holds the text of the definition it
@@ -38,42 +39,53 @@ changing the definition. To name the repeat on the command line, every repeat ge
   the round limits the run gives in the place of `times` as `rounds`, an object that maps the name of a repeat to its
   count, empty for a run without any. A new run's are those of its `--rounds`. A resume's are those of the run it
   resumes, with those of its own `--rounds` in their place for the names it gives, so that a limit set once holds
-  through every later resume of the run until a `--rounds` of that name changes it. A `state.json` without `rounds`,
+  through every later resume of the run until a `--rounds` of that name raises it. A `state.json` without `rounds`,
   from before it, is read as one with none
-- R7: A resume of a run that stopped because a repeat ran out, given `--rounds` for that repeat with a count greater
-  than the rounds the repeat ran, reruns no step. It goes on with the next round of that repeat, from its first item,
-  as the run would have gone on had the repeat held that count from the start: the round has the next number, each of
-  its steps is told that round and the new limit, the steps continue the sessions of their role, harness and model in
-  the run, and the first step takes the number the next step would have had in the run it resumes. The first line the
-  resume prints names that step, as `Resuming the run ... at step <n>, round <round> of <count>, ...`, and the words of
-  `--prompt`, when given, follow its own `prompt` in its prompt. A run that stopped at a group, of which the repeat ran
-  out, is resumed the same way: no step of the group is rerun
-- R8: A resume of a run that stopped because a repeat ran out, given `--rounds` for that repeat with a count no
-  greater than the rounds the repeat ran, is refused, starts nothing, writes nothing and exits 1. The message names
-  the repeat, the rounds it ran, and that the count must be greater than that for the repeat to get another round
-- R9: A resume of a run that stopped in a round of a repeat for any other cause, as a step's questions, proposed
-  declines or `stopWhen`, given `--rounds` for that repeat with a count less than the round it stopped in, is refused
-  as in R8, the message naming the repeat, the round it stopped in, and that the count must be that round at least.
-  Given a count of that round or more, the resume reruns the step that stopped the run as it does today, and the repeat
-  has that count at most from then on
-- R10: A resume without `--rounds` behaves as it does today, with the round limits of R6 of the run it resumes in the
+- R7: A resume of a run that stopped because a repeat ran out, given `--rounds` for that repeat, reruns no step. It
+  goes on with the next round of that repeat, from its first item, as the run would have gone on had the repeat held
+  that count from the start: the round has the next number, each of its steps is told that round and the new limit,
+  the steps continue the sessions of their role, harness and model in the run, and the first step takes the number the
+  next step would have had in the run it resumes. The first line the resume prints names that step, as
+  `Resuming the run ... at step <n>, round <round> of <count>, ...`, and the words of `--prompt`, when given, follow
+  its own `prompt` in its prompt. When the first item of the round is a group, every step of the group starts, as a
+  first run of the group starts them, each gets the words of `--prompt` as a group resume gives them to every step it
+  reruns, and the first line names each step of the group, apart by `; `, as the first line of a group resume does. A
+  run that stopped at a group, of which the repeat ran out, is resumed the same way: no step of the group is rerun
+- R8: `--rounds` only raises the limit of a repeat. The command refuses, starts nothing, writes nothing and exits 1,
+  with a new run and with a resume, when the count given to `--rounds` for a repeat is not greater than the repeat's
+  current limit: its `times`, or for a resume, the limit the run it resumes holds for it in `rounds` of its
+  `state.json`. The message names the repeat, its current limit, and that the count must be greater than it
+- R9: A resume without `--rounds` behaves as it does today, with the round limits of R6 of the run it resumes in the
   place of `times`. A resume of a run whose repeat ran out after a `--rounds` that raised its count reruns the step
-  that stopped it in the last round of that count
-- R11: `COMMANDS.md` gives `--rounds` in the usage line and the table of `agentrite orchestrate`, in the row of the
-  table
-  at the top of the file, and gives the refusals of R4, R8 and R9. The command's own usage gives it.
-  `ORCHESTRATOR.md` gives `name` of a repeat in "The definition", `--rounds` and R7 to R10 in "How a run ends", and
-  `rounds` of `state.json` in "What .orchestrator holds"
-- R12: Unit tests cover the refusals of R1, R4, R5, R8 and R9, a new run with `--rounds` that lowers and one that
-  raises the rounds of a repeat, the resume of R7 after a repeat of steps and after a repeat that ends in a group, the
-  resume of R9 with a raised count, and `rounds` of `state.json` through a resume of a resume
+  that stopped it in the last round of that count. A resume of a run that stopped in a round of a repeat for any cause
+  but the repeat running out, as a step's questions, proposed declines or `stopWhen`, given `--rounds` for that repeat,
+  reruns the step that stopped the run as it does today, and the repeat has the new count at most from then on
+- R10: `COMMANDS.md` gives `--rounds` in the usage line and the table of `agentrite orchestrate`, in the row of the
+  table at the top of the file, and gives the refusals of R4 and R8. The command's own usage gives it.
+  `ORCHESTRATOR.md` gives `name` of a repeat in "The definition", `--rounds` and R7 to R9 in "How a run ends", and in
+  "What .orchestrator holds" `rounds` of `state.json` and that the `definition.json` of a run from before names may
+  hold repeats without a name, R12
+- R11: Unit tests cover the refusals of R1, R4, R5 and R8, R8 with a new run and with a resume, a new run with
+  `--rounds` that raises the rounds of a repeat, the resume of R7 after a repeat of steps, after a repeat that ends in
+  a group and of a repeat whose first item is a group, the resume of R9 after another stop with a raised count, and
+  `rounds` of `state.json` through a resume of a resume
+- R12: `agentrite runs`, and a resume, read the `definition.json` of a run whose repeats have no name as of the form,
+  so that a run made before this unit is listed by its state and not as `faulty`, and is resumed as it is today. A
+  `name` such a `definition.json` holds is still of the form of R1, and no two are the same. A definition read for a
+  new run, the one `agentrite.json` or `--definition` names, names every repeat, R1. A resume of such a run given
+  `--rounds` for a repeat without a name is refused by R4, since the repeat has no name to give. Unit tests cover
+  `agentrite runs` and a resume of such a run, the refusal of `--rounds` with it, and the refusal of a new run whose
+  definition holds a repeat without a name (was BTR1)
 
 ## Decisions
 
 - The supported usage is a developer who starts or resumes the orchestrator on a unit, on the host or in the sandbox,
-  with a definition of the kit's form, and who wants a repeat to run more rounds, or fewer, in that run alone. The
-  requirements hold for runs made by a kit with this unit. Nothing here defends against anything: `--rounds` is the
-  developer's own input
+  with a definition of the kit's form, and who wants a repeat to run more rounds in that run alone. The requirements
+  hold for runs made by a kit with this unit, and for runs made before it as R12 gives. Nothing here defends against
+  anything: `--rounds` is the developer's own input
+- A count, and a step number it leads to, beyond the range of whole numbers JavaScript holds exactly, its
+  `Number.MAX_SAFE_INTEGER`, is outside the supported usage, as it is for `times` today. No cap is set and no code
+  checks it, since no developer runs that many rounds and a cap would be a rule for a case nobody has
 - `name` is required and not optional, as the human decided. Without it a repeat could not be named on the command line,
   and an optional name would leave `--rounds` unusable for some definitions with no sign of it until a run is to be
   rescued. The projects of the human run the kit's default and this repository's two definitions, which this unit
@@ -93,23 +105,31 @@ changing the definition. To name the repeat on the command line, every repeat ge
   falls back to `times` after a resume would run out again at once
 - `--rounds` may be given once per repeat, and twice for one name is refused rather than the last taken, since a
   definition holds few repeats and a doubled name is more likely a slip than an intent
-- On a resume, a count that would leave the run already past the limit is refused, R8 and R9, rather than taken as an
-  end of the repeat, since ending a repeat early on a resume is not what the human asked for and has no meaning that
-  is obvious: the run stopped for a cause the human is to deal with. A count equal to the rounds a repeat that ran out
-  ran is refused too, since it changes nothing and the human gave it to get another round
+- `--rounds` only raises a limit, R8, as the human decided: what is asked for is more rounds when a repeat runs out or
+  is about to. A count no greater than the current limit is refused rather than taken, since lowering has no case
+  asked for, ending a repeat early on a resume has no meaning that is obvious, and a count equal to the limit changes
+  nothing. With limits that never fall, the round a run stopped in is never past its limit, and the digits of the
+  numbers of a run's files never shrink below those of the steps it inherits. The current limit on a resume is the one
+  the run it resumes holds, so that a second `--rounds` raises the first and does not fall back to `times`
 - A resume of R7 runs the first step of the next round rather than rerunning the stopped step: the stopped step is the
   last of the round, whose outcome made `until` fail, and the next round is what the human asked for. The words of
-  `--prompt` go to that first step, since it is the step the resume starts with
-- `--rounds` for a repeat the run it resumes has already passed, or has not reached, is taken and recorded as R6 gives.
-  For a repeat already passed it has no effect, since a resume never goes back to an item before the one it starts at
+  `--prompt` go to that first step, since it is the step the resume starts with. When the round starts with a group,
+  they go to every step of it, as the human decided, as a group resume gives them to every step it reruns today, since
+  the steps start together and none of them is the first
+- `--rounds` for a repeat the run it resumes has already passed, or has not reached, is taken and recorded as R6 gives,
+  under the refusal of R8. For a repeat already passed it has no effect, since a resume never goes back to an item
+  before the one it starts at
 - Only the progress lines and the end report the count changes are touched. No line names the repeat, since the kit's
   default holds one repeat, and a round already shows as `round <round> of <count>`
-- `WORKFLOWS.md` changes only in the names of the repeats of the definitions it shows, R2. The commands of its ways do
-  not change: `--rounds` is an option a developer adds when a run needs it, as `--prompt` is
-- Limitation: a run made by a kit before this unit holds a `definition.json` whose repeats have no name. Such a run is
-  read as one whose `definition.json` is not of the form the command writes: a resume of it is refused as faulty, and
-  `agentrite runs` lists it as `faulty`. The human expects such runs to be few, and they are recovered as any run not
-  resumed is, by the human taking over or by a new run of the unit
+- `WORKFLOWS.md` changes only in the names of the repeats it shows, R2. The fragments it and `ORCHESTRATOR.md` show
+  stay fragments, a repeat meant to be placed in a definition, since they show one part of a definition and a whole
+  one around each would bury it. The commands of its ways do not change: `--rounds` is an option a developer adds when
+  a run needs it, as `--prompt` is
+- A run made by a kit before this unit holds a `definition.json` whose repeats have no name, and is read as of the
+  form, R12, as the human decided, so that it is listed and resumed as it is today. Only a definition read for a new run
+  must name every repeat, since that is the one a developer can still change. A resume of such a run cannot name its
+  repeat with `--rounds`, and the refusal of R4 says why, since the message says the definition holds no repeat with a
+  name. Such a run gets more rounds by a new run of the unit
 
 ## Non-goals
 
@@ -117,16 +137,14 @@ changing the definition. To name the repeat on the command line, every repeat ge
 - An override of any key of a definition other than the rounds of a repeat, as `until`, a step's model or its
   `timeoutMinutes`
 - Naming the repeat in the progress lines, the reports to the terminal or the end report
-- Any handling of a run made before this unit, beyond the limitation above
+- A `--rounds` for a repeat without a name, in a run made before this unit, R12
+- Naming the repeat in the end line of a run whose repeat ran out, with the command that resumes it with another
+  round, item 2 of "Beyond the request", which the human left out
 - The release notes for projects whose own definition holds a repeat without a name, which are written at the release
 
 ## Beyond the request
 
-1. `agentrite runs`, and a resume, read the `definition.json` of a run with a repeat without a name as of the form,
-   while a definition read for a new run must name every repeat. It would cost a second mode of the definition's
-   reading, with its tests. Without it, every run made before this unit is listed by `agentrite runs` as `faulty`, with
-   the line naming the missing `name`, which in this repository is every run in `.orchestrator/`; nothing is lost, and
-   removing or keeping the old run directories is the developer's choice
+1. BTR1: taken, now R12
 2. The end line of a run whose repeat ran out names the repeat and gives the command that resumes it with another
    round, as `npx agentrite orchestrate 0029 --resume --rounds review=4`. It would cost a change to that line and to the
    hint after it, with their tests. Without it, the developer reads the name of the repeat in the definition, and the
