@@ -3,8 +3,9 @@
 ## Context
 
 The spec reviews of the last weeks took many rounds. The ten units from 0120 to 0147 that had a spec review went
-through 29 rounds, with about 130 findings, and most units through three or four. Their specs grew by 30 to 60 percent
-in review, 0127 from 1,353 to 5,680 words and 0123 from 2,763 to 4,781. The spec-reviewer's role already makes every
+through 29 rounds, with about 130 findings, and most units through three or four. Between their first review and
+their approval, the spec of 0127 grew from 3,979 to 5,558 words and that of 0123 from 2,763 to 4,486. The
+spec-reviewer's role already makes every
 review after the first a delta review, which verifies the accepted findings and reviews what changed since, and the
 rounds kept coming.
 
@@ -53,18 +54,22 @@ specifier's role, `roles/specifier.md`, is the kit's and ships to every project.
 - R6: The spec-reviewer's role has a kind of finding **Plan detail**: a requirement or a decision that states how the
   work is done rather than what will be true, as a file path, an order of tasks, or a mechanism that no one who uses
   the unit sees. A form that others read, as a file the kit writes or the JSON of a command, is what will be true and
-  no plan detail
+  no plan detail, and so is a path that someone who uses the unit types or reads, as a document or a command names
+  it. A path that only says where the implementer works is plan detail
 - R7: A delta review of the spec-reviewer whose comparison commit is that of a delta review, the third review of a
   unit or a later one, verifies each accepted finding of the review before it, as a delta review does today, and
-  reviews what changed since for contradictions and unfounded statements alone. The first delta review stays as it
+  reviews what changed since for contradictions and unfounded statements alone. It reports no finding of any other
+  kind, the missing statement of the supported usage of R5 among them. The first delta review stays as it
   is: it verifies the accepted findings and reviews what changed for every kind, R1 and R5 applying to it as to any
   review
 
 ## Decisions
 
-- The supported usage of this unit: a human who has the spec-reviewer review a unit's documents, decides each finding
-  and has the specifier settle it, as in this repository today. What this unit makes true is what the two role files
-  say. Whether the rounds become fewer is its purpose and cannot be checked by a requirement, and is seen in the units
+- The supported usage of this unit: the kit's specifier writing or revising the spec of a feature or a bug in any
+  project, whether or not a spec-reviewer runs there (R2 to R4), and, in this repository, a human who has the
+  spec-reviewer review a unit's documents, decides each finding and has the specifier settle it (R1 and R5 to R7).
+  What this unit makes true is what the two role files say. Whether the rounds become fewer is its purpose and cannot be
+  checked by a requirement, and is seen in the units
   after it
 - A missing decision is filtered by what its readings change for those who use the unit (R1), rather than graded as
   blocking or not as a code finding is. A spec finding blocks nothing already, and its cost is the human's attention
@@ -84,8 +89,12 @@ specifier's role, `roles/specifier.md`, is the kit's and ships to every project.
   takes in review, are reviewed as any text is
 - Plan detail is a kind of its own (R6) because `process.md` already keeps file paths and the order of tasks out of a
   spec, and mechanism in a spec draws missing decisions of its own, as the three-way append of 0127 drew F16
-- The planner's role is not changed. It already decides how the work is done, and stops only where the spec leaves
-  open what should be true
+- A path is plan detail by who needs it (R6). A path that someone who uses the unit types or reads, as the directory
+  where a human finds the reviews, is part of what the unit promises, and a spec names it. The file paths that
+  `process.md` keeps out of a spec are those that only say where the implementer works
+- The planner's role is not changed. It already decides how the work is done. It stops where the spec is unclear,
+  contradicts itself, leaves open something the plan needs, or no longer fits the tree, and a case whose readings
+  differ only in how is none of these, since the plan is where how is decided
 - The kit's specifier changes (R2 to R4) ship to every project, since they hold for a spec settled on any review, also
   where no spec-reviewer runs
 - No test is added: the unit changes the text of two role files and no code. The end-to-end tests are run as after

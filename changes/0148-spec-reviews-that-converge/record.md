@@ -19,5 +19,13 @@ timestamp: 2026-12-10T00:08:42Z
   at `4c4def55cdc448bbd8f5ebeb9a28fb9a1469dd47`. Findings: F1, F2, F3, F4, F5. Saved them in
   `.reviews/0148-spec-reviews-that-converge/spec-review-2026-12-10T104352Z-openai-gpt-6.2-sol.md`. Could not compare the
   recorded scope decisions with the original conversation.
+- 2026-12-10T10:56:43Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, settled F1 to F5 of the spec review,
+  each accepted by the human. F1: R7 says that a review after a delta reports no finding of another kind, the missing
+  supported usage of R5 among them. F2: the supported usage of the unit covers the kit's specifier in any project as
+  well as this repository's spec-reviewer. F3: R6 and a decision make a path that someone who uses the unit types or
+  reads part of what the unit promises, and a path that only says where the implementer works plan detail. F4: the
+  Context gives the growth of the specs of 0127 and 0123 between their first review and their approval. F5: the decision
+  on the planner's role gives every case in which the planner stops. The items of "Beyond the request" are not decided.
+  The status stays `draft`
 
 ## Amendments
