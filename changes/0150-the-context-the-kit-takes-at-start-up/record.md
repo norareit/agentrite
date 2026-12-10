@@ -35,3 +35,9 @@ timestamp: 2026-12-10T12:43:33Z
   `77d28f7e` as a delta from `ccc02f2f`. Returned `F2`, `F8`, `F9`, `F10` and `F11`. The findings are in
   `.reviews/0150-the-context-the-kit-takes-at-start-up/spec-review-2026-12-10T135046Z-openai-gpt-6.2-sol.md`. Could not
   verify live telemetry JSON, observed role attribution or live first-call payloads.
+- 2026-12-10T13:59:20Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, went over the delta spec review's
+  findings with the human, who decided each, and revised `spec.md`. F2: the Context says what a session is meant to take
+  in, by loading or by being told to read. F8: the opening of the output tells the estimates from the tokens a harness
+  reported. F9: a role that a revision does not have is shown as not in the kit there. F10: the reason for the seven
+  roles says that 0121 measured six. F11: the report marks the harnesses whose runs in a role are counted under no role.
+  The status stays `draft`
