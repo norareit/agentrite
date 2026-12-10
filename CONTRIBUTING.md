@@ -33,7 +33,7 @@ What the package holds is in "What is here" of `README.md`. The repository holds
 | `.codex/`                     | The role wrappers for Codex, and the configuration that loads the kit's instructions              |
 | `.junie/`                     | The role wrappers for Junie, and the file that loads the kit's instructions into Junie            |
 | `.agents/`                    | The role wrappers for Antigravity CLI, and the file that loads the kit's instructions into it     |
-| `extra-roles/`                | The roles of this repository's own, which are not in the package                                  |
+| `extra-roles/`                | The security reviewer, a role of this repository's own, which is not in the package               |
 | `agentrite.json`              | This repository's own settings, which the kit's commands read                                     |
 | `orchestrator.project.json`   | The orchestrator's definition for this repository's own units, which `agentrite.json` names       |
 | `sandbox.sh`                  | The shim that runs the sandbox of the installed release                                           |
@@ -262,14 +262,16 @@ The kit is also a devDependency of itself, installed from the npm registry at on
 * The root is a project of the installed release, and its own files are judged against that release, not against the
   working tree. The root's `agentrite.json` is the installed release's default file,
   `node_modules/agentrite/templates/project/agentrite.json`, with `codex`, `junie` and `agy` added to `harnesses` after
-  the two, with `orchestrator` naming this repository's own `orchestrator.project.json`, with the roles of this
-  repository's own added to `roles` after the kit's five, and with each required key that a unit added after that
+  the two, with `orchestrator` naming this repository's own `orchestrator.project.json`, with the spec-reviewer and
+  then the roles of this repository's own added to `roles` after the kit's five, and with each required key that a unit
+  added after that
   release, which the installed release ignores. A unit that adds a required key to `agentrite.json` adds it to the
   root's file in the same unit, with the value this repository uses, because the working tree's `npx agentrite` reads
   the whole file and refuses it without the key. The installed release's `refresh`, run at the root with no argument as
   `npm run kit -- refresh`, prints `up to date` for every file it writes and changes none, and the suite checks it.
   Apart from such a key, a unit that changes what a project holds changes the root's files only when the repository
-  moves to the release that holds it
+  moves to the release that holds it. The one exception is the spec-reviewer, whose path names the working tree's
+  `roles/spec-reviewer.md`, so that a change to it holds from its next review, before any release
 
 ## Trying the working copy's sandbox
 

@@ -108,6 +108,8 @@ function parsedInit(overrides) {
   };
 }
 
+const ALL_KIT_ROLE_NAMES = ['specifier', 'planner', 'implementer', 'reviewer', 'review-merger', 'spec-reviewer'];
+
 test('parseArgs takes the harnesses of init in the order given, each once, and the sandbox is wanted', () => {
   assert.deepEqual(parseArgs(['init', 'claude']), parsedInit({ harnesses: ['claude'] }));
   assert.deepEqual(
@@ -1083,7 +1085,8 @@ test('init with no agentrite.json writes the review-merger into roles after the 
 
   assert.equal(result.status, 0, result.stderr);
   const { roles } = JSON.parse(read('agentrite.json'));
-  assert.deepEqual(Object.keys(roles).slice(0, 5), ['specifier', 'planner', 'implementer', 'reviewer', 'review-merger']);
+  const kitRoles = ['specifier', 'planner', 'implementer', 'reviewer', 'review-merger'];
+  assert.deepEqual(Object.keys(roles).slice(0, 5), kitRoles);
   assert.equal(roles['review-merger'], 'node_modules/agentrite/roles/review-merger.md');
   const lines = linesOf(result);
   assert.ok(lines.includes('wrote .claude/agents/review-merger.md'), result.stdout);
@@ -1108,7 +1111,7 @@ test('a project whose agentrite.json has no review-merger is taken by init and b
 });
 
 // 0153 R3
-test('init with no agentrite.json writes the spec-reviewer into roles after the review-merger, with its wrappers', (t) => {
+test('init with no agentrite.json writes the spec-reviewer into roles after the review-merger, with wrappers', (t) => {
   const { run, read } = project(t);
 
   const result = run('init', 'claude', 'opencode');
@@ -2405,7 +2408,7 @@ test('init of a project of codex writes its wrappers and .codex/config.toml, and
   const wrappers = plannedFiles(['codex'], KIT_ROLES);
   assert.deepEqual(
     wrappers.map((file) => file.path),
-    ['specifier', 'planner', 'implementer', 'reviewer', 'review-merger', 'spec-reviewer'].map((name) => `.codex/agents/${name}.toml`),
+    ALL_KIT_ROLE_NAMES.map((name) => `.codex/agents/${name}.toml`),
   );
   for (const file of wrappers) {
     assert.equal(read(file.path), file.content, file.path);
@@ -2453,7 +2456,7 @@ test('init of a project of junie writes its wrappers and .junie/AGENTS.md, and p
   const wrappers = plannedFiles(['junie'], KIT_ROLES);
   assert.deepEqual(
     wrappers.map((file) => file.path),
-    ['specifier', 'planner', 'implementer', 'reviewer', 'review-merger', 'spec-reviewer'].map((name) => `.junie/agents/${name}.md`),
+    ALL_KIT_ROLE_NAMES.map((name) => `.junie/agents/${name}.md`),
   );
   for (const file of wrappers) {
     assert.equal(read(file.path), file.content, file.path);
@@ -2502,7 +2505,7 @@ test('init of a project of agy writes its wrappers and .agents/AGENTS.md, and pr
   const wrappers = plannedFiles(['agy'], KIT_ROLES);
   assert.deepEqual(
     wrappers.map((file) => file.path),
-    ['specifier', 'planner', 'implementer', 'reviewer', 'review-merger', 'spec-reviewer'].map((name) => `.agents/agents/${name}.md`),
+    ALL_KIT_ROLE_NAMES.map((name) => `.agents/agents/${name}.md`),
   );
   for (const file of wrappers) {
     assert.equal(read(file.path), file.content, file.path);

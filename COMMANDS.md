@@ -61,8 +61,9 @@ In a project with no `agentrite.json`:
   when `--no-orchestrator` is given and as the kit's default definition, `node_modules/agentrite/orchestrator.json`,
   when it is not, with `bell` as `true`, `modelServer` as `false` and `wrapWidth` as `120`, and with `standards` and
   `roles` naming the kit's
-  own files, as the default file does. `roles` holds the four roles and, after them, the review-merger, with the path of
-  the kit's `roles/review-merger.md`. No command requires the review-merger there, and a project may take it out
+  own files, as the default file does. `roles` holds the four roles and, after them, the review-merger and the
+  spec-reviewer, with the paths of the kit's `roles/review-merger.md` and `roles/spec-reviewer.md`. No command requires
+  either there, and a project may take either out
 * Before it writes anything, it checks that each path of `standards`, `orchestrator` and `roles` names a file. In a
   project where the kit is not installed under `node_modules`, it refuses as a command that reads an `agentrite.json`
   whose path names no file does, writes nothing and exits 1
@@ -202,7 +203,8 @@ npx agentrite config
 Writes the default `agentrite.json` into a project that has none, from the project root. It takes no argument: given
 one, it prints its usage, writes nothing and exits 2. The default file holds `"modelServer": false`, so the sandbox
 admits no local model server until the project sets it to `true`, and `"wrapWidth": 120`, the width that [agentrite
-wrap](#agentrite-wrap) wraps Markdown at.
+wrap](#agentrite-wrap) wraps Markdown at. Its `roles` holds the four roles, the review-merger and the spec-reviewer, and
+no command requires the last two.
 
 It prints `wrote agentrite.json`, the content of the file as it wrote it, and a notice: these are the kit's defaults,
 nothing of the project was looked at to find them, each is to be checked against the project, `agentrite.json` is

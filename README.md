@@ -200,26 +200,26 @@ The writers current workflow:
 
 ## What is here
 
-| Path                 | What it holds                                                                             |
-|----------------------|-------------------------------------------------------------------------------------------|
-| `process.md`         | How work is done: the changes process, the roles, the commit prefixes                     |
-| `standards.md`       | The rules on how text, documentation, commits, code and tests are written                 |
-| `orchestrator.json`  | The orchestrator's default definition, which a project may copy and change                |
-| `CHANGELOG.md`       | What each release changed, and what is worth knowing when updating to it                  |
-| `README.md`          | What the kit is and how a project uses it                                                 |
-| `LICENSE`            | The MIT License, which the kit is open source under                                       |
-| `SANDBOX.md`         | The reference of the sandbox                                                              |
-| `COMMANDS.md`        | Every command a project runs, with every argument and option, and the exit statuses       |
-| `CONTRACTS.md`       | The forms one piece of the kit writes and another relies on, with what binds a role       |
-| `ORCHESTRATOR.md`    | The orchestrator: its definition, how a run ends and what it keeps                        |
-| `SETUP.md`           | Installing the kit into a project, its settings, its roles and updating it                |
-| `WORKFLOWS.md`       | The ways to use the kit, what each is for, what is run for it and how they combine        |
-| `package.json`       | The package's name, its version and the commands it installs                              |
-| `roles/`             | The specifier, planner, implementer, reviewer and review-merger instructions              |
-| `templates/changes/` | The starting `spec.md`, `plan.md` and `record.md` for a change unit                       |
-| `templates/project/` | The files `agentrite init` writes, its two git hooks among them, and `config`'s       |
-| `scripts/`           | `check-changes.mjs`, the freeze check, and the `agentrite` command                        |
-| `container/`         | The agent sandbox: image, entrypoint, egress proxy, Compose file, wrapper, commit checker |
+| Path                 | What it holds                                                                               |
+|----------------------|---------------------------------------------------------------------------------------------|
+| `process.md`         | How work is done: the changes process, the roles, the commit prefixes                       |
+| `standards.md`       | The rules on how text, documentation, commits, code and tests are written                   |
+| `orchestrator.json`  | The orchestrator's default definition, which a project may copy and change                  |
+| `CHANGELOG.md`       | What each release changed, and what is worth knowing when updating to it                    |
+| `README.md`          | What the kit is and how a project uses it                                                   |
+| `LICENSE`            | The MIT License, which the kit is open source under                                         |
+| `SANDBOX.md`         | The reference of the sandbox                                                                |
+| `COMMANDS.md`        | Every command a project runs, with every argument and option, and the exit statuses         |
+| `CONTRACTS.md`       | The forms one piece of the kit writes and another relies on, with what binds a role         |
+| `ORCHESTRATOR.md`    | The orchestrator: its definition, how a run ends and what it keeps                          |
+| `SETUP.md`           | Installing the kit into a project, its settings, its roles and updating it                  |
+| `WORKFLOWS.md`       | The ways to use the kit, what each is for, what is run for it and how they combine          |
+| `package.json`       | The package's name, its version and the commands it installs                                |
+| `roles/`             | The specifier, planner, implementer, reviewer, review-merger and spec-reviewer instructions |
+| `templates/changes/` | The starting `spec.md`, `plan.md` and `record.md` for a change unit                         |
+| `templates/project/` | The files `agentrite init` writes, its two git hooks among them, and `config`'s             |
+| `scripts/`           | `check-changes.mjs`, the freeze check, and the `agentrite` command                          |
+| `container/`         | The agent sandbox: image, entrypoint, egress proxy, Compose file, wrapper, commit checker   |
 
 Nothing here names a particular project. A rule that would need rewording to make sense elsewhere belongs in the
 project's own `AGENTS.md`, which links here for the rest.

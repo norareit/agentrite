@@ -126,49 +126,49 @@ The texts the documents gain are decided here, so that the implementer writes th
 
 ### Part 3: the documents
 
-- [ ] In `SETUP.md`, add the line of the spec-reviewer after the review-merger's in the default file under "The
+- [x] In `SETUP.md`, add the line of the spec-reviewer after the review-merger's in the default file under "The
   project's settings", and in its bullet on `standards` and `roles` say that the file `config` and `init` write holds
   the review-merger and then the spec-reviewer after the four, neither of which any command requires, so that a
   project may take either out (R5)
-- [ ] In "Adding a role" of `SETUP.md`, say below the table that the spec reviewer its first row names is one the kit
+- [x] In "Adding a role" of `SETUP.md`, say below the table that the spec reviewer its first row names is one the kit
   ships, `node_modules/agentrite/roles/spec-reviewer.md`, which `init` and `config` write into `roles` (R5)
-- [ ] In "Updating a project to a newer kit" of `SETUP.md`, reword the paragraph of the review-merger so that a
+- [x] In "Updating a project to a newer kit" of `SETUP.md`, reword the paragraph of the review-merger so that a
   project adds it only if it wants it, and add after it a paragraph in the same form: a project that wants the
   spec-reviewer, which reviews the spec of a draft unit before the human approves it, and whose `agentrite.json` lacks
   it, adds it to `roles` after the four, and after the review-merger where `roles` holds it, with the file committed
   and `npx agentrite refresh` run after, and the line
   `"spec-reviewer": "node_modules/agentrite/roles/spec-reviewer.md"` in a `json` block. Say nothing of a project's
   copy of its own (R6)
-- [ ] In the section of `init` in `COMMANDS.md`, say beside the review-merger that `roles` holds, after it, the
+- [x] In the section of `init` in `COMMANDS.md`, say beside the review-merger that `roles` holds, after it, the
   spec-reviewer with the path of the kit's `roles/spec-reviewer.md`, which no command requires there and a project may
   take out. In the section of `config`, say that the default file's `roles` holds the four roles, the review-merger and
   the spec-reviewer, and that no command requires the two. Leave the rows of `init` and `config` in the table at the
   top as they are, since neither names the roles (R7)
-- [ ] In step 1 of the base flow of `WORKFLOWS.md`, after its code block, say that the spec-reviewer may then review
+- [x] In step 1 of the base flow of `WORKFLOWS.md`, after its code block, say that the spec-reviewer may then review
   the spec, before the approval and on the default branch, in a session of a harness started with the role as its
   agent or with `npx agentrite run spec-reviewer opencode 0007`, and that the specifier takes its findings with you,
   as a code block of the `run` command. Add no step, and check with `grep -n "step" WORKFLOWS.md` that every reference
   to a step of the base flow names the step it named before (R8)
-- [ ] In "What is here" of `README.md`, write the row of `roles/` as the Approach gives it, and keep the table aligned
+- [x] In "What is here" of `README.md`, write the row of `roles/` as the Approach gives it, and keep the table aligned
   (R9)
-- [ ] In `CONTRACTS.md`, change `extra-roles/spec-reviewer.md` to `roles/spec-reviewer.md` in the "Stated at" of C12,
+- [x] In `CONTRACTS.md`, change `extra-roles/spec-reviewer.md` to `roles/spec-reviewer.md` in the "Stated at" of C12,
   C13 and C27, and check each line number they give against `roles/spec-reviewer.md`, correcting those that the move
   shifted (R9)
-- [ ] Run `grep -rn "extra-roles/spec-reviewer" --exclude-dir=node_modules --exclude-dir=changes --exclude-dir=.git
+- [x] Run `grep -rn "extra-roles/spec-reviewer" --exclude-dir=node_modules --exclude-dir=changes --exclude-dir=.git
   --exclude-dir=.reviews .`, and check that the only matches left are in sections of `CHANGELOG.md` of earlier
   releases (R9)
-- [ ] In "What the repository holds besides the package" of `CONTRIBUTING.md`, write the row of `extra-roles/` as the
+- [x] In "What the repository holds besides the package" of `CONTRIBUTING.md`, write the row of `extra-roles/` as the
   Approach gives it. In "The kit's own copy of the kit", say that the root's `roles` holds the kit's roles of the
   installed release's default file, then the spec-reviewer naming the working tree's `roles/spec-reviewer.md`, then
   the security reviewer, and that the spec-reviewer's path is an exception to the root's files changing only when the
   repository moves to the release that holds the change (R11)
-- [ ] Run `npx agentrite wrap` on every Markdown file of this part, check that the lines it leaves are of 120
+- [x] Run `npx agentrite wrap` on every Markdown file of this part, check that the lines it leaves are of 120
   characters at most, but for table rows, and that no document holds HTML
-- [ ] Run `npm test`, see it pass, and commit part 3
+- [x] Run `npm test`, see it pass, and commit part 3
 
 ### Part 4: the diagram
 
-- [ ] In `diagrams/components.mmd`, write the label of the node `roles` as the Approach gives it, and commit the
+- [x] In `diagrams/components.mmd`, write the label of the node `roles` as the Approach gives it, and commit the
   source (R12)
 - [ ] Run `npm run diagrams` on the host, check that `diagrams/components.svg` shows the new label and that
   `diagrams/workflow.svg` is unchanged or only regenerated, and commit the SVG. In the sandbox, where the command
@@ -186,6 +186,6 @@ The texts the documents gain are decided here, so that the implementer writes th
 
 - [x] The tests of part 1, before the code they cover
 - [x] The role file, the default file and this repository's settings and wrappers of part 2
-- [ ] The documents of part 3
-- [ ] The diagram's source of part 4
+- [x] The documents of part 3
+- [x] The diagram's source of part 4
 - [ ] The SVG of the diagram, generated on the host

@@ -439,7 +439,8 @@ The default file, which `npx agentrite config` writes, and `npx agentrite init c
     "planner": "node_modules/agentrite/roles/planner.md",
     "implementer": "node_modules/agentrite/roles/implementer.md",
     "reviewer": "node_modules/agentrite/roles/reviewer.md",
-    "review-merger": "node_modules/agentrite/roles/review-merger.md"
+    "review-merger": "node_modules/agentrite/roles/review-merger.md",
+    "spec-reviewer": "node_modules/agentrite/roles/spec-reviewer.md"
   },
   "wrapWidth": 120
 }
@@ -482,7 +483,8 @@ The default file, which `npx agentrite config` writes, and `npx agentrite init c
 * `standards` and `roles` name the kit's own files in the file `config` and `init` write. A project uses another file
   by naming its path instead, as "Replacing a role or the standards" says. `roles` holds the four names
   `specifier`, `planner`, `implementer` and `reviewer`, each with the path of its file, and the file `config` and
-  `init` write holds the review-merger after them, which no command requires. It may hold roles of the project's own
+  `init` write holds the review-merger and then the spec-reviewer after them, neither of which any command requires, so
+  that a project may take either out. It may hold roles of the project's own
   besides, as "Adding a role" says. Two or more roles may name the same file, each role then getting its
   wrappers, with that file's description, and its line in the list
 * The name of a role of the project's own is one or more words of the lowercase letters `a` to `z`, joined by single
@@ -642,6 +644,9 @@ committed, and then `npx agentrite refresh`, which writes its wrappers for each 
 `.agentrite/instructions.md`. A name is of the form "The project's settings" gives. Removed from `roles`, with
 `npx agentrite refresh` run after, its wrappers are removed too.
 
+The spec reviewer of the table is one the kit ships, as the file `node_modules/agentrite/roles/spec-reviewer.md`, which
+`init` and `config` write into `roles`.
+
 ```json
   "roles": {
     "specifier": "node_modules/agentrite/roles/specifier.md",
@@ -702,11 +707,19 @@ command that reads the file runs again: until then every such command refuses th
   }
 ```
 
-A project whose `agentrite.json` lacks the review-merger, which merges the reviews of several reviewers into one,
-adds it to `roles` after the four, with the file committed and `npx agentrite refresh` run after:
+A project whose `agentrite.json` lacks the review-merger, which merges the reviews of several reviewers into one, adds
+it to `roles` after the four if it wants it, with the file committed and `npx agentrite refresh` run after:
 
 ```json
     "review-merger": "node_modules/agentrite/roles/review-merger.md"
+```
+
+A project whose `agentrite.json` lacks the spec-reviewer, which reviews the spec of a draft unit before the human
+approves it, adds it to `roles` after the four if it wants it, and after the review-merger where `roles` holds it, with
+the file committed and `npx agentrite refresh` run after:
+
+```json
+    "spec-reviewer": "node_modules/agentrite/roles/spec-reviewer.md"
 ```
 
 A project whose `agentrite.json` lacks `orchestrator` adds it before any command that reads the file runs again:

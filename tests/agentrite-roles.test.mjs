@@ -16,7 +16,8 @@ import {
 } from '../scripts/agentrite-roles.mjs';
 import { installKit, KIT_SETTINGS } from './installed-kit.mjs';
 
-// The roles of the default file, which the kit's role files are for: the four it requires, the review-merger and the spec-reviewer.
+// The roles of the default file, which the kit's role files are for: the four it requires, the review-merger and
+// the spec-reviewer.
 const KIT_ROLE_NAMES = Object.keys(KIT_SETTINGS.roles);
 import { temporaryDirectory } from './temporary-directory.mjs';
 

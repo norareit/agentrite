@@ -84,7 +84,7 @@ test('config leaves what is at the path of agentrite.json, whatever it is, and p
 });
 
 // R46, and the list of unit 0054
-test('refresh runs on the file config wrote, and writes the twelve wrappers, the list and sandbox.sh', (testContext) => {
+test('refresh runs on the file config wrote, and writes the wrappers, the list and sandbox.sh', (testContext) => {
   const { base, run } = directory(testContext);
   installKit(base);
   assert.equal(run('config').status, 0);
