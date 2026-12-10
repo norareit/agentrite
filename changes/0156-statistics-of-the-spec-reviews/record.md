@@ -41,5 +41,10 @@ timestamp: 2026-12-10T21:23:11Z
   full review. Returned `S1`, `S2`, `S3`, `P1` and `C1`. The findings are in
   `.reviews/0156-statistics-of-the-spec-reviews/review-2026-12-10T214051Z-openai-gpt-6.2-sol.md`. `npm test` passed with
   2801 passes and 37 skips; the skipped cases were not verified. `npm run check-changes` passed.
+- 2026-12-10T21:43:48Z [Claude Code, anthropic/claude-fable-5-2] as the reviewer, reviewed the unit at `801c87b4` for
+  merging as a full review, the run holding no review before it. Returned `S1`, `S2`, `P1`, `P2`, `C1`, `C2`, `C3` and
+  `C4`. The findings are in
+  `.reviews/0156-statistics-of-the-spec-reviews/review-2026-12-10T214328Z-anthropic-claude-fable-5-2.md`. Did not verify
+  the figures of the scratch script behind the baseline, which the repository does not hold, nor the command on the host
 
 ## Amendments
