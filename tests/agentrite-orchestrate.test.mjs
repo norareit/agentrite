@@ -61,6 +61,7 @@ import {
   stepHead,
   startedMessage,
   statusTitle,
+  terminalTitle,
   stepLine,
   timedItems,
   variantOf,
@@ -5735,6 +5736,11 @@ test('the title of a report is the unit directory, followed by -- and the varian
   assert.equal(statusTitle('0081-export', null), '0081-export');
 });
 
+test('the title of the terminal is the title of a report, followed by · and the role of the step', () => {
+  assert.equal(terminalTitle(statusTitle('0081-export', 'opus'), 'reviewer'), '0081-export--opus · reviewer');
+  assert.equal(terminalTitle(statusTitle('0081-export', null), 'planner'), '0081-export · planner');
+});
+
 test('a followed message and call are printed with their control characters written out, and kept in the file', () => {
   const message = { kind: 'text', time: undefined, text: 'Red \x1b[31m and \x07\n' };
   const made = call({ tool: 'Ba\x1bsh', description: 'Do\x1b it' }, undefined);
@@ -5812,6 +5818,20 @@ function reportsIn(output) {
   }));
 }
 
+const TITLE = /\x1b\]2;([^\x1b]*)\x1b\\/g;
+
+// The titles in what a terminal got, in their order, each with where it stood and where it ended.
+const titlesIn = (output) =>
+  [...output.matchAll(TITLE)].map(({ 0: sequence, 1: text, index }) => ({ text, index, end: index + sequence.length }));
+
+// For each report of working, the title that ends where the report starts, or null.
+const titledWorking = (output) => {
+  const titles = titlesIn(output);
+  return reportsIn(output)
+    .filter(({ state }) => state === 'working')
+    .map(({ index }) => titles.find(({ end }) => end === index)?.text ?? null);
+};
+
 const statesAndMessages = (output) => reportsIn(output).map(({ state, msg }) => [state, msg]);
 const lastReport = (output) => statesAndMessages(output).at(-1);
 const endedLineOf = (base, name) => JSON.parse(readFileSync(join(base, name, 'state.json'), 'utf-8')).ended.line;
@@ -5843,6 +5863,8 @@ test(
       ['done', COMPLETE_LINE],
     ]);
     for (const { app, title } of reportsIn(output)) assert.deepEqual([app, title], ['agentrite', UNIT]);
+    assert.deepEqual(titledWorking(output), [`${UNIT} · implementer`, `${UNIT} · reviewer`]);
+    assert.equal(titlesIn(output).length, 2, output);
     assert.ok(reportsIn(output).at(-1).index < output.indexOf('0  implementer'), output);
   },
 );
@@ -5865,6 +5887,8 @@ test(
       ['working', IMPLEMENTER_MESSAGE],
       ['blocked', line],
     ]);
+    assert.deepEqual(titledWorking(stopped.output), [`${UNIT} · implementer`]);
+    assert.equal(titlesIn(stopped.output).length, 1, stopped.output);
     assert.ok(reportsIn(stopped.output).at(-1).index < stopped.output.indexOf('0  implementer'), stopped.output);
 
     // The directory of a run is named by the second it starts in.
@@ -5877,6 +5901,8 @@ test(
       ['working', rerun],
       ['done', COMPLETE_LINE],
     ]);
+    assert.deepEqual(titledWorking(resumed.output), [`${UNIT} · implementer`]);
+    assert.equal(titlesIn(resumed.output).length, 1, resumed.output);
   },
 );
 
@@ -5910,6 +5936,8 @@ test(
       ['working', 'step 1, implementer, claude, claude-sonnet-5-5, asked again for its outcome'],
       ['error', endedLineOf(base, runDirectoryOf(base).name)],
     ]);
+    assert.deepEqual(titledWorking(output), [`${UNIT} · implementer`, `${UNIT} · implementer`]);
+    assert.equal(titlesIn(output).length, 2, output);
   },
 );
 
@@ -5927,6 +5955,7 @@ test('a run that ends by an error of the command reports error', { skip: TERMINA
 
   assert.equal(status, 1, output);
   assert.deepEqual(lastReport(output), ['error', 'The orchestrator ended by an error of its own.']);
+  assert.equal(titlesIn(output).length, reportsIn(output).filter(({ state }) => state === 'working').length, output);
 });
 
 test('a run that a signal ends reports clear and ends by the signal', { skip: TERMINAL_SKIP }, async (testContext) => {
@@ -5944,6 +5973,7 @@ test('a run that a signal ends reports clear and ends by the signal', { skip: TE
     ['working', IMPLEMENTER_MESSAGE],
     ['clear', 'The run was ended by SIGTERM.'],
   ]);
+  assert.equal(titlesIn(output).length, reportsIn(output).filter(({ state }) => state === 'working').length, output);
   assert.ok(await gone(harness), `the harness ${harness} is left`);
 });
 
@@ -5955,6 +5985,7 @@ test('a run the command refuses reports nothing', { skip: TERMINAL_SKIP }, async
 
   assert.equal(status, 1, output);
   assert.ok(!output.includes('\x1b]7501'), output);
+  assert.ok(!output.includes('\x1b]2;'), output);
 });
 
 test('a run whose output is a pipe reports nothing, whether it ends or stops', (testContext) => {
@@ -5969,6 +6000,7 @@ test('a run whose output is a pipe reports nothing, whether it ends or stops', (
 
     assert.equal(result.status, status, result.stderr);
     assert.ok(!result.stdout.includes('\x1b]7501'), result.stdout);
+    assert.ok(!result.stdout.includes('\x1b]2;'), result.stdout);
   }
 });
 

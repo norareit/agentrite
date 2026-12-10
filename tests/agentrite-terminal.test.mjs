@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { statusReport, visibleText } from '../scripts/agentrite-terminal.mjs';
+import { statusReport, titleSequence, visibleText } from '../scripts/agentrite-terminal.mjs';
 
 // 0140 R2, R9, R11: the report of the status of a run, and the rule that keeps control characters from a terminal.
 
@@ -52,4 +52,27 @@ test('the line feed, the tab and printable characters are kept, and escaped text
   assert.equal(visibleText(kept), kept);
   const escaped = visibleText('\x1b[31m\r\n');
   assert.equal(visibleText(escaped), escaped);
+});
+
+// 0151 R1, R3: the sequence that sets the title of the terminal, and the rule that keeps control characters from it.
+
+test('the title sequence is OSC 2, the title and the string terminator', () => {
+  assert.equal(titleSequence('0081-export--opus · reviewer'), '\x1b]2;0081-export--opus · reviewer\x1b\\');
+});
+
+test('each control character of the title is written out, and none stays between the opening and the closing', () => {
+  const controls = [...Array(0x20).keys(), 0x7f, ...Array.from({ length: 0x20 }, (_unused, index) => 0x80 + index)];
+
+  for (const code of controls) {
+    const sequence = titleSequence(`a${String.fromCharCode(code)}b`);
+
+    assert.equal(sequence, `\x1b]2;a\\x${code.toString(16).padStart(2, '0')}b\x1b\\`);
+    assert.doesNotMatch(sequence.slice('\x1b]2;'.length, -'\x1b\\'.length), /[\x00-\x1f\x7f-\x9f]/);
+  }
+});
+
+test('printable text of the title is kept as it is', () => {
+  const title = '0081-export · reviewer é \u{1f600} \\x1b';
+
+  assert.equal(titleSequence(title), `\x1b]2;${title}\x1b\\`);
 });
