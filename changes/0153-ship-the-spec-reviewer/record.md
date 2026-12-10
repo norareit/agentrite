@@ -32,5 +32,9 @@ timestamp: 2026-12-10T14:16:17Z
   spec-reviewer and the review-merger each say that a project adds its role only if it wants it. F6: the exception for
   paths names R9 as well. F7: BTR1 stays as written, and the decision on a project's own copy says that BTR1 predates R6
   leaving such a project alone. The status stays `draft`
+- 2026-12-10T14:52:00Z [OpenCode, openai/gpt-6.2-sol] as the spec-reviewer, reviewed `spec.md` and `record.md` at
+  `0109836d` as a delta spec review from `7f5c112a`. Returned no findings. Saved the review in
+  `.reviews/0153-ship-the-spec-reviewer/spec-review-2026-12-10T145144Z-openai-gpt-6.2-sol.md`. Did not check dispatch or
+  wrapper loading in a live harness.
 
 ## Amendments
