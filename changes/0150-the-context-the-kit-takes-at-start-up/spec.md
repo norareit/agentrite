@@ -54,8 +54,9 @@ for them the release goes on as before, with the counts from the files.
    recorded, for each file of the kit and for the project's `AGENTS.md`, the number of whole and of partial reads and
    their estimated tokens, with the reads of every other file summed in one line. A harness whose reads are not
    recorded is marked so, and shows no reads. A harness whose start by `agentrite run` names the role only in the
-   prompt, as Codex and Antigravity CLI, is marked as one whose runs in a role are counted under no role. It takes
-   the data from `harness-usage reads --since <time>`, in the form of "The contract with harness-telemetry" below.
+   prompt, as Codex and Antigravity CLI, is marked as one whose main sessions started in a role are counted under no
+   role, while its subagents count under their role where the harness records one. It takes the data from
+   `harness-usage reads --since <time>`, in the form of "The contract with harness-telemetry" below.
 7. When `harness-usage` is not on the `PATH`, the command prints the counts of requirement 1, says in one line that
    no observed data is available because harness-telemetry is not installed, and exits with the status of success.
    When `harness-usage` fails or prints what is not of the contract's form, it prints the counts of requirement 1, a
