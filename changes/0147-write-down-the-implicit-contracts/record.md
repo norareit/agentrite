@@ -104,5 +104,11 @@ timestamp: 2026-12-09T23:39:59Z
   full review. Returned `S1`, `S2`, `S3`, `P1`, `P2`, `C1` and `C2`. The findings are in
   `.reviews/0147-write-down-the-implicit-contracts/review-2026-12-10T003359Z-google-gemini-4-neon.md`. Did not verify
   the 37 skipped Docker-dependent tests in the sandbox
+- 2026-12-10T00:36:27Z [Claude Code, anthropic/claude-sonnet-5-5] as the review-merger, merged the reviews of the unit
+  at `310ac1e2` into one. Returned `S1`, `S2`, `S3`, `S4`, `S5`, `S6`, `S7`, `P1`, `P2`, `C1` and `C2`. Blocking
+  findings: `S1`, `S2`, `S3`, `S4`, `S5`, `S6`, `S7`, `P1`, `C2`. The merged review is
+  `.reviews/0147-write-down-the-implicit-contracts/merged-2026-12-10T003556Z-anthropic-claude-sonnet-5-5.md`, of the
+  source reviews `review-2026-12-10T003025Z-openai-gpt-6.2-sol.md` and
+  `review-2026-12-10T003359Z-google-gemini-4-neon.md`. None left out
 
 ## Amendments
