@@ -85,6 +85,10 @@ test('findingsOfFile gives the first kind a section names, in any letter case an
   ]);
 });
 
+test('findingsOfFile takes the kind named first in the text and not the first of the role', () => {
+  assert.deepEqual(findingsOfFile('### F1. Scope and contradiction\nText.\n'), [{ label: 1, kind: 'Scope' }]);
+});
+
 test('findingsOfFile keeps a sub-heading inside the section, and not the text of the next finding', () => {
   const file = [
     '## F1: Something',
@@ -119,6 +123,9 @@ test('labelsOfEntry leaves out the labels of a sentence that says which findings
   const text =
     'Checked prior findings F1 to F8. Findings F9 to F13 are in `.reviews/0116-a/spec-1.md`. Did not check F2.';
   assert.deepEqual(labelsOfEntry(text), [2, 9, 10, 11, 12, 13]);
+  const verification = 'The verification of F8 and F10 to F14 and findings F15 to F17 are in `.reviews/a/b.md`.';
+  assert.deepEqual(labelsOfEntry(verification), [15, 16, 17]);
+  assert.deepEqual(labelsOfEntry('Checked F3, F4 and F8. Finding F9 is in `.reviews/a/b.md`.'), [9]);
 });
 
 test('findingsFilePath gives the file of the unit and none of another unit or of a deeper path', () => {
@@ -399,6 +406,11 @@ function commitFile(repository, directory, text, message) {
 
 const SPEC_AT_FIRST_REVIEW = 'one two three four five six seven eight nine ten\n';
 const SPEC_AT_APPROVAL = `${SPEC_AT_FIRST_REVIEW.trim()} eleven twelve\n`;
+// The specs of the commits that add the entries around the first review and the approval hold other words than the
+// specs read there, so that a count read at another commit is another.
+const SPEC_WITH_FIRST_REVIEW = `${SPEC_AT_FIRST_REVIEW.trim()} eleven\n`;
+const SPEC_WITH_NOTE = `${SPEC_AT_APPROVAL.trim()} a b\n`;
+const SPEC_WITH_STATEMENT = `${SPEC_AT_APPROVAL.trim()} a b c\n`;
 const SPEC_AFTER_APPROVAL = `${SPEC_AT_APPROVAL.trim()} thirteen fourteen fifteen sixteen seventeen eighteen\n`;
 
 /**
@@ -423,16 +435,16 @@ function addUnit(repository, directory, { reviews, approved }) {
   };
   const review = ({ at, entry }) => `- ${at} [Test, p/m] as the spec-reviewer, ${entry}`;
   commitFile(repository, directory, SPEC_AT_FIRST_REVIEW, 'add');
-  append(review(reviews[0]), SPEC_AT_FIRST_REVIEW, 'review');
+  append(review(reviews[0]), SPEC_WITH_FIRST_REVIEW, 'review');
   commitFile(repository, directory, SPEC_AT_APPROVAL, 'grow');
   for (const later of reviews.slice(1)) append(review(later), SPEC_AT_APPROVAL, 'review again');
   if (!approved) return;
   append(
     '- 2026-12-10T22:00:00Z [Test, p/m] as the specifier, noted that the status is approved',
-    SPEC_AT_APPROVAL,
+    SPEC_WITH_NOTE,
     'note',
   );
-  append('- 2026-12-10T22:30:00Z [Test, p/m] said it. The status is `approved`', SPEC_AT_APPROVAL, 'say');
+  append('- 2026-12-10T22:30:00Z [Test, p/m] said it. The status is `approved`', SPEC_WITH_STATEMENT, 'say');
   append('- 2026-12-10T23:00:00Z [human] approved the spec. The status is `approved`', SPEC_AT_APPROVAL, 'approve');
   commitFile(repository, directory, SPEC_AFTER_APPROVAL, 'grow after the approval of');
 }
@@ -478,12 +490,12 @@ const PERIOD_BEFORE = [
   '  New findings without a kind: 2',
 ];
 
-const PERIOD_AFTER = [
-  'Period from 2026-12-10T11:00:00Z to now',
-  '  Units: 2',
-  '  Spec reviews per unit: 1.5',
+const PERIOD_MIDDLE = [
+  'Period from 2026-12-10T11:00:00Z to 2026-12-10T12:15:00Z',
+  '  Units: 1',
+  '  Spec reviews per unit: 2.0',
   '  New findings per unit: 3.0',
-  '  New findings of the first review per unit: 2.5',
+  '  New findings of the first review per unit: 2.0',
   '  New findings of a second review: 1.0, over 1 review',
   '  New findings of a later review: none, over 0 reviews',
   '  Growth of the spec: +20%, from +20% to +20%, over 1 unit',
@@ -497,16 +509,34 @@ const PERIOD_AFTER = [
   '    Unrecorded exception: 0, 0%',
   '    Scope: 1, 33%',
   '    unlabelled: 0, 0%',
+  '  New findings without a kind: 0',
+];
+
+const PERIOD_AFTER = [
+  'Period from 2026-12-10T12:15:00Z to now',
+  '  Units: 1',
+  '  Spec reviews per unit: 1.0',
+  '  New findings per unit: 3.0',
+  '  New findings of the first review per unit: 3.0',
+  '  New findings of a second review: none, over 0 reviews',
+  '  New findings of a later review: none, over 0 reviews',
+  '  Growth of the spec: none, over 0 units',
+  '  Kinds of the 0 new findings that have a kind:',
+  ...[...SPEC_REVIEW_KINDS, 'unlabelled'].map((kind) => `    ${kind}: 0, 0%`),
   '  New findings without a kind: 3',
 ];
 
 test('the command prints the units in order and then the periods, and writes nothing', (testContext) => {
   const repository = makeRepository(testContext);
   const before = git(repository, 'status', '--porcelain', '--ignored');
-  const result = spawnSync(process.execPath, [script, '--split', '2026-12-10T11:00:00Z'], {
-    cwd: repository,
-    encoding: 'utf-8',
-  });
+  const result = spawnSync(
+    process.execPath,
+    [script, '--split', '2026-12-10T11:00:00Z', '--split', '2026-12-10T12:15:00Z'],
+    {
+      cwd: repository,
+      encoding: 'utf-8',
+    },
+  );
   assert.equal(result.status, 0, result.stderr);
   const expected = [
     '0001-before: 1 spec review, new 2, again 0, words 10 to 12 (+20%), implemented',
@@ -514,6 +544,8 @@ test('the command prints the units in order and then the periods, and writes not
     '0003-without-file: 1 spec review, new 3, again 0, words 10 to ?, approved',
     '',
     ...PERIOD_BEFORE,
+    '',
+    ...PERIOD_MIDDLE,
     '',
     ...PERIOD_AFTER,
     '',
@@ -537,6 +569,20 @@ test('the command reads no findings file through a link above it', (testContext)
   const result = spawnSync(process.execPath, [script], { cwd: repository, encoding: 'utf-8' });
   assert.equal(result.status, 0, result.stderr);
   assert.ok(result.stdout.startsWith('0001-linked: 1 spec review, new 2, again 0,'), result.stdout);
+});
+
+test('the command reads no findings file where the path is a directory', (testContext) => {
+  const repository = temporaryDirectory(testContext, 'spec-review-stats-directory');
+  git(repository, 'init', '-q', '-b', 'master');
+  writeFileSync(join(repository, '.gitignore'), '.reviews/\n');
+  mkdirSync(join(repository, '.reviews', '0001-directory', 'spec-1.md'), { recursive: true });
+  addUnit(repository, '0001-directory', {
+    reviews: [{ at: '2026-12-10T10:00:00Z', entry: 'found F1 to F2 in `.reviews/0001-directory/spec-1.md`.' }],
+    approved: false,
+  });
+  const result = spawnSync(process.execPath, [script], { cwd: repository, encoding: 'utf-8' });
+  assert.equal(result.status, 0, result.stderr);
+  assert.ok(result.stdout.startsWith('0001-directory: 1 spec review, new 2, again 0,'), result.stdout);
 });
 
 test('the command gives one period without --split', (testContext) => {

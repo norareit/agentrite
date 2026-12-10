@@ -20,8 +20,8 @@ entry, in the order of the log, is a review.
 
 * The findings file is the path in the entry's text matching `` `\.reviews/<directory>/<name>.md` ``, where
   `<directory>` is the unit's own directory and `<name>` holds no `/`. A path of another form is taken as none. The
-  entry reads the file only when `lstatSync` shows a regular file, so it follows no link, and takes it as missing
-  otherwise
+  entry reads the file only when `lstatSync` shows a regular file and its real path is the path under the working
+  directory, so it follows no link in any part of the path, and takes it as missing otherwise
 * From a file, `findingsOfFile(text)` gives the findings: each line matching `/^#{1,6} +F(\d+)(?=[.:\s]|$)/` is the
   heading of a finding, and its section runs from that line to the next heading whose level is the same or higher, or
   to the end. A label already given by an earlier heading of the file is skipped. The kind of a finding is the kind
@@ -30,8 +30,11 @@ entry, in the order of the log, is a review.
   `roles/spec-reviewer.md` in their order: `Contradiction`, `Uncheckable requirement`, `Missing decision`,
   `Plan detail`, `Stale rationale`, `Unfounded statement`, `Unrecorded exception`, `Scope`. A test holds it equal to
   the role file
-* Without a file, `labelsOfEntry(text)` gives the labels the entry names: each `F<a> to F<b>` gives `a` to `b`, and
-  each other `\bF\d+\b` gives its number. Its findings have no kind, `null`
+* Without a file, `labelsOfEntry(text)` gives the labels the entry names: each `F<a> to F<b>`, also written with
+  `through`, gives `a` to `b`, and
+  each other `\bF\d+\b` gives its number, leaving out a sentence that opens with `Checked` or `The verification of`
+  and runs to its full stop or to ` and findings`, whose labels the review did not return. Its findings have no kind,
+  `null`
 * `countedReviews(reviews)` gives, for each review, its new findings and the number reported again. A finding is new
   unless a label of any earlier review of the unit is its label. A review after the first whose lowest label is `1`
   has all its findings new
@@ -132,7 +135,9 @@ The tests:
   file with no heading of a finding, giving none, and that the next finding's text is not read into the section
   before it (R2, R6)
 - [x] Test `labelsOfEntry` on `F1 to F8`, giving 1 to 8, `F6 and F7`, `F2, F4, F10 and F15`, and `no new findings`,
-  giving none (R2, R6)
+  giving none, on `F1` through `F4`, and on entries whose sentence of checked or verified findings is left out (R2,
+  R6)
+- [x] Test `findingsOfFile` on a section that names `Scope` before `Contradiction`, giving `Scope` (R2, R6)
 - [x] Test `findingsFilePath` on an entry naming the unit's own findings file, on one naming a file of another unit's
   directory and on one naming a path with a further `/`, giving `null` for the last two (R2, R6)
 - [x] Test `countedReviews` on reviews of labels 1 to 5, then 2 and 6, then none, giving new 5, 1, 0 and again 0, 1,
@@ -152,6 +157,7 @@ The tests:
   kinds, one without a second review and one without a growth, and a review without a findings file, checking each
   line of the block, the means to one decimal, the later reviews, the least and greatest growth and the shares (R3,
   R6)
+- [x] Test `percentWithSign` on a rise, a fall and zero, and `growthOf` on a first count of 0 (R3, R6)
 - [x] Test `unitLine` on a unit with a growth and on one not approved (R1, R6)
 - [x] Test that `SPEC_REVIEW_KINDS` is the names in bold of the items of "What you look for" of
   `roles/spec-reviewer.md`, in their order (R2)
@@ -172,7 +178,8 @@ The command:
 
 - [x] Add `spec-review-stats.mjs` with the exported `SPEC_REVIEW_KINDS`, `STATS_FORM`, `isInstant`, `parseStatsArgs`,
   `findingsFilePath`, `findingsOfFile`, `labelsOfEntry`, `countedReviews`, `wordCount`, `approvalIndex`, `growthOf`,
-  `periodsOf`, `periodSummary`, `periodLines` and `unitLine`, as the approach gives them, each pure (R1, R2, R3, R4)
+  `periodsOf`, `periodSummary`, `percentWithSign`, `periodLines` and `unitLine`, as the approach gives them, each pure
+  (R1, R2, R3, R4)
 - [x] Add to it the entry, guarded by `isMain()`: parse the arguments, check the root, read each unit's record and its
   findings files, run git for the commits and the words, then print the units and the periods, as the approach gives
   it (R1, R2, R3, R4)

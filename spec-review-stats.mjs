@@ -138,7 +138,7 @@ export function labelsOfEntry(text) {
   /** @type {Set<number>} */
   const labels = new Set();
   // A sentence that says which findings were checked names labels the review did not return.
-  const returned = text.replace(/\bChecked\b.*?\.(?=\s|$)/gs, ' ');
+  const returned = text.replace(/\b(?:Checked|[Tt]he verification of)\b.*?(?=\.(?:\s|$)| and [Ff]indings?\b)/gs, ' ');
   const withoutRanges = returned.replace(/\bF(\d+)`?\s+(?:to|through)\s+`?F(\d+)\b/g, (range, first, last) => {
     for (let label = Number(first); label <= Number(last); label++) labels.add(label);
     return ' ';
@@ -267,7 +267,7 @@ export function percentWithSign(growth) {
  * @param {string} noun
  * @returns {string} the number and the noun, in the plural unless the number is 1
  */
-function count(number, noun) {
+function pluralized(number, noun) {
   return `${number} ${noun}${number === 1 ? '' : 's'}`;
 }
 
@@ -283,7 +283,7 @@ export function periodLines({ from, to, units }) {
       : `${percentWithSign(summary.growthMean)}, from ${percentWithSign(summary.growthLeast)} to ` +
         percentWithSign(summary.growthGreatest);
   const overReviews = (/** @type {number | null} */ mean, /** @type {number} */ reviews) =>
-    `${mean === null ? 'none' : mean.toFixed(1)}, over ${count(reviews, 'review')}`;
+    `${mean === null ? 'none' : mean.toFixed(1)}, over ${pluralized(reviews, 'review')}`;
   const share = (/** @type {number} */ kindCount) =>
     `${summary.kindedFindings === 0 ? 0 : Math.round((kindCount / summary.kindedFindings) * 100)}%`;
   return [
@@ -294,7 +294,7 @@ export function periodLines({ from, to, units }) {
     `  New findings of the first review per unit: ${summary.firstReview.toFixed(1)}`,
     `  New findings of a second review: ${overReviews(summary.secondNewFindings, summary.secondReviews)}`,
     `  New findings of a later review: ${overReviews(summary.laterNewFindings, summary.laterReviews)}`,
-    `  Growth of the spec: ${growth}, over ${count(summary.growthUnits, 'unit')}`,
+    `  Growth of the spec: ${growth}, over ${pluralized(summary.growthUnits, 'unit')}`,
     `  Kinds of the ${summary.kindedFindings} new findings that have a kind:`,
     ...summary.kinds.map(({ kind, count }) => `    ${kind}: ${count}, ${share(count)}`),
     `  New findings without a kind: ${summary.unkindedFindings}`,
@@ -308,7 +308,7 @@ export function periodLines({ from, to, units }) {
 export function unitLine({ directory, status, reviews, firstWords, approvalWords, growth }) {
   const growthPart = growth === null ? '' : ` (${percentWithSign(growth)})`;
   return (
-    `${directory}: ${reviews.length} spec review${reviews.length === 1 ? '' : 's'}, ` +
+    `${directory}: ${pluralized(reviews.length, 'spec review')}, ` +
     `new ${reviews.map((review) => review.fresh.length).join(' ')}, ` +
     `again ${sum(reviews.map((review) => review.again))}, ` +
     `words ${firstWords ?? '?'} to ${approvalWords ?? '?'}${growthPart}, ${status}`
