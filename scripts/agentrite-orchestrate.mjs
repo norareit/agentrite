@@ -1,6 +1,6 @@
 import { parseArgs } from 'node:util';
 import { mergedReviewerSteps, NAME_PATTERN, NAME_WORDS } from './agentrite-definition.mjs';
-import { readOutcome, readOutcomeText } from './agentrite-outcome.mjs';
+import { faultText, readOutcome, readOutcomeText } from './agentrite-outcome.mjs';
 import { optionError } from './agentrite-run.mjs';
 import { visibleText } from './agentrite-terminal.mjs';
 
@@ -959,7 +959,8 @@ export function endLine(end) {
         : 'its final response holds no block marked json.',
     several: () =>
       `its final response holds ${reading.kind === 'several' ? reading.count : 0} blocks marked json, not one.`,
-    malformed: () => `its outcome is not of the form asked for. ${reading.kind === 'malformed' ? reading.fault : ''}.`,
+    malformed: () =>
+      `its outcome is not of the form asked for. ${reading.kind === 'malformed' ? faultText(reading.fault) : '.'}`,
     'needs-human': () => 'its outcome is needs-human.',
     failed: () => 'its outcome is failed.',
     questions: () => 'its outcome is done, but holds questions, which the human answers.',

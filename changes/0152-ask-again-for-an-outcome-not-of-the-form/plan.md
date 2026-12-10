@@ -18,7 +18,9 @@ that block was not of the form, and `undefined` for any other step. `plan` takes
 place of its `asked` boolean, and sets `asked` and `fault` from it, so that the fault comes from the live reading of
 the step and never from a file of the run's directory. `askAgainRequest` in `scripts/agentrite-outcome.mjs` takes the
 fault as a second argument: without one it gives the prompt it gives today (R3), and with one it gives the prompt of
-requirement 2. The fault is cut to its first 2000 code points with `Array.from`, so that no surrogate pair is cut in
+requirement 2. The fault is the text the line of a stop gives, the fault with a full stop, which `faultText` of
+`scripts/agentrite-outcome.mjs` writes for the line and for the prompt alike. It is cut to its first 2000 code points
+with `Array.from`, so that no surrogate pair is cut in
 two, and then written by `visibleText` of `scripts/agentrite-terminal.mjs`, which writes every control character but
 the tab and the line feed as `\x` and two lower-case hexadecimal digits, as the end report does. Each of the 2000 code
 points is at most 4 bytes, in UTF-8 or as `\xhh`, which bounds the fault at 8000 bytes. `runStep` of
@@ -46,7 +48,9 @@ breaks the line.
 ## Files
 
 - `scripts/agentrite-outcome.mjs`: `askAgainRequest(round, fault)`, with the cut and the writing out of the fault, and
-  the limit of 2000 as a named constant
+  the limit of 2000 as a named constant, and `faultText`, the fault with its full stop, which the stop line of
+  `scripts/agentrite-orchestrate.mjs` uses too
+- `CONTRACTS.md`: entries C10, C11 and C25, whose text and lines the unit moved
 - `scripts/agentrite-orchestrate.mjs`: `fault` of `Planned` and its documentation, `plan` taking the `Ran` it asks,
   the condition of the ask again in `execute` and its comment, the callers of `plan` in `runStep` and `runGroup`,
   `fault: undefined` in `keptStep`, and the documentation of `orchestrate` that says which steps are asked again
@@ -62,13 +66,16 @@ breaks the line.
 - [x] In `tests/agentrite-outcome.test.mjs`, beside the test of unit 0088's R1, add tests of `askAgainRequest` with a
   fault (R2, R3, R9):
     - with `declines[0].label is no key of a decline. A decline holds finding and reason` and the round
-      `{ at: 2, of: 3 }`, the prompt equals the text of "Approach" with that fault unchanged and no sentence of the
+      `{ at: 2, of: 3 }`, the prompt equals the text of "Approach" with that fault and its full stop and no sentence of
+      the
       cut, followed by the request of the outcome with its round
     - with no fault, outside a repeat and in one, the prompt is that of the existing test, unchanged
     - a fault that holds a NUL, an escape character, a tab and a line feed is given with `\x00` and `\x1b` in the place
       of the first two, and the tab and the line feed as they are
-    - a fault of 2001 characters is given as its first 2000 followed directly by the line
-      `The fault was cut to its first 2000 characters.`, and one of exactly 2000 characters is given whole without it
+    - a fault of 2000 characters, 2001 with its full stop, is given as its first 2000 followed directly by the line
+      `The fault was cut to its first 2000 characters.`, and one of 1999 characters, 2000 with its full stop, is given
+      whole without it
+    - a fault of a block that is not JSON is given with its parse fault, as the end-to-end test below shows too
     - a fault of 2001 astral code points, such as an emoji, is cut to 2000 whole code points, holding no lone surrogate
     - a fault of 2001 NULs is given as 2000 `\x00` followed by the sentence of the cut, so that the cut came before the
       writing out and no `\x` and its digits is cut in two, and the fault takes at most 8000 bytes of the prompt
@@ -109,6 +116,7 @@ breaks the line.
       step 2 say `asked again for its outcome`, its row of the end report ends with `asked again`,
       `01-implementer.response.md` holds the first response and `02-implementer.outcome.json` the outcome of the ask
       again
+    - a step whose block is not JSON is asked again, with the parse fault in the prompt
     - the ask again gives a block not of the form again: the run exits 3 with the line
       `Step 2 stopped the run: its outcome is not of the form asked for. <fault>.` of its own block, followed by the
       path of `02-implementer.response.md`, both responses kept, and `at` of `state.json` holds `asked` true

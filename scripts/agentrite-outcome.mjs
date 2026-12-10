@@ -75,6 +75,16 @@ export function outcomeRequest(round) {
   ].join('\n');
 }
 
+/**
+ * The fault of a block not of the form as the line of a stop and the prompt of an ask again give it: with a full stop.
+ *
+ * @param {string} fault
+ * @returns {string}
+ */
+export function faultText(fault) {
+  return `${fault}.`;
+}
+
 /** The most code points of a fault that the prompt of an ask again gives, which bounds it at 8000 bytes. */
 const FAULT_LIMIT = 2000;
 
@@ -99,7 +109,7 @@ export function askAgainRequest(round, fault) {
       outcomeRequest(round),
     ].join('\n');
   }
-  const characters = Array.from(`${fault}.`);
+  const characters = Array.from(faultText(fault));
   const cut = characters.length > FAULT_LIMIT;
   return [
     'Your last response held a block marked json that is not an outcome of the form asked for, so ' +

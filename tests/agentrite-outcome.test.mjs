@@ -115,6 +115,12 @@ test('the request of an ask again for a block not of the form gives the fault, i
   assert.equal(askAgainRequest(undefined, fault), formPrompt(`${fault}.`, undefined));
 });
 
+test('the request of an ask again for a block that is not JSON gives the parse fault', () => {
+  const fault = readOutcome('```json\n{not json\n```').fault;
+  assert.match(fault, /\S/);
+  assert.equal(askAgainRequest(undefined, fault), formPrompt(`${fault}.`, undefined));
+});
+
 test('the request of an ask again without a fault is the one of a response with no block', () => {
   assert.equal(askAgainRequest(undefined, undefined), `${ASK_AGAIN}\n\n${request('')}`);
 });

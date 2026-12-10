@@ -354,7 +354,7 @@ step's session. The step's own `prompt` is not given to it. The prompt of the as
   stands, followed by the request of "The outcome of a step". The fault is cut to its first 2000 characters, counted
   as Unicode code points, with the sentence `The fault was cut to its first 2000 characters.` directly after a cut
   one, and then every control character of it but the line feed and the tab is written as `\x` and two lower-case
-  hexadecimal digits, as the end report writes them. The line of a stop is not cut.
+  hexadecimal digits, as the end report writes them. The line of a stop is not cut
 
 The outcome of the ask again stands for the step's: the cases above judge it, and so do the step's `stopWhen` and, for
 the last step of a round, the repeat's `until`, and the end report takes it as the step's. An ask again is never asked

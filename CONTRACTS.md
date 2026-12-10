@@ -162,7 +162,7 @@ roles it binds, and which test guards it.
   files do not state it: they are told it at run time
 * **Breaks**: a second block marked `json` stops the step, and a missing block, or a block not of the form, is asked
   for again once, with the fault in the second case, when the step finished and has a session.
-  `scripts/agentrite-orchestrate.mjs` 107 to 126 and 392 to 411 do both
+  `scripts/agentrite-orchestrate.mjs` 114 to 126 and 392 to 411 do both
 * **Binds**: every role that the orchestrator runs
 * **Guarded by**: `C10` of `tests/contracts.test.mjs`
 
@@ -172,7 +172,7 @@ roles it binds, and which test guards it.
   `**Needed from you**`, and nothing after it. Its items are those of `questions` and `afterwards` of C10, each in
   exactly one
 * **Written by, relied on by**: written by every role in a message. Read by the human. No code reads it
-* **Stated at**: `process.md` 33 to 40 and `scripts/agentrite-outcome.mjs` 36 and 62, which tells the role. No code
+* **Stated at**: `process.md` 33 to 40 and `scripts/agentrite-outcome.mjs` 37 and 63, which tells the role. No code
   reads the list, so the side of the reader is only implied
 * **Breaks**: an item that the list leaves out, or an item that is in neither of `questions` and `afterwards`, is not
   seen by the human or the orchestrator
@@ -354,8 +354,8 @@ roles it binds, and which test guards it.
 * **Written by, relied on by**: written by the orchestrator. Relied on by the reviewer, which makes a source review as
   C4 gives it, by the review-merger, which gives its findings as above, and by a role that says `parallelizable: true`,
   which does what `SETUP.md` says of it
-* **Stated at**: `scripts/agentrite-outcome.mjs` 97, 102 and 106 to 109, appended at `scripts/agentrite.mjs` 2726 to
-  2730, and read at `scripts/agentrite-orchestrate.mjs` 90 to 92; `roles/reviewer.md` 132 to 145 and `SETUP.md` 591 to
+* **Stated at**: `scripts/agentrite-outcome.mjs` 121, 126 and 130 to 133, appended at `scripts/agentrite.mjs` 2727 to
+  2731, and read at `scripts/agentrite-orchestrate.mjs` 90 to 92; `roles/reviewer.md` 132 to 145 and `SETUP.md` 591 to
   595
 * **Breaks**: a reviewer that is not asked for a source review makes a review that the merger does not take, and a role
   in a group that commits breaks the working tree of the group, and a review-merger whose `findings` omit a blocking
