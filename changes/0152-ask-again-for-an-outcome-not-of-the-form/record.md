@@ -78,5 +78,32 @@ timestamp: 2026-12-10T14:02:55Z
   the source reviews `review-2026-12-10T191739Z-anthropic-claude-fable-5-2.md`,
   `review-2026-12-10T191815Z-openai-gpt-6.2-sol.md` and `review-2026-12-10T192245Z-google-gemini-4-neon.md`. None was
   left out
+- 2026-12-10T19:28:32Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, accepted by the definition of the
+  orchestrator, and not as a decision of the human, `S1` and applied it at `624ea145`: the fault is given in the prompt
+  as the line of a stop gives it, with its full stop, which is the reading built where R2 and R5 meet, and the cut
+  counts that text
+- 2026-12-10T19:28:32Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, accepted by the definition of the
+  orchestrator `S2` and applied it at `624ea145`: an end-to-end test shows the prompt of a block that is not JSON
+  holding its parse fault
+- 2026-12-10T19:28:32Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, accepted by the definition of the
+  orchestrator `S3` and applied it at `624ea145`: `ORCHESTRATOR.md` says the line of a stop is not cut
+- 2026-12-10T19:28:32Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, accepted by the definition of the
+  orchestrator `P1`: the five rows of a block not of the form are a test of their own, the plan having said to add them
+  to the existing test, and that is the reading built since the rows need other cases than the existing test's loop
+- 2026-12-10T19:28:32Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, accepted by the definition of the
+  orchestrator `P3` and applied it at `624ea145`: the group test retries two members and shows the order of their asks
+  again
+- 2026-12-10T19:28:32Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, accepted by the definition of the
+  orchestrator `P4` and applied it at `624ea145`: entry C10 of `CONTRACTS.md` says a block not of the form is asked
+  again, with its lines updated. The earlier entry that none of the documents needed a change was wrong for
+  `CONTRACTS.md`
+- 2026-12-10T19:28:33Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, accepted by the definition of the
+  orchestrator `C1`, `C2` and `C3` and applied them at `624ea145`: one constant for the block and the fault, distinct
+  test names, and the assertion that could not fail removed
+- 2026-12-10T19:28:33Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, proposed to decline `P2`: the
+  status was moved to `in-progress` after the two commits of the work, and only a rewrite of commits could change that,
+  which `AGENTS.md` forbids unasked, while the record now says `in-progress`
+- 2026-12-10T19:28:33Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, ran `npm test` on `624ea145`: 2775
+  tests, 0 failures. The status stays `in-progress`
 
 ## Amendments
