@@ -31,3 +31,7 @@ timestamp: 2026-12-10T12:43:33Z
   a start as a subagent beside it where it differs. F4: a decision on the supported usage. F5: the seven roles of this
   repository's `agentrite.json`. F6: a run whose agent is none of those roles has no role. F7: the files are named as a
   fresh project gets them, and the decision on where the kit's lists come from is gone. The status stays `draft`
+- 2026-12-10T13:51:27Z [OpenCode, openai/gpt-6.2-sol] as the spec-reviewer, reviewed `spec.md` and `record.md` at
+  `77d28f7e` as a delta from `ccc02f2f`. Returned `F2`, `F8`, `F9`, `F10` and `F11`. The findings are in
+  `.reviews/0150-the-context-the-kit-takes-at-start-up/spec-review-2026-12-10T135046Z-openai-gpt-6.2-sol.md`. Could not
+  verify live telemetry JSON, observed role attribution or live first-call payloads.
