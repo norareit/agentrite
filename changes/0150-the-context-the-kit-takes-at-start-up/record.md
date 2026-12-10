@@ -45,3 +45,6 @@ timestamp: 2026-12-10T12:43:33Z
   `e65262cd` as a delta from `77d28f7e`. Returned `F11`. The findings are in
   `.reviews/0150-the-context-the-kit-takes-at-start-up/spec-review-2026-12-10T140202Z-openai-gpt-6.2-sol.md`. Could not
   verify live telemetry JSON or observed role attribution.
+- 2026-12-10T14:05:42Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, revised `spec.md` on F11 of the second
+  delta spec review: the note on Codex and Antigravity CLI names their main sessions started in a role as counted under
+  no role, and their subagents count under the role the harness records. The status stays `draft`
