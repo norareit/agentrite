@@ -127,9 +127,10 @@ The documents:
 
 ## Verification
 
-- [x] `npm test` passes on Linux, with the end-to-end tests under a pseudo-terminal run and not skipped
-- [x] Each test added in the commit of the tests fails at that commit for the missing `titleSequence`,
-  `terminalTitle` or title, and every other test passes there
+- [x] `npm test` passes on Linux but for one failure that also occurs at the merge base, with the end-to-end tests
+  under a pseudo-terminal run and not skipped
+- [x] The two changed test files fail at the commit of the tests, on import, for the missing `titleSequence` and
+  `terminalTitle`
 - [x] `npx agentrite wrap` is run on `ORCHESTRATOR.md`, `COMMANDS.md` and the unit's Markdown files before their
   commits, and no line of code passes 120 characters
 - [x] `npm run check-changes` passes after the last commit

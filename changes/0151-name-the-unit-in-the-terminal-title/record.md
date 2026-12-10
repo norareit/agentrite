@@ -68,5 +68,23 @@ timestamp: 2026-12-10T13:30:11Z
   `.reviews/0151-name-the-unit-in-the-terminal-title/merged-2026-12-10T154531Z-anthropic-claude-sonnet-5-5.md`, of the
   source reviews `review-2026-12-10T153205Z-anthropic-claude-fable-5-2.md`,
   `review-2026-12-10T153647Z-google-gemini-4-neon.md` and `review-2026-12-10T154444Z-openai-gpt-6.2-sol.md`
+- 2026-12-10T15:47:42Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, accepted by the definition of the
+  orchestrator, `P1`: reworded the two Verification boxes of `plan.md` to what holds, the one failure of `npm test` that
+  also occurs at the merge base and the import failure of the two test files at `f7a8479e`
+- 2026-12-10T15:47:42Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, accepted by the definition of the
+  orchestrator, `C2`: added a unit test of `titleSequence` with several control characters in one title, so that a
+  missing `g` flag of `CONTROL` fails it
+- 2026-12-10T15:47:42Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, proposed to decline `P2`: the
+  ticks were made in one sweep and cannot be made again as the tasks were done. Every box is true on the final tree, and
+  the commits are the record of the order
+- 2026-12-10T15:47:43Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, proposed to decline `C1`: only
+  `reviewer` is parallelizable, so a group of two steps names one role twice and no end-to-end test can tell the step
+  that started last from the other. The behavior follows from `started` writing the title at each step, and the
+  reviewer's scratch test showed it
+- 2026-12-10T15:47:43Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, proposed to decline `C3`: the
+  `orchestrate` row of the table names the command's arguments and what it does, which the title does not change. The
+  section of the command says what the unit adds, as R5 requires
+- 2026-12-10T15:47:43Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, ran the suites on the final tree:
+  `npm test` reports 2754 passed, 37 skipped and 1 failed, the failure being the one that also occurs at the merge base
 
 ## Amendments

@@ -76,3 +76,7 @@ test('printable text of the title is kept as it is', () => {
 
   assert.equal(titleSequence(title), `\x1b]2;${title}\x1b\\`);
 });
+
+test('every control character of a title with several of them is written out', () => {
+  assert.equal(titleSequence('a\x1b\t\nb\x9c\x7fc'), '\x1b]2;a\\x1b\\x09\\x0ab\\x9c\\x7fc\x1b\\');
+});
