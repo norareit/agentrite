@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: draft
+status: approved
 timestamp: 2026-12-09T23:39:59Z
 ---
 
@@ -41,5 +41,6 @@ timestamp: 2026-12-09T23:39:59Z
   `a10f8807d9dbc709f99917e5aaf0d3295b0eb132` as a delta from `7a42f171fc105dae65181dc63580e75e8ce441d9`. Returned `F9`
   in `.reviews/0147-write-down-the-implicit-contracts/spec-review-2026-12-10T000519Z-openai-gpt-6.2-sol.md`. Could not
   check the original request or the epic design against the tracked material.
+- 2026-12-10T00:07:56Z [human] approved the spec. The status is `approved`
 
 ## Amendments
