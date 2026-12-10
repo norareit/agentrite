@@ -33,5 +33,9 @@ timestamp: 2026-12-09T23:39:59Z
   `7a42f171fc105dae65181dc63580e75e8ce441d9` as a delta from `064fe6a79e63ca85ebf997176bcc851fe77186e8`. Returned `F7`
   and `F8` in `.reviews/0147-write-down-the-implicit-contracts/spec-review-2026-12-10T000102Z-openai-gpt-6.2-sol.md`.
   Could not check the original request or the epic design against the tracked material.
+- 2026-12-10T00:04:12Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, revised the spec for `F7` and `F8` of
+  the second delta spec review, as the human accepted: an entry binds named roles of the kit or every role that writes
+  or relies on its form, which is how an added role finds its entries, and a command's output to the person who runs it
+  is a non-goal
 
 ## Amendments

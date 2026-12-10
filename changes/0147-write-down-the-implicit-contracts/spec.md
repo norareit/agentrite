@@ -30,7 +30,8 @@ the review before it, and that a label is never used for two findings within a r
     * where each side is stated, by file and line, or that the side is only implied, by the file where it would be
       stated
     * what breaks when one side changes and the other does not
-    * the roles it binds: the role that writes the form and the role that relies on it, where either side is a role
+    * the roles it binds: the kit's roles it names, or every role that writes the form or relies on it, where a form
+      is not one role's own, as an entry of `## Log` or a file of `.reviews`
     * the test that guards it, or that none does and why
 3. The id of an entry never changes and is never given to another entry, also when an entry is removed
 4. The entries cover every contract of the kit as it is when the unit is implemented, among them:
@@ -66,9 +67,10 @@ the review before it, and that a label is never used for two findings within a r
 10. "Replacing a role or the standards" of `SETUP.md` no longer holds the paragraph on what a project's own reviewer
     and implementer write and do. Everything that paragraph requires is in entries of `CONTRACTS.md` that bind a
     project replacing a role. "Replacing a role or the standards" and "Adding a role" each say that a project's own
-    role file writes and relies on the forms of the entries of `CONTRACTS.md` that name its role: for a role that
-    replaces one of the kit's, the entries naming that role, and for an added role, the entries of every form it
-    writes or relies on. The role file may point to an entry rather than restate it
+    role file follows the entries of `CONTRACTS.md` that bind it: a role that replaces one of the kit's, the entries
+    that name the role it replaces, and both it and an added role, the entries that bind every role that writes or
+    relies on a form, for each form it writes or relies on. The role file may point to an entry rather than restate
+    it
 
 ## Decisions
 
@@ -78,10 +80,11 @@ the review before it, and that a label is never used for two findings within a r
   implemented, while the document has to follow every later change to a contract. The unit's record keeps the why
 - It ships in the package, and `SETUP.md` points to it rather than listing forms itself, so that each contract is
   written in one place and a project that replaces or adds a role reads the same entries as the kit's maintainers. The
-  field of requirement 2 on the roles an entry binds lets that reader find the entries of the role they replace or
-  add, and skip the entries between the kit's own pieces. The alternatives were a document outside the package, with
-  `SETUP.md` keeping its own list, which writes those contracts twice, and a section of `CONTRIBUTING.md`, which answers
-  another question
+  field of requirement 2 on the roles an entry binds lets that reader find the entries of the role they replace, and
+  of the forms the role they add writes or relies on, since the kit cannot name an added role in advance, and skip the
+  entries between the kit's own pieces. The alternatives were a document outside the package, with `SETUP.md`
+  keeping its own list, which writes those contracts twice, and a section of `CONTRIBUTING.md`, which answers another
+  question
 - A contract is an entry whether its sides state it or not. `SETUP.md` points a project to `CONTRACTS.md` for forms
   that the role files state, as the reviewer's entry, so those need entries too, and the field on where each side is
   stated shows which sides are implied
@@ -110,6 +113,9 @@ the review before it, and that a label is never used for two findings within a r
 - Forms that only the kit's code writes and only the kit's code reads, with no role, template or human on either side,
   as the run records of `.orchestrator` between `orchestrate` and `runs`. Their two sides are code that the kit's
   existing tests cover
+- A command's output to the person who runs it, as its messages, its hints and the commands it prints, as the command
+  to resume a run that `orchestrate` prints after a failed step. `COMMANDS.md` and `ORCHESTRATOR.md` describe it and
+  the command's own tests cover it, and no role reads it
 - Configuration a project writes, as `agentrite.json` and the orchestrator's definition. `SETUP.md` and
   `ORCHESTRATOR.md` describe it, and the commands that read it refuse an invalid one and name what is wrong
 - Changing any form. Where two forms disagree and neither is an example of the other, the entry says so, has no test,
