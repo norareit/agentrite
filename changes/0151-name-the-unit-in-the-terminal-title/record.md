@@ -109,5 +109,9 @@ timestamp: 2026-12-10T13:30:11Z
 - 2026-12-10T15:59:55Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, accepted by the definition of the
   orchestrator, `P3`: added the unit test of `titleSequence` on a title with several control characters, written for
   `C2` in `158b8117`, to `plan.md` as a ticked task
+- 2026-12-10T16:02:19Z [Claude Code, anthropic/claude-fable-5-2] as the reviewer, reviewed the unit at `640679ed` for
+  merging as a delta review from `022b1b86`. No findings. The review is in
+  `.reviews/0151-name-the-unit-in-the-terminal-title/review-2026-12-10T160206Z-anthropic-claude-fable-5-2.md`. Did not
+  verify the title in a live row of the Herdr desktop app, nor anything on an operating system other than Linux
 
 ## Amendments
