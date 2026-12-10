@@ -67,5 +67,24 @@ timestamp: 2026-12-10T10:33:03Z
   `ended` of `state.json`, so that a resume knows a repeat ran out
 - 2026-12-10T12:55:31Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, began the work. The status is
   `in-progress`
+- 2026-12-10T13:27:46Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, built part 1, the name of a
+  repeat, and part 2, `--rounds`, in the commits `ab64bc46`, `4a93c840`, `796dffbb`, `fdd842de`, `69e8c176`, the fix
+  `Name the heads of the raised rounds apart from the others` and the documents. Departures from the plan, all small:
+  the tests of each part and their code were written together and committed apart, so the test commits fail against the
+  code before them only where they add tests, and `fdd842de` holds a test file that does not load, a duplicate constant,
+  which the next commit fixes; `checkRounds` is written `checkRounds(definition, path, given, current)` as planned and
+  its path is the definition's, in the message; the message of a wrong value of `--rounds` names the form and the value
+  given.
+- 2026-12-10T13:27:46Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, found the installed release 9.1.0
+  refuses the key `name` of a repeat, so two tests of `tests/repository-own-files.test.mjs` that run it on
+  `orchestrator.project.json` read the definition without names, through a helper in that file. Until a release that
+  reads `name` is installed, the installed command refuses this repository's own definition, which the human is told
+  after the run
+- 2026-12-10T13:27:46Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, the whole suite passes on
+  `18201190` plus the plan and record: 2749 tests, 0 failures, by `npm test`; `npm run check-changes` passes;
+  `node scripts/agentrite.mjs orchestrate` prints the usage with `--rounds`, and `orchestrator.json` and
+  `orchestrator.project.json` parse with the repeat named `review`. Not verified: a run of the orchestrator on the host
+  or in the sandbox with real harnesses, and the digits of the run files for a raise past two digits beyond the unit
+  tests. The status is `in-progress`
 
 ## Amendments
