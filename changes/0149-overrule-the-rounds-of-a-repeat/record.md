@@ -139,5 +139,10 @@ timestamp: 2026-12-10T10:33:03Z
   `.reviews/0149-overrule-the-rounds-of-a-repeat/review-2026-12-10T140637Z-google-gemini-4-neon.md`. Did not verify
   running the orchestrator with real harnesses on the host or in the sandbox, or the 37 skipped Docker/host-dependent
   tests
+- 2026-12-10T14:08:03Z [Claude Code, anthropic/claude-sonnet-5-5] as the review-merger, merged the reviews of the unit
+  at `dca3e512` into one. Returned `P1`, `P2`, `P5` and `C1`. Blocking findings: none. The merged review is
+  `.reviews/0149-overrule-the-rounds-of-a-repeat/merged-2026-12-10T140803Z-anthropic-claude-sonnet-5-5.md`, of the
+  source reviews `review-2026-12-10T140419Z-openai-gpt-6.2-sol.md` and
+  `review-2026-12-10T140637Z-google-gemini-4-neon.md`. None left out
 
 ## Amendments
