@@ -77,5 +77,12 @@ timestamp: 2026-12-10T21:23:11Z
   of its kind there are and with their number, rather than per unit, so that a unit approved after one review does not
   lower it. The table of the Context gives the number of second reviews, and 29% for the missing decisions of the second
   period, the command's rounding of 11 of 38. The status stays `in-progress`
+- 2026-12-10T21:59:23Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, followed R3 as the specifier
+  corrected it on the human's decision to fix `S4`, on `ef2a0db8`: the command, its tests and `CONTRIBUTING.md` give the
+  new findings of a second review as a mean over the second reviews, with their number, and `plan.md` says so.
+  `npm test` reports 2804 pass and 0 fail.
+  `npm run spec-review-stats -- --split 2026-12-10T11:11:09Z --split 2026-12-10T21:09:25Z` gives the table of the
+  Context for the units, the reviews per unit, the new findings per unit, the first, second and later reviews (2.8 over
+  16 and 2.4 over 5, 1.2 over 13 and 0.0 over 5), the growth and the share of missing decisions (45% and 29%)
 
 ## Amendments
