@@ -94,5 +94,9 @@ timestamp: 2026-12-10T21:23:11Z
   `.reviews/0156-statistics-of-the-spec-reviews/review-2026-12-10T220437Z-openai-gpt-6.2-sol.md`. `npm test` passed with
   2804 passes and 37 skips; the skipped cases were not verified. `npm run check-changes` passed. Did not rerun the
   original scratch baseline script.
+- 2026-12-10T22:09:40Z [Junie, google/gemini-4-neon] as the reviewer, reviewed the unit at `1b99c327` for merging as a
+  delta review from `801c87b4`. Returned `S2`, `C2` and `C3`. The findings are in
+  `.reviews/0156-statistics-of-the-spec-reviews/review-2026-12-10T220901Z-google-gemini-4-neon.md`. Did not verify the
+  37 skipped Docker-dependent tests in `npm test`, since this container has no Docker
 
 ## Amendments
