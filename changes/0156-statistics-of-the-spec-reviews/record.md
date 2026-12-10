@@ -89,5 +89,10 @@ timestamp: 2026-12-10T21:23:11Z
   to `C5` of it. Returned `S2`, `P3`, `P4`, `C3` and `C6`. The findings are in
   `.reviews/0156-statistics-of-the-spec-reviews/review-2026-12-10T220423Z-anthropic-claude-fable-5-2.md`. Did not verify
   the command on the host, and took the decision of the human on `S4` from the record
+- 2026-12-10T22:05:20Z [OpenCode, openai/gpt-6.2-sol] as the reviewer, reviewed the unit at `1b99c327` for merging as a
+  delta review from `801c87b4`. Returned `S2`, `P3`, `C2` and `C3`. The findings are in
+  `.reviews/0156-statistics-of-the-spec-reviews/review-2026-12-10T220437Z-openai-gpt-6.2-sol.md`. `npm test` passed with
+  2804 passes and 37 skips; the skipped cases were not verified. `npm run check-changes` passed. Did not rerun the
+  original scratch baseline script.
 
 ## Amendments
