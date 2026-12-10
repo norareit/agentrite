@@ -23,3 +23,11 @@ timestamp: 2026-12-10T12:43:33Z
   `ccc02f2f` as a full review. Returned `F1`, `F2`, `F3`, `F4`, `F5`, `F6` and `F7`. The findings are in
   `.reviews/0150-the-context-the-kit-takes-at-start-up/spec-review-2026-12-10T132911Z-openai-gpt-6.2-sol.md`. Could not
   verify live telemetry JSON, first-call payloads in the harnesses or the original discussion beyond the record.
+- 2026-12-10T13:46:32Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, went over the spec review's findings
+  with the human, who decided each, and revised `spec.md`. F1: the command counts a given revision's files, with the
+  current kit deciding what a role loads, as a recorded limitation. F2: the counts are of what a session is expected to
+  take in before its work, not of its first call, and both measures follow one harness over time and do not compare
+  harnesses, which the output and the release step say. F3: a role's start is counted as `agentrite run` makes it, with
+  a start as a subagent beside it where it differs. F4: a decision on the supported usage. F5: the seven roles of this
+  repository's `agentrite.json`. F6: a run whose agent is none of those roles has no role. F7: the files are named as a
+  fresh project gets them, and the decision on where the kit's lists come from is gone. The status stays `draft`
