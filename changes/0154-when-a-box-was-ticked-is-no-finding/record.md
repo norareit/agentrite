@@ -36,5 +36,9 @@ The task:
 - 2026-12-10T15:56:07Z [Claude Code, anthropic/claude-opus-5-5] as the implementer, on the human's decision, did the
   work on `master` and not on the unit's branch, as an exception to the rule of `process.md` that work after the
   approval is done on the unit's branch
+- 2026-12-10T16:02:39Z [Claude Code, anthropic/claude-opus-5-5] as the implementer, ran the suites on b471fa5f:
+  `npm test` passed 2782 of 2787 tests and failed 1, the test of `tests/repository-own-files.test.mjs` that the
+  installed release runs this repository's units with two reviewers at once, since `orchestrator.project.json` names
+  three reviewers since 1211c62b, which came before this unit. `npm run check-changes` passed
 
 ## Amendments
