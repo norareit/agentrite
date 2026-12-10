@@ -258,5 +258,6 @@ timestamp: 2026-12-09T23:39:59Z
   the review found sixteen tests of the contract and orchestrator suites failing on it
 - 2026-12-10T10:32:24Z [human] decided the proposed decline of `S10`: declined
 - 2026-12-10T10:32:25Z [human] decided the proposed decline of `S11`: declined
+- 2026-12-10T10:32:25Z [human] decided the proposed decline of `S12`: declined
 
 ## Amendments
