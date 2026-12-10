@@ -527,6 +527,13 @@ The command writes these reports:
 The report of a run that ran to its end or stopped is written before the end report, and stands as the last status of
 the terminal. A run that the command refuses, and that starts nothing, writes no report.
 
+Directly before each report of `working`, the command sets the terminal's title by `ESC ] 2 ;`, then the title, then
+`ESC \`, when and only when its standard output is a terminal. The title is the `title` of the reports, then ` · ` and
+the role of the step that starts, as `0081-export--opus · reviewer`, and in a group the role of the step that started
+last. Each control character of the title, the tab and the line feed among them, is written as `\x` and its two
+hexadecimal digits in lower case. The command writes no title with the other reports, and none when it exits, so that
+the terminal keeps the title it has until something else changes it.
+
 A run neither sets the unit's status nor commits. What the roles do to the unit, their commits and their entries in
 `record.md` among it, is theirs, as when they are started by hand.
 
