@@ -96,6 +96,47 @@ test('the request of an ask again is its paragraph followed by the request of th
   assert.equal(askAgainRequest(round), `${ASK_AGAIN}\n\n${request(', in round 2 of a repeat of at most 3 rounds')}`);
 });
 
+// Unit 0152, R2, R3, R9: the ask again of a block not of the form is given the fault.
+
+const FORM_OPENING =
+  "Your last response held a block marked json that is not an outcome of the form asked for, so AgentRite's " +
+  'orchestrator could not read the outcome of this step. The fault it found follows.';
+const CUT_SENTENCE = 'The fault was cut to its first 2000 characters.';
+
+function formPrompt(fault, round, cut = false) {
+  const given = 'Give the outcome of the step now, for its work as it stands.';
+  return [FORM_OPENING, '', fault, ...(cut ? [CUT_SENTENCE] : []), '', given, '', outcomeRequest(round)].join('\n');
+}
+
+test('the request of an ask again for a block not of the form gives the fault, in a repeat and outside one', () => {
+  const fault = 'declines[0].label is no key of a decline. A decline holds finding and reason';
+  assert.equal(askAgainRequest({ at: 2, of: 3 }, fault), formPrompt(fault, { at: 2, of: 3 }));
+  assert.equal(askAgainRequest(undefined, fault), formPrompt(fault, undefined));
+});
+
+test('the request of an ask again without a fault is the one of a response with no block', () => {
+  assert.equal(askAgainRequest(undefined, undefined), `${ASK_AGAIN}\n\n${request('')}`);
+});
+
+test('the fault of an ask again has its control characters written out but the tab and the line feed', () => {
+  assert.equal(askAgainRequest(undefined, 'a\x00b\x1bc\td\ne'), formPrompt('a\\x00b\\x1bc\td\ne', undefined));
+});
+
+test('the fault of an ask again is cut to its first 2000 code points, and one of 2000 is not cut', () => {
+  assert.equal(askAgainRequest(undefined, 'x'.repeat(2000)), formPrompt('x'.repeat(2000), undefined));
+  assert.equal(askAgainRequest(undefined, 'x'.repeat(2001)), formPrompt('x'.repeat(2000), undefined, true));
+  const emoji = '\u{1F600}';
+  const prompt = askAgainRequest(undefined, emoji.repeat(2001));
+  assert.equal(prompt, formPrompt(emoji.repeat(2000), undefined, true));
+  assert.ok(prompt.isWellFormed());
+});
+
+test('the fault of an ask again is cut before its control characters are written out, at most 8000 bytes', () => {
+  const prompt = askAgainRequest(undefined, '\x00'.repeat(2001));
+  assert.equal(prompt, formPrompt('\\x00'.repeat(2000), undefined, true));
+  assert.ok(Buffer.byteLength(prompt.split('\n')[2]) <= 8000);
+});
+
 // Unit 0089, R3
 
 test('the sentence of a rerun says that the human resumed the run after it stopped at this step', () => {

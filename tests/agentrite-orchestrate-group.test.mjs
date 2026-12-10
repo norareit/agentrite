@@ -145,6 +145,58 @@ test('the ask again of a step of a group runs once every step has ended, in the 
   );
 });
 
+// Unit 0152, R1, R5, R7: a step of a group with a block not of the form is asked again too.
+
+const NOT_OF_THE_FORM = '```json\n{"outcome": "done"}\n```';
+const FAULT = 'summary is missing. It must hold a string';
+
+test('a step of a group with a block not of the form is asked again with its fault after the group', async () => {
+  const wrong = result({ response: NOT_OF_THE_FORM, session: 'session-a' });
+  const run = await started({ steps: [group(reviewer('a'), reviewer('b'))] });
+  await run.settle(1, done());
+  await run.settle(0, wrong);
+  assert.deepEqual(run.events.slice(3), ['ended 0', 'group ended 0,1', 'started 2 again']);
+  await run.settle(2, done());
+  const { ran, end } = await run.finished;
+  assert.deepEqual(end, { kind: 'complete' });
+  assert.deepEqual(
+    ran.map(({ planned }) => [planned.number, planned.asked, planned.place, planned.fault]),
+    [
+      [0, false, 0, undefined],
+      [1, false, 1, undefined],
+      [2, true, 0, FAULT],
+    ],
+  );
+});
+
+test('an ask again of a group whose block is again not of the form stops the run with the other stoppers', async () => {
+  const run = await started({ steps: [group(reviewer('a'), reviewer('b'), reviewer('c'))] });
+  await run.settle(0, done());
+  await run.settle(1, result({ response: NOT_OF_THE_FORM, session: 'session-b' }));
+  await run.settle(2, done({ outcome: 'failed', summary: 'Could not.' }));
+  await run.settle(3, result({ response: NOT_OF_THE_FORM }));
+  const { ran, end } = await run.finished;
+  assert.equal(end.kind, 'stopped');
+  assert.equal(end.by, 'malformed');
+  assert.equal(end.ran.planned.number, 3);
+  assert.deepEqual(
+    end.stoppers.map(({ planned, stop }) => [planned.number, stop]),
+    [
+      [3, 'malformed'],
+      [2, 'failed'],
+    ],
+  );
+  const state = groupState(ran, end, 'f'.repeat(40));
+  assert.deepEqual(
+    state.steps.map(({ number, stop }) => [number, stop]),
+    [
+      [0, null],
+      [1, 'malformed'],
+      [2, 'failed'],
+    ],
+  );
+});
+
 test('a step that stops the run lets the others end and be asked again, and nothing after the group runs', async () => {
   const run = await started({ steps: [group(reviewer('a'), reviewer('b'), reviewer('c')), merger()] });
   await run.settle(0, done({ outcome: 'failed', summary: 'Could not.' }));

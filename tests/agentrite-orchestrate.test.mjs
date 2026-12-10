@@ -472,6 +472,105 @@ test('a failed harness, a time limit reached, several blocks and an unknown sess
   }
 });
 
+// Unit 0152, R1, R3 to R6, R9: a step with a block not of the form is asked again, with the fault of the block.
+
+const NOT_JSON = `${FENCE}json\n{not json\n${FENCE}`;
+const LABEL_FOR_FINDING = responseOf({ ...DONE, declines: [{ label: 'S1', reason: 'It holds.' }] });
+const LABEL_FAULT = 'declines[0].label is no key of a decline. A decline holds finding and reason';
+
+test('a step with a block not of the form is asked again with its fault, and the run goes on', async () => {
+  for (const response of [NOT_JSON, LABEL_FOR_FINDING]) {
+    const fault = readOutcome(response).fault;
+    assert.equal(readOutcome(response).kind, 'malformed');
+    const run = await runWith(DEFAULT, [done(), { response, session: 'abc' }, done(), done()]);
+    assert.deepEqual(
+      run.planned.map(({ number, step, item, round, index, asked, fault: given, session }) => [
+        number,
+        step.role,
+        item,
+        round,
+        index,
+        asked,
+        given,
+        session,
+      ]),
+      [
+        [0, 'planner', 0, undefined, undefined, false, undefined, undefined],
+        [1, 'implementer', 1, { at: 1, of: 3 }, 0, false, undefined, undefined],
+        [2, 'implementer', 1, { at: 1, of: 3 }, 0, true, fault, 'abc'],
+        [3, 'reviewer', 1, { at: 1, of: 3 }, 1, false, undefined, undefined],
+      ],
+    );
+    assert.equal(run.planned[2].step, run.planned[1].step);
+    assert.equal(run.ran[1].reading.kind, 'malformed');
+    assert.equal(run.ran[1].stop, undefined);
+    assert.deepEqual(run.end, { kind: 'complete' });
+    assert.equal(run.left, 0);
+  }
+  assert.equal(readOutcome(LABEL_FOR_FINDING).fault, LABEL_FAULT);
+});
+
+test('a step without a block or a final response is asked again with no fault, and so is no other step', async () => {
+  for (const response of [undefined, 'No block here.']) {
+    const run = await runWith(DEFAULT, [done(), { response, session: 'abc' }, done(), done()]);
+    assert.deepEqual(
+      run.planned.map(({ fault }) => fault),
+      [undefined, undefined, undefined, undefined],
+    );
+    assert.equal(run.planned[2].asked, true);
+  }
+});
+
+test('the ask again of a block not of the form gives declines, which stop the run at the ask again', async () => {
+  const proposed = done({ declines: [{ finding: 'S1', reason: 'It holds.' }] });
+  const run = await runWith(DEFAULT, [done(), { response: LABEL_FOR_FINDING, session: 'abc' }, proposed]);
+  assert.equal(run.planned.length, 3);
+  assert.equal(run.end.by, 'declines');
+  assert.equal(run.end.ran.planned.number, 2);
+  assert.equal(run.end.ran.planned.asked, true);
+});
+
+test('an ask again whose block is again not of the form stops the run by malformed', async () => {
+  const again = { response: LABEL_FOR_FINDING };
+  const run = await runWith(DEFAULT, [done(), { response: NOT_JSON, session: 'abc' }, again]);
+  assert.equal(run.planned.length, 3);
+  assert.equal(run.end.kind, 'stopped');
+  assert.equal(run.end.by, 'malformed');
+  assert.equal(run.end.ran.planned.number, 2);
+  assert.equal(run.end.ran.planned.asked, true);
+  assert.equal(
+    endLine(run.end),
+    `Step 2 stopped the run: its outcome is not of the form asked for. ${LABEL_FAULT}.`,
+  );
+});
+
+test('an ask again with a block not of the form stops by its harness or its time limit', async () => {
+  for (const [result, by] of [
+    [{ status: 1, response: LABEL_FOR_FINDING }, 'harness'],
+    [{ status: null, signal: 'SIGTERM', timedOut: true, response: LABEL_FOR_FINDING }, 'timeout'],
+  ]) {
+    const run = await runWith(DEFAULT, [done(), { response: NOT_JSON, session: 'abc' }, result]);
+    assert.equal(run.planned.length, 3, by);
+    assert.equal(run.end.by, by, by);
+    assert.equal(run.end.ran.planned.number, 2, by);
+  }
+});
+
+test('a block not of the form stops the run at the step if its harness failed or it has no session', async () => {
+  for (const [result, by] of [
+    [{ status: 1, response: LABEL_FOR_FINDING, session: 'abc' }, 'harness'],
+    [{ signal: 'SIGTERM', response: LABEL_FOR_FINDING, session: 'abc' }, 'harness'],
+    [{ errors: ['It broke.'], response: LABEL_FOR_FINDING, session: 'abc' }, 'harness'],
+    [{ status: null, signal: 'SIGTERM', timedOut: true, response: LABEL_FOR_FINDING, session: 'abc' }, 'timeout'],
+    [{ response: LABEL_FOR_FINDING }, 'malformed'],
+  ]) {
+    const run = await runWith(DEFAULT, [done(), done(), result]);
+    assert.equal(run.planned.length, 3, by);
+    assert.equal(run.end.by, by, by);
+    assert.equal(run.end.ran.planned.number, 2, by);
+  }
+});
+
 test('of two cases that hold, the first of the order is named', () => {
   const step = { role: 'reviewer', harness: 'opencode', model: 'm', stopWhen: 'blocking-findings' };
   const reading = (outcome) => readOutcome(responseOf(outcome));
@@ -2584,6 +2683,66 @@ test('an ask again without a block stops the run, and both responses are kept', 
   assert.equal(read(`${run.name}/02-implementer.response.md`), 'I still give no block.');
 });
 
+// Unit 0152, R1, R2, R7, R10: a step whose block is not of the form is asked again with its fault.
+
+const LABEL_BLOCK = responseOf({ ...DONE, declines: [{ label: 'S1', reason: 'It holds.' }] });
+const LABEL_FAULT_TEXT = 'declines[0].label is no key of a decline. A decline holds finding and reason';
+
+test('a step with a block not of the form is asked again with its fault, and the run goes on', (testContext) => {
+  const { base, agentrite, answer, calls, read } = project(testContext);
+  answer(1, claudePrinted(responseOf({ ...DONE, summary: 'Planned.' })));
+  answer(2, claudePrinted(LABEL_BLOCK, 'implementer-session'));
+  answer(3, claudePrinted(responseOf({ ...DONE, summary: 'Built.' })));
+  answer(4, opencodePrinted(responseOf({ ...DONE, summary: 'Reviewed.' })));
+
+  const result = agentrite('orchestrate', '0029');
+
+  assert.equal(result.status, 0, result.stderr);
+  const made = calls();
+  assert.equal(made.length, 4);
+  const asked = made[2];
+  assert.deepEqual(asked.options.slice(-2), ['--resume', 'implementer-session']);
+  assert.equal(asked.prompt, `The unit is changes/${UNIT}/.\n\n${askAgainRequest({ at: 1, of: 3 }, LABEL_FAULT_TEXT)}`);
+  assert.ok(asked.prompt.includes(LABEL_FAULT_TEXT));
+  assert.ok(!asked.prompt.includes(IMPLEMENTER_PROMPT));
+
+  const lines = stepLines(result.stdout);
+  const implementer = 'implementer, claude, claude-sonnet-5-5, effort medium';
+  const form = new RegExp(`^step 1, round 1 of 3, ${implementer}: an outcome not of the form asked for after `);
+  assert.match(lines[3], form);
+  const head = `step 2, round 1 of 3, ${implementer}, asked again for its outcome`;
+  assert.equal(lines[4], `${head}: started`);
+  assert.match(lines[5], new RegExp(`^${head}: done after 0m 0\\ds$`));
+  const rows = result.stdout.split('\n').filter((line) => /^\d  /.test(line));
+  assert.match(rows[2], /^2  implementer  claude {4}claude-sonnet-5-5, effort medium {2}0m 0\ds {2}asked again$/);
+
+  const run = runDirectoryOf(base);
+  assert.equal(read(`${run.name}/01-implementer.response.md`), LABEL_BLOCK);
+  assert.deepEqual(JSON.parse(read(`${run.name}/02-implementer.outcome.json`)), { ...DONE, summary: 'Built.' });
+});
+
+test('an ask again whose block is not of the form again stops the run, and both responses are kept', (testContext) => {
+  const { base, agentrite, answer, calls, read } = project(testContext);
+  const again = responseOf({ ...DONE, declines: [{ reason: 'No key.' }] });
+  answer(1, claudePrinted(responseOf(DONE)));
+  answer(2, claudePrinted(LABEL_BLOCK, 'implementer-session'));
+  answer(3, claudePrinted(again));
+
+  const result = agentrite('orchestrate', '0029');
+
+  assert.equal(result.status, 3, result.stderr);
+  assert.equal(calls().length, 3);
+  const run = runDirectoryOf(base);
+  const fault = readOutcome(again).fault;
+  const report = result.stdout.split('\n');
+  const at = report.indexOf(`Step 2 stopped the run: its outcome is not of the form asked for. ${fault}.`);
+  assert.notEqual(at, -1, result.stdout);
+  assert.equal(report[at + 1], `The final response of step 2 is at ${run.name}/02-implementer.response.md.`);
+  assert.equal(read(`${run.name}/01-implementer.response.md`), LABEL_BLOCK);
+  assert.equal(read(`${run.name}/02-implementer.response.md`), again);
+  assert.equal(JSON.parse(read(`${run.name}/state.json`)).at.asked, true);
+});
+
 test('a step of OpenCode without a block is asked again in its session', (testContext) => {
   const { agentrite, answer, calls } = project(testContext);
   answer(1, claudePrinted(responseOf(DONE)));
@@ -2635,16 +2794,6 @@ test('each stop of a step exits 3, starts nothing after the step and says what t
       claudePrinted(`${responseOf(DONE)}\n${responseOf(DONE)}`),
       undefined,
       ['Step 1 stopped the run: its final response holds 2 blocks marked json, not one.'],
-      'response.md',
-    ],
-    [
-      claudePrinted(`${FENCE}json\n{"outcome": "done", "summary": "Hidden."}\n${FENCE}\n`),
-      undefined,
-      [
-        'Step 1 stopped the run: its outcome is not of the form asked for. questions is missing. ' +
-          'It must hold a list of strings.',
-        'The final response of step 1 is at',
-      ],
       'response.md',
     ],
     [
