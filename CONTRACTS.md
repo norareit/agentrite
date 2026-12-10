@@ -361,7 +361,10 @@ roles it binds, and which test guards it.
   in a group that commits breaks the working tree of the group, and a review-merger whose `findings` omit a blocking
   finding ends a repeat with it open
 * **Binds**: the reviewer, the review-merger, every role that says `parallelizable: true`
-* **Guarded by**: `C25` of `tests/contracts.test.mjs`
+* **Guarded by**: `C25` of `tests/contracts.test.mjs`, which pins the requests and the labelled assertion of the
+  end-to-end
+  test, and that test, "the reviewers whose review is merged and the review-merger are told so in their prompts, no
+  other step" of `tests/agentrite-orchestrate.test.mjs`, which pins that the prompts carry them
 
 ## C26 The list of the instruction files
 
