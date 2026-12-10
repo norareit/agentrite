@@ -92,8 +92,9 @@ test('the root agentrite.json names the definition of this repository', () => {
 });
 
 // Unit 0137, R5. The installed command checks the definition before it resolves the unit, so a refusal for a
-// unit that does not exist is one for no fault of the definition.
-test('the installed release accepts the definition of this repository', (testContext) => {
+// unit that does not exist is one for no fault of the definition. Interim, unit 0149: the names of the repeats are
+// removed, which release 9.1.0 refuses, and the test is to check the definition as committed once the release reads them.
+test('the installed release accepts the definition of this repository without repeat names', (testContext) => {
   const release = installedRelease();
   const definition = join(temporaryDirectory(testContext, 'repository-own-files-'), 'definition.json');
   writeFileSync(definition, withoutNames(readFileSync(join(root, 'orchestrator.project.json'), 'utf-8')));

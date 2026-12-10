@@ -66,8 +66,9 @@ refusals of R5 are made by `parseOrchestrateArgs`, with the usage.
 - `tests/repository-own-files.test.mjs`, `tests/agentrite-init.test.mjs` and `tests/agentrite-run.test.mjs`: the
   definition read without names for the installed release, and the usage lines of the command
 - `tests/agentrite-definition.test.mjs`, `tests/package-documents.test.mjs`, `tests/workflows-document.test.mjs`,
-  `tests/agentrite-orchestrate.test.mjs`, `tests/agentrite-orchestrate-group.test.mjs`, `tests/agentrite-runs.test.mjs`
-  and `tests/contracts.test.mjs`: the tests below, and `name` in the repeats of the definitions that tests give a new
+  `tests/agentrite-orchestrate.test.mjs`, `tests/agentrite-orchestrate-group.test.mjs` and
+  `tests/agentrite-runs.test.mjs`:
+  the tests below, and `name` in the repeats of the definitions that tests give a new
   run
 
 ## Tasks
@@ -100,7 +101,7 @@ refusals of R5 are made by `parseOrchestrateArgs`, with the usage.
   without `--rounds` reruns its step as today (R1, R12, R11)
 - [x] Add `"name"` to every repeat of a definition that a test gives a new run of the command, as files written for
   `--definition` or as the project's definition, in `tests/agentrite-orchestrate.test.mjs`,
-  `tests/agentrite-orchestrate-group.test.mjs` and `tests/contracts.test.mjs`, a name of the form unique in its
+  `tests/agentrite-orchestrate-group.test.mjs`, a name of the form unique in its
   definition, as `review`. Leave the definitions given to `orchestrate()` directly, which are not parsed, and the
   `definition.json` that a test writes as a kept run, as they are, since R12 reads those (R1, R12)
 - [x] Commit point: the tests of part 1
@@ -241,8 +242,9 @@ refusals of R5 are made by `parseOrchestrateArgs`, with the usage.
 ## Verification
 
 - [x] `npm test` passes at each commit point of code, and at the commits of tests only the tests they add or change
-  fail. The test commit `fdd842de` holds a test file that does not load, a duplicate constant, which the commit after it
-  fixes
+  fail. The test commit `fdd842de` holds a test file that does not load, a duplicate constant, which `f89ba812` fixes,
+  so
+  `npm test` passes at the commit points of code from `f89ba812` on
 - [x] `node scripts/agentrite.mjs orchestrate` prints the usage with `--rounds`, and the definitions of the
   repository's root parse: `node -e` importing `parseDefinition` on `orchestrator.json` and
   `orchestrator.project.json`
