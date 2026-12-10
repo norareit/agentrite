@@ -16,5 +16,10 @@ timestamp: 2026-12-10T21:23:11Z
   statuses" of `COMMANDS.md`, and stated the usage the unit supports, as the specifier of 9.2.0 asks. Wrote `spec.md`.
   The status is `draft`
 - 2026-12-10T21:25:35Z [human] approved the spec. The status is `approved`
+- 2026-12-10T21:29:45Z [Claude Code, anthropic/claude-opus-5-5] as the planner, wrote `plan.md` against the tree of the
+  unit's branch. Read R2 as the only reading that works where git finds no commit that added an entry or cannot show
+  `spec.md` at it: that count of words is unknown and the unit has no growth. The plan reads the kinds from a list in
+  the command that a test holds equal to `roles/spec-reviewer.md`, and ends with a task that compares the command's
+  output with the baseline of the Context
 
 ## Amendments
