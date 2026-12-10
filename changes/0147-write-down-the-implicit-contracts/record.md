@@ -195,6 +195,12 @@ timestamp: 2026-12-09T23:39:59Z
   `S9`. Blocking findings: `S9`. The findings are in
   `.reviews/0147-write-down-the-implicit-contracts/review-2026-12-10T012728Z-openai-gpt-6.2-sol.md`. Did not verify the
   37 skipped tests.
+- 2026-12-10T01:40:13Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, accepted `S9` of the review of
+  `72547658`, as accepted by the definition of the orchestrator and not as a decision of the human, and proposed no
+  decline. A test of `tests/agentrite-orchestrate-group.test.mjs` that opens with `C25 of CONTRACTS.md` asserts that the
+  prompt of each step of a group holds the request of a group and that the prompt of the step after the group does not,
+  and the Guarded by field of C25 and the Files of `plan.md` name it. Removing the request of a group from the prompt
+  assembly of `scripts/agentrite.mjs` fails it with the label.
 - 2026-12-10T01:40:23Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, broke each thing that the guarded
   entries cover, one at a time, in a scratch copy of the tree, and ran the test of the entry (for C25 also the two
   end-to-end tests that name it). 165 runs over C1 to C11, C14 to C18, C20 to C22, C25, C26 and C30, of 164 distinct
@@ -225,5 +231,12 @@ timestamp: 2026-12-09T23:39:59Z
   findings, the section of roles/reviewer.md and the three sentences of SETUP.md. The runs with nothing broken passed.
   npm test on 5c11d984, but for plan.md: 2748 tests, 2711 passed, none failed, 37 skipped. npx agentrite wrap --check
   and npm run check-changes passed. The unit is handed over at in-progress
+- 2026-12-10T01:40:39Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, corrected the counts of the
+  previous entry, whose text of the runs against fab5522e is wrong where it says 111, 4 and 50. Of the 165 runs, 114
+  failed first at an assertion that names the entry, among them the 3 runs of C25 that failed at an end-to-end assertion
+  whose message names C25, 4 failed without naming it and 47 passed. One of the 47, the first line of the front matter
+  of a role file not the description, was run twice, so the passes are 46 distinct breaks and the runs 164 distinct
+  breaks. The runs of C11 that pass against fab5522e were first run after their assertions were written and were then
+  run against the tests of fab5522e as well, which is how they are counted here
 
 ## Amendments
