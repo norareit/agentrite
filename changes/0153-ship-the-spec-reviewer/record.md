@@ -16,5 +16,12 @@ timestamp: 2026-12-10T14:16:17Z
   `bc5dd817` as a full spec review. Returned `F1` through `F6` in
   `.reviews/0153-ship-the-spec-reviewer/spec-review-2026-12-10T142131Z-openai-gpt-6.2-sol.md`. Did not check dispatch or
   wrapper loading in a live harness.
+- 2026-12-10T14:42:41Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, went over the spec review's findings
+  with the human, who decided each, and revised `spec.md`. F1: this repository's specifier stays the installed
+  release's, recorded as a limitation that the unit does not change. F2: R6 places the spec-reviewer after the four
+  roles, and after the review-merger where `roles` holds it. F3: R6 no longer tells a project with a copy of its own to
+  switch or delete it, which is left to the project as a decision. F4: R9 is limited to the current documents, leaving
+  `changes/` and earlier sections of `CHANGELOG.md`. F5: R11 for `CONTRIBUTING.md` and R12 for the components diagram.
+  F6: the paths in the requirements are recorded as an exception. BTR1 is left out. The status stays `draft`
 
 ## Amendments
