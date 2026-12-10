@@ -33,5 +33,9 @@ timestamp: 2026-12-10T13:30:11Z
   the title only when it holds one agent, and that a tab of several agents shows each one's title. `F6`: R5 now has the
   documentation say that the command writes no title when it exits, so that the terminal keeps the title it has until
   something else changes it. The status is `draft`
+- 2026-12-10T15:02:16Z [OpenCode, openai/gpt-6.2-sol] as the spec-reviewer, reviewed `spec.md` and `record.md` at
+  `fc0db513` as a delta from `190cfd6e`. No findings. The review is in
+  `.reviews/0151-name-the-unit-in-the-terminal-title/spec-review-2026-12-10T150159Z-openai-gpt-6.2-sol.md`. Did not
+  check the live Herdr row, the cited OpenCode display example, or title behavior through the sandbox.
 
 ## Amendments
