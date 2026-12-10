@@ -16,7 +16,7 @@ import {
 } from '../scripts/agentrite-roles.mjs';
 import { installKit, KIT_SETTINGS } from './installed-kit.mjs';
 
-// The roles of the default file, which the kit's role files are for: the four it requires and the review-merger.
+// The roles of the default file, which the kit's role files are for: the four it requires, the review-merger and the spec-reviewer.
 const KIT_ROLE_NAMES = Object.keys(KIT_SETTINGS.roles);
 import { temporaryDirectory } from './temporary-directory.mjs';
 
@@ -455,7 +455,7 @@ test('isWrapperBody is false for another opening, another closing, another body 
 // R10 of unit 0127: every role file of the kit and of extra-roles says whether it is parallelizable.
 test('each role file of the kit and of extra-roles holds parallelizable, true for the reviewer alone', () => {
   const files = [...KIT_ROLE_NAMES.map((name) => `roles/${name}.md`), 'roles/review-merger.md'];
-  files.push('extra-roles/spec-reviewer.md', 'extra-roles/security-reviewer.md');
+  files.push('extra-roles/security-reviewer.md');
   for (const file of files) {
     const text = readFileSync(new URL(`../${file}`, import.meta.url), 'utf-8');
     const result = parseRoleFrontMatter(text);

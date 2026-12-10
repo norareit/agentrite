@@ -67,45 +67,45 @@ The texts the documents gain are decided here, so that the implementer writes th
 
 ### Part 1: the tests
 
-- [ ] In `tests/agentrite-init.test.mjs`, beside the tests of 0125 R19, test that `init claude opencode` with no
+- [x] In `tests/agentrite-init.test.mjs`, beside the tests of 0125 R19, test that `init claude opencode` with no
   `agentrite.json` writes `roles` with the keys `specifier`, `planner`, `implementer`, `reviewer`, `review-merger`
   and `spec-reviewer` in that order, `spec-reviewer` with the path `node_modules/agentrite/roles/spec-reviewer.md`,
   prints `wrote .claude/agents/spec-reviewer.md` and `wrote .opencode/agents/spec-reviewer.md`, and that the Claude
   Code wrapper opens its body with ``Read `node_modules/agentrite/roles/spec-reviewer.md` in`` (R3)
-- [ ] In `tests/agentrite-init.test.mjs`, test that a project whose `agentrite.json` is the default file without
+- [x] In `tests/agentrite-init.test.mjs`, test that a project whose `agentrite.json` is the default file without
   `spec-reviewer` is taken by `init` with no argument and by `refresh`, both exiting 0, that neither writes a wrapper
   of the spec-reviewer, and that `agentrite.json` is byte for byte as it was written after both (R4)
-- [ ] In `tests/agentrite-init.test.mjs`, add `spec-reviewer` after `review-merger` to the wrappers the tests of
+- [x] In `tests/agentrite-init.test.mjs`, add `spec-reviewer` after `review-merger` to the wrappers the tests of
   `init codex`, `init junie` and `init agy` expect (R3)
-- [ ] In `tests/agentrite-settings.test.mjs`, add the line
+- [x] In `tests/agentrite-settings.test.mjs`, add the line
   `"spec-reviewer": "node_modules/agentrite/roles/spec-reviewer.md"` after the review-merger's to the file `config`
   is expected to print, with the comma the review-merger's line then takes (R3)
-- [ ] In `tests/agentrite-refresh.test.mjs`, add `wrote .claude/agents/spec-reviewer.md` and
+- [x] In `tests/agentrite-refresh.test.mjs`, add `wrote .claude/agents/spec-reviewer.md` and
   `wrote .opencode/agents/spec-reviewer.md` after the lines of the review-merger to the lines the test near line 391
   expects, and to any other list of the default file's wrappers that the suite then shows to fail (R3)
-- [ ] In `tests/agentrite-instructions.test.mjs`, add to `DEFAULT_LIST`, after the review-merger's line, the line of
+- [x] In `tests/agentrite-instructions.test.mjs`, add to `DEFAULT_LIST`, after the review-merger's line, the line of
   the spec-reviewer in the same form, its link text and target `node_modules/agentrite/roles/spec-reviewer.md` and
   `../node_modules/agentrite/roles/spec-reviewer.md`, split across two strings as the review-merger's is (R3)
-- [ ] Write `tests/fixtures/claude-agents/spec-reviewer.md` and `tests/fixtures/opencode-agents/spec-reviewer.md` in
+- [x] Write `tests/fixtures/claude-agents/spec-reviewer.md` and `tests/fixtures/opencode-agents/spec-reviewer.md` in
   the form of the fixtures of the review-merger: the description of the spec-reviewer folded as the kit folds it, and
   the body that reads `node_modules/agentrite/roles/spec-reviewer.md`. Compare them with
   `.claude/agents/spec-reviewer.md` and `.opencode/agents/spec-reviewer.md` of this repository, which differ only in
   the path and its wrapping (R3)
-- [ ] In `tests/agentrite-roles.test.mjs`, say in the comment on `KIT_ROLE_NAMES` that the default file holds the four
+- [x] In `tests/agentrite-roles.test.mjs`, say in the comment on `KIT_ROLE_NAMES` that the default file holds the four
   roles it requires, the review-merger and the spec-reviewer, and in the test of `parallelizable` push only
   `extra-roles/security-reviewer.md` after the files of `KIT_ROLE_NAMES` (R1)
-- [ ] In `tests/repository-own-files.test.mjs`, beside the test that the package leaves `extra-roles` out, test that
+- [x] In `tests/repository-own-files.test.mjs`, beside the test that the package leaves `extra-roles` out, test that
   `roles/spec-reviewer.md` exists, that `files` of `package.json` holds `roles`, and that `extra-roles/` holds
   `security-reviewer.md` and no other file (R1)
-- [ ] In `tests/repository-own-files.test.mjs`, test that every link of every file under `roles/`, read with
+- [x] In `tests/repository-own-files.test.mjs`, test that every link of every file under `roles/`, read with
   `markdownLinks` of `tests/document-links.mjs`, that is not an address and not an anchor alone, resolves from
   `roles/` to a file that exists and that `files` of `package.json` ships, by an entry equal to the path or to a
   directory that holds it (R2)
-- [ ] In `tests/repository-own-files.test.mjs`, in the test of the installed release's roles, expect
+- [x] In `tests/repository-own-files.test.mjs`, in the test of the installed release's roles, expect
   `roles/spec-reviewer.md` as the path of `roles[5]`, and name the test after what it checks, the spec reviewer
   naming the working tree's file (R10)
-- [ ] Run `npm test`, and see that the tests failing are only the ones this part added or changed
-- [ ] Commit the tests of part 1
+- [x] Run `npm test`, and see that the tests failing are only the ones this part added or changed
+- [x] Commit the tests of part 1
 
 ### Part 2: the role and the default file
 
@@ -184,7 +184,7 @@ The texts the documents gain are decided here, so that the implementer writes th
 
 ## Commit Points
 
-- [ ] The tests of part 1, before the code they cover
+- [x] The tests of part 1, before the code they cover
 - [ ] The role file, the default file and this repository's settings and wrappers of part 2
 - [ ] The documents of part 3
 - [ ] The diagram's source of part 4

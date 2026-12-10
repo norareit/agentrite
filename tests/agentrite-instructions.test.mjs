@@ -463,6 +463,8 @@ const DEFAULT_LIST = [
   '* reviewer: [`node_modules/agentrite/roles/reviewer.md`](../node_modules/agentrite/roles/reviewer.md)',
   '* review-merger: [`node_modules/agentrite/roles/review-merger.md`]' +
     '(../node_modules/agentrite/roles/review-merger.md)',
+  '* spec-reviewer: [`node_modules/agentrite/roles/spec-reviewer.md`]' +
+    '(../node_modules/agentrite/roles/spec-reviewer.md)',
   '',
 ].join('\n');
 

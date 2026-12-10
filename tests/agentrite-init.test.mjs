@@ -1107,6 +1107,47 @@ test('a project whose agentrite.json has no review-merger is taken by init and b
   assert.ok(!exists(join(base, '.claude/agents/review-merger.md')));
 });
 
+// 0153 R3
+test('init with no agentrite.json writes the spec-reviewer into roles after the review-merger, with its wrappers', (t) => {
+  const { run, read } = project(t);
+
+  const result = run('init', 'claude', 'opencode');
+
+  assert.equal(result.status, 0, result.stderr);
+  const { roles } = JSON.parse(read('agentrite.json'));
+  assert.deepEqual(Object.keys(roles), [
+    'specifier',
+    'planner',
+    'implementer',
+    'reviewer',
+    'review-merger',
+    'spec-reviewer',
+  ]);
+  assert.equal(roles['spec-reviewer'], 'node_modules/agentrite/roles/spec-reviewer.md');
+  const lines = linesOf(result);
+  assert.ok(lines.includes('wrote .claude/agents/spec-reviewer.md'), result.stdout);
+  assert.ok(lines.includes('wrote .opencode/agents/spec-reviewer.md'), result.stdout);
+  const wrapper = read('.claude/agents/spec-reviewer.md');
+  assert.match(wrapper, /^Read `node_modules\/agentrite\/roles\/spec-reviewer\.md` in/m);
+});
+
+// 0153 R4
+test('a project whose agentrite.json has no spec-reviewer is taken by init and by refresh, and left as it was', (t) => {
+  const { base, run } = project(t);
+  const settings = JSON.parse(SETTINGS_TEMPLATE);
+  delete settings.roles['spec-reviewer'];
+  const written = `${JSON.stringify(settings, null, 2)}\n`;
+  writeFileSync(join(base, 'agentrite.json'), written);
+
+  const init = run('init');
+  const refresh = run('refresh');
+
+  assert.equal(init.status, 0, init.stderr);
+  assert.equal(refresh.status, 0, refresh.stderr);
+  assert.ok(!exists(join(base, '.claude/agents/spec-reviewer.md')));
+  assert.equal(readFileSync(join(base, 'agentrite.json'), 'utf8'), written);
+});
+
 // R8
 test('init prints the file it wrote after its notices, and the notice of the default branch last', (testContext) => {
   const { base, run, read } = project(testContext);
@@ -2364,7 +2405,7 @@ test('init of a project of codex writes its wrappers and .codex/config.toml, and
   const wrappers = plannedFiles(['codex'], KIT_ROLES);
   assert.deepEqual(
     wrappers.map((file) => file.path),
-    ['specifier', 'planner', 'implementer', 'reviewer', 'review-merger'].map((name) => `.codex/agents/${name}.toml`),
+    ['specifier', 'planner', 'implementer', 'reviewer', 'review-merger', 'spec-reviewer'].map((name) => `.codex/agents/${name}.toml`),
   );
   for (const file of wrappers) {
     assert.equal(read(file.path), file.content, file.path);
@@ -2412,7 +2453,7 @@ test('init of a project of junie writes its wrappers and .junie/AGENTS.md, and p
   const wrappers = plannedFiles(['junie'], KIT_ROLES);
   assert.deepEqual(
     wrappers.map((file) => file.path),
-    ['specifier', 'planner', 'implementer', 'reviewer', 'review-merger'].map((name) => `.junie/agents/${name}.md`),
+    ['specifier', 'planner', 'implementer', 'reviewer', 'review-merger', 'spec-reviewer'].map((name) => `.junie/agents/${name}.md`),
   );
   for (const file of wrappers) {
     assert.equal(read(file.path), file.content, file.path);
@@ -2461,7 +2502,7 @@ test('init of a project of agy writes its wrappers and .agents/AGENTS.md, and pr
   const wrappers = plannedFiles(['agy'], KIT_ROLES);
   assert.deepEqual(
     wrappers.map((file) => file.path),
-    ['specifier', 'planner', 'implementer', 'reviewer', 'review-merger'].map((name) => `.agents/agents/${name}.md`),
+    ['specifier', 'planner', 'implementer', 'reviewer', 'review-merger', 'spec-reviewer'].map((name) => `.agents/agents/${name}.md`),
   );
   for (const file of wrappers) {
     assert.equal(read(file.path), file.content, file.path);

@@ -389,11 +389,13 @@ test(
       'refreshed .claude/agents/implementer.md',
       'up to date .claude/agents/reviewer.md',
       'wrote .claude/agents/review-merger.md',
+      'wrote .claude/agents/spec-reviewer.md',
       'wrote .opencode/agents/specifier.md',
       'refreshed .opencode/agents/planner.md',
       'refreshed .opencode/agents/implementer.md',
       'up to date .opencode/agents/reviewer.md',
       'wrote .opencode/agents/review-merger.md',
+      'wrote .opencode/agents/spec-reviewer.md',
       `wrote ${LIST}`,
       'up to date sandbox.sh',
     ]);

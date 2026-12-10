@@ -15,7 +15,7 @@ import {
   utimesSync,
   writeFileSync,
 } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { dirname, join, relative } from 'node:path';
 import { test } from 'node:test';
 import {
   APPROVED,
@@ -27,6 +27,7 @@ import {
   opencodePrinted,
   responseOf,
 } from './orchestrate-project.mjs';
+import { markdownLinks } from './document-links.mjs';
 import { temporaryDirectory } from './temporary-directory.mjs';
 
 const root = join(import.meta.dirname, '..');
@@ -208,8 +209,30 @@ test('the package leaves extra-roles out', () => {
   assert.deepEqual(shipped, []);
 });
 
-// Unit 0067, R1 and R3; unit 0086, R2; unit 0137, R4
-test('the installed release lists the spec reviewer and the security reviewer after the five roles of the kit', () => {
+// Unit 0153, R1
+test('the package ships roles/spec-reviewer.md, and extra-roles holds the security reviewer alone', () => {
+  assert.ok(existsSync(join(root, 'roles/spec-reviewer.md')));
+  assert.ok(packageJson.files.includes('roles'));
+  assert.deepEqual(readdirSync(join(root, 'extra-roles')), ['security-reviewer.md']);
+});
+
+// Unit 0153, R2
+test('every link of a role file of the kit leads to a file the package ships', () => {
+  const shipsPath = (path) =>
+    packageJson.files.some((entry) => path === entry || path.startsWith(`${entry.replace(/\/$/, '')}/`));
+  for (const name of readdirSync(join(root, 'roles'))) {
+    const text = readFileSync(join(root, 'roles', name), 'utf-8');
+    for (const { target } of markdownLinks(text)) {
+      if (/^[a-z][a-z0-9+.-]*:/i.test(target) || target.startsWith('#')) continue;
+      const path = relative(root, join(root, 'roles', target.split('#')[0]));
+      assert.ok(existsSync(join(root, path)), `roles/${name} links to ${target}, which does not exist`);
+      assert.ok(shipsPath(path), `roles/${name} links to ${path}, which the package does not ship`);
+    }
+  }
+});
+
+// Unit 0067, R1 and R3; unit 0086, R2; unit 0137, R4; unit 0153, R10
+test('the installed release lists the spec reviewer, naming the working tree file, and the security reviewer', () => {
   const release = installedRelease();
   const output = execFileSync(process.execPath, [join(release, 'scripts', 'agentrite.mjs'), 'roles', '--json'], {
     cwd: root,
@@ -221,7 +244,7 @@ test('the installed release lists the spec reviewer and the security reviewer af
     ['specifier', 'planner', 'implementer', 'reviewer', 'review-merger', 'spec-reviewer', 'security-reviewer'],
   );
   assert.equal(roles[4].path, 'node_modules/agentrite/roles/review-merger.md');
-  assert.equal(roles[5].path, 'extra-roles/spec-reviewer.md');
+  assert.equal(roles[5].path, 'roles/spec-reviewer.md');
   assert.equal(roles.at(-1).path, 'extra-roles/security-reviewer.md');
   assert.notEqual(roles.at(-1).description, '');
 });
