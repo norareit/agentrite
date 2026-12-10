@@ -160,5 +160,10 @@ timestamp: 2026-12-10T10:33:03Z
   `dca3e5125531a7d29b7193ca549366be6d376cb7`. Returned `C1`. The findings are in
   `.reviews/0149-overrule-the-rounds-of-a-repeat/review-2026-12-10T141507Z-openai-gpt-6.2-sol.md`. Did not verify the
   run with real harnesses on the host or in the sandbox.
+- 2026-12-10T14:16:26Z [Junie, google/gemini-4-neon] as the reviewer, reviewed the unit at `f511a813` for merging as a
+  delta review from `dca3e512`. No findings. The review is in
+  `.reviews/0149-overrule-the-rounds-of-a-repeat/review-2026-12-10T141606Z-google-gemini-4-neon.md`. Did not verify
+  running the orchestrator with real harnesses on the host or in the sandbox, or the 37 skipped Docker/host-dependent
+  tests
 
 ## Amendments
