@@ -69,6 +69,8 @@ The tests, which fail until the code below is written:
 - [x] Test that printable text is kept as it is: the JavaScript string `'0081-export · reviewer é \u{1f600} \\x1b'`,
   whose last four characters are a backslash, `x`, `1` and `b`, gives itself between the opening and the closing (R3,
   R6)
+- [x] Test that `titleSequence('a\x1b\t\nb\x9c\x7fc')` writes out every control character of a title that holds
+  several, so that a pattern without the `g` flag fails it (R3, R6). Added on the review of `8405a567`
 - [x] In `tests/agentrite-orchestrate.test.mjs`, import `terminalTitle` and test, beside the test of `statusTitle`,
   that `terminalTitle(statusTitle('0081-export', 'opus'), 'reviewer')` is `'0081-export--opus · reviewer'` and
   `terminalTitle(statusTitle('0081-export', null), 'planner')` is `'0081-export · planner'` (R2, R6, R7)
