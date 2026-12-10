@@ -37,5 +37,10 @@ timestamp: 2026-12-10T14:16:17Z
   `.reviews/0153-ship-the-spec-reviewer/spec-review-2026-12-10T145144Z-openai-gpt-6.2-sol.md`. Did not check dispatch or
   wrapper loading in a live harness.
 - 2026-12-10T14:54:27Z [human] approved the spec. The status is `approved`
+- 2026-12-10T16:15:13Z [Claude Code, anthropic/claude-opus-5-5] as the planner, wrote `plan.md` against the tree at
+  `69ce72eb`: the tests first, then the move of the role file to `roles/spec-reviewer.md` with its links and the default
+  file, then the documents, then the components diagram. Every requirement R1 to R12 is traced to a task. The SVG of the
+  diagram needs `npm run diagrams` on the host, so in the sandbox its task stays open for the human, as in unit 0130.
+  The status stays `approved`
 
 ## Amendments
