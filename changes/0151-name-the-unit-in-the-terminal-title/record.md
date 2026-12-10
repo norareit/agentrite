@@ -113,5 +113,9 @@ timestamp: 2026-12-10T13:30:11Z
   merging as a delta review from `022b1b86`. No findings. The review is in
   `.reviews/0151-name-the-unit-in-the-terminal-title/review-2026-12-10T160206Z-anthropic-claude-fable-5-2.md`. Did not
   verify the title in a live row of the Herdr desktop app, nor anything on an operating system other than Linux
+- 2026-12-10T16:02:20Z [OpenCode, openai/gpt-6.2-sol] as the reviewer, reviewed the unit at `640679ed` for merging as a
+  delta review from `022b1b86`. No findings. The review is in
+  `.reviews/0151-name-the-unit-in-the-terminal-title/review-2026-12-10T160205Z-openai-gpt-6.2-sol.md`. Did not verify
+  the display in live Herdr.
 
 ## Amendments
