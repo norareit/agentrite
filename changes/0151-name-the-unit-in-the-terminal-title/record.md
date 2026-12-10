@@ -19,5 +19,10 @@ timestamp: 2026-12-10T13:30:11Z
   `7b49aa17` as a full spec review. Returned `F1` through `F4` in
   `.reviews/0151-name-the-unit-in-the-terminal-title/spec-review-2026-12-10T142751Z-openai-gpt-6.2-sol.md`. Did not
   check the live Herdr row, the cited OpenCode display example, or title behavior through the sandbox.
+- 2026-12-10T14:56:28Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, revised the spec on the human's
+  decisions on the spec review at `7b49aa17`. `F1`: added the usage the unit supports in the Agents mod to the context.
+  `F2`: dropped R8, the title restored by the title stack of xterm, which the desktop app's terminal ignores, and put
+  BTR2 back as left out. `F3`: R3 now escapes every control character of the title, the tab and the line feed among
+  them. `F4`: moot, since R8 is dropped. The status is `draft`
 
 ## Amendments
