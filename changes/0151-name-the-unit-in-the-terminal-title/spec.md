@@ -62,9 +62,9 @@ the terminal's title, and its row reads `OC | Unit 015...`.
 ## Beyond the request
 
 1. The role of the step that runs in the title, after the unit, as `0081-export · reviewer`. Cost: the form of a second
-   part of the title, its documentation and tests. Without it the row tells the
-   runs apart by their units, and the step is seen in the pane, which shows the line before each step
+   part of the title, its documentation and tests. Without it the row tells the runs apart by their units, and the step
+   is seen in the pane, which shows the line before each step
 2. The title the terminal had before the run restored when the command exits, by the title stack of xterm, `CSI 22;2 t`
-   before the first title and `CSI 23;2 t` at every exit, a signal among them. Cost: two sequences on every path
-   that ends the command, and tests of them, on terminals not all of which keep a stack. Without it the title stays the
+   before the first title and `CSI 23;2 t` at every exit, a signal among them. Cost: two sequences on every path that
+   ends the command, and tests of them, on terminals not all of which keep a stack. Without it the title stays the
    unit's until the shell sets another, which a shell that sets one at each prompt does at once
