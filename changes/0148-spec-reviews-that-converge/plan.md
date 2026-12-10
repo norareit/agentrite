@@ -112,7 +112,5 @@ thing said once, no reason that does not guide how the rule is applied.
 
 - [x] `feature-0148 Plan spec reviews that converge`: this plan and the planner's log entry, already made by the
   planner. The unit adds no test, so there is no commit of tests
-- [x] `feature-0148 Narrow what the spec-reviewer reports`: `extra-roles/spec-reviewer.md`, its lines in
-  `CONTRACTS.md`, and the record's entries for it
-- [x] `feature-0148 Have the specifier state the supported usage`: `roles/specifier.md`, its lines in
-  `CONTRACTS.md`, and the record's entries for it
+- [x] `feature-0148 Narrow what the spec-reviewer reports and have the specifier state the supported usage`: both role
+  files, their lines in `CONTRACTS.md`, and the record's entries for them, in one commit

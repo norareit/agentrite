@@ -389,12 +389,11 @@ roles it binds, and which test guards it.
 * **Written by, relied on by**: written by the spec-reviewer. Read by the specifier and the human for the labels, and by
   the next spec-reviewer, which takes the commit of the last entry as the base of a delta review and reads from it
   whether it reviewed fully or as a delta, to choose the kinds of finding the review makes
-* **Stated at**: `extra-roles/spec-reviewer.md` 81 and 111 to 127 for the labels and the delta, and 129 to 142 for the
+* **Stated at**: `extra-roles/spec-reviewer.md` 81 and 111 to 127 for the labels and the delta, and 129 to 143 for the
   entry. No code reads them
 * **Breaks**: an entry without the commit leaves the next review without a base, an entry that does not say whether it
-  reviewed
-  fully or as a delta leaves it without the kinds it reviews for, and a relabelled finding is not found
-  again by the human's decision
+  reviewed fully or as a delta leaves it without the kinds it reviews for, and a relabelled finding is not found again
+  by the human's decision
 * **Binds**: the spec-reviewer, the specifier
 * **Guarded by**: no test: no code reads or writes the labels or the entry
 
