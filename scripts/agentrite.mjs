@@ -113,6 +113,7 @@ import {
   groupResume,
   groupState,
   isSession,
+  nextRoundPosition,
   openingLine,
   plainOutput,
   timedItems,
@@ -120,6 +121,7 @@ import {
   ORCHESTRATE_FORM,
   parseOrchestrateArgs,
   resumePosition,
+  roundLimit,
   runName,
   SESSION_WORDS,
   stepEntry,
@@ -2700,7 +2702,8 @@ function runGrouped(root, args, timeoutMinutes, wholeLines, grouped, line) {
 
 /**
  * Runs one step as `agentrite run` of this file, headless, in a process group of its own, with the step's prompt and
- * the request of its outcome, for the rerun of a resume with the human's `words` between them, or for an ask again
+ * the request of its outcome, for the rerun of a resume with the human's `words` between them, for a step of the round
+ * a resume opens the `words` when given, or for an ask again
  * the request of an ask again alone, and gives how its harness ended, its final response, its session, whether it
  * ran past its time limit, the tool calls its harness refused for lack of permission and the errors it reported that
  * ended the step. The harness's standard
@@ -2719,7 +2722,7 @@ function runGrouped(root, args, timeoutMinutes, wholeLines, grouped, line) {
  * @returns {Promise<import('./agentrite-orchestrate.mjs').Result>}
  */
 async function runStep(root, directory, skipPermissions, words, planned, grouped, follow) {
-  const { step, round, session, asked, rerun, merged } = planned;
+  const { step, round, session, asked, rerun, opens, merged } = planned;
   const { headless } = harnessNamed(step.harness);
   const start = headless.arguments(session);
   const own = step.prompt === undefined ? [] : [step.prompt];
@@ -2728,7 +2731,8 @@ async function runStep(root, directory, skipPermissions, words, planned, grouped
     ...(merged ? [MERGED_REVIEW_REQUEST] : []),
     ...(step.role === REVIEW_MERGER ? [MERGER_FINDINGS_REQUEST] : []),
   ];
-  const resumed = rerun ? [resumeWords(words)] : [];
+  // A step of the round a resume opens is told no sentence of a resume, which says the run stopped at it.
+  const resumed = rerun ? [resumeWords(words)] : opens && words !== undefined ? [words] : [];
   const given = [...own, ...merging, ...resumed, outcomeRequest(round)].join('\n\n');
   // An ask again continues the session of a step that was given its prompt already, and asks for its outcome alone.
   const prompt = asked ? askAgainRequest(round) : given;
@@ -2809,6 +2813,7 @@ function passSignalsOn(running, ended) {
  *   path: string,
  *   text: string,
  *   definition: import('./agentrite-definition.mjs').Definition,
+ *   rounds: import('./agentrite-orchestrate.mjs').Rounds,
  *   from: import('./agentrite-orchestrate.mjs').Position | undefined,
  *   sessions: { role: string, harness: string, model?: string, session: string }[],
  *   resumes: string | null,
@@ -2823,7 +2828,7 @@ function passSignalsOn(running, ended) {
  * @param {ReturnType<typeof parseOrchestrateArgs>} parsed
  * @returns {Prepared}
  */
-function prepareRun(root, { unit, definition: given }) {
+function prepareRun(root, { unit, definition: given, rounds }) {
   const settings = readSettings(root);
   const { path, text, definition } = readDefinition(root, given, settings);
   const directory = resolveUnit(unit, changeDirectories(root));
@@ -2832,17 +2837,46 @@ function prepareRun(root, { unit, definition: given }) {
   // The branch is read once, before anything is written: the run's directory holds the variant in its name and
   // `state.json` the branch, and neither follows a branch checked out later.
   const branch = checkedOutBranch(root);
+  checkRounds(definition, path, rounds, {});
   return {
     directory,
     branch,
     path,
     text,
     definition,
+    rounds,
     from: undefined,
     sessions: [],
     resumes: null,
     opening: undefined,
   };
+}
+
+/**
+ * Throws for the first name of `given`, the round limits of `--rounds`, that no repeat of the definition at `path`
+ * holds, naming it and the names of the repeats, and for the first count that is not greater than the current limit of
+ * its repeat, `current` for the names it holds and else its `times`.
+ *
+ * @param {import('./agentrite-definition.mjs').Definition} definition
+ * @param {string} path
+ * @param {import('./agentrite-orchestrate.mjs').Rounds} given
+ * @param {import('./agentrite-orchestrate.mjs').Rounds} current
+ */
+function checkRounds(definition, path, given, current) {
+  const repeats = definition.steps.flatMap((item) => ('repeat' in item ? [item.repeat] : []));
+  const names = repeats.flatMap(({ name }) => (name === undefined ? [] : [name]));
+  for (const [name, count] of Object.entries(given)) {
+    const repeat = repeats.find((candidate) => candidate.name === name);
+    if (repeat === undefined) {
+      const held = names.length === 0 ? 'holds no repeat with a name' : `holds the repeats ${names.join(', ')}`;
+      throw new Error(`--rounds names the repeat ${name}, and the definition ${path} ${held}`);
+    }
+    const limit = roundLimit(repeat, current);
+    if (count <= limit) {
+      const gives = `--rounds gives the repeat ${name} ${count} rounds`;
+      throw new Error(`${gives}, and its limit is ${limit}. It must be greater`);
+    }
+  }
 }
 
 const DEFINITION_WITH_RESUME =
@@ -2953,6 +2987,50 @@ function groupResumeOf(root, directory, state, definition) {
 }
 
 /**
+ * The round `round` of the item `item` with the limit the resume runs the repeat under, which `rounds` holds in the
+ * place of the `of` the stopped run wrote, or `round` for a step outside a repeat.
+ *
+ * @param {import('./agentrite-definition.mjs').Definition} definition
+ * @param {number} item
+ * @param {{ at: number, of: number } | null | undefined} round
+ * @param {import('./agentrite-orchestrate.mjs').Rounds} rounds
+ * @returns {{ at: number, of: number } | undefined}
+ */
+function limitedRound(definition, item, round, rounds) {
+  const entry = definition.steps[item];
+  if (round === undefined || round === null || !('repeat' in entry)) return round ?? undefined;
+  return { at: round.at, of: roundLimit(entry.repeat, rounds) };
+}
+
+/**
+ * What a resume of a run that stopped because its repeat ran out starts with when `--rounds` raised that repeat: the
+ * position of the round after the one the run stopped in, and the steps of its first item for the opening line. It is
+ * `undefined` for any other resume.
+ *
+ * @param {import('./agentrite-definition.mjs').Definition} definition
+ * @param {import('./agentrite-runs.mjs').RunState} state
+ * @param {import('./agentrite-orchestrate.mjs').GroupResume | undefined} group
+ * @param {import('./agentrite-orchestrate.mjs').Rounds} raised what `--rounds` gave
+ * @param {import('./agentrite-orchestrate.mjs').Rounds} rounds the limits the resume runs under
+ * @returns {{
+ *   from: import('./agentrite-orchestrate.mjs').Position,
+ *   starts: Pick<import('./agentrite-orchestrate.mjs').Planned, 'number' | 'round' | 'step'>[],
+ * } | undefined}
+ */
+function openedRound(definition, state, group, raised, rounds) {
+  const { at } = state;
+  if (at === null || state.ended?.ranOut !== true) return undefined;
+  const entry = definition.steps[at.item];
+  if (!('repeat' in entry) || entry.repeat.name === undefined || !Object.hasOwn(raised, entry.repeat.name)) {
+    return undefined;
+  }
+  const from = nextRoundPosition(at, state.sessions, group, rounds[entry.repeat.name]);
+  const first = entry.repeat.steps[0];
+  const steps = 'parallel' in first ? first.parallel.steps : [first];
+  return { from, starts: steps.map((step, place) => ({ number: from.number + place, round: from.round, step })) };
+}
+
+/**
  * Prepares the resume of the latest run of the unit on the variant of the branch checked out, which must have
  * stopped for the human, refusing what a resume refuses, and writing nothing. The resume runs the stopped run's
  * definition from the step that stopped it, with its sessions.
@@ -2961,7 +3039,7 @@ function groupResumeOf(root, directory, state, definition) {
  * @param {ReturnType<typeof parseOrchestrateArgs>} parsed
  * @returns {Prepared}
  */
-function prepareResume(root, { unit, definition: given }) {
+function prepareResume(root, { unit, definition: given, rounds: raised }) {
   const settings = readSettings(root);
   if (settings.orchestrator === false) throw new Error(OPTED_OUT);
   if (given !== undefined) throw new Error(DEFINITION_WITH_RESUME);
@@ -3003,32 +3081,38 @@ function prepareResume(root, { unit, definition: given }) {
     throw new Error(`the latest run, ${run}/, is ${runState}: ${detail}\n${RESUME_TAKES}`);
   }
   checkRunBranch(run, state.branch ?? null, branch);
+  const kept = state.rounds ?? {};
+  checkRounds(definition, state.definition, raised, kept);
+  const rounds = { ...kept, ...raised };
   const resumedGroup = groupResumeOf(root, directory, state, definition);
+  const prepared = { directory, branch, path: state.definition, text: texts.definition, definition, rounds };
+  const opened = openedRound(definition, state, resumedGroup?.resume, raised, rounds);
+  if (opened !== undefined) {
+    const { from, starts } = opened;
+    return { ...prepared, from, sessions: state.sessions, resumes: name, opening: openingLine(run, starts) };
+  }
   if (resumedGroup !== undefined) {
+    const reruns = resumedGroup.reruns.map((rerun) => ({
+      ...rerun,
+      round: limitedRound(definition, state.at.item, rerun.round, rounds),
+    }));
     return {
-      directory,
-      branch,
-      path: state.definition,
-      text: texts.definition,
-      definition,
+      ...prepared,
       from: resumePosition({ ...state.at, asked: false }, state.sessions, resumedGroup.resume),
       sessions: state.sessions,
       resumes: name,
-      opening: openingLine(run, resumedGroup.reruns),
+      opening: openingLine(run, reruns),
     };
   }
-  const asked = isAskAgain(definition, state.at, step.role, readdirSync(resolve(root, run)));
+  const asked = isAskAgain(definition, kept, state.at, step.role, readdirSync(resolve(root, run)));
   const from = resumePosition({ ...state.at, asked }, state.sessions);
+  const round = limitedRound(definition, state.at.item, from.round, rounds);
   return {
-    directory,
-    branch,
-    path: state.definition,
-    text: texts.definition,
-    definition,
+    ...prepared,
     from,
     sessions: state.sessions,
     resumes: name,
-    opening: openingLine(run, { number: from.number, round: from.round, step }),
+    opening: openingLine(run, { number: from.number, round, step }),
   };
 }
 
@@ -3147,7 +3231,7 @@ function commitsSince(root, since) {
  * @returns {Promise<number>}
  */
 async function runPrepared(root, prepared, { skipPermissions, follow, prompt: words }) {
-  const { directory, branch, path, text, definition, from, resumes, opening } = prepared;
+  const { directory, branch, path, text, definition, rounds, from, resumes, opening } = prepared;
   const runDirectory = makeRunDirectory(root, directory, variantOf(branch));
   const records = recordDirectory(process.env, homedir());
   const record = join(records, recordName(realpathSync(resolve(root, runDirectory))));
@@ -3188,7 +3272,7 @@ async function runPrepared(root, prepared, { skipPermissions, follow, prompt: wo
     writeWhole(resolve(root, runDirectory, name), content, WRITE_FILES);
   };
   const fileOf = (/** @type {import('./agentrite-orchestrate.mjs').Planned} */ planned, /** @type {string} */ kind) =>
-    stepFileName(definition, planned.number, planned.step.role, kind);
+    stepFileName(definition, rounds, planned.number, planned.step.role, kind);
   const sessions = prepared.sessions.map((session) => ({ ...session }));
   /** @type {object | null} */ let at = null;
   /** @type {import('./agentrite-orchestrate.mjs').StepEntry[]} */ const steps = [];
@@ -3205,6 +3289,7 @@ async function runPrepared(root, prepared, { skipPermissions, follow, prompt: wo
     const held = {
       unit: directory,
       definition: path,
+      rounds,
       branch,
       resumes,
       at,
@@ -3327,12 +3412,12 @@ async function runPrepared(root, prepared, { skipPermissions, follow, prompt: wo
         output.ended(stepLine(planned, entry), planned.grouped);
       },
     };
-    const { ran, end, unfixed } = await orchestrate(definition, effects, from);
+    const { ran, end, unfixed } = await orchestrate(definition, effects, from, rounds);
     if (failure !== undefined) throw failure;
     const status = exitStatus(end);
     stopHeartbeat();
     group = groupState(ran, end, groupStart?.head ?? null);
-    writeState({ status, line: endLine(end), error: endError(end) });
+    writeState({ status, line: endLine(end), error: endError(end), ranOut: end.kind === 'ran-out' });
     reportStatus(endState(end), endLine(end));
     const last = /** @type {number} */ (ran.at(-1)?.planned.number);
     const stopped = end.kind === 'complete' ? last : end.ran.planned.number;

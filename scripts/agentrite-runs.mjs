@@ -1,9 +1,10 @@
 import { parseArgs } from 'node:util';
-import { parseDefinition } from './agentrite-definition.mjs';
+import { NAME_PATTERN, NAME_WORDS, parseDefinition } from './agentrite-definition.mjs';
 import { isObject, jsonFault, jsonKeyFault, jsonPath, shownValue } from './agentrite-json.mjs';
 import {
   INSTANT_PATTERN,
   oneLine,
+  roundLimit,
   stepFileName,
   stepHead,
   stepKeys,
@@ -12,6 +13,8 @@ import {
 import { readOutcomeText } from './agentrite-outcome.mjs';
 import { optionError } from './agentrite-run.mjs';
 import { DEFAULT_LIMIT, limitError, numberError } from './agentrite-units.mjs';
+
+/** @typedef {import('./agentrite-orchestrate.mjs').Rounds} Rounds */
 
 /** How `runs` is run, on one line. */
 export const RUNS_FORM = 'usage: agentrite runs [<number>] [--limit <count>] [--json]';
@@ -216,8 +219,8 @@ const SESSION_PLACE = {
 };
 const ENDED_PLACE = {
   name: 'ended',
-  keys: ['status', 'line', 'error'],
-  holds: 'ended holds status, line and error',
+  keys: ['status', 'line', 'error', 'ranOut'],
+  holds: 'ended holds status, line, error and ranOut',
 };
 const STEP_PLACE = {
   name: 'a step of steps',
@@ -226,8 +229,23 @@ const STEP_PLACE = {
 };
 const STATE_PLACE = {
   name: 'state.json',
-  keys: ['unit', 'definition', 'branch', 'resumes', 'at', 'running', 'steps', 'warnings', 'group', 'sessions', 'ended'],
-  holds: 'state.json holds unit, definition, branch, resumes, at, running, steps, warnings, group, sessions and ended',
+  keys: [
+    'unit',
+    'definition',
+    'rounds',
+    'branch',
+    'resumes',
+    'at',
+    'running',
+    'steps',
+    'warnings',
+    'group',
+    'sessions',
+    'ended',
+  ],
+  holds:
+    'state.json holds unit, definition, rounds, branch, resumes, at, running, steps, warnings, group, sessions and ' +
+    'ended',
 };
 
 /**
@@ -432,7 +450,28 @@ function endedFault(value, path) {
       error === undefined
         ? undefined
         : valueFault(errorPath, error, (given) => given === null || typeof given === 'string', 'a string or null'),
+    ranOut: (ranOut, ranOutPath) =>
+      ranOut === undefined ? undefined : valueFault(ranOutPath, ranOut, isBoolean, 'true or false'),
   });
+}
+
+const NAME_FORM = new RegExp(`^${NAME_PATTERN}$`);
+
+/**
+ * @param {unknown} value
+ * @param {string} path
+ * @returns {string | undefined}
+ */
+function roundsFault(value, path) {
+  if (value === undefined) return undefined;
+  if (!isObject(value)) return jsonFault(path, value, 'an object from the name of a repeat to its rounds');
+  for (const [name, count] of Object.entries(value)) {
+    const countPath = jsonPath(path, name);
+    if (!NAME_FORM.test(name)) return jsonFault(countPath, count, `a key of ${NAME_WORDS}, the name of a repeat`);
+    const fault = countAt(1)(count, countPath);
+    if (fault !== undefined) return fault;
+  }
+  return undefined;
 }
 
 /**
@@ -440,7 +479,8 @@ function endedFault(value, path) {
  * that is missing is no fault, since a run from before unit 0081 has none, and neither is a `resumes` or an `asked` of
  * `at` that is missing, since a run from before unit 0089 has neither, nor an `error` of `ended`, since an end from
  * before unit 0110 has none, nor a `running`, a `warnings`, a `group` or a `place` of `at`, since a run from before
- * groups has none, nor a `steps`, since a run from before unit 0142 has none.
+ * groups has none, nor a `steps`, since a run from before unit 0142 has none, nor a `rounds` or a `ranOut` of
+ * `ended`, since a run from before unit 0149 has neither.
  *
  * @param {unknown} state
  * @returns {string | undefined}
@@ -449,6 +489,7 @@ function stateFault(state) {
   return objectFault(state, '', STATE_PLACE, {
     unit: filledAt,
     definition: filledAt,
+    rounds: roundsFault,
     branch: nullableFilledAt,
     resumes: resumesFault,
     at: atFault,
@@ -488,14 +529,15 @@ function parseState(text, file) {
  * has no `place`, which is read as `null`.
  *
  * @param {import('./agentrite-definition.mjs').Definition} definition
+ * @param {Rounds} rounds the round limits of the run, which stand in the place of the `times` of the repeats they name
  * @param {{ item: number, round: { at: number, of: number } | null, index: number | null, place?: number | null }} at
  * @returns {import('./agentrite-definition.mjs').Step | undefined}
  */
-function stepNamedBy(definition, { item, round, index, place = null }) {
+function stepNamedBy(definition, rounds, { item, round, index, place = null }) {
   const entry = definition.steps[item];
   if (entry === undefined) return undefined;
   if ('repeat' in entry) {
-    if (round === null || index === null || round.of !== entry.repeat.times) return undefined;
+    if (round === null || index === null || round.of !== roundLimit(entry.repeat, rounds)) return undefined;
     return stepOfItem(entry.repeat.steps[index], place);
   }
   return round === null && index === null ? stepOfItem(entry, place) : undefined;
@@ -526,11 +568,13 @@ function heartbeatInstant(text) {
 
 /**
  * The `state.json` of a run, with every key the orchestrator reads of it. `branch` is missing in a run from before
- * unit 0081, `resumes` and `asked` of `at` in a run from before unit 0089, and `steps` in one from before unit 0142.
+ * unit 0081, `resumes` and `asked` of `at` in a run from before unit 0089, `steps` in one from before unit 0142, and
+ * `rounds` and `ranOut` of `ended` in one from before unit 0149.
  *
  * @typedef {{
  *   unit: string,
  *   definition: string,
+ *   rounds?: Rounds,
  *   branch?: string | null,
  *   resumes?: string | null,
  *   at: {
@@ -544,7 +588,7 @@ function heartbeatInstant(text) {
  *   steps?: StepEntry[],
  *   group?: import('./agentrite-orchestrate.mjs').GroupState | null,
  *   sessions: { role: string, harness: string, model?: string, session: string }[],
- *   ended: { status: number, line: string, error?: string | null } | null,
+ *   ended: { status: number, line: string, error?: string | null, ranOut?: boolean } | null,
  * }} RunState
  */
 
@@ -577,6 +621,7 @@ function parseRunDefinition(text, options) {
  * @returns {{
  *   state: RunState,
  *   definition: import('./agentrite-definition.mjs').Definition,
+ *   rounds: Rounds,
  *   step: import('./agentrite-definition.mjs').Step | null,
  * }}
  */
@@ -585,11 +630,12 @@ export function parseRun(unit, name, texts, names = {}) {
   const [stateFile, definitionFile] = [`${directory}/state.json`, `${directory}/definition.json`];
   const state = /** @type {RunState} */ (parseState(texts.state, stateFile));
   const definition = parseRunDefinition(texts.definition, { path: definitionFile, kept: true, ...names });
-  const step = state.at === null ? null : (stepNamedBy(definition, state.at) ?? null);
+  const rounds = state.rounds ?? {};
+  const step = state.at === null ? null : (stepNamedBy(definition, rounds, state.at) ?? null);
   if (state.at !== null && step === null) {
     throw new RunFault(`${stateFile}: at names a step that ${definitionFile} does not have`);
   }
-  return { state, definition, step };
+  return { state, definition, rounds, step };
 }
 
 /**
@@ -600,15 +646,16 @@ export function parseRun(unit, name, texts, names = {}) {
  * role, ran in the run and has no outcome file.
  *
  * @param {import('./agentrite-definition.mjs').Definition} definition
+ * @param {Rounds} rounds the round limits of the run
  * @param {{ number: number, asked?: boolean }} at
  * @param {string} role
  * @param {string[]} names
  * @returns {boolean}
  */
-export function isAskAgain(definition, { number, asked }, role, names) {
+export function isAskAgain(definition, rounds, { number, asked }, role, names) {
   if (asked !== undefined) return asked;
   if (number === 0) return false;
-  const fileOf = (/** @type {string} */ kind) => stepFileName(definition, number - 1, role, kind);
+  const fileOf = (/** @type {string} */ kind) => stepFileName(definition, rounds, number - 1, role, kind);
   return names.includes(fileOf('followed.jsonl')) && !names.includes(fileOf('outcome.json'));
 }
 
@@ -623,7 +670,7 @@ export function isAskAgain(definition, { number, asked }, role, names) {
  * @returns {Run}
  */
 export function runFrom(unit, name, texts) {
-  const { state, definition, step: found } = parseRun(unit, name, texts);
+  const { state, definition, rounds, step: found } = parseRun(unit, name, texts);
   const { at } = state;
   const planned =
     at === null || found === null ? null : { number: at.number, round: at.round ?? undefined, step: found };
@@ -634,21 +681,25 @@ export function runFrom(unit, name, texts) {
     branch: state.branch ?? null,
     heartbeat: heartbeatInstant(texts.heartbeat),
     step,
-    followedName: step === null ? null : stepFileName(definition, step.number, step.role, 'followed.jsonl'),
+    followedName: step === null ? null : stepFileName(definition, rounds, step.number, step.role, 'followed.jsonl'),
     head: planned === null ? null : stepHead(planned),
-    ended: state.ended === null ? null : { ...state.ended, error: state.ended.error ?? null },
+    ended:
+      state.ended === null
+        ? null
+        : { status: state.ended.status, line: state.ended.line, error: state.ended.error ?? null },
     resumes: state.resumes ? `.orchestrator/${unit}/${state.resumes}` : null,
-    steps: state.steps?.map((entry) => ({ ...entry, names: stepNames(definition, entry) })) ?? null,
+    steps: state.steps?.map((entry) => ({ ...entry, names: stepNames(definition, rounds, entry) })) ?? null,
   };
 }
 
 /**
  * @param {import('./agentrite-definition.mjs').Definition} definition
+ * @param {Rounds} rounds
  * @param {StepEntry} entry
  * @returns {StepNames}
  */
-function stepNames(definition, { number, role }) {
-  const nameOf = (/** @type {string} */ kind) => stepFileName(definition, number, role, kind);
+function stepNames(definition, rounds, { number, role }) {
+  const nameOf = (/** @type {string} */ kind) => stepFileName(definition, rounds, number, role, kind);
   return {
     followed: nameOf('followed.jsonl'),
     outcome: nameOf('outcome.json'),

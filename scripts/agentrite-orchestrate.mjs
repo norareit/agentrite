@@ -23,12 +23,13 @@ import { visibleText } from './agentrite-terminal.mjs';
  *   session: string | undefined,
  *   asked: boolean,
  *   rerun: boolean,
+ *   opens: boolean,
  *   merged: boolean,
  * }} Planned A step about to run: its number in the order the steps start, its item of the definition, its round and
  *   its place among the items of a repeat, its place in a group and whether it is in one, the session it continues,
  *   whether it is an ask again, which asks the step before it, in its session, for the outcome its final response did
- *   not hold, whether it is the rerun that a resume starts with, of the step that stopped the run it resumes, and
- *   whether the review-merger merges its review
+ *   not hold, whether it is the rerun that a resume starts with, of the step that stopped the run it resumes,
+ *   whether it is a step of the first item of the round a resume opens, and whether the review-merger merges its review
  * @typedef {{ numbers: number[], kept: Map<number, string> }} GroupResume The group a resume starts at: the number of
  *   each of its steps by place, and the text of the outcome block of each step it keeps by place, the others being
  *   rerun
@@ -39,10 +40,14 @@ import { visibleText } from './agentrite-terminal.mjs';
  *   number: number,
  *   sessions: Map<string, string>,
  *   group?: GroupResume,
+ *   opens?: true,
  * }} Position Where a resume starts: the item, the round and the index of the step it reruns, the number that step
  *   takes, and the sessions of the run it resumes, by role, harness and model. At a group, the item, round and index
  *   are those of the group, `number` is the first number after those of the group, and `group` tells which steps are
- *   rerun under their own numbers
+ *   rerun under their own numbers. With `opens`, the resume reruns no step and starts the first item of a new round,
+ *   as every step of a run does
+ * @typedef {Record<string, number>} Rounds The round limits a run gives in the place of `times`, by the name of a
+ *   repeat
  * @typedef {{
  *   status: number | null,
  *   signal: string | null,
@@ -193,6 +198,40 @@ export function resumePosition(at, sessions, group) {
 }
 
 /**
+ * The position of a resume that opens the round after the one `at` is in, from the first item of its repeat, with the
+ * limit the resume gives the repeat. The number is the one after the highest the run gave, of `at` and of the steps
+ * of `group`, since `at` is the step last started and a step of a group a resume kept did not start.
+ *
+ * @param {{ number: number, item: number, round: { at: number, of: number } | null, index: number | null }} at
+ * @param {{ role: string, harness: string, model?: string, session: string }[]} sessions
+ * @param {GroupResume | undefined} group
+ * @param {number} limit
+ * @returns {Position}
+ */
+export function nextRoundPosition(at, sessions, group, limit) {
+  const round = /** @type {{ at: number, of: number }} */ (at.round);
+  return {
+    item: at.item,
+    round: { at: round.at + 1, of: limit },
+    index: 0,
+    number: Math.max(at.number, ...(group?.numbers ?? [])) + 1,
+    sessions: resumePosition(at, sessions, group).sessions,
+    opens: true,
+  };
+}
+
+/**
+ * The round limit of a repeat: what `rounds` gives for its name, or its `times`.
+ *
+ * @param {import('./agentrite-definition.mjs').Repeat} repeat
+ * @param {Rounds} rounds
+ * @returns {number}
+ */
+export function roundLimit({ name, times }, rounds) {
+  return name !== undefined && Object.hasOwn(rounds, name) ? rounds[name] : times;
+}
+
+/**
  * @typedef {{
  *   number: number,
  *   ran: boolean,
@@ -289,9 +328,10 @@ export function groupState(ran, end, commit) {
  * @param {Definition} definition
  * @param {Effects} effects
  * @param {Position} [from]
+ * @param {Rounds} [rounds] the round limits that stand in the place of the `times` of the repeats they name
  * @returns {Promise<{ ran: Ran[], end: End, unfixed: Ran[] }>}
  */
-export async function orchestrate(definition, effects, from) {
+export async function orchestrate(definition, effects, from, rounds = {}) {
   /** @type {Ran[]} */ const ran = [];
   /** @type {Ran[]} */ const unfixed = [];
   /** @type {Map<string, string>} */ const sessions = new Map(from?.sessions);
@@ -323,7 +363,14 @@ export async function orchestrate(definition, effects, from) {
       step,
       session: sessions.get(sessionKey(step.role, step.harness, step.model)),
       asked,
-      rerun: own !== undefined || (from !== undefined && from.group === undefined && started === 0),
+      rerun:
+        own !== undefined || (from !== undefined && from.group === undefined && from.opens !== true && started === 0),
+      opens:
+        from?.opens === true &&
+        !asked &&
+        item === from.item &&
+        round?.at === from.round?.at &&
+        index === from.index,
       merged: merged.has(step),
     };
     if (own === undefined) counter += 1;
@@ -428,6 +475,7 @@ export async function orchestrate(definition, effects, from) {
       session: undefined,
       asked: false,
       rerun: false,
+      opens: false,
       merged: merged.has(step),
     };
     /** @type {Ran} */ const entry = {
@@ -462,7 +510,10 @@ export async function orchestrate(definition, effects, from) {
     const start = from !== undefined && item === from.item ? from : undefined;
     /** @type {{ end: End | undefined, unfixed?: Ran[] }} */ const ended =
       'repeat' in entry
-        ? await runRepeat(entry.repeat, item, runMember, { at: start?.round?.at ?? 1, index: start?.index ?? 0 })
+        ? await runRepeat(entry.repeat, roundLimit(entry.repeat, rounds), item, runMember, {
+            at: start?.round?.at ?? 1,
+            index: start?.index ?? 0,
+          })
         : { end: (await runMember(entry, item, undefined, undefined)).end };
     if (ended.unfixed !== undefined) unfixed.push(...ended.unfixed);
     if (ended.end !== undefined) return { ran: byNumber(ran), end: ended.end, unfixed };
@@ -523,6 +574,7 @@ function untilHolds(until, outcome) {
  * on, and `unfixed` is those steps, whose findings are still open.
  *
  * @param {import('./agentrite-definition.mjs').Repeat} repeat
+ * @param {number} times how many rounds the repeat runs at most, its `times` or the limit of the run
  * @param {number} item
  * @param {(
  *   member: import('./agentrite-definition.mjs').Member,
@@ -533,7 +585,7 @@ function untilHolds(until, outcome) {
  * @param {{ at: number, index: number }} start the round and the index of the item to start at
  * @returns {Promise<{ end: End | undefined, unfixed?: Ran[] }>}
  */
-async function runRepeat({ times, until, steps }, item, runMember, start) {
+async function runRepeat({ until, steps }, times, item, runMember, start) {
   for (let at = start.at; at <= times; at += 1) {
     /** @type {Ran[] | undefined} */ let last;
     for (const [index, member] of steps.entries()) {
@@ -786,13 +838,14 @@ export function openingLine(resumed, rerun) {
  * ask again after every step, and two at least, so that the names sort in the order the steps ran.
  *
  * @param {Definition} definition
+ * @param {Rounds} rounds
  * @returns {number}
  */
-export function numberWidth(definition) {
+export function numberWidth(definition, rounds) {
   const stepsIn = (/** @type {import('./agentrite-definition.mjs').Member} */ member) =>
     'parallel' in member ? member.parallel.steps.length : 1;
-  const stepsOfRepeat = (/** @type {import('./agentrite-definition.mjs').Repeat} */ { times, steps }) =>
-    times * steps.reduce((sum, member) => sum + stepsIn(member), 0);
+  const stepsOfRepeat = (/** @type {import('./agentrite-definition.mjs').Repeat} */ repeat) =>
+    roundLimit(repeat, rounds) * repeat.steps.reduce((sum, member) => sum + stepsIn(member), 0);
   const count = definition.steps.reduce(
     (total, item) => total + ('repeat' in item ? stepsOfRepeat(item.repeat) : stepsIn(item)),
     0,
@@ -804,13 +857,14 @@ export function numberWidth(definition) {
  * The name of the file of kind `kind` that a run keeps for a step, such as `02-reviewer.followed.jsonl`.
  *
  * @param {Definition} definition
+ * @param {Rounds} rounds
  * @param {number} number
  * @param {string} role
  * @param {string} kind
  * @returns {string}
  */
-export function stepFileName(definition, number, role, kind) {
-  return `${String(number).padStart(numberWidth(definition), '0')}-${role}.${kind}`;
+export function stepFileName(definition, rounds, number, role, kind) {
+  return `${String(number).padStart(numberWidth(definition, rounds), '0')}-${role}.${kind}`;
 }
 
 /**
@@ -1397,8 +1451,8 @@ export function framedOutput(write) {
 
 /** How `orchestrate` is run. */
 export const ORCHESTRATE_FORM =
-  'usage: agentrite orchestrate <unit> [--definition <file>] [--resume [--prompt <text>]] [--skip-permissions] ' +
-  '[--follow]';
+  'usage: agentrite orchestrate <unit> [--definition <file>] [--resume [--prompt <text>]] ' +
+  '[--rounds <name>=<count>] [--skip-permissions] [--follow]';
 
 /**
  * @returns {string}
@@ -1412,8 +1466,14 @@ export function orchestrateUsage() {
     '  --definition <file>  the definition to run, in the place of the one orchestrator in agentrite.json names:',
     '                       a path relative to the project root, or absolute',
     '  --resume             resume the latest run of the unit on the branch checked out, which stopped for the',
-    '                       human, by running again the step that stopped it',
-    '  --prompt <text>      with --resume, the words of the human to the step that the resume reruns',
+    '                       human, by running again the step that stopped it, or, with --rounds for a repeat that',
+    '                       ran out, by going on with its next round and rerunning no step',
+    '  --prompt <text>      with --resume, the words of the human to every step the resume starts with: the steps',
+    '                       it reruns, or the steps of the first item of the new round, when it reruns none',
+    '  --rounds <name>=<count>',
+    '                       for this run, the repeat of that name runs <count> rounds at most in the place of its',
+    '                       times. <count> is greater than its limit. Once for each repeat, with a new run and with',
+    '                       --resume, and kept by the resumes of the run',
     '  --skip-permissions   given to the agentrite run of every step, so that no harness asks permission.',
     '                       Meant for the sandbox',
     "  --follow             print each step's messages and tool calls while it runs",
@@ -1424,11 +1484,12 @@ const ORCHESTRATE_OPTIONS = /** @type {const} */ ({
   definition: { type: 'string' },
   resume: { type: 'boolean' },
   prompt: { type: 'string' },
+  rounds: { type: 'string', multiple: true },
   'skip-permissions': { type: 'boolean' },
   follow: { type: 'boolean' },
 });
 
-const ORCHESTRATE_VALUES = { definition: 'a file', prompt: 'a text' };
+const ORCHESTRATE_VALUES = { definition: 'a file', prompt: 'a text', rounds: 'a name and a count' };
 
 /**
  * The arguments of `orchestrate`. What it throws holds the usage: alone when there is no argument at all, and
@@ -1443,6 +1504,7 @@ const ORCHESTRATE_VALUES = { definition: 'a file', prompt: 'a text' };
  *   follow: boolean,
  *   resume: boolean,
  *   prompt: string | undefined,
+ *   rounds: Rounds,
  * }}
  */
 export function parseOrchestrateArgs(args) {
@@ -1460,6 +1522,8 @@ export function parseOrchestrateArgs(args) {
     (positionals.length === 0 ? 'no unit given' : undefined) ??
     (values.prompt !== undefined && values.resume !== true ? '--prompt is taken only with --resume' : undefined);
   if (error !== undefined) throw new Error(`${error}\n${orchestrateUsage()}`);
+  const rounds = roundsOf(/** @type {string[] | undefined} */ (values.rounds) ?? []);
+  if (typeof rounds === 'string') throw new Error(`${rounds}\n${orchestrateUsage()}`);
   return {
     unit: positionals[0],
     definition: /** @type {string | undefined} */ (values.definition),
@@ -1467,7 +1531,33 @@ export function parseOrchestrateArgs(args) {
     follow: values.follow === true,
     resume: values.resume === true,
     prompt: /** @type {string | undefined} */ (values.prompt),
+    rounds,
   };
+}
+
+const ROUNDS_VALUE = new RegExp(`^(${NAME_PATTERN})=(\\d+)$`);
+
+/**
+ * The round limits the values of `--rounds` give, by the name of a repeat, or what is wrong with the first of them: a
+ * value that is not a name, `=` and a whole number of one or more in decimal digits, or a name given twice.
+ *
+ * @param {string[]} values
+ * @returns {Rounds | string}
+ */
+function roundsOf(values) {
+  /** @type {Rounds} */ const rounds = {};
+  for (const value of values) {
+    const match = ROUNDS_VALUE.exec(value);
+    if (match === null || Number(match[2]) < 1) {
+      return (
+        `--rounds takes <name>=<count>, a name of ${NAME_WORDS}, then =, then a whole number of one or more ` +
+        `in decimal digits, and was given ${value}`
+      );
+    }
+    if (Object.hasOwn(rounds, match[1])) return `--rounds is given twice for the repeat ${match[1]}`;
+    rounds[match[1]] = Number(match[2]);
+  }
+  return rounds;
 }
 
 /**
