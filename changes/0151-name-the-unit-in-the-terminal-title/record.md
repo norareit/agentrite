@@ -15,5 +15,9 @@ timestamp: 2026-12-10T13:30:11Z
 - 2026-12-10T13:32:17Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, on the human's decision to take BTR1
   and BTR2, moved them into the requirements as R7, the role of the step in the title, and R8, the title restored by the
   title stack of xterm, and revised R2, R4, R5, R6 and the decisions to match. The status is `draft`
+- 2026-12-10T14:28:33Z [OpenCode, openai/gpt-6.2-sol] as the spec-reviewer, reviewed `spec.md` and `record.md` at
+  `7b49aa17` as a full spec review. Returned `F1` through `F4` in
+  `.reviews/0151-name-the-unit-in-the-terminal-title/spec-review-2026-12-10T142751Z-openai-gpt-6.2-sol.md`. Did not
+  check the live Herdr row, the cited OpenCode display example, or title behavior through the sandbox.
 
 ## Amendments
