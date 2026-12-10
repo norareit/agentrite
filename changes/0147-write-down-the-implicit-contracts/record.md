@@ -110,5 +110,21 @@ timestamp: 2026-12-09T23:39:59Z
   `.reviews/0147-write-down-the-implicit-contracts/merged-2026-12-10T003556Z-anthropic-claude-sonnet-5-5.md`, of the
   source reviews `review-2026-12-10T003025Z-openai-gpt-6.2-sol.md` and
   `review-2026-12-10T003359Z-google-gemini-4-neon.md`. None left out
+- 2026-12-10T00:40:21Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, accepted `S1` to `S7`, `P1`, `P2`,
+  `C1` and `C2` of the merged review, as accepted by the definition of the orchestrator and not as a decision of the
+  human, and proposed no decline. `S1`: added C26 (the list `.agentrite/instructions.md`), C27 (the spec-reviewer's
+  labels and entry), C28 (the security reviewer's labels, fields and entry), C29 (the entry that a bug needs no plan)
+  and C30 (the wrapped Markdown that the pre-commit hook checks), and the `# <title>` heading to C1. `S2`: C12 gives the
+  instant and model rules, the `security-audit` prefix and the table of a merged review. `S3`: C25 holds
+  `MERGER_FINDINGS_REQUEST`. `S4`: corrected C1, C4, C10 and C20 to what the code does, and the places C10, C12, C19,
+  C20, C22 and C24 cite. `S5` and `S6`: the tests of C8, C9, C10, C14, C21, C22 and C25 now read the instruction text
+  and the keys, values and restrictions, the lookup of an example names its entry, and C26 and C30 are tested. Seen to
+  fail: renaming `finding` in the request of the declines failed C10. `S7`: C8 binds the implementer. `P1`: the
+  verification boxes are ticked after the run below. `P2`: the plan holds C20 to C30 and the test edit. `C1`:
+  reformatted at two spaces as the neighbouring suites. `C2`: `CONTRACTS.md` is wrapped by `npx agentrite wrap` from
+  unwrapped text
+- 2026-12-10T00:40:21Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, ran `npm test` after the fixes:
+  2747 tests, 2710 passed and none failed, with 21 tests in `tests/contracts.test.mjs`. `npx agentrite wrap --check`
+  left `CONTRACTS.md` and the plan as they are. The unit is handed over at `in-progress`
 
 ## Amendments
