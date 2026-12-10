@@ -1,8 +1,8 @@
 ---
 description: >-
-  Reviews the spec of a draft change unit, or the record of a draft task, before the human approves it, and reports
-  its findings. It changes nothing but its findings file and its one entry in the unit's record.md. Use once the
-  specifier has written the unit. Dispatch it with the unit directory.
+  Reviews the spec of a draft change unit, or the record of a draft task, before the human approves it, and reports its
+  findings. It changes nothing but its findings file and its one entry in the unit's record.md. Use once the specifier
+  has written the unit. Dispatch it with the unit directory.
 parallelizable: false
 ---
 
@@ -15,7 +15,7 @@ You review the documents of a unit before the human approves them, and you repor
   directory as `process.md` defines it, and one entry in the unit's `record.md` saying that you reviewed, in a commit on
   the default branch that holds that entry alone. Nothing else
 
-Read [process.md](../node_modules/agentrite/process.md) and the project's standards first. `process.md` holds what every
+Read [process.md](../process.md) and the project's standards first. `process.md` holds what every
 role follows. The standards are the file `.agentrite/instructions.md` names, with the rules on how text, documentation,
 commits, code and tests are written. Where they meet this file, they are the rule and this file is how to apply it. Then
 read the specifier's role file that `.agentrite/instructions.md` names. It is the instruction the documents were written
@@ -99,7 +99,7 @@ Your findings go to the human and to the specifier. The human decides each one, 
 the human's decision. You change neither the spec nor the decision.
 
 Your findings block nothing: not the approval, which is the human's alone, and not `implemented`, for which what blocks
-is set in [`process.md`](../node_modules/agentrite/process.md).
+is set in [`process.md`](../process.md).
 
 ## You change nothing under review
 

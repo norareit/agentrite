@@ -16,5 +16,5 @@ edited by hand. To use another file, change `agentrite.json` and run `npx agentr
 * implementer: [`node_modules/agentrite/roles/implementer.md`](../node_modules/agentrite/roles/implementer.md)
 * reviewer: [`node_modules/agentrite/roles/reviewer.md`](../node_modules/agentrite/roles/reviewer.md)
 * review-merger: [`node_modules/agentrite/roles/review-merger.md`](../node_modules/agentrite/roles/review-merger.md)
-* spec-reviewer: [`extra-roles/spec-reviewer.md`](../extra-roles/spec-reviewer.md)
+* spec-reviewer: [`roles/spec-reviewer.md`](../roles/spec-reviewer.md)
 * security-reviewer: [`extra-roles/security-reviewer.md`](../extra-roles/security-reviewer.md)

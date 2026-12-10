@@ -84,7 +84,7 @@ test('config leaves what is at the path of agentrite.json, whatever it is, and p
 });
 
 // R46, and the list of unit 0054
-test('refresh runs on the file config wrote, and writes the ten wrappers, the list and sandbox.sh', (testContext) => {
+test('refresh runs on the file config wrote, and writes the twelve wrappers, the list and sandbox.sh', (testContext) => {
   const { base, run } = directory(testContext);
   installKit(base);
   assert.equal(run('config').status, 0);
@@ -94,7 +94,7 @@ test('refresh runs on the file config wrote, and writes the ten wrappers, the li
   assert.equal(result.status, 0, result.stderr);
   const wrappers = plannedFiles(['claude', 'opencode'], KIT_ROLES).map((file) => file.path);
   const paths = [...wrappers, '.agentrite/instructions.md', 'sandbox.sh'];
-  assert.equal(paths.length, 12);
+  assert.equal(paths.length, 14);
   // The lines before the first empty line: the notices of CLAUDE.md, opencode.json and AGENTS.md, which the
   // directory lacks, follow it.
   assert.deepEqual(result.stdout.split('\n\n')[0].split('\n'), paths.map((path) => `wrote ${path}`));

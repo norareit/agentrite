@@ -109,20 +109,20 @@ The texts the documents gain are decided here, so that the implementer writes th
 
 ### Part 2: the role and the default file
 
-- [ ] Move `extra-roles/spec-reviewer.md` to `roles/spec-reviewer.md` with `git mv` (R1)
-- [ ] In `roles/spec-reviewer.md`, change the links `../node_modules/agentrite/process.md` of lines 18 and 102 to
+- [x] Move `extra-roles/spec-reviewer.md` to `roles/spec-reviewer.md` with `git mv` (R1)
+- [x] In `roles/spec-reviewer.md`, change the links `../node_modules/agentrite/process.md` of lines 18 and 102 to
   `../process.md`, and change no other word (R2)
-- [ ] In `roles/spec-reviewer.md`, break the lines of the folded `description` where `.claude/agents/spec-reviewer.md`
+- [x] In `roles/spec-reviewer.md`, break the lines of the folded `description` where `.claude/agents/spec-reviewer.md`
   breaks them, keeping its words and its three lines (R2)
-- [ ] Run `npx agentrite wrap roles/spec-reviewer.md`, and check with `git diff -M --stat` and `git diff -M` that the
+- [x] Run `npx agentrite wrap roles/spec-reviewer.md`, and check with `git diff -M --stat` and `git diff -M` that the
   move changes the two links and the breaks of the description alone (R2)
-- [ ] Add `"spec-reviewer": "node_modules/agentrite/roles/spec-reviewer.md"` to `roles` of
+- [x] Add `"spec-reviewer": "node_modules/agentrite/roles/spec-reviewer.md"` to `roles` of
   `templates/project/agentrite.json`, after `review-merger` (R3)
-- [ ] In this repository's `agentrite.json`, change the path of `spec-reviewer` to `roles/spec-reviewer.md`, run
+- [x] In this repository's `agentrite.json`, change the path of `spec-reviewer` to `roles/spec-reviewer.md`, run
   `npm run kit -- refresh`, and check that it rewrote the five wrappers of the spec-reviewer and
   `.agentrite/instructions.md` to name `roles/spec-reviewer.md`, and changed nothing else (R10)
-- [ ] Run `npx agentrite refresh`, the working tree's, and check that it changes none of those files (R10)
-- [ ] Run `npm test`, see it pass, and commit part 2
+- [x] Run `npx agentrite refresh`, the working tree's, and check that it changes none of those files (R10)
+- [x] Run `npm test`, see it pass, and commit part 2
 
 ### Part 3: the documents
 
@@ -185,7 +185,7 @@ The texts the documents gain are decided here, so that the implementer writes th
 ## Commit Points
 
 - [x] The tests of part 1, before the code they cover
-- [ ] The role file, the default file and this repository's settings and wrappers of part 2
+- [x] The role file, the default file and this repository's settings and wrappers of part 2
 - [ ] The documents of part 3
 - [ ] The diagram's source of part 4
 - [ ] The SVG of the diagram, generated on the host

@@ -6,5 +6,5 @@ description: >-
 mode: all
 ---
 
-Read `extra-roles/spec-reviewer.md` in the project root and follow it. It is your instruction; this file holds none of
-its own.
+Read `roles/spec-reviewer.md` in the project root and follow it. It is your instruction; this file holds none of its
+own.
