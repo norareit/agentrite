@@ -253,5 +253,8 @@ timestamp: 2026-12-09T23:39:59Z
 - 2026-12-10T10:16:06Z [Claude Code, anthropic/claude-opus-5-5] as the implementer, proposed to decline `S11`: under R6
   as corrected, accepting only `true` for `blocking` is a change to the reading code that its own tests catch. Narrowed
   in a scratch copy at `20239f03`, `tests/agentrite-outcome.test.mjs` failed on the finding whose `blocking` is `false`
+- 2026-12-10T10:16:06Z [Claude Code, anthropic/claude-opus-5-5] as the implementer, proposed to decline `S12`: under R6
+  as corrected, a repeat that goes on at any finding is a change to how the orchestrator acts on an outcome it read, and
+  the review found sixteen tests of the contract and orchestrator suites failing on it
 
 ## Amendments
