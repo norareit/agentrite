@@ -86,5 +86,8 @@ timestamp: 2026-12-10T13:30:11Z
   section of the command says what the unit adds, as R5 requires
 - 2026-12-10T15:47:43Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, ran the suites on the final tree:
   `npm test` reports 2754 passed, 37 skipped and 1 failed, the failure being the one that also occurs at the merge base
+- 2026-12-10T15:50:58Z [human] decided the proposed decline of `P2`: declined
+- 2026-12-10T15:50:58Z [human] decided the proposed decline of `C1`: declined
+- 2026-12-10T15:50:58Z [human] decided the proposed decline of `C3`: declined
 
 ## Amendments
