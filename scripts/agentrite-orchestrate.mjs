@@ -1,5 +1,5 @@
 import { parseArgs } from 'node:util';
-import { mergedReviewerSteps } from './agentrite-definition.mjs';
+import { mergedReviewerSteps, NAME_PATTERN, NAME_WORDS } from './agentrite-definition.mjs';
 import { readOutcome, readOutcomeText } from './agentrite-outcome.mjs';
 import { optionError } from './agentrite-run.mjs';
 import { visibleText } from './agentrite-terminal.mjs';
@@ -662,7 +662,7 @@ function inRound(round) {
 }
 
 /** The source of the form a variant takes: the one `./sandbox.sh --variant` takes. */
-export const VARIANT_PATTERN = '[a-z0-9]+(?:-[a-z0-9]+)*';
+export const VARIANT_PATTERN = NAME_PATTERN;
 
 /** The source of the instant a run's directory is named by, as `instantOf` writes it. */
 export const INSTANT_PATTERN = '\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z';
@@ -680,8 +680,7 @@ export function variantOf(branch) {
   const variant = branch.slice(branch.lastIndexOf('--') + 2);
   if (!new RegExp(`^${VARIANT_PATTERN}$`).test(variant)) {
     throw new Error(
-      `the branch ${branch} gives the variant "${variant}", and a variant is one or more words of the lowercase ` +
-        'letters a to z and the digits 0 to 9, joined by single hyphens',
+      `the branch ${branch} gives the variant "${variant}", and a variant is ${NAME_WORDS}`,
     );
   }
   return variant;

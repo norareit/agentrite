@@ -25,6 +25,13 @@ import { isObject, jsonFault, jsonKeyFault, jsonPath, shownValue } from './agent
  * front matter says that it is parallelizable, and is called only for the steps of a group, which must be
  */
 
+/** The source of the form a variant and the name of a repeat take. */
+export const NAME_PATTERN = '[a-z0-9]+(?:-[a-z0-9]+)*';
+
+/** The words that describe the form of `NAME_PATTERN`. */
+export const NAME_WORDS =
+  'one or more words of the lowercase letters a to z and the digits 0 to 9, joined by single hyphens';
+
 const OBJECT_MUST = 'It must hold a JSON object with one key, steps';
 
 /** The role of a step that merges the reviews of the reviewer steps directly before it. */
