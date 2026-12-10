@@ -6073,8 +6073,8 @@ const roundsOfRepeat = (rounds) => [
   ...Array.from({ length: rounds }, () => [BUILT_PRINTED(), BLOCK_PRINTED()]).flat(),
 ];
 const DEFINITION_PATH = 'node_modules/agentrite/orchestrator.json';
-const IMPLEMENTER_HEAD = 'implementer, claude, claude-sonnet-5-5, effort medium';
-const REVIEWER_HEAD = 'reviewer, opencode, openai/gpt-6.2-sol, effort high';
+const RAISED_IMPLEMENTER = 'implementer, claude, claude-sonnet-5-5, effort medium';
+const RAISED_REVIEWER = 'reviewer, opencode, openai/gpt-6.2-sol, effort high';
 const BAD_ROUNDS = ['review', 'review=', '=5', 'Review=5', 'a_b=5', 'review=0', 'review=-1', 'review=1.5', 'review=5x'];
 
 test('a new run with --rounds runs the raised rounds, and says them in lines, prompts and state', (testContext) => {
@@ -6160,7 +6160,7 @@ test('a resume with --rounds for a repeat that ran out goes on with its next rou
   const first = runOf(1);
   assert.equal(
     firstLine(result.stdout),
-    `Resuming the run ${stopped.directory}/ at step 7, round 4 of 4, ${IMPLEMENTER_HEAD}`,
+    `Resuming the run ${stopped.directory}/ at step 7, round 4 of 4, ${RAISED_IMPLEMENTER}`,
   );
   const made = calls().slice(7);
   assert.equal(made.length, 2);
@@ -6206,7 +6206,7 @@ test('a resume of a resume keeps the first limit, reruns the step that ran out, 
   assert.equal(again.status, 3, `${again.stdout}${again.stderr}`);
   assert.equal(
     firstLine(again.stdout),
-    `Resuming the run ${runOf(1).directory}/ at step 8, round 4 of 4, ${REVIEWER_HEAD}`,
+    `Resuming the run ${runOf(1).directory}/ at step 8, round 4 of 4, ${RAISED_REVIEWER}`,
   );
   assert.equal(calls().length, 10);
   assert.deepEqual(stateOf(context, runOf(2)).rounds, { review: 4 });
@@ -6218,7 +6218,7 @@ test('a resume of a resume keeps the first limit, reruns the step that ran out, 
   assert.equal(last.status, 0, `${last.stdout}${last.stderr}`);
   assert.equal(
     firstLine(last.stdout),
-    `Resuming the run ${runOf(2).directory}/ at step 9, round 5 of 6, ${IMPLEMENTER_HEAD}`,
+    `Resuming the run ${runOf(2).directory}/ at step 9, round 5 of 6, ${RAISED_IMPLEMENTER}`,
   );
   assert.deepEqual(stateOf(context, runOf(3)).rounds, { review: 6 });
   assert.equal(stateOf(context, runOf(3)).resumes, runOf(2).name);
@@ -6247,7 +6247,7 @@ test('a resume after another stop, given --rounds, reruns the stopped step with 
       'effort medium',
   );
   assert.equal(calls().length, 12);
-  assert.equal(startedLines(result.stdout).at(-1), `step 10, round 5 of 5, ${REVIEWER_HEAD}: started`);
+  assert.equal(startedLines(result.stdout).at(-1), `step 10, round 5 of 5, ${RAISED_REVIEWER}: started`);
 });
 
 test('a resume refuses --rounds for a name the run holds none of, and a count not above its limit', (testContext) => {
