@@ -41,5 +41,9 @@ timestamp: 2026-12-10T10:33:03Z
   stored `definition.json` whose repeats have no name is read as of the form, so the limitation on older runs is
   removed. A resume of such a run given `--rounds` is refused by R4, the message saying the definition holds no repeat
   with a name. The status stays `draft`
+- 2026-12-10T12:37:24Z [OpenCode, openai/gpt-6.2-sol] as the spec-reviewer, reviewed `spec.md` and `record.md` at
+  `17477c216b27500980c2df2207444186505d48ac` as a delta from `f2dfa6671e4b6b95a25e78e1868d026696e2a2bc`. Findings: F2,
+  F6 and F7, in `.reviews/0149-overrule-the-rounds-of-a-repeat/spec-review-2026-12-10T123650Z-openai-gpt-6.2-sol.md`.
+  Checked scope against the recorded request; the original handover was not available.
 
 ## Amendments
