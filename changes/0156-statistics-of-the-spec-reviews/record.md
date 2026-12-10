@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: draft
+status: approved
 timestamp: 2026-12-10T21:23:11Z
 ---
 
@@ -15,5 +15,6 @@ timestamp: 2026-12-10T21:23:11Z
   the Context, read "What the repository holds besides the package" and "Commands" of `CONTRIBUTING.md` and "Exit
   statuses" of `COMMANDS.md`, and stated the usage the unit supports, as the specifier of 9.2.0 asks. Wrote `spec.md`.
   The status is `draft`
+- 2026-12-10T21:25:35Z [human] approved the spec. The status is `approved`
 
 ## Amendments
