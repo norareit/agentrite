@@ -19,3 +19,7 @@ timestamp: 2026-12-10T12:43:33Z
   harness-telemetry's unit 0012, revised `spec.md`: the contract holds the runs of every harness and `reads_recorded`,
   the observed data shows runs and first calls of every harness and reads only where they are recorded. The status stays
   `draft`
+- 2026-12-10T13:30:04Z [OpenCode, openai/gpt-6.2-sol] as the spec-reviewer, Reviewed `spec.md` and `record.md` at
+  `ccc02f2f` as a full review. Returned `F1`, `F2`, `F3`, `F4`, `F5`, `F6` and `F7`. The findings are in
+  `.reviews/0150-the-context-the-kit-takes-at-start-up/spec-review-2026-12-10T132911Z-openai-gpt-6.2-sol.md`. Could not
+  verify live telemetry JSON, first-call payloads in the harnesses or the original discussion beyond the record.
