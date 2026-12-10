@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: draft
+status: approved
 timestamp: 2026-12-10T14:02:55Z
 ---
 
@@ -44,5 +44,6 @@ timestamp: 2026-12-10T14:02:55Z
   findings. The review is in
   `.reviews/0152-ask-again-for-an-outcome-not-of-the-form/spec-review-2026-12-10T155444Z-openai-gpt-6.2-sol.md`. Did not
   check the live harnesses.
+- 2026-12-10T15:57:47Z [human] approved the spec. The status is `approved`
 
 ## Amendments
