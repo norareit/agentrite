@@ -38,5 +38,9 @@ timestamp: 2026-12-10T13:30:11Z
   `.reviews/0151-name-the-unit-in-the-terminal-title/spec-review-2026-12-10T150159Z-openai-gpt-6.2-sol.md`. Did not
   check the live Herdr row, the cited OpenCode display example, or title behavior through the sandbox.
 - 2026-12-10T15:04:05Z [human] approved the spec. The status is `approved`
+- 2026-12-10T15:06:19Z [Claude Code, anthropic/claude-opus-5-5] as the planner, wrote the plan against the tree at
+  `e27a06ea`: a refactoring commit that extracts how a control character is written out, the tests of the title
+  sequence, of the title and of the title before each report of `working` under a pseudo-terminal, then the code and the
+  documents. The status is `approved`
 
 ## Amendments
