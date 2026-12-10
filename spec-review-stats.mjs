@@ -282,7 +282,8 @@ export function periodLines({ from, to, units }) {
       ? 'none'
       : `${percentWithSign(summary.growthMean)}, from ${percentWithSign(summary.growthLeast)} to ` +
         percentWithSign(summary.growthGreatest);
-  const mean = (/** @type {number | null} */ value) => (value === null ? 'none' : value.toFixed(1));
+  const overReviews = (/** @type {number | null} */ mean, /** @type {number} */ reviews) =>
+    `${mean === null ? 'none' : mean.toFixed(1)}, over ${count(reviews, 'review')}`;
   const share = (/** @type {number} */ kindCount) =>
     `${summary.kindedFindings === 0 ? 0 : Math.round((kindCount / summary.kindedFindings) * 100)}%`;
   return [
@@ -291,8 +292,8 @@ export function periodLines({ from, to, units }) {
     `  Spec reviews per unit: ${summary.reviews.toFixed(1)}`,
     `  New findings per unit: ${summary.newFindings.toFixed(1)}`,
     `  New findings of the first review per unit: ${summary.firstReview.toFixed(1)}`,
-    `  New findings of a second review: ${mean(summary.secondNewFindings)}, over ${count(summary.secondReviews, 'review')}`,
-    `  New findings of a later review: ${mean(summary.laterNewFindings)}, over ${count(summary.laterReviews, 'review')}`,
+    `  New findings of a second review: ${overReviews(summary.secondNewFindings, summary.secondReviews)}`,
+    `  New findings of a later review: ${overReviews(summary.laterNewFindings, summary.laterReviews)}`,
     `  Growth of the spec: ${growth}, over ${count(summary.growthUnits, 'unit')}`,
     `  Kinds of the ${summary.kindedFindings} new findings that have a kind:`,
     ...summary.kinds.map(({ kind, count }) => `    ${kind}: ${count}, ${share(count)}`),
