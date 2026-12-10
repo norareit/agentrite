@@ -27,6 +27,7 @@ import {
   outcomeRequest,
   readOutcome,
 } from '../scripts/agentrite-outcome.mjs';
+import { orchestrate } from '../scripts/agentrite-orchestrate.mjs';
 import { wrapMarkdown } from '../scripts/agentrite-wrap.mjs';
 import { commitPrefix, recordFields } from '../scripts/agentrite-record.mjs';
 import { agentsNamesList, instructionsList } from '../scripts/agentrite-instructions.mjs';
@@ -39,7 +40,7 @@ import {
   unitFrom,
   unitsListing,
 } from '../scripts/agentrite-units.mjs';
-import { findSplitEntries, statusFrom, untickedTaskCount } from '../scripts/check-changes.mjs';
+import { findIncompletePlans, findSplitEntries, statusFrom, untickedTaskCount } from '../scripts/check-changes.mjs';
 import { offendingLines } from '../container/check-commit-message.mjs';
 
 const read = (/** @type {string} */ path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf-8');
@@ -103,11 +104,40 @@ function recordWith(/** @type {string[]} */ entries = []) {
   return template.replace('## Log\n', `## Log\n\n${entries.join('\n')}${entries.length > 0 ? '\n' : ''}`);
 }
 
+/**
+ * A test body whose failure always names the entry: an error thrown by the code under test, which says nothing of the
+ * contract, is rethrown with the entry's id in front.
+ */
+const guarded = (/** @type {string} */ id, /** @type {() => void | Promise<void>} */ body) => async () => {
+  try {
+    await body();
+  } catch (error) {
+    if (!(error instanceof Error) || error.message.includes('of CONTRACTS.md')) throw error;
+    throw new Error(because(id, error.message), { cause: error });
+  }
+};
+
+/** A test of the entry `ids`, as its title opens with them. */
+const contract = (
+  /** @type {string} */ ids,
+  /** @type {string} */ title,
+  /** @type {() => void | Promise<void>} */ body,
+) => test(`${ids}: ${title}`, guarded(ids.split(' ')[0], body));
+
 const instant = '2026-11-22T14:02:11Z';
+const DONE = { outcome: 'done', summary: 's', questions: [], afterwards: [], declines: [] };
 const reviewEntry = (/** @type {string} */ text, role = 'reviewer', author = 'Harness, provider/model') =>
   `- ${instant} [${author}] as the ${role}, ${text}`;
+const review = (/** @type {string} */ sentence) =>
+  reviewEntry(`reviewed the unit at \`1a2b3c4\` as a delta review. ${sentence}`);
+const merged = (/** @type {string} */ sentence) =>
+  reviewEntry(`merged the reviews of the unit at \`1a2b3c4\` into one. ${sentence}`, 'review-merger');
+const proposalEntry = (/** @type {string} */ label) =>
+  reviewEntry(`proposed to decline \`${label}\`: a reason`, 'implementer');
+const decisionEntry = (/** @type {string} */ label, outcome = 'declined') =>
+  `- ${instant} [human] decided the proposed decline of \`${label}\`: ${outcome}`;
 
-test('C1: the frontmatter of the record template is read by every reader of a record', () => {
+contract('C1', 'the frontmatter of the record template is read by every reader of a record', () => {
   const record = recordWith();
   assert.deepEqual(
     recordFields(record, 'record.md'),
@@ -129,9 +159,59 @@ test('C1: the frontmatter of the record template is read by every reader of a re
   assert.deepEqual(statuses, STATUSES, because('C1', 'the statuses of the template are those the units listing knows'));
   const kinds = /^kind: \[(.*)\]$/m.exec(template)?.[1].split(' | ');
   assert.deepEqual(kinds, KINDS, because('C1', 'the kinds of the template are those the units listing knows'));
+  for (const heading of ['^# ', '^## Log$', '^## Amendments$']) {
+    assert.match(template, new RegExp(heading, 'm'), because('C1', `the template has the heading ${heading}`));
+  }
+  for (const field of ['kind', 'status']) {
+    assert.throws(
+      () => recordFields(record.replace(new RegExp(`^${field}:.*\\n`, 'm'), ''), 'record.md'),
+      new RegExp(`missing a ${field} field`),
+      because('C1', `recordFields refuses a record without ${field}`),
+    );
+    assert.throws(
+      () => unitFrom('0001-x', record.replace(new RegExp(`^${field}:.*\\n`, 'm'), '')),
+      new RegExp(`missing a ${field} field`),
+      because('C1', `unitFrom refuses a record without ${field}`),
+    );
+  }
+  assert.throws(
+    () => recordFields(record.replace('## Log\n', ''), 'record.md'),
+    /missing a ## Log heading/,
+    because('C1', 'recordFields refuses a record without the heading ## Log'),
+  );
+  assert.throws(
+    () => recordFields(record.replace('kind: feature', 'kind: epic'), 'record.md'),
+    /a feature, a bug or a task/,
+    because('C1', 'recordFields refuses a kind outside the three'),
+  );
+  const twoWords = record.replace('status: in-progress', 'status: in progress');
+  assert.equal(
+    recordFields(twoWords, 'record.md').status,
+    'in progress',
+    because('C1', 'recordFields reads a status of two words whole'),
+  );
+  assert.throws(
+    () => statusFrom(twoWords, 'record.md'),
+    /missing a status field/,
+    because('C1', 'statusFrom refuses a status of two words'),
+  );
+  assert.throws(
+    () => unitFrom('0001-x', record.replace('# [Change title]', '')),
+    /missing a # heading/,
+    because('C1', 'unitFrom refuses a record with no # heading'),
+  );
+  assert.equal(
+    unitFrom('0001-x', record.replace('# [Change title]', '# 0001 A title')).title,
+    'A title',
+    because('C1', 'unitFrom strips the number from the title'),
+  );
+  const clone = read('container/unit-clone.sh');
+  for (const field of ['kind', 'status']) {
+    assert.match(clone, new RegExp(`\\^${field}:`), because('C1', `container/unit-clone.sh reads ${field}`));
+  }
 });
 
-test('C2: the entries of process.md parse, and an entry that log writes is one entry to both readers', () => {
+contract('C2', 'the entries of process.md parse, and an entry that log writes is one entry to both readers', () => {
   const processBlock = fencedBlocks(read('process.md'))[0];
   assert.ok(processBlock !== undefined, because('C2', 'process.md gives a fenced block of example entries'));
   const [first, second] = entriesOfBlock(processBlock.content);
@@ -158,6 +238,11 @@ test('C2: the entries of process.md parse, and an entry that log writes is one e
     ['A, b/c', 'reviewer', 'opus'],
     because('C2', 'logEntries reads what logEntry wrote'),
   );
+  assert.equal(
+    read1.text.trimEnd().endsWith(`${'x '.repeat(79)}x`),
+    true,
+    because('C2', 'logEntries joins the lines of a wrapped entry into its text'),
+  );
   const record = (/** @type {string} */ body) => ({ u: { status: 'in-progress', record: `## Log\n\n${body}\n` } });
   const entries = [...written, '- 2026-11-22T14:03:00Z [human] next'].join('\n');
   assert.deepEqual(
@@ -167,11 +252,58 @@ test('C2: the entries of process.md parse, and an entry that log writes is one e
   );
   const split = [...written, '', '- 2026-11-22T14:03:00Z [human] next'].join('\n');
   assert.equal(findSplitEntries({}, record(split)).length, 1, because('C2', 'a blank line between entries is refused'));
+  const kept = [...written, '', '- 2026-11-22T14:03:00Z [human] next'].join('\n');
+  assert.deepEqual(
+    findSplitEntries(record(kept), record(kept)),
+    [],
+    because('C2', 'a blank line that the base already holds is not one the branch adds'),
+  );
+  const amendment = (/** @type {string} */ body) => ({
+    u: { status: 'implemented', record: `## Amendments\n\n${body}\n` },
+  });
+  assert.equal(
+    findSplitEntries({}, amendment(split)).length,
+    1,
+    because('C2', 'a blank line between entries of ## Amendments is refused'),
+  );
 });
 
-test('C3: the example entry of the reviewer is of the form complete reads', () => {
+contract('C3', 'the example entry of the reviewer is of the form complete reads', () => {
   const entry = firstEntry('C3', 'the example of roles/reviewer.md', reviewerExample());
   assert.equal(entry.role, 'reviewer', because('C3', 'the example is written as the reviewer'));
+  assert.ok(entry.firstLine.includes('] as the reviewer, reviewed'), because('C3', 'the role is followed by a comma'));
+  const formOf = (/** @type {string} */ sentence) => reviewForm(entriesOfBlock(review(sentence))[0].text);
+  assert.deepEqual(
+    formOf('Blocking findings: none.'),
+    { commit: '1a2b3c4', blocking: [] },
+    because('C3', 'the sentence for none lists no label'),
+  );
+  assert.deepEqual(
+    formOf('Blocking findings: `S1`, `C2`.'),
+    { commit: '1a2b3c4', blocking: ['S1', 'C2'] },
+    because('C3', 'labels in backticks, separated by a comma and a space, are each read'),
+  );
+  assert.equal(
+    formOf('Blocking findings: none. Blocking findings: `S1`.'),
+    null,
+    because('C3', 'two sentences of blocking findings are not of the form'),
+  );
+  assert.equal(
+    reviewOpening(entry),
+    `- ${entry.timestamp} [${entry.author}] as the reviewer`,
+    because('C3', 'the opening stops at the role'),
+  );
+  const wrapped = review('Blocking findings: none.').replace('[Harness, ', '[Harness,\n  ');
+  assert.throws(
+    () => lastReview(logEntries(recordWith([wrapped])), null, 'the unit'),
+    /not of the form/,
+    because('C3', 'lastReview refuses an entry whose opening is wrapped'),
+  );
+  assert.throws(
+    () => lastReview(logEntries(recordWith([review('Returned `S1`.')])), null, 'the unit'),
+    /not of the form/,
+    because('C3', 'lastReview refuses an entry with no blocking sentence'),
+  );
   assert.deepEqual(
     reviewForm(entry.text),
     { commit: '1a2b3c4', blocking: ['S3'] },
@@ -194,13 +326,12 @@ test('C3: the example entry of the reviewer is of the form complete reads', () =
   );
 });
 
-test('C4: the opening of a source review, read from the role file, is a source review', () => {
+contract('C4', 'the opening of a source review, read from the role file, is a source review', () => {
   const text = read('roles/reviewer.md');
   const opening = /``(reviewed the unit at `<commit>` for merging)``/.exec(text)?.[1];
   assert.ok(opening !== undefined, because('C4', 'roles/reviewer.md gives the opening of a source review'));
-  const [source] = entriesOfBlock(
-    reviewEntry(`${opening.replace('<commit>', '1a2b3c4')} as a delta review. Returned \`S1\`.`),
-  );
+  const written = reviewEntry(`${opening.replace('<commit>', '1a2b3c4')} as a delta review. Returned \`S1\`.`);
+  const [source] = entriesOfBlock(written);
   assert.equal(
     isSourceReview(source.text),
     true,
@@ -213,9 +344,26 @@ test('C4: the opening of a source review, read from the role file, is a source r
     /source review/,
     because('C4', 'the orchestrator asks a reviewer for a source review'),
   );
+  const unmerged = logEntries(recordWith([review('Blocking findings: none.'), written]));
+  assert.throws(
+    () => lastReview(unmerged, null, 'the unit'),
+    /have not been merged/,
+    because('C4', 'a source review after the last review is refused until it is merged'),
+  );
+  assert.throws(
+    () => lastReview(logEntries(recordWith([written])), null, 'the unit'),
+    /have not been merged/,
+    because('C4', 'a source review with no review before it is refused'),
+  );
+  const mergedAfter = logEntries(recordWith([written, merged('Blocking findings: none.')]));
+  assert.deepEqual(
+    lastReview(mergedAfter, null, 'the unit').blocking,
+    [],
+    because('C4', 'a source review before a merged review is no longer waiting'),
+  );
 });
 
-test('C5: the example entry of the review-merger is of the form complete reads', () => {
+contract('C5', 'the example entry of the review-merger is of the form complete reads', () => {
   const entry = firstEntry(
     'C5',
     'the example of roles/review-merger.md',
@@ -228,14 +376,29 @@ test('C5: the example entry of the review-merger is of the form complete reads',
     because('C5', 'reviewForm reads the example'),
   );
   assert.ok(entry.firstLine.startsWith(reviewOpening(entry)), because('C5', 'the opening stands on the first line'));
+  assert.deepEqual(
+    lastReview(
+      logEntries(recordWith([review('Blocking findings: none.'), merged('Blocking findings: `S1`.')])),
+      null,
+      'the unit',
+    ),
+    { commit: '1a2b3c4', blocking: ['S1'], index: 1 },
+    because('C5', 'a merged review is the last review of a run'),
+  );
 });
 
-test('C6 and C7: the example entries of the implementer are read as a proposed decline and its decision', () => {
+contract('C6 and C7', 'the example entries of the implementer are read as a proposed decline and its decision', () => {
   const blocks = fencedBlocks(read('roles/implementer.md')).filter((block) => block.info === 'markdown');
   assert.ok(blocks.length >= 2, because('C6', 'roles/implementer.md gives the two example entries'));
   const proposal = firstEntry('C6', 'the first example of roles/implementer.md', blocks[0].content);
   assert.equal(proposedDecline(proposal.text), 'C2', because('C6', 'proposedDecline reads the label of the example'));
   assert.equal(proposal.role, 'implementer', because('C6', 'the proposal is written as the implementer'));
+  const undecided = logEntries(recordWith([review('Blocking findings: none.'), proposalEntry('S1')]));
+  assert.match(
+    decisionsRefusal(undecided, null, lastReview(undecided, null, 'the unit')) ?? '',
+    /proposed declines of S1 have no decision/,
+    because('C6', 'a proposed decline without a decision of the human holds the unit back'),
+  );
   const decision = firstEntry('C7', 'the second example of roles/implementer.md', blocks[1].content);
   assert.deepEqual(
     declineDecision(decision),
@@ -244,12 +407,34 @@ test('C6 and C7: the example entries of the implementer are read as a proposed d
   );
   const agent = { ...decision, author: 'Harness, provider/model' };
   assert.equal(declineDecision(agent), null, because('C7', 'only an entry of [human] is a decision'));
+  const refusalOf = (/** @type {string[]} */ entries) => {
+    const logged = logEntries(recordWith(entries));
+    return decisionsRefusal(logged, null, lastReview(logged, null, 'the unit'));
+  };
+  const closed = review('Blocking findings: none.');
+  assert.equal(
+    refusalOf([proposalEntry('S1'), decisionEntry('S1'), closed]),
+    undefined,
+    because('C7', 'a decision of the human settles the proposed decline of its label'),
+  );
+  assert.match(
+    refusalOf([proposalEntry('S1'), decisionEntry('S2'), closed]) ?? '',
+    /S1/,
+    because('C7', 'a decision of another label settles nothing'),
+  );
+  assert.match(
+    refusalOf([proposalEntry('S1'), closed, decisionEntry('S1', 'to be fixed')]) ?? '',
+    /S1 to be fixed after the last review/,
+    because('C7', 'a decision to fix, with no review after it, holds the unit back'),
+  );
+  assert.equal(
+    refusalOf([proposalEntry('S1'), decisionEntry('S1', 'to be fixed'), closed]),
+    undefined,
+    because('C7', 'a decision to fix that a review follows holds nothing back'),
+  );
 });
 
-const review = (/** @type {string} */ sentence) =>
-  reviewEntry(`reviewed the unit at \`1a2b3c4\` as a delta review. ${sentence}`);
-
-test('C8: complete reads the last review alone, so a later review lists every blocking finding still open', () => {
+contract('C8', 'complete reads the last review alone, so a review lists every blocking finding still open', () => {
   const text = read('roles/reviewer.md');
   assert.match(
     text,
@@ -277,7 +462,7 @@ test('C8: complete reads the last review alone, so a later review lists every bl
   );
 });
 
-test('C9: complete pairs a proposed decline with the human decision by its label', () => {
+contract('C9', 'complete pairs a proposed decline with the human decision by its label', () => {
   assert.match(
     read('roles/reviewer.md'),
     /A label is never used twice in a run/,
@@ -288,30 +473,34 @@ test('C9: complete pairs a proposed decline with the human decision by its label
     /reports again by its label in the review before yours keeps that label/,
     because('C9', 'the review-merger keeps the labels'),
   );
-  const proposal = (/** @type {string} */ label) =>
-    reviewEntry(`proposed to decline \`${label}\`: a reason`, 'implementer');
-  const decision = (/** @type {string} */ label) =>
-    `- ${instant} [human] decided the proposed decline of \`${label}\`: declined`;
   const entries = logEntries(
-    recordWith([review('Blocking findings: none.'), proposal('S1'), proposal('S2'), decision('S1')]),
+    recordWith([review('Blocking findings: none.'), proposalEntry('S1'), proposalEntry('S2'), decisionEntry('S1')]),
   );
   const refusal = decisionsRefusal(entries, null, lastReview(entries, null, 'the unit')) ?? '';
   assert.match(refusal, /S2/, because('C9', 'the decision of S1 leaves the proposal of S2 undecided'));
   assert.doesNotMatch(refusal, /S1/, because('C9', 'the decision of S1 settles the proposal of S1'));
 });
 
-test('C10: the keys the request names are those an outcome is read with', () => {
+contract('C10', 'the keys the request names are those an outcome is read with', () => {
   const request = outcomeRequest(undefined);
   const named = [...request.matchAll(/^- "([a-z]+)":/gm)].map((match) => match[1]);
   const outcome = { outcome: 'done', summary: 's', questions: ['q'], afterwards: ['a'], findings: [], declines: [] };
   assert.deepEqual(named, Object.keys(outcome), because('C10', 'the request names the keys of an outcome, in order'));
+  assert.match(request, /It is the only block marked json/, because('C10', 'the request asks for the only block'));
+  const block = ['```json', JSON.stringify(outcome), '```'].join('\n');
+  assert.equal(
+    readOutcome(`${block}\n${block}`).kind,
+    'several',
+    because('C10', 'a second block marked json is several'),
+  );
   const response = ['Done.', '```json', JSON.stringify(outcome), '```', '**Needed from you**'].join('\n');
   assert.equal(readOutcome(response).kind, 'outcome', because('C10', 'one block marked json is read as the outcome'));
   assert.equal(readOutcome('no block').kind, 'none', because('C10', 'a response without the block is read as none'));
   const decline = { finding: 'S1', reason: 'r' };
   assert.match(request, /"declines".*"finding".*"reason"/, because('C10', 'the request names the keys of a decline'));
+  const outcomeLine = request.split('\n').find((line) => line.startsWith('- "outcome":')) ?? '';
   for (const value of ['done', 'needs-human', 'failed']) {
-    assert.ok(request.includes(`"${value}"`), because('C10', `the request names the outcome ${value}`));
+    assert.ok(outcomeLine.includes(`"${value}"`), because('C10', `the request names the outcome ${value}`));
     assert.equal(
       readOutcome(`\`\`\`json\n${JSON.stringify({ ...outcome, outcome: value })}\n\`\`\``).kind,
       'outcome',
@@ -322,6 +511,9 @@ test('C10: the keys the request names are those an outcome is read with', () => 
     { ...outcome, outcome: 'finished' },
     { ...outcome, declines: [{ label: 'S1', reason: 'r' }] },
     { ...outcome, findings: [{ id: 'S1', blocking: 'yes', summary: 's' }] },
+    { ...outcome, extra: 'x' },
+    { ...outcome, findings: [{ id: 'S1', blocking: true, summary: 's', extra: 'x' }] },
+    { ...outcome, declines: [{ finding: 'S1', reason: 'r', extra: 'x' }] },
   ];
   for (const value of wrong) {
     assert.equal(
@@ -345,12 +537,22 @@ test('C10: the keys the request names are those an outcome is read with', () => 
   );
 });
 
-test('C11: the request and process.md both name the line of what the human is asked', () => {
+contract('C11', 'the request and process.md both name the line of what the human is asked', () => {
   assert.match(outcomeRequest(undefined), /\*\*Needed from you\*\*/, because('C11', 'the request names the line'));
   assert.match(read('process.md'), /\*\*Needed from you\*\*/, because('C11', 'process.md names the line'));
+  assert.match(
+    outcomeRequest(undefined),
+    /is also an item of exactly one of "questions" and "afterwards",\s+and every item of these two is an item of that/,
+    because('C11', 'the request ties the items of the list to those of questions and afterwards'),
+  );
+  assert.match(
+    read('process.md'),
+    /ends with a numbered list[^]*?Nothing of the\s+message comes after the list/,
+    because('C11', 'process.md puts nothing after the list'),
+  );
 });
 
-test('C14: every role file, and every example of front matter in SETUP.md, parses', () => {
+contract('C14', 'every role file, and every example of front matter in SETUP.md, parses', () => {
   for (const directory of ['roles', 'extra-roles']) {
     for (const file of readdirSync(new URL(`../${directory}`, import.meta.url))) {
       const parsed = parseRoleFrontMatter(read(`${directory}/${file}`));
@@ -360,6 +562,11 @@ test('C14: every role file, and every example of front matter in SETUP.md, parse
       );
     }
   }
+  assert.ok(
+    'fault' in parseRoleFrontMatter('---\nsummary: a long enough text\n---\n'),
+    because('C14', 'the first line is the description'),
+  );
+  assert.ok('fault' in parseRoleFrontMatter('---\ndescription: d\n'), because('C14', 'the front matter is closed'));
   const reviewer = parseRoleFrontMatter(read('roles/reviewer.md'));
   assert.ok('parallelizable' in reviewer && reviewer.parallelizable, because('C14', 'the reviewer is parallelizable'));
   const planner = parseRoleFrontMatter(read('roles/planner.md'));
@@ -395,7 +602,7 @@ test('C14: every role file, and every example of front matter in SETUP.md, parse
   assert.ok('parallelizable' in third && third.parallelizable, because('C14', 'the third example says true'));
 });
 
-test('C15: the commit prefix of each kind is the one process.md names', () => {
+contract('C15', 'the commit prefix of each kind is the one process.md names', () => {
   const process = read('process.md');
   for (const [kind, prefix] of [
     ['feature', 'feature'],
@@ -404,6 +611,22 @@ test('C15: the commit prefix of each kind is the one process.md names', () => {
   ]) {
     assert.equal(commitPrefix(kind), prefix, because('C15', `the prefix of a ${kind}`));
     assert.ok(process.includes(`\`${prefix}-<number>\``), because('C15', `process.md names ${prefix}-<number>`));
+    assert.deepEqual(
+      logMessage(kind, '0147-x', 'Subject'),
+      { message: `${prefix}-0147 Subject` },
+      because('C15', `log adds the prefix of a ${kind}`),
+    );
+    const other = prefix === 'task' ? 'feature' : 'task';
+    assert.match(
+      /** @type {{ refusal: string }} */ (logMessage(kind, '0147-x', `${other}-0147 Subject`)).refusal ?? '',
+      /not task-0147|not feature-0147|not bugfix-0147/,
+      because('C15', `log refuses a prefix that is not the one of a ${kind}`),
+    );
+    assert.match(
+      /** @type {{ refusal: string }} */ (logMessage(kind, '0147-x', `${prefix}-0147 ${prefix}-0147 x`)).refusal ?? '',
+      /opens with/,
+      because('C15', `log refuses the prefix of a ${kind} twice`),
+    );
     const logged = logMessage(kind, '0147-x', `${prefix}-0147 Subject`);
     assert.deepEqual(
       logged,
@@ -413,7 +636,7 @@ test('C15: the commit prefix of each kind is the one process.md names', () => {
   }
 });
 
-test('C16: each trailer the standards forbid is refused', () => {
+contract('C16', 'each trailer the standards forbid is refused', () => {
   const standards = read('standards.md');
   for (const trailer of ['Co-Authored-By', 'Claude-Session']) {
     assert.ok(standards.includes(trailer), because('C16', `standards.md names ${trailer}`));
@@ -423,13 +646,21 @@ test('C16: each trailer the standards forbid is refused', () => {
   }
 });
 
-test('C17: the command lines process.md gives are taken, and the listing shows the status', () => {
+contract('C17', 'the command lines process.md gives are taken, and the listing shows the status', () => {
   const lines = [...read('process.md').matchAll(/`npx agentrite units ([^`]*)`/g)].map((match) => match[1]);
   assert.deepEqual(lines, ['--open', '<number>'], because('C17', 'process.md gives two command lines'));
   for (const line of lines) {
     assert.doesNotThrow(() => parseUnitsArgs(line.replace('<number>', '0147').split(' ')), because('C17', line));
   }
   const unit = unitFrom('0147-x', recordWith());
+  const second = unitFrom('0148-y', recordWith().replace('[Change title]', 'Another title'));
+  const both = unitsListing({ units: [unit, second], total: 2 }, parseUnitsArgs([])).trimEnd().split('\n');
+  assert.equal(both.length, 2, because('C17', 'the listing has a line for each unit'));
+  assert.match(
+    both[1],
+    /^0148 {2}in-progress {2}feature {2}Another title$/,
+    because('C17', 'the line ends with the title'),
+  );
   const listing = unitsListing({ units: [unit], total: 1 }, parseUnitsArgs(['0147']));
   assert.match(
     listing,
@@ -438,7 +669,7 @@ test('C17: the command lines process.md gives are taken, and the listing shows t
   );
 });
 
-test('C18: a task of plan.md is a checkbox that is counted until ticked', () => {
+contract('C18', 'a task of plan.md is a checkbox that is counted until ticked', () => {
   const plan = read('templates/changes/plan.md');
   const open = untickedTaskCount(plan);
   assert.ok(open > 0, because('C18', 'the template has tasks that are not ticked'));
@@ -447,9 +678,25 @@ test('C18: a task of plan.md is a checkbox that is counted until ticked', () => 
     open - 1,
     because('C18', 'a ticked task is not counted'),
   );
+  assert.match(
+    planRefusal('0012-x', 'task', '- [x] a\n- [ ] b') ?? '',
+    /1 task not ticked/,
+    because('C18', 'complete refuses a plan with a task not ticked'),
+  );
+  assert.equal(planRefusal('0012-x', 'task', '- [x] a'), undefined, because('C18', 'complete takes a plan all ticked'));
+  assert.equal(
+    findIncompletePlans({ u: { status: 'implemented', plan: '- [ ] a' } }).length,
+    1,
+    because('C18', 'the change check refuses an implemented unit with a task not ticked'),
+  );
+  assert.deepEqual(
+    findIncompletePlans({ u: { status: 'implemented', plan: '- [x] a' } }),
+    [],
+    because('C18', 'the change check takes an implemented unit with every task ticked'),
+  );
 });
 
-test('C20: the branch of a unit is its prefix and directory, and a variant follows --', () => {
+contract('C20', 'the branch of a unit is its prefix and directory, and a variant follows --', () => {
   assert.ok(
     read('process.md').includes('`feature-0012-export-to-csv--opus`'),
     because('C20', 'process.md gives the form'),
@@ -464,9 +711,14 @@ test('C20: the branch of a unit is its prefix and directory, and a variant follo
     );
   }
   assert.equal(runOfBranch('master', 'feature-0012-x'), null, because('C20', 'another branch is no run of the unit'));
+  assert.equal(
+    runOfBranch('feature-0012-x-opus', 'feature-0012-x'),
+    null,
+    because('C20', 'a variant follows two hyphens, not one'),
+  );
 });
 
-test('C21: the commits of a review are checked for files outside the unit directory', () => {
+contract('C21', 'the commits of a review are checked for files outside the unit directory', () => {
   assert.match(
     read('process.md'),
     /touches a file outside the unit's directory under\s+`changes\/`/,
@@ -486,7 +738,7 @@ test('C21: the commits of a review are checked for files outside the unit direct
   );
 });
 
-test('C22: a unit is a directory of changes/ named by its number, and a feature is built by its plan.md', () => {
+contract('C22', 'a unit is a directory of changes/ named by its number, and a feature is built by its plan.md', () => {
   const process = read('process.md');
   assert.match(process, /named `<number>-<kebab-name>`/, because('C22', 'process.md names the form of the directory'));
   assert.match(process, /The number has four digits/, because('C22', 'process.md gives four digits'));
@@ -505,7 +757,7 @@ test('C22: a unit is a directory of changes/ named by its number, and a feature 
   assert.equal(planRefusal('0012-x', 'task', undefined), undefined, because('C22', 'a task needs none'));
 });
 
-test('C25: what the orchestrator adds to a prompt matches what the role files and SETUP.md say', () => {
+contract('C25', 'what the orchestrator adds to a prompt matches what the role files and SETUP.md say', async () => {
   assert.match(MERGED_REVIEW_REQUEST, /source review/, because('C25', 'a reviewer is asked for a source review'));
   assert.match(
     read('roles/reviewer.md'),
@@ -537,6 +789,33 @@ test('C25: what the orchestrator adds to a prompt matches what the role files an
     /open findings of the merged review.*whether\s+it blocks/s,
     because('C25', 'the review-merger gives its open findings and whether each blocks'),
   );
+  // A review-merger whose findings hold a blocking one makes the repeat run another round, and one whose findings hold
+  // none ends it.
+  const merging = { role: 'review-merger', harness: 'claude', model: 'm' };
+  const blocking = { id: 'S1', blocking: true, summary: 's' };
+  const answers = [[blocking], []];
+  const answered = (/** @type {object[]} */ findings) =>
+    ['```json', JSON.stringify({ ...DONE, findings }), '```'].join('\n');
+  const effects = {
+    started() {},
+    ended() {},
+    groupEnded() {},
+    run: async () => ({
+      status: 0,
+      signal: null,
+      response: answered(answers.shift() ?? []),
+      session: undefined,
+      milliseconds: 1,
+      timedOut: false,
+      refused: [],
+      errors: [],
+    }),
+  };
+  const { ran } = await orchestrate(
+    { steps: [{ repeat: { times: 3, until: 'no-blocking-findings', steps: [merging] } }] },
+    effects,
+  );
+  assert.equal(ran.length, 2, because('C25', 'the repeat reads the blocking flag of the findings of a review-merger'));
   assert.match(
     read('SETUP.md'),
     /without changing a file that git tracks and without\s+committing/,
@@ -549,7 +828,7 @@ test('C25: what the orchestrator adds to a prompt matches what the role files an
   );
 });
 
-test('C26: the list of the instruction files that the kit writes is the one the instruction files name', () => {
+contract('C26', 'the list of the instruction files that the kit writes is the one the instruction files name', () => {
   const list = instructionsList({ standards: 'rules/standards.md', roles: { reviewer: 'rules/reviewer.md' } });
   assert.match(
     list,
@@ -565,6 +844,11 @@ test('C26: the list of the instruction files that the kit writes is the one the 
   assert.match(list, /\]\(\.\.\/rules\/standards\.md\)$/m, because('C26', 'the standards are linked from .agentrite/'));
   assert.match(list, /\]\(\.\.\/rules\/reviewer\.md\)$/m, because('C26', 'the role is linked from .agentrite/'));
   assert.match(list, /^## Roles$/m, because('C26', 'the list has the heading Roles'));
+  const ordered = instructionsList({ standards: 's.md', roles: { reviewer: 'r.md', planner: 'p.md' } });
+  assert.ok(
+    ordered.indexOf('* reviewer:') < ordered.indexOf('* planner:'),
+    because('C26', 'the roles stand in the order of roles'),
+  );
   assert.match(
     list,
     /^\* reviewer: \[`rules\/reviewer\.md`\]/m,
@@ -579,7 +863,7 @@ test('C26: the list of the instruction files that the kit writes is the one the 
   );
 });
 
-test('C30: Markdown is wrapped by the command that the pre-commit hook checks with', () => {
+contract('C30', 'Markdown is wrapped by the command that the pre-commit hook checks with', () => {
   assert.match(read('process.md'), /run `npx agentrite wrap`/, because('C30', 'process.md tells every role to wrap'));
   assert.match(read('templates/project/pre-commit'), /wrap --check/, because('C30', 'the hook checks the wrapping'));
   const long = `${'word '.repeat(60)}end\n`;
