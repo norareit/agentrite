@@ -3062,7 +3062,7 @@ function prepareResume(root, { unit, definition: given, rounds: raised }) {
     );
   }
   const texts = { state: read.state.toString('utf-8'), definition: read.definition.toString('utf-8') };
-  const { state, definition, step } = parseRun(directory, name, texts, definitionNames(root, settings));
+  const { state, definition, rounds: kept, step } = parseRun(directory, name, texts, definitionNames(root, settings));
   const malformed = state.sessions.find(({ session }) => !isSession(session));
   if (malformed !== undefined) {
     throw new Error(
@@ -3081,7 +3081,6 @@ function prepareResume(root, { unit, definition: given, rounds: raised }) {
     throw new Error(`the latest run, ${run}/, is ${runState}: ${detail}\n${RESUME_TAKES}`);
   }
   checkRunBranch(run, state.branch ?? null, branch);
-  const kept = state.rounds ?? {};
   checkRounds(definition, state.definition, raised, kept);
   const rounds = { ...kept, ...raised };
   const resumedGroup = groupResumeOf(root, directory, state, definition);

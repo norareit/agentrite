@@ -2370,7 +2370,12 @@ test('a run whose repeat with until no-findings ends on non-blocking findings ex
     JSON.stringify({
       steps: [
         {
-          repeat: { name: 'review', times: 2, until: 'no-findings', steps: [{ role: 'reviewer', harness: 'opencode', model: 'm' }] },
+          repeat: {
+            name: 'review',
+            times: 2,
+            until: 'no-findings',
+            steps: [{ role: 'reviewer', harness: 'opencode', model: 'm' }],
+          },
         },
       ],
     }),
@@ -6374,6 +6379,19 @@ test('a position that opens runs the next round from its first item, rerunning n
   );
   assert.equal(run.end.kind, 'ran-out');
   assert.equal(run.end.rounds, 4);
+});
+
+test('a step that opens and gives no outcome is asked again, and the ask again does not open', async () => {
+  const from = nextRoundPosition(RAN_OUT_AT, [], undefined, 4);
+  const run = await runWith(DEFAULT, [{ response: undefined, session: 'abc' }, done(), done()], from, { review: 4 });
+  assert.deepEqual(
+    run.planned.map(({ number, step, index, asked, opens }) => [number, step.role, index, asked, opens]),
+    [
+      [7, 'implementer', 0, false, true],
+      [8, 'implementer', 0, true, false],
+      [9, 'reviewer', 1, false, false],
+    ],
+  );
 });
 
 test('a position that opens at a group starts every step of the group as opening, under later numbers', async () => {

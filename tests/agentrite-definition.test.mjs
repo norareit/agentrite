@@ -88,7 +88,9 @@ test('a step with prompt and stopWhen is taken, inside a repeat and outside one'
 });
 
 test('a repeat without until is taken, and times of 1 and of 3.0', () => {
-  assert.deepEqual(parse({ steps: [repeat({ times: 1 })] }), { steps: [{ repeat: { name: 'review', times: 1, steps: [step()] } }] });
+  assert.deepEqual(parse({ steps: [repeat({ times: 1 })] }), {
+    steps: [{ repeat: { name: 'review', times: 1, steps: [step()] } }],
+  });
   const text = `{"steps": [{"repeat": {"name": "review", "times": 3.0, "steps": [${JSON.stringify(step())}]}}]}`;
   assert.equal(parse(text).steps[0].repeat.times, 3);
 });

@@ -587,7 +587,7 @@ by `; `. A run that stopped at a group, of which the repeat ran out, is resumed 
 rerun:
 
 ```
-Resuming the run .orchestrator/0029-x/2026-10-21T10:00:00Z/ at step 7, round 4 of 4, implementer, claude, claude-sonnet-5-5
+Resuming the run .orchestrator/0029-x/2026-10-21T10:00:00Z/ at step 7, round 4 of 4, reviewer, claude, claude-opus-5-5
 ```
 
 A resume without `--rounds` of a run whose repeat ran out after `--rounds` raised its count reruns the step that

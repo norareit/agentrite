@@ -63,6 +63,8 @@ refusals of R5 are made by `parseOrchestrateArgs`, with the usage.
   "What .orchestrator holds"
 - `WORKFLOWS.md`: `name` in the three repeats it shows
 - `COMMANDS.md`: the row at the top and "agentrite orchestrate"
+- `tests/repository-own-files.test.mjs`, `tests/agentrite-init.test.mjs` and `tests/agentrite-run.test.mjs`: the
+  definition read without names for the installed release, and the usage lines of the command
 - `tests/agentrite-definition.test.mjs`, `tests/package-documents.test.mjs`, `tests/workflows-document.test.mjs`,
   `tests/agentrite-orchestrate.test.mjs`, `tests/agentrite-orchestrate-group.test.mjs`, `tests/agentrite-runs.test.mjs`
   and `tests/contracts.test.mjs`: the tests below, and `name` in the repeats of the definitions that tests give a new
@@ -239,7 +241,8 @@ refusals of R5 are made by `parseOrchestrateArgs`, with the usage.
 ## Verification
 
 - [x] `npm test` passes at each commit point of code, and at the commits of tests only the tests they add or change
-  fail
+  fail. The test commit `fdd842de` holds a test file that does not load, a duplicate constant, which the commit after it
+  fixes
 - [x] `node scripts/agentrite.mjs orchestrate` prints the usage with `--rounds`, and the definitions of the
   repository's root parse: `node -e` importing `parseDefinition` on `orchestrator.json` and
   `orchestrator.project.json`

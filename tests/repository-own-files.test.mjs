@@ -43,6 +43,8 @@ function installedRelease() {
 }
 
 // The definition of this repository as a release that predates the name of a repeat reads it, which refuses the key.
+// An interim measure of unit 0149: the tests that use it check the definition without the names, not as committed, and
+// are to read it as committed once the installed release reads `name`.
 function withoutNames(text) {
   const definition = JSON.parse(text);
   for (const item of definition.steps) if (item.repeat !== undefined) delete item.repeat.name;

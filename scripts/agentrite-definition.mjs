@@ -432,11 +432,10 @@ function parseRepeat(item, itemPath, names, kept) {
  * The definition of an orchestrator that `text` holds, judged against the roles and harnesses that `agentrite.json`
  * names. Throws, opening with `path` and naming where in the definition the first fault is, what is wrong and what
  * must be there. The faults are judged in the order of the text, and in one object the keys it does not take first.
- *
- * @param {string} text
  * A definition a run kept, read with `kept`, may hold repeats without a name, as the runs made before repeats had names
  * did, and is judged by the form of a name and by the names being distinct where a repeat holds one.
  *
+ * @param {string} text
  * @param {{ path: string, kept?: boolean } & Names} context
  * @returns {Definition}
  */
