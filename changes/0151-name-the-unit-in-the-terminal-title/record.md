@@ -59,5 +59,9 @@ timestamp: 2026-12-10T13:30:11Z
   full review. Returned `P1`, `P2` and `C1`. The findings are in
   `.reviews/0151-name-the-unit-in-the-terminal-title/review-2026-12-10T153647Z-google-gemini-4-neon.md`. Did not verify
   the title in a live Herdr desktop app row.
+- 2026-12-10T15:45:05Z [OpenCode, openai/gpt-6.2-sol] as the reviewer, reviewed the unit at `8405a567` for merging as a
+  full review. Returned `P1` and `C1`. The findings are in
+  `.reviews/0151-name-the-unit-in-the-terminal-title/review-2026-12-10T154444Z-openai-gpt-6.2-sol.md`. Did not verify
+  the display in live Herdr.
 
 ## Amendments
