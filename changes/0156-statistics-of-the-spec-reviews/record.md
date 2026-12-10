@@ -69,5 +69,13 @@ timestamp: 2026-12-10T21:23:11Z
   figures differ since the spec's R3 fixes the mean over all units and the share of the kinds, which the command
   follows, and the baseline of the Context came from a scratch script that divided differently, as the record already
   logs. The correction is to the baseline of the spec, which the implementer does not change
+- 2026-12-10T21:56:52Z [human] decided finding S4 of the merged review of 801c87b4 to be fixed, so the proposed decline
+  of it is not taken: R3 takes the mean of the new findings of a second review over the units that have one, with their
+  number, as for a later review, and the table of the Context gives 29% for the missing decisions of the second period
+- 2026-12-10T21:56:52Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, corrected `spec.md` on the human's
+  decision on S4. R3 now gives the mean of the new findings of a second review, as of a later review, over the reviews
+  of its kind there are and with their number, rather than per unit, so that a unit approved after one review does not
+  lower it. The table of the Context gives the number of second reviews, and 29% for the missing decisions of the second
+  period, the command's rounding of 11 of 38. The status stays `in-progress`
 
 ## Amendments

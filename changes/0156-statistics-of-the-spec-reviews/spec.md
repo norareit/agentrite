@@ -17,10 +17,10 @@ code in.
 | Spec reviews per unit | 2.5 | 3.0 |
 | New findings per unit | 9.5 | 7.6 |
 | New findings of the first review | 6.3 | 5.2 |
-| New findings of the second review | 2.8 | 2.4 |
+| New findings of a second review | 2.8, over 16 reviews | 2.4, over 5 reviews |
 | New findings of a later review | 1.2, over 13 reviews | 0.0, over 5 reviews |
 | Growth of the spec, first review to approval | +31%, from +11% to +62% | +33%, from +8% to +58% |
-| Missing decisions among the new findings | 45% | 28% |
+| Missing decisions among the new findings | 45% | 29% |
 
 ## Requirements
 
@@ -44,10 +44,10 @@ code in.
   instants divide the units into periods by the instant of their first spec review, a unit whose first review is at
   an instant belonging to the period that starts there. Without `--split` there is one period. For each period that
   holds a unit, the command prints after the lines of R1: the instants it runs from and to, the number of units, and
-  the means per unit of the spec reviews, of the new findings, of the new findings of the first review and of the
-  second review, the mean of the new findings of a later review with the number of those reviews, the mean, the
-  least and the greatest growth with the number of units that have one, and the count and share of each kind among
-  the new findings
+  the means per unit of the spec reviews, of the new findings and of the new findings of the first review, the mean
+  of the new findings of a second review and that of a later review, each over the reviews of its kind there are and
+  with their number, the mean, the least and the greatest growth with the number of units that have one, and the count
+  and share of each kind among the new findings
 - R4: The command reads `changes/`, `.reviews/` and git, and writes nothing. It exits `0` when it printed. It exits
   `2` with its usage for an option it does not take, `--split` without a value, and a value of `--split` not of the
   form of an instant. It exits `1` when it is not run at the root of a git repository that holds `changes/`, saying so
