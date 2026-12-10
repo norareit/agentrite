@@ -23,5 +23,9 @@ timestamp: 2026-12-10T14:16:17Z
   switch or delete it, which is left to the project as a decision. F4: R9 is limited to the current documents, leaving
   `changes/` and earlier sections of `CHANGELOG.md`. F5: R11 for `CONTRIBUTING.md` and R12 for the components diagram.
   F6: the paths in the requirements are recorded as an exception. BTR1 is left out. The status stays `draft`
+- 2026-12-10T14:45:51Z [OpenCode, openai/gpt-6.2-sol] as the spec-reviewer, reviewed `spec.md` and `record.md` at
+  `7f5c112a` as a delta spec review from `bc5dd817`. Returned `F2`, `F6` and `F7` in
+  `.reviews/0153-ship-the-spec-reviewer/spec-review-2026-12-10T144526Z-openai-gpt-6.2-sol.md`. Did not check dispatch or
+  wrapper loading in a live harness.
 
 ## Amendments
