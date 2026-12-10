@@ -2192,6 +2192,7 @@ test('the reviewers whose review is merged and the review-merger are told so in 
       steps: [
         {
           repeat: {
+            name: 'review',
             times: 1,
             steps: [
               { role: 'implementer', harness: 'claude', model: 'm' },
@@ -2247,6 +2248,7 @@ test('two reviewers on one harness and two models keep their sessions apart, wit
       steps: [
         {
           repeat: {
+            name: 'review',
             times: 2,
             steps: [
               { role: 'reviewer', harness: 'claude', model: 'opus' },
@@ -2324,6 +2326,7 @@ test('a run whose repeat ends at its first round goes on with the item after the
       steps: [
         {
           repeat: {
+            name: 'review',
             times: 3,
             until: 'no-blocking-findings',
             steps: [{ role: 'reviewer', harness: 'opencode', model: 'm' }],
@@ -2358,7 +2361,7 @@ test('a run whose repeat with until no-findings ends on non-blocking findings ex
     JSON.stringify({
       steps: [
         {
-          repeat: { times: 2, until: 'no-findings', steps: [{ role: 'reviewer', harness: 'opencode', model: 'm' }] },
+          repeat: { name: 'review', times: 2, until: 'no-findings', steps: [{ role: 'reviewer', harness: 'opencode', model: 'm' }] },
         },
       ],
     }),
@@ -2429,7 +2432,7 @@ test('a repeat without until runs all its rounds, and the run then ends', (testC
   write(
     'other.json',
     JSON.stringify({
-      steps: [{ repeat: { times: 2, steps: [{ role: 'reviewer', harness: 'opencode', model: 'm' }] } }],
+      steps: [{ repeat: { name: 'review', times: 2, steps: [{ role: 'reviewer', harness: 'opencode', model: 'm' }] } }],
     }),
   );
   answer(1, opencodePrinted(responseOf({ ...DONE, findings: [BLOCKING] })));
@@ -2454,6 +2457,7 @@ test('stopWhen stops a run outside a repeat, and inside it on the review, exitin
       steps: [
         {
           repeat: {
+            name: 'review',
             times: 3,
             until: 'no-blocking-findings',
             steps: [{ role: 'reviewer', harness: 'opencode', model: 'm', stopWhen: 'blocking-findings' }],
@@ -2864,11 +2868,20 @@ test('the refusals of requirement 11 exit 1, start nothing and make no .orchestr
     [
       ({ write }) => {
         const step = { role: 'reviewer', harness: 'opencode', model: '' };
-        write('bad.json', JSON.stringify({ steps: [{ repeat: { times: 2, steps: [step] } }] }));
+        write('bad.json', JSON.stringify({ steps: [{ repeat: { name: 'review', times: 2, steps: [step] } }] }));
       },
       ['0029', '--definition', 'bad.json'],
       'bad.json: steps[0].repeat.steps[0].model is "". It must hold the harness\'s own id of a model, as a string ' +
         'that is not empty',
+    ],
+    [
+      ({ write }) => {
+        const step = { role: 'reviewer', harness: 'opencode', model: 'm' };
+        write('unnamed.json', JSON.stringify({ steps: [step, { repeat: { times: 2, steps: [step] } }] }));
+      },
+      ['0029', '--definition', 'unnamed.json'],
+      'unnamed.json: steps[1].repeat.name is missing. It must hold a name of one or more words of the lowercase ' +
+        'letters a to z and the digits 0 to 9, joined by single hyphens',
     ],
     [
       ({ write }) => {
@@ -6011,4 +6024,30 @@ test('an error of the command writes out the control characters of a path it nam
   assert.equal(result.status, 1, result.stderr);
   assert.ok(result.stderr.includes('red\\x1b[31m'), result.stderr);
   assert.ok(!result.stderr.includes('\x1b'), result.stderr);
+});
+
+// Unit 0149, R12: a run kept from before repeats had names.
+
+const UNNAMED_DEFINITION = (context) => {
+  const definition = JSON.parse(context.read('node_modules/agentrite/orchestrator.json'));
+  for (const item of definition.steps) if (item.repeat !== undefined) delete item.repeat.name;
+  return `${JSON.stringify(definition, null, 2)}\n`;
+};
+
+test('a run kept from before repeats had names is listed by its state and resumed as it is', (testContext) => {
+  const context = project(testContext);
+  onBranch(context.base, TRY_BRANCH);
+  const run = writeRun(context, 0, { texts: { definition: UNNAMED_DEFINITION(context) } });
+  assert.ok(!Object.hasOwn(JSON.parse(context.read(`${run.directory}/definition.json`)).steps[1].repeat, 'name'));
+
+  const listed = context.agentrite('runs', '--json');
+  assert.equal(listed.status, 0, listed.stderr);
+  const [listedRun] = JSON.parse(listed.stdout).runs;
+  assert.notEqual(listedRun.state, 'faulty', listed.stdout);
+  assert.equal(listedRun.state, 'ended');
+
+  context.answer(1, claudePrinted(responseOf(DONE), 'session'));
+  context.answer(2, opencodePrinted(responseOf({ ...DONE, findings: [MINOR] })));
+  const result = resume(context, 1);
+  assert.match(firstLine(result.stdout), /^Resuming the run .* at step 2, round 1 of 3, reviewer,/, result.stdout);
 });

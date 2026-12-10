@@ -900,6 +900,7 @@ test('a repeat that ran out after a group is resumed by rerunning the steps that
     steps: [
       {
         repeat: {
+          name: 'review',
           times: 1,
           until: 'no-blocking-findings',
           steps: [{ parallel: { steps: [checker('claude', 'opus', 'a'), checker('opencode', 'gpt', 'b')] } }],

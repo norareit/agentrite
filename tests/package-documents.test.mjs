@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { posix } from 'node:path';
 import { test } from 'node:test';
+import { parseDefinition } from '../scripts/agentrite-definition.mjs';
 
 const packageJson = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf-8'));
 
@@ -147,6 +148,7 @@ const DEFAULT_DEFINITION = `{
     { "role": "planner", "harness": "claude", "model": "claude-opus-5-5", "effort": "medium" },
     {
       "repeat": {
+        "name": "review",
         "times": 3,
         "until": "no-findings",
         "steps": [
@@ -392,4 +394,41 @@ test('markdown-it is a pinned devDependency of the tests and is not shipped', ()
   assert.match(packageJson.devDependencies['markdown-it'], /^\d+\.\d+\.\d+$/);
   assert.equal(packageJson.dependencies, undefined);
   assert.deepEqual(packageJson.files.filter((path) => /markdown-it|judge|node_modules|tests/.test(path)), []);
+});
+
+// R2 of unit 0149: every repeat the documents show is named, and the definitions and fragments they show are valid.
+function jsonBlocks(document) {
+  const blocks = [];
+  let open = null;
+  for (const line of readDocument(document).split('\n')) {
+    const fence = /^(\s*)```(\w*)\s*$/.exec(line);
+    if (open === null && fence !== null && fence[2] === 'json') {
+      open = { indent: fence[1].length, lines: [] };
+    } else if (open !== null && fence !== null && fence[2] === '') {
+      blocks.push(open.lines.join('\n'));
+      open = null;
+    } else if (open !== null) {
+      open.lines.push(line.slice(open.indent));
+    }
+  }
+  return blocks;
+}
+
+for (const document of ['ORCHESTRATOR.md', 'WORKFLOWS.md']) {
+  test(`every repeat that ${document} shows holds a name, and each definition or fragment is valid`, () => {
+    const blocks = jsonBlocks(document).filter((block) => /"(steps|repeat)":/.test(block));
+    assert.ok(blocks.length > 0, `${document} holds blocks marked json that hold steps or a repeat`);
+    for (const block of blocks) {
+      const parsed = JSON.parse(block);
+      const whole = Object.hasOwn(parsed, 'steps') ? parsed : { steps: [parsed] };
+      if (!Object.hasOwn(parsed, 'steps') && !Object.hasOwn(parsed, 'repeat')) continue;
+      assert.ok(parseDefinition(JSON.stringify(whole), { path: document }), block);
+    }
+  });
+}
+
+test('the repeat of orchestrator.project.json is named review, and the definition is of the form', () => {
+  const definition = parseDefinition(readDocument('orchestrator.project.json'), { path: 'orchestrator.project.json' });
+  const repeats = definition.steps.filter((item) => 'repeat' in item).map((item) => item.repeat.name);
+  assert.deepEqual(repeats, ['review']);
 });

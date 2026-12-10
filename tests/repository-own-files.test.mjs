@@ -42,6 +42,13 @@ function installedRelease() {
   return realpathSync(installed);
 }
 
+// The definition of this repository as a release that predates the name of a repeat reads it, which refuses the key.
+function withoutNames(text) {
+  const definition = JSON.parse(text);
+  for (const item of definition.steps) if (item.repeat !== undefined) delete item.repeat.name;
+  return JSON.stringify(definition, null, 2);
+}
+
 // A directory with the files git tracks here, and the release linked where the project installs it.
 function copyOfRepository(testContext, release) {
   const copy = temporaryDirectory(testContext, 'repository-own-files-');
@@ -84,17 +91,19 @@ test('the root agentrite.json names the definition of this repository', () => {
 
 // Unit 0137, R5. The installed command checks the definition before it resolves the unit, so a refusal for a
 // unit that does not exist is one for no fault of the definition.
-test('the installed release accepts the definition of this repository', () => {
+test('the installed release accepts the definition of this repository', (testContext) => {
   const release = installedRelease();
+  const definition = join(temporaryDirectory(testContext, 'repository-own-files-'), 'definition.json');
+  writeFileSync(definition, withoutNames(readFileSync(join(root, 'orchestrator.project.json'), 'utf-8')));
   const result = spawnSync(
     process.execPath,
-    [join(release, 'scripts', 'agentrite.mjs'), 'orchestrate', '0000', '--definition', 'orchestrator.project.json'],
+    [join(release, 'scripts', 'agentrite.mjs'), 'orchestrate', '0000', '--definition', definition],
     { cwd: root, encoding: 'utf-8' },
   );
 
   assert.notEqual(result.status, 0);
   assert.match(result.stderr, /0000/);
-  assert.doesNotMatch(result.stderr, /orchestrator\.project\.json/);
+  assert.doesNotMatch(result.stderr, /definition\.json/);
 });
 
 // Commands of sh for a fake reviewer of `round`. It answers by its harness rather than by the number of its call, since
@@ -115,6 +124,8 @@ done
 // merged review holds a finding that does not block in the first round and none in the second.
 function projectWithFakeHarnesses(testContext, release) {
   const { copy } = copyOfRepository(testContext, release);
+  const definitionPath = join(copy, 'orchestrator.project.json');
+  writeFileSync(definitionPath, withoutNames(readFileSync(definitionPath, 'utf-8')));
   const fakes = join(copy, 'fakes');
   const bin = join(copy, 'bin');
   mkdirSync(fakes);

@@ -27,7 +27,7 @@ function refuses(definition, message, context = CONTEXT) {
 }
 
 const step = (overrides = {}) => ({ role: 'implementer', harness: 'claude', model: 'claude-sonnet-5-5', ...overrides });
-const repeat = (overrides = {}) => ({ repeat: { times: 2, steps: [step()], ...overrides } });
+const repeat = (overrides = {}) => ({ repeat: { name: 'review', times: 2, steps: [step()], ...overrides } });
 
 // R4
 
@@ -37,6 +37,7 @@ test('the default definition is taken with the roles and harnesses of the defaul
       { role: 'planner', harness: 'claude', model: 'claude-opus-5-5', effort: 'medium' },
       {
         repeat: {
+          name: 'review',
           times: 3,
           until: 'no-findings',
           steps: [
@@ -61,7 +62,7 @@ test('the default definition is taken with the roles and harnesses of the defaul
 test('a step with an effort is taken with it, inside a repeat and outside one, and one without has no key', () => {
   const efforts = step({ effort: 'high' });
   assert.deepEqual(parse({ steps: [efforts, repeat({ steps: [efforts] })] }), {
-    steps: [efforts, { repeat: { times: 2, steps: [efforts] } }],
+    steps: [efforts, { repeat: { name: 'review', times: 2, steps: [efforts] } }],
   });
   assert.equal(Object.hasOwn(parse({ steps: [step()] }).steps[0], 'effort'), false);
 });
@@ -82,19 +83,19 @@ test('an effort that is not a string that is not empty is refused at its place',
 test('a step with prompt and stopWhen is taken, inside a repeat and outside one', () => {
   const full = step({ prompt: 'Look closely.', stopWhen: 'blocking-findings' });
   assert.deepEqual(parse({ steps: [full, repeat({ steps: [full] })] }), {
-    steps: [full, { repeat: { times: 2, steps: [full] } }],
+    steps: [full, { repeat: { name: 'review', times: 2, steps: [full] } }],
   });
 });
 
 test('a repeat without until is taken, and times of 1 and of 3.0', () => {
-  assert.deepEqual(parse({ steps: [repeat({ times: 1 })] }), { steps: [{ repeat: { times: 1, steps: [step()] } }] });
-  const text = `{"steps": [{"repeat": {"times": 3.0, "steps": [${JSON.stringify(step())}]}}]}`;
+  assert.deepEqual(parse({ steps: [repeat({ times: 1 })] }), { steps: [{ repeat: { name: 'review', times: 1, steps: [step()] } }] });
+  const text = `{"steps": [{"repeat": {"name": "review", "times": 3.0, "steps": [${JSON.stringify(step())}]}}]}`;
   assert.equal(parse(text).steps[0].repeat.times, 3);
 });
 
 test('a repeat with until no-findings is taken, as typed', () => {
   assert.deepEqual(parse({ steps: [repeat({ until: 'no-findings' })] }), {
-    steps: [{ repeat: { times: 2, steps: [step()], until: 'no-findings' } }],
+    steps: [{ repeat: { name: 'review', times: 2, steps: [step()], until: 'no-findings' } }],
   });
 });
 
@@ -201,7 +202,7 @@ test('a step with timeoutMinutes from 0.05 to 1440 is taken with the value, insi
   for (const timeoutMinutes of [0.05, 1, 30, 1440]) {
     const limited = step({ timeoutMinutes });
     assert.deepEqual(parse({ steps: [limited, repeat({ steps: [limited] })] }), {
-      steps: [limited, { repeat: { times: 2, steps: [limited] } }],
+      steps: [limited, { repeat: { name: 'review', times: 2, steps: [limited] } }],
     });
   }
   assert.ok(!Object.hasOwn(parse({ steps: [step()] }).steps[0], 'timeoutMinutes'));
@@ -224,11 +225,11 @@ test('times that is no whole number of one or more is refused', () => {
   for (const times of [0, -1, 1.5, '3', null]) {
     refuses({ steps: [repeat({ times })] }, `steps[0].repeat.times is ${JSON.stringify(times)}. ${must}`);
   }
-  refuses({ steps: [{ repeat: { steps: [step()] } }] }, `steps[0].repeat.times is missing. ${must}`);
+  refuses({ steps: [{ repeat: { name: 'review', steps: [step()] } }] }, `steps[0].repeat.times is missing. ${must}`);
 });
 
 test('a repeat whose object or steps is not of the form is refused', () => {
-  const objectMust = 'It must hold an object with times and steps, and optionally until';
+  const objectMust = 'It must hold an object with name, times and steps, and optionally until';
   for (const value of [5, [], null, 'twice']) {
     refuses({ steps: [{ repeat: value }] }, `steps[0].repeat is ${JSON.stringify(value)}. ${objectMust}`);
   }
@@ -261,7 +262,7 @@ test('a key that a place does not take is refused, at the root, in a step, in a 
   refuses(
     { steps: [repeat({ stopWhen: 'blocking-findings' })] },
     'steps[0].repeat.stopWhen is no key of the object of repeat. ' +
-      'The object of repeat holds times and steps, and may hold until',
+      'The object of repeat holds name, times and steps, and may hold until',
   );
 });
 
@@ -464,4 +465,69 @@ test('a group of steps of other roles, and a group with one reviewer beside them
 test('a group read without the roles of the project is not judged by their front matter', () => {
   const context = { path: PATH };
   assert.ok(parse({ steps: [group(step(), step({ harness: 'opencode' }))] }, context));
+});
+
+// 0149 R1, R12
+
+const NAME_MUST =
+  'It must hold a name of one or more words of the lowercase letters a to z and the digits 0 to 9, joined by single ' +
+  'hyphens';
+
+test('a repeat without name is refused at steps[1].repeat.name, saying what it must hold', () => {
+  refuses(
+    { steps: [step(), { repeat: { times: 2, steps: [step()] } }] },
+    `steps[1].repeat.name is missing. ${NAME_MUST}`,
+  );
+});
+
+test('a name that is not a string or not of the form is refused', () => {
+  for (const name of [5, null, [], '', 'Review', 'a_b', 'a b', '-a', 'a-', 'a--b', 'é']) {
+    refuses({ steps: [repeat({ name })] }, `steps[0].repeat.name is ${JSON.stringify(name)}. ${NAME_MUST}`);
+  }
+});
+
+test('names of one word, of several words and with digits are taken, each as typed', () => {
+  for (const name of ['review', 'second-pass', 'r2', '3', 'a-1-b']) {
+    assert.equal(parse({ steps: [repeat({ name })] }).steps[0].repeat.name, name);
+  }
+});
+
+test('the key name is judged first among the keys of repeat, in the order of the object', () => {
+  refuses(
+    { steps: [{ repeat: { times: 2, steps: [step()], extra: 1 } }] },
+    'steps[0].repeat.extra is no key of the object of repeat. The object of repeat holds name, times and steps, and ' +
+      'may hold until',
+  );
+  refuses(
+    { steps: [{ repeat: { name: 'Bad', times: 'x', steps: [step()] } }] },
+    `steps[0].repeat.name is "Bad". ${NAME_MUST}`,
+  );
+});
+
+test('a second repeat with the name of the first is refused, naming its place and the first', () => {
+  refuses(
+    { steps: [repeat(), step(), repeat()] },
+    'steps[2].repeat.name is "review". It must hold a name that no other repeat of the definition holds, as ' +
+      'steps[0].repeat.name does',
+  );
+  assert.ok(parse({ steps: [repeat(), step(), repeat({ name: 'again' })] }));
+});
+
+test('a definition a run kept reads a repeat without name, and still refuses a bad or doubled name', () => {
+  const kept = { ...CONTEXT, kept: true };
+  const bare = { repeat: { times: 2, steps: [step()] } };
+  assert.deepEqual(parse({ steps: [bare, bare] }, kept), { steps: [bare, bare] });
+  refuses({ steps: [repeat({ name: 'Bad' })] }, `steps[0].repeat.name is "Bad". ${NAME_MUST}`, kept);
+  refuses(
+    { steps: [repeat(), repeat()] },
+    'steps[1].repeat.name is "review". It must hold a name that no other repeat of the definition holds, as ' +
+      'steps[0].repeat.name does',
+    kept,
+  );
+  refuses(
+    { steps: [bare, repeat(), repeat()] },
+    'steps[2].repeat.name is "review". It must hold a name that no other repeat of the definition holds, as ' +
+      'steps[1].repeat.name does',
+    kept,
+  );
 });
