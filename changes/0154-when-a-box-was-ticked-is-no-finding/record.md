@@ -1,6 +1,6 @@
 ---
 kind: task
-status: approved
+status: in-progress
 timestamp: 2026-12-10T15:53:26Z
 ---
 
@@ -31,5 +31,7 @@ The task:
   `changes/` is 0153. Made it a task, as 0118 was for the like case of a late planned test, since the change is one
   sentence of `roles/reviewer.md`. The status is `draft`
 - 2026-12-10T15:54:49Z [human] approved the record. The status is `approved`
+- 2026-12-10T15:55:29Z [Claude Code, anthropic/claude-opus-5-5] as the implementer, began the work. The status is
+  `in-progress`
 
 ## Amendments

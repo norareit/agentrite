@@ -55,7 +55,8 @@ Assess them separately: a unit can pass one while failing another.
   agreed was never approved
 * **Plan fidelity**: does the work match the plan, and does the plan still match the work? A ticked box whose task the
   diff does not show, work in the diff that no task covers, and a plan quietly extended without a logged reason are
-  all findings here
+  all findings here. When a box was ticked, as in one sweep at the end, is neither a finding nor a note, since a box is
+  judged by whether the diff shows its task
 * **Code quality**: is the code itself right? Correctness, naming, tests that actually exercise the behavior, and the
   code and testing rules in the project's standards. Judge the code as written, not as you would have written it
 
