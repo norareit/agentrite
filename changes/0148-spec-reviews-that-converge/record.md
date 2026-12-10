@@ -35,5 +35,12 @@ timestamp: 2026-12-10T00:08:42Z
   a non-goal leaves to a unit of its own whether a spec may name a path that someone who uses the unit types or reads.
   F7: R7 has an accepted finding that the verification shows is not corrected reported again under its label. The human
   left out item 2 of "Beyond the request", which stays as written. Item 1 is not decided. The status stays `draft`
+- 2026-12-10T11:06:08Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, revised `spec.md` on the human's
+  decisions. The human took item 1 of "Beyond the request", now R8: the spec-reviewer makes a full review when the human
+  asks for one. R7 now tells the two delta reviews apart by whether their comparison commit is that of a full or a delta
+  review, rather than by their number, so that a full review on request starts the count again. The human approved
+  removing the reason that opens the spec-reviewer's section on a second review, now R9, and decided that the unit sets
+  no number of words for the growth of the two role files, which the rules of `AGENTS.md` on the length of the kit's
+  instructions hold, as a decision now says. The status stays `draft`
 
 ## Amendments

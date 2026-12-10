@@ -55,12 +55,16 @@ specifier's role, `roles/specifier.md`, is the kit's and ships to every project.
   work is done rather than what will be true, as a file path, an order of tasks, or a mechanism that no one who uses
   the unit sees. A form that others read, as a file the kit writes or the JSON of a command, is what will be true and
   no plan detail
-- R7: A delta review of the spec-reviewer whose comparison commit is that of a delta review, the third review of a
-  unit or a later one, verifies each accepted finding of the review before it, as a delta review does today, and
-  reviews what changed since for contradictions and unfounded statements alone. It reports no finding of any other
-  kind, the missing statement of the supported usage of R5 among them. An accepted finding that the verification
-  shows is not corrected is reported again under its label. The first delta review stays as it is: it verifies the
-  accepted findings and reviews what changed for every kind, R1 and R5 applying to it as to any review
+- R7: A delta review of the spec-reviewer whose comparison commit is that of a delta review verifies each accepted
+  finding of the review before it, as a delta review does today, and reviews what changed since for contradictions
+  and unfounded statements alone. It reports no finding of any other kind, the missing statement of the supported
+  usage of R5 among them. An accepted finding that the verification shows is not corrected is reported again under
+  its label. A delta review whose comparison commit is that of a full review stays as it is: it verifies the accepted
+  findings and reviews what changed for every kind, R1 and R5 applying to it as to any review
+- R8: The spec-reviewer's role makes a full review when the human asks for one, also when `record.md` already holds
+  an entry `as the spec-reviewer` (was BTR1)
+- R9: The spec-reviewer's role no longer gives the reason why a second review is a delta, which opens its section on
+  a second review today. The human approved removing it
 
 ## Decisions
 
@@ -83,7 +87,8 @@ specifier's role, `roles/specifier.md`, is the kit's and ships to every project.
 - The review after a delta is narrowed to contradictions and unfounded statements (R7), which are errors in text that
   the next reader would meet, rather than ended by a cap on the number of rounds. A settlement that was not made still
   needs verifying, and whether to run that review stays the human's choice
-- The first delta review keeps every kind, so that the settlements of the full review, the largest change a spec
+- A delta review compared with a full review keeps every kind, so that the settlements of the full review, the largest
+  change a spec
   takes in review, are reviewed as any text is
 - Plan detail is a kind of its own (R6) because `process.md` already keeps file paths and the order of tasks out of a
   spec, and mechanism in a spec draws missing decisions of its own, as the three-way append of 0127 drew F16
@@ -92,6 +97,9 @@ specifier's role, `roles/specifier.md`, is the kit's and ships to every project.
   differ only in how is none of these, since the plan is where how is decided
 - The kit's specifier changes (R2 to R4) ship to every project, since they hold for a spec settled on any review, also
   where no spec-reviewer runs
+- The growth of the two role files is held by the rules of `AGENTS.md` on the length of the kit's instructions, and
+  this unit sets no number of words for it. R9 removes a reason that does not guide how the rule is applied, which
+  offsets part of what R1 to R8 add
 - No test is added: the unit changes the text of two role files and no code. The end-to-end tests are run as after
   every change
 - The unit rewords the specifier's bullet on a unit that claims safety (R2). Its record names the units and commits
@@ -111,11 +119,7 @@ specifier's role, `roles/specifier.md`, is the kit's and ships to every project.
 
 ## Beyond the request
 
-1. Let the human ask the spec-reviewer for a full review again on a unit that has a review. Today every review after
-   the first is a delta, and R7 narrows the third and later ones, so a requirement the human adds after the second
-   review is checked for contradictions and unfounded statements alone. It costs a sentence in the spec-reviewer's
-   role. Without it, the human who wants the new requirement reviewed for every kind has it reviewed in a session of
-   its own, outside the role
+1. BTR1: taken, now R8
 2. Give the template of the spec a section for the supported usage. It costs a heading and a line in a template every
    project's specs start from. Without it, the specifier states the usage as a decision, as R2 says, and a reader
    finds it among the decisions
