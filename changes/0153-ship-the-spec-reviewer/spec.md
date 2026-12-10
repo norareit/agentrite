@@ -42,7 +42,8 @@ and `config` write it into `roles` of `agentrite.json`, and no command requires 
 6. "Updating a project to a newer kit" of `SETUP.md` holds a paragraph, as the one for the review-merger, saying that
    a project whose `agentrite.json` lacks the spec-reviewer adds it to `roles` after the four roles, and after the
    review-merger where `roles` holds it, with the line it gives, the file committed and `npx agentrite refresh` run
-   after.
+   after. This paragraph and the one for the review-merger each say that a project adds its role only if it wants it,
+   so that neither tells a project to add the review-merger.
 7. The sections of `init` and `config` in `COMMANDS.md` say what R3 and R4 say, and their rows in its table where a
    row changes.
 8. `WORKFLOWS.md` says that the spec-reviewer may review the spec after the specifier and before the approval, and how
@@ -92,7 +93,9 @@ and `config` write it into `roles` of `agentrite.json`, and no command requires 
 * **A project's own copy is left to the project.** A project whose `roles` names a spec-reviewer file of its own, as
   harness-telemetry and norareit do, does not lack the role, and R6 does not apply to it. Whether to point at the
   package's file instead, and what to do with the copy, is the project's decision, as for any role a project
-  replaced. The kit and its documents tell it nothing about its copy, since a copy may have been changed on purpose
+  replaced. The kit and its documents tell it nothing about its copy, since a copy may have been changed on purpose.
+  BTR1 was written before R6 left such a project alone, and stays as it was written: without its notice, such a
+  project keeps its copy until its owner decides otherwise
 * **An update adds no role.** An update changes `package.json` and `package-lock.json`, and `refresh` writes `roles`
   of no `agentrite.json`, as for the review-merger. An existing project takes the role by R6
 * **The security reviewer stays in `extra-roles/`.** It depends on this repository's audit script and its rules on
@@ -104,10 +107,11 @@ and `config` write it into `roles` of `agentrite.json`, and no command requires 
   the specifier that wrote it does not yet hold, as it does today. Likewise the links of the working tree's file lead
   to the working tree's `process.md` and other files, which may be newer than the installed release's that this
   repository's sessions load. Pointing the specifier at the working tree too is outside the request
-* **The requirements name paths.** `process.md` says that a spec holds no file paths. As an exception, R1 to R3, R6
+* **The requirements name paths.** `process.md` says that a spec holds no file paths. As an exception, R1 to R3, R6, R9
   and R10 name the path of the role file, because it is what the unit gives those who use it: the path `init` and
-  `config` write into `agentrite.json`, the line a project adds to `roles`, and what this repository's `roles` names.
-  Left out, the planner would choose where a project's `roles` points, which approving the unit is meant to decide
+  `config` write into `agentrite.json`, the line a project adds to `roles`, where the documents say the file is, and
+  what this repository's `roles` names. Left out, the planner would choose where a project's `roles` points, which
+  approving the unit is meant to decide
 * **The role's instructions are moved, not reworded.** Only the links change, so the words of the files in scope of
   "The length of the kit's instructions" stay as they are, and no text is shortened or reworded that would need its
   commits checked by `git log -S`
