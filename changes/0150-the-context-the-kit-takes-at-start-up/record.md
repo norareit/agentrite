@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: draft
+status: approved
 timestamp: 2026-12-10T12:43:33Z
 ---
 
@@ -48,3 +48,4 @@ timestamp: 2026-12-10T12:43:33Z
 - 2026-12-10T14:05:42Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, revised `spec.md` on F11 of the second
   delta spec review: the note on Codex and Antigravity CLI names their main sessions started in a role as counted under
   no role, and their subagents count under the role the harness records. The status stays `draft`
+- 2026-12-10T14:06:34Z [human] approved the spec. The status is `approved`
