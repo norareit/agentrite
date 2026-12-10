@@ -5,6 +5,91 @@ The numbers in parentheses are change units. Each is a directory under `changes/
 holds the reasoning and is not in the package. The changelog begins at 2.3.0, and first shipped in the release after
 it.
 
+## 9.2.0
+
+### What changed
+
+* Every repeat of a definition of the orchestrator holds `name`, one or more words of lowercase letters and digits
+  joined by single hyphens, and no two repeats of a definition share one. A definition read for a new run with a
+  repeat without `name`, with a `name` not of that form or with two repeats of one name is refused before anything
+  runs, the message naming the place, as `steps[1].repeat.name`. The repeat of the default `orchestrator.json` is
+  named `review`. `npx agentrite orchestrate` takes `--rounds <name>=<count>`, once per repeat, with a new run and with
+  `--resume`: for that run the repeat runs at most `<count>` rounds in the place of its `times`, and the count must be
+  greater than its current limit. The definition is never altered: the limits are kept as `rounds` in the run's
+  `state.json` and hold through every later resume. A resume given `--rounds` for a repeat that ran out reruns no step
+  and goes on with that repeat's next round, the words of `--prompt` going to its first step, or to every step of a
+  group the round opens with. A name that is no repeat's, or a count not greater than the limit, is refused with exit
+  status 1. A run made by an earlier release, whose repeats have no name, is listed and resumed as before, but cannot
+  be given `--rounds` (0149)
+* A step whose final response holds one block marked `json` that is not an outcome of the form asked for, as a decline
+  with `label` in the place of `finding`, is now asked again in its session, as a step without a block is, when its
+  harness ended well and its session is known. The prompt of the ask again gives the fault the command found, cut to
+  2000 characters and with its control characters written as `\x` and two hexadecimal digits. The ask again's outcome
+  stands for the step's. An ask again whose block is again not of the form stops the run as such a step did before
+  (0152)
+* `npx agentrite orchestrate`, when its standard output is a terminal, sets the terminal's title by OSC 2 directly
+  before each report of `working`, to the unit's directory, with `--` and the variant on a variant's branch, then ` · `
+  and the role of the step, as `0081-export--opus · reviewer`. In a group it names the role of the step that started
+  last. It writes no title on a pipe or a file, and neither clears nor restores the title when it ends (0151)
+* Every command of the kit, the change check, the sandbox's scripts and the commit message check among them, now gives
+  the whole of its output through a pipe. A command whose output was larger than 65536 bytes, as `runs --json` or
+  `units --json` in a project with many runs or units, gave a reader on a pipe only its first 65536 bytes and exited 0.
+  A command whose reader closes the pipe still ends (0145)
+* The spec-reviewer ships in the package, as `roles/spec-reviewer.md`, an optional role as the review-merger is. It
+  reviews the spec of a draft unit, or the record of a draft task, before the human approves it, and is dispatched by
+  the human in a session or with `npx agentrite run`. `init` and `config` write it into `roles` after the
+  review-merger. No command requires it. `WORKFLOWS.md` places it after the specifier and before the approval (0153)
+* The spec-reviewer reports a behavior left open as a missing decision only when the readings a planner could build of
+  it differ in what the unit does for those who use it, and names the readings. It has a kind of finding "Plan
+  detail", for a requirement that states how the work is done rather than what will be true. A spec of a feature or a
+  bug that does not state the usage it supports is a finding. A delta review after a delta review checks the accepted
+  findings and reports only contradictions and unfounded statements. It makes a full review when the human asks for
+  one (0148)
+* The specifier states in the spec of every feature and bug, as a decision, the usage the unit supports. A revision
+  on a finding settles a case the request does not need as a limitation outside that usage rather than by a
+  requirement, where the human's decision leaves the how to it, and states what will be true, leaving how to the plan
+  (0148)
+* The reviewer no longer reports when a box of `plan.md` was ticked, as in one sweep at the end, as a finding or a
+  note (0154)
+* `CONTRACTS.md` ships in the package: one entry per form that one piece of the kit, a role, the human, a command or a
+  template, writes and another relies on, with who writes and relies on it, where each side is stated, what breaks,
+  the roles it binds and the test that guards it. "Replacing a role or the standards" and "Adding a role" of `SETUP.md`
+  now point a project's own role file to the entries that bind it, in the place of the paragraph that listed what a
+  project's reviewer and implementer write. The example entry of `roles/reviewer.md` now names the review file with
+  the model, as `process.md` requires (0147)
+* Not in the package: a test that `units --json` arrives whole through a pipe (0146), and this repository reviewing
+  its specs with the spec-reviewer of its working tree (0153)
+
+### Worth knowing when you update
+
+* A definition of the orchestrator of the project's own, one that `orchestrator` of `agentrite.json` or
+  `--definition` names, whose repeat has no `name` is refused at the next run. Add `"name"` to each repeat, as
+  `"name": "review",` before its `times`. A project that names `node_modules/agentrite/orchestrator.json` needs
+  nothing
+* 9.1.0 refuses a definition whose repeat holds `name`, as was tried, so a project that names a definition of its own
+  cannot go back to 9.1.0 without taking the names out again. What 9.1.0's `runs` and resume make of a run made by
+  this release was not tried
+* The update adds no role. A project whose `agentrite.json` lacks the spec-reviewer adds it to `roles` if it wants
+  it, after the four roles, and after the review-merger where `roles` holds it, commits the file and runs
+  `npx agentrite refresh`, as "Updating a project to a newer kit" of `SETUP.md` gives:
+
+  ```json
+      "spec-reviewer": "node_modules/agentrite/roles/spec-reviewer.md"
+  ```
+
+  A project whose `roles` names a spec-reviewer file of its own keeps reviewing with that file. The package's file is
+  of the same release as its specifier, which a copy taken from an earlier release is not: a copy from before this
+  release does not know that the specifier now states the usage a unit supports
+* The specifier now writes the usage a unit supports into every spec of a feature or a bug, so specs written after the
+  update hold one decision more than before
+* A run of the orchestrator that stopped at an outcome not of the form before the update is resumed as before. After
+  it, such a step costs one more step in its session in the place of the stop
+* With its output on a terminal, a run now changes the terminal's title, and leaves it changed when it ends until
+  something else sets it, as a shell that sets its title at each prompt does. The title was tested under a
+  pseudo-terminal only, and not in a live row of the Herdr desktop app or in any other terminal
+* That a live harness corrects its outcome block when the ask again tells it the fault was not tried
+* The first start of the sandbox after the update builds the image again, as after every update of the kit
+
 ## 9.1.0
 
 ### What changed
