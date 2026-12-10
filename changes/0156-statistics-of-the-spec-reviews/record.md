@@ -56,5 +56,18 @@ timestamp: 2026-12-10T21:23:11Z
   `.reviews/0156-statistics-of-the-spec-reviews/merged-2026-12-10T214751Z-anthropic-claude-sonnet-5-5.md`, of the source
   reviews `review-2026-12-10T214051Z-openai-gpt-6.2-sol.md`, `review-2026-12-10T214328Z-anthropic-claude-fable-5-2.md`
   and `review-2026-12-10T214608Z-google-gemini-4-neon.md`. None was left out
+- 2026-12-10T21:51:02Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, accepted the findings `S1`, `S2`,
+  `S3`, `C1`, `C2`, `C3`, `C4`, `C5`, `P1` and `P2` of the merged review of `801c87b4`, as the definition of the
+  orchestrator accepts the findings the implementer agrees with, and not as a decision of the human, and fixed them on
+  `e425e6e4`: ranges written with `through` and sentences that say which findings were checked in the fallback, the
+  parts of the output that `CONTRIBUTING.md` left out, the name of the callback variable, tests for the sign and zero of
+  the percent, a first count of 0 and a link above a findings file (seen to fail without the check), an end-to-end
+  fixture with two reviews, a note and a statement of another author before the approval and a spec grown after it,
+  whose whole output is compared, the singular of a count of one, the fixture variable that was misnamed, and a findings
+  file read only where no link stands in the way of its path. `npm test` reports 2804 pass and 0 fail on `e425e6e4`
+- 2026-12-10T21:51:02Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, proposed to decline `S4`: the two
+  figures differ since the spec's R3 fixes the mean over all units and the share of the kinds, which the command
+  follows, and the baseline of the Context came from a scratch script that divided differently, as the record already
+  logs. The correction is to the baseline of the spec, which the implementer does not change
 
 ## Amendments
