@@ -34,8 +34,9 @@ for them the release goes on as before, with the counts from the files.
    estimates and by which rule.
 4. When harness-telemetry's command `harness-usage` is on the `PATH`, the command also prints what was observed since
    a time it is given: per role, with no role as one of them, and per harness, the number of runs, the median of the
-   input tokens of a run's first call, and for each file of the kit and for the project's `AGENTS.md`, the number of
-   whole and of partial reads and their estimated tokens, with the reads of every other file summed in one line. It
+   input tokens of a run's first call, and, for a harness whose reads are recorded, for each file of the kit and for
+   the project's `AGENTS.md`, the number of whole and of partial reads and their estimated tokens, with the reads of
+   every other file summed in one line. A harness whose reads are not recorded is marked so, and shows no reads. It
    takes the data from `harness-usage reads --since <time>`, in the form of "The contract with harness-telemetry"
    below.
 5. When `harness-usage` is not on the `PATH`, the command prints the counts of requirement 1, says in one line that
@@ -66,6 +67,7 @@ with 0, or prints the reason to standard error and exits with another status. Th
       "role": "implementer",
       "started": "2026-11-02T09:15:00Z",
       "first_call_input_tokens": 41200,
+      "reads_recorded": true,
       "reads": [
         { "path": "node_modules/agentrite/roles/implementer.md", "whole": true, "tokens": 2210 }
       ]
@@ -74,8 +76,11 @@ with 0, or prints the reason to standard error and exits with another status. Th
 }
 ```
 
-* A run is one main session or one subagent of it, and holds the runs that started at or after `since`
+* A run is one main session or one subagent of it, and `runs` holds the runs of every harness that started at or
+  after `since`
 * `role` is the name of the agent the run was started as, where the harness records one, and `null` otherwise
+* `reads_recorded` is false for a harness whose reads harness-telemetry does not record, and its `reads` is then
+  empty
 * `first_call_input_tokens` is the input, cache read and cache write tokens of the run's first call to the model
 * `path` is relative to `project` when the file lies inside it, and absolute otherwise. `whole` is true when the read
   returned the whole file. `tokens` is estimated by the rule of requirement 3
@@ -120,8 +125,8 @@ with 0, or prints the reason to standard error and exits with another status. Th
 - The cost of a read on the later turns of a session, which pay for it again from the cache. The human chose to count
   each read once to start with
 - Reads made with a shell command, as `cat` or `sed -n`. harness-telemetry does not record them in its unit 0012
-- Observed data from harnesses other than Claude Code and OpenCode, which harness-telemetry's unit 0012 does not
-  record reads of
+- Observed reads in harnesses other than Claude Code and OpenCode, which harness-telemetry's unit 0012 does not
+  record. Their runs and first calls are in the observed data
 - A dashboard. harness-telemetry's unit 0012 adds one
 - Counting the context of the harness itself, its system prompt and its tools. It shows in the first call's input,
   and the kit cannot change it
