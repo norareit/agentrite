@@ -28,6 +28,7 @@ import {
   UNIT,
   APPROVED,
 } from './orchestrate-project.mjs';
+import { GROUP_REQUEST } from '../scripts/agentrite-outcome.mjs';
 
 // 0127 R13 to R17: the steps of a group, with effects whose `run` settles when the test says.
 
@@ -439,6 +440,30 @@ test('both steps of a group start before either ends, and state.json lists them'
   assert.ok(existsSync(join(run, '02-review-merger.followed.jsonl')));
   assert.match(result.stdout, /step 0, reviewer, claude, opus/);
   assert.match(result.stdout, /step 1, reviewer, opencode, gpt/);
+});
+
+test('C25 of CONTRACTS.md: a step of a group is told to leave tracked files alone', async (testContext) => {
+  const { started, answer, calls } = groupProject(testContext);
+  answer('a', claudePrinted(responseOf(DONE)));
+  answer('b', opencodePrinted(responseOf(DONE)));
+  answer('m', claudePrinted(responseOf(DONE)));
+
+  const result = await started('orchestrate', '0029', '--definition', 'definitions/group.json').ended;
+
+  assert.equal(result.status, 0, result.stderr);
+  const prompts = calls().map(({ prompt }) => prompt);
+  for (const slot of ['a', 'b']) {
+    const prompt = prompts.find((each) => each.includes(`slot=${slot}.`)) ?? '';
+    assert.ok(
+      prompt.includes(`slot=${slot}.\n\n${GROUP_REQUEST}`),
+      `C25 of CONTRACTS.md: the step of slot ${slot} is given the request of a group in its prompt: ${prompt}`,
+    );
+  }
+  const merging = prompts.find((each) => each.includes('slot=m.')) ?? '';
+  assert.ok(
+    !merging.includes(GROUP_REQUEST),
+    `C25 of CONTRACTS.md: a step after the group is not given the request of a group: ${merging}`,
+  );
 });
 
 // 0141 R2: B prints its line between the two halves of the line of A. Each waits for the other a bounded time, so

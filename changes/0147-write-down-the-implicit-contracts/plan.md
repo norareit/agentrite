@@ -68,6 +68,8 @@ that writes or relies on the form. The rest bind the roles they name.
 - `tests/contracts.test.mjs`: new, the tests of the entries with code on one side
 - `tests/agentrite-orchestrate.test.mjs`: the assertions of the end-to-end test of the prompts of a merged round open
   with `C25 of CONTRACTS.md`, so that the delivery of the notices to the prompts is guarded and named
+- `tests/agentrite-orchestrate-group.test.mjs`: a test that opens with `C25 of CONTRACTS.md` and asserts that the
+  prompt of a step of a group holds the request of a group and the prompt of the step after the group does not
 - `tests/package-documents.test.mjs`: `CONTRACTS.md` joins the loop of documents the package ships and the exact list
   of the `files` that the package holds
 - `package.json`: `CONTRACTS.md` in `files`
