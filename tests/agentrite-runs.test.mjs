@@ -246,8 +246,8 @@ test('a state.json that is not of the form the orchestrator writes is refused, n
   refuses('[]', `${STATE_FILE} holds [], which is no JSON object`);
   refuses(
     JSON.stringify({ ...withKey('extra', 1) }),
-    `${STATE_FILE}: extra is no key of state.json. state.json holds unit, definition, branch, resumes, at, running, ` +
-      'steps, warnings, group, sessions and ended',
+    `${STATE_FILE}: extra is no key of state.json. state.json holds unit, definition, rounds, branch, resumes, at, ` +
+      'running, steps, warnings, group, sessions and ended',
   );
   const { unit, ...withoutUnit } = withKey('at', null);
   refuses(JSON.stringify(withoutUnit), `${STATE_FILE}: unit is missing. It must hold a string that is not empty`);
@@ -368,7 +368,7 @@ test('an end whose error is no string or null, or that holds another key, is ref
     assert.throws(() => read({ ended }), { message: new RegExp(`${start}.*${message}$`) });
   };
   refused({ ...HARNESS_END, error: 1 }, 'ended\\.error is 1\\. It must hold a string or null');
-  refused({ ...HARNESS_END, error: null, other: 1 }, 'ended holds status, line and error');
+  refused({ ...HARNESS_END, error: null, other: 1 }, 'ended holds status, line, error and ranOut');
 });
 
 test('the line of an ended run with an error adds The harness reported: and the error, apart by a space', () => {
@@ -621,7 +621,7 @@ test('parseRun finds a step of a group by the place in at, and refuses a place t
 test('isAskAgain takes asked as it is, and without it reads the files of the step numbered one lower', () => {
   const definition = parseDefinition(DEFAULT, { path: 'definition.json' });
   const at = { number: 2, item: 1, round: { at: 1, of: 3 }, index: 0 };
-  const asked = (given, names) => isAskAgain(definition, given, 'implementer', names);
+  const asked = (given, names) => isAskAgain(definition, {}, given, 'implementer', names);
   const followed = '01-implementer.followed.jsonl';
   assert.equal(asked({ ...at, asked: true }, []), true);
   assert.equal(asked({ ...at, asked: false }, [followed]), false);
@@ -1453,4 +1453,96 @@ test('runs --limit 0 --json gives through a slow pipe what it writes to a file, 
 
   assert.equal(piped.status, 0, piped.stderr);
   assert.equal(piped.stdout, inFile);
+});
+
+// Unit 0149: the round limits a run holds, and whether its repeat ran out.
+
+test('rounds of state.json is read as given, and as no limit when it is missing', () => {
+  const at = { number: 2, item: 1, round: { at: 1, of: 5 }, index: 1 };
+  assert.equal(read({ rounds: { review: 5 }, at }).step?.rounds, 5);
+  assert.equal(read({ rounds: {} }).step?.rounds, 3);
+  assert.equal(read({ rounds: undefined }).step?.rounds, 3);
+  const raised = parseRun('0029-x', INSTANT, { state: stateText({ rounds: { review: 5 }, at }), definition: DEFAULT });
+  assert.deepEqual(raised.rounds, { review: 5 });
+  assert.deepEqual(parseRun('0029-x', INSTANT, { state: stateText(), definition: DEFAULT }).rounds, {});
+});
+
+test('rounds that are not of the form are refused at their place', () => {
+  const fault = (rounds) => {
+    try {
+      read({ rounds });
+    } catch (error) {
+      return error.message;
+    }
+    return undefined;
+  };
+  assert.equal(
+    fault(5),
+    `${STATE_FILE}: rounds is 5. It must hold an object from the name of a repeat to its rounds`,
+  );
+  assert.equal(
+    fault([]),
+    `${STATE_FILE}: rounds is []. It must hold an object from the name of a repeat to its rounds`,
+  );
+  assert.match(fault({ Review: 4 }), /^.*: rounds\.Review is 4\. It must hold a key of one or more words/);
+  for (const count of [0, -1, 1.5, '4', null]) {
+    assert.equal(
+      fault({ review: count }),
+      `${STATE_FILE}: rounds.review is ${JSON.stringify(count)}. It must hold a whole number of 1 or more`,
+    );
+  }
+});
+
+test('an at in a round of a raised limit names its step, and one of another limit names none', () => {
+  const at = { number: 8, item: 1, round: { at: 4, of: 4 }, index: 0 };
+  assert.equal(read({ rounds: { review: 4 }, at }).step?.role, 'implementer');
+  const message = `${STATE_FILE}: at names a step that ${DEFINITION_FILE} does not have`;
+  assert.throws(() => read({ at }), { message });
+});
+
+test('the files of a run whose limit is raised are named with the digits of the raised count', () => {
+  const state = {
+    rounds: { review: 50 },
+    at: { number: 5, item: 1, round: { at: 2, of: 50 }, index: 0 },
+    steps: [
+      {
+        number: 5,
+        round: 2,
+        rounds: 50,
+        role: 'implementer',
+        harness: 'claude',
+        model: 'm',
+        effort: null,
+        asked: false,
+      },
+    ],
+  };
+  const run = read(state);
+  assert.equal(run.followedName, '005-implementer.followed.jsonl');
+  assert.equal(run.steps[0].names.outcome, '005-implementer.outcome.json');
+});
+
+test('ranOut of ended is read as true or false and as missing, and refused otherwise', () => {
+  for (const ranOut of [true, false, undefined]) {
+    assert.deepEqual(read({ ended: { ...HARNESS_END, error: null, ranOut } }).ended, { ...HARNESS_END, error: null });
+  }
+  assert.throws(() => read({ ended: { ...HARNESS_END, ranOut: 'yes' } }), {
+    message: `${STATE_FILE}: ended.ranOut is "yes". It must hold true or false`,
+  });
+});
+
+test('runs --json gives ended with status, line and error alone, whatever else ended holds', () => {
+  const run = read({ ended: { ...HARNESS_END, error: null, ranOut: true } });
+  assert.deepEqual(Object.keys(run.ended), ['status', 'line', 'error']);
+});
+
+test('a run whose definition.json names no repeat is read, listed by its state and not as faulty', () => {
+  const step = { role: 'implementer', harness: 'claude', model: 'm' };
+  const bare = JSON.stringify({ steps: [{ repeat: { times: 3, steps: [step] } }] });
+  const at = { number: 0, item: 0, round: { at: 1, of: 3 }, index: 0 };
+  assert.equal(read({ at }, { definition: bare }).step?.role, 'implementer');
+  assert.throws(
+    () => read({ at }, { definition: bare.replace('"times"', '"name":"Bad","times"') }),
+    { message: /repeat\.name is "Bad"\. It must hold a name of one or more words/ },
+  );
 });

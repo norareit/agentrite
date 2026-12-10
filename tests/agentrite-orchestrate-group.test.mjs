@@ -1023,3 +1023,89 @@ test('the executable bit is the owner bit, as git reads the mode, and no other',
   assert.equal(result.status, 0, result.stderr);
   assert.deepEqual(stateOf().warnings.map(({ paths }) => paths), [['owner.txt']]);
 });
+
+// Unit 0149: --rounds with a resume of a repeat that ran out at a group, and of one that opens with a group.
+
+function withChecker(testContext, items) {
+  const context = inRepository(testContext);
+  const settings = JSON.parse(context.read('agentrite.json'));
+  settings.roles.checker = 'rules/checker.md';
+  context.write('agentrite.json', JSON.stringify(settings, null, 2));
+  context.write('rules/checker.md', '---\ndescription: Checks one thing.\nparallelizable: true\n---\n\n# Checker\n');
+  assert.equal(context.agentrite('refresh').status, 0);
+  context.git('add', '-A');
+  context.git('commit', '--quiet', '--no-verify', '-m', 'Add the checker');
+  context.write('definitions/group.json', JSON.stringify({ steps: items }));
+  return context;
+}
+
+const checker = (harness, model, slot) => ({ role: 'checker', harness, model, prompt: `Check, slot=${slot}.` });
+const checkers = { parallel: { steps: [checker('claude', 'opus', 'a'), checker('opencode', 'gpt', 'b')] } };
+const BLOCKED = { ...DONE, findings: [BLOCKING] };
+
+test('a repeat that ran out in a group, given --rounds, starts the next round with the words', (testContext) => {
+  const context = withChecker(testContext, [
+    { repeat: { name: 'review', times: 1, until: 'no-blocking-findings', steps: [checkers] } },
+  ]);
+  const { answer, calls, run, resume, stateOf } = context;
+  answers(answer, { a: BLOCKED, b: BLOCKED });
+  assert.equal(run().status, 3);
+  answers(answer, {});
+
+  const result = resume(1, '--rounds', 'review=2', '--prompt', WORDS);
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(callCount(calls), 4, 'no step of the group ran again as a rerun, and the next round ran both');
+  const lines = result.stdout.split('\n');
+  assert.match(
+    lines[0],
+    / at step 2, round 2 of 2, checker, claude, opus; step 3, round 2 of 2, checker, opencode, gpt$/,
+  );
+  for (const call of calls().slice(2)) assert.ok(call.prompt.includes(WORDS), call.prompt);
+  assert.ok(calls()[2].prompt.includes('slot=a') || calls()[3].prompt.includes('slot=a'));
+  assert.deepEqual(stateOf().rounds, { review: 2 });
+  assert.deepEqual(
+    stateOf().steps.map(({ number, round }) => [number, round]),
+    [
+      [2, 2],
+      [3, 2],
+    ],
+  );
+});
+
+test('a repeat that ran out after a group and a merger, given --rounds, reruns no step of the group', (testContext) => {
+  const context = inRepository(testContext);
+  const { base, answer, calls, resume, stateOf } = context;
+  context.write(
+    'definitions/group.json',
+    JSON.stringify({
+      steps: [
+        {
+          repeat: {
+            name: 'review',
+            times: 1,
+            until: 'no-blocking-findings',
+            steps: [GROUP_DEFINITION.steps[0], GROUP_DEFINITION.steps[1]],
+          },
+        },
+      ],
+    }),
+  );
+  answers(answer, { m: BLOCKED });
+  assert.equal(context.run().status, 3);
+  answers(answer, {});
+
+  const result = resume(1, '--rounds', 'review=2');
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(callCount(calls), 6);
+  assert.match(
+    result.stdout.split('\n')[0],
+    / at step 3, round 2 of 2, reviewer, claude, opus; step 4, round 2 of 2, reviewer,/,
+  );
+  assert.deepEqual(
+    stateOf().steps.map(({ number }) => number),
+    [3, 4, 5],
+  );
+  assert.ok(existsSync(join(runOf(base), '03-reviewer.followed.jsonl')));
+});
