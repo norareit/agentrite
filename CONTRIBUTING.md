@@ -40,6 +40,7 @@ What the package holds is in "What is here" of `README.md`. The repository holds
 | `sandbox/`                    | This repository's `compose.project.yml`                                                           |
 | `sandbox-dev.sh`              | Runs the sandbox of the working copy                                                              |
 | `generate-diagrams.sh`        | Generates the SVGs of `diagrams/`, which `npm run diagrams` runs                                  |
+| `spec-review-stats.mjs`       | Prints the statistics of the spec reviews of `changes/`, which `npm run spec-review-stats` runs   |
 | `setup-security-audit.sh`     | Makes the clone that an audit of the security reviewer runs in                                    |
 | `finish-security-audit.sh`    | Moves an audit's findings files into the project and removes its clone                            |
 | `package-lock.json`           | The lockfile, which pins the installed release of the kit                                         |
@@ -94,6 +95,49 @@ that the command line renders in. Run it on the host: the sandbox cannot reach t
 
 It exits with `0` when it generated every SVG, and with `1` when the Mermaid command line failed for one, by "Exit
 statuses" of [`COMMANDS.md`](COMMANDS.md#exit-statuses).
+
+### npm run spec-review-stats
+
+```sh
+npm run spec-review-stats -- [--split <instant>]...
+```
+
+Prints the statistics of the spec reviews of `changes/`, to compare the reviews before a change to the spec-reviewer or
+the specifier with those after it. It runs on the host, at the root of the repository, reads `changes/`, `.reviews/`
+and git, and writes nothing. It is no command of the package.
+
+| Option              | What it is                                                                                    |
+|---------------------|-----------------------------------------------------------------------------------------------|
+| `--split <instant>` | An instant in the form of an entry of `## Log`, as `2026-12-10T11:11:09Z`. Any number of them |
+
+For each unit whose `record.md` holds an entry as the spec-reviewer, in the order of the units' numbers, it prints a
+line: the unit's directory, the number of its spec reviews, the new findings of each review in their order, the
+findings reported again, the words of `spec.md` at the first review and at the approval with the growth between them,
+and the unit's status. A finding is new unless an earlier review of the unit has its label. The words are those of
+`spec.md` in the commit before the one that added the first review's entry and in the one that added the approval,
+and where the unit has no approval after its first review, or git cannot show the file, the count is `?` and there is
+no growth.
+
+The instants divide the units into periods by the instant of each unit's first spec review, a unit whose first review
+is at an instant being in the period that starts there. Without `--split` there is one period. After the lines of the
+units, a block for each period that holds a unit gives the instants it runs from and to, the number of units, the means
+per unit of the spec reviews, of the new findings, of the new findings of the first and of the second review, the mean
+of the new findings of a later review, the growth of the spec, and the count and share of each kind of finding of the
+spec-reviewer among the new findings.
+
+The findings are read from the headings `F<n>` of the findings file the entry names, in `.reviews/` of the repository,
+which git ignores. A review whose findings file is not there has its labels read from the entry and no kind, so the
+kinds count only the reviews whose file is there.
+
+It exits with `0` once it printed, with `2` and its usage for an option it does not take, `--split` without a value and
+a value that is not an instant, and with `1` when it is not run at the root of a git repository that holds `changes/`,
+by "Exit statuses" of [`COMMANDS.md`](COMMANDS.md#exit-statuses).
+
+For example, the periods before the change of the spec-reviewer, between it and release 9.2.0, and after it:
+
+```sh
+npm run spec-review-stats -- --split 2026-12-10T11:11:09Z --split 2026-12-10T21:09:25Z
+```
 
 ### sandbox-dev.sh
 
