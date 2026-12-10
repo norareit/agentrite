@@ -195,5 +195,35 @@ timestamp: 2026-12-09T23:39:59Z
   `S9`. Blocking findings: `S9`. The findings are in
   `.reviews/0147-write-down-the-implicit-contracts/review-2026-12-10T012728Z-openai-gpt-6.2-sol.md`. Did not verify the
   37 skipped tests.
+- 2026-12-10T01:40:23Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, broke each thing that the guarded
+  entries cover, one at a time, in a scratch copy of the tree, and ran the test of the entry (for C25 also the two
+  end-to-end tests that name it). 165 runs over C1 to C11, C14 to C18, C20 to C22, C25, C26 and C30, of 164 distinct
+  breaks, each a change of one side of the entry: the code that reads or writes the form, the text of a role file,
+  process.md, SETUP.md, a template or a request of the orchestrator. Against the tests of fab5522e, 111 failed first at
+  an assertion that names the entry. 4 failed without naming it, because an error thrown by the code under test, or the
+  crash of the file at import, carried no label: C1 with the template without kind, without the Log heading, without the
+  title and with another list of kinds. 50 passed, and I counted the 3 C25 runs that failed at an end-to-end assertion
+  whose message names C25 as named: C1 recordFields without the Log heading check, without the kind check, fieldFrom
+  without its refusal, statusFrom taking two words, unitFrom without the heading check and keeping the number, the
+  template without the Amendments heading, container/unit-clone.sh reading kind and status otherwise; C2 logEntries
+  without continuation lines, an Amendments section not read, a blank line already at the base judged; C3 the comma
+  after the role, the sentence for none, two labels, two sentences, reviewOpening, a wrapped opening, a review not of
+  the form; C4 a source review taken as the last review, a source review left unmerged; C5 a review-merger entry not
+  taken as a review; C6 a proposed decline not seen; C7 a decision to fix after the last review, a decision of another
+  label; C10 the outcome values, the only block, several blocks, an extra key; C11 the line exactly one of, the sentence
+  of every item, nothing after the list, a numbered list; C14 the first line not the description, the front matter not
+  closed; C15 log accepting its prefix, refusing another, adding it, refusing it twice; C17 the title, a line for each
+  unit; C18 complete without the count of tasks not ticked, the change check without it; C20 a variant after one hyphen;
+  C25 the repeat not reading the blocking flag of the findings of a review-merger; C26 the order of the roles. I fixed
+  each in tests/contracts.test.mjs: assertions for each, every test body wrapped so that an error thrown from the code
+  under test is rethrown with the id in front, and the import of the end-to-end helpers removed so that a broken role
+  file fails a test and not the file. On the final tree, 165 of 165 runs fail first at an assertion that names the
+  entry, among them the C25 breaks: all notices dropped, the request of a group not delivered and given to every step,
+  the request of a merged review not delivered, given to every step and given to the merger, the request of the findings
+  not delivered, given to every step and given to the reviewers, the requests placed before the outcome request, the
+  three texts of the request of a group, the text of the request of a merged review and the three of the request of the
+  findings, the section of roles/reviewer.md and the three sentences of SETUP.md. The runs with nothing broken passed.
+  npm test on 5c11d984, but for plan.md: 2748 tests, 2711 passed, none failed, 37 skipped. npx agentrite wrap --check
+  and npm run check-changes passed. The unit is handed over at in-progress
 
 ## Amendments
