@@ -28,5 +28,10 @@ timestamp: 2026-12-10T13:30:11Z
   `190cfd6e` as a delta from `7b49aa17`. Returned `F5` and `F6` in
   `.reviews/0151-name-the-unit-in-the-terminal-title/spec-review-2026-12-10T145803Z-openai-gpt-6.2-sol.md`. Did not
   check the live Herdr row, the cited OpenCode display example, or title behavior through the sandbox.
+- 2026-12-10T15:01:21Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, revised the spec on the human's
+  decisions on the delta spec review at `190cfd6e`. `F5`: the usage the unit supports now says that a named tab hides
+  the title only when it holds one agent, and that a tab of several agents shows each one's title. `F6`: R5 now has the
+  documentation say that the command writes no title when it exits, so that the terminal keeps the title it has until
+  something else changes it. The status is `draft`
 
 ## Amendments
