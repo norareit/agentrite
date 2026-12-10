@@ -45,5 +45,16 @@ timestamp: 2026-12-10T10:33:03Z
   `17477c216b27500980c2df2207444186505d48ac` as a delta from `f2dfa6671e4b6b95a25e78e1868d026696e2a2bc`. Findings: F2,
   F6 and F7, in `.reviews/0149-overrule-the-rounds-of-a-repeat/spec-review-2026-12-10T123650Z-openai-gpt-6.2-sol.md`.
   Checked scope against the recorded request; the original handover was not available.
+- 2026-12-10T12:42:31Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, F2 accepted and fixed, as the human
+  decided: the decision on a `--rounds` for a repeat the run has already passed says it has no effect on which steps
+  run, and that the digits of the numbers of the run files follow R3, the limit of every repeat counting as it does
+  today, so a raise can only widen them. Such a `--rounds` is not refused
+- 2026-12-10T12:42:31Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, F6 accepted and fixed: R10 also
+  requires the descriptions of `--resume` and `--prompt`, in the help of the command and in `COMMANDS.md`, to say that
+  the words of `--prompt` go to every step the resume starts with, the reruns or under R7 the steps of the first item of
+  the new round
+- 2026-12-10T12:42:31Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, F7 accepted and fixed: the decision on
+  counts beyond `Number.MAX_SAFE_INTEGER` no longer claims the same limit holds for `times` today. It stands on its own
+  reasoning for `--rounds` alone and changes nothing of `times`, as the human decided. The status stays `draft`
 
 ## Amendments

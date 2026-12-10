@@ -61,7 +61,11 @@ changing the definition. To name the repeat on the command line, every repeat ge
   but the repeat running out, as a step's questions, proposed declines or `stopWhen`, given `--rounds` for that repeat,
   reruns the step that stopped the run as it does today, and the repeat has the new count at most from then on
 - R10: `COMMANDS.md` gives `--rounds` in the usage line and the table of `agentrite orchestrate`, in the row of the
-  table at the top of the file, and gives the refusals of R4 and R8. The command's own usage gives it.
+  table at the top of the file, and gives the refusals of R4 and R8. The command's own usage gives it. The
+  descriptions of `--resume` and `--prompt`, in the command's own help and in `COMMANDS.md`, its table of the options
+  of `agentrite orchestrate` and the row at the top where it describes them, say that the words of `--prompt` go to
+  every step the resume starts with: the steps it reruns, or under R7 the steps of the first item of the new round,
+  and that a resume under R7 reruns no step
   `ORCHESTRATOR.md` gives `name` of a repeat in "The definition", `--rounds` and R7 to R9 in "How a run ends", and in
   "What .orchestrator holds" `rounds` of `state.json` and that the `definition.json` of a run from before names may
   hold repeats without a name, R12
@@ -83,9 +87,10 @@ changing the definition. To name the repeat on the command line, every repeat ge
   with a definition of the kit's form, and who wants a repeat to run more rounds in that run alone. The requirements
   hold for runs made by a kit with this unit, and for runs made before it as R12 gives. Nothing here defends against
   anything: `--rounds` is the developer's own input
-- A count, and a step number it leads to, beyond the range of whole numbers JavaScript holds exactly, its
-  `Number.MAX_SAFE_INTEGER`, is outside the supported usage, as it is for `times` today. No cap is set and no code
-  checks it, since no developer runs that many rounds and a cap would be a rule for a case nobody has
+- A count of `--rounds`, and a step number it leads to, beyond the range of whole numbers JavaScript holds exactly,
+  its `Number.MAX_SAFE_INTEGER`, is outside the supported usage. No cap is set and no code checks it, since no
+  developer runs that many rounds and a cap would be a rule for a case nobody has. The decision is on `--rounds` alone
+  and changes nothing of `times`
 - `name` is required and not optional, as the human decided. Without it a repeat could not be named on the command line,
   and an optional name would leave `--rounds` unusable for some definitions with no sign of it until a run is to be
   rescued. The projects of the human run the kit's default and this repository's two definitions, which this unit
@@ -117,8 +122,11 @@ changing the definition. To name the repeat on the command line, every repeat ge
   they go to every step of it, as the human decided, as a group resume gives them to every step it reruns today, since
   the steps start together and none of them is the first
 - `--rounds` for a repeat the run it resumes has already passed, or has not reached, is taken and recorded as R6 gives,
-  under the refusal of R8. For a repeat already passed it has no effect, since a resume never goes back to an item
-  before the one it starts at
+  under the refusal of R8, and is not refused, as the human decided. For a repeat already passed it has no effect on
+  which steps run, since a resume never goes back to an item before the one it starts at. The digits of the numbers of
+  the run's files still follow R3: the limit of every repeat counts, a passed one too, as every repeat's `times` counts
+  in that width today. Since a limit only rises, R8, the width never shrinks, and a raise of a passed repeat can only
+  widen it, as `01-reviewer.followed.jsonl` becoming `001-reviewer.followed.jsonl` for a rise from 1 to 50
 - Only the progress lines and the end report the count changes are touched. No line names the repeat, since the kit's
   default holds one repeat, and a round already shows as `round <round> of <count>`
 - `WORKFLOWS.md` changes only in the names of the repeats it shows, R2. The fragments it and `ORCHESTRATOR.md` show
