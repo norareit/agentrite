@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: approved
+status: in-progress
 timestamp: 2026-12-10T14:02:55Z
 ---
 
@@ -49,5 +49,14 @@ timestamp: 2026-12-10T14:02:55Z
   unit's branch. The ask again widens to a block not of the form in `execute`, the fault reaches the prompt through
   `fault` of `Planned` and `askAgainRequest`, and the end-to-end row of a block not of the form is removed from the
   table of stops, since a step of Claude Code always has a known session. The status stays `approved`
+- 2026-12-10T19:11:16Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, began the work. The status is
+  `in-progress`
+- 2026-12-10T19:11:16Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, built the unit as the plan says,
+  tests at `4406078f` and code at `536157f2`. Without the code of `scripts/`, `npm test` at the tests' commit failed 12
+  tests, those the first commit adds or changes. Checked `COMMANDS.md`, `CONTRACTS.md`, "The outcome of a step" and
+  "What .orchestrator holds" of `ORCHESTRATOR.md`: none states that a block not of the form is not asked again, and none
+  is changed. The row of a block not of the form is removed from the end-to-end table of stops, as the plan says.
+  Prettier was not used, since the repository is not formatted by it. `npm test` passes on `536157f2` (2774 tests, 0
+  failures). The status stays `in-progress` for the review
 
 ## Amendments
