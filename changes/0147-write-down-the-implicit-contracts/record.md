@@ -49,8 +49,9 @@ timestamp: 2026-12-09T23:39:59Z
 - 2026-12-10T00:13:27Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, began the work. The status is
   `in-progress`
 - 2026-12-10T00:15:55Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, ran the code search of R5:
-  `grep -rnE "record\.md|spec\.md|plan\.md|\.reviews|readOutcome|parseRoleFrontMatter|logEntries|%s|%B|readFileSync" scripts container templates/project`,
-  then followed each hit to the function that reads the text. Readers found: `recordFields`, `fieldFrom`, `statusFrom`,
+  `grep -rnE` over `scripts container templates/project` for the alternatives, joined by `|`, `record\.md`, `spec\.md`,
+  `plan\.md`, `\.reviews`, `readOutcome`, `parseRoleFrontMatter`, `logEntries`, `%s`, `%B` and `readFileSync`, then
+  followed each hit to the function that reads the text. Readers found: `recordFields`, `fieldFrom`, `statusFrom`,
   `unitFrom` and the loop of `container/unit-clone.sh` (C1); `logEntries`, `entriesOf` and `findSplitEntries` (C2);
   `reviewForm`, `isSourceReview`, `lastReview`, `reviewOpening` and `reviewAddingCommit` (C3 to C5, C21);
   `proposedDecline`, `declineDecision` and `decisionsRefusal` (C6 to C9); `readOutcome` and `readOutcomeText` in the
