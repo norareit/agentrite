@@ -117,5 +117,10 @@ timestamp: 2026-12-10T21:23:11Z
   reviews of a unit, each seen to fail when the guard, the parent commit, the author of the approval or the period of
   the first review is taken out. `C6`: `count` is `pluralized`, which `unitLine` uses too. `npm test` reports 2806 pass
   and 0 fail on `ed9013d5`
+- 2026-12-10T22:16:15Z [Claude Code, anthropic/claude-fable-5-2] as the reviewer, reviewed the unit at `3ce7c48a` for
+  merging as a delta review from `1b99c327`, the commit of the merged review. Verified `S2`, `P3`, `P4`, `C2`, `C3` and
+  `C6` of it, and `S4` after the decision of the human. Returned `P4`. The findings are in
+  `.reviews/0156-statistics-of-the-spec-reviews/review-2026-12-10T221615Z-anthropic-claude-fable-5-2.md`. Did not verify
+  the command on the host, and took the decision of the human on `S4` from the record
 
 ## Amendments
