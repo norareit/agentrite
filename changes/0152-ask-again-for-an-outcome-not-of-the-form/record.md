@@ -105,5 +105,6 @@ timestamp: 2026-12-10T14:02:55Z
   which `AGENTS.md` forbids unasked, while the record now says `in-progress`
 - 2026-12-10T19:28:33Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, ran `npm test` on `624ea145`: 2775
   tests, 0 failures. The status stays `in-progress`
+- 2026-12-10T19:36:08Z [human] decided the proposed decline of `P2`: declined
 
 ## Amendments
