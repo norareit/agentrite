@@ -89,5 +89,10 @@ timestamp: 2026-12-09T23:39:59Z
   `Blocking findings` without the colon: `node --test tests/contracts.test.mjs` failed C3 with the message
   `C3 of CONTRACTS.md: reviewForm reads the commit and the blocking labels of the example`, and the file was restored.
   Also added `CONTRACTS.md` to the exact list of `files` that `tests/package-documents.test.mjs` pins
+- 2026-12-10T00:25:22Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, ran `npm test` on `c3a93d63`: 2745
+  tests, 2708 passed and none failed, `tests/contracts.test.mjs` among them with 19 tests. `npm run check-changes`
+  passed on it and `npx agentrite wrap --check` left the changed Markdown files as they are. The unit is handed over at
+  `in-progress` for review. Not verified: the line numbers of `CONTRACTS.md` were checked by grep for each cited place,
+  and no test pins them
 
 ## Amendments
