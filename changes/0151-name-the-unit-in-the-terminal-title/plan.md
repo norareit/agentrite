@@ -54,56 +54,56 @@ are skipped by `TERMINAL_SKIP` on a host without it, are extended to find the ti
 
 The refactoring:
 
-- [ ] In `scripts/agentrite-terminal.mjs`, extract from `visibleText` the replacement of a character into a
+- [x] In `scripts/agentrite-terminal.mjs`, extract from `visibleText` the replacement of a character into a
   module-private `writtenOut(character)`, giving `\x` and the two lowercase hexadecimal digits of its code, and
   have `visibleText` use it. `npm test` passes unchanged (R3)
 
 The tests, which fail until the code below is written:
 
-- [ ] In `tests/agentrite-terminal.test.mjs`, import `titleSequence` and add a comment heading naming 0151 R1 and R3.
+- [x] In `tests/agentrite-terminal.test.mjs`, import `titleSequence` and add a comment heading naming 0151 R1 and R3.
   Test that `titleSequence('0081-export--opus · reviewer')` is exactly
   `'\x1b]2;0081-export--opus · reviewer\x1b\\'` (R1, R6)
-- [ ] Test that each character from U+0000 to U+001F, U+007F and each from U+0080 to U+009F, the tab and the line
+- [x] Test that each character from U+0000 to U+001F, U+007F and each from U+0080 to U+009F, the tab and the line
   feed among them, in `a<character>b`, gives `\x1b]2;a\x<two lowercase digits>b\x1b\\`, and that the result
   holds no byte of that range between its opening `\x1b]2;` and its closing `\x1b\\` (R3, R6)
-- [ ] Test that printable text is kept as it is: the JavaScript string `'0081-export · reviewer é \u{1f600} \\x1b'`,
+- [x] Test that printable text is kept as it is: the JavaScript string `'0081-export · reviewer é \u{1f600} \\x1b'`,
   whose last four characters are a backslash, `x`, `1` and `b`, gives itself between the opening and the closing (R3,
   R6)
-- [ ] In `tests/agentrite-orchestrate.test.mjs`, import `terminalTitle` and test, beside the test of `statusTitle`,
+- [x] In `tests/agentrite-orchestrate.test.mjs`, import `terminalTitle` and test, beside the test of `statusTitle`,
   that `terminalTitle(statusTitle('0081-export', 'opus'), 'reviewer')` is `'0081-export--opus · reviewer'` and
   `terminalTitle(statusTitle('0081-export', null), 'planner')` is `'0081-export · planner'` (R2, R6, R7)
-- [ ] In the end-to-end tests of the reports in `tests/agentrite-orchestrate.test.mjs`, add beside `REPORT` a
+- [x] In the end-to-end tests of the reports in `tests/agentrite-orchestrate.test.mjs`, add beside `REPORT` a
   regex `TITLE` of the sequence, `/\x1b\]2;([^\x1b]*)\x1b\\/g`, and a helper `titlesIn(output)` that gives, for
   each title sequence, its text, its index and its end index. Add a helper `titledWorking(output)` that gives,
   for each report of `working`, the text of the title sequence whose end index is the report's index, or `null`
   when no title ends there (R1, R6)
-- [ ] In "a run on a terminal reports working at each step and done before its report", assert that
+- [x] In "a run on a terminal reports working at each step and done before its report", assert that
   `titledWorking(output)` is `` [`${UNIT} · implementer`, `${UNIT} · reviewer`] `` and that `titlesIn(output)`
   has two entries, so that `done` and the exit write none (R1, R2, R4, R6, R7)
-- [ ] In "a stop reports blocked with the line of the end, and its resume working and then done", assert for the
+- [x] In "a stop reports blocked with the line of the end, and its resume working and then done", assert for the
   stopped run that `titledWorking` is `` [`${UNIT} · implementer`] `` and that `titlesIn` has one entry, and for
   the resume that `titledWorking` is `` [`${UNIT} · implementer`] `` and that `titlesIn` has one entry (R1, R4,
   R6)
-- [ ] In "a step without a block, also when asked again, reports working twice and error", assert that
+- [x] In "a step without a block, also when asked again, reports working twice and error", assert that
   `titledWorking` is `` [`${UNIT} · implementer`, `${UNIT} · implementer`] `` and that `titlesIn` has two
   entries, so that `error` writes none (R1, R2, R4, R6)
-- [ ] In "a run that ends by an error of the command reports error" and "a run that a signal ends reports clear and
+- [x] In "a run that ends by an error of the command reports error" and "a run that a signal ends reports clear and
   ends by the signal", assert that `titlesIn(output)` has as many entries as `reportsIn(output)` has reports of
   `working`, so that the `error` of the exit and `clear` write none (R4, R6)
-- [ ] In "a run the command refuses reports nothing", assert that the output holds no `\x1b]2;`, and in "a run whose
+- [x] In "a run the command refuses reports nothing", assert that the output holds no `\x1b]2;`, and in "a run whose
   output is a pipe reports nothing, whether it ends or stops", assert for both runs that `result.stdout` holds no
   `\x1b]2;` (R1, R6)
 
 The code:
 
-- [ ] In `scripts/agentrite-terminal.mjs`, add `CONTROL = /[\x00-\x1f\x7f-\x9f]/g` with a comment that it is every
+- [x] In `scripts/agentrite-terminal.mjs`, add `CONTROL = /[\x00-\x1f\x7f-\x9f]/g` with a comment that it is every
   control character of C0 and C1 and DEL, and the exported `titleSequence(title)`, with a JSDoc that it sets the
   terminal's title by OSC 2 and writes out every control character, since a title is one line, giving
   `` `\x1b]2;${title.replace(CONTROL, writtenOut)}\x1b\\` `` (R1, R3)
-- [ ] In `scripts/agentrite-orchestrate.mjs`, add the exported `terminalTitle(title, role)` after `statusTitle`, with
+- [x] In `scripts/agentrite-orchestrate.mjs`, add the exported `terminalTitle(title, role)` after `statusTitle`, with
   a JSDoc that it is the title of the terminal while a step runs, the report's title and the step's role, giving
   `` `${title} · ${role}` `` (R2, R7)
-- [ ] In `scripts/agentrite.mjs`, import `titleSequence` beside `statusReport` and `terminalTitle` beside
+- [x] In `scripts/agentrite.mjs`, import `titleSequence` beside `statusReport` and `terminalTitle` beside
   `statusTitle`. In `runPrepared`, add `reportWorking(planned)` after `reportStatus`, writing, when `terminal`
   holds, `titleSequence(terminalTitle(title, planned.step.role))` followed by
   `statusReport('working', title, startedMessage(planned))` in one `process.stdout.write`, with a comment that
@@ -113,7 +113,7 @@ The code:
 
 The documents:
 
-- [ ] In `ORCHESTRATOR.md`, under "How a run ends", add after the list of the reports a paragraph saying that,
+- [x] In `ORCHESTRATOR.md`, under "How a run ends", add after the list of the reports a paragraph saying that,
   directly before each report of `working`, the command sets the terminal's title by `ESC ] 2 ;`, then the
   title, then `ESC \`, when and only when its standard output is a terminal; that the title is the report's
   `title`, then ` · ` and the role of the step that starts, as `0081-export--opus · reviewer`, and in a group the
@@ -121,23 +121,23 @@ The documents:
   them, is written as `\x` and its two hexadecimal digits in lower case; and that the command writes no title
   with the other reports nor when it exits, so that the terminal keeps the title it has until something else
   changes it (R5)
-- [ ] In `COMMANDS.md`, section "agentrite orchestrate", extend the sentence on the reports to say that, when its
+- [x] In `COMMANDS.md`, section "agentrite orchestrate", extend the sentence on the reports to say that, when its
   standard output is a terminal, the command reports the status of its run to it and sets the terminal's title to
   its unit and the role of the step that runs, as "How a run ends" in `ORCHESTRATOR.md` gives (R5)
 
 ## Verification
 
-- [ ] `npm test` passes on Linux, with the end-to-end tests under a pseudo-terminal run and not skipped
-- [ ] Each test added in the commit of the tests fails at that commit for the missing `titleSequence`,
+- [x] `npm test` passes on Linux, with the end-to-end tests under a pseudo-terminal run and not skipped
+- [x] Each test added in the commit of the tests fails at that commit for the missing `titleSequence`,
   `terminalTitle` or title, and every other test passes there
-- [ ] `npx agentrite wrap` is run on `ORCHESTRATOR.md`, `COMMANDS.md` and the unit's Markdown files before their
+- [x] `npx agentrite wrap` is run on `ORCHESTRATOR.md`, `COMMANDS.md` and the unit's Markdown files before their
   commits, and no line of code passes 120 characters
-- [ ] `npm run check-changes` passes after the last commit
+- [x] `npm run check-changes` passes after the last commit
 
 ## Commit Points
 
-- [ ] `feature-0151 Extract how a control character is written out`: the refactoring of `visibleText`
-- [ ] `feature-0151 Test the terminal's title`: the tests above, which fail for the missing title
-- [ ] `feature-0151 Set the terminal's title to the unit and the step`: `scripts/agentrite-terminal.mjs`,
+- [x] `feature-0151 Extract how a control character is written out`: the refactoring of `visibleText`
+- [x] `feature-0151 Test the terminal's title`: the tests above, which fail for the missing title
+- [x] `feature-0151 Set the terminal's title to the unit and the step`: `scripts/agentrite-terminal.mjs`,
   `scripts/agentrite-orchestrate.mjs` and `scripts/agentrite.mjs`
-- [ ] `feature-0151 Document the terminal's title`: `ORCHESTRATOR.md` and `COMMANDS.md`
+- [x] `feature-0151 Document the terminal's title`: `ORCHESTRATOR.md` and `COMMANDS.md`

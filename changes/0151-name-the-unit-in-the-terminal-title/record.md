@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: approved
+status: in-progress
 timestamp: 2026-12-10T13:30:11Z
 ---
 
@@ -42,5 +42,14 @@ timestamp: 2026-12-10T13:30:11Z
   `e27a06ea`: a refactoring commit that extracts how a control character is written out, the tests of the title
   sequence, of the title and of the title before each report of `working` under a pseudo-terminal, then the code and the
   documents. The status is `approved`
+- 2026-12-10T15:06:39Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, began the work. The status is
+  `in-progress`
+- 2026-12-10T15:22:03Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, built the unit in four commits,
+  `9014d1bf` to `9e8b7100`, and ticked the plan. At `f7a8479e` the tests of the terminal and of the orchestrator fail on
+  import, for the missing `titleSequence` and `terminalTitle`, not test by test. On the final tree `npm test` reports
+  2753 passed, 37 skipped and 1 failed. The failure, 'the installed release runs the units of this repository with two
+  reviewers at once', also fails with the refactoring stashed, so it does not come from this unit. The end-to-end tests
+  of the reports ran under a pseudo-terminal and were not skipped (288 passed, none skipped in
+  `tests/agentrite-orchestrate.test.mjs`). `npm run check-changes` passes. Not verified: the title in a live Herdr row
 
 ## Amendments
