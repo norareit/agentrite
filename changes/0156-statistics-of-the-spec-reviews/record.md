@@ -33,7 +33,7 @@ timestamp: 2026-12-10T21:23:11Z
   units that have one (2.4 times 19 over 16 is 2.85); the second period's 2.4 matches; the share of missing decisions of
   the second period is 29% (11 of 38) and not 28%; and the growth of the first period is over 16 units. The spec is not
   changed for a difference
-- 2026-12-10T21:36:09Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, Ran `npm test` (2801 pass, 0
+- 2026-12-10T21:36:09Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, ran `npm test` (2801 pass, 0
   fail) and `npm run check-changes` on the tree of the commit that described the command, and ran
   `npm run spec-review-stats -- --bogus` (exit 2 with the usage) and the command in `/tmp` (exit 1). The tests of the
   first commit were seen to fail with the command's file absent. The unit is left at `in-progress`
