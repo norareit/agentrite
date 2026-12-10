@@ -2,8 +2,9 @@
 
 ## Context
 
-Every session of a project that uses the kit starts with the kit's instructions in its context, and a session in a
-role starts with its role's file as well. Unit 0121 found out what sessions read by having a subagent search the
+Every session of a project that uses the kit is meant to take in the kit's instructions before it starts its work,
+because its harness loads them or because what the harness loads tells it to read them, and a session in a role its
+role's file as well. Unit 0121 found out what sessions read by having a subagent search the
 transcripts on the host. The counts were per document, not in tokens, nobody checked them by hand, and the search
 costs a model run each time. The human wants to know at every release how much context the kit takes, above all when
 a session starts and per role, since each role loads different files.
@@ -32,7 +33,8 @@ for them the release goes on as before, with the counts from the files.
 1. A command of this repository, not in the package, prints for a revision it is given, `HEAD` when it is given
    none, for each of the roles that this repository's `agentrite.json` names, for a session in no role, and for each
    harness the kit supports, the estimated tokens that such a session is expected to take in before it starts its
-   work: each file or text with its tokens, and the total. The files are read as they stand at that revision.
+   work: each file or text with its tokens, and the total. The files are read as they stand at that revision, and a
+   role whose file is not there is shown as not in the kit at that revision, with no figures.
 2. What a session is expected to take in before it starts its work is the text its harness loads into the context
    and the files that text tells the agent to read before anything else: the text of the harness's instruction file,
    as the `developer_instructions` of Codex or `.junie/AGENTS.md`, `process.md`, the standards, the project's
@@ -43,16 +45,17 @@ for them the release goes on as before, with the counts from the files.
    text, as the wrapper of Codex and Antigravity CLI, which `agentrite run` does not load, that text and the total of
    such a start are given beside it.
 4. Tokens are estimated as the characters of a text divided by 4, rounded up.
-5. Before any figure, the output says that the figures are estimates by the rule of requirement 4, that they are for
-   following one harness over time and not for comparing harnesses, and why, in one or two lines.
-6. When harness-telemetry's command `harness-usage` is on the `PATH`, the command also prints what was observed since
-   a time it is given: per role, with no role as one of them, and per harness, under the statement of requirement 5, the
-   number of runs, the median of the
-   input tokens of a run's first call, and, for a harness whose reads are recorded, for each file of the kit and for
-   the project's `AGENTS.md`, the number of whole and of partial reads and their estimated tokens, with the reads of
-   every other file summed in one line. A harness whose reads are not recorded is marked so, and shows no reads. It
-   takes the data from `harness-usage reads --since <time>`, in the form of "The contract with harness-telemetry"
-   below.
+5. Before any figure, the output says in a few lines that the counts from the files and the tokens of reads are
+   estimates by the rule of requirement 4, that the tokens of a first call are as the harness reported them, and
+   that all of them are for following one harness over time and not for comparing harnesses, and why.
+6. When harness-telemetry's command `harness-usage` is on the `PATH`, the command also prints, under the statement of
+   requirement 5, what was observed since a time it is given: per role, with no role as one of them, and per harness,
+   the number of runs, the median of the input tokens of a run's first call, and, for a harness whose reads are
+   recorded, for each file of the kit and for the project's `AGENTS.md`, the number of whole and of partial reads and
+   their estimated tokens, with the reads of every other file summed in one line. A harness whose reads are not
+   recorded is marked so, and shows no reads. A harness whose start by `agentrite run` names the role only in the
+   prompt, as Codex and Antigravity CLI, is marked as one whose runs in a role are counted under no role. It takes
+   the data from `harness-usage reads --since <time>`, in the form of "The contract with harness-telemetry" below.
 7. When `harness-usage` is not on the `PATH`, the command prints the counts of requirement 1, says in one line that
    no observed data is available because harness-telemetry is not installed, and exits with the status of success.
    When `harness-usage` fails or prints what is not of the contract's form, it prints the counts of requirement 1, a
@@ -112,7 +115,9 @@ with 0, or prints the reason to standard error and exits with another status. Th
   before the command existed can still be counted. Which files a harness loads and how a role starts are those of the
   kit checked out, not of the revision. Where a harness changed how it loads the kit since the revision, the count at
   the revision follows the newer way, which is accepted as a limitation, since the figures compare the instructions
-  and such a change is rare and shows in the observed data
+  and such a change is rare and shows in the observed data. A role that the revision does not have is shown as such
+  rather than left out, which would read as a total that went down, or the revision refused, which would lose the
+  other roles
 - The counts from the files are of the text a session is expected to take in, not of its first call. They count what
   a harness loads and what the loaded text has the agent read before its work, whether or not that happens before
   the first call, because what the kit can change is that text. The first call holds the harness's own context as
@@ -121,8 +126,8 @@ with 0, or prints the reason to standard error and exits with another status. Th
   role. A start as a subagent is shown where it differs, as for Codex and Antigravity CLI, whose subagents load the
   wrapper while `agentrite run` names the role in the opening words of the prompt
 - The roles are the seven of this repository's `agentrite.json`, the five the package ships and `spec-reviewer` and
-  `security-reviewer`, since the release is of this repository, unit 0121 measured all seven and other projects of
-  the human's use `spec-reviewer` too
+  `security-reviewer`, since the release is of this repository, unit 0121 measured six of them, all but
+  `review-merger`, which came after it, and other projects of the human's use `spec-reviewer` too
 - The project's `AGENTS.md` is counted as a fresh project gets it and not as this repository's own `AGENTS.md`, since
   what a
   release changes is what the kit costs a project that starts from it. This repository's own sessions load a longer
@@ -141,6 +146,8 @@ with 0, or prints the reason to standard error and exits with another status. Th
   package holds. The second form is how this repository reads the kit. Another project with a file of the same path
   at its root, as a `process.md` of its own, would be counted as the kit, which is accepted as a limitation: the
   observed data is a trend, and such a project shows in the counts as a file read far more than in the others
+- The harnesses whose runs in a role are counted under no role are told from the kit's own description of how
+  `agentrite run` starts a role in each, and not from harness-telemetry, which records only what the harness does
 - harness-telemetry is found as `harness-usage` on the `PATH`, with no setting of the kit's own, since the human
   installs it there and another developer has nothing to configure
 - The contract is a command's JSON output and not the tables of harness-telemetry's database, so that the database
