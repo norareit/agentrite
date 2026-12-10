@@ -88,7 +88,8 @@
     "prepublishOnly": "node publish-check.mjs && npm test",
     "check-changes": "node node_modules/agentrite/scripts/check-changes.mjs",
     "kit": "node node_modules/agentrite/scripts/agentrite.mjs",
-    "diagrams": "./generate-diagrams.sh"
+    "diagrams": "./generate-diagrams.sh",
+    "spec-review-stats": "node spec-review-stats.mjs"
   },
   "devDependencies": {
     "agentrite": "9.2.0",

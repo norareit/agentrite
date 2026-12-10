@@ -368,7 +368,8 @@ function commitFile(repository, directory, text, message) {
 function addUnit(repository, directory, { reviewAt, entry, approved }) {
   mkdirSync(join(repository, 'changes', directory), { recursive: true });
   const status = approved ? 'implemented' : 'approved';
-  const head = `---\nkind: feature\nstatus: ${status}\ntimestamp: 2026-12-01T00:00:00Z\n---\n\n# ${directory}\n\n## Log\n\n`;
+  const front = `---\nkind: feature\nstatus: ${status}\ntimestamp: 2026-12-01T00:00:00Z\n---\n`;
+  const head = `${front}\n# ${directory}\n\n## Log\n\n`;
   const record = join(repository, 'changes', directory, 'record.md');
   commitFile(repository, directory, 'one two three four five six seven eight nine ten\n', `add ${directory}`);
   writeFileSync(record, `${head}- ${reviewAt} [Test, p/m] as the spec-reviewer, ${entry}\n`);
