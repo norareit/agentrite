@@ -121,5 +121,10 @@ timestamp: 2026-12-10T13:30:11Z
   delta review from `022b1b86`. No findings. The review is in
   `.reviews/0151-name-the-unit-in-the-terminal-title/review-2026-12-10T160436Z-google-gemini-4-neon.md`. Did not verify
   the title in a live Herdr desktop app row.
+- 2026-12-10T16:05:35Z [Claude Code, anthropic/claude-sonnet-5-5] as the review-merger, merged the reviews of the unit
+  at `640679ed` into one. Returned no findings. Blocking findings: none. The merged review is
+  `.reviews/0151-name-the-unit-in-the-terminal-title/merged-2026-12-10T160535Z-anthropic-claude-sonnet-5-5.md`, of the
+  source reviews `review-2026-12-10T160206Z-anthropic-claude-fable-5-2.md`,
+  `review-2026-12-10T160205Z-openai-gpt-6.2-sol.md` and `review-2026-12-10T160436Z-google-gemini-4-neon.md`
 
 ## Amendments
