@@ -35,3 +35,17 @@ const HIDDEN_CONTROL = /[\x00-\x08\x0b-\x1f\x7f-\x9f]/g;
 export function visibleText(text) {
   return text.replace(HIDDEN_CONTROL, writtenOut);
 }
+
+// Every control character of C0 and C1 and DEL.
+const CONTROL = /[\x00-\x1f\x7f-\x9f]/g;
+
+/**
+ * The sequence that sets the terminal's title by OSC 2, with every control character of `title` written out, since a
+ * title is one line.
+ *
+ * @param {string} title
+ * @returns {string}
+ */
+export function titleSequence(title) {
+  return `\x1b]2;${title.replace(CONTROL, writtenOut)}\x1b\\`;
+}

@@ -761,6 +761,17 @@ export function statusTitle(directory, variant) {
 }
 
 /**
+ * The title of the terminal while a step runs: the title of a run's reports and the role of the step.
+ *
+ * @param {string} title
+ * @param {string} role
+ * @returns {string}
+ */
+export function terminalTitle(title, role) {
+  return `${title} · ${role}`;
+}
+
+/**
  * The model of a step, and after it, for a step that has one, its effort.
  *
  * @param {Pick<Step, 'model' | 'effort'>} step

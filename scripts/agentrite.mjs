@@ -74,7 +74,7 @@ import {
 import { logEntries } from './agentrite-log-forms.mjs';
 import { LOG_FORM, logEntry, logMessage, logRefusal, parseLogArgs } from './agentrite-log.mjs';
 import { takeLock } from './agentrite-record-lock.mjs';
-import { statusReport, visibleText } from './agentrite-terminal.mjs';
+import { statusReport, titleSequence, visibleText } from './agentrite-terminal.mjs';
 import { treeDifference, warningFrame, warningOf, warningText } from './agentrite-tree-check.mjs';
 import {
   appendedEntry,
@@ -106,6 +106,7 @@ import {
   signalMessage,
   startedMessage,
   statusTitle,
+  terminalTitle,
   endReport,
   exitStatus,
   followedLine,
@@ -3245,6 +3246,12 @@ async function runPrepared(root, prepared, { skipPermissions, follow, prompt: wo
   ) => {
     if (terminal) process.stdout.write(statusReport(state, title, message));
   };
+  // The title is written with every report of `working`, since the harness of a step may set a title of its own.
+  const reportWorking = (/** @type {import('./agentrite-orchestrate.mjs').Planned} */ planned) => {
+    if (!terminal) return;
+    const sequence = titleSequence(terminalTitle(title, planned.step.role));
+    process.stdout.write(sequence + statusReport('working', title, startedMessage(planned)));
+  };
   // Taken at the exit of the process, so that an error that no `catch` here sees, as one a callback throws, is reported
   // too. Added once, by the first step that starts, since a run that started none reports nothing.
   let stepReported = false;
@@ -3345,7 +3352,7 @@ async function runPrepared(root, prepared, { skipPermissions, follow, prompt: wo
         if (planned.grouped) runningAt.set(number, at);
         steps.push(stepEntry(planned));
         writeState(null);
-        reportStatus('working', startedMessage(planned));
+        reportWorking(planned);
         if (!stepReported) process.once('exit', reportOwnError);
         stepReported = true;
         output.started(stepLine(planned), planned.grouped);
