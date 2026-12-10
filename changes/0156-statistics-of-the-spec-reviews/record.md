@@ -104,5 +104,18 @@ timestamp: 2026-12-10T21:23:11Z
   `.reviews/0156-statistics-of-the-spec-reviews/merged-2026-12-10T221052Z-anthropic-claude-sonnet-5-5.md`, of the source
   reviews `review-2026-12-10T220423Z-anthropic-claude-fable-5-2.md`, `review-2026-12-10T220437Z-openai-gpt-6.2-sol.md`
   and `review-2026-12-10T220901Z-google-gemini-4-neon.md`. None was left out
+- 2026-12-10T22:13:52Z [human] decided the proposed decline of `S4`: to be fixed
+- 2026-12-10T22:13:52Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, accepted the findings `S2`, `P3`,
+  `P4`, `C2`, `C3` and `C6` of the merged review of `1b99c327`, as the definition of the orchestrator accepts the
+  findings the implementer agrees with, and not as a decision of the human, and fixed them on `ed9013d5`. `S2`: the
+  fallback leaves out a sentence that opens with `The verification of` as with `Checked`, and of the 63 real entries
+  with a findings file one still gives other labels, an entry of 0120 that names `F4` which its file does not hold.
+  `P3`: wrote the human's decision on the proposed decline of `S4` in the form the kit reads, as an entry of `[human]`
+  for the decision the human gave in the session. `P4`: `plan.md` now names the ranges with `through`, the sentence left
+  out, the check of the whole path and the tests added. `C2`, `C3`: tests for a findings file that is a directory, and a
+  fixture whose specs at the entries around the first review and the approval differ and whose splits fall between the
+  reviews of a unit, each seen to fail when the guard, the parent commit, the author of the approval or the period of
+  the first review is taken out. `C6`: `count` is `pluralized`, which `unitLine` uses too. `npm test` reports 2806 pass
+  and 0 fail on `ed9013d5`
 
 ## Amendments
