@@ -72,6 +72,13 @@ function fencedBlocks(text) {
 /** The entries of `## Log` that a block of entries holds, as a record would hold them. */
 const entriesOfBlock = (/** @type {string} */ content) => logEntries(`## Log\n\n${content}\n`);
 
+/** The first entry of a block of examples, and a failure that names the entry when the block holds none. */
+function firstEntry(/** @type {string} */ id, /** @type {string} */ what, /** @type {string} */ content) {
+  const [entry] = entriesOfBlock(content);
+  assert.ok(entry !== undefined, because(id, `${what} is an entry of the form of an entry of \`## Log\``));
+  return entry;
+}
+
 /** The one fenced block under `heading` of a document that starts with `start`, as the example of a role file. */
 function exampleEntry(
   /** @type {string} */ id,
@@ -163,7 +170,7 @@ test('C2: the entries of process.md parse, and an entry that log writes is one e
 });
 
 test('C3: the example entry of the reviewer is of the form complete reads', () => {
-  const [entry] = entriesOfBlock(reviewerExample());
+  const entry = firstEntry('C3', 'the example of roles/reviewer.md', reviewerExample());
   assert.equal(entry.role, 'reviewer', because('C3', 'the example is written as the reviewer'));
   assert.deepEqual(
     reviewForm(entry.text),
@@ -209,7 +216,11 @@ test('C4: the opening of a source review, read from the role file, is a source r
 });
 
 test('C5: the example entry of the review-merger is of the form complete reads', () => {
-  const [entry] = entriesOfBlock(exampleEntry('C5', 'roles/review-merger.md', 'Record that you merged'));
+  const entry = firstEntry(
+    'C5',
+    'the example of roles/review-merger.md',
+    exampleEntry('C5', 'roles/review-merger.md', 'Record that you merged'),
+  );
   assert.equal(entry.role, 'review-merger', because('C5', 'the example is written as the review-merger'));
   assert.deepEqual(
     reviewForm(entry.text, 'review-merger'),
@@ -222,10 +233,10 @@ test('C5: the example entry of the review-merger is of the form complete reads',
 test('C6 and C7: the example entries of the implementer are read as a proposed decline and its decision', () => {
   const blocks = fencedBlocks(read('roles/implementer.md')).filter((block) => block.info === 'markdown');
   assert.ok(blocks.length >= 2, because('C6', 'roles/implementer.md gives the two example entries'));
-  const [proposal] = entriesOfBlock(blocks[0].content);
+  const proposal = firstEntry('C6', 'the first example of roles/implementer.md', blocks[0].content);
   assert.equal(proposedDecline(proposal.text), 'C2', because('C6', 'proposedDecline reads the label of the example'));
   assert.equal(proposal.role, 'implementer', because('C6', 'the proposal is written as the implementer'));
-  const [decision] = entriesOfBlock(blocks[1].content);
+  const decision = firstEntry('C7', 'the second example of roles/implementer.md', blocks[1].content);
   assert.deepEqual(
     declineDecision(decision),
     { label: 'C2', decision: 'to be fixed' },
@@ -292,7 +303,7 @@ test('C9: complete pairs a proposed decline with the human decision by its label
 test('C10: the keys the request names are those an outcome is read with', () => {
   const request = outcomeRequest(undefined);
   const named = [...request.matchAll(/^- "([a-z]+)":/gm)].map((match) => match[1]);
-  const outcome = { outcome: 'done', summary: 's', questions: [], afterwards: [], findings: [], declines: [] };
+  const outcome = { outcome: 'done', summary: 's', questions: ['q'], afterwards: ['a'], findings: [], declines: [] };
   assert.deepEqual(named, Object.keys(outcome), because('C10', 'the request names the keys of an outcome, in order'));
   const response = ['Done.', '```json', JSON.stringify(outcome), '```', '**Needed from you**'].join('\n');
   assert.equal(readOutcome(response).kind, 'outcome', because('C10', 'one block marked json is read as the outcome'));
@@ -364,6 +375,22 @@ test('C14: every role file, and every example of front matter in SETUP.md, parse
   for (const { content } of examples) {
     assert.ok('description' in parseRoleFrontMatter(content), because('C14', `SETUP.md example ${content}`));
   }
+  const [oneLine, folded] = examples.map(({ content }) => parseRoleFrontMatter(content));
+  assert.equal(
+    oneLine.parallelizable,
+    false,
+    because('C14', 'a role file with no parallelizable line is not parallelizable'),
+  );
+  assert.equal(
+    oneLine.description,
+    folded.description,
+    because('C14', 'the one-line and the folded form give the same description'),
+  );
+  assert.equal(
+    folded.description,
+    "Reviews a finished change unit against this project's checklist. Dispatch it with the unit directory.",
+    because('C14', 'a folded description is joined by single spaces'),
+  );
   const third = parseRoleFrontMatter(examples[2].content);
   assert.ok('parallelizable' in third && third.parallelizable, because('C14', 'the third example says true'));
 });
@@ -489,6 +516,16 @@ test('C25: what the orchestrator adds to a prompt matches what the role files an
   assert.match(GROUP_REQUEST, /commit\s+nothing, except/, because('C25', 'a step of a group commits nothing'));
   assert.match(GROUP_REQUEST, /npx agentrite log/, because('C25', 'a step of a group commits entries by log'));
   assert.match(
+    read('scripts/agentrite.mjs'),
+    /step\.role === REVIEW_MERGER \? \[MERGER_FINDINGS_REQUEST\] : \[\]/,
+    because('C25', 'a step of the review-merger is given the request of its findings'),
+  );
+  assert.match(
+    MERGER_FINDINGS_REQUEST,
+    /each by its label in the merged review/,
+    because('C25', 'the review-merger gives the labels of the merged review'),
+  );
+  assert.match(
     MERGER_FINDINGS_REQUEST,
     /open findings of the merged review.*whether\s+it blocks/s,
     because('C25', 'the review-merger gives its open findings and whether each blocks'),
@@ -513,6 +550,8 @@ test('C26: the list of the instruction files that the kit writes is the one the 
     because('C26', 'the list gives the process'),
   );
   assert.match(list, /^\* Standards: \[`rules\/standards\.md`\]/m, because('C26', 'the list gives the standards'));
+  assert.match(list, /\]\(\.\.\/rules\/standards\.md\)$/m, because('C26', 'the standards are linked from .agentrite/'));
+  assert.match(list, /\]\(\.\.\/rules\/reviewer\.md\)$/m, because('C26', 'the role is linked from .agentrite/'));
   assert.match(list, /^## Roles$/m, because('C26', 'the list has the heading Roles'));
   assert.match(
     list,
