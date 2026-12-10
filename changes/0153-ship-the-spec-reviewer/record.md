@@ -102,5 +102,11 @@ timestamp: 2026-12-10T14:16:17Z
   `.reviews/0153-ship-the-spec-reviewer/merged-2026-12-10T164902Z-anthropic-claude-sonnet-5-5.md`, of the source reviews
   `review-2026-12-10T164455Z-openai-gpt-6.2-sol.md`, `review-2026-12-10T164538Z-anthropic-claude-fable-5-2.md` and
   `review-2026-12-10T164732Z-google-gemini-4-neon.md`. None were left out
+- 2026-12-10T16:49:17Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, took the findings of the merged
+  review of `928f13ac`, accepted by the definition of the orchestrator and not by a decision of the human. `P4`: fixed,
+  step 1 of `WORKFLOWS.md` says again that the specifier takes the findings with the developer, before the sentence of
+  the command. `P1`: fixed, `plan.md` names the four test files in its list of files. `S1` stays open:
+  `diagrams/components.svg` is generated on the host with `npm run diagrams`, and how the label renders is seen only
+  then
 
 ## Amendments
