@@ -172,17 +172,17 @@ The texts the documents gain are decided here, so that the implementer writes th
 
 - [x] In `diagrams/components.mmd`, write the label of the node `roles` as the Approach gives it, and commit the
   source (R12)
-- [ ] Run `npm run diagrams` on the host, check that `diagrams/components.svg` shows the new label and that
+- [x] Run `npm run diagrams` on the host, check that `diagrams/components.svg` shows the new label and that
   `diagrams/workflow.svg` is unchanged or only regenerated, and commit the SVG. In the sandbox, where the command
   cannot run, leave this task open, log in `record.md` that the SVG waits for the host, and name it to the human, as
   unit 0130 did. A review of the unit follows the commit of the SVG (R12)
 
 ## Verification
 
-- [ ] `npm test` passes on the final tree, and its result is logged in `record.md`
-- [ ] `npm run check-changes` passes on the final tree
-- [ ] `npm run kit -- refresh` prints `up to date` for every file it writes at the root
-- [ ] Every requirement R1 to R12 is traced to a ticked task above, and the trace is logged in `record.md`
+- [x] `npm test` passes on the final tree, and its result is logged in `record.md`
+- [x] `npm run check-changes` passes on the final tree
+- [x] `npm run kit -- refresh` prints `up to date` for every file it writes at the root
+- [x] Every requirement R1 to R12 is traced to a ticked task above, and the trace is logged in `record.md`
 
 ## Commit Points
 
@@ -190,4 +190,4 @@ The texts the documents gain are decided here, so that the implementer writes th
 - [x] The role file, the default file and this repository's settings and wrappers of part 2
 - [x] The documents of part 3
 - [x] The diagram's source of part 4
-- [ ] The SVG of the diagram, generated on the host
+- [x] The SVG of the diagram, generated on the host
