@@ -108,5 +108,9 @@ timestamp: 2026-12-10T00:08:42Z
   `1d3029e7d1e71520f5892984bbefa39fa1177bcd`. Returned no findings. The review is in
   `.reviews/0148-spec-reviews-that-converge/review-2026-12-10T112915Z-openai-gpt-6.2-sol.md`. The suites reported 2711
   passed, 0 failed and 37 skipped. Did not run live spec-review sessions.
+- 2026-12-10T11:30:16Z [Junie, google/gemini-4-neon] as the reviewer, reviewed the unit at `10d34f43` for merging as a
+  delta review from `1d3029e7`. Returned no findings. The review is in
+  `.reviews/0148-spec-reviews-that-converge/review-2026-12-10T112945Z-google-gemini-4-neon.md`. Did not verify the 37
+  Docker-dependent tests skipped in the sandbox
 
 ## Amendments
