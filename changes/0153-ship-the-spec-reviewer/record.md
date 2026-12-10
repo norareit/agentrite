@@ -27,5 +27,10 @@ timestamp: 2026-12-10T14:16:17Z
   `7f5c112a` as a delta spec review from `bc5dd817`. Returned `F2`, `F6` and `F7` in
   `.reviews/0153-ship-the-spec-reviewer/spec-review-2026-12-10T144526Z-openai-gpt-6.2-sol.md`. Did not check dispatch or
   wrapper loading in a live harness.
+- 2026-12-10T14:51:18Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, went over the delta spec review's
+  findings with the human, who decided each, and revised `spec.md`. F2: R6 has the paragraphs of `SETUP.md` for the
+  spec-reviewer and the review-merger each say that a project adds its role only if it wants it. F6: the exception for
+  paths names R9 as well. F7: BTR1 stays as written, and the decision on a project's own copy says that BTR1 predates R6
+  leaving such a project alone. The status stays `draft`
 
 ## Amendments
