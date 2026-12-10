@@ -1071,8 +1071,9 @@ It refuses, starts nothing, writes nothing and exits 1 when:
 * the project has no `agentrite.json`, or its file is not valid, as every command that reads the file refuses
 * `orchestrator` is `false`, also with `--definition`. It says that the project opted out, and which key to change
 * the path of `--definition` names no file. It names the path
-* the definition is not of the form "The orchestrator" in `ORCHESTRATOR.md` gives. It names the definition's path, where
-  in it the fault is, what is wrong and what it must hold
+* the definition is not of the form "The orchestrator" in `ORCHESTRATOR.md` gives, as one with a repeat without `name`,
+  with a `name` of another form or with the `name` of another repeat. It names the definition's path, where in it the
+  fault is, what is wrong and what it must hold
 * the definition has a step of the review-merger that no reviewer step directly precedes in its list of steps, or a
   reviewer step that the review-merger merges and that holds `stopWhen`. It names the `role` of the step of the
   review-merger, or the `stopWhen`, as it does any fault of the definition

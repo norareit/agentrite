@@ -30,6 +30,7 @@ non-blocking findings lets the run end, with those findings listed in the end re
     { "role": "planner", "harness": "claude", "model": "claude-opus-5-5", "effort": "medium" },
     {
       "repeat": {
+        "name": "review",
         "times": 3,
         "until": "no-findings",
         "steps": [
@@ -59,9 +60,11 @@ non-blocking findings lets the run end, with those findings listed in the end re
   `model`, the harness's own id of a model, each a string that is not empty. It may hold `effort`, the harness's own
   level of reasoning for the model, a string that is not empty, which the step's `agentrite run` gets as `--effort`,
   `prompt`, a string that is not empty, which the step's prompt gets after the unit, `stopWhen` and `timeoutMinutes`
-* A repeat is an object with one key, `repeat`, an object that holds `times`, a whole number of one or more, and
-  `steps`, a list of one or more steps or groups, and may hold `until`. It runs its items in order, round after round. A
-  repeat holds no repeat
+* A repeat is an object with one key, `repeat`, an object that holds `name`, a string of one or more words of the
+  lowercase letters `a` to `z` and the digits `0` to `9`, joined by single hyphens, which no other repeat of the
+  definition holds and by which `--rounds` names the repeat, `times`, a whole number of one or more, and `steps`, a list
+  of one or more steps or groups, and may hold `until`. It runs its items in order, round after round. A repeat holds
+  no repeat
 * A group is an object with one key, `parallel`, an object with one key, `steps`, a list of two or more steps. Its steps
   run at the same time, in the working tree of the run, and the item after the group starts once every step of the group
   has ended. A group stands in `steps` of the definition or of a repeat, and holds no repeat and no group. Its steps may
@@ -103,6 +106,7 @@ non-blocking findings lets the run end, with those findings listed in the end re
   ```json
   {
     "repeat": {
+      "name": "review",
       "times": 3,
       "until": "no-findings",
       "steps": [
@@ -120,6 +124,7 @@ non-blocking findings lets the run end, with those findings listed in the end re
   ```json
   {
     "repeat": {
+      "name": "review",
       "times": 3,
       "until": "no-findings",
       "steps": [
@@ -146,9 +151,10 @@ non-blocking findings lets the run end, with those findings listed in the end re
 * A definition is refused when a group holds fewer than two steps, a repeat or a group, when a step of a group has a
   role whose front matter holds no `parallelizable: true`, and when two steps of a group have the same role, harness and
   model. The message names the place of the fault, and for the role the `role` of the step and the role file
-* A definition with a key it does not take, or a value of another form, is refused before anything runs. The
-  message names the definition's path, where in it the fault is, as `steps[1].repeat.steps[0].model`, what is wrong
-  and what it must hold
+* A definition with a key it does not take, or a value of another form, is refused before anything runs, as is one with
+  a repeat without `name`, with a `name` of another form, or with the `name` of another repeat. The message names the
+  definition's path, where in it the fault is, as `steps[1].repeat.steps[0].model` or `steps[1].repeat.name`, what is
+  wrong and what it must hold
 
 After a step, the step is judged first, by the cases under "How a run ends", and the `until` of its repeat only after
 it and only when the step did not stop the run. A `stopWhen` on the last step of a repeat with `until` therefore stops

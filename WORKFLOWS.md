@@ -297,6 +297,7 @@ one list of findings. It fits a unit whose review you want to hear from more tha
    ```json
    {
      "repeat": {
+       "name": "review",
        "times": 3,
        "until": "no-findings",
        "steps": [
@@ -314,6 +315,7 @@ one list of findings. It fits a unit whose review you want to hear from more tha
    ```json
    {
      "repeat": {
+       "name": "review",
        "times": 3,
        "until": "no-findings",
        "steps": [
@@ -384,6 +386,7 @@ cp node_modules/agentrite/orchestrator.json orchestrator.json
        { "role": "planner", "harness": "claude", "model": "claude-opus-5-5", "effort": "medium" },
        {
          "repeat": {
+           "name": "review",
            "times": 3,
            "until": "no-blocking-findings",
            "steps": [

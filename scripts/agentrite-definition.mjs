@@ -13,7 +13,12 @@ import { isObject, jsonFault, jsonKeyFault, jsonPath, shownValue } from './agent
  * }} Step
  * @typedef {{ parallel: { steps: Step[] } }} Group Steps that run at the same time
  * @typedef {Step | Group} Member What a repeat holds
- * @typedef {{ times: number, until?: 'no-blocking-findings' | 'no-findings', steps: Member[] }} Repeat
+ * @typedef {{
+ *   name?: string,
+ *   times: number,
+ *   until?: 'no-blocking-findings' | 'no-findings',
+ *   steps: Member[],
+ * }} Repeat `name` is missing only in a definition a run kept from before repeats had names
  * @typedef {Member | { repeat: Repeat }} Item
  * @typedef {{ steps: Item[] }} Definition
  * @typedef {{
@@ -31,6 +36,8 @@ export const NAME_PATTERN = '[a-z0-9]+(?:-[a-z0-9]+)*';
 /** The words that describe the form of `NAME_PATTERN`. */
 export const NAME_WORDS =
   'one or more words of the lowercase letters a to z and the digits 0 to 9, joined by single hyphens';
+
+const NAME_FORM = new RegExp(`^${NAME_PATTERN}$`);
 
 const OBJECT_MUST = 'It must hold a JSON object with one key, steps';
 
@@ -77,8 +84,8 @@ const PLACES = {
   },
   repeat: {
     name: 'the object of repeat',
-    keys: ['times', 'steps', 'until'],
-    holds: 'The object of repeat holds times and steps, and may hold until',
+    keys: ['name', 'times', 'steps', 'until'],
+    holds: 'The object of repeat holds name, times and steps, and may hold until',
   },
 };
 
@@ -316,6 +323,26 @@ function checkDistinct(steps, stepsPath) {
 }
 
 /**
+ * Throws, naming where, for the first repeat of the items whose name an earlier repeat holds.
+ *
+ * @param {Item[]} items
+ */
+function checkDistinctNames(items) {
+  const namePath = (/** @type {number} */ place) => jsonPath(jsonPath(jsonPath('steps', place), 'repeat'), 'name');
+  /** @type {Map<string, number>} */ const places = new Map();
+  for (const [place, item] of items.entries()) {
+    if (!('repeat' in item) || item.repeat.name === undefined) continue;
+    const earlier = places.get(item.repeat.name);
+    if (earlier === undefined) {
+      places.set(item.repeat.name, place);
+      continue;
+    }
+    const must = `a name that no other repeat of the definition holds, as ${namePath(earlier)} does`;
+    throw new Error(jsonFault(namePath(place), item.repeat.name, must));
+  }
+}
+
+/**
  * The group that the object of `parallel` at `itemPath` holds.
  *
  * @param {Record<string, unknown>} item
@@ -355,13 +382,21 @@ function parseGroup(item, itemPath, names) {
  * @param {Record<string, unknown>} item
  * @param {string} itemPath
  * @param {Names} names
+ * @param {boolean} kept whether the definition is one a run kept, which may hold a repeat without `name`
  * @returns {Repeat}
  */
-function parseRepeat(item, itemPath, names) {
-  const object = valueAt(item, itemPath, 'repeat', isObject, 'an object with times and steps, and optionally until');
+function parseRepeat(item, itemPath, names, kept) {
+  const must = 'an object with name, times and steps, and optionally until';
+  const object = valueAt(item, itemPath, 'repeat', isObject, must);
   const value = /** @type {Record<string, unknown>} */ (object);
   const path = jsonPath(itemPath, 'repeat');
   checkKeys(value, path, PLACES.repeat);
+  const nameMust = `a name of ${NAME_WORDS}`;
+  const isName = (/** @type {unknown} */ name) => typeof name === 'string' && NAME_FORM.test(name);
+  const name =
+    kept && !Object.hasOwn(value, 'name')
+      ? undefined
+      : /** @type {string} */ (valueAt(value, path, 'name', isName, nameMust));
   const isCount = (/** @type {unknown} */ count) => Number.isInteger(count) && Number(count) >= 1;
   const times = /** @type {number} */ (valueAt(value, path, 'times', isCount, 'a whole number of one or more'));
   const list = /** @type {unknown[]} */ (
@@ -383,7 +418,7 @@ function parseRepeat(item, itemPath, names) {
     return parseStep(entry, entryPath, names);
   });
   checkMerging(steps, jsonPath(path, 'steps'));
-  /** @type {Repeat} */ const repeat = { times, steps };
+  /** @type {Repeat} */ const repeat = name === undefined ? { times, steps } : { name, times, steps };
   if (Object.hasOwn(value, 'until')) {
     const must = '"no-blocking-findings" or "no-findings"';
     repeat.until = /** @type {Repeat['until']} */ (
@@ -399,10 +434,13 @@ function parseRepeat(item, itemPath, names) {
  * must be there. The faults are judged in the order of the text, and in one object the keys it does not take first.
  *
  * @param {string} text
- * @param {{ path: string } & Names} context
+ * A definition a run kept, read with `kept`, may hold repeats without a name, as the runs made before repeats had names
+ * did, and is judged by the form of a name and by the names being distinct where a repeat holds one.
+ *
+ * @param {{ path: string, kept?: boolean } & Names} context
  * @returns {Definition}
  */
-export function parseDefinition(text, { path, ...names }) {
+export function parseDefinition(text, { path, kept = false, ...names }) {
   /** @type {unknown} */ let parsed;
   try {
     parsed = JSON.parse(text);
@@ -413,7 +451,7 @@ export function parseDefinition(text, { path, ...names }) {
     throw new Error(`${path} holds ${shownValue(parsed)}, which is no JSON object. ${OBJECT_MUST}`);
   }
   try {
-    return parseItems(parsed, names);
+    return parseItems(parsed, names, kept);
   } catch (error) {
     throw new Error(`${path}: ${error instanceof Error ? error.message : String(error)}`);
   }
@@ -422,9 +460,10 @@ export function parseDefinition(text, { path, ...names }) {
 /**
  * @param {Record<string, unknown>} definition
  * @param {Names} names
+ * @param {boolean} kept
  * @returns {Definition}
  */
-function parseItems(definition, names) {
+function parseItems(definition, names, kept) {
   checkKeys(definition, '', PLACES.definition);
   const list = /** @type {unknown[]} */ (
     valueAt(
@@ -440,10 +479,11 @@ function parseItems(definition, names) {
     if (!isObject(item)) throw new Error(jsonFault(path, item, 'a step, a group or a repeat, as an object'));
     if (Object.hasOwn(item, 'repeat')) {
       checkKeys(item, path, PLACES.item);
-      return { repeat: parseRepeat(item, path, names) };
+      return { repeat: parseRepeat(item, path, names, kept) };
     }
     return Object.hasOwn(item, 'parallel') ? parseGroup(item, path, names) : parseStep(item, path, names);
   });
   checkMerging(steps, 'steps');
+  checkDistinctNames(steps);
   return { steps };
 }

@@ -584,7 +584,7 @@ export function parseRun(unit, name, texts, names = {}) {
   const directory = `.orchestrator/${unit}/${name}`;
   const [stateFile, definitionFile] = [`${directory}/state.json`, `${directory}/definition.json`];
   const state = /** @type {RunState} */ (parseState(texts.state, stateFile));
-  const definition = parseRunDefinition(texts.definition, { path: definitionFile, ...names });
+  const definition = parseRunDefinition(texts.definition, { path: definitionFile, kept: true, ...names });
   const step = state.at === null ? null : (stepNamedBy(definition, state.at) ?? null);
   if (state.at !== null && step === null) {
     throw new RunFault(`${stateFile}: at names a step that ${definitionFile} does not have`);
