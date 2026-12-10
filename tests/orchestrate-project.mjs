@@ -289,6 +289,22 @@ export function opencodePrinted(response) {
     .join('');
 }
 
+export const CODEX_THREAD = '01a1b16f-df1e-7c02-9266-33d818a31172';
+
+// What Codex prints for `exec --json` with a final response, after a message of its own on the way.
+export function codexPrinted(response) {
+  const message = (id, text) => ({ type: 'item.completed', item: { id, type: 'agent_message', text } });
+  return [
+    { type: 'thread.started', thread_id: CODEX_THREAD },
+    { type: 'turn.started' },
+    message('item_0', 'I read the unit.'),
+    message('item_1', response),
+    { type: 'turn.completed', usage: { input_tokens: 1, cached_input_tokens: 0, output_tokens: 1 } },
+  ]
+    .map((event) => `${JSON.stringify(event)}\n`)
+    .join('');
+}
+
 export const JUNIE_SESSION = '7f3c1a52-0b6e-4d0e-9a41-5c2d8e9b1a07';
 
 // What Junie prints for `--output-format json-stream`: its session, a step, and a result.

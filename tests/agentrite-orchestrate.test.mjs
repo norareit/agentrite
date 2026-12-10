@@ -93,6 +93,8 @@ import {
   UNIT,
   UUID,
   claudePrinted,
+  CODEX_THREAD,
+  codexPrinted,
   onBranch,
   opencodePrinted,
   project,
@@ -5011,22 +5013,6 @@ test('--prompt without --resume exits 2 with the usage, and starts nothing', (te
 });
 
 // Unit 0100, R2, R7, R8: a step of Codex, which is told its role in its prompt and resumes its thread.
-
-const CODEX_THREAD = '01a1b16f-df1e-7c02-9266-33d818a31172';
-
-// What Codex prints for `exec --json` with a final response, after a message of its own on the way.
-function codexPrinted(response) {
-  const message = (id, text) => ({ type: 'item.completed', item: { id, type: 'agent_message', text } });
-  return [
-    { type: 'thread.started', thread_id: CODEX_THREAD },
-    { type: 'turn.started' },
-    message('item_0', 'I read the unit.'),
-    message('item_1', response),
-    { type: 'turn.completed', usage: { input_tokens: 1, cached_input_tokens: 0, output_tokens: 1 } },
-  ]
-    .map((event) => `${JSON.stringify(event)}\n`)
-    .join('');
-}
 
 test('a step of Codex starts in its role, is followed by its messages, and is asked again in its thread', (context) => {
   const { base, agentrite, answer, calls, write, read } = project(context);
