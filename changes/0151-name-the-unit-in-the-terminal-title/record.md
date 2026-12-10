@@ -63,5 +63,10 @@ timestamp: 2026-12-10T13:30:11Z
   full review. Returned `P1` and `C1`. The findings are in
   `.reviews/0151-name-the-unit-in-the-terminal-title/review-2026-12-10T154444Z-openai-gpt-6.2-sol.md`. Did not verify
   the display in live Herdr.
+- 2026-12-10T15:45:34Z [Claude Code, anthropic/claude-sonnet-5-5] as the review-merger, merged the reviews of the unit
+  at `8405a567` into one. Returned `P1`, `P2`, `C1`, `C2` and `C3`. Blocking findings: none. The merged review is
+  `.reviews/0151-name-the-unit-in-the-terminal-title/merged-2026-12-10T154531Z-anthropic-claude-sonnet-5-5.md`, of the
+  source reviews `review-2026-12-10T153205Z-anthropic-claude-fable-5-2.md`,
+  `review-2026-12-10T153647Z-google-gemini-4-neon.md` and `review-2026-12-10T154444Z-openai-gpt-6.2-sol.md`
 
 ## Amendments
