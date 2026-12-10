@@ -42,5 +42,9 @@ timestamp: 2026-12-09T23:39:59Z
   in `.reviews/0147-write-down-the-implicit-contracts/spec-review-2026-12-10T000519Z-openai-gpt-6.2-sol.md`. Could not
   check the original request or the epic design against the tracked material.
 - 2026-12-10T00:07:56Z [human] approved the spec. The status is `approved`
+- 2026-12-10T00:13:04Z [Claude Code, anthropic/claude-opus-5-5] as the planner, wrote the plan. Read the non-goal on a
+  command's output to the person who runs it as covering only output no role relies on, by the reason it gives, so the
+  listing of `npx agentrite units`, which `process.md` tells an agent to read, is an entry: `F9` of the last spec
+  review, left open at the approval
 
 ## Amendments
