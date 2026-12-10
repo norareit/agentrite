@@ -17,7 +17,7 @@ takes.
 | `npx agentrite cancel <unit> --reason <text> [--by <unit>]`                                                                                                   | Cancels a unit and commits its `record.md` under the lock      | [agentrite cancel](#agentrite-cancel)           |
 | `npx agentrite complete <unit>`                                                                                                                               | Sets a unit implemented, committing `record.md` under the lock | [agentrite complete](#agentrite-complete)       |
 | `npx agentrite run <role> <harness> <unit> [--prompt <text>] [--model <id>] [--effort <level>] [--headless] [--skip-permissions] [-- <harness arguments...>]` | Starts a harness as one of the roles, for one unit             | [agentrite run](#agentrite-run)                 |
-| `npx agentrite orchestrate <unit> [--definition <file>] [--resume [--prompt <text>]] [--skip-permissions] [--follow]`                                         | Takes an approved unit through its roles                       | [agentrite orchestrate](#agentrite-orchestrate) |
+| `npx agentrite orchestrate <unit> [--definition <file>] [--resume [--prompt <text>]] [--rounds <name>=<count>] [--skip-permissions] [--follow]`                                         | Takes an approved unit through its roles                       | [agentrite orchestrate](#agentrite-orchestrate) |
 | `npx agentrite runs [<number>] [--limit <count>] [--json]`                                                                                                    | Lists the runs of the orchestrator and their state             | [agentrite runs](#agentrite-runs)               |
 | `npm run check-changes`                                                                                                                                       | Runs the change check, by the project's own command            | [check-changes](#check-changes)                 |
 | `node node_modules/agentrite/scripts/check-changes.mjs [<repository root>]`                                                                                   | Runs the change check, on the repository root given            | [check-changes](#check-changes)                 |
@@ -1045,7 +1045,8 @@ harness started, it passes on the harness's status, and exits with `1` when a si
 ## agentrite orchestrate
 
 ```sh
-npx agentrite orchestrate <unit> [--definition <file>] [--resume [--prompt <text>]] [--skip-permissions] [--follow]
+npx agentrite orchestrate <unit> [--definition <file>] [--resume [--prompt <text>]] [--rounds <name>=<count>]
+                          [--skip-permissions] [--follow]
 ```
 
 Takes an approved unit through its roles, from the project root, by the definition that `orchestrator` in
@@ -1057,14 +1058,15 @@ With `--resume`, it resumes the latest run of the unit, which stopped for the hu
 When its standard output is a terminal, the command reports the status of its run to it, as "How a run ends" in
 `ORCHESTRATOR.md` gives.
 
-| Argument or option    | What it is                                                                                                 |
-|-----------------------|------------------------------------------------------------------------------------------------------------|
-| `<unit>`              | A directory of `changes/`, by its name or by the four digits its name opens with                           |
-| `--definition <file>` | Runs this definition, relative to the project root or absolute. Also `--definition=<file>`                 |
-| `--resume`            | Resumes the latest run of the unit, which stopped for the human. See "How a run ends" in `ORCHESTRATOR.md` |
-| `--prompt <text>`     | With `--resume`, the human's words to every step it reruns. Also `--prompt="<text>"`                       |
-| `--skip-permissions`  | Passed to the `agentrite run` of every step. The option belongs in the sandbox                             |
-| `--follow`            | Prints each step's messages and tool calls while it runs. See "How a run ends" in `ORCHESTRATOR.md`        |
+| Argument or option          | What it is                                                                                                                                                                                                                                                                      |
+|-----------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `<unit>`                    | A directory of `changes/`, by its name or by the four digits its name opens with                                                                                                                                                                                                |
+| `--definition <file>`       | Runs this definition, relative to the project root or absolute. Also `--definition=<file>`                                                                                                                                                                                      |
+| `--resume`                  | Resumes the latest run of the unit, which stopped for the human, by rerunning the step that stopped it, or with `--rounds` for a repeat that ran out by going on with its next round and rerunning no step. See "How a run ends" in `ORCHESTRATOR.md`                            |
+| `--prompt <text>`           | With `--resume`, the human's words to every step the resume starts with: the steps it reruns, or the steps of the first item of the new round when it reruns none. Also `--prompt="<text>"`                                                                                     |
+| `--rounds <name>=<count>`   | For this run, the repeat of that name runs `<count>` rounds at most in the place of its `times`, and `<count>` is greater than its limit. Once for each repeat, with a new run and with `--resume`. Also `--rounds=<name>=<count>`. See "How a run ends" in `ORCHESTRATOR.md` |
+| `--skip-permissions`        | Passed to the `agentrite run` of every step. The option belongs in the sandbox                                                                                                                                                                                                  |
+| `--follow`                  | Prints each step's messages and tool calls while it runs. See "How a run ends" in `ORCHESTRATOR.md`                                                                                                                                                                             |
 
 It refuses, starts nothing, writes nothing and exits 1 when:
 
@@ -1081,6 +1083,10 @@ It refuses, starts nothing, writes nothing and exits 1 when:
   role does not say that it is parallelizable, two steps of a group with the same role, harness and model, or a group
   of two or more reviewer steps that no step of the review-merger directly follows. It names the group, as it does
   any fault of the definition
+* a name given to `--rounds` is that of no repeat of the definition the run would run. It names the name, and lists the
+  names of the repeats the definition holds, or says that it holds no repeat with a name
+* the count given to `--rounds` for a repeat is not greater than the repeat's limit, its `times`. It names the repeat
+  and its limit, and says that the count must be greater than it
 * `changes/` holds no directory for the unit, or more than one for its digits
 * the unit's status is not `approved`. It names the status, and says that a run starts the work of an approved unit.
   For a `draft` unit it also says that the record read in this checkout is `draft`, and that a unit not yet approved
@@ -1117,10 +1123,17 @@ progress. Beside these, it refuses, starts nothing, writes nothing and exits 1 w
   end and no step it was at. It names the file and what is wrong with it
 * the latest run's `definition.json` names a role or a harness that `agentrite.json` does not, as a run refuses its
   definition. It names the file, where in it the fault is, what is wrong and what it must hold
+* a name given to `--rounds` is that of no repeat of the run's `definition.json`, which holds no repeat with a name when
+  the run was made before repeats had names. It names the name, and lists the names of the repeats or says that it holds
+  none
+* the count given to `--rounds` for a repeat is not greater than its limit, the one the resumed run holds in `rounds`
+  of its `state.json`, or else its `times`. It names the repeat and its limit, and says that the count must be greater
 * the latest run's `state.json` holds a session that is not a letter or a digit followed by up to 127 letters, digits,
   `-` and `_`. It names the session's role and harness and the form a session takes
 
-`--prompt` without `--resume` is refused with the usage, as wrong arguments are.
+`--prompt` without `--resume` is refused with the usage, as wrong arguments are. So is a value of `--rounds` that is
+not a name of the form of a repeat's `name`, `=` and a whole number of one or more in decimal digits, and two `--rounds`
+for one name.
 
 It takes no `--`: a step's harness gets the arguments the definition and the command give it, and no other.
 

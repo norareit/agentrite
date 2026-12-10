@@ -90,8 +90,9 @@ non-blocking findings lets the run end, with those findings listed in the end re
   has no time limit. When the step's time, from the start of its `agentrite run` to its end, reaches the limit, the
   command sends `SIGTERM` to the step's process group, which holds its `agentrite run` and the harness, and `SIGKILL`
   when a process of the group is left 10 seconds later. It then stops the run
-* A step in a repeat is told its round, and how many rounds the repeat has at most, so that its `prompt` can say from
-  which round something holds, as the default's implementer's does
+* A step in a repeat is told its round, and how many rounds the repeat has at most, which is its `times`, or the count
+  `--rounds` gave it for the run, so that its `prompt` can say from which round something holds, as the default's
+  implementer's does
 * Within one run, a step of a role, a harness and a model that already ran continues that step's session of the
   harness, so that the implementer of a later round has the context of the earlier ones. Two steps of one role and
   harness on two models have a session each. A run continues no session of an earlier run
@@ -556,8 +557,43 @@ AgentRite's orchestrator after it stopped at this step.`
 The rerun is judged as any step is, by its outcome, its time and its harness's exit, and asked again when it gives no
 outcome and its session is known. The run goes on from it by the definition, the steps after it with the rounds and
 the sessions they would have had, had the step given that outcome the first time. A repeat whose `until` holds after
-the rerun ends, and the run goes on with the item after it. A repeat that ran out is resumed at its last round, so it
-gets no round beyond those of the definition, and runs out again when its `until` does not hold after the rerun.
+the rerun ends, and the run goes on with the item after it. A repeat that ran out is resumed at its last round, and
+runs out again when its `until` does not hold after the rerun, unless the resume gives it more rounds, as below.
+
+`--rounds <name>=<count>` gives the repeat that `name` holds `<count>` rounds at most for the run, in the place of its
+`times`, with a new run and with `--resume`. It may be given once for each repeat, also as `--rounds=<name>=<count>`.
+The count must be greater than the repeat's limit, which is its `times`, or for a resume the limit the resumed run
+holds, so it only raises a limit. The definition is not changed: `definition.json` holds it as it was read, and
+`state.json` holds the limits of the run as `rounds`. A resume keeps the limits of the run it resumes, and its own
+`--rounds` replace them for the names it gives, so a limit holds through every later resume. The count is what the
+steps are told, what the lines and the end report give and what the width of the numbers of the run's files follows:
+
+```sh
+npx agentrite orchestrate 0029 --rounds review=5
+npx agentrite orchestrate 0029 --resume --rounds review=5
+```
+
+The command refuses a name that is that of no repeat of the definition it would run, and a count that is not greater
+than the limit, as "agentrite orchestrate" in `COMMANDS.md` gives.
+
+A resume of a run that stopped because a repeat ran out, given `--rounds` for that repeat, reruns no step. It goes on
+with the next round of the repeat, from its first item, as the run would have gone on had the repeat held the count
+from the start: its steps are told that round and the new limit and continue the sessions of their role, harness and
+model, and the first step takes the number the next step would have had. The first line it prints names that step,
+and the words of `--prompt`, when given, follow the step's own `prompt` in its prompt, and no sentence of a resume
+stands in their place when they are not. When the first item of the round is a group, every step of the group starts
+as a first run of the group starts them, each with the words of `--prompt`, and the first line names each step, apart
+by `; `. A run that stopped at a group, of which the repeat ran out, is resumed the same way, with no step of the group
+rerun:
+
+```
+Resuming the run .orchestrator/0029-x/2026-10-21T10:00:00Z/ at step 7, round 4 of 4, implementer, claude, claude-sonnet-5-5
+```
+
+A resume without `--rounds` of a run whose repeat ran out after `--rounds` raised its count reruns the step that
+stopped it, in the last round of that count. A resume given `--rounds` for a repeat after a stop for any other cause,
+as the questions or proposed declines of a step or its `stopWhen`, reruns the step that stopped the run as any resume
+does, and the repeat has the new count at most from then on.
 
 A resume runs the definition the stopped run holds in its `definition.json`, and not the one `agentrite.json` names
 when it is resumed. It is a run of its own, in a directory of its own, as "What .orchestrator holds" gives, and prints,
@@ -624,9 +660,14 @@ and outside a git repository has no variant, and its directory is the instant al
   outcome block or `null`, each harness session, with its role, harness and model,
   and when the run ended, its exit status, how it ended and, as `error`, for a run that a failure of its harness
   stopped and that reported an error, the first line of that error cut to its first 100 characters, and `null` for
-  every other end.
+  every other end, and as `ranOut`, `true` for a run that a repeat that ran out ended and `false` for any other end.
+  The round limits the run gives in the place of `times` are `rounds`, after the definition's path: an object that maps
+  the name of a repeat to its count, empty for a run without any.
   `resumes` and `asked` are missing in a run from before they were written, and so is `error` of an end from before it
-  was written, which is read as `null`. A run without `resumes` is read as one that resumes none, and a resume reads
+  was written, which is read as `null`, and so are `rounds` and `ranOut`, read as no limit and as `false`. A
+  `definition.json` of a run from before repeats had names may hold repeats without a name, which `agentrite runs` and
+  a resume read, and for which `--rounds` has no name to give. A run without `resumes` is read as one that resumes none,
+  and a resume reads
   whether its step is an ask again from its files: it is one when the run's directory holds the followed file of the
   step numbered one lower, of the same role, and no outcome file of it, since a run goes on after a step without an
   outcome only to ask it again
