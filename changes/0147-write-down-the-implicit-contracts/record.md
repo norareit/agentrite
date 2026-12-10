@@ -179,5 +179,16 @@ timestamp: 2026-12-09T23:39:59Z
   `S3`, `S8` and `P3`. Blocking findings: `S3`, `S8`. The findings are in
   `.reviews/0147-write-down-the-implicit-contracts/review-2026-12-10T011653Z-openai-gpt-6.2-sol.md`. Ran the full suite
   and the change check. Did not verify the 37 skipped tests.
+- 2026-12-10T01:22:32Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, accepted `S3` and `S8` of the
+  review of `9cab74a1` and `P3`, as accepted by the definition of the orchestrator and not as a decision of the human,
+  and proposed no decline. `S3`: every assertion of the end-to-end test of the prompts of a merged round opens with
+  `C25 of CONTRACTS.md`. `S8`: the C25 entry names that test in its Guarded by field. `P3`: the plan names the file and
+  the assertions. Broke each side of the C25 guards in a scratch copy of the tree at `16321fd8` and ran the two C25
+  tests. The first failing assertion named C25 for: all notices dropped from the prompt, the findings request not
+  delivered to the merger, the source review request not delivered, the source review request given to the merger, the
+  group request given to every step, the request text changed in `agentrite-outcome.mjs`, the section of
+  `roles/reviewer.md` renamed, the parallelizable text of `SETUP.md` changed, and the group request text changed. The
+  copy with nothing broken passed. `npm test` on `16321fd8`: 2747 tests, 2710 passed, none failed, 37 skipped.
+  `npx agentrite wrap --check` left the changed Markdown as it is. The unit is handed over at `in-progress`
 
 ## Amendments
