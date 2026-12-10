@@ -243,5 +243,9 @@ timestamp: 2026-12-09T23:39:59Z
   `S10`, `S11`, `S12` and `P4`. Blocking findings: `S10`, `S11`, `S12`. The findings are in
   `.reviews/0147-write-down-the-implicit-contracts/review-2026-12-10T014609Z-openai-gpt-6.2-sol.md`. Did not verify the
   37 skipped tests or rerun the full mutation matrix.
+- 2026-12-10T10:16:05Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, corrected R6 of the spec, as the human
+  decided: a contract's test checks the form and that it reaches its reader once, and a change to how the reading code
+  acts on a form it has read is left to that code's own tests. Added the decision and its reason, five rounds of review
+  that each found one more such change
 
 ## Amendments

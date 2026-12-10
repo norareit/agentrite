@@ -54,7 +54,9 @@ the review before it, and that a label is never used for two findings within a r
       the templates under `templates/` that tells a piece to write something in a fixed form, or to rely on what
       another piece wrote. Each form this search finds is traced to every place in the kit's code that reads it
 6. Every contract with code on one side has a test in `tests/`. The test fails when either side changes so that the
-   other no longer holds, and its failure message names the entry by its id and `CONTRACTS.md`. Where one side is the
+   other no longer holds, and its failure message names the entry by its id and `CONTRACTS.md`. The test checks the
+   form as the entry gives it, and that the form reaches its reader once; a change to how the reading code acts on a
+   form it has read is left to that code's own tests, whose failure need not name the entry. Where one side is the
    text of an instruction file, the test reads the form from that text, as the example entry a role file gives, and
    checks it against the code that reads or writes it. A contract with no code on either side, as one that only the
    human or a role relies on, has no test, and its entry says that no code reads or writes it
@@ -96,6 +98,10 @@ the review before it, and that a label is never used for two findings within a r
 - The tests are in this unit and not in a second one, as the human decided
 - A test needs code on one side. Two sides that are both text, as a role file and `process.md`, are not compared by a
   test, which would hold the wording of instruction files still rather than guard a reader
+- A contract's test checks the form and its delivery once, and not every change to the code that reads it. Corrected
+  on the unit's branch after five rounds of review, each of which found one more change to the reading code that no
+  labelled test caught. Read as every such change, the requirement has no end a review can reach. A change to the
+  reading code that the code's own tests catch without the entry's label is not a finding under it
 - An example that contradicts its own rule is corrected in this unit, since it is a mistake of the example and not a
   second form, and it teaches a role that follows it the wrong form. Where no code reads the form, as the name of a
   review file, the correction comes with no test, under the decision above that a test needs code on one side.
