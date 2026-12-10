@@ -8,48 +8,64 @@ transcripts on the host. The counts were per document, not in tokens, nobody che
 costs a model run each time. The human wants to know at every release how much context the kit takes, above all when
 a session starts and per role, since each role loads different files.
 
-Most of what a session loads at start-up is never a tool call. The harness puts `CLAUDE.md` and its imports, or the
-instructions `opencode.json` names, into the context itself, so a count of reads misses it. Two measures cover
-start-up:
+Most of what a session takes in at start-up is never a call of a read tool. Claude Code puts `CLAUDE.md` and its
+imports into the context itself, and OpenCode the files `opencode.json` names. Codex and Junie load instructions that
+tell the agent to read `process.md` and the standards, which it then does with a command of its own. Two measures
+cover start-up:
 
-* What a session of each role loads, counted from the files. This is exact, needs nothing but the repository, and is
-  known before a release rather than after sessions have paid for it
+* What a session of each role is expected to take in before it starts its work, counted from the files. It needs
+  nothing but the repository, and is known before a release rather than after sessions have paid for it
 * What sessions were observed to take: the input of each run's first call to the model, and the files it read while
   it worked. harness-telemetry, a separate project of the human's that collects the usage of the harnesses on a
   server of their own, is to record this, in its unit 0012
+
+Both measures are for following one harness over time, so that a change to the kit that makes its sessions take in
+more shows as a step in that harness's figures. They are not for comparing harnesses: each loads and reads the
+instructions in its own way, and Codex and Junie read `process.md` and the standards only after their first call, so
+the first call of their runs holds less of the kit than that of Claude Code or OpenCode for the same instructions.
 
 The observed measure exists only on the human's machines. Another developer of the kit has no harness-telemetry, and
 for them the release goes on as before, with the counts from the files.
 
 ## Requirements
 
-1. A command of this repository, not in the package, prints for each role of the kit, and for a session in no role,
-   and for each harness the kit supports, the estimated tokens that such a session loads at start-up: each file with
-   its tokens, and the total.
-2. What a session loads at start-up is the instruction file of its harness, the files that file makes the harness
-   load, which are `process.md`, the standards and the project's `AGENTS.md`, and, for a role, its wrapper and its
-   role file. The project's `AGENTS.md` and the harness's instruction file are counted as a project starts with them:
-   `templates/project/AGENTS.md`, and the instruction file as `init` writes it.
-3. Tokens are estimated as the characters of a file divided by 4, rounded up. The output says that the counts are
-   estimates and by which rule.
-4. When harness-telemetry's command `harness-usage` is on the `PATH`, the command also prints what was observed since
-   a time it is given: per role, with no role as one of them, and per harness, the number of runs, the median of the
+1. A command of this repository, not in the package, prints for a revision it is given, `HEAD` when it is given
+   none, for each of the roles that this repository's `agentrite.json` names, for a session in no role, and for each
+   harness the kit supports, the estimated tokens that such a session is expected to take in before it starts its
+   work: each file or text with its tokens, and the total. The files are read as they stand at that revision.
+2. What a session is expected to take in before it starts its work is the text its harness loads into the context
+   and the files that text tells the agent to read before anything else: the text of the harness's instruction file,
+   as the `developer_instructions` of Codex or `.junie/AGENTS.md`, `process.md`, the standards, the project's
+   `AGENTS.md` and, for a role, the role file, with the wrapper and the opening words of the prompt where the start
+   gives them. Configuration that does not reach the model, as `opencode.json`, is not counted. The project's
+   `AGENTS.md` and the harness's instruction file are counted as a fresh project gets them from `init`.
+3. A role's start is counted as `agentrite run` makes it. Where a start of the role as a subagent takes in other
+   text, as the wrapper of Codex and Antigravity CLI, which `agentrite run` does not load, that text and the total of
+   such a start are given beside it.
+4. Tokens are estimated as the characters of a text divided by 4, rounded up.
+5. Before any figure, the output says that the figures are estimates by the rule of requirement 4, that they are for
+   following one harness over time and not for comparing harnesses, and why, in one or two lines.
+6. When harness-telemetry's command `harness-usage` is on the `PATH`, the command also prints what was observed since
+   a time it is given: per role, with no role as one of them, and per harness, under the statement of requirement 5, the
+   number of runs, the median of the
    input tokens of a run's first call, and, for a harness whose reads are recorded, for each file of the kit and for
    the project's `AGENTS.md`, the number of whole and of partial reads and their estimated tokens, with the reads of
    every other file summed in one line. A harness whose reads are not recorded is marked so, and shows no reads. It
    takes the data from `harness-usage reads --since <time>`, in the form of "The contract with harness-telemetry"
    below.
-5. When `harness-usage` is not on the `PATH`, the command prints the counts of requirement 1, says in one line that
+7. When `harness-usage` is not on the `PATH`, the command prints the counts of requirement 1, says in one line that
    no observed data is available because harness-telemetry is not installed, and exits with the status of success.
    When `harness-usage` fails or prints what is not of the contract's form, it prints the counts of requirement 1, a
    line that names the failure, and exits with the status of success as well. No step of the kit's process and no
    step of a release waits on harness-telemetry.
-6. Step 3 of `RELEASING.md` gives the human, beside the words of the instructions, the output of the command for
-   `HEAD` and for the last version tag, with the observed data since that tag's date where it is available.
-7. `CONTRIBUTING.md` describes the command in "Commands", with every argument and option and how it finds
+8. Step 3 of `RELEASING.md` gives the human, beside the words of the instructions, the output of the command for
+   `HEAD` and for the last version tag, with the observed data since that tag's date where it is available, and the
+   agent that gives it says, as the output does, that the figures follow a harness over time and do not compare
+   harnesses.
+9. `CONTRIBUTING.md` describes the command in "Commands", with every argument and option and how it finds
    harness-telemetry, and `CONTRACTS.md` holds an entry for the form of "The contract with harness-telemetry".
-8. Unit tests cover the counts from the files and the summary of the observed data, with a stand-in for
-   `harness-usage`, and the cases of requirement 5.
+10. Unit tests cover the counts from the files, at `HEAD` and at an earlier revision, the summary of the observed
+    data, with a stand-in for `harness-usage`, and the cases of requirement 7.
 
 ## The contract with harness-telemetry
 
@@ -83,19 +99,32 @@ with 0, or prints the reason to standard error and exits with another status. Th
   empty
 * `first_call_input_tokens` is the input, cache read and cache write tokens of the run's first call to the model
 * `path` is relative to `project` when the file lies inside it, and absolute otherwise. `whole` is true when the read
-  returned the whole file. `tokens` is estimated by the rule of requirement 3
+  returned the whole file. `tokens` is estimated by the rule of requirement 4
 * A field this document does not name may be added without a new `version`. A change to a field it names raises
-  `version`, and the command refuses a `version` it does not know, as a failure of requirement 5
+  `version`, and the command refuses a `version` it does not know, as a failure of requirement 7
 
 ## Decisions
 
-- Which files a harness loads, and which files are a role's wrapper and role file, are taken from the kit's own
-  description of its harnesses and roles, which `init` and `refresh` use, and are not listed a second time. A list of
-  its own would go stale the first time a harness changes how it loads the kit
-- The counts from the files are of the tree checked out, so the command run at a tag, by checking it out or from a
-  worktree, gives that tag's counts. Step 3 already reads the instructions at `HEAD` and at the tag, and this follows
-  it
-- The project's `AGENTS.md` is counted as the template and not as this repository's own `AGENTS.md`, since what a
+- The supported usage: the kit's maintainer runs the command on the host, in this repository, at a release and
+  whenever they want the figures in between. harness-telemetry is optional, and without it the command gives the
+  counts from the files alone. Other projects are not served, which `BTR1` would change
+- The files are read at the revision given, as step 3 reads the words at `HEAD` and at the tag, so that a tag made
+  before the command existed can still be counted. Which files a harness loads and how a role starts are those of the
+  kit checked out, not of the revision. Where a harness changed how it loads the kit since the revision, the count at
+  the revision follows the newer way, which is accepted as a limitation, since the figures compare the instructions
+  and such a change is rare and shows in the observed data
+- The counts from the files are of the text a session is expected to take in, not of its first call. They count what
+  a harness loads and what the loaded text has the agent read before its work, whether or not that happens before
+  the first call, because what the kit can change is that text. The first call holds the harness's own context as
+  well, and in Codex and Junie less of the kit, which is why it is a trend within a harness and nothing more
+- A role's start is the one `agentrite run` makes, since that is how the kit's orchestrator and its unit runs start a
+  role. A start as a subagent is shown where it differs, as for Codex and Antigravity CLI, whose subagents load the
+  wrapper while `agentrite run` names the role in the opening words of the prompt
+- The roles are the seven of this repository's `agentrite.json`, the five the package ships and `spec-reviewer` and
+  `security-reviewer`, since the release is of this repository, unit 0121 measured all seven and other projects of
+  the human's use `spec-reviewer` too
+- The project's `AGENTS.md` is counted as a fresh project gets it and not as this repository's own `AGENTS.md`, since
+  what a
   release changes is what the kit costs a project that starts from it. This repository's own sessions load a longer
   `AGENTS.md`, which the observed data shows
 - Files a role file tells the role to read at its start, as the reviewer reads the files of the other roles, are not
@@ -103,8 +132,10 @@ with 0, or prints the reason to standard error and exits with another status. Th
 - The estimate of 4 characters per token is the same rule harness-telemetry uses, so that the two measures can be
   compared. A tokenizer per model would be more exact, but there is none for every model the harnesses use, and the
   human wants the trend, not the exact count
-- A run counts toward the observed data of a role when its `role` is the name of a role of the kit. The runs with no
-  role are taken only from projects where a run in the same period had a role of the kit, so that sessions in
+- A run counts toward the observed data of a role when its `role` is the name of one of the seven roles. Every other
+  run has no role, whether its `role` is `null` or the name of an agent of the harness's own, as OpenCode's `build`
+  or Junie's `main`. The runs with no role are taken only from projects where a run in the same period had one of the
+  seven roles, so that sessions in
   projects that do not use the kit are left out
 - A read is of a file of the kit when its `path` is `node_modules/agentrite/<file>` or `<file>`, for a file that the
   package holds. The second form is how this repository reads the kit. Another project with a file of the same path
@@ -118,12 +149,13 @@ with 0, or prints the reason to standard error and exits with another status. Th
 - The command and the release step ask nothing of the human about the counts. The words of the instructions already
   lead to a question when they grow, and a second question on a related number would ask the same thing twice
 - This unit can be built before harness-telemetry's unit 0012, with a stand-in for `harness-usage` in the tests. Until
-  0012 is implemented, the command takes the branch of requirement 5
+  0012 is implemented, the command takes the branch of requirement 7
 
 ## Non-goals
 
 - The cost of a read on the later turns of a session, which pay for it again from the cache. The human chose to count
   each read once to start with
+- Comparing harnesses with each other, by either measure. The output says so, by requirement 5
 - Reads made with a shell command, as `cat` or `sed -n`. harness-telemetry does not record them in its unit 0012
 - Observed reads in harnesses other than Claude Code and OpenCode, which harness-telemetry's unit 0012 does not
   record. Their runs and first calls are in the observed data
