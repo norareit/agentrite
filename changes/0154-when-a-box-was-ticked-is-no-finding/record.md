@@ -26,4 +26,9 @@ The task:
 
 ## Log
 
+- 2026-12-10T15:53:27Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, on the human's request that the
+  reviewer no longer report boxes of the plan ticked in a sweep, wrote the record. Numbered 0154: the highest number in
+  `changes/` is 0153. Made it a task, as 0118 was for the like case of a late planned test, since the change is one
+  sentence of `roles/reviewer.md`. The status is `draft`
+
 ## Amendments
