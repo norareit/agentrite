@@ -60,9 +60,9 @@ to the period whose start is at or before the instant of its first review and wh
 form of an entry compare as strings. A period that holds no unit is left out.
 
 **The summary (R3).** `periodSummary(units)` gives, over the units of a period: their number; per unit, the means of
-the spec reviews, of the new findings, of the new findings of the first review and of the second review, each a sum
-over the units divided by the number of units, a unit without a second review adding `0`; the new findings of the
-reviews after the second divided by the number of those reviews, with that number; the mean, least and greatest
+the spec reviews, of the new findings, of the new findings of the first review, each a sum
+over the units divided by the number of units; the new findings of the second review, and of the reviews after the
+second, each divided by the number of those reviews, with that number; the mean, least and greatest
 growth over the units that have one, with their number; and for each kind of `SPEC_REVIEW_KINDS` and `unlabelled`
 its count among the new findings that have a kind, with its share of them, and the number of new findings without a
 kind.
@@ -85,7 +85,7 @@ Period from the start to 2026-12-10T11:11:09Z
   Spec reviews per unit: 2.5
   New findings per unit: 9.5
   New findings of the first review per unit: 6.3
-  New findings of the second review per unit: 2.8
+  New findings of a second review: 2.8, over 16 reviews
   New findings of a later review: 1.2, over 13 reviews
   Growth of the spec: +31%, from +11% to +62%, over 18 units
   Kinds of the 160 new findings that have a kind:

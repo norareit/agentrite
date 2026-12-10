@@ -123,8 +123,9 @@ no growth.
 The instants divide the units into periods by the instant of each unit's first spec review, a unit whose first review
 is at an instant being in the period that starts there. Without `--split` there is one period. After the lines of the
 units, a block for each period that holds a unit gives the instants it runs from and to, the number of units, the means
-per unit of the spec reviews, of the new findings, of the new findings of the first and of the second review, the mean
-of the new findings of a later review with the number of those reviews, the mean, the least and the greatest growth of
+per unit of the spec reviews, of the new findings, of the new findings of the first review, the mean of the new findings
+of a second review and that of a later review,
+each with the number of those reviews, the mean, the least and the greatest growth of
 the spec with the number of units that have one, and the count and share of each kind of finding of the spec-reviewer
 among the new findings that have a kind, the row `unlabelled` for those that name none, and the number of new findings
 without a kind.

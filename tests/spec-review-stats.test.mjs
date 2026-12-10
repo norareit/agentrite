@@ -275,7 +275,8 @@ test('periodSummary gives the means, the later reviews, the growth and the kinds
   assert.equal(summary.reviews, 2);
   assert.equal(summary.newFindings, 10 / 3);
   assert.equal(summary.firstReview, 2);
-  assert.equal(summary.secondReview, 2 / 3);
+  assert.equal(summary.secondReviews, 2);
+  assert.equal(summary.secondNewFindings, 1);
   assert.equal(summary.laterReviews, 1);
   assert.equal(summary.laterNewFindings, 2);
   assert.equal(summary.growthUnits, 2);
@@ -303,7 +304,7 @@ test('periodLines writes the block of a period with the means to one decimal and
     '  Spec reviews per unit: 2.0',
     '  New findings per unit: 3.3',
     '  New findings of the first review per unit: 2.0',
-    '  New findings of the second review per unit: 0.7',
+    '  New findings of a second review: 1.0, over 2 reviews',
     '  New findings of a later review: 2.0, over 1 review',
     '  Growth of the spec: +35%, from +20% to +50%, over 2 units',
     '  Kinds of the 8 new findings that have a kind:',
@@ -469,7 +470,7 @@ const PERIOD_BEFORE = [
   '  Spec reviews per unit: 1.0',
   '  New findings per unit: 2.0',
   '  New findings of the first review per unit: 2.0',
-  '  New findings of the second review per unit: 0.0',
+  '  New findings of a second review: none, over 0 reviews',
   '  New findings of a later review: none, over 0 reviews',
   '  Growth of the spec: +20%, from +20% to +20%, over 1 unit',
   '  Kinds of the 0 new findings that have a kind:',
@@ -483,7 +484,7 @@ const PERIOD_AFTER = [
   '  Spec reviews per unit: 1.5',
   '  New findings per unit: 3.0',
   '  New findings of the first review per unit: 2.5',
-  '  New findings of the second review per unit: 0.5',
+  '  New findings of a second review: 1.0, over 1 review',
   '  New findings of a later review: none, over 0 reviews',
   '  Growth of the spec: +20%, from +20% to +20%, over 1 unit',
   '  Kinds of the 3 new findings that have a kind:',

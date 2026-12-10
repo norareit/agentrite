@@ -225,6 +225,7 @@ function sum(numbers) {
  */
 export function periodSummary(units) {
   const count = units.length;
+  const second = units.flatMap(({ reviews }) => reviews.slice(1, 2));
   const later = units.flatMap(({ reviews }) => reviews.slice(2));
   const growths = units.flatMap(({ growth }) => (growth === null ? [] : [growth]));
   const fresh = units.flatMap(({ reviews }) => reviews.flatMap((review) => review.fresh));
@@ -238,7 +239,8 @@ export function periodSummary(units) {
     reviews: sum(units.map(({ reviews }) => reviews.length)) / count,
     newFindings: fresh.length / count,
     firstReview: sum(units.map(({ reviews }) => reviews[0].fresh.length)) / count,
-    secondReview: sum(units.map(({ reviews }) => reviews[1]?.fresh.length ?? 0)) / count,
+    secondReviews: second.length,
+    secondNewFindings: second.length === 0 ? null : sum(second.map((review) => review.fresh.length)) / second.length,
     laterReviews: later.length,
     laterNewFindings: later.length === 0 ? null : sum(later.map((review) => review.fresh.length)) / later.length,
     growthUnits: growths.length,
@@ -280,7 +282,7 @@ export function periodLines({ from, to, units }) {
       ? 'none'
       : `${percentWithSign(summary.growthMean)}, from ${percentWithSign(summary.growthLeast)} to ` +
         percentWithSign(summary.growthGreatest);
-  const later = summary.laterNewFindings === null ? 'none' : summary.laterNewFindings.toFixed(1);
+  const mean = (/** @type {number | null} */ value) => (value === null ? 'none' : value.toFixed(1));
   const share = (/** @type {number} */ kindCount) =>
     `${summary.kindedFindings === 0 ? 0 : Math.round((kindCount / summary.kindedFindings) * 100)}%`;
   return [
@@ -289,8 +291,8 @@ export function periodLines({ from, to, units }) {
     `  Spec reviews per unit: ${summary.reviews.toFixed(1)}`,
     `  New findings per unit: ${summary.newFindings.toFixed(1)}`,
     `  New findings of the first review per unit: ${summary.firstReview.toFixed(1)}`,
-    `  New findings of the second review per unit: ${summary.secondReview.toFixed(1)}`,
-    `  New findings of a later review: ${later}, over ${count(summary.laterReviews, 'review')}`,
+    `  New findings of a second review: ${mean(summary.secondNewFindings)}, over ${count(summary.secondReviews, 'review')}`,
+    `  New findings of a later review: ${mean(summary.laterNewFindings)}, over ${count(summary.laterReviews, 'review')}`,
     `  Growth of the spec: ${growth}, over ${count(summary.growthUnits, 'unit')}`,
     `  Kinds of the ${summary.kindedFindings} new findings that have a kind:`,
     ...summary.kinds.map(({ kind, count }) => `    ${kind}: ${count}, ${share(count)}`),
