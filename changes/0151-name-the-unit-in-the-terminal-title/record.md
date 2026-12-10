@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: draft
+status: approved
 timestamp: 2026-12-10T13:30:11Z
 ---
 
@@ -37,5 +37,6 @@ timestamp: 2026-12-10T13:30:11Z
   `fc0db513` as a delta from `190cfd6e`. No findings. The review is in
   `.reviews/0151-name-the-unit-in-the-terminal-title/spec-review-2026-12-10T150159Z-openai-gpt-6.2-sol.md`. Did not
   check the live Herdr row, the cited OpenCode display example, or title behavior through the sandbox.
+- 2026-12-10T15:04:05Z [human] approved the spec. The status is `approved`
 
 ## Amendments
