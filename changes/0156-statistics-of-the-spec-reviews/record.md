@@ -50,5 +50,11 @@ timestamp: 2026-12-10T21:23:11Z
   full review. Returned `P1`, `P2`, `C1` and `C2`. The findings are in
   `.reviews/0156-statistics-of-the-spec-reviews/review-2026-12-10T214608Z-google-gemini-4-neon.md`. Did not verify the
   37 skipped Docker-dependent tests in `npm test`, since this container has no Docker
+- 2026-12-10T21:47:55Z [Claude Code, anthropic/claude-sonnet-5-5] as the review-merger, merged the reviews of the unit
+  at `801c87b4` into one. Returned `S1`, `S2`, `S3`, `S4`, `P1`, `P2`, `C1`, `C2`, `C3`, `C4` and `C5`. Blocking
+  findings: `S1`, `S2`, `S3`, `C1`, `C2`. The merged review is
+  `.reviews/0156-statistics-of-the-spec-reviews/merged-2026-12-10T214751Z-anthropic-claude-sonnet-5-5.md`, of the source
+  reviews `review-2026-12-10T214051Z-openai-gpt-6.2-sol.md`, `review-2026-12-10T214328Z-anthropic-claude-fable-5-2.md`
+  and `review-2026-12-10T214608Z-google-gemini-4-neon.md`. None was left out
 
 ## Amendments
