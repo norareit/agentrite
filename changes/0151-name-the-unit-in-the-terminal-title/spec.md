@@ -13,11 +13,12 @@ OSC 2, and the fields `title` and `msg` of OSC 7501 are not among what the app g
 the terminal's title, and its row reads `OC | Unit 015...`.
 
 The usage the unit supports is the Agents mod of the desktop app as it is installed, with the sidebar expanded. The
-mod shows a row's terminal title only when the pane's tab has no name of its own or is named after the program, and
-only when the title does not start with `~` or `/` and holds no `@`. Otherwise it shows the tab's name, and a collapsed
-sidebar shows a number. The title stands from the start of each step until something else in the pane sets one, as a
-harness that writes to the terminal, and the next step sets it again. A row that shows no title for one of these
-reasons is outside the usage, and not a requirement that fails
+mod shows a row's terminal title only when the title does not start with `~` or `/` and holds no `@`. A tab that holds
+one agent shows its title only when the tab has no name of its own or is named after the program, and otherwise the
+tab's name. A tab that holds several agents shows each one's own title, whatever the tab's name. A collapsed sidebar
+shows a number. The title stands from the start of each step until something else in the pane sets one, as a harness
+that writes to the terminal, and the next step sets it again. A row that shows no title for one of these reasons is
+outside the usage, and not a requirement that fails
 
 ## Requirements
 
@@ -35,8 +36,9 @@ reasons is outside the usage, and not a requirement that fails
 - R4: The command writes no title on the reports of `done`, `blocked`, `error` and `clear`, and writes none when it
   exits, so it neither clears nor restores the title it set
 - R5: `ORCHESTRATOR.md` gives, where it describes the reports of OSC 7501, the sequence of R1, when it is written and
-  its title, and that the command leaves the title as the last step set it. The section "agentrite orchestrate" of
-  `COMMANDS.md` says that the command sets the terminal's title to its unit and step, pointing to `ORCHESTRATOR.md`
+  its title, and that the command writes no title when it exits, so that the terminal keeps the title it has until
+  something else changes it. The section "agentrite orchestrate" of `COMMANDS.md` says that the command sets the
+  terminal's title to its unit and step, pointing to `ORCHESTRATOR.md`
 - R6: Unit tests cover the sequence of R1, the form of the title of R2 and the rule of R3 for it. The end-to-end test
   of R11 of unit 0140 finds, under a pseudo-terminal, the sequence of R1 with its title directly before each report of
   `working`, for a run that ends with 0 and one that stops, and finds none when the standard output is a pipe
