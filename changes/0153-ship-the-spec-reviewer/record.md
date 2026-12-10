@@ -73,5 +73,16 @@ timestamp: 2026-12-10T14:16:17Z
   `.reviews/0153-ship-the-spec-reviewer/merged-2026-12-10T164058Z-anthropic-claude-sonnet-5-5.md`, of the source reviews
   `review-2026-12-10T163412Z-openai-gpt-6.2-sol.md`, `review-2026-12-10T163728Z-anthropic-claude-fable-5-2.md` and
   `review-2026-12-10T163918Z-google-gemini-4-neon.md`. None were left out
+- 2026-12-10T16:43:06Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, took the findings of the merged
+  review of `b2fd3d01`, accepted by the definition of the orchestrator and not by a decision of the human. `S2`: fixed,
+  `COMMANDS.md` gives the path in the `config` section. `C1`: fixed, the test context is `testContext`. `C2`: fixed, the
+  node label of `diagrams/components.mmd` is broken in two lines. `C3`: fixed, the paragraph on the shipped spec
+  reviewer follows the `json` block of "Adding a role". `C4`: fixed, the sentence before the command in step 1 of
+  `WORKFLOWS.md` says what the command is. `P2`: fixed, the test of R4 checks both wrappers and the file after `init`
+  and after `refresh` each. `P1`: the four test files are logged in the entry of the implementation, and the rest is a
+  note. `P3`: the entry of the implementation was wrong that `wrap` rewrapped a paragraph of the role file, since the
+  diff shows only the two links and the description changed, and its count of passing tests was taken on `1bdcf0ef` with
+  37 skipped. `npm test` then passed 2759 with none failing. `S1` stays open: `diagrams/components.svg` is generated on
+  the host
 
 ## Amendments
