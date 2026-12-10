@@ -51,5 +51,9 @@ timestamp: 2026-12-10T13:30:11Z
   reviewers at once', also fails with the refactoring stashed, so it does not come from this unit. The end-to-end tests
   of the reports ran under a pseudo-terminal and were not skipped (288 passed, none skipped in
   `tests/agentrite-orchestrate.test.mjs`). `npm run check-changes` passes. Not verified: the title in a live Herdr row
+- 2026-12-10T15:32:37Z [Claude Code, anthropic/claude-fable-5-2] as the reviewer, reviewed the unit at `8405a567` for
+  merging as a full review. Returned `P1` and `C1`. The findings are in
+  `.reviews/0151-name-the-unit-in-the-terminal-title/review-2026-12-10T153205Z-anthropic-claude-fable-5-2.md`. Did not
+  verify the title in a live row of the Herdr desktop app, nor anything on an operating system other than Linux
 
 ## Amendments
