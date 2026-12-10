@@ -29,5 +29,9 @@ timestamp: 2026-12-09T23:39:59Z
   `F7` of the delta spec review, as the human accepted: the code search covers all the kit's code and traces each form
   to its readers, the two searches define completeness, the correction of the example adds no test where no code reads
   the form, and an entry names the roles it binds, which a project's own role file follows
+- 2026-12-10T00:01:27Z [OpenCode, openai/gpt-6.2-sol] as the spec-reviewer, Reviewed the spec and record at
+  `7a42f171fc105dae65181dc63580e75e8ce441d9` as a delta from `064fe6a79e63ca85ebf997176bcc851fe77186e8`. Returned `F7`
+  and `F8` in `.reviews/0147-write-down-the-implicit-contracts/spec-review-2026-12-10T000102Z-openai-gpt-6.2-sol.md`.
+  Could not check the original request or the epic design against the tracked material.
 
 ## Amendments
