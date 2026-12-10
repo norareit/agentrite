@@ -1,6 +1,6 @@
 ---
 kind: task
-status: in-progress
+status: implemented
 timestamp: 2026-12-10T15:53:26Z
 ---
 
@@ -40,5 +40,7 @@ The task:
   `npm test` passed 2782 of 2787 tests and failed 1, the test of `tests/repository-own-files.test.mjs` that the
   installed release runs this repository's units with two reviewers at once, since `orchestrator.project.json` names
   three reviewers since 1211c62b, which came before this unit. `npm run check-changes` passed
+- 2026-12-10T16:07:42Z [human] set the unit to `implemented` by hand on `master`, without a review, as an exception to
+  the rule of `process.md` for `implemented`. The status is `implemented`
 
 ## Amendments
