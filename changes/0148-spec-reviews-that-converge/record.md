@@ -30,5 +30,10 @@ timestamp: 2026-12-10T00:08:42Z
 - 2026-12-10T10:58:43Z [OpenCode, openai/gpt-6.2-sol] as the spec-reviewer, Reviewed `spec.md` and `record.md` at
   `4a748a435007c23c24f921185449f4fc21a0fb6a` as a delta from `4c4def55cdc448bbd8f5ebeb9a28fb9a1469dd47`. Findings: F6,
   F7. Saved them in `.reviews/0148-spec-reviews-that-converge/spec-review-2026-12-10T105814Z-openai-gpt-6.2-sol.md`.
+- 2026-12-10T11:04:12Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, settled F6 and F7 of the delta spec
+  review, each accepted by the human. F6: R6 no longer sets a boundary for paths, the decision that did is removed, and
+  a non-goal leaves to a unit of its own whether a spec may name a path that someone who uses the unit types or reads.
+  F7: R7 has an accepted finding that the verification shows is not corrected reported again under its label. The human
+  left out item 2 of "Beyond the request", which stays as written. Item 1 is not decided. The status stays `draft`
 
 ## Amendments

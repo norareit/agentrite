@@ -54,23 +54,21 @@ specifier's role, `roles/specifier.md`, is the kit's and ships to every project.
 - R6: The spec-reviewer's role has a kind of finding **Plan detail**: a requirement or a decision that states how the
   work is done rather than what will be true, as a file path, an order of tasks, or a mechanism that no one who uses
   the unit sees. A form that others read, as a file the kit writes or the JSON of a command, is what will be true and
-  no plan detail, and so is a path that someone who uses the unit types or reads, as a document or a command names
-  it. A path that only says where the implementer works is plan detail
+  no plan detail
 - R7: A delta review of the spec-reviewer whose comparison commit is that of a delta review, the third review of a
   unit or a later one, verifies each accepted finding of the review before it, as a delta review does today, and
   reviews what changed since for contradictions and unfounded statements alone. It reports no finding of any other
-  kind, the missing statement of the supported usage of R5 among them. The first delta review stays as it
-  is: it verifies the accepted findings and reviews what changed for every kind, R1 and R5 applying to it as to any
-  review
+  kind, the missing statement of the supported usage of R5 among them. An accepted finding that the verification
+  shows is not corrected is reported again under its label. The first delta review stays as it is: it verifies the
+  accepted findings and reviews what changed for every kind, R1 and R5 applying to it as to any review
 
 ## Decisions
 
 - The supported usage of this unit: the kit's specifier writing or revising the spec of a feature or a bug in any
   project, whether or not a spec-reviewer runs there (R2 to R4), and, in this repository, a human who has the
   spec-reviewer review a unit's documents, decides each finding and has the specifier settle it (R1 and R5 to R7).
-  What this unit makes true is what the two role files say. Whether the rounds become fewer is its purpose and cannot be
-  checked by a requirement, and is seen in the units
-  after it
+  What this unit makes true is what the two role files say. Whether the rounds become fewer is its purpose and cannot
+  be checked by a requirement, and is seen in the units after it
 - A missing decision is filtered by what its readings change for those who use the unit (R1), rather than graded as
   blocking or not as a code finding is. A spec finding blocks nothing already, and its cost is the human's attention
   and the specifier's text per accepted finding, which a grade leaves in place. Naming the readings in the finding
@@ -89,9 +87,6 @@ specifier's role, `roles/specifier.md`, is the kit's and ships to every project.
   takes in review, are reviewed as any text is
 - Plan detail is a kind of its own (R6) because `process.md` already keeps file paths and the order of tasks out of a
   spec, and mechanism in a spec draws missing decisions of its own, as the three-way append of 0127 drew F16
-- A path is plan detail by who needs it (R6). A path that someone who uses the unit types or reads, as the directory
-  where a human finds the reviews, is part of what the unit promises, and a spec names it. The file paths that
-  `process.md` keeps out of a spec are those that only say where the implementer works
 - The planner's role is not changed. It already decides how the work is done. It stops where the spec is unclear,
   contradicts itself, leaves open something the plan needs, or no longer fits the tree, and a case whose readings
   differ only in how is none of these, since the plan is where how is decided
@@ -110,6 +105,9 @@ specifier's role, `roles/specifier.md`, is the kit's and ships to every project.
 - A change to the reviewer's delta review of code, to the review-merger or to the security reviewer
 - A change to `process.md`, the standards, the planner's role or the template of the spec
 - Settling again the specs of units already approved or implemented
+- Whether a spec may name a path that someone who uses the unit types or reads, as the directory where a human finds
+  the reviews. `process.md` keeps every file path out of a spec, and the specs of this repository name such paths. R6
+  leaves that rule as it is, and the tension is left to a unit of its own
 
 ## Beyond the request
 
