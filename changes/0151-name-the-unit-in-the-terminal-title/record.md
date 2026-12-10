@@ -24,5 +24,9 @@ timestamp: 2026-12-10T13:30:11Z
   `F2`: dropped R8, the title restored by the title stack of xterm, which the desktop app's terminal ignores, and put
   BTR2 back as left out. `F3`: R3 now escapes every control character of the title, the tab and the line feed among
   them. `F4`: moot, since R8 is dropped. The status is `draft`
+- 2026-12-10T14:58:32Z [OpenCode, openai/gpt-6.2-sol] as the spec-reviewer, reviewed `spec.md` and `record.md` at
+  `190cfd6e` as a delta from `7b49aa17`. Returned `F5` and `F6` in
+  `.reviews/0151-name-the-unit-in-the-terminal-title/spec-review-2026-12-10T145803Z-openai-gpt-6.2-sol.md`. Did not
+  check the live Herdr row, the cited OpenCode display example, or title behavior through the sandbox.
 
 ## Amendments
