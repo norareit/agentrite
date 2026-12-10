@@ -53,6 +53,8 @@ The texts the documents gain are decided here, so that the implementer writes th
 - `tests/agentrite-roles.test.mjs`: the comment on `KIT_ROLE_NAMES`, and the files of the test of `parallelizable`
 - `tests/fixtures/claude-agents/spec-reviewer.md`, `tests/fixtures/opencode-agents/spec-reviewer.md`: new, the
   wrappers the kit writes for the role at the kit's path
+- `tests/agentrite-run.test.mjs`, `tests/agentrite-config.test.mjs`, `tests/agentrite-definition.test.mjs`,
+  `tests/settings-update.test.mjs`: the lists and counts of the default file's roles that the spec-reviewer changed
 - `tests/repository-own-files.test.mjs`: the tests of R1 and R2, and the path of the spec-reviewer in the test of the
   installed release's roles (R10)
 - `SETUP.md`: the default file, "The project's settings", "Adding a role", "Updating a project to a newer kit" (R5, R6)
