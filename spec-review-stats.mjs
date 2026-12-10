@@ -132,12 +132,14 @@ export function findingsOfFile(text) {
 
 /**
  * @param {string} text the text of an entry of `## Log`
- * @returns {number[]} the numbers of the labels it names, in order, as `F1 to F3` gives 1, 2 and 3
+ * @returns {number[]} the numbers of the labels it names, in order, as `F1 to F3` and `F1` through `F3` give 1, 2 and 3
  */
 export function labelsOfEntry(text) {
   /** @type {Set<number>} */
   const labels = new Set();
-  const withoutRanges = text.replace(/\bF(\d+) to F(\d+)\b/g, (_, first, last) => {
+  // A sentence that says which findings were checked names labels the review did not return.
+  const returned = text.replace(/\bChecked\b.*?\.(?=\s|$)/gs, ' ');
+  const withoutRanges = returned.replace(/\bF(\d+)`?\s+(?:to|through)\s+`?F(\d+)\b/g, (range, first, last) => {
     for (let label = Number(first); label <= Number(last); label++) labels.add(label);
     return ' ';
   });
@@ -253,9 +255,18 @@ export function periodSummary(units) {
  * @param {number} growth in percent
  * @returns {string} a whole percent with its sign
  */
-function percentWithSign(growth) {
+export function percentWithSign(growth) {
   const rounded = Math.round(growth);
   return `${rounded < 0 ? '-' : '+'}${Math.abs(rounded)}%`;
+}
+
+/**
+ * @param {number} number
+ * @param {string} noun
+ * @returns {string} the number and the noun, in the plural unless the number is 1
+ */
+function count(number, noun) {
+  return `${number} ${noun}${number === 1 ? '' : 's'}`;
 }
 
 /**
@@ -279,8 +290,8 @@ export function periodLines({ from, to, units }) {
     `  New findings per unit: ${summary.newFindings.toFixed(1)}`,
     `  New findings of the first review per unit: ${summary.firstReview.toFixed(1)}`,
     `  New findings of the second review per unit: ${summary.secondReview.toFixed(1)}`,
-    `  New findings of a later review: ${later}, over ${summary.laterReviews} reviews`,
-    `  Growth of the spec: ${growth}, over ${summary.growthUnits} units`,
+    `  New findings of a later review: ${later}, over ${count(summary.laterReviews, 'review')}`,
+    `  Growth of the spec: ${growth}, over ${count(summary.growthUnits, 'unit')}`,
     `  Kinds of the ${summary.kindedFindings} new findings that have a kind:`,
     ...summary.kinds.map(({ kind, count }) => `    ${kind}: ${count}, ${share(count)}`),
     `  New findings without a kind: ${summary.unkindedFindings}`,
@@ -335,13 +346,22 @@ function wordsAt(revision, directory) {
 }
 
 /**
+ * @param {string} path a path below the working directory
+ * @returns {boolean} whether it is a regular file that no link stands in the way of, in any part of the path
+ */
+function isRegularFileWithoutLinks(path) {
+  if (!lstatSync(path, { throwIfNoEntry: false })?.isFile()) return false;
+  return realpathSync(path) === join(realpathSync('.'), path);
+}
+
+/**
  * @param {string} directory
  * @param {{ text: string }} entry a spec review
  * @returns {Review}
  */
 function reviewOf(directory, entry) {
   const path = findingsFilePath(entry.text, directory);
-  if (path !== null && lstatSync(path, { throwIfNoEntry: false })?.isFile()) {
+  if (path !== null && isRegularFileWithoutLinks(path)) {
     return { findings: findingsOfFile(readFileSync(path, 'utf-8')) };
   }
   return { findings: labelsOfEntry(entry.text).map((label) => ({ label, kind: null })) };

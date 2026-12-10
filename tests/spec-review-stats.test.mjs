@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, symlinkSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import {
@@ -14,6 +14,7 @@ import {
   isInstant,
   labelsOfEntry,
   parseStatsArgs,
+  percentWithSign,
   periodLines,
   periodSummary,
   periodsOf,
@@ -111,6 +112,13 @@ test('labelsOfEntry gives the labels an entry names, with ranges', () => {
   assert.deepEqual(labelsOfEntry('reported F6 and F7'), [6, 7]);
   assert.deepEqual(labelsOfEntry('reported F2, F4, F10 and F15'), [2, 4, 10, 15]);
   assert.deepEqual(labelsOfEntry('reported no new findings'), []);
+  assert.deepEqual(labelsOfEntry('Returned `F1` through `F4` in `.reviews/0001-a/spec-1.md`.'), [1, 2, 3, 4]);
+});
+
+test('labelsOfEntry leaves out the labels of a sentence that says which findings were checked', () => {
+  const text =
+    'Checked prior findings F1 to F8. Findings F9 to F13 are in `.reviews/0116-a/spec-1.md`. Did not check F2.';
+  assert.deepEqual(labelsOfEntry(text), [2, 9, 10, 11, 12, 13]);
 });
 
 test('findingsFilePath gives the file of the unit and none of another unit or of a deeper path', () => {
@@ -155,6 +163,8 @@ test('growthOf gives the percent, and none where a count is unknown', () => {
   assert.equal(growthOf(100, 131), 31);
   assert.equal(growthOf(null, 131), null);
   assert.equal(growthOf(100, null), null);
+  assert.equal(growthOf(0, 10), null);
+  assert.equal(growthOf(100, 96), -4);
 });
 
 test('approvalIndex is the first approval after the first review, and -1 where there is none', () => {
@@ -172,7 +182,14 @@ test('approvalIndex is the first approval after the first review, and -1 where t
 
 test('isInstant holds for the form of an entry and for a date that exists', () => {
   assert.ok(isInstant('2026-12-10T11:11:09Z'));
-  for (const value of ['2026-12-10', '2026-12-10T11:11:09', '2026-02-30T11:11:09Z', '2026-12-10T25:11:09Z']) {
+  for (const value of [
+    '2026-12-10T11:11:09.000Z',
+    '-2026-12-10T11:11:09Z',
+    '2026-12-10',
+    '2026-12-10T11:11:09',
+    '2026-02-30T11:11:09Z',
+    '2026-12-10T25:11:09Z',
+  ]) {
     assert.ok(!isInstant(value), value);
   }
 });
@@ -271,19 +288,36 @@ test('periodSummary gives the means, the later reviews, the growth and the kinds
   assert.equal(summary.kinds.find(({ kind }) => kind === 'Plan detail').count, 0);
 });
 
+test('percentWithSign writes a whole percent with its sign', () => {
+  assert.equal(percentWithSign(31.4), '+31%');
+  assert.equal(percentWithSign(-3.6), '-4%');
+  assert.equal(percentWithSign(0), '+0%');
+  assert.equal(percentWithSign(-0.2), '+0%');
+});
+
 test('periodLines writes the block of a period with the means to one decimal and the shares as whole percent', () => {
   const lines = periodLines({ from: null, to: '2026-12-10T11:11:09Z', units: unitsOfThree });
-  assert.equal(lines[0], 'Period from the start to 2026-12-10T11:11:09Z');
-  assert.ok(lines.includes('  Units: 3'));
-  assert.ok(lines.includes('  Spec reviews per unit: 2.0'));
-  assert.ok(lines.includes('  New findings of the second review per unit: 0.7'));
-  assert.ok(lines.includes('  New findings of a later review: 2.0, over 1 reviews'));
-  assert.ok(lines.includes('  Growth of the spec: +35%, from +20% to +50%, over 2 units'));
-  assert.ok(lines.includes('  Kinds of the 8 new findings that have a kind:'));
-  assert.ok(lines.includes('    Scope: 5, 63%'));
-  assert.ok(lines.includes('    Plan detail: 0, 0%'));
-  assert.ok(lines.includes('  New findings without a kind: 2'));
-  assert.ok(lines.includes('  New findings per unit: 3.3'));
+  assert.deepEqual(lines, [
+    'Period from the start to 2026-12-10T11:11:09Z',
+    '  Units: 3',
+    '  Spec reviews per unit: 2.0',
+    '  New findings per unit: 3.3',
+    '  New findings of the first review per unit: 2.0',
+    '  New findings of the second review per unit: 0.7',
+    '  New findings of a later review: 2.0, over 1 review',
+    '  Growth of the spec: +35%, from +20% to +50%, over 2 units',
+    '  Kinds of the 8 new findings that have a kind:',
+    '    Contradiction: 1, 13%',
+    '    Uncheckable requirement: 0, 0%',
+    '    Missing decision: 1, 13%',
+    '    Plan detail: 0, 0%',
+    '    Stale rationale: 0, 0%',
+    '    Unfounded statement: 0, 0%',
+    '    Unrecorded exception: 0, 0%',
+    '    Scope: 5, 63%',
+    '    unlabelled: 1, 13%',
+    '  New findings without a kind: 2',
+  ]);
 });
 
 test('periodLines says none where a period has no later review, no growth and no kind', () => {
@@ -362,59 +396,110 @@ function commitFile(repository, directory, text, message) {
   git(repository, 'commit', '-q', '-m', message);
 }
 
+const SPEC_AT_FIRST_REVIEW = 'one two three four five six seven eight nine ten\n';
+const SPEC_AT_APPROVAL = `${SPEC_AT_FIRST_REVIEW.trim()} eleven twelve\n`;
+const SPEC_AFTER_APPROVAL = `${SPEC_AT_APPROVAL.trim()} thirteen fourteen fifteen sixteen seventeen eighteen\n`;
+
 /**
- * Adds a unit to the repository: a spec, a spec review, a grown spec and, where `approved`, the approval.
+ * Adds a unit to the repository, a commit at each step: a spec of 10 words, the first review, the spec grown to 12
+ * words, the later reviews, an entry of another author that says approved, the approval of the human and a spec grown
+ * to 18 words, so that a count of the words read at another commit is another.
+ *
+ * @param {string} repository
+ * @param {string} directory
+ * @param {{ reviews: { at: string, entry: string }[], approved: boolean }} unit
  */
-function addUnit(repository, directory, { reviewAt, entry, approved }) {
+function addUnit(repository, directory, { reviews, approved }) {
   mkdirSync(join(repository, 'changes', directory), { recursive: true });
   const status = approved ? 'implemented' : 'approved';
   const front = `---\nkind: feature\nstatus: ${status}\ntimestamp: 2026-12-01T00:00:00Z\n---\n`;
-  const head = `${front}\n# ${directory}\n\n## Log\n\n`;
   const record = join(repository, 'changes', directory, 'record.md');
-  commitFile(repository, directory, 'one two three four five six seven eight nine ten\n', `add ${directory}`);
-  writeFileSync(record, `${head}- ${reviewAt} [Test, p/m] as the spec-reviewer, ${entry}\n`);
-  commitFile(repository, directory, 'one two three four five six seven eight nine ten\n', `review ${directory}`);
-  commitFile(
-    repository,
-    directory,
-    'one two three four five six seven eight nine ten eleven twelve\n',
-    `grow ${directory}`,
-  );
+  let log = `${front}\n# ${directory}\n\n## Log\n\n`;
+  const append = (entry, spec, message) => {
+    log += `${entry}\n`;
+    writeFileSync(record, log);
+    commitFile(repository, directory, spec, `${message} ${directory}`);
+  };
+  const review = ({ at, entry }) => `- ${at} [Test, p/m] as the spec-reviewer, ${entry}`;
+  commitFile(repository, directory, SPEC_AT_FIRST_REVIEW, 'add');
+  append(review(reviews[0]), SPEC_AT_FIRST_REVIEW, 'review');
+  commitFile(repository, directory, SPEC_AT_APPROVAL, 'grow');
+  for (const later of reviews.slice(1)) append(review(later), SPEC_AT_APPROVAL, 'review again');
   if (!approved) return;
-  writeFileSync(
-    record,
-    `${head}- ${reviewAt} [Test, p/m] as the spec-reviewer, ${entry}\n` +
-      '- 2026-12-10T23:00:00Z [human] approved the spec. The status is `approved`\n',
+  append(
+    '- 2026-12-10T22:00:00Z [Test, p/m] as the specifier, noted that the status is approved',
+    SPEC_AT_APPROVAL,
+    'note',
   );
-  commitFile(
-    repository,
-    directory,
-    'one two three four five six seven eight nine ten eleven twelve\n',
-    `approve ${directory}`,
-  );
+  append('- 2026-12-10T22:30:00Z [Test, p/m] said it. The status is `approved`', SPEC_AT_APPROVAL, 'say');
+  append('- 2026-12-10T23:00:00Z [human] approved the spec. The status is `approved`', SPEC_AT_APPROVAL, 'approve');
+  commitFile(repository, directory, SPEC_AFTER_APPROVAL, 'grow after the approval of');
 }
 
 function makeRepository(testContext) {
   const repository = temporaryDirectory(testContext, 'spec-review-stats');
   git(repository, 'init', '-q', '-b', 'master');
   writeFileSync(join(repository, '.gitignore'), '.reviews/\n');
-  const withFile = '0001-before';
-  const without = '0003-without-file';
-  addUnit(repository, withFile, { reviewAt: '2026-12-10T10:00:00Z', entry: 'found F1 to F2.', approved: true });
-  const secondDirectory = '0002-after';
-  const findingsDirectory = join(repository, '.reviews', secondDirectory);
-  mkdirSync(findingsDirectory, { recursive: true });
-  writeFileSync(join(findingsDirectory, 'spec-1.md'), '### F1. Contradiction\nText.\n### F2: Scope\nText.\n');
-  addUnit(repository, secondDirectory, {
-    reviewAt: '2026-12-10T12:00:00Z',
-    entry: `saved \`.reviews/${secondDirectory}/spec-1.md\`.`,
+  addUnit(repository, '0001-before', {
+    reviews: [{ at: '2026-12-10T10:00:00Z', entry: 'found F1 to F2.' }],
     approved: true,
   });
-  addUnit(repository, without, { reviewAt: '2026-12-10T13:00:00Z', entry: 'found F1 to F3.', approved: false });
+  const withFindingsFiles = '0002-after';
+  const findingsDirectory = join(repository, '.reviews', withFindingsFiles);
+  mkdirSync(findingsDirectory, { recursive: true });
+  writeFileSync(join(findingsDirectory, 'spec-1.md'), '### F1. Contradiction\nText.\n### F2: Scope\nText.\n');
+  writeFileSync(join(findingsDirectory, 'spec-2.md'), '## F2. Scope again\nText.\n## F3: Missing decision\nText.\n');
+  addUnit(repository, withFindingsFiles, {
+    reviews: [
+      { at: '2026-12-10T12:00:00Z', entry: `saved \`.reviews/${withFindingsFiles}/spec-1.md\`.` },
+      { at: '2026-12-10T12:30:00Z', entry: `saved \`.reviews/${withFindingsFiles}/spec-2.md\`.` },
+    ],
+    approved: true,
+  });
+  addUnit(repository, '0003-without-file', {
+    reviews: [{ at: '2026-12-10T13:00:00Z', entry: 'found `F1` through `F3`.' }],
+    approved: false,
+  });
   return repository;
 }
 
-test('the command prints a line for each unit and a block for each period, and writes nothing', (testContext) => {
+const PERIOD_BEFORE = [
+  'Period from the start to 2026-12-10T11:00:00Z',
+  '  Units: 1',
+  '  Spec reviews per unit: 1.0',
+  '  New findings per unit: 2.0',
+  '  New findings of the first review per unit: 2.0',
+  '  New findings of the second review per unit: 0.0',
+  '  New findings of a later review: none, over 0 reviews',
+  '  Growth of the spec: +20%, from +20% to +20%, over 1 unit',
+  '  Kinds of the 0 new findings that have a kind:',
+  ...[...SPEC_REVIEW_KINDS, 'unlabelled'].map((kind) => `    ${kind}: 0, 0%`),
+  '  New findings without a kind: 2',
+];
+
+const PERIOD_AFTER = [
+  'Period from 2026-12-10T11:00:00Z to now',
+  '  Units: 2',
+  '  Spec reviews per unit: 1.5',
+  '  New findings per unit: 3.0',
+  '  New findings of the first review per unit: 2.5',
+  '  New findings of the second review per unit: 0.5',
+  '  New findings of a later review: none, over 0 reviews',
+  '  Growth of the spec: +20%, from +20% to +20%, over 1 unit',
+  '  Kinds of the 3 new findings that have a kind:',
+  '    Contradiction: 1, 33%',
+  '    Uncheckable requirement: 0, 0%',
+  '    Missing decision: 1, 33%',
+  '    Plan detail: 0, 0%',
+  '    Stale rationale: 0, 0%',
+  '    Unfounded statement: 0, 0%',
+  '    Unrecorded exception: 0, 0%',
+  '    Scope: 1, 33%',
+  '    unlabelled: 0, 0%',
+  '  New findings without a kind: 3',
+];
+
+test('the command prints the units in order and then the periods, and writes nothing', (testContext) => {
   const repository = makeRepository(testContext);
   const before = git(repository, 'status', '--porcelain', '--ignored');
   const result = spawnSync(process.execPath, [script, '--split', '2026-12-10T11:00:00Z'], {
@@ -422,22 +507,35 @@ test('the command prints a line for each unit and a block for each period, and w
     encoding: 'utf-8',
   });
   assert.equal(result.status, 0, result.stderr);
-  const lines = result.stdout.split('\n');
-  assert.ok(
-    lines.includes('0001-before: 1 spec review, new 2, again 0, words 10 to 12 (+20%), implemented'),
-    result.stdout,
-  );
-  assert.ok(
-    lines.includes('0002-after: 1 spec review, new 2, again 0, words 10 to 12 (+20%), implemented'),
-    result.stdout,
-  );
-  assert.ok(lines.includes('0003-without-file: 1 spec review, new 3, again 0, words 10 to ?, approved'), result.stdout);
-  assert.ok(lines.includes('Period from the start to 2026-12-10T11:00:00Z'), result.stdout);
-  assert.ok(lines.includes('Period from 2026-12-10T11:00:00Z to now'), result.stdout);
-  assert.ok(lines.includes('  Units: 1') && lines.includes('  Units: 2'), result.stdout);
-  assert.ok(lines.includes('    Contradiction: 1, 50%'), result.stdout);
-  assert.ok(lines.includes('  New findings without a kind: 3'), result.stdout);
+  const expected = [
+    '0001-before: 1 spec review, new 2, again 0, words 10 to 12 (+20%), implemented',
+    '0002-after: 2 spec reviews, new 2 1, again 1, words 10 to 12 (+20%), implemented',
+    '0003-without-file: 1 spec review, new 3, again 0, words 10 to ?, approved',
+    '',
+    ...PERIOD_BEFORE,
+    '',
+    ...PERIOD_AFTER,
+    '',
+  ];
+  assert.equal(result.stdout, expected.join('\n'));
   assert.equal(git(repository, 'status', '--porcelain', '--ignored'), before);
+});
+
+test('the command reads no findings file through a link above it', (testContext) => {
+  const repository = temporaryDirectory(testContext, 'spec-review-stats-link');
+  git(repository, 'init', '-q', '-b', 'master');
+  writeFileSync(join(repository, '.gitignore'), '.reviews/\n');
+  const outside = temporaryDirectory(testContext, 'spec-review-stats-outside');
+  writeFileSync(join(outside, 'spec-1.md'), '### F1. Scope\n### F2. Scope\n### F3. Scope\n### F4. Scope\n');
+  mkdirSync(join(repository, '.reviews'));
+  symlinkSync(outside, join(repository, '.reviews', '0001-linked'));
+  addUnit(repository, '0001-linked', {
+    reviews: [{ at: '2026-12-10T10:00:00Z', entry: 'found F1 to F2 in `.reviews/0001-linked/spec-1.md`.' }],
+    approved: false,
+  });
+  const result = spawnSync(process.execPath, [script], { cwd: repository, encoding: 'utf-8' });
+  assert.equal(result.status, 0, result.stderr);
+  assert.ok(result.stdout.startsWith('0001-linked: 1 spec review, new 2, again 0,'), result.stdout);
 });
 
 test('the command gives one period without --split', (testContext) => {

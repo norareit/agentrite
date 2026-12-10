@@ -113,7 +113,9 @@ and git, and writes nothing. It is no command of the package.
 For each unit whose `record.md` holds an entry as the spec-reviewer, in the order of the units' numbers, it prints a
 line: the unit's directory, the number of its spec reviews, the new findings of each review in their order, the
 findings reported again, the words of `spec.md` at the first review and at the approval with the growth between them,
-and the unit's status. A finding is new unless an earlier review of the unit has its label. The words are those of
+and the unit's status. A finding is new unless an earlier review of the unit has its label, except that a later review
+whose lowest label is
+`F1` numbered its findings afresh and has all of them new. The words are those of
 `spec.md` in the commit before the one that added the first review's entry and in the one that added the approval,
 and where the unit has no approval after its first review, or git cannot show the file, the count is `?` and there is
 no growth.
@@ -122,11 +124,15 @@ The instants divide the units into periods by the instant of each unit's first s
 is at an instant being in the period that starts there. Without `--split` there is one period. After the lines of the
 units, a block for each period that holds a unit gives the instants it runs from and to, the number of units, the means
 per unit of the spec reviews, of the new findings, of the new findings of the first and of the second review, the mean
-of the new findings of a later review, the growth of the spec, and the count and share of each kind of finding of the
-spec-reviewer among the new findings.
+of the new findings of a later review with the number of those reviews, the mean, the least and the greatest growth of
+the spec with the number of units that have one, and the count and share of each kind of finding of the spec-reviewer
+among the new findings that have a kind, the row `unlabelled` for those that name none, and the number of new findings
+without a kind.
 
 The findings are read from the headings `F<n>` of the findings file the entry names, in `.reviews/` of the repository,
-which git ignores. A review whose findings file is not there has its labels read from the entry and no kind, so the
+which git ignores, and a findings file is read only where no link stands in the way of its path. A review whose
+findings file is not there has its labels read from the entry, those of the sentence that says which findings were
+checked left out, and no kind, so the
 kinds count only the reviews whose file is there.
 
 It exits with `0` once it printed, with `2` and its usage for an option it does not take, `--split` without a value and
