@@ -46,5 +46,9 @@ timestamp: 2026-12-10T21:23:11Z
   `C4`. The findings are in
   `.reviews/0156-statistics-of-the-spec-reviews/review-2026-12-10T214328Z-anthropic-claude-fable-5-2.md`. Did not verify
   the figures of the scratch script behind the baseline, which the repository does not hold, nor the command on the host
+- 2026-12-10T21:46:46Z [Junie, google/gemini-4-neon] as the reviewer, reviewed the unit at `801c87b4` for merging as a
+  full review. Returned `P1`, `P2`, `C1` and `C2`. The findings are in
+  `.reviews/0156-statistics-of-the-spec-reviews/review-2026-12-10T214608Z-google-gemini-4-neon.md`. Did not verify the
+  37 skipped Docker-dependent tests in `npm test`, since this container has no Docker
 
 ## Amendments
