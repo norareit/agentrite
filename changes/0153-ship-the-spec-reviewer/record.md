@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: draft
+status: approved
 timestamp: 2026-12-10T14:16:17Z
 ---
 
@@ -36,5 +36,6 @@ timestamp: 2026-12-10T14:16:17Z
   `0109836d` as a delta spec review from `7f5c112a`. Returned no findings. Saved the review in
   `.reviews/0153-ship-the-spec-reviewer/spec-review-2026-12-10T145144Z-openai-gpt-6.2-sol.md`. Did not check dispatch or
   wrapper loading in a live harness.
+- 2026-12-10T14:54:27Z [human] approved the spec. The status is `approved`
 
 ## Amendments
