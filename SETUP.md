@@ -606,10 +606,9 @@ writes nothing. After the front matter, a role file holds:
   statuses that `process.md` gives: a spec the human approves, a plan where the kind needs one, the work, and a review
   whose blocking findings still open hold back `implemented`. Each role covers one of these, and none is left out
 
-A project's own reviewer and implementer files write the entries of the forms that the kit's role files give, the
-reviewer's entry and the implementer's proposed decline, which `agentrite complete` reads. They also say that every
-review after the first in a run accounts for every finding still open of the review before it, and that a label is
-never used for two findings within a run.
+A project's own role file follows the entries of [CONTRACTS.md](CONTRACTS.md) that name the role it replaces, and the
+entries that bind every role that writes or relies on a form, for each form it writes or relies on. It may point to an
+entry rather than restate it.
 
 A standards file is the project's whole set of rules on how text, documentation, commits, code and tests are written:
 with it, the kit's `standards.md` no longer holds in the project. A broken rule in it blocks `implemented` as a broken
@@ -654,7 +653,9 @@ committed, and then `npx agentrite refresh`, which writes its wrappers for each 
 ```
 
 The file of an extra role opens with the front matter of a role file, and then first with an instruction to read
-`process.md` and the project's standards, as "Replacing a role or the standards" says of a role file. It also says:
+`process.md` and the project's standards, as "Replacing a role or the standards" says of a role file. It follows the
+entries of [CONTRACTS.md](CONTRACTS.md) that bind every role that writes or relies on a form, for each form it writes
+or relies on, and may point to an entry rather than restate it. It also says:
 
 * which of the four roles it runs before or after, what it is given and what it produces. It sets no status: the
   statuses stay with the four roles, and the kit cannot enforce this, so the file must say it

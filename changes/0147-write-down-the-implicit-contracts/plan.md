@@ -118,39 +118,39 @@ that writes or relies on the form. The rest bind the roles they name.
   `CONTRACTS.md` and none of `tests/contracts.test.mjs`, which pin forms that hold today. A test of
   `tests/contracts.test.mjs` that fails shows a contract broken today: log it in `record.md` and stop, since fixing
   it changes a form, which is a non-goal (R6)
-- [ ] Write `CONTRACTS.md`: a short opening that says what an entry is, that an id never changes and is never given
+- [x] Write `CONTRACTS.md`: a short opening that says what an entry is, that an id never changes and is never given
   again, how a project replacing or adding a role finds the entries that bind it, and then one section per entry,
   headed by its id and a name, as `## C3 The reviewer's entry`, with the six fields of R2 in this order: the form,
   who writes and who relies on it, where each side is stated by file and line or where it is implied, what breaks,
   the roles it binds, the test by its file and name or that none does and why (R1 to R4, R6). Name the lines as they
   are at the commit the document is written on, and say for C12, C13 and C19 that no code reads or writes them
-- [ ] In the C8 and C9 entries, state everything the paragraph of `SETUP.md` that R10 removes requires: the reviewer's
+- [x] In the C8 and C9 entries, state everything the paragraph of `SETUP.md` that R10 removes requires: the reviewer's
   entry and the implementer's proposed decline are written in their forms because `complete` reads them, every
   review after the first in a run accounts for every finding still open of the review before it, and a label is
   never used for two findings within a run, binding a project's own reviewer and implementer (R10)
-- [ ] Correct the name of the review file in the example entry of `roles/reviewer.md` to
+- [x] Correct the name of the review file in the example entry of `roles/reviewer.md` to
   `review-2026-11-22T140100Z-openai-gpt-6.2-sol.md`, the model of the example's author by `process.md`. Check the
   change by `git log -S'review-2026-11-22T140100Z.md' -- roles/reviewer.md`, which finds `3c005c41` of unit 0117,
   against the requirements of 0117, and log the check in `record.md`. Add no test (R7)
-- [ ] Add `CONTRACTS.md` to `files` of `package.json` (R8)
-- [ ] Add a row for `CONTRACTS.md` to "What is here" of `README.md`, and a line to "The documents" of `README.md`
+- [x] Add `CONTRACTS.md` to `files` of `package.json` (R8)
+- [x] Add a row for `CONTRACTS.md` to "What is here" of `README.md`, and a line to "The documents" of `README.md`
   with the question it answers: which forms does one piece of the kit write and another rely on, and what binds a
   role of a project (R8)
-- [ ] Add a row for `CONTRACTS.md` to the table of "The documents" of `AGENTS.md`, its question and what goes in it,
+- [x] Add a row for `CONTRACTS.md` to the table of "The documents" of `AGENTS.md`, its question and what goes in it,
   and no other text on when to read it (R9)
-- [ ] In "Replacing a role or the standards" of `SETUP.md`, remove the paragraph that opens "A project's own reviewer
+- [x] In "Replacing a role or the standards" of `SETUP.md`, remove the paragraph that opens "A project's own reviewer
   and implementer files", and say instead that a project's own role file follows the entries of `CONTRACTS.md` that
   name the role it replaces and the entries that bind every role that writes or relies on a form, for each form it
   writes or relies on, and that it may point to an entry rather than restate it. In "Adding a role", say that an
   added role's file follows the entries that bind every role that writes or relies on a form, for each form it writes
   or relies on (R10)
-- [ ] Check that every requirement of the spec has a task done and every entry of `CONTRACTS.md` with code on one
+- [x] Check that every requirement of the spec has a task done and every entry of `CONTRACTS.md` with code on one
   side has a test that names its id, and log the check in `record.md` (R4, R6)
 
 ## Verification
 
 - [ ] `npm test` passes on the final tree, and its result is logged in `record.md`
-- [ ] Changing a form on one side fails its test with a message that names the entry: for C3, alter the example entry
+- [x] Changing a form on one side fails its test with a message that names the entry: for C3, alter the example entry
   of `roles/reviewer.md` in the working tree, as `Blocking findings` without the colon, run
   `node --test tests/contracts.test.mjs`, see the failure name `C3 of CONTRACTS.md`, and restore the file. Log it
 - [ ] `npx agentrite wrap` on the changed Markdown files leaves them as they are, and no line outside a table exceeds
@@ -161,5 +161,5 @@ that writes or relies on the form. The rest bind the roles they name.
 
 - [x] The tests: `tests/contracts.test.mjs` and the change of `tests/package-documents.test.mjs`, with the searches
   logged in `record.md`
-- [ ] `CONTRACTS.md`, `package.json`, the corrected example of `roles/reviewer.md`, and the changes of `README.md`,
+- [x] `CONTRACTS.md`, `package.json`, the corrected example of `roles/reviewer.md`, and the changes of `README.md`,
   `AGENTS.md` and `SETUP.md`

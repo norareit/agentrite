@@ -171,7 +171,7 @@ one:
 ```markdown
 - 2026-11-22T14:02:11Z [OpenCode, openai/gpt-6.2-sol] as the reviewer, reviewed the unit at `1a2b3c4` as a delta review
   from `9f8e7d6`. Returned `S3` and `C1`. Blocking findings: `S3`. The findings are in
-  `.reviews/0042-a-unit/review-2026-11-22T140100Z.md`. Did not verify the behavior of the harness
+  `.reviews/0042-a-unit/review-2026-11-22T140100Z-openai-gpt-6.2-sol.md`. Did not verify the behavior of the harness
 ```
 
 Do not edit an entry that is already there, and do not put your findings in it, only the name of the file

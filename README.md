@@ -188,6 +188,8 @@ The writers current workflow:
 
 * [`WORKFLOWS.md`](WORKFLOWS.md): which way of using the kit fits me, and what do I run for it?
 * [`COMMANDS.md`](COMMANDS.md): what does a command take, what does it do and how does it exit?
+* [`CONTRACTS.md`](CONTRACTS.md): which forms does one piece of the kit write and another rely on, and what binds a
+  role of a project?
 * [`ORCHESTRATOR.md`](ORCHESTRATOR.md): how does the orchestrator take a unit through its roles, and what does a run
   keep?
 * [`SETUP.md`](SETUP.md): how is the kit installed into a project, or the sandbox alone without the change process,
@@ -208,6 +210,7 @@ The writers current workflow:
 | `LICENSE`            | The MIT License, which the kit is open source under                                       |
 | `SANDBOX.md`         | The reference of the sandbox                                                              |
 | `COMMANDS.md`        | Every command a project runs, with every argument and option, and the exit statuses       |
+| `CONTRACTS.md`       | The forms one piece of the kit writes and another relies on, with what binds a role       |
 | `ORCHESTRATOR.md`    | The orchestrator: its definition, how a run ends and what it keeps                        |
 | `SETUP.md`           | Installing the kit into a project, its settings, its roles and updating it                |
 | `WORKFLOWS.md`       | The ways to use the kit, what each is for, what is run for it and how they combine        |

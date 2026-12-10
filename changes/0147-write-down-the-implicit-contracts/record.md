@@ -74,5 +74,20 @@ timestamp: 2026-12-09T23:39:59Z
   with one test for each entry that has code on one side, C1 to C11, C14 to C18, C20 to C22 and C25, and `CONTRACTS.md`
   added to the loop of `tests/package-documents.test.mjs`. The file passes alone, 19 tests, so no contract is broken
   today
+- 2026-12-10T00:23:45Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, wrote `CONTRACTS.md` with C1 to
+  C25: the seed C1 to C19 and the six forms the searches added, C20 to C25. C12, C13, C19, C23 and C24 have no test, as
+  no code reads or writes them, and the entry says so. The entries of C3, C6, C8 and C9 bind a project's own reviewer
+  and implementer and hold what the removed paragraph of `SETUP.md` required
+- 2026-12-10T00:23:45Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, corrected the file name in the
+  example entry of `roles/reviewer.md` to hold the model.
+  `git log -S'review-2026-11-22T140100Z.md' -- roles/reviewer.md` finds `3c005c41` of unit 0117, whose requirements say
+  that `complete` reads nothing under `.reviews/` and give no form for the name, so the correction contradicts none. No
+  test added
+- 2026-12-10T00:23:45Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, checked that every requirement has
+  a task done and that each entry with code on one side has a test of `tests/contracts.test.mjs` whose messages name its
+  id: C1 to C11, C14 to C18, C20 to C22 and C25. Verified by altering line 173 of `roles/reviewer.md` to
+  `Blocking findings` without the colon: `node --test tests/contracts.test.mjs` failed C3 with the message
+  `C3 of CONTRACTS.md: reviewForm reads the commit and the blocking labels of the example`, and the file was restored.
+  Also added `CONTRACTS.md` to the exact list of `files` that `tests/package-documents.test.mjs` pins
 
 ## Amendments
