@@ -144,5 +144,16 @@ timestamp: 2026-12-10T10:33:03Z
   `.reviews/0149-overrule-the-rounds-of-a-repeat/merged-2026-12-10T140803Z-anthropic-claude-sonnet-5-5.md`, of the
   source reviews `review-2026-12-10T140419Z-openai-gpt-6.2-sol.md` and
   `review-2026-12-10T140637Z-google-gemini-4-neon.md`. None left out
+- 2026-12-10T14:12:58Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, accepted by the definition of the
+  orchestrator: `P1`, the plan names `f89ba812` as the fix of the test file of `fdd842de` and says `npm test` passes at
+  the commit points of code from it on. Fixed
+- 2026-12-10T14:12:58Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, accepted by the definition of the
+  orchestrator: `P2`, `tests/contracts.test.mjs` is out of the file list and the checked fixture step of the plan. Fixed
+- 2026-12-10T14:12:58Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, accepted by the definition of the
+  orchestrator: `C1`, the test of the installed release says in its title and comment that it checks the definition
+  without the names of its repeats, as an interim of this unit. Fixed
+- 2026-12-10T14:12:58Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, accepted by the definition of the
+  orchestrator: `P5`, `npm test` and `npm run check-changes` were run after the last edits: all tests pass and the check
+  passes. Fixed
 
 ## Amendments
