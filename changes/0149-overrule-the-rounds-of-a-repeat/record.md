@@ -102,5 +102,29 @@ timestamp: 2026-12-10T10:33:03Z
   `.reviews/0149-overrule-the-rounds-of-a-repeat/merged-2026-12-10T134056Z-anthropic-claude-sonnet-5-5.md`, of the
   source reviews `review-2026-12-10T133135Z-openai-gpt-6.2-sol.md` and
   `review-2026-12-10T133913Z-google-gemini-4-neon.md`. None left out
+- 2026-12-10T13:49:31Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, accepted by the definition of the
+  orchestrator: `P1`, the claim of the plan on the tests at the test commits, now names the commit `fdd842de` that does
+  not load. Fixed
+- 2026-12-10T13:49:31Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, accepted by the definition of the
+  orchestrator: `P2`, the plan lists the three test files it left out. Fixed
+- 2026-12-10T13:49:31Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, accepted by the definition of the
+  orchestrator: `P3`, a test shows that a step of an opening position asked again does not open, and fails without the
+  guard. Fixed
+- 2026-12-10T13:49:31Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, accepted by the definition of the
+  orchestrator: `C1`, the comment of the helper that strips names says it is interim until the installed release reads
+  `name`. Fixed
+- 2026-12-10T13:49:32Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, accepted by the definition of the
+  orchestrator: `C3`, the three lines over 120 characters are broken or shortened. Fixed
+- 2026-12-10T13:49:32Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, accepted by the definition of the
+  orchestrator: `C4`, the JSDoc of `kept` is in order, `prepareResume` uses the limits `parseRun` returns, and the row
+  of the table of `COMMANDS.md` is aligned. Fixed
+- 2026-12-10T13:49:32Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, proposed to decline `S1`: the row
+  of the table at the top of `COMMANDS.md` holds its description to 60 characters, checked by a test, and describes
+  neither `--resume` nor `--prompt`. The option table and the help of the command give that a resume under R7 reruns no
+  step and that the words of `--prompt` go to every step it starts with
+- 2026-12-10T13:49:32Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, proposed to decline `P4`: the plan
+  boxes were ticked together, and no commit that exists is rewritten. The sweep is in the log
+- 2026-12-10T13:49:32Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, proposed to decline `C2`: the
+  resume of a resume and the refusal tests cover a saved limit kept with a new one, and no failure was found
 
 ## Amendments
