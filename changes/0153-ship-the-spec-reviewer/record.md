@@ -97,5 +97,10 @@ timestamp: 2026-12-10T14:16:17Z
   delta review from `b2fd3d01`. Returned `S1` and `P1`. The findings are in
   `.reviews/0153-ship-the-spec-reviewer/review-2026-12-10T164732Z-google-gemini-4-neon.md`. Did not verify generating or
   rendering `diagrams/components.svg` on the host, nor the 37 Docker-dependent tests skipped in this sandbox
+- 2026-12-10T16:49:02Z [Claude Code, anthropic/claude-sonnet-5-5] as the review-merger, merged the reviews of the unit
+  at `928f13ac` into one. Returned `S1`, `P1` and `P4`. Blocking findings: `S1`. The merged review is
+  `.reviews/0153-ship-the-spec-reviewer/merged-2026-12-10T164902Z-anthropic-claude-sonnet-5-5.md`, of the source reviews
+  `review-2026-12-10T164455Z-openai-gpt-6.2-sol.md`, `review-2026-12-10T164538Z-anthropic-claude-fable-5-2.md` and
+  `review-2026-12-10T164732Z-google-gemini-4-neon.md`. None were left out
 
 ## Amendments
