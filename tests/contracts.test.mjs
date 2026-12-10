@@ -518,7 +518,14 @@ test('C25: what the orchestrator adds to a prompt matches what the role files an
   assert.match(
     read('scripts/agentrite.mjs'),
     /step\.role === REVIEW_MERGER \? \[MERGER_FINDINGS_REQUEST\] : \[\]/,
-    because('C25', 'a step of the review-merger is given the request of its findings'),
+    because('C25', 'a step of the review-merger is selected the request of its findings'),
+  );
+  // Delivery of the selected request into the prompt is guarded, by this contract, by the orchestrate end-to-end test
+  // that opens with the same words, which names C25.
+  assert.match(
+    read('tests/agentrite-orchestrate.test.mjs'),
+    /C25 of CONTRACTS\.md: the review-merger is given the request of its findings in its prompt/,
+    because('C25', 'the end-to-end test of the delivery names this contract'),
   );
   assert.match(
     MERGER_FINDINGS_REQUEST,
@@ -548,6 +555,11 @@ test('C26: the list of the instruction files that the kit writes is the one the 
     list,
     /^\* Process: \[`node_modules\/agentrite\/process\.md`\]/m,
     because('C26', 'the list gives the process'),
+  );
+  assert.match(
+    list,
+    /\]\(\.\.\/node_modules\/agentrite\/process\.md\)$/m,
+    because('C26', 'the process is linked from .agentrite/'),
   );
   assert.match(list, /^\* Standards: \[`rules\/standards\.md`\]/m, because('C26', 'the list gives the standards'));
   assert.match(list, /\]\(\.\.\/rules\/standards\.md\)$/m, because('C26', 'the standards are linked from .agentrite/'));

@@ -2217,7 +2217,10 @@ test('the reviewers whose review is merged and the review-merger are told so in 
   const [implementer, first, second, merger, planner] = calls().map(({ prompt }) => prompt);
   assert.ok(first.includes(`Review it.\n\n${MERGED_SENTENCE}\n\n${REQUEST_LINE}`), first);
   assert.ok(second.includes(`\n\n${MERGED_SENTENCE}\n\n${REQUEST_LINE}`), second);
-  assert.ok(merger.includes(`Merge them.\n\n${FINDINGS_SENTENCE}\n\n${REQUEST_LINE}`), merger);
+  assert.ok(
+    merger.includes(`Merge them.\n\n${FINDINGS_SENTENCE}\n\n${REQUEST_LINE}`),
+    `C25 of CONTRACTS.md: the review-merger is given the request of its findings in its prompt: ${merger}`,
+  );
   assert.ok(!merger.includes(MERGED_SENTENCE));
   for (const prompt of [implementer, planner]) {
     assert.ok(!prompt.includes(MERGED_SENTENCE) && !prompt.includes(FINDINGS_SENTENCE), prompt);

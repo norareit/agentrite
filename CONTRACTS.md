@@ -32,10 +32,11 @@ roles it binds, and which test guards it.
   `scripts/agentrite-record.mjs` 28, `scripts/check-changes.mjs` 198 and 211 and `scripts/agentrite-units.mjs` 174 to
   188 for the readers, and `container/unit-clone.sh` 54 to 63. No code reads `timestamp` or `supersedes`: they are
   implied
-* **Breaks**: a record without `kind` or `status` is refused by every reader. A kind outside the three is refused by
-  `recordFields` and so by the commands that use it, and `unitFrom` lists it as it stands. A status of two words is
-  refused by `statusFrom` of `check-changes.mjs` alone and read whole by `recordFields` and `unitFrom`. A record with no
-  `# ` heading is refused by `unitFrom`
+* **Breaks**: `recordFields` refuses a record without `kind` or `status`, without a `## Log` heading, or with a kind
+  outside the three, and so do the commands that use it. `statusFrom` of `check-changes.mjs` reads `status` alone and
+  refuses it missing or of two words, where `recordFields` and `unitFrom` read two words whole, and it reads no `kind`.
+  The loop of `container/unit-clone.sh` refuses a missing or unknown `kind` and reads no `## Log`, and a record without
+  `status` is not refused by it. `unitFrom` lists a kind as it stands and refuses a record with no `# ` heading
 * **Binds**: every role that writes or relies on a record
 * **Guarded by**: `C1` of `tests/contracts.test.mjs`
 
