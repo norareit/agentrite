@@ -43,5 +43,8 @@ timestamp: 2026-12-10T00:08:42Z
   no number of words for the growth of the two role files, which the rules of `AGENTS.md` on the length of the kit's
   instructions hold, as a decision now says. The status stays `draft`
 - 2026-12-10T11:06:43Z [human] approved the spec. The status is `approved`
+- 2026-12-10T11:08:58Z [Claude Code, anthropic/claude-opus-5-5] as the planner, wrote `plan.md` against the tree at
+  `55c871ea`. The work changes the text of `extra-roles/spec-reviewer.md` and `roles/specifier.md` and the line numbers
+  and C27 of `CONTRACTS.md` that point into them, and adds no test, as the spec decides. The status stays `approved`
 
 ## Amendments
