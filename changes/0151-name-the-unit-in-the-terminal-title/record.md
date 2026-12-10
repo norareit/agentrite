@@ -117,5 +117,9 @@ timestamp: 2026-12-10T13:30:11Z
   delta review from `022b1b86`. No findings. The review is in
   `.reviews/0151-name-the-unit-in-the-terminal-title/review-2026-12-10T160205Z-openai-gpt-6.2-sol.md`. Did not verify
   the display in live Herdr.
+- 2026-12-10T16:05:01Z [Junie, google/gemini-4-neon] as the reviewer, reviewed the unit at `640679ed` for merging as a
+  delta review from `022b1b86`. No findings. The review is in
+  `.reviews/0151-name-the-unit-in-the-terminal-title/review-2026-12-10T160436Z-google-gemini-4-neon.md`. Did not verify
+  the title in a live Herdr desktop app row.
 
 ## Amendments
