@@ -21,5 +21,7 @@ timestamp: 2026-12-10T21:23:11Z
   `spec.md` at it: that count of words is unknown and the unit has no growth. The plan reads the kinds from a list in
   the command that a test holds equal to `roles/spec-reviewer.md`, and ends with a task that compares the command's
   output with the baseline of the Context
+- 2026-12-10T21:30:09Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, began the work. The status is
+  `in-progress`
 
 ## Amendments
