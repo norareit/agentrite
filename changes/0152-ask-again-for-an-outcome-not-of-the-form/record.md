@@ -142,5 +142,9 @@ timestamp: 2026-12-10T14:02:55Z
   the stop line and the prompt alike
 - 2026-12-10T19:45:38Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, ran `npm test` on `19512dbe`: 2776
   tests, 0 failures. The status stays `in-progress`
+- 2026-12-10T19:47:36Z [Claude Code, anthropic/claude-fable-5-2] as the reviewer, reviewed the unit at `a4a943a4` for
+  merging as a delta review from `3ee2b8f5`. Returned `P6`. The findings are in
+  `.reviews/0152-ask-again-for-an-outcome-not-of-the-form/review-2026-12-10T194732Z-anthropic-claude-fable-5-2.md`. Did
+  not verify that a live harness corrects its block when told the fault, or the tests that need Docker
 
 ## Amendments
