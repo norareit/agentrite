@@ -56,5 +56,8 @@ timestamp: 2026-12-10T10:33:03Z
 - 2026-12-10T12:42:31Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, F7 accepted and fixed: the decision on
   counts beyond `Number.MAX_SAFE_INTEGER` no longer claims the same limit holds for `times` today. It stands on its own
   reasoning for `--rounds` alone and changes nothing of `times`, as the human decided. The status stays `draft`
+- 2026-12-10T12:47:35Z [OpenCode, openai/gpt-6.2-sol] as the spec-reviewer, reviewed `spec.md` and `record.md` at
+  `96e754dc942f4cb49dee3e54f9ec62851896fc88` as a delta from `17477c216b27500980c2df2207444186505d48ac`. No findings.
+  See `.reviews/0149-overrule-the-rounds-of-a-repeat/spec-review-2026-12-10T124710Z-openai-gpt-6.2-sol.md`.
 
 ## Amendments
