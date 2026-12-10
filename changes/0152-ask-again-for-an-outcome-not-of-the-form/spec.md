@@ -41,8 +41,8 @@ again's prompt gives the fault the command found, so that the step can correct i
       the orchestrator writes them
 
    The fault takes at most 8000 bytes of the prompt, whatever the block held, which keeps the prompt well below the
-   limit on the size of one argument of a program, 128 KiB on Linux. A fault of at most 2000 characters and no
-   such control character is given unchanged, so that for the run of unit 0149 the prompt holds
+   limit on the size of one argument of a program. A fault of at most 2000 characters and no such control character
+   is given unchanged, so that for the run of unit 0149 the prompt holds
    `declines[0].label is no key of a decline. A decline holds finding and reason.` The step's own `prompt` is not
    given to it
 3. The prompt of the ask again of a step whose final response holds no block marked `json`, or that gave no final
@@ -54,12 +54,14 @@ again's prompt gives the fault the command found, so that the step can correct i
    `timeoutMinutes`, and reported no error, and whose final response holds a block marked `json` not of the form,
    stops the run with exit status 3 and the line
    `Step <n> stopped the run: its outcome is not of the form asked for. <fault>.`, `<n>` being the number of the ask
-   again and `<fault>` the fault of its own block, written as before this unit. An ask again whose harness did not
-   end so stops the run by the failure of its harness, as before this unit, whatever its final response holds. An ask
-   again whose final response holds no block marked `json`, or more than one, stops the run as before this unit. In a
-   group, an ask again of requirement 1 whose block is not of the form is one more step that stopped the run, and the
-   rules of a group stay as before this unit: the first step that stopped the run, in the order of the group, gives
-   the line of the stop, and the other steps that stopped it are reported as before this unit
+   again and `<fault>` the fault of its own block, written as before this unit. An ask again that ran past its
+   `timeoutMinutes` stops the run by its time limit, and one whose harness otherwise did not end so, exiting with a
+   status other than 0, ended by a signal or reporting an error, stops it by the failure of its harness, both as before
+   this unit, whatever its final response holds. An ask again whose final response holds no block marked `json`, or
+   more than one, stops the run as before this unit. In a group, an ask again of requirement 1 whose block is not of
+   the form is one more step that stopped the run, and the rules of a group stay as before this unit: the first step
+   that stopped the run, in the order of the group, gives the line of the stop, and the other steps that stopped it
+   are reported as before this unit
 6. A step whose block is not of the form still stops the run, as before this unit, when its harness exited with a
    status other than 0 or was ended by a signal, when it reported an error that ended the step, when it ran past its
    `timeoutMinutes`, or when its session is not known
@@ -101,16 +103,24 @@ again's prompt gives the fault the command found, so that the step can correct i
 - **In the prompt the fault is cut and its control characters are written out.** The fault can carry text of the
   block, a key or a value, of any length and with any character. The prompt of an ask again is passed to the harness
   as an argument of a program, which cannot hold a NUL and is limited in size, so a fault given unchanged could keep
-  the ask again from starting for a block requirement 1 covers. The human chose to cut the fault at 2000 characters,
-  which holds any fault the form's own words give and a path into the block, and to write its control characters as
+  the ask again from starting for a block requirement 1 covers. On Linux the limit on one argument is 32 pages, 128
+  KiB with 4 KiB pages, and the bound of 8000 bytes on the fault keeps the prompt well below it. The human chose to cut
+  the fault at 2000 characters, which bounds its size whatever the block held, and to write its control characters as
   the kit already writes them on the terminal, so that every block requirement 1 covers gets its ask again. The cut
   is made before the control characters are written out, so that no `\x` and its digits is cut in two. Passing the
   prompt in a file or on the standard input, the alternative, would change how every harness is started for one case
   of one prompt. The stop line keeps the fault as before this unit, since it is written to the terminal and the
   record of the run and not passed as an argument
-- **A harness that failed comes before the form of the response.** An ask again whose harness failed, reported an
-  error or ran past its time is reported by that failure, as every step is before this unit, also when its response
-  holds a block not of the form. The failure says more of what went wrong, and the human chose to keep it first
+- **A long key or value can crowd out the guidance, as a recorded limitation.** The cut does not keep the validator's
+  own words: the fault names a rejected key or value before it says what the form holds there, so a very long key or
+  value can leave the ask again only the cut fault, a prefix of that key or value, and the sentence that it was cut.
+  The human chose to keep the cut as it is. Such a step still gets its ask again, and an ask again that gives a block
+  not of the form again stops the run, as requirement 5 says
+- **A harness that failed comes before the form of the response.** An ask again that ran past its time is reported
+  by its time limit, and one whose harness otherwise failed or reported an error by the failure of its harness, as
+  every step is before this unit, also when its response holds a block not of the form. The time limit and the
+  failure say more of what went wrong than the form of the block, and the human chose to keep them first, each under
+  its own stop reason
 - **The rules of a group stay.** In a group, which step gives the line of the stop, how the other steps that stopped
   the run are reported and which steps a resume reruns stay as before this unit, and an ask again whose block is not
   of the form is one more step that stopped the run. A rule of its own for this case would make the report of a

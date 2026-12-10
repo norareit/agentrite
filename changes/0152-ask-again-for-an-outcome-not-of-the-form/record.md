@@ -30,5 +30,14 @@ timestamp: 2026-12-10T14:02:55Z
   and F7 are in
   `.reviews/0152-ask-again-for-an-outcome-not-of-the-form/spec-review-2026-12-10T154340Z-openai-gpt-6.2-sol.md`. Did not
   check the live harnesses.
+- 2026-12-10T15:54:34Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, revised the spec on the delta spec
+  review. F5 fixed on the human's decision: R5 keeps a timed-out ask again under the stop reason of its time limit and
+  one whose harness otherwise failed under the failure of its harness, both as before this unit, whatever its final
+  response holds, and the decision on a failed harness says so. F6 fixed on the human's decision: the rationale of the
+  cut no longer claims that it keeps the validator's guidance, and a decision records as a limitation that a very long
+  key or value can leave the ask again only the cut fault and the sentence that it was cut; the cut is unchanged. F7
+  fixed on the human's decision: R2 gives no figure for the limit on one argument, and the rationale says that on Linux
+  it is 32 pages, 128 KiB with 4 KiB pages, which the bound of 8000 bytes keeps well below. The human left out BTR1 and
+  BTR2, which stay in "Beyond the request" as written. The status stays `draft`
 
 ## Amendments
