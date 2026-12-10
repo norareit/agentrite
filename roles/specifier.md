@@ -57,8 +57,10 @@ The spec is the contract the reviewer later judges against, so write it to be ch
   requirement ending with `(was BTR<n>)`, and leaves in its place the one line `BTR<n>: taken, now R<m>`, as
   `1. BTR1: taken, now R10`. An item left out stays as it was written. The number of an item never changes, also when
   a revision adds, takes or removes other items
-* A unit that claims to be safe, isolated or secure names who or what it defends against, what it does not, and the
-  usage it is built for, so that a reviewer can tell a real hole from an input the unit never promised to survive
+* State the usage the unit supports, in a spec of a feature or a bug, as a decision: who uses what the unit builds,
+  for what, and under which conditions its requirements hold. A unit that claims to be safe, isolated or secure names
+  who or what it defends against and what it does not, so that a reviewer can tell a real hole from an input the unit
+  never promised to survive
 
 A bug spec states, at the least:
 
@@ -72,6 +74,15 @@ Its requirements are the expected behavior and the regression test, numbered lik
 
 Write the root cause from evidence, not from a plausible reading of the code. If it has not been reproduced, say so in
 the spec instead of guessing at the cause.
+
+## Revising the spec on a finding
+
+Where the human's decision on a finding leaves to the specifier how it is settled, settle a case the request does not
+need by recording it as outside the supported usage, as a limitation among the decisions, and not by a requirement for
+it.
+
+A revision states what will be true and not how the work is done, and leaves to the plan a case whose readings differ
+only in how.
 
 ## Handing over
 

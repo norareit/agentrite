@@ -194,7 +194,7 @@ roles it binds, and which test guards it.
   Read by the implementer, the reviewer, the review-merger and the human, who take findings only from the files of their
   run. The record entries of the reviewers name the files
 * **Stated at**: `process.md` 151 to 165, `roles/reviewer.md` 104, `roles/review-merger.md` 56 to 61,
-  `extra-roles/spec-reviewer.md` 83 and `extra-roles/security-reviewer.md` 209 to 214 for the writers, and
+  `extra-roles/spec-reviewer.md` 90 and `extra-roles/security-reviewer.md` 209 to 214 for the writers, and
   `roles/implementer.md` 59 to 60, `roles/reviewer.md` 123 to 124, `roles/review-merger.md` 14 to 22 and `AGENTS.md` for
   the readers. No code reads them
 * **Breaks**: a file named otherwise is not found, and one of another variant is taken for the run's
@@ -209,7 +209,7 @@ roles it binds, and which test guards it.
 * **Written by, relied on by**: written by the specifier, from `templates/changes/spec.md`. Read by the human, and by
   the spec-reviewer, which does not report a taken item
 * **Stated at**: `process.md` 71 to 73, `roles/specifier.md` 55 to 58, `templates/changes/spec.md` 19 to 23 and
-  `extra-roles/spec-reviewer.md` 63 and 64
+  `extra-roles/spec-reviewer.md` 69 to 71
 * **Breaks**: a renumbered item names another item to the human's `BTR<n>`
 * **Binds**: the specifier, the spec-reviewer
 * **Guarded by**: no test: no code reads or writes the numbering
@@ -276,7 +276,7 @@ roles it binds, and which test guards it.
   and the plan, the review and the record name them. The plan traces a task to the requirement it covers as `(R<n>)`
 * **Written by, relied on by**: written by the specifier and the reviewer. Read by the planner, the implementer, the
   reviewer and the human
-* **Stated at**: `roles/reviewer.md` 95 to 99, `roles/planner.md` 36 to 37 and `roles/specifier.md` 71;
+* **Stated at**: `roles/reviewer.md` 95 to 99, `roles/planner.md` 36 to 37 and `roles/specifier.md` 73;
   `templates/changes/spec.md` 7 to 9 leaves the numbering to the specifier. No code reads them
 * **Breaks**: a requirement without a number cannot be named by a finding or a plan task
 * **Binds**: the specifier, the planner, the reviewer
@@ -387,10 +387,13 @@ roles it binds, and which test guards it.
   reviewed, fully or as a delta, the commit of a delta, the documents and the commit reviewed, the labels of the
   findings and the path of the findings file
 * **Written by, relied on by**: written by the spec-reviewer. Read by the specifier and the human for the labels, and by
-  the next spec-reviewer, which takes the commit of the last entry as the base of a delta review
-* **Stated at**: `extra-roles/spec-reviewer.md` 74 and 104 to 118 for the labels and the delta, and 120 to 134 for the
+  the next spec-reviewer, which takes the commit of the last entry as the base of a delta review and reads from it
+  whether it reviewed fully or as a delta, to choose the kinds of finding the review makes
+* **Stated at**: `extra-roles/spec-reviewer.md` 81 and 111 to 127 for the labels and the delta, and 129 to 142 for the
   entry. No code reads them
-* **Breaks**: an entry without the commit leaves the next review without a base, and a relabelled finding is not found
+* **Breaks**: an entry without the commit leaves the next review without a base, an entry that does not say whether it
+  reviewed
+  fully or as a delta leaves it without the kinds it reviews for, and a relabelled finding is not found
   again by the human's decision
 * **Binds**: the spec-reviewer, the specifier
 * **Guarded by**: no test: no code reads or writes the labels or the entry

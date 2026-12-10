@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: approved
+status: in-progress
 timestamp: 2026-12-10T00:08:42Z
 ---
 
@@ -46,5 +46,20 @@ timestamp: 2026-12-10T00:08:42Z
 - 2026-12-10T11:08:58Z [Claude Code, anthropic/claude-opus-5-5] as the planner, wrote `plan.md` against the tree at
   `55c871ea`. The work changes the text of `extra-roles/spec-reviewer.md` and `roles/specifier.md` and the line numbers
   and C27 of `CONTRACTS.md` that point into them, and adds no test, as the spec decides. The status stays `approved`
+- 2026-12-10T11:11:06Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, began the work. The status is
+  `in-progress`
+- 2026-12-10T11:11:06Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, checked the reworded text against
+  the units and commits that `git log -S` finds: 0067 (`1d3187fb`) for the Missing decision bullet and the reason of the
+  second review, both reworded as R1, R5 and R9 ask, and 0033 (`49647037`) for the bullet on a unit that claims safety,
+  whose condition and its subject are kept as R2 asks. The other commits named in the plan, 0121 (`eb120221`,
+  `50f5d0f6`), 0108 (`51baad6b`) and `03112fb7` (no unit), wrote text this unit leaves as it is. No change was made
+  because of them
+- 2026-12-10T11:11:06Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, reading built, the only one that
+  works: a delta review tells which review it compares with from the last entry `as the spec-reviewer`, which says
+  whether it reviewed fully or as a delta, so a full review made on request starts the count again
+- 2026-12-10T11:11:06Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, the end-to-end and unit suites
+  (`npm test`) reported 2711 passed, 0 failed, 37 skipped, and `npx agentrite wrap --check` passed on the three changed
+  Markdown files, on the tree before this entry's commit. Both role files and the lines of `CONTRACTS.md` that point
+  into them were changed in one commit rather than the two the plan names, since C27 and C13 hold lines of both
 
 ## Amendments

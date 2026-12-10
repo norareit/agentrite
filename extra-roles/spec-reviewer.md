@@ -52,8 +52,15 @@ Each of these is a kind of finding:
   to the wrong requirement or to one that is not there
 * **Uncheckable requirement**: a requirement that cannot be checked, which the specifier's role file says belongs
   among the decisions
-* **Missing decision**: a decision that approving the unit would need and that the spec does not make, such as a
-  behavior the requirements leave open
+* **Missing decision**: a behavior the documents leave open, where the readings a planner could build of it differ in
+  what the unit does for those who use it, a developer, a reader of a document or a role: what they see, type, must do
+  or are refused, or what is written, kept or lost. Name the readings and what differs between them. A behavior whose
+  readings differ only in how the work is done, or that has one reading that works, is no finding, since the planner
+  settles it. Nor is a case the spec places outside the usage it supports, or that a decision records as a limitation.
+  A spec of a feature or a bug that does not state the usage it supports is a missing decision
+* **Plan detail**: a requirement or a decision that states how the work is done rather than what will be true, as a
+  file path, an order of tasks, or a mechanism that no one who uses the unit sees. A form that others read, as a file
+  the kit writes or the JSON of a command, is what will be true and no plan detail
 * **Stale rationale**: a decision whose rationale no longer fits the requirements, as after a revision
 * **Unfounded statement**: a statement about what exists today that the repository or the harness does not bear out,
   or that rests on something nobody verified, which you name as such
@@ -103,16 +110,18 @@ file, that is a finding, not a task.
 
 ## A second review
 
-When `record.md` already holds an entry `as the spec-reviewer`, the review is a delta review. A full review again would
-sample once more from everything the documents could be judged on, and its new findings would read as the spec getting
-worse when only the sampling changed.
+When `record.md` already holds an entry `as the spec-reviewer`, the review is a delta review, unless the human asks
+for a full review, which is made as a first review is.
 
 A delta review does two things and stops:
 
 * Take the commit that the last entry `as the spec-reviewer` names, and verify each finding of that review that a later
   entry of `record.md` says was accepted. Each one is corrected in the documents, or it is not, and you say which
-* Review what changed in the unit's documents since that commit, from `git diff <commit> -- <unit-directory>`, for
-  every kind of finding, as you would review any spec
+* Review what changed in the unit's documents since that commit, from `git diff <commit> -- <unit-directory>`. Where
+  that entry reviewed fully, review for every kind of finding, as you would review any spec. Where it reviewed as a
+  delta, review for contradictions and unfounded statements alone, and report no finding of any other kind, the missing
+  statement of the supported usage among them. Report again, under its label, an accepted finding that the verification
+  shows is not corrected
 
 Say that the review was a delta, and name the commit you compared against, in your findings and in your entry. Where
 that commit cannot be found, say so and ask, rather than falling back to a full review.
