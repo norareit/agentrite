@@ -81,7 +81,8 @@ const FAULT_LIMIT = 2000;
 /**
  * The whole prompt of an ask again, the step the command runs in the session of a step whose final response held no
  * block marked json, or one not of the form asked for: that it held none, or the fault the command found in the block,
- * and the request of the outcome. The fault is cut to its first `FAULT_LIMIT` code points, with a sentence that says
+ * and the request of the outcome. The fault is given as the line of a stop gives it, with a full stop after it, and
+ * is cut to its first `FAULT_LIMIT` code points, with a sentence that says
  * so, and then has its control characters written out, since the prompt is an argument of a program, which cannot hold
  * a NUL and is limited in size.
  *
@@ -98,7 +99,7 @@ export function askAgainRequest(round, fault) {
       outcomeRequest(round),
     ].join('\n');
   }
-  const characters = Array.from(fault);
+  const characters = Array.from(`${fault}.`);
   const cut = characters.length > FAULT_LIMIT;
   return [
     'Your last response held a block marked json that is not an outcome of the form asked for, so ' +

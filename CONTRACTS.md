@@ -158,11 +158,11 @@ roles it binds, and which test guards it.
   `summary`, strings, and `blocking`, true or false, and a decline of `finding` and `reason`, strings
 * **Written by, relied on by**: written by every role that the orchestrator runs, told by the request that the
   orchestrator adds to its prompt. Read by the orchestrator, by `readOutcome`, and by `runs` for the outcome files
-* **Stated at**: `scripts/agentrite-outcome.mjs` 30 to 75 for the writer, and 208, 222 and 353 for the readers. The role
+* **Stated at**: `scripts/agentrite-outcome.mjs` 31 to 76 for the writer, and 232, 246 and 377 for the readers. The role
   files do not state it: they are told it at run time
-* **Breaks**: a block that is malformed, or a second block marked `json`, stops the step, and a missing block is asked
-  for again once, when the step finished and has a session. `scripts/agentrite-orchestrate.mjs` 107 to 118 and 347 to
-  355 do both
+* **Breaks**: a second block marked `json` stops the step, and a missing block, or a block not of the form, is asked
+  for again once, with the fault in the second case, when the step finished and has a session.
+  `scripts/agentrite-orchestrate.mjs` 107 to 126 and 392 to 411 do both
 * **Binds**: every role that the orchestrator runs
 * **Guarded by**: `C10` of `tests/contracts.test.mjs`
 

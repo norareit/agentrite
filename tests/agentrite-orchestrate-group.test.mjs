@@ -150,13 +150,17 @@ test('the ask again of a step of a group runs once every step has ended, in the 
 const NOT_OF_THE_FORM = '```json\n{"outcome": "done"}\n```';
 const FAULT = 'summary is missing. It must hold a string';
 
-test('a step of a group with a block not of the form is asked again with its fault after the group', async () => {
-  const wrong = result({ response: NOT_OF_THE_FORM, session: 'session-a' });
-  const run = await started({ steps: [group(reviewer('a'), reviewer('b'))] });
-  await run.settle(1, done());
-  await run.settle(0, wrong);
-  assert.deepEqual(run.events.slice(3), ['ended 0', 'group ended 0,1', 'started 2 again']);
+test('steps of a group with a block not of the form are asked again with faults, in group order', async () => {
+  const wrong = (session) => result({ response: NOT_OF_THE_FORM, session });
+  const run = await started({ steps: [group(reviewer('a'), reviewer('b'), reviewer('c'))] });
   await run.settle(2, done());
+  await run.settle(1, wrong('session-b'));
+  assert.equal(run.isWaiting(3), false, 'no ask again starts before every step of the group has ended');
+  await run.settle(0, wrong('session-a'));
+  assert.deepEqual(run.events.slice(-3), ['ended 0', 'group ended 0,1,2', 'started 3 again']);
+  await run.settle(3, done());
+  assert.deepEqual(run.events.slice(-2), ['ended 3', 'started 4 again']);
+  await run.settle(4, done());
   const { ran, end } = await run.finished;
   assert.deepEqual(end, { kind: 'complete' });
   assert.deepEqual(
@@ -164,7 +168,9 @@ test('a step of a group with a block not of the form is asked again with its fau
     [
       [0, false, 0, undefined],
       [1, false, 1, undefined],
-      [2, true, 0, FAULT],
+      [2, false, 2, undefined],
+      [3, true, 0, FAULT],
+      [4, true, 1, FAULT],
     ],
   );
 });

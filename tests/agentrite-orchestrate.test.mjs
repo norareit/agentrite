@@ -2685,13 +2685,11 @@ test('an ask again without a block stops the run, and both responses are kept', 
 
 // Unit 0152, R1, R2, R7, R10: a step whose block is not of the form is asked again with its fault.
 
-const LABEL_BLOCK = responseOf({ ...DONE, declines: [{ label: 'S1', reason: 'It holds.' }] });
-const LABEL_FAULT_TEXT = 'declines[0].label is no key of a decline. A decline holds finding and reason';
 
-test('a step with a block not of the form is asked again with its fault, and the run goes on', (testContext) => {
+test('a step with a block not of the form is asked again with its fault in a run, and it goes on', (testContext) => {
   const { base, agentrite, answer, calls, read } = project(testContext);
   answer(1, claudePrinted(responseOf({ ...DONE, summary: 'Planned.' })));
-  answer(2, claudePrinted(LABEL_BLOCK, 'implementer-session'));
+  answer(2, claudePrinted(LABEL_FOR_FINDING, 'implementer-session'));
   answer(3, claudePrinted(responseOf({ ...DONE, summary: 'Built.' })));
   answer(4, opencodePrinted(responseOf({ ...DONE, summary: 'Reviewed.' })));
 
@@ -2702,8 +2700,8 @@ test('a step with a block not of the form is asked again with its fault, and the
   assert.equal(made.length, 4);
   const asked = made[2];
   assert.deepEqual(asked.options.slice(-2), ['--resume', 'implementer-session']);
-  assert.equal(asked.prompt, `The unit is changes/${UNIT}/.\n\n${askAgainRequest({ at: 1, of: 3 }, LABEL_FAULT_TEXT)}`);
-  assert.ok(asked.prompt.includes(LABEL_FAULT_TEXT));
+  assert.equal(asked.prompt, `The unit is changes/${UNIT}/.\n\n${askAgainRequest({ at: 1, of: 3 }, LABEL_FAULT)}`);
+  assert.ok(asked.prompt.includes(`${LABEL_FAULT}.`));
   assert.ok(!asked.prompt.includes(IMPLEMENTER_PROMPT));
 
   const lines = stepLines(result.stdout);
@@ -2717,15 +2715,32 @@ test('a step with a block not of the form is asked again with its fault, and the
   assert.match(rows[2], /^2  implementer  claude {4}claude-sonnet-5-5, effort medium {2}0m 0\ds {2}asked again$/);
 
   const run = runDirectoryOf(base);
-  assert.equal(read(`${run.name}/01-implementer.response.md`), LABEL_BLOCK);
+  assert.equal(read(`${run.name}/01-implementer.response.md`), LABEL_FOR_FINDING);
   assert.deepEqual(JSON.parse(read(`${run.name}/02-implementer.outcome.json`)), { ...DONE, summary: 'Built.' });
 });
 
-test('an ask again whose block is not of the form again stops the run, and both responses are kept', (testContext) => {
+test('a step whose block is not JSON is asked again with the parse fault in the prompt', (testContext) => {
+  const { agentrite, answer, calls } = project(testContext);
+  answer(1, claudePrinted(responseOf(DONE)));
+  answer(2, claudePrinted(NOT_JSON, 'implementer-session'));
+  answer(3, claudePrinted(responseOf(DONE)));
+  answer(4, opencodePrinted(responseOf(DONE)));
+
+  const result = agentrite('orchestrate', '0029');
+
+  assert.equal(result.status, 0, result.stderr);
+  const fault = readOutcome(NOT_JSON).fault;
+  assert.match(fault, /\S/);
+  const asked = calls()[2];
+  assert.equal(asked.prompt, `The unit is changes/${UNIT}/.\n\n${askAgainRequest({ at: 1, of: 3 }, fault)}`);
+  assert.ok(asked.prompt.includes(`${fault}.`));
+});
+
+test('an ask again whose block is again not of the form ends the run, and both responses are kept', (testContext) => {
   const { base, agentrite, answer, calls, read } = project(testContext);
   const again = responseOf({ ...DONE, declines: [{ reason: 'No key.' }] });
   answer(1, claudePrinted(responseOf(DONE)));
-  answer(2, claudePrinted(LABEL_BLOCK, 'implementer-session'));
+  answer(2, claudePrinted(LABEL_FOR_FINDING, 'implementer-session'));
   answer(3, claudePrinted(again));
 
   const result = agentrite('orchestrate', '0029');
@@ -2738,7 +2753,7 @@ test('an ask again whose block is not of the form again stops the run, and both 
   const at = report.indexOf(`Step 2 stopped the run: its outcome is not of the form asked for. ${fault}.`);
   assert.notEqual(at, -1, result.stdout);
   assert.equal(report[at + 1], `The final response of step 2 is at ${run.name}/02-implementer.response.md.`);
-  assert.equal(read(`${run.name}/01-implementer.response.md`), LABEL_BLOCK);
+  assert.equal(read(`${run.name}/01-implementer.response.md`), LABEL_FOR_FINDING);
   assert.equal(read(`${run.name}/02-implementer.response.md`), again);
   assert.equal(JSON.parse(read(`${run.name}/state.json`)).at.asked, true);
 });
@@ -2821,7 +2836,6 @@ test('each stop of a step exits 3, starts nothing after the step and says what t
     const at = report.indexOf(lines[0]);
     assert.notEqual(at, -1, result.stdout);
     for (const [offset, line] of lines.entries()) assert.ok(report[at + offset].startsWith(line), report[at + offset]);
-    assert.ok(!result.stdout.includes('Hidden.'));
     const run = runDirectoryOf(base);
     const names = readdirSync(run.path).filter((name) => !name.endsWith('.followed.jsonl'));
     if (file === null) {

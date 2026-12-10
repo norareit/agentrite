@@ -349,11 +349,12 @@ step's session. The step's own `prompt` is not given to it. The prompt of the as
   the request for the step's outcome for its work as it stands, followed by the request of "The outcome of a step"
 * for a step with a block not of the form, that the last response held a block marked `json` that is not an outcome
   of the form asked for, the fault the command found, which is the text that the line of a stop by that block gives
-  after `its outcome is not of the form asked for.`, and the request for the step's outcome for its work as it
+  after `its outcome is not of the form asked for.`, with its full stop, and the request for the step's outcome for its
+  work as it
   stands, followed by the request of "The outcome of a step". The fault is cut to its first 2000 characters, counted
   as Unicode code points, with the sentence `The fault was cut to its first 2000 characters.` directly after a cut
   one, and then every control character of it but the line feed and the tab is written as `\x` and two lower-case
-  hexadecimal digits, as the end report writes them. The line of a stop keeps the fault as it is
+  hexadecimal digits, as the end report writes them. The line of a stop is not cut.
 
 The outcome of the ask again stands for the step's: the cases above judge it, and so do the step's `stopWhen` and, for
 the last step of a round, the repeat's `until`, and the end report takes it as the step's. An ask again is never asked
