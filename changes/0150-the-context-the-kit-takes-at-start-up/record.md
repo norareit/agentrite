@@ -41,3 +41,7 @@ timestamp: 2026-12-10T12:43:33Z
   reported. F9: a role that a revision does not have is shown as not in the kit there. F10: the reason for the seven
   roles says that 0121 measured six. F11: the report marks the harnesses whose runs in a role are counted under no role.
   The status stays `draft`
+- 2026-12-10T14:02:30Z [OpenCode, openai/gpt-6.2-sol] as the spec-reviewer, reviewed `spec.md` and `record.md` at
+  `e65262cd` as a delta from `77d28f7e`. Returned `F11`. The findings are in
+  `.reviews/0150-the-context-the-kit-takes-at-start-up/spec-review-2026-12-10T140202Z-openai-gpt-6.2-sol.md`. Could not
+  verify live telemetry JSON or observed role attribution.
