@@ -247,5 +247,8 @@ timestamp: 2026-12-09T23:39:59Z
   decided: a contract's test checks the form and that it reaches its reader once, and a change to how the reading code
   acts on a form it has read is left to that code's own tests. Added the decision and its reason, five rounds of review
   that each found one more such change
+- 2026-12-10T10:16:05Z [Claude Code, anthropic/claude-opus-5-5] as the implementer, proposed to decline `S10`: under R6
+  as corrected, the change to the sandbox's reading of the status is a change to how the reading code acts on a form it
+  read, and `tests/sandbox-unit-run.test.mjs` catches it, since it cuts a branch for a record whose status is `approved`
 
 ## Amendments
