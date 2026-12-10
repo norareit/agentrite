@@ -108,5 +108,10 @@ timestamp: 2026-12-10T14:16:17Z
   the command. `P1`: fixed, `plan.md` names the four test files in its list of files. `S1` stays open:
   `diagrams/components.svg` is generated on the host with `npm run diagrams`, and how the label renders is seen only
   then
+- 2026-12-10T16:51:49Z [Claude Code, anthropic/claude-fable-5-2] as the reviewer, reviewed the unit at `55b53302` for
+  merging as a delta review from `928f13ac`. Returned `S1`. The findings are in
+  `.reviews/0153-ship-the-spec-reviewer/review-2026-12-10T165144Z-anthropic-claude-fable-5-2.md`. Did not verify the
+  generation of the SVG and how its label renders, which need the host, the tests that need Docker, or the role in a
+  live harness
 
 ## Amendments
