@@ -42,5 +42,7 @@ timestamp: 2026-12-10T14:16:17Z
   file, then the documents, then the components diagram. Every requirement R1 to R12 is traced to a task. The SVG of the
   diagram needs `npm run diagrams` on the host, so in the sandbox its task stays open for the human, as in unit 0130.
   The status stays `approved`
+- 2026-12-10T16:15:33Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, began the work. The status is
+  `in-progress`
 
 ## Amendments
