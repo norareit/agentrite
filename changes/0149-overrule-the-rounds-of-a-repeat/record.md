@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: approved
+status: in-progress
 timestamp: 2026-12-10T10:33:03Z
 ---
 
@@ -65,5 +65,7 @@ timestamp: 2026-12-10T10:33:03Z
   Built the only reading of R7 that works: a step of a new round gets the words of `--prompt` only when they are given,
   and no sentence of a resume in their place, since that sentence says the run stopped at the step. Planned `ranOut` in
   `ended` of `state.json`, so that a resume knows a repeat ran out
+- 2026-12-10T12:55:31Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, began the work. The status is
+  `in-progress`
 
 ## Amendments
