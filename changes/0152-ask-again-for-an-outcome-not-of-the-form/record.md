@@ -110,5 +110,10 @@ timestamp: 2026-12-10T14:02:55Z
   delta review from `91b4bd1c`. Returned `S2`, `P5` and `C4`. The findings are in
   `.reviews/0152-ask-again-for-an-outcome-not-of-the-form/review-2026-12-10T193849Z-openai-gpt-6.2-sol.md`. Did not
   verify live harnesses or the tests skipped by the suite.
+- 2026-12-10T19:40:13Z [Claude Code, anthropic/claude-fable-5-2] as the reviewer, reviewed the unit at `3ee2b8f5` for
+  merging as a delta review from `91b4bd1c`. Returned `S4`, `P5` and `P6`. The findings are in
+  `.reviews/0152-ask-again-for-an-outcome-not-of-the-form/review-2026-12-10T194003Z-anthropic-claude-fable-5-2.md`. Did
+  not verify that a live harness corrects its block when told the fault, the tests that need Docker, or the reason the
+  record gives for the outcome of `P1`
 
 ## Amendments
