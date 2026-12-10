@@ -1,0 +1,29 @@
+---
+kind: task
+status: draft
+timestamp: 2026-12-10T15:53:26Z
+---
+
+# 0154 When a box of the plan was ticked is no finding of the reviewer
+
+The implementer's role file asks it to tick each box of `plan.md` as its task is done, and not in a sweep at the end.
+The reviewer's role file says nothing of when a box was ticked: under "Plan fidelity" the one finding on a ticked box
+is a box whose task the diff does not show. Reviewers still report boxes ticked in one sweep as a finding of plan
+fidelity, as in the reviews of units 0127, 0145, 0149 and 0151. Such a finding never blocks and leaves nothing wrong in
+the work, since every box is true on the final tree and the commits show the order of the work. It cannot be applied
+either, since the ticks cannot be made again as the tasks were done, so the implementer proposes to decline it and
+the run stops for the human's decision, which in 0151 was to decline it. That stop is what goes wrong without the rule.
+
+Task 0118 settled a like case, a planned test written with or after the code it covers, as a note and not a finding.
+A late tick is made neither, since a late test can mean the test was never seen to fail, which is worth the human's
+eye, and a late tick shows nothing of the work.
+
+The task:
+
+* Add to "Plan fidelity" in `roles/reviewer.md` that when a box was ticked, as in one sweep at the end, is neither a
+  finding nor a note, since a box is judged by whether the diff shows its task
+* Leave the rule of `roles/implementer.md` on ticking as its task is done as it is
+
+## Log
+
+## Amendments
