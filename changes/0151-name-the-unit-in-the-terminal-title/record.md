@@ -55,5 +55,9 @@ timestamp: 2026-12-10T13:30:11Z
   merging as a full review. Returned `P1` and `C1`. The findings are in
   `.reviews/0151-name-the-unit-in-the-terminal-title/review-2026-12-10T153205Z-anthropic-claude-fable-5-2.md`. Did not
   verify the title in a live row of the Herdr desktop app, nor anything on an operating system other than Linux
+- 2026-12-10T15:37:26Z [Junie, google/gemini-4-neon] as the reviewer, reviewed the unit at `8405a567` for merging as a
+  full review. Returned `P1`, `P2` and `C1`. The findings are in
+  `.reviews/0151-name-the-unit-in-the-terminal-title/review-2026-12-10T153647Z-google-gemini-4-neon.md`. Did not verify
+  the title in a live Herdr desktop app row.
 
 ## Amendments
