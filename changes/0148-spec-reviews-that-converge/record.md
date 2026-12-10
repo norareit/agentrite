@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: draft
+status: approved
 timestamp: 2026-12-10T00:08:42Z
 ---
 
@@ -42,5 +42,6 @@ timestamp: 2026-12-10T00:08:42Z
   removing the reason that opens the spec-reviewer's section on a second review, now R9, and decided that the unit sets
   no number of words for the growth of the two role files, which the rules of `AGENTS.md` on the length of the kit's
   instructions hold, as a decision now says. The status stays `draft`
+- 2026-12-10T11:06:43Z [human] approved the spec. The status is `approved`
 
 ## Amendments
