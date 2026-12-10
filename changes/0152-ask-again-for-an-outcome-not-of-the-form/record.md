@@ -39,5 +39,10 @@ timestamp: 2026-12-10T14:02:55Z
   fixed on the human's decision: R2 gives no figure for the limit on one argument, and the rationale says that on Linux
   it is 32 pages, 128 KiB with 4 KiB pages, which the bound of 8000 bytes keeps well below. The human left out BTR1 and
   BTR2, which stay in "Beyond the request" as written. The status stays `draft`
+- 2026-12-10T15:55:04Z [OpenCode, openai/gpt-6.2-sol] as the spec-reviewer, Reviewed the spec and record at
+  `69e7e2d8273ea19cba20dcce8ef467a9f2e30fc8` as a delta from `79644e52f23c4f152b4ee2c673b1ddf0d56a6b80`. No new
+  findings. The review is in
+  `.reviews/0152-ask-again-for-an-outcome-not-of-the-form/spec-review-2026-12-10T155444Z-openai-gpt-6.2-sol.md`. Did not
+  check the live harnesses.
 
 ## Amendments
