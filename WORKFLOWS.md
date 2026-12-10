@@ -58,7 +58,7 @@ options and the keys of `agentrite.json` are in [`SETUP.md`](SETUP.md#installing
    ```
 
    The spec-reviewer may then review the spec, before the approval and on the default branch, in a session of a harness
-   started with the role as its agent, or with `npx agentrite run`. The specifier takes its findings with you:
+   started with the role as its agent, or with `npx agentrite run`. The command for the spec-reviewer:
 
    ```sh
    npx agentrite run spec-reviewer opencode 0007

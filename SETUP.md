@@ -644,9 +644,6 @@ committed, and then `npx agentrite refresh`, which writes its wrappers for each 
 `.agentrite/instructions.md`. A name is of the form "The project's settings" gives. Removed from `roles`, with
 `npx agentrite refresh` run after, its wrappers are removed too.
 
-The spec reviewer of the table is one the kit ships, as the file `node_modules/agentrite/roles/spec-reviewer.md`, which
-`init` and `config` write into `roles`.
-
 ```json
   "roles": {
     "specifier": "node_modules/agentrite/roles/specifier.md",
@@ -656,6 +653,9 @@ The spec reviewer of the table is one the kit ships, as the file `node_modules/a
     "security-reviewer": "rules/security-reviewer.md"
   }
 ```
+
+The spec reviewer of the table is one the kit ships, as the file `node_modules/agentrite/roles/spec-reviewer.md`, which
+`init` and `config` write into `roles`.
 
 The file of an extra role opens with the front matter of a role file, and then first with an instruction to read
 `process.md` and the project's standards, as "Replacing a role or the standards" says of a role file. It follows the

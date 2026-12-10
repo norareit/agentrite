@@ -1111,8 +1111,8 @@ test('a project whose agentrite.json has no review-merger is taken by init and b
 });
 
 // 0153 R3
-test('init with no agentrite.json writes the spec-reviewer into roles after the review-merger, with wrappers', (t) => {
-  const { run, read } = project(t);
+test('init with no agentrite.json writes the spec-reviewer into roles after the review-merger', (testContext) => {
+  const { run, read } = project(testContext);
 
   const result = run('init', 'claude', 'opencode');
 
@@ -1135,20 +1135,21 @@ test('init with no agentrite.json writes the spec-reviewer into roles after the 
 });
 
 // 0153 R4
-test('a project whose agentrite.json has no spec-reviewer is taken by init and by refresh, and left as it was', (t) => {
-  const { base, run } = project(t);
+test('a project whose agentrite.json has no spec-reviewer is taken by init and refresh, as it is', (testContext) => {
+  const { base, run } = project(testContext);
   const settings = JSON.parse(SETTINGS_TEMPLATE);
   delete settings.roles['spec-reviewer'];
   const written = `${JSON.stringify(settings, null, 2)}\n`;
   writeFileSync(join(base, 'agentrite.json'), written);
 
-  const init = run('init');
-  const refresh = run('refresh');
+  const wrappers = ['.claude/agents/spec-reviewer.md', '.opencode/agents/spec-reviewer.md'];
+  for (const command of ['init', 'refresh']) {
+    const result = run(command);
 
-  assert.equal(init.status, 0, init.stderr);
-  assert.equal(refresh.status, 0, refresh.stderr);
-  assert.ok(!exists(join(base, '.claude/agents/spec-reviewer.md')));
-  assert.equal(readFileSync(join(base, 'agentrite.json'), 'utf8'), written);
+    assert.equal(result.status, 0, result.stderr);
+    for (const wrapper of wrappers) assert.ok(!exists(join(base, wrapper)), `${command} wrote ${wrapper}`);
+    assert.equal(readFileSync(join(base, 'agentrite.json'), 'utf8'), written, command);
+  }
 });
 
 // R8

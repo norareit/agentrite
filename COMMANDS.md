@@ -203,8 +203,9 @@ npx agentrite config
 Writes the default `agentrite.json` into a project that has none, from the project root. It takes no argument: given
 one, it prints its usage, writes nothing and exits 2. The default file holds `"modelServer": false`, so the sandbox
 admits no local model server until the project sets it to `true`, and `"wrapWidth": 120`, the width that [agentrite
-wrap](#agentrite-wrap) wraps Markdown at. Its `roles` holds the four roles, the review-merger and the spec-reviewer, and
-no command requires the last two.
+wrap](#agentrite-wrap) wraps Markdown at. Its `roles` holds the four roles, the review-merger and the spec-reviewer, the
+last with the path
+`node_modules/agentrite/roles/spec-reviewer.md`, and no command requires the last two.
 
 It prints `wrote agentrite.json`, the content of the file as it wrote it, and a notice: these are the kit's defaults,
 nothing of the project was looked at to find them, each is to be checked against the project, `agentrite.json` is
