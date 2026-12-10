@@ -84,5 +84,10 @@ timestamp: 2026-12-10T21:23:11Z
   `npm run spec-review-stats -- --split 2026-12-10T11:11:09Z --split 2026-12-10T21:09:25Z` gives the table of the
   Context for the units, the reviews per unit, the new findings per unit, the first, second and later reviews (2.8 over
   16 and 2.4 over 5, 1.2 over 13 and 0.0 over 5), the growth and the share of missing decisions (45% and 29%)
+- 2026-12-10T22:04:29Z [Claude Code, anthropic/claude-fable-5-2] as the reviewer, reviewed the unit at `1b99c327` for
+  merging as a delta review from `801c87b4`, the commit of the merged review. Verified `S1` to `S4`, `P1`, `P2` and `C1`
+  to `C5` of it. Returned `S2`, `P3`, `P4`, `C3` and `C6`. The findings are in
+  `.reviews/0156-statistics-of-the-spec-reviews/review-2026-12-10T220423Z-anthropic-claude-fable-5-2.md`. Did not verify
+  the command on the host, and took the decision of the human on `S4` from the record
 
 ## Amendments
