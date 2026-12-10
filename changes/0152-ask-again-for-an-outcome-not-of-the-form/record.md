@@ -25,5 +25,10 @@ timestamp: 2026-12-10T14:02:55Z
   human's decision: R5 and R7 say that the rules of a group stay, a malformed ask again counting as one more step that
   stopped the run, with a decision. F4 fixed on the human's decision: R8 has `ORCHESTRATOR.md`'s paragraph on the rerun
   after `--resume` say that the rerun is asked again for an outcome not of the form. The status stays `draft`
+- 2026-12-10T15:44:12Z [OpenCode, openai/gpt-6.2-sol] as the spec-reviewer, Reviewed the spec and record at
+  `79644e52f23c4f152b4ee2c673b1ddf0d56a6b80` as a delta from `fc0db513a04a0c6cf2dfc5550399fcb89a826b11`. Findings F5, F6
+  and F7 are in
+  `.reviews/0152-ask-again-for-an-outcome-not-of-the-form/spec-review-2026-12-10T154340Z-openai-gpt-6.2-sol.md`. Did not
+  check the live harnesses.
 
 ## Amendments
