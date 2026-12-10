@@ -54,5 +54,9 @@ timestamp: 2026-12-10T14:16:17Z
   failing on `1bdcf0ef`, `npm run check-changes` passed, and `npm run kit -- refresh` wrote nothing. `npm run diagrams`
   did not finish in the sandbox, so `diagrams/components.svg` waits for the host and its task is open. The status stays
   `in-progress`
+- 2026-12-10T16:34:52Z [OpenCode, openai/gpt-6.2-sol] as the reviewer, reviewed the unit at `b2fd3d01` for merging as a
+  full review. Returned `S1`, `S2`, `P1`, `P2` and `C1` in
+  `.reviews/0153-ship-the-spec-reviewer/review-2026-12-10T163412Z-openai-gpt-6.2-sol.md`. `npm test` and
+  `npm run check-changes` passed. Did not check dispatch in a live harness or render the diagram.
 
 ## Amendments
