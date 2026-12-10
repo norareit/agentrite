@@ -16,5 +16,14 @@ timestamp: 2026-12-10T14:02:55Z
   `fc0db513a04a0c6cf2dfc5550399fcb89a826b11`. Findings F1, F2, F3 and F4 are in
   `.reviews/0152-ask-again-for-an-outcome-not-of-the-form/spec-review-2026-12-10T150222Z-openai-gpt-6.2-sol.md`. Did not
   check the live harnesses or what the implementer would have returned in a corrective turn.
+- 2026-12-10T15:42:56Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, revised the spec on the spec review.
+  F1 fixed on the human's decision: in the ask again's prompt only, the fault is cut to its first 2000 characters with a
+  sentence that says so, and its control characters are written as `\x` and two hexadecimal digits, so that the prompt
+  stays well below the size limit of an argument and every block R1 covers is asked again; R2, R9 and a decision say so,
+  and the stop line of R5 is unchanged. F2 fixed on the human's decision: R5's stop line holds only for an ask again
+  whose harness ended cleanly, and a failure of its harness is reported as before, with a decision. F3 fixed on the
+  human's decision: R5 and R7 say that the rules of a group stay, a malformed ask again counting as one more step that
+  stopped the run, with a decision. F4 fixed on the human's decision: R8 has `ORCHESTRATOR.md`'s paragraph on the rerun
+  after `--resume` say that the rerun is asked again for an outcome not of the form. The status stays `draft`
 
 ## Amendments

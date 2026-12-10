@@ -32,8 +32,17 @@ again's prompt gives the fault the command found, so that the step can correct i
 2. The prompt of the ask again of requirement 1 says that the last response held a block marked `json` that is not an
    outcome of the form asked for, gives the fault the command found, and asks for the step's outcome for its work as
    it stands, followed by the request of "The outcome of a step" of `ORCHESTRATOR.md`. The fault is the text that the
-   line of a run stopped by that block would give after `its outcome is not of the form asked for.`, so that for the
-   run of unit 0149 the prompt holds
+   line of a run stopped by that block would give after `its outcome is not of the form asked for.`, written in the
+   prompt as follows, and only in the prompt:
+    * A fault longer than 2000 characters, counted as Unicode code points, is cut to its first 2000, and the prompt
+      says directly after it `The fault was cut to its first 2000 characters.`
+    * Every control character of the fault but the line break and the tab, U+0000 to U+001F, U+007F and U+0080 to
+      U+009F, is then written as `\x` and its two hexadecimal digits in lower case, as `\x00`, as the end report of
+      the orchestrator writes them
+
+   The fault takes at most 8000 bytes of the prompt, whatever the block held, which keeps the prompt well below the
+   limit on the size of one argument of a program, 128 KiB on Linux. A fault of at most 2000 characters and no
+   such control character is given unchanged, so that for the run of unit 0149 the prompt holds
    `declines[0].label is no key of a decline. A decline holds finding and reason.` The step's own `prompt` is not
    given to it
 3. The prompt of the ask again of a step whose final response holds no block marked `json`, or that gave no final
@@ -41,11 +50,16 @@ again's prompt gives the fault the command found, so that the step can correct i
 4. The outcome of the ask again of requirement 1 stands for the step's, as that of any ask again does: the cases of
    "How a run ends" judge it, and so do the step's `stopWhen` and, for the last step of a round, the repeat's `until`,
    and the end report takes it as the step's
-5. An ask again is never asked again. An ask again whose final response holds a block marked `json` not of the form
-   stops the run, with exit status 3 and the line
+5. An ask again is never asked again. An ask again whose harness exited with 0 and no signal, within its
+   `timeoutMinutes`, and reported no error, and whose final response holds a block marked `json` not of the form,
+   stops the run with exit status 3 and the line
    `Step <n> stopped the run: its outcome is not of the form asked for. <fault>.`, `<n>` being the number of the ask
-   again and `<fault>` the fault of its own block. An ask again whose final response holds no block marked `json`, or
-   more than one, stops the run as before this unit
+   again and `<fault>` the fault of its own block, written as before this unit. An ask again whose harness did not
+   end so stops the run by the failure of its harness, as before this unit, whatever its final response holds. An ask
+   again whose final response holds no block marked `json`, or more than one, stops the run as before this unit. In a
+   group, an ask again of requirement 1 whose block is not of the form is one more step that stopped the run, and the
+   rules of a group stay as before this unit: the first step that stopped the run, in the order of the group, gives
+   the line of the stop, and the other steps that stopped it are reported as before this unit
 6. A step whose block is not of the form still stops the run, as before this unit, when its harness exited with a
    status other than 0 or was ended by a signal, when it reported an error that ended the step, when it ran past its
    `timeoutMinutes`, or when its session is not known
@@ -54,14 +68,22 @@ again's prompt gives the fault the command found, so that the step can correct i
    asks keeps its own `response.md`, `state.json` holds it with `asked` set to `true`, and its row of the end report
    says `asked again`. The line after the step it asks ends with `an outcome not of the form asked for after
    <duration>`, as the line of such a step does before this unit. A run that stopped at such an ask again is resumed
-   at the step it asked, as a run stopped at any ask again is
+   at the step it asked, as a run stopped at any ask again is. A run that a step of a group stopped is resumed at the
+   group, and the resume reruns the steps of the group that a resume reruns before this unit, the step that an ask
+   again asked standing for the ask again
 8. "How a run ends" of `ORCHESTRATOR.md` says which steps are asked again, with that of requirement 1 among them, what
-   the prompt of each kind of ask again holds, and that a step whose final response holds more than one block marked
-   `json` is not asked again
+   the prompt of each kind of ask again holds, the fault cut and its control characters written as requirement 2
+   says, and that a step whose final response holds more than one block marked `json` is not asked again. Its
+   paragraph on the rerun after `--resume` says that the rerun is asked again when its outcome is not of the form, as
+   by requirement 1, as it is when it gives no outcome
 9. Unit tests show that a step with an outcome block not of the form is asked again with a prompt that holds the fault,
    for a block that is not JSON and for one that is JSON not of the form, and that the run goes on by the ask again's
    outcome. They show that an ask again whose block is again not of the form stops the run with the line of
-   requirement 5, and that a step with a block not of the form whose session is not known stops the run
+   requirement 5, that an ask again whose block is not of the form and whose harness exited with a status other than
+   0 stops the run by the failure of its harness, and that a step with a block not of the form whose session is not
+   known stops the run. They show that the prompt writes a NUL and an escape character of the fault as `\x00` and
+   `\x1b`, that a fault of more than 2000 characters is cut to its first 2000 with the sentence of requirement 2 after
+   it, and that one of 2000 characters is not cut
 10. An end-to-end test with the fake harness of the orchestrator's tests runs a step whose first response holds an
     outcome block not of the form and whose ask again gives an outcome of the form, and shows that the ask again's
     prompt holds the fault and that the run goes on by that outcome
@@ -76,6 +98,23 @@ again's prompt gives the fault the command found, so that the step can correct i
   what the form holds there, which is what the step needs to correct it. Writing it a second way would be a second
   text to keep true with the first. A prompt that only says the block was not of the form, as was the alternative,
   leaves the step to guess, and would likely give the same block again
+- **In the prompt the fault is cut and its control characters are written out.** The fault can carry text of the
+  block, a key or a value, of any length and with any character. The prompt of an ask again is passed to the harness
+  as an argument of a program, which cannot hold a NUL and is limited in size, so a fault given unchanged could keep
+  the ask again from starting for a block requirement 1 covers. The human chose to cut the fault at 2000 characters,
+  which holds any fault the form's own words give and a path into the block, and to write its control characters as
+  the kit already writes them on the terminal, so that every block requirement 1 covers gets its ask again. The cut
+  is made before the control characters are written out, so that no `\x` and its digits is cut in two. Passing the
+  prompt in a file or on the standard input, the alternative, would change how every harness is started for one case
+  of one prompt. The stop line keeps the fault as before this unit, since it is written to the terminal and the
+  record of the run and not passed as an argument
+- **A harness that failed comes before the form of the response.** An ask again whose harness failed, reported an
+  error or ran past its time is reported by that failure, as every step is before this unit, also when its response
+  holds a block not of the form. The failure says more of what went wrong, and the human chose to keep it first
+- **The rules of a group stay.** In a group, which step gives the line of the stop, how the other steps that stopped
+  the run are reported and which steps a resume reruns stay as before this unit, and an ask again whose block is not
+  of the form is one more step that stopped the run. A rule of its own for this case would make the report of a
+  group depend on which kind of stop a step met
 - **The other rules of the ask again stay.** An ask again is never asked again, so a step cannot loop on a block it
   keeps getting wrong. A step whose harness failed, reported an error or ran out of time is not asked again, since it
   did not finish. An ask again needs the step's session, since a new session would not know the work it is asked
