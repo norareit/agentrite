@@ -58,5 +58,10 @@ timestamp: 2026-12-10T14:02:55Z
   is changed. The row of a block not of the form is removed from the end-to-end table of stops, as the plan says.
   Prettier was not used, since the repository is not formatted by it. `npm test` passes on `536157f2` (2774 tests, 0
   failures). The status stays `in-progress` for the review
+- 2026-12-10T19:17:45Z [Claude Code, anthropic/claude-fable-5-2] as the reviewer, reviewed the unit at `91b4bd1c` for
+  merging as a full review. Returned `S1`, `P1`, `P2`, `C1`, `C2` and `C3`. The findings are in
+  `.reviews/0152-ask-again-for-an-outcome-not-of-the-form/review-2026-12-10T191739Z-anthropic-claude-fable-5-2.md`. Did
+  not verify that a live harness corrects its block when told the fault, the tests that need Docker, the limit on the
+  size of one argument, or whether the boxes of the plan were ticked as each task was done
 
 ## Amendments
