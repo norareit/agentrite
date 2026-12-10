@@ -37,5 +37,9 @@ timestamp: 2026-12-10T21:23:11Z
   fail) and `npm run check-changes` on the tree of the commit that described the command, and ran
   `npm run spec-review-stats -- --bogus` (exit 2 with the usage) and the command in `/tmp` (exit 1). The tests of the
   first commit were seen to fail with the command's file absent. The unit is left at `in-progress`
+- 2026-12-10T21:41:31Z [OpenCode, openai/gpt-6.2-sol] as the reviewer, reviewed the unit at `801c87b4` for merging as a
+  full review. Returned `S1`, `S2`, `S3`, `P1` and `C1`. The findings are in
+  `.reviews/0156-statistics-of-the-spec-reviews/review-2026-12-10T214051Z-openai-gpt-6.2-sol.md`. `npm test` passed with
+  2801 passes and 37 skips; the skipped cases were not verified. `npm run check-changes` passed.
 
 ## Amendments
