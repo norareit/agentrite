@@ -289,6 +289,19 @@ export function opencodePrinted(response) {
     .join('');
 }
 
+export const AGY_CONVERSATION = '5d1c2a7e-3b0f-4c55-9a53-0c1d2e3f4a5b';
+
+// What `agy --print --output-format stream-json` prints: its init line, a tool step and a result.
+export function agyPrinted(response, { init = true } = {}) {
+  return [
+    ...(init ? [{ event: 'init', conversation_id: AGY_CONVERSATION, init: {} }] : []),
+    { event: 'step_update', step_update: { step_type: 'tool', state: 'DONE', tool_info: { name: 'read_file' } } },
+    { event: 'result', result: { status: 'SUCCESS', response } },
+  ]
+    .map((event) => `${JSON.stringify(event)}\n`)
+    .join('');
+}
+
 export const CODEX_THREAD = '01a1b16f-df1e-7c02-9266-33d818a31172';
 
 // What Codex prints for `exec --json` with a final response, after a message of its own on the way.

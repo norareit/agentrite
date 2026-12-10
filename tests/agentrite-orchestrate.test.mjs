@@ -92,6 +92,8 @@ import {
   SETTINGS,
   UNIT,
   UUID,
+  AGY_CONVERSATION,
+  agyPrinted,
   claudePrinted,
   CODEX_THREAD,
   codexPrinted,
@@ -5276,19 +5278,6 @@ test('a step of Junie that exits 0 with an error line fails with the message Jun
 
 // Unit 0130: a step of Antigravity CLI, which starts in its role by the opening words, resumes its conversation by id
 // and is read from the stream of its `--output-format stream-json`.
-
-const AGY_CONVERSATION = '5d1c2a7e-3b0f-4c55-9a53-0c1d2e3f4a5b';
-
-// What `agy --print --output-format stream-json` prints: its init line, a tool step and a result.
-function agyPrinted(response, { init = true } = {}) {
-  return [
-    ...(init ? [{ event: 'init', conversation_id: AGY_CONVERSATION, init: {} }] : []),
-    { event: 'step_update', step_update: { step_type: 'tool', state: 'DONE', tool_info: { name: 'read_file' } } },
-    { event: 'result', result: { status: 'SUCCESS', response } },
-  ]
-    .map((event) => `${JSON.stringify(event)}\n`)
-    .join('');
-}
 
 const AGY_NOT_LOGGED_IN = `${JSON.stringify({
   event: 'result',
