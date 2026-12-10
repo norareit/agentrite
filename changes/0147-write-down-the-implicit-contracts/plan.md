@@ -67,18 +67,18 @@ that writes or relies on the form. The rest bind the roles they name.
 
 ## Tasks
 
-- [ ] Run the code search of R5: every place under `scripts/`, `container/` and `templates/project/` that reads a
+- [x] Run the code search of R5: every place under `scripts/`, `container/` and `templates/project/` that reads a
   document of a unit, a file of `.reviews`, a role file, a commit message or the response of an agent. Start from
   `grep -rnE "record\.md|spec\.md|plan\.md|\.reviews|readOutcome|parseRoleFrontMatter|logEntries|%s|%B|readFileSync"`
   over those paths and follow each hit to the function that interprets the text. Log in `record.md` the commands and
   the paths searched, and the readers found, each with the entry it belongs to or the non-goal it falls under (R5)
-- [ ] Run the text search of R5: read `process.md`, `standards.md`, every file under `roles/` and `extra-roles/` and
+- [x] Run the text search of R5: read `process.md`, `standards.md`, every file under `roles/` and `extra-roles/` and
   the templates under `templates/` for each passage that tells a piece to write something in a fixed form or to rely
   on what another piece wrote, and trace each form found to every place in the code that reads it. Log in
   `record.md` the files read and the forms found that the seed above lacks (R5)
-- [ ] Add to the seed of the Approach each contract the two searches found that it lacks, with the next free id, and
+- [x] Add to the seed of the Approach each contract the two searches found that it lacks, with the next free id, and
   decide for each new one with code on one side what its test checks (R4, R5)
-- [ ] Write `tests/contracts.test.mjs`, every assertion message opening with `<id> of CONTRACTS.md:`, holding at
+- [x] Write `tests/contracts.test.mjs`, every assertion message opening with `<id> of CONTRACTS.md:`, holding at
   least these (R6):
     - C1: the frontmatter of `templates/changes/record.md`, its placeholders replaced by `feature` and `draft`, gives
       `kind` and `status` to `recordFields`, `statusFrom` and `unitFrom`, and the field names that `process.md` lists
@@ -112,9 +112,9 @@ that writes or relies on the form. The rest bind the roles they name.
       unit
     - C18: `untickedTaskCount` counts the tasks of `templates/changes/plan.md`
     - a test for each entry the searches added that has code on one side
-- [ ] Add `CONTRACTS.md` to the documents of the loop in `tests/package-documents.test.mjs` that the package ships
+- [x] Add `CONTRACTS.md` to the documents of the loop in `tests/package-documents.test.mjs` that the package ships
   as a file at the root (R8)
-- [ ] Run `npm test` and check that the only failures are the test of `tests/package-documents.test.mjs` for
+- [x] Run `npm test` and check that the only failures are the test of `tests/package-documents.test.mjs` for
   `CONTRACTS.md` and none of `tests/contracts.test.mjs`, which pin forms that hold today. A test of
   `tests/contracts.test.mjs` that fails shows a contract broken today: log it in `record.md` and stop, since fixing
   it changes a form, which is a non-goal (R6)
@@ -159,7 +159,7 @@ that writes or relies on the form. The rest bind the roles they name.
 
 ## Commit Points
 
-- [ ] The tests: `tests/contracts.test.mjs` and the change of `tests/package-documents.test.mjs`, with the searches
+- [x] The tests: `tests/contracts.test.mjs` and the change of `tests/package-documents.test.mjs`, with the searches
   logged in `record.md`
 - [ ] `CONTRACTS.md`, `package.json`, the corrected example of `roles/reviewer.md`, and the changes of `README.md`,
   `AGENTS.md` and `SETUP.md`

@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: approved
+status: in-progress
 timestamp: 2026-12-09T23:39:59Z
 ---
 
@@ -46,5 +46,33 @@ timestamp: 2026-12-09T23:39:59Z
   command's output to the person who runs it as covering only output no role relies on, by the reason it gives, so the
   listing of `npx agentrite units`, which `process.md` tells an agent to read, is an entry: `F9` of the last spec
   review, left open at the approval
+- 2026-12-10T00:13:27Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, began the work. The status is
+  `in-progress`
+- 2026-12-10T00:15:55Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, ran the code search of R5:
+  `grep -rnE "record\.md|spec\.md|plan\.md|\.reviews|readOutcome|parseRoleFrontMatter|logEntries|%s|%B|readFileSync" scripts container templates/project`,
+  then followed each hit to the function that reads the text. Readers found: `recordFields`, `fieldFrom`, `statusFrom`,
+  `unitFrom` and the loop of `container/unit-clone.sh` (C1); `logEntries`, `entriesOf` and `findSplitEntries` (C2);
+  `reviewForm`, `isSourceReview`, `lastReview`, `reviewOpening` and `reviewAddingCommit` (C3 to C5, C21);
+  `proposedDecline`, `declineDecision` and `decisionsRefusal` (C6 to C9); `readOutcome` and `readOutcomeText` in the
+  orchestrator and `runs` (C10); `parseRoleFrontMatter` (C14); `commitPrefix`, `logMessage` and `runOfBranch` (C15,
+  C20); `offendingLines` (C16); `parseUnitsArgs` and `unitsListing` (C17); `untickedTaskCount` and `planRefusal` (C18,
+  C22); `isUnitDirectory` and `approvableRecord` (C22); the requests of `agentrite-outcome.mjs` (C25). Falling under the
+  non-goals: the run records read by `runs`, the harness stream readers under `scripts/harnesses`, `agentrite.json` and
+  the definition, the files `.agentrite/instructions.md` and the wrappers that `refresh` writes, the commit subjects
+  `tree-check` shows, the report lines that name `.reviews`, and the mounts of `.reviews` in `container/sandbox.sh`,
+  which read no file in it
+- 2026-12-10T00:15:55Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, ran the text search of R5 over
+  `process.md`, `standards.md`, `roles/*.md`, `extra-roles/*.md`, `templates/changes/*.md` and
+  `templates/project/AGENTS.md` and `CLAUDE.md`. Forms found that the seed lacks: the branch of a unit and a variant
+  (C20), the review entry committed alone with no file outside the unit (C21), the unit directory and its documents
+  (C22), the entry an extra role writes as `as the <name>` (C23), `.reviews/security-accepted.md` (C24) and what the
+  orchestrator adds to a prompt (C25). Each was traced to its readers: C20 to `runOfBranch` and `unit-clone.sh`, C21 to
+  `filesOutside`, C22 to `isUnitDirectory` and `planRefusal`, C25 to `MERGED_REVIEW_REQUEST` and `GROUP_REQUEST`, and
+  C23 and C24 to no code. The reviewer's `reviewForm` and the other patterns are in `agentrite-log-forms.mjs`, not in
+  `agentrite.mjs` as the plan's seed has it
+- 2026-12-10T00:15:55Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, tests/contracts.test.mjs written,
+  with one test for each entry that has code on one side, C1 to C11, C14 to C18, C20 to C22 and C25, and `CONTRACTS.md`
+  added to the loop of `tests/package-documents.test.mjs`. The file passes alone, 19 tests, so no contract is broken
+  today
 
 ## Amendments
