@@ -88,5 +88,10 @@ timestamp: 2026-12-10T14:16:17Z
   delta review from `b2fd3d01`. Returned `S1`, `P1` and `P4` in
   `.reviews/0153-ship-the-spec-reviewer/review-2026-12-10T164455Z-openai-gpt-6.2-sol.md`. `npm test` passed with 2759
   passed, 37 skipped and none failed. `npm run check-changes` passed. Did not render the diagram.
+- 2026-12-10T16:45:45Z [Claude Code, anthropic/claude-fable-5-2] as the reviewer, reviewed the unit at `928f13ac` for
+  merging as a delta review from `b2fd3d01`. Returned `S1`, `P1` and `P4`. The findings are in
+  `.reviews/0153-ship-the-spec-reviewer/review-2026-12-10T164538Z-anthropic-claude-fable-5-2.md`. Did not verify the
+  generation of the SVG and how its label renders, which need the host, the tests that need Docker, or the role in a
+  live harness
 
 ## Amendments
