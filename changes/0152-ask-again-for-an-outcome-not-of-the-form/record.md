@@ -45,5 +45,9 @@ timestamp: 2026-12-10T14:02:55Z
   `.reviews/0152-ask-again-for-an-outcome-not-of-the-form/spec-review-2026-12-10T155444Z-openai-gpt-6.2-sol.md`. Did not
   check the live harnesses.
 - 2026-12-10T15:57:47Z [human] approved the spec. The status is `approved`
+- 2026-12-10T18:58:10Z [Claude Code, anthropic/claude-opus-5-5] as the planner, wrote the plan against the tree of the
+  unit's branch. The ask again widens to a block not of the form in `execute`, the fault reaches the prompt through
+  `fault` of `Planned` and `askAgainRequest`, and the end-to-end row of a block not of the form is removed from the
+  table of stops, since a step of Claude Code always has a known session. The status stays `approved`
 
 ## Amendments
