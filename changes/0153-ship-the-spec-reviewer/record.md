@@ -58,5 +58,10 @@ timestamp: 2026-12-10T14:16:17Z
   full review. Returned `S1`, `S2`, `P1`, `P2` and `C1` in
   `.reviews/0153-ship-the-spec-reviewer/review-2026-12-10T163412Z-openai-gpt-6.2-sol.md`. `npm test` and
   `npm run check-changes` passed. Did not check dispatch in a live harness or render the diagram.
+- 2026-12-10T16:37:45Z [Claude Code, anthropic/claude-fable-5-2] as the reviewer, reviewed the unit at `b2fd3d01` for
+  merging as a full review. Returned `S1`, `P1`, `P2`, `C1`, `C2` and `C3`. The findings are in
+  `.reviews/0153-ship-the-spec-reviewer/review-2026-12-10T163728Z-anthropic-claude-fable-5-2.md`. Did not verify the
+  generation of the SVG, which needs the host, the tests that need Docker, the role in a live harness, or what failed at
+  the commit of the tests
 
 ## Amendments
