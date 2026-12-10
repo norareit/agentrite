@@ -147,5 +147,10 @@ timestamp: 2026-12-10T14:16:17Z
   delta review from `55b53302`. Returned no findings. Saved the review in
   `.reviews/0153-ship-the-spec-reviewer/review-2026-12-10T170454Z-google-gemini-4-neon.md`. Did not visually inspect the
   rendered `diagrams/components.svg` in a viewer, nor run the 37 Docker-dependent tests skipped in this sandbox
+- 2026-12-10T17:05:46Z [Claude Code, anthropic/claude-sonnet-5-5] as the review-merger, merged the reviews of the unit
+  at `4fc14107` into one. Returned none. Blocking findings: none. The merged review is
+  `.reviews/0153-ship-the-spec-reviewer/merged-2026-12-10T170546Z-anthropic-claude-sonnet-5-5.md`, of the source reviews
+  `review-2026-12-10T170244Z-openai-gpt-6.2-sol.md`, `review-2026-12-10T170348Z-anthropic-claude-fable-5-2.md` and
+  `review-2026-12-10T170454Z-google-gemini-4-neon.md`. None were left out
 
 ## Amendments
