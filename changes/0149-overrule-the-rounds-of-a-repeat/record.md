@@ -60,5 +60,10 @@ timestamp: 2026-12-10T10:33:03Z
   `96e754dc942f4cb49dee3e54f9ec62851896fc88` as a delta from `17477c216b27500980c2df2207444186505d48ac`. No findings.
   See `.reviews/0149-overrule-the-rounds-of-a-repeat/spec-review-2026-12-10T124710Z-openai-gpt-6.2-sol.md`.
 - 2026-12-10T12:50:00Z [human] approved the spec. The status is `approved`
+- 2026-12-10T12:55:07Z [Claude Code, anthropic/claude-opus-5-5] as the planner, wrote `plan.md` against the tree of the
+  unit's branch, in two parts with their tests first: the name of a repeat, R1, R2 and R12, and `--rounds`, R3 to R11.
+  Built the only reading of R7 that works: a step of a new round gets the words of `--prompt` only when they are given,
+  and no sentence of a resume in their place, since that sentence says the run stopped at the step. Planned `ranOut` in
+  `ended` of `state.json`, so that a resume knows a repeat ran out
 
 ## Amendments
