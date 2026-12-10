@@ -324,7 +324,9 @@ The run stops, and runs nothing after the step, when:
   failure of the harness, as the provider's API answering with an error or the account reaching a usage limit. What
   each harness reports as such an error is read by its module, and an error the harness retried and went on after is
   not one, nor is an error of a tool call the agent made
-* the final response holds more than one block marked `json`, or one that is not an outcome of the form above
+* the final response holds more than one block marked `json`. A final response with exactly one block marked `json`
+  that is not an outcome of the form above stops the run only when the step is an ask again or its session is not
+  known, and any other such step is asked again, as below
 * the final response holds no block marked `json`, or the harness gave no final response, and the step is an ask
   again or its session is not known. Any other such step is asked again, as below
 * the outcome is `needs-human` or `failed`
@@ -336,16 +338,30 @@ The run stops, and runs nothing after the step, when:
 
 `afterwards` stops no run. A run that ran every item to its end exits 0 also when a step left items in it.
 
-A step whose harness exited with 0 and no signal, within its time limit, reported no error, whose final response holds
-no block marked `json` or that gave no final response, and whose session is known, does not stop the run. The command
-runs one step more after it, the ask again, in every harness alike: the same role, harness, model, round and
-`timeoutMinutes`, continuing that step's session, with a prompt that says the last response held no block marked `json`
-and asks for the step's outcome for its work as it stands, followed by the request of "The outcome of a step". The
-step's own `prompt` is not given to it. The outcome of the ask again stands for the step's: the cases above judge it,
-and so do the step's `stopWhen` and, for the last step of a round, the repeat's `until`, and the end report takes it as
-the step's. An ask again is never asked again, so one whose final response holds no block marked `json` stops the run. A
-step whose harness failed, also by an error it reported, or that ran past its time limit is not asked again, and neither
-is one whose final response holds more than one block marked `json` or one not of the form.
+A step whose harness exited with 0 and no signal, within its time limit, and reported no error, and whose session is
+known, is asked again when its final response holds no block marked `json`, when the harness gave no final response,
+or when its final response holds exactly one block marked `json` that is not an outcome of the form above, whether
+the block is not JSON or is JSON not of the form. It does not stop the run. The command runs one step more after it,
+the ask again, in every harness alike: the same role, harness, model, round and `timeoutMinutes`, continuing that
+step's session. The step's own `prompt` is not given to it. The prompt of the ask again is:
+
+* for a step without a block or without a final response, that the last response held no block marked `json`, and
+  the request for the step's outcome for its work as it stands, followed by the request of "The outcome of a step"
+* for a step with a block not of the form, that the last response held a block marked `json` that is not an outcome
+  of the form asked for, the fault the command found, which is the text that the line of a stop by that block gives
+  after `its outcome is not of the form asked for.`, and the request for the step's outcome for its work as it
+  stands, followed by the request of "The outcome of a step". The fault is cut to its first 2000 characters, counted
+  as Unicode code points, with the sentence `The fault was cut to its first 2000 characters.` directly after a cut
+  one, and then every control character of it but the line feed and the tab is written as `\x` and two lower-case
+  hexadecimal digits, as the end report writes them. The line of a stop keeps the fault as it is
+
+The outcome of the ask again stands for the step's: the cases above judge it, and so do the step's `stopWhen` and, for
+the last step of a round, the repeat's `until`, and the end report takes it as the step's. An ask again is never asked
+again, so one whose final response holds no block marked `json`, or one not of the form, stops the run, with the line
+`Step <n> stopped the run: its outcome is not of the form asked for. <fault>.` for the latter. One that ran past its
+time limit, or whose harness failed or reported an error, stops it by that, whatever its response holds. A step whose
+harness failed, also by an error it reported, or that ran past its time limit is not asked again, and neither is one
+whose final response holds more than one block marked `json`.
 
 The line of a run that stopped for want of an outcome block says which was missing:
 `Step <n> stopped the run: its final response holds no block marked json.` for a final response without a block marked
@@ -562,7 +578,8 @@ apart by a blank line. Without `--prompt`, the words are replaced by the sentenc
 AgentRite's orchestrator after it stopped at this step.`
 
 The rerun is judged as any step is, by its outcome, its time and its harness's exit, and asked again when it gives no
-outcome and its session is known. The run goes on from it by the definition, the steps after it with the rounds and
+outcome or one not of the form, and its session is known. The run goes on from it by the definition, the steps after it
+with the rounds and
 the sessions they would have had, had the step given that outcome the first time. A repeat whose `until` holds after
 the rerun ends, and the run goes on with the item after it. A repeat that ran out is resumed at its last round, and
 runs out again when its `until` does not hold after the rerun, unless the resume gives it more rounds, as below.

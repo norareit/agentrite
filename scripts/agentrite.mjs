@@ -2705,7 +2705,8 @@ function runGrouped(root, args, timeoutMinutes, wholeLines, grouped, line) {
  * Runs one step as `agentrite run` of this file, headless, in a process group of its own, with the step's prompt and
  * the request of its outcome, for the rerun of a resume with the human's `words` between them, for a step of the round
  * a resume opens the `words` when given, or for an ask again
- * the request of an ask again alone, and gives how its harness ended, its final response, its session, whether it
+ * the request of an ask again alone, with the fault of the block of a step whose block was not of the form, and
+ * gives how its harness ended, its final response, its session, whether it
  * ran past its time limit, the tool calls its harness refused for lack of permission and the errors it reported that
  * ended the step. The harness's standard
  * error is a pipe whose bytes are written to that of the command as they arrive, for a step of a group a line at a
@@ -2735,8 +2736,9 @@ async function runStep(root, directory, skipPermissions, words, planned, grouped
   // A step of the round a resume opens is told no sentence of a resume, which says the run stopped at it.
   const resumed = rerun ? [resumeWords(words)] : opens && words !== undefined ? [words] : [];
   const given = [...own, ...merging, ...resumed, outcomeRequest(round)].join('\n\n');
-  // An ask again continues the session of a step that was given its prompt already, and asks for its outcome alone.
-  const prompt = asked ? askAgainRequest(round) : given;
+  // An ask again continues the session of a step that was given its prompt already, and asks for its outcome alone,
+  // with the fault of its block where it was not of the form.
+  const prompt = asked ? askAgainRequest(round, planned.fault) : given;
   const args = [
     fileURLToPath(import.meta.url),
     'run',

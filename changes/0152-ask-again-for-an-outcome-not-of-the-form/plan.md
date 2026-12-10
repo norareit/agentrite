@@ -59,7 +59,7 @@ breaks the line.
 
 ## Tasks
 
-- [ ] In `tests/agentrite-outcome.test.mjs`, beside the test of unit 0088's R1, add tests of `askAgainRequest` with a
+- [x] In `tests/agentrite-outcome.test.mjs`, beside the test of unit 0088's R1, add tests of `askAgainRequest` with a
   fault (R2, R3, R9):
     - with `declines[0].label is no key of a decline. A decline holds finding and reason` and the round
       `{ at: 2, of: 3 }`, the prompt equals the text of "Approach" with that fault unchanged and no sentence of the
@@ -72,7 +72,7 @@ breaks the line.
     - a fault of 2001 astral code points, such as an emoji, is cut to 2000 whole code points, holding no lone surrogate
     - a fault of 2001 NULs is given as 2000 `\x00` followed by the sentence of the cut, so that the cut came before the
       writing out and no `\x` and its digits is cut in two, and the fault takes at most 8000 bytes of the prompt
-- [ ] In `tests/agentrite-orchestrate.test.mjs`, beside the tests of unit 0088's R1 to R3 that use `runWith`, add
+- [x] In `tests/agentrite-orchestrate.test.mjs`, beside the tests of unit 0088's R1 to R3 that use `runWith`, add
   tests (R1, R3, R4, R5, R6, R9):
     - a step whose block is not JSON, and one whose block is JSON with a decline that holds `label`, each with a
       session, is followed by an ask again numbered next, with `asked` true, the step's session, its `step`, item,
@@ -90,7 +90,7 @@ breaks the line.
       again the rows of a block not of the form with a session and the status 1, with a signal, with a reported error,
       past its time limit, and without a session, each stopping at the step itself with its stop as `judgeStep` gives
       it: `harness`, `harness`, `harness`, `timeout` and `malformed`
-- [ ] In `tests/agentrite-orchestrate-group.test.mjs`, beside the test that the ask again of a step of a group runs
+- [x] In `tests/agentrite-orchestrate-group.test.mjs`, beside the test that the ask again of a step of a group runs
   once every step has ended, add tests (R1, R5, R7):
     - a step of a group whose block is not of the form, with a session, is asked again once every step of the group
       has ended, in the order of the group, with its fault, and the run goes on by the ask again's outcome
@@ -98,7 +98,7 @@ breaks the line.
       one again, and the step of the third place gives `failed`, the run stops with the second place's ask again as
       `ran`, by `malformed`, and both as `stoppers`, in the order of the group, and `groupState` gives the second
       place the number of its first step and the stop `malformed`
-- [ ] In `tests/agentrite-orchestrate.test.mjs`, beside the end-to-end tests of unit 0088 with the fake harness, add
+- [x] In `tests/agentrite-orchestrate.test.mjs`, beside the end-to-end tests of unit 0088 with the fake harness, add
   end-to-end tests (R1, R2, R7, R10):
     - the implementer's step in Claude Code gives, with the session `implementer-session`, an outcome block whose one
       decline holds `label` in the place of `finding`, and its ask again gives `done`. The run exits 0, the ask again
@@ -114,19 +114,19 @@ breaks the line.
       path of `02-implementer.response.md`, both responses kept, and `at` of `state.json` holds `asked` true
     - remove from the test that each stop of a step exits 3 its row of a block not of the form, since a step of
       Claude Code always has a known session and is now asked again. The two tests above cover what it checked
-- [ ] Run `npm test`. The tests added or changed by the tasks above fail and every other test passes, and commit them
-- [ ] In `scripts/agentrite-outcome.mjs`, give `askAgainRequest` the parameter `fault`, a string or `undefined`, and
+- [x] Run `npm test`. The tests added or changed by the tasks above fail and every other test passes, and commit them
+- [x] In `scripts/agentrite-outcome.mjs`, give `askAgainRequest` the parameter `fault`, a string or `undefined`, and
   build with it the prompt of "Approach", with the limit of 2000 as a named constant and the writing out by
   `visibleText`. Update its documentation to say both prompts (R2, R3)
-- [ ] In `scripts/agentrite-orchestrate.mjs`, add `fault: string | undefined` to `Planned` and to its description,
+- [x] In `scripts/agentrite-orchestrate.mjs`, add `fault: string | undefined` to `Planned` and to its description,
   change the parameter `asked` of `plan` to the `Ran` the ask again asks, or `undefined`, setting `asked` and `fault`
   from it, set `fault: undefined` in `keptStep`, pass the step's `entry` from `runStep` and `runGroup`, and ask again
   on `none` or `malformed` in `execute`. Update the comment on the judging there and the documentation of
   `orchestrate` to name both cases (R1, R4, R5, R6, R7)
-- [ ] In `scripts/agentrite.mjs`, have `runStep` give `askAgainRequest(round, planned.fault)` for an ask again, and
+- [x] In `scripts/agentrite.mjs`, have `runStep` give `askAgainRequest(round, planned.fault)` for an ask again, and
   say in its documentation and the comment above it that an ask again of a block not of the form is told its fault
   (R2)
-- [ ] In "How a run ends" of `ORCHESTRATOR.md` (R8):
+- [x] In "How a run ends" of `ORCHESTRATOR.md` (R8):
     - in the list of the cases that stop a run, make the item of a block not of the form say that a single block not
       of the form stops the run only when the step is an ask again or its session is not known, and that more than one
       block always does, as the item of a missing block says for its case
@@ -149,25 +149,25 @@ breaks the line.
       marked `json`
     - in the paragraph on the rerun after `--resume`, say that the rerun is asked again when it gives no outcome or one
       not of the form and its session is known
-- [ ] Read `COMMANDS.md`, `CONTRACTS.md` and the other parts of `ORCHESTRATOR.md` that speak of the ask again, as "The
+- [x] Read `COMMANDS.md`, `CONTRACTS.md` and the other parts of `ORCHESTRATOR.md` that speak of the ask again, as "The
   outcome of a step" and "What .orchestrator holds", and confirm that none states that a block not of the form is not
   asked again. Change none of them unless one does, and log in `record.md` what was checked (R8)
-- [ ] Run `npx agentrite wrap` on `ORCHESTRATOR.md` and the unit's Markdown files, run `npm test` with every test
+- [x] Run `npx agentrite wrap` on `ORCHESTRATOR.md` and the unit's Markdown files, run `npm test` with every test
   passing, and commit the code and the documentation
 
 ## Verification
 
-- [ ] `npm test` passes at the second commit point, and at the first fails only in the tests the first four tasks add
+- [x] `npm test` passes at the second commit point, and at the first fails only in the tests the first four tasks add
   or change
-- [ ] At the second commit point, the end-to-end test of the run of unit 0149's fault shows in the ask again's prompt
+- [x] At the second commit point, the end-to-end test of the run of unit 0149's fault shows in the ask again's prompt
   `declines[0].label is no key of a decline. A decline holds finding and reason` unchanged
-- [ ] `npm run check-changes` passes after the last commit
-- [ ] No line of the files changed, outside a Markdown table, is longer than
+- [x] `npm run check-changes` passes after the last commit
+- [x] No line of the files changed, outside a Markdown table, is longer than
   120 characters
 
 ## Commit Points
 
-- [ ] `feature-0152 Test the ask again of an outcome not of the form`: the tests of the first four tasks, failing
+- [x] `feature-0152 Test the ask again of an outcome not of the form`: the tests of the first four tasks, failing
   where they cover the new behavior
-- [ ] `feature-0152 Ask again for an outcome not of the form`: the code of `scripts/` and `ORCHESTRATOR.md`, with every
+- [x] `feature-0152 Ask again for an outcome not of the form`: the code of `scripts/` and `ORCHESTRATOR.md`, with every
   test passing

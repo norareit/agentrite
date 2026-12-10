@@ -1,4 +1,5 @@
 import { isObject, jsonFault, jsonKeyFault, jsonPath, shownValue } from './agentrite-json.mjs';
+import { visibleText } from './agentrite-terminal.mjs';
 
 /**
  * @typedef {{ id: string, blocking: boolean, summary: string }} Finding
@@ -74,17 +75,39 @@ export function outcomeRequest(round) {
   ].join('\n');
 }
 
+/** The most code points of a fault that the prompt of an ask again gives, which bounds it at 8000 bytes. */
+const FAULT_LIMIT = 2000;
+
 /**
  * The whole prompt of an ask again, the step the command runs in the session of a step whose final response held no
- * block marked json: that it held none, and the request of the outcome.
+ * block marked json, or one not of the form asked for: that it held none, or the fault the command found in the block,
+ * and the request of the outcome. The fault is cut to its first `FAULT_LIMIT` code points, with a sentence that says
+ * so, and then has its control characters written out, since the prompt is an argument of a program, which cannot hold
+ * a NUL and is limited in size.
  *
  * @param {{ at: number, of: number } | undefined} round
+ * @param {string} [fault] the fault of a block not of the form, or `undefined` for a response with no block
  * @returns {string}
  */
-export function askAgainRequest(round) {
+export function askAgainRequest(round, fault) {
+  if (fault === undefined) {
+    return [
+      "Your last response held no block marked json, so AgentRite's orchestrator could not read the outcome of this " +
+        'step. Give the outcome of the step now, for its work as it stands.',
+      '',
+      outcomeRequest(round),
+    ].join('\n');
+  }
+  const characters = Array.from(fault);
+  const cut = characters.length > FAULT_LIMIT;
   return [
-    "Your last response held no block marked json, so AgentRite's orchestrator could not read the outcome of this " +
-      'step. Give the outcome of the step now, for its work as it stands.',
+    'Your last response held a block marked json that is not an outcome of the form asked for, so ' +
+      "AgentRite's orchestrator could not read the outcome of this step. The fault it found follows.",
+    '',
+    visibleText(characters.slice(0, FAULT_LIMIT).join('')),
+    ...(cut ? [`The fault was cut to its first ${FAULT_LIMIT} characters.`] : []),
+    '',
+    'Give the outcome of the step now, for its work as it stands.',
     '',
     outcomeRequest(round),
   ].join('\n');

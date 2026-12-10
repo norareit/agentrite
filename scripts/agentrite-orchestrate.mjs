@@ -22,13 +22,15 @@ import { visibleText } from './agentrite-terminal.mjs';
  *   step: Step,
  *   session: string | undefined,
  *   asked: boolean,
+ *   fault: string | undefined,
  *   rerun: boolean,
  *   opens: boolean,
  *   merged: boolean,
  * }} Planned A step about to run: its number in the order the steps start, its item of the definition, its round and
  *   its place among the items of a repeat, its place in a group and whether it is in one, the session it continues,
  *   whether it is an ask again, which asks the step before it, in its session, for the outcome its final response did
- *   not hold, whether it is the rerun that a resume starts with, of the step that stopped the run it resumes,
+ *   not hold or held not of the form asked for, the fault of that block when it was not of the form and `undefined`
+ *   for any other step, whether it is the rerun that a resume starts with, of the step that stopped the run it resumes,
  *   whether it is a step of the first item of the round a resume opens, and whether the review-merger merges its review
  * @typedef {{ numbers: number[], kept: Map<number, string> }} GroupResume The group a resume starts at: the number of
  *   each of its steps by place, and the text of the outcome block of each step it keeps by place, the others being
@@ -318,10 +320,11 @@ export function groupState(ran, end, commit) {
  * Runs the items of `definition` in order, and a repeat's items round after round, until every item has run or a step
  * or a repeat stops the run. The steps of a group run at the same time, and any other step alone. A step of a role, a
  * harness and a model that already ran continues the session the last of them gave. The running of a step, and what
- * is said before and after it, are the caller's. A step judged `none` whose session is known, and that is not itself
- * an ask again, is followed by an ask again of the same step in that session, whose `Ran` stands for the step's in how
- * the run goes on and ends. The asks again of a group run once every step of the group has ended. `unfixed` holds, in
- * the order the repeats ran, the steps of each repeat that let the run go on with findings still open.
+ * is said before and after it, are the caller's. A step judged `none` or `malformed` whose session is known, and that
+ * is not itself an ask again, is followed by an ask again of the same step in that session, whose `Ran` stands for
+ * the step's in how the run goes on and ends. The asks again of a group run once every step of the group has ended.
+ * `unfixed` holds, in the order the repeats ran, the steps of each repeat that let the run go on with findings
+ * still open.
  * With `from`, the run is a resume: it starts at the step of that position, numbered by it, as its rerun, with the
  * sessions it holds, and goes on from there as any run does.
  *
@@ -348,11 +351,12 @@ export async function orchestrate(definition, effects, from, rounds = {}) {
    * @param {{ at: number, of: number } | undefined} round
    * @param {number | undefined} index
    * @param {number | undefined} place
-   * @param {boolean} asked
+   * @param {Ran | undefined} asking the step this one asks again for its outcome, for an ask again
    * @param {number} [own] the number a rerun step of a group has, which is not the next
    * @returns {Planned}
    */
-  const plan = (step, item, round, index, place, asked, own) => {
+  const plan = (step, item, round, index, place, asking, own) => {
+    const asked = asking !== undefined;
     /** @type {Planned} */ const planned = {
       number: own ?? counter,
       item,
@@ -363,6 +367,7 @@ export async function orchestrate(definition, effects, from, rounds = {}) {
       step,
       session: sessions.get(sessionKey(step.role, step.harness, step.model)),
       asked,
+      fault: asking?.reading.kind === 'malformed' ? asking.reading.fault : undefined,
       rerun:
         own !== undefined || (from !== undefined && from.group === undefined && from.opens !== true && started === 0),
       opens:
@@ -395,9 +400,10 @@ export async function orchestrate(definition, effects, from, rounds = {}) {
     /** @type {Reading} */ const reading =
       result.response === undefined || result.timedOut ? { kind: 'none' } : readOutcome(result.response);
     const stop = judgeStep(step, result, reading);
-    // `none` is judged only of a harness that exited 0 by itself, within its time limit, and reported no error, with
-    // no block marked json or no final response: a step that finished, whose outcome alone is missing.
-    const askAgain = stop === 'none' && !planned.asked && sessions.has(key);
+    // `none` and `malformed` are judged only of a harness that exited 0 by itself, within its time limit, and reported
+    // no error, with no block marked json, no final response or a block not of the form: a step that finished, whose
+    // outcome alone is missing or wrong.
+    const askAgain = (stop === 'none' || stop === 'malformed') && !planned.asked && sessions.has(key);
     /** @type {Ran} */ const entry = { planned, result, reading, stop: askAgain ? undefined : stop };
     ran.push(entry);
     effects.ended(entry);
@@ -412,9 +418,9 @@ export async function orchestrate(definition, effects, from, rounds = {}) {
    * @returns {Promise<Ran>}
    */
   const runStep = async (step, item, round, index) => {
-    const first = await execute(plan(step, item, round, index, undefined, false));
+    const first = await execute(plan(step, item, round, index, undefined, undefined));
     if (!first.askAgain) return first.entry;
-    return (await execute(plan(step, item, round, index, undefined, true))).entry;
+    return (await execute(plan(step, item, round, index, undefined, first.entry))).entry;
   };
 
   /**
@@ -429,7 +435,7 @@ export async function orchestrate(definition, effects, from, rounds = {}) {
     resuming = undefined;
     const kept = steps.map((step, place) => keptStep(step, place, item, round, index, resume));
     const planned = steps.flatMap((step, place) =>
-      kept[place] === undefined ? [plan(step, item, round, index, place, false, resume?.numbers[place])] : [],
+      kept[place] === undefined ? [plan(step, item, round, index, place, undefined, resume?.numbers[place])] : [],
     );
     effects.groupStarted?.(planned);
     const first = await Promise.all(planned.map(execute));
@@ -444,7 +450,7 @@ export async function orchestrate(definition, effects, from, rounds = {}) {
       const { entry, askAgain } = /** @type {{ entry: Ran, askAgain: boolean }} */ (
         first[planned.findIndex((one) => one.place === place)]
       );
-      finals.push(askAgain ? (await execute(plan(step, item, round, index, place, true))).entry : entry);
+      finals.push(askAgain ? (await execute(plan(step, item, round, index, place, entry))).entry : entry);
     }
     return finals;
   };
@@ -474,6 +480,7 @@ export async function orchestrate(definition, effects, from, rounds = {}) {
       step,
       session: undefined,
       asked: false,
+      fault: undefined,
       rerun: false,
       opens: false,
       merged: merged.has(step),
