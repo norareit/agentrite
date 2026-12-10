@@ -432,3 +432,10 @@ test('the repeat of orchestrator.project.json is named review, and the definitio
   const repeats = definition.steps.filter((item) => 'repeat' in item).map((item) => item.repeat.name);
   assert.deepEqual(repeats, ['review']);
 });
+
+// R5 of unit 0156: the statistics of the spec reviews are for this repository's own units, so the package does not
+// hold the command.
+test('package.json has the script spec-review-stats, and the package does not ship its file', () => {
+  assert.equal(packageJson.scripts['spec-review-stats'], 'node spec-review-stats.mjs');
+  assert.ok(!packageJson.files.includes('spec-review-stats.mjs'), `files holds ${packageJson.files.join(', ')}`);
+});
