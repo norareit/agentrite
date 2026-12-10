@@ -23,5 +23,19 @@ timestamp: 2026-12-10T21:23:11Z
   output with the baseline of the Context
 - 2026-12-10T21:30:09Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, began the work. The status is
   `in-progress`
+- 2026-12-10T21:36:09Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, ran
+  `npm run spec-review-stats -- --split 2026-12-10T11:11:09Z --split 2026-12-10T21:09:25Z` on the host's repository and
+  compared its first two periods with the baseline of the Context. Units (19 and 5), spec reviews per unit (2.5 and
+  3.0), new findings per unit (9.5 and 7.6), new findings of the first review (6.3 and 5.2), later reviews (1.2 over 13
+  and 0.0 over 5), growth (+31% from +11% to +62%, and +33% from +8% to +58%) and the share of missing decisions of the
+  first period (45%) match. Three figures differ: the new findings of the second review of the first period are 2.4 and
+  not 2.8, since R3 divides by all units and a unit without a second review adds 0, where the baseline divided by the 16
+  units that have one (2.4 times 19 over 16 is 2.85); the second period's 2.4 matches; the share of missing decisions of
+  the second period is 29% (11 of 38) and not 28%; and the growth of the first period is over 16 units. The spec is not
+  changed for a difference
+- 2026-12-10T21:36:09Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, Ran `npm test` (2801 pass, 0
+  fail) and `npm run check-changes` on the tree of the commit that described the command, and ran
+  `npm run spec-review-stats -- --bogus` (exit 2 with the usage) and the command in `/tmp` (exit 1). The tests of the
+  first commit were seen to fail with the command's file absent. The unit is left at `in-progress`
 
 ## Amendments

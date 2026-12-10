@@ -124,65 +124,65 @@ not in the package, so neither `README.md`, `COMMANDS.md` nor `WORKFLOWS.md` des
 
 The tests:
 
-- [ ] In `tests/spec-review-stats.test.mjs`, test `findingsOfFile` on a file with a heading of each form `### F1. `,
+- [x] In `tests/spec-review-stats.test.mjs`, test `findingsOfFile` on a file with a heading of each form `### F1. `,
   `## F1: `, `### F1: ` and `## F1 ` followed by text, giving their labels in order, a section that names
   `missing decision` in lower case after a heading that names no kind, giving `Missing decision`, a section that names
   `Contradiction and missing decision`, giving `Contradiction`, a section that names no kind, giving `unlabelled`, a
   sub-heading inside a finding's section that does not end it, a later heading of the same label that is skipped, a
   file with no heading of a finding, giving none, and that the next finding's text is not read into the section
   before it (R2, R6)
-- [ ] Test `labelsOfEntry` on `F1 to F8`, giving 1 to 8, `F6 and F7`, `F2, F4, F10 and F15`, and `no new findings`,
+- [x] Test `labelsOfEntry` on `F1 to F8`, giving 1 to 8, `F6 and F7`, `F2, F4, F10 and F15`, and `no new findings`,
   giving none (R2, R6)
-- [ ] Test `findingsFilePath` on an entry naming the unit's own findings file, on one naming a file of another unit's
+- [x] Test `findingsFilePath` on an entry naming the unit's own findings file, on one naming a file of another unit's
   directory and on one naming a path with a further `/`, giving `null` for the last two (R2, R6)
-- [ ] Test `countedReviews` on reviews of labels 1 to 5, then 2 and 6, then none, giving new 5, 1, 0 and again 0, 1,
+- [x] Test `countedReviews` on reviews of labels 1 to 5, then 2 and 6, then none, giving new 5, 1, 0 and again 0, 1,
   0, and on reviews of 1 to 5, then 1 to 3, which numbered afresh, giving new 5 and 3 and again 0 (R2, R6)
-- [ ] Test `wordCount`, a growth from 100 to 131 words of `+31%`, and a unit whose record holds no approval after its
+- [x] Test `wordCount`, a growth from 100 to 131 words of `+31%`, and a unit whose record holds no approval after its
   first review, by the function that finds the approval, having no growth, as does a unit approved before its first
   review (R2, R6)
-- [ ] Test `isInstant` on `2026-12-10T11:11:09Z`, and its refusal of `2026-12-10`, `2026-12-10T11:11:09.000Z`,
+- [x] Test `isInstant` on `2026-12-10T11:11:09Z`, and its refusal of `2026-12-10`, `2026-12-10T11:11:09.000Z`,
   `2026-02-30T00:00:00Z` and `-2026-12-10T11:11:09Z` (R4, R6)
-- [ ] Test `parseStatsArgs`: no argument gives no split, two `--split` give both sorted, and an unknown option, a
+- [x] Test `parseStatsArgs`: no argument gives no split, two `--split` give both sorted, and an unknown option, a
   positional, `--split` without a value and a value not an instant each throw a message that ends in `STATS_FORM`
   (R4, R6)
-- [ ] Test `periodsOf` with two splits on units whose first reviews fall before the first, at the first and between
+- [x] Test `periodsOf` with two splits on units whose first reviews fall before the first, at the first and between
   the two, giving three periods with the unit at the first split in the second, and with no split, giving one period;
   an empty period left out (R3, R6)
-- [ ] Test `periodSummary` and `periodLines` on three units with a known number of reviews, new findings, growths and
+- [x] Test `periodSummary` and `periodLines` on three units with a known number of reviews, new findings, growths and
   kinds, one without a second review and one without a growth, and a review without a findings file, checking each
   line of the block, the means to one decimal, the later reviews, the least and greatest growth and the shares (R3,
   R6)
-- [ ] Test `unitLine` on a unit with a growth and on one not approved (R1, R6)
-- [ ] Test that `SPEC_REVIEW_KINDS` is the names in bold of the items of "What you look for" of
+- [x] Test `unitLine` on a unit with a growth and on one not approved (R1, R6)
+- [x] Test that `SPEC_REVIEW_KINDS` is the names in bold of the items of "What you look for" of
   `roles/spec-reviewer.md`, in their order (R2)
-- [ ] Add the end-to-end test: in a temporary directory from `temporaryDirectory`, a git repository on `master`, with
+- [x] Add the end-to-end test: in a temporary directory from `temporaryDirectory`, a git repository on `master`, with
   git run by `withoutGitEnvironmentConfiguration` of `tests/git-environment.mjs` applied to the environment, holding
   `.gitignore` of `.reviews/`, and units committed in order: a spec, a spec-review entry, a grown spec, an approval
   entry. One unit's first review falls before a split and two after it, one of them with a findings file of headings
   in `.reviews/<directory>/` and one with none, its labels in the entry, and one not approved. Run
   `node spec-review-stats.mjs --split <instant>` there by `spawnSync(process.execPath, ...)` and check the exit `0`,
   every line printed, and that `git status --porcelain --ignored` is the same after as before (R1, R3, R4, R6)
-- [ ] In the same file, test the refusals end to end: `--bogus`, `--split` without a value and `--split 2026-12-10`
+- [x] In the same file, test the refusals end to end: `--bogus`, `--split` without a value and `--split 2026-12-10`
   exit `2` with `STATS_FORM` on standard error, and a directory that is no git repository, a subdirectory of the
   repository and the root of a repository without `changes/` each exit `1` with the message of the refusal (R4, R6)
-- [ ] In `tests/package-documents.test.mjs`, test that `packageJson.scripts['spec-review-stats']` is
+- [x] In `tests/package-documents.test.mjs`, test that `packageJson.scripts['spec-review-stats']` is
   `node spec-review-stats.mjs` and that `files` does not hold `spec-review-stats.mjs` (R5)
 
 The command:
 
-- [ ] Add `spec-review-stats.mjs` with the exported `SPEC_REVIEW_KINDS`, `STATS_FORM`, `isInstant`, `parseStatsArgs`,
+- [x] Add `spec-review-stats.mjs` with the exported `SPEC_REVIEW_KINDS`, `STATS_FORM`, `isInstant`, `parseStatsArgs`,
   `findingsFilePath`, `findingsOfFile`, `labelsOfEntry`, `countedReviews`, `wordCount`, `approvalIndex`, `growthOf`,
   `periodsOf`, `periodSummary`, `periodLines` and `unitLine`, as the approach gives them, each pure (R1, R2, R3, R4)
-- [ ] Add to it the entry, guarded by `isMain()`: parse the arguments, check the root, read each unit's record and its
+- [x] Add to it the entry, guarded by `isMain()`: parse the arguments, check the root, read each unit's record and its
   findings files, run git for the commits and the words, then print the units and the periods, as the approach gives
   it (R1, R2, R3, R4)
-- [ ] Add the script `spec-review-stats` to `package.json` (R5)
+- [x] Add the script `spec-review-stats` to `package.json` (R5)
 
 The documents:
 
-- [ ] In `CONTRIBUTING.md`, add the row `spec-review-stats.mjs` to "What the repository holds besides the package",
+- [x] In `CONTRIBUTING.md`, add the row `spec-review-stats.mjs` to "What the repository holds besides the package",
   as what prints the statistics of the spec reviews of `changes/`, which `npm run spec-review-stats` runs (R5)
-- [ ] In "Commands" of `CONTRIBUTING.md`, after `### npm run diagrams`, add `### npm run spec-review-stats`: its form,
+- [x] In "Commands" of `CONTRIBUTING.md`, after `### npm run diagrams`, add `### npm run spec-review-stats`: its form,
   the table of `--split`, that it runs on the host at the root of the repository and reads `changes/`, `.reviews/` and
   git and writes nothing, what its lines of a unit and its blocks of a period give, that a review whose findings file
   is not there has its labels read from the entry and no kind, and its exit statuses by "Exit statuses" of
@@ -191,22 +191,22 @@ The documents:
 
 The baseline:
 
-- [ ] Run `npm run spec-review-stats -- --split 2026-12-10T11:11:09Z --split 2026-12-10T21:09:25Z` on the host's
+- [x] Run `npm run spec-review-stats -- --split 2026-12-10T11:11:09Z --split 2026-12-10T21:09:25Z` on the host's
   repository, whose `.reviews` holds the findings files, and log in `record.md` how its first two periods compare with
   the baseline of the Context, naming each figure that differs. The spec is not changed for a difference (R5)
 
 ## Verification
 
-- [ ] `npm test` passes
-- [ ] `npm run check-changes` passes
-- [ ] `npm run spec-review-stats -- --bogus` exits `2` with its usage, and the command run in `/tmp` exits `1`
-- [ ] `npx agentrite wrap` leaves `CONTRIBUTING.md` and the unit's documents unchanged
+- [x] `npm test` passes
+- [x] `npm run check-changes` passes
+- [x] `npm run spec-review-stats -- --bogus` exits `2` with its usage, and the command run in `/tmp` exits `1`
+- [x] `npx agentrite wrap` leaves `CONTRIBUTING.md` and the unit's documents unchanged
 
 ## Commit Points
 
-- [ ] `feature-0156 Test the statistics of the spec reviews`: the tests of `tests/spec-review-stats.test.mjs` and
+- [x] `feature-0156 Test the statistics of the spec reviews`: the tests of `tests/spec-review-stats.test.mjs` and
   `tests/package-documents.test.mjs`, which fail for want of the command
-- [ ] `feature-0156 Print the statistics of the spec reviews`: `spec-review-stats.mjs` and `package.json`, with the
+- [x] `feature-0156 Print the statistics of the spec reviews`: `spec-review-stats.mjs` and `package.json`, with the
   tests passing
-- [ ] `feature-0156 Describe the statistics of the spec reviews`: `CONTRIBUTING.md`
-- [ ] `feature-0156 Compare with the baseline`: the entry of `record.md` of the comparison
+- [x] `feature-0156 Describe the statistics of the spec reviews`: `CONTRIBUTING.md`
+- [x] `feature-0156 Compare with the baseline`: the entry of `record.md` of the comparison
