@@ -33,5 +33,8 @@ The task:
 - 2026-12-10T15:54:49Z [human] approved the record. The status is `approved`
 - 2026-12-10T15:55:29Z [Claude Code, anthropic/claude-opus-5-5] as the implementer, began the work. The status is
   `in-progress`
+- 2026-12-10T15:56:07Z [Claude Code, anthropic/claude-opus-5-5] as the implementer, on the human's decision, did the
+  work on `master` and not on the unit's branch, as an exception to the rule of `process.md` that work after the
+  approval is done on the unit's branch
 
 ## Amendments
