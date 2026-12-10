@@ -133,5 +133,10 @@ timestamp: 2026-12-10T14:16:17Z
   with none failing, `npm run check-changes` passed and `npm run kit -- refresh` wrote nothing. Every requirement R1 to
   R12 is traced to a ticked task of `plan.md`: R1 and R2 to part 2, R3 and R4 to parts 1 and 2, R5 to R9 and R11 to part
   3, R10 to part 2, R12 to part 4. The status stays `in-progress`
+- 2026-12-10T17:03:49Z [Claude Code, anthropic/claude-fable-5-2] as the reviewer, reviewed the unit at `4fc14107` for
+  merging as a delta review from `55b53302`. Returned no findings. The review is in
+  `.reviews/0153-ship-the-spec-reviewer/review-2026-12-10T170348Z-anthropic-claude-fable-5-2.md`. Did not verify that
+  `npm run diagrams` wrote the SVG and how it renders, which need the host, the tests that need Docker, or the role in a
+  live harness
 
 ## Amendments
