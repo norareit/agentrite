@@ -40,24 +40,33 @@ and `config` write it into `roles` of `agentrite.json`, and no command requires 
 5. `SETUP.md` says what R3 and R4 say, in the default file and in "The project's settings". "Adding a role" says
    that the spec reviewer its table names is one the kit ships, and where its file is.
 6. "Updating a project to a newer kit" of `SETUP.md` holds a paragraph, as the one for the review-merger, saying that
-   a project whose `agentrite.json` lacks the spec-reviewer adds it to `roles` after the review-merger, with the line
-   it gives, the file committed and `npx agentrite refresh` run after. It says too that a project whose `roles` names
-   a copy of the spec-reviewer of its own changes the path to the package's file, deletes the copy and runs
-   `npx agentrite refresh`.
+   a project whose `agentrite.json` lacks the spec-reviewer adds it to `roles` after the four roles, and after the
+   review-merger where `roles` holds it, with the line it gives, the file committed and `npx agentrite refresh` run
+   after.
 7. The sections of `init` and `config` in `COMMANDS.md` say what R3 and R4 say, and their rows in its table where a
    row changes.
 8. `WORKFLOWS.md` says that the spec-reviewer may review the spec after the specifier and before the approval, and how
    it is dispatched, in a session of a harness or with `npx agentrite run`. Every reference in `WORKFLOWS.md` and
    elsewhere to a step of its base flow names the step it named before.
 9. "What is here" in `README.md` names the spec-reviewer among the instructions of `roles/`. Every place in the
-   documents of the repository that names the file of the spec-reviewer, as the entries of `CONTRACTS.md` that say
-   where a form is stated, names it at `roles/spec-reviewer.md`, with the lines it is stated at there.
+   documents of "The documents" of `AGENTS.md`, and in `AGENTS.md` itself, that names the file of the spec-reviewer,
+   as the entries of `CONTRACTS.md` that say where a form is stated, names it at `roles/spec-reviewer.md`, with the
+   lines it is stated at there. The documents of units under `changes/` and the sections of `CHANGELOG.md` of earlier
+   releases keep the old path.
 
 ### This repository
 
 10. This repository's `agentrite.json` names the spec-reviewer with the path `roles/spec-reviewer.md`, the working
     tree's file, and its wrappers and `.agentrite/instructions.md` name that file, as `npx agentrite refresh` writes
     them.
+11. `CONTRIBUTING.md`, where it says what the root's `agentrite.json` holds and when a unit changes it, says that its
+    spec-reviewer names the working tree's file, as an exception to the root's files changing only when the repository
+    moves to the release that holds the change.
+
+### The diagrams
+
+12. The components diagram of `README.md` shows that the kit ships optional roles besides the four, and its SVG is
+    generated from its source in the same unit.
 
 ## Decisions
 
@@ -76,19 +85,29 @@ and `config` write it into `roles` of `agentrite.json`, and no command requires 
   It is only ever dispatched by the human, so a project that wants none dispatches none, or takes it out of `roles`.
   The alternative, a role each project adds with one line, is what "Updating a project to a newer kit" still gives a
   project set up before this unit
-* **After the review-merger in `roles`.** The order of `roles` is the order of the list in `.agentrite/instructions.md`.
-  A project that adds the spec-reviewer by R6 appends it after the review-merger, so `init` and `config` write it in
-  the same place, and a new project and an updated one hold the same file
+* **After the four roles and the review-merger in `roles`.** The order of `roles` is the order of the list in
+  `.agentrite/instructions.md`. `init` and `config` write the spec-reviewer after the review-merger, which they always
+  write. The review-merger is optional, so R6 places the spec-reviewer after it only where `roles` holds it, and
+  otherwise after the four, so that updating takes no role the project left out
+* **A project's own copy is left to the project.** A project whose `roles` names a spec-reviewer file of its own, as
+  harness-telemetry and norareit do, does not lack the role, and R6 does not apply to it. Whether to point at the
+  package's file instead, and what to do with the copy, is the project's decision, as for any role a project
+  replaced. The kit and its documents tell it nothing about its copy, since a copy may have been changed on purpose
 * **An update adds no role.** An update changes `package.json` and `package-lock.json`, and `refresh` writes `roles`
   of no `agentrite.json`, as for the review-merger. An existing project takes the role by R6
 * **The security reviewer stays in `extra-roles/`.** It depends on this repository's audit script and its rules on
   security findings in `AGENTS.md`, which no other project has
 * **This repository reviews with the working tree's spec-reviewer.** It reviews its specs today with the file in its
-  working tree, so that a change to the spec-reviewer holds from its next review, before any release. Pointing it at
-  `node_modules` would review with the installed release's file, one release behind the specifier that changes with
-  it. As a limitation, the links of the working tree's file lead to the working tree's `process.md` and other files,
-  which may be newer than the installed release's that this repository's sessions load, until the next release. The
-  same holds today for every role file of the working tree
+  working tree, so that a change to the spec-reviewer holds from its next review, before any release, and this unit
+  keeps that. As a limitation, this repository's specifier stays the installed release's, so that between a change to
+  the specifier and the spec-reviewer and the release that ships it, the spec-reviewer here may judge a spec by a rule
+  the specifier that wrote it does not yet hold, as it does today. Likewise the links of the working tree's file lead
+  to the working tree's `process.md` and other files, which may be newer than the installed release's that this
+  repository's sessions load. Pointing the specifier at the working tree too is outside the request
+* **The requirements name paths.** `process.md` says that a spec holds no file paths. As an exception, R1 to R3, R6
+  and R10 name the path of the role file, because it is what the unit gives those who use it: the path `init` and
+  `config` write into `agentrite.json`, the line a project adds to `roles`, and what this repository's `roles` names.
+  Left out, the planner would choose where a project's `roles` points, which approving the unit is meant to decide
 * **The role's instructions are moved, not reworded.** Only the links change, so the words of the files in scope of
   "The length of the kit's instructions" stay as they are, and no text is shortened or reworded that would need its
   commits checked by `git log -S`
@@ -100,7 +119,7 @@ and `config` write it into `roles` of `agentrite.json`, and no command requires 
 * A step of the spec-reviewer in the kit's default `orchestrator.json`, or the orchestrator running the spec review
 * A change to what the spec-reviewer reviews or reports, or to its record entry
 * Moving the security reviewer into the package
-* Changing harness-telemetry, norareit or any other project, which each change by R6 when they update
+* Changing harness-telemetry, norareit or any other project, or telling a project what to do with a copy of its own
 * The section of `CHANGELOG.md` for the release that ships this unit, which `AGENTS.md` leaves to the release
 
 ## Beyond the request
