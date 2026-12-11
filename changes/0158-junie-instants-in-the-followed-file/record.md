@@ -47,5 +47,12 @@ timestamp: 2026-12-11T15:31:14Z
   full review. Returned `P1`, `P2`, `C1` and `C2`. The findings are in
   `.reviews/0158-junie-instants-in-the-followed-file/review-2026-12-11T213658Z-google-gemini-4-neon.md`. Did not verify
   against a real Junie CLI and a real `tasks.json`, or run the 37 Docker-dependent tests skipped in the sandbox
+- 2026-12-11T21:38:44Z [Claude Code, anthropic/claude-sonnet-5-5] as the review-merger, merged the reviews of the unit
+  at `2a449ca4` into one. Returned `P1`, `P2`, `P3`, `C1`, `C2`, `C3` and `C4`. Blocking findings: `C1`, `C2`. The
+  merged review is
+  `.reviews/0158-junie-instants-in-the-followed-file/merged-2026-12-11T213827Z-anthropic-claude-sonnet-5-5.md`, of the
+  source reviews `review-2026-12-11T212956Z-openai-gpt-6.2-sol.md`, `review-2026-12-11T213012Z-openai-gpt-6.2-sol.md`,
+  `review-2026-12-11T213047Z-google-gemini-4-neon-high.md`, `review-2026-12-11T213423Z-anthropic-claude-fable-5-2.md`
+  and `review-2026-12-11T213658Z-google-gemini-4-neon.md`. No source review was left out
 
 ## Amendments
