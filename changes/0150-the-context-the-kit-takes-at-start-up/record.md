@@ -69,3 +69,7 @@ timestamp: 2026-12-10T12:43:33Z
   figures and `spec-reviewer` with figures, and `v9.1.0` showed `spec-reviewer` as not in the kit for the five
   harnesses. Not verified: a real `harness-usage`, which is not installed here, so the observed data was run only
   against stand-ins
+- 2026-12-11T10:53:58Z [Codex, openai/gpt-6.2-sol] as the reviewer, reviewed the unit at `bf9bdc38` for merging as a
+  full review. Returned `S1`, `S2`, `S3`, `S4`, `S5`, `P1` and `C1`. The findings are in
+  `.reviews/0150-the-context-the-kit-takes-at-start-up/review-2026-12-11T105351Z-openai-gpt-6.2-sol.md`. The suite
+  passed with 37 skips. Could not verify live harness-usage or the tests that require Docker.
