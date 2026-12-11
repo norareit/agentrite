@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { chmodSync, mkdirSync, writeFileSync } from 'node:fs';
+import { chmodSync, mkdirSync, symlinkSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { HARNESSES, HARNESS_NAMES } from '../scripts/agentrite-harness.mjs';
@@ -75,7 +75,13 @@ test('the items of each harness are those of its start, in order, with the total
       parallelizable: false,
     });
     const { opening } = harness.start.role('specifier', ROLES.specifier);
-    const instruction = { claude: 'CLAUDE.md', opencode: undefined }[harness.name] ?? harness.instructions.file;
+    const instruction = {
+      claude: 'CLAUDE.md',
+      opencode: undefined,
+      codex: harness.instructions.file,
+      junie: harness.instructions.file,
+      agy: harness.instructions.file,
+    }[harness.name];
     assert.deepEqual(labels, [
       ...(instruction === undefined ? [] : [instruction]),
       'process.md',
@@ -144,7 +150,10 @@ test('the lines name the wrapper in place of the opening words for a subagent', 
     (entry) => entry.name === 'codex',
   );
   const lines = startupLines([/** @type {NonNullable<typeof codex>} */ (codex)]);
-  assert.ok(lines.some((line) => line.includes('as a subagent')), lines.join('\n'));
+  assert.ok(
+    lines.some((line) => line.includes('as a subagent')),
+    lines.join('\n'),
+  );
   assert.ok(wrapperBody('x').length > 0);
 });
 
@@ -379,9 +388,24 @@ test('process.md is counted as the characters of the file at the revision divide
   assert.match(startup(directory, ['HEAD']).stdout, /process\.md: 100 tokens/);
 });
 
+/**
+ * A directory that holds links to `node` and `git` and nothing else, as a `PATH` with no `harness-usage`.
+ *
+ * @param {import('node:test').TestContext} context
+ * @returns {string}
+ */
+function binWithout(context) {
+  const directory = temporaryDirectory(context, 'startup-context-bin');
+  for (const command of ['node', 'git']) {
+    const found = execFileSync('which', [command], { encoding: 'utf-8' }).trim();
+    symlinkSync(found, join(directory, command));
+  }
+  return directory;
+}
+
 test('without harness-usage on the PATH it says harness-telemetry is not installed and exits 0', (context) => {
   const directory = repository(context);
-  const result = startup(directory, ['--since', '2026-11-01'], dirname(process.execPath));
+  const result = startup(directory, ['--since', '2026-11-01'], binWithout(context));
   assert.equal(result.status, 0, result.stderr);
   assert.match(result.stdout, /harness-telemetry is not installed/);
   assert.match(result.stdout, /own: \d+ tokens/);
@@ -389,12 +413,13 @@ test('without harness-usage on the PATH it says harness-telemetry is not install
 
 test('with a stand-in harness-usage it prints the observed data and gives it reads --since <time>', (context) => {
   const directory = repository(context);
-  const document = JSON.stringify({ version: 1, runs: [RUN] });
+  const inRole = { ...RUN, role: 'specifier', reads: [{ path: 'roles/specifier.md', whole: true, tokens: 10 }] };
+  const document = JSON.stringify({ version: 1, runs: [inRole] });
   const stub = standIn(context, `cat <<'EOF'\n${document}\nEOF`);
   const result = startup(directory, ['--since', '2026-11-01'], stub.path);
   assert.equal(result.status, 0, result.stderr);
-  assert.match(result.stdout, /implementer: 1 runs, median first call 100 tokens/);
-  assert.match(result.stdout, /roles\/implementer\.md: 1 whole \(10 tokens\)/);
+  assert.match(result.stdout, /specifier: 1 runs, median first call 100 tokens/);
+  assert.match(result.stdout, /roles\/specifier\.md: 1 whole \(10 tokens\)/);
   const given = spawnSync('cat', [stub.arguments], { encoding: 'utf-8' }).stdout.trim();
   assert.equal(given, 'reads --since 2026-11-01T00:00:00Z');
 });
