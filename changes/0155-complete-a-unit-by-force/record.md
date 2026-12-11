@@ -39,5 +39,9 @@ timestamp: 2026-12-10T16:09:14Z
   `.reviews/0155-complete-a-unit-by-force/spec-review-2026-12-11T001146Z-openai-gpt-6.2-sol.md`. The original request
   was available through the specifier’s entry.
 - 2026-12-11T00:13:53Z [human] approved the spec. The status is `approved`
+- 2026-12-11T00:16:25Z [Claude Code, anthropic/claude-opus-5-5] as the planner, wrote the plan against the tree of the
+  unit's branch at `8e5a1330`. The checks `--force` keeps and those it skips are split into functions that both paths of
+  `completeUnit` share, the tests come first in a commit of their own, and `CONTRACTS.md` gets C20, C21 and the line
+  numbers of the two scripts that the change moves. Every requirement R1 to R10 has a task. The status stays `approved`
 
 ## Amendments
