@@ -199,3 +199,7 @@ timestamp: 2026-12-10T12:43:33Z
   path for a role, so the roles checked out stand, as `v7.0.0` to `v7.2.0` show
 - 2026-12-11T11:55:21Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, verified on the final tree:
   `npm test` passed 2872 tests with none failing. Not verified: a real `harness-usage`
+- 2026-12-11T11:59:19Z [OpenCode, openai/gpt-6.2-sol] as the reviewer, reviewed the unit at `d5dd328e` for merging as a
+  delta review from `a04ed07b`. Returned `S2` and `S6`. The findings are in
+  `.reviews/0150-the-context-the-kit-takes-at-start-up/review-2026-12-11T115708Z-openai-gpt-6.2-sol.md`. The suite
+  passed with 37 skips. Did not verify live harness-telemetry.
