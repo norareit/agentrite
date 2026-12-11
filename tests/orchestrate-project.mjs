@@ -121,7 +121,12 @@ export function project(testContext) {
   symlinkSync(GIT, join(base, 'bin', 'git'));
   // The records of the runs go to a state directory of the test's own, outside the project.
   const state = temporaryDirectory(testContext, 'agentrite-state-');
-  const options = { cwd: base, env: { PATH: join(base, 'bin'), FAKE_DIR: fakes, XDG_STATE_HOME: state } };
+  // The home directory is the test's own, so that no command reads the home of the developer who runs the suite.
+  const home = temporaryDirectory(testContext, 'agentrite-home-');
+  const options = {
+    cwd: base,
+    env: { PATH: join(base, 'bin'), FAKE_DIR: fakes, XDG_STATE_HOME: state, HOME: home },
+  };
   const agentrite = (...args) => spawnSync(process.execPath, [script, ...args], { ...options, encoding: 'utf-8' });
   // The command run as if it was `time` milliseconds after the epoch, so that runs start at an instant of the test's
   // choosing.
@@ -226,6 +231,7 @@ export function project(testContext) {
   return {
     base,
     state,
+    home,
     write,
     read,
     agentrite,

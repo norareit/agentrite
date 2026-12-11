@@ -298,7 +298,7 @@ test('the contract holds its thirty-seven members, each with a kind and a purpos
       'start.typedPrompt',
       'headless.arguments',
       'headless.read',
-      'headless.follow',
+      'headless.follower',
       'headless.refused',
       'headless.errors',
       'instructions.file',

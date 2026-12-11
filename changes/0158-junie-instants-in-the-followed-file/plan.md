@@ -96,18 +96,18 @@ In `scripts/harnesses/junie.mjs`:
 
 ### The regression tests
 
-- [ ] In `project` of `tests/orchestrate-project.mjs`, make a temporary directory of the test with
+- [x] In `project` of `tests/orchestrate-project.mjs`, make a temporary directory of the test with
   `temporaryDirectory(testContext, 'agentrite-home-')`, add it as `HOME` to `options.env`, and return it as `home`, so
   that no command a test runs reads the home of the developer who runs the suite. Nothing in the orchestrator's code
   reads the home directory but `recordDirectory`, which takes `XDG_STATE_HOME` first, and the tests already set that
   (R4)
-- [ ] In `tests/agentrite-outcome.test.mjs`, add a helper `junieFollowed(lines, session, readHome)` that makes
+- [x] In `tests/agentrite-outcome.test.mjs`, add a helper `junieFollowed(lines, session, readHome)` that makes
   `junieHarness.headless.follower(session, readHome)` once and gives the events of all `lines` in order. Add a test of
   R1 through it, with no session. A `step` line with `timestamp` 1797023403020 and an `output` gives a call and a text
   that both have `time: 1797023403020`. A `result` line with `timestamp` 1797023414914 gives a text with that time. A
   `step` line with no `timestamp`, and one whose `timestamp` is the string `"1797023403020"`, give `time: undefined`
   (R1, R4)
-- [ ] In the same file, add a test of R2 with the stream of a resumed session, in the shape the planner recorded:
+- [x] In the same file, add a test of R2 with the stream of a resumed session, in the shape the planner recorded:
   `session`. Then two reprinted tasks: `step` `cat a.txt` with output `hello`, `step` `TASK RESULT`, then `system`
   `Task was interrupted` for an interrupted task with no finished step. Then the step's own `step` `wc -c a.txt` with
   output `6 a.txt`, `step` `TASK RESULT` with details `two`, and `result` with result `two`. Each line has a
@@ -115,15 +115,15 @@ In `scripts/harnesses/junie.mjs`:
   `.junie/sessions/<SESSION>/tasks.json` and `undefined` for any other path, the lines give exactly the call
   `wc -c a.txt`, the text `6 a.txt`, the call `TASK RESULT` and the text `two`, at their instants. Also assert that
   `readHome` was asked for that one path (R2, R4)
-- [ ] In the same test, or one beside it, assert these cases. With no session, the follower follows every line of that
+- [x] In the same test, or one beside it, assert these cases. With no session, the follower follows every line of that
   stream, the reprinted ones among them, and does not call `readHome`. With `tasks.json` missing, holding `not json` or
   holding `{}`, it follows every line. With a three-entry array, which is one more than the stream reprints, it follows
   nothing until the `result` line and then follows its text (R2, R4)
-- [ ] In the printer test at line 1495 of `tests/agentrite-orchestrate.test.mjs`, add that a Junie `step` line named
+- [x] In the printer test at line 1495 of `tests/agentrite-orchestrate.test.mjs`, add that a Junie `step` line named
   `Read file`, with `timestamp: Date.UTC(2026, 9, 22, 14, 3, 27)`, followed through
   `junieHarness.headless.follower(undefined, () => undefined)`, prints as `dim('14:03:27 → Read file')` followed by a
   line break. A Junie call has no label, so it gets its own assertion beside the loop (R1, R4)
-- [ ] In `tests/agentrite-orchestrate.test.mjs`, beside the Junie tests of unit 0129, add the end-to-end test of R1 and
+- [x] In `tests/agentrite-orchestrate.test.mjs`, beside the Junie tests of unit 0129, add the end-to-end test of R1 and
   R2. Use `junieProject`. Write `<home>/.junie/sessions/<JUNIE_SESSION>/tasks.json` holding a one-entry array. Answer
   call 1 with the session line, a step `Read` with output `I read the unit.`, a `TASK RESULT` step and the result
   `No block.`. Answer call 2, the ask again in that session, with the session line, the reprint of call 1's `Read` step
@@ -133,7 +133,7 @@ In `scripts/harnesses/junie.mjs`:
   followed file holds no event of `Read` or `I read the unit.`, and holds `Check` and `I checked the outcome.` with the
   instants of their lines as `time`. Assert that the first step's followed file holds `Read` with its line's instant,
   and that standard output shows `I read the unit.` once (R1, R2, R4)
-- [ ] Run `npm test`: the new tests of R1 and R2 fail, and every other test passes
+- [x] Run `npm test`: the new tests of R1 and R2 fail, and every other test passes
 
 ### The fix
 
@@ -178,7 +178,7 @@ In `scripts/harnesses/junie.mjs`:
 
 ## Commit Points
 
-- [ ] `bugfix-0158` The regression tests of Junie's instants and of a resumed session's followed events, with a home of
+- [x] `bugfix-0158` The regression tests of Junie's instants and of a resumed session's followed events, with a home of
   the tests' own
 - [ ] `bugfix-0158` Junie's events carry its instants, and a step that continues a session follows its own task alone,
   through the harness member `headless.follower`

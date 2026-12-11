@@ -77,6 +77,7 @@ import {
   writeWhole,
 } from '../scripts/agentrite.mjs';
 import { harnessNamed } from '../scripts/agentrite-harness.mjs';
+import { junie as junieHarness } from '../scripts/harnesses/junie.mjs';
 import { opencode as opencodeHarness } from '../scripts/harnesses/opencode.mjs';
 import { askAgainRequest, outcomeRequest, readOutcome, RESUMED } from '../scripts/agentrite-outcome.mjs';
 import { recordDirectory, recordName, recordText } from '../scripts/agentrite-run-records.mjs';
@@ -1504,9 +1505,17 @@ test('a call with a pattern of two lines is printed on one line, in each harness
     ['opencode', opencode, 'grep'],
   ]) {
     /** @type {string[]} */ const written = [];
-    followPrinter((text) => written.push(text))(timedItems(harnessNamed(harness).headless.follow(line), Date.now));
+    followPrinter((text) => written.push(text))(timedItems(harnessNamed(harness).headless.follower(undefined, () => undefined)(line), Date.now));
     assert.equal(written.join(''), `${dim(`14:03:27 → ${tool} first\\nsecond`)}\n`, harness);
   }
+});
+
+test('a call of Junie is printed at the instant Junie gives for it', () => {
+  const line = JSON.stringify({ type: 'step', name: 'Read file', timestamp: Date.UTC(2026, 9, 22, 14, 3, 27) });
+  /** @type {string[]} */ const written = [];
+  const follow = junieHarness.headless.follower(undefined, () => undefined);
+  followPrinter((text) => written.push(text))(timedItems(follow(line), Date.now));
+  assert.equal(written.join(''), `${dim('14:03:27 → Read file')}\n`);
 });
 
 test('calls OpenCode makes known in the reverse of the order made are printed as made known, each at its time', () => {
@@ -1519,7 +1528,7 @@ test('calls OpenCode makes known in the reverse of the order made are printed as
   /** @type {string[]} */ const written = [];
   const print = followPrinter((text) => written.push(text));
   for (const line of [ended(7, 'true'), ended(9, 'sleep 2')]) {
-    print(timedItems(opencodeHarness.headless.follow(line), Date.now));
+    print(timedItems(opencodeHarness.headless.follower(undefined, () => undefined)(line), Date.now));
   }
   assert.equal(written.join(''), `${dim('17:12:07 → shell true')}\n${dim('17:12:09 → shell sleep 2')}\n`);
 });
@@ -5264,6 +5273,61 @@ test('a step of Junie starts in its role, is followed by its steps, and is asked
   assert.deepEqual(state.sessions, [
     { role: 'reviewer', harness: 'junie', model: 'some-model', session: JUNIE_SESSION },
   ]);
+});
+
+// Unit 0158, R1, R2: a step that continues the session reads the tasks of the session from the home of Junie, and its
+// followed file holds the events of its own task alone, each at the instant Junie gave.
+test('the followed file of a step of Junie holds its own task alone, at the instants of Junie', (context) => {
+  const { base, home, agentrite, answer, read } = junieProject(context);
+  mkdirSync(join(home, '.junie', 'sessions', JUNIE_SESSION), { recursive: true });
+  writeFileSync(join(home, '.junie', 'sessions', JUNIE_SESSION, 'tasks.json'), '[{"id":"task-1"}]');
+  const printed = (events) => `${events.map((event) => JSON.stringify(event)).join('\n')}\n`;
+  const session = (timestamp) => ({ type: 'session', sessionId: JUNIE_SESSION, timestamp });
+  const reading = { type: 'step', name: 'Read', output: 'I read the unit.' };
+  const taskEnd = { type: 'step', name: 'TASK RESULT' };
+  answer(
+    1,
+    printed([
+      session(1000),
+      { ...reading, timestamp: 1100 },
+      { ...taskEnd, timestamp: 1200 },
+      { type: 'result', result: 'No block.', timestamp: 1300 },
+    ]),
+  );
+  answer(
+    2,
+    printed([
+      session(5000),
+      { ...reading, timestamp: 5001 },
+      { ...taskEnd, timestamp: 5002 },
+      { type: 'step', name: 'Check', output: 'I checked the outcome.', timestamp: 6100 },
+      { ...taskEnd, timestamp: 6200 },
+      { type: 'result', result: responseOf({ ...DONE, summary: 'Reviewed.' }), timestamp: 6300 },
+    ]),
+  );
+
+  const result = agentrite('orchestrate', '0029', '--definition', 'junie.json', '--follow');
+
+  assert.equal(result.status, 0, result.stderr);
+  const files = readdirSync(runDirectoryOf(base).path).filter((name) => name.endsWith('.followed.jsonl'));
+  const followedEvents = (name) =>
+    read(`${runDirectoryOf(base).name}/${name}`)
+      .split('\n')
+      .filter((line) => line !== '')
+      .map((line) => JSON.parse(line));
+  assert.equal(files.length, 2, files.join(' '));
+  const [first, again] = files.sort().map(followedEvents);
+  const reads = (events) => events.filter((event) => event.tool === 'Read' || event.text === 'I read the unit.');
+  assert.deepEqual(
+    reads(first).map((event) => event.time),
+    [1100, 1100],
+  );
+  assert.deepEqual(reads(again), []);
+  assert.deepEqual(
+    again.filter((event) => event.tool === 'Check' || event.text === 'I checked the outcome.').map((event) => event.time),
+    [6100, 6100],
+  );
+  assert.equal(result.stdout.split('I read the unit.').length - 1, 1, result.stdout);
 });
 
 test('a step of Junie that exits 0 with an error line fails with the message Junie gave', (context) => {

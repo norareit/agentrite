@@ -68,6 +68,9 @@ function request(round) {
   ].join('\n');
 }
 
+// What a harness's follower makes of one line, for a step that starts a session and reads no file of the home.
+const followed = (harness, line) => harness.headless.follower(undefined, () => undefined)(line);
+
 test('the request of the outcome, outside a repeat, is the text of the plan', () => {
   assert.equal(outcomeRequest(undefined), request(''));
 });
@@ -549,7 +552,7 @@ test('claude: an assistant event gives its text and its tool calls, in order, at
     { type: 'redacted_thinking', data: 'x' },
     toolUse('Bash', { command: 'npm test', description: 'Run the tests' }),
   ]);
-  assert.deepEqual(claudeHarness.headless.follow(line), [
+  assert.deepEqual(followed(claudeHarness, line), [
     { kind: 'text', time: Date.parse(AT), text: 'I will run the tests.\n' },
     {
       kind: 'call',
@@ -563,7 +566,7 @@ test('claude: an assistant event gives its text and its tool calls, in order, at
 });
 
 test('claude: a call gives the path of the file it acts on and the pattern it searches for', () => {
-  const calls = (block) => claudeHarness.headless.follow(assistant([block]));
+  const calls = (block) => followed(claudeHarness, assistant([block]));
   const call = (tool, fields) => [{ kind: 'call', time: Date.parse(AT), tool, ...NO_CALL, ...fields }];
   assert.deepEqual(calls(toolUse('Read', { file_path: '/work/a.mjs' })), call('Read', { path: '/work/a.mjs' }));
   assert.deepEqual(
@@ -592,13 +595,13 @@ test('claude: a subagent, system, user and result events, empty text and lines o
     '[1]',
     '',
   ]) {
-    assert.deepEqual(claudeHarness.headless.follow(line), [], line);
+    assert.deepEqual(followed(claudeHarness, line), [], line);
   }
 });
 
 test('claude: an event with no timestamp, or one that does not parse, gives no time', () => {
   for (const timestamp of [undefined, 'yesterday', 5]) {
-    const [text] = claudeHarness.headless.follow(assistant([{ type: 'text', text: 'Hello.' }], { timestamp }));
+    const [text] = followed(claudeHarness, assistant([{ type: 'text', text: 'Hello.' }], { timestamp }));
     assert.equal(text.time, undefined, String(timestamp));
   }
 });
@@ -609,24 +612,24 @@ const opencodeCall = (tool, input) =>
   opencodeLine('tool_use', { type: 'tool', tool, state: { status: 'completed', input } });
 
 test('opencode: a text event gives its text, and a tool_use event its call, at the event timestamp', () => {
-  assert.deepEqual(opencodeHarness.headless.follow(opencodeLine('text', { type: 'text', text: 'Done.' })), [
+  assert.deepEqual(followed(opencodeHarness, opencodeLine('text', { type: 'text', text: 'Done.' })), [
     { kind: 'text', time: 1792687180271, text: 'Done.' },
   ]);
   const call = (tool, fields) => [{ kind: 'call', time: 1792687180271, tool, ...NO_CALL, ...fields }];
   assert.deepEqual(
-    opencodeHarness.headless.follow(opencodeCall('shell', { command: 'npm test', description: 'Run the tests' })),
+    followed(opencodeHarness, opencodeCall('shell', { command: 'npm test', description: 'Run the tests' })),
     call('shell', { description: 'Run the tests', command: 'npm test' }),
   );
   assert.deepEqual(
-    opencodeHarness.headless.follow(opencodeCall('read', { path: '/work/a.mjs' })),
+    followed(opencodeHarness, opencodeCall('read', { path: '/work/a.mjs' })),
     call('read', { path: '/work/a.mjs' }),
   );
   assert.deepEqual(
-    opencodeHarness.headless.follow(opencodeCall('grep', { pattern: 'follow', path: '/work' })),
+    followed(opencodeHarness, opencodeCall('grep', { pattern: 'follow', path: '/work' })),
     call('grep', { pattern: 'follow', path: '/work' }),
   );
   assert.deepEqual(
-    opencodeHarness.headless.follow(opencodeCall('task', { description: 'Look around' })),
+    followed(opencodeHarness, opencodeCall('task', { description: 'Look around' })),
     call('task', {}),
   );
 });
@@ -641,7 +644,7 @@ test('opencode: reasoning, step events, a text event with no text and a line of 
     'not json',
     '',
   ]) {
-    assert.deepEqual(opencodeHarness.headless.follow(line), [], line);
+    assert.deepEqual(followed(opencodeHarness, line), [], line);
   }
 });
 
@@ -766,11 +769,11 @@ test('codex: no response with only error items, and no session without thread.st
 });
 
 test('codex: follow gives the text of an agent_message with no time, and nothing for any other line', () => {
-  assert.deepEqual(codexHarness.headless.follow(CODEX_LINES.message('item_1', 'I read the unit.')), [
+  assert.deepEqual(followed(codexHarness, CODEX_LINES.message('item_1', 'I read the unit.')), [
     { kind: 'text', time: undefined, text: 'I read the unit.' },
   ]);
   for (const line of [...FAILED_RUN, CODEX_LINES.completed, CODEX_LINES.message('item_2', '\n'), 'not json', '']) {
-    assert.deepEqual(codexHarness.headless.follow(line), [], line);
+    assert.deepEqual(followed(codexHarness, line), [], line);
   }
 });
 
@@ -996,17 +999,92 @@ test('junie: a step is followed as a call of the tool it names, with its output,
     command: undefined,
   });
   const text = (words) => ({ kind: 'text', time: undefined, text: words });
-  assert.deepEqual(junieHarness.headless.follow(JUNIE_RUN[0]), []);
-  assert.deepEqual(junieHarness.headless.follow(JUNIE_RUN[1]), [call('Run command'), text('ok 1 - passes')]);
-  assert.deepEqual(junieHarness.headless.follow(JUNIE_RUN[2]), [call('Read file')]);
-  assert.deepEqual(junieHarness.headless.follow(JUNIE_RUN[3]), [text('The unit is done.')]);
-  assert.deepEqual(junieHarness.headless.follow('{"type":"step","name":"Run command","output":"\\n\\n"}'), [
+  assert.deepEqual(followed(junieHarness, JUNIE_RUN[0]), []);
+  assert.deepEqual(followed(junieHarness, JUNIE_RUN[1]), [call('Run command'), text('ok 1 - passes')]);
+  assert.deepEqual(followed(junieHarness, JUNIE_RUN[2]), [call('Read file')]);
+  assert.deepEqual(followed(junieHarness, JUNIE_RUN[3]), [text('The unit is done.')]);
+  assert.deepEqual(followed(junieHarness, '{"type":"step","name":"Run command","output":"\\n\\n"}'), [
     call('Run command'),
   ]);
-  assert.deepEqual(junieHarness.headless.follow(JUNIE_NO_LOGIN[1]), []);
+  assert.deepEqual(followed(junieHarness, JUNIE_NO_LOGIN[1]), []);
   for (const line of ['', 'not json', '[]', '{"type":"step"}', '{"type":"other","name":"x"}', JUNIE_NO_LOGIN[0]]) {
-    assert.deepEqual(junieHarness.headless.follow(line), [], line);
+    assert.deepEqual(followed(junieHarness, line), [], line);
   }
+});
+
+// 0158 R1, R4: Junie prints the instant of each line in milliseconds since the epoch.
+
+const junieFollowed = (lines, session, readHome) => {
+  const follow = junieHarness.headless.follower(session, readHome);
+  return lines.flatMap((line) => follow(line));
+};
+const junieLine = (printed) => JSON.stringify(printed);
+
+test('junie: each event has the instant of its line, and none when the line gives none or gives it as text', () => {
+  const instant = 1797023403020;
+  const stepWith = (extra) => junieLine({ type: 'step', name: 'Run command', output: 'ok', ...extra });
+  const [stepCall, stepText] = junieFollowed([stepWith({ timestamp: instant })], undefined, () => undefined);
+  assert.equal(stepCall.time, instant);
+  assert.equal(stepText.time, instant);
+  const resultLine = junieLine({ type: 'result', result: 'Done.', timestamp: 1797023414914 });
+  assert.deepEqual(junieFollowed([resultLine], undefined, () => undefined), [
+    { kind: 'text', time: 1797023414914, text: 'Done.' },
+  ]);
+  for (const line of [stepWith({}), stepWith({ timestamp: String(instant) })]) {
+    const times = junieFollowed([line], undefined, () => undefined).map((event) => event.time);
+    assert.deepEqual(times, [undefined, undefined], line);
+  }
+});
+
+// 0158 R2, R4: a resumed run of Junie prints the lines of the session's earlier tasks before those of its own, each
+// earlier task ending in a TASK RESULT step, or in a system line when it was interrupted.
+
+const TASKS_FILE = `.junie/sessions/${JUNIE_SESSION}/tasks.json`;
+const RESUMED_RUN = [
+  { type: 'session', sessionId: JUNIE_SESSION, timestamp: 1000 },
+  { type: 'step', name: 'cat a.txt', output: 'hello', timestamp: 1001 },
+  { type: 'step', name: 'TASK RESULT', details: 'one', timestamp: 1002 },
+  { type: 'system', message: 'Task was interrupted', timestamp: 1003 },
+  { type: 'step', name: 'wc -c a.txt', output: '6 a.txt', timestamp: 2000 },
+  { type: 'step', name: 'TASK RESULT', details: 'two', output: 'two', timestamp: 2001 },
+  { type: 'result', result: 'two', timestamp: 2002 },
+].map(junieLine);
+
+function readingTasks(contents) {
+  const asked = [];
+  const readHome = (path) => {
+    asked.push(path);
+    return path === TASKS_FILE ? contents : undefined;
+  };
+  return { asked, readHome };
+}
+
+test('junie: a step that continues a session follows its own task alone, as many earlier tasks as tasks.json lists', () => {
+  const { asked, readHome } = readingTasks('[{"id":1},{"id":2}]');
+  const own = junieFollowed(RESUMED_RUN, JUNIE_SESSION, readHome).map((event) =>
+    event.kind === 'call' ? [event.tool, event.time] : [event.text, event.time],
+  );
+  assert.deepEqual(own, [
+    ['wc -c a.txt', 2000],
+    ['6 a.txt', 2000],
+    ['TASK RESULT', 2001],
+    ['two', 2001],
+    ['two', 2002],
+  ]);
+  assert.deepEqual(asked, [TASKS_FILE]);
+});
+
+test('junie: every line is followed when no earlier task is known, and a count too high costs the result nothing', () => {
+  const everything = junieFollowed(RESUMED_RUN, undefined, () => assert.fail('no file is read')).length;
+  assert.equal(everything, 8);
+  for (const contents of [undefined, 'not json', '{}', '[]']) {
+    const { readHome } = readingTasks(contents);
+    assert.equal(junieFollowed(RESUMED_RUN, JUNIE_SESSION, readHome).length, everything, String(contents));
+  }
+  const { readHome } = readingTasks('[{},{},{}]');
+  assert.deepEqual(junieFollowed(RESUMED_RUN, JUNIE_SESSION, readHome), [
+    { kind: 'text', time: 2002, text: 'two' },
+  ]);
 });
 
 test('junie: nothing is refused of any run', () => {
@@ -1098,16 +1176,16 @@ test('agy: a stream with no init first has no conversation, and an output with n
 });
 
 test('agy: follow shows each DONE tool step by its name, each subagent by its type and the final response', () => {
-  const followed = AGY_RUN.flatMap((line) => agyHarness.headless.follow(line));
+  const events = AGY_RUN.flatMap((line) => followed(agyHarness, line));
   assert.deepEqual(
-    followed.map((entry) => (entry.kind === 'call' ? `call ${entry.tool}` : `text ${entry.text}`)),
+    events.map((entry) => (entry.kind === 'call' ? `call ${entry.tool}` : `text ${entry.text}`)),
     ['call run_command', 'call read_file', 'call research', 'call self', 'text The final response.'],
   );
-  assert.deepEqual(agyHarness.headless.follow(AGY_RUN[1]), []);
-  assert.deepEqual(agyHarness.headless.follow(AGY_RUN[5]), []);
-  assert.deepEqual(agyHarness.headless.follow(AGY_RUN[0]), []);
-  assert.deepEqual(agyHarness.headless.follow('not json'), []);
-  assert.deepEqual(agyHarness.headless.follow(agyStep({ step_type: 'checkpoint', state: 'DONE' })), []);
+  assert.deepEqual(followed(agyHarness, AGY_RUN[1]), []);
+  assert.deepEqual(followed(agyHarness, AGY_RUN[5]), []);
+  assert.deepEqual(followed(agyHarness, AGY_RUN[0]), []);
+  assert.deepEqual(followed(agyHarness, 'not json'), []);
+  assert.deepEqual(followed(agyHarness, agyStep({ step_type: 'checkpoint', state: 'DONE' })), []);
 });
 
 test('agy: refused is empty for every run', () => {
