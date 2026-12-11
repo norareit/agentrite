@@ -137,49 +137,49 @@ In `scripts/harnesses/junie.mjs`:
 
 ### The fix
 
-- [ ] In `scripts/agentrite-harness.mjs`, replace `headless.follow` with `headless.follower` in the `Harness` JSDoc,
+- [x] In `scripts/agentrite-harness.mjs`, replace `headless.follow` with `headless.follower` in the `Harness` JSDoc,
   typed as in "The member `headless.follower`", and in `HARNESS_CONTRACT`, with the purpose given under "Files" (R2)
-- [ ] In `scripts/harnesses/claude.mjs`, `opencode.mjs`, `codex.mjs` and `agy.mjs`, replace `follow: followX` with
+- [x] In `scripts/harnesses/claude.mjs`, `opencode.mjs`, `codex.mjs` and `agy.mjs`, replace `follow: followX` with
   `follower: () => followX` (R2)
-- [ ] In `runStep` of `scripts/agentrite.mjs`, make `const followLine = headless.follower(session, readHome)` before
+- [x] In `runStep` of `scripts/agentrite.mjs`, make `const followLine = headless.follower(session, readHome)` before
   `runGrouped`, and have `line` call `followLine(text)`. Add `readHome(path)` beside it, which returns
   `readFileSync(join(homedir(), path), 'utf-8')` and returns `undefined` when that throws (R2)
-- [ ] In `scripts/harnesses/junie.mjs`, give `followJunie` the instant of its line, and change its JSDoc to say that
+- [x] In `scripts/harnesses/junie.mjs`, give `followJunie` the instant of its line, and change its JSDoc to say that
   every event has the line's `timestamp` when the line has one (R1)
-- [ ] In the same module, add `tasksFile`, `earlierTasks`, `isTaskEnd` and `junieFollower` as in "Junie's follower",
+- [x] In the same module, add `tasksFile`, `earlierTasks`, `isTaskEnd` and `junieFollower` as in "Junie's follower",
   each with a JSDoc that says what it takes and gives, and give `follower: junieFollower` in the place of
   `follow: followJunie` (R2)
-- [ ] In the tests, call `harness.headless.follower(undefined, () => undefined)(line)` where they call
+- [x] In the tests, call `harness.headless.follower(undefined, () => undefined)(line)` where they call
   `harness.headless.follow(line)`. In `tests/agentrite-outcome.test.mjs`, do this through a local helper
   `followed(harness, line)` so that each call site stays one call. Do the same at lines 1507 and 1522 of
   `tests/agentrite-orchestrate.test.mjs`. In the member list of `tests/agentrite-harness.test.mjs`, write
   `'headless.follower'` (R2)
-- [ ] Run `npm test`: every test passes
+- [x] Run `npm test`: every test passes
 
 ### The document
 
-- [ ] In `ORCHESTRATOR.md`, in the paragraph on what each harness makes known with `--follow`, say that Junie makes
+- [x] In `ORCHESTRATOR.md`, in the paragraph on what each harness makes known with `--follow`, say that Junie makes
   known each of its steps and its final response at the instant it gives for each. Add that a step of Junie that
   continues a session is followed by its own steps alone, without those Junie prints again of the session's earlier
   tasks, in the terminal and in the followed file alike. In the paragraph on the time, replace "Codex, Junie and
   Antigravity CLI give no instant for a message or a call" with a sentence that names Codex and Antigravity CLI alone
   (R3)
-- [ ] Run `npx agentrite wrap` on `ORCHESTRATOR.md` and on this unit's Markdown files, and check that `ORCHESTRATOR.md`
+- [x] Run `npx agentrite wrap` on `ORCHESTRATOR.md` and on this unit's Markdown files, and check that `ORCHESTRATOR.md`
   holds no line longer than 120 characters outside a table
-- [ ] Run `npm test`: every test passes
+- [x] Run `npm test`: every test passes
 
 ## Verification
 
-- [ ] `npm test` passes at each commit point but the first, where only the new tests of R1 and R2 fail
-- [ ] `grep -rn "headless\.follow\b" scripts tests` finds nothing
-- [ ] `npm run check-changes` passes after the last commit
-- [ ] Each requirement has a task: R1 and R2 under "The fix" and the regression tests, R3 under "The document", and R4
+- [x] `npm test` passes at each commit point but the first, where only the new tests of R1 and R2 fail
+- [x] `grep -rn "headless\.follow\b" scripts tests` finds nothing
+- [x] `npm run check-changes` passes after the last commit
+- [x] Each requirement has a task: R1 and R2 under "The fix" and the regression tests, R3 under "The document", and R4
   under "The regression tests"
 
 ## Commit Points
 
 - [x] `bugfix-0158` The regression tests of Junie's instants and of a resumed session's followed events, with a home of
   the tests' own
-- [ ] `bugfix-0158` Junie's events carry its instants, and a step that continues a session follows its own task alone,
+- [x] `bugfix-0158` Junie's events carry its instants, and a step that continues a session follows its own task alone,
   through the harness member `headless.follower`
-- [ ] `bugfix-0158` `ORCHESTRATOR.md` says that Junie gives an instant and that a resumed step follows its own task
+- [x] `bugfix-0158` `ORCHESTRATOR.md` says that Junie gives an instant and that a resumed step follows its own task

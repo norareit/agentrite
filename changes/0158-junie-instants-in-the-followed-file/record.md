@@ -18,5 +18,12 @@ timestamp: 2026-12-11T15:31:14Z
   session skips as many tasks as Junie's tasks.json of the session lists
 - 2026-12-11T21:17:01Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, began the work. The status is
   `in-progress`
+- 2026-12-11T21:25:51Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, built the fix. At the commit of
+  the tests, `npm test` failed in the new tests and in every existing test that follows a line, since the tests call the
+  new member `headless.follower` the plan renames, and not in the new tests alone as the plan expected. The followed
+  file writes each instant as a UTC time to the second, so the end-to-end test uses instants of whole seconds.
+  `npm test` reports 2921 tests, 2884 pass, 0 fail on the final tree, and `grep -rn 'headless\.follow\b' scripts tests`
+  finds nothing. The end-to-end test and the unit tests were run against a faked Junie and a fake `tasks.json`, not a
+  real Junie
 
 ## Amendments

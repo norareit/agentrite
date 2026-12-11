@@ -262,7 +262,9 @@ agent writes and the tool calls it makes, each once the harness has made it know
 each known as the agent makes it. OpenCode makes a tool call known once the call has ended, so of calls it runs at
 the same time, the one that ended first is printed first. Codex makes known its text messages alone, each once it is
 complete, and no tool call, so a step of Codex is followed by its messages alone. Junie makes known each step it takes
-as a tool call with no label, the output of a step as a text message, and its final response last. Antigravity CLI
+as a tool call with no label, the output of a step as a text message, and its final response last, each at the instant
+Junie gives for it. A step of Junie that continues a session is followed by its own steps alone, without those Junie
+prints again of the session's earlier tasks, in the terminal and in the followed file alike. Antigravity CLI
 makes known each tool step it has finished as a tool call by the name of its tool, each subagent a step starts as a
 call by the subagent's type, and its final response, with no label and no instant for any of them:
 
@@ -281,8 +283,8 @@ it.
 
 The time is the instant the harness gives for the message or the call, or, where it gives none, the instant the command
 learns of it, as `HH:MM:SS` in UTC. No result of a tool call, no reasoning of the agent and no other event of the
-harness is printed, in Claude Code, OpenCode, Codex, Junie and Antigravity CLI alike. Codex, Junie and Antigravity
-CLI give no instant for a message or a call. The end report
+harness is printed, in Claude Code, OpenCode, Codex, Junie and Antigravity CLI alike. Codex and Antigravity CLI
+give no instant for a message or a call. The end report
 stands last, as without the option. The option is chosen when the run starts: a run started without it prints none of
 the messages and tool calls, and one started with it cannot be stopped from printing them. The followed file of each
 step in the run's directory holds them in both cases, as "What .orchestrator holds" gives.
