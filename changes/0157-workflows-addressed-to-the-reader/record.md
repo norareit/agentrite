@@ -41,5 +41,8 @@ timestamp: 2026-12-11T14:41:45Z
   steps that start the planner and the implementer tell the reader to start each with `claude --agent <role>` or to ask
   any Claude Code session to act as it, and the reviewer's step keeps `npx agentrite run reviewer opencode 0007`, since
   the reviewer runs in another harness and model
+- 2026-12-11T15:41:22Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, ran the suites on the final tree
+  `a520af52`: `npm test` reports 2912 passing and none failing, and `npm run check-changes` passes. The unit stays
+  `in-progress` for the review
 
 ## Amendments
