@@ -68,7 +68,7 @@ it.
 
 ## Tasks
 
-- [ ] In `tests/agentrite-complete.test.mjs`, test the parsing (R7):
+- [x] In `tests/agentrite-complete.test.mjs`, test the parsing (R7):
     - `parseCompleteArgs(['0117'])` gives `{ unit: '0117', force: false }`, and the existing case of `changes/0117-x/`
       gives `force: false` too
     - `['0117', '--force']` and `['--force', '0117']` each give `{ unit: '0117', force: true }`
@@ -79,17 +79,17 @@ it.
     - in the list of the command's exits with 2, replace `[['0010', '--force'], 'unknown option: --force']` by
       `[['0010', '--json'], 'unknown option: --json']`, and add `[['0010', '--force', '--force'], '--force was given
       twice']`
-- [ ] In `tests/agentrite-complete.test.mjs`, test `forcedCompletionEntry('2026-12-10T16:07:42Z', 'master')`: it equals
+- [x] In `tests/agentrite-complete.test.mjs`, test `forcedCompletionEntry('2026-12-10T16:07:42Z', 'master')`: it equals
   the line of the example of R4 on one line, ``- 2026-12-10T16:07:42Z [human] set the unit to implemented by force on
   `master`, without the checks of the review. The status is `implemented` `` (R4)
-- [ ] In `tests/agentrite-complete.test.mjs`, add a helper `assertForcedCompleted(given, before, result, branch)`
+- [x] In `tests/agentrite-complete.test.mjs`, add a helper `assertForcedCompleted(given, before, result, branch)`
   beside `assertCompleted`, which asserts what `assertCompleted` asserts but with the entry of `--force`: exit 0, no
   standard error, the line of success naming `branch` and the commit, the status line alone changed to `implemented`,
   one entry after the last of the log matching `- <instant> [human] set the unit to implemented by force on
   \`<branch>\`, without the checks of the review. The status is \`implemented\``, one commit that changes
   `changes/0010-a-feature/record.md` alone with the message `feature-0010 Set the unit to implemented`, or
   `bugfix-0010` for a bug, and a clean working tree (R3, R4, R5)
-- [ ] In `tests/agentrite-complete.test.mjs`, add tests of the command with `--force` (R1, R3, R4, R5, R9):
+- [x] In `tests/agentrite-complete.test.mjs`, add tests of the command with `--force` (R1, R3, R4, R5, R9):
     - a feature with no review in its log, on `master` made as "Approach" says, is set to `implemented` with
       `[UNIT, '--force']`, and the entry names `master`
     - the same with `['--force', UNIT]`
@@ -104,7 +104,7 @@ it.
       `complete wraps the entry within 120 characters for a commit of 40 characters` checks its entry
     - when a hook refuses the commit, the record is put back and the command exits 1, as the test
       `complete puts the record back and exits 1 when a hook refuses the commit` checks without `--force`
-- [ ] In `tests/agentrite-complete.test.mjs`, add the refusals of `--force`, each run with `[unit, '--force']` on
+- [x] In `tests/agentrite-complete.test.mjs`, add the refusals of `--force`, each run with `[unit, '--force']` on
   `master` made as "Approach" says, asserting exit 1, no standard output, one line opening with `agentrite: ` that
   matches the message, and nothing changed, as the loop over `REFUSALS` does (R2, R9, R10):
     - each status of the loop that adds the statuses to `REFUSALS`, `implemented`, `cancelled`, `draft`, `approved`
@@ -118,25 +118,25 @@ it.
     - a detached `HEAD`, with the message
       `no branch is checked out, and a unit is set to implemented by force on the branch checked out`, and a standard
       error that does not hold `on its branch`
-- [ ] In `tests/agentrite-complete.test.mjs`, change the test `complete is listed after cancel in the usage` to look
+- [x] In `tests/agentrite-complete.test.mjs`, change the test `complete is listed after cancel in the usage` to look
   for `agentrite complete <unit> [--force]`, and in `tests/agentrite-init.test.mjs` and `tests/agentrite-run.test.mjs`
   change the line `       agentrite complete <unit>` of the usage to `       agentrite complete <unit> [--force]` (R7)
-- [ ] Run `npm test` and check that the tests added or changed above fail, and only those, and that every test
+- [x] Run `npm test` and check that the tests added or changed above fail, and only those, and that every test
   without `--force` passes. Commit the tests (R6, R9)
-- [ ] In `scripts/agentrite-complete.mjs`, give `COMPLETE_FORM`, `COMPLETE_OPTIONS`, `parseCompleteArgs` and
+- [x] In `scripts/agentrite-complete.mjs`, give `COMPLETE_FORM`, `COMPLETE_OPTIONS`, `parseCompleteArgs` and
   `tokensError` the option as "Approach" says, and update their documentation comments, which say today that the
   command takes no option (R7)
-- [ ] In `scripts/agentrite-complete.mjs`, add `forcedCompletionEntry(instant, branch)` after `completionEntry`, with a
+- [x] In `scripts/agentrite-complete.mjs`, add `forcedCompletionEntry(instant, branch)` after `completionEntry`, with a
   documentation comment in the form of its neighbours (R4)
-- [ ] In `scripts/agentrite.mjs`, import `forcedCompletionEntry`, pass `force` from `complete` to `completeUnit` and
+- [x] In `scripts/agentrite.mjs`, import `forcedCompletionEntry`, pass `force` from `complete` to `completeUnit` and
   choose the text of `branchCommittedOn` by it, and split `completeUnit` into `checkWorkDone` and `reviewedCommit` as
   "Approach" says, so that `completeUnit` orchestrates the steps and nests no deeper than two levels. The
   documentation comment of `complete` says that with `--force` the branch and the review are not checked (R1, R2,
   R3, R5, R6, R10)
-- [ ] Run `npm test` until it passes. Commit the code (R1 to R7, R10)
-- [ ] In `COMMANDS.md`, in the table at the top, change the command of the row of `complete` to
+- [x] Run `npm test` until it passes. Commit the code (R1 to R7, R10)
+- [x] In `COMMANDS.md`, in the table at the top, change the command of the row of `complete` to
   `npx agentrite complete <unit> [--force]`, keeping the columns aligned (R8)
-- [ ] In `COMMANDS.md`, in the section `agentrite complete` (R8):
+- [x] In `COMMANDS.md`, in the section `agentrite complete` (R8):
     - give the synopsis `npx agentrite complete <unit> [--force]`
     - after the paragraph that ends with the line printed on success, add a paragraph on `--force`: that it sets the
       unit to `implemented` on any branch checked out, without the check of the branch and without the checks of the
@@ -154,28 +154,28 @@ it.
     - add the row `--force` to the table of arguments and options: sets the unit to `implemented` on the branch
       checked out without the checks of the branch and of the review, given before or after `<unit>`. Replace the
       sentence `It takes no option.` by nothing, keeping the sentence on the exit statuses
-- [ ] In `CONTRACTS.md`, in C20, say in "Written by, relied on by" that `complete` refuses another branch and takes the
+- [x] In `CONTRACTS.md`, in C20, say in "Written by, relied on by" that `complete` refuses another branch and takes the
   run from it without `--force`, and in "Breaks" that a branch of another form is refused by `complete` without
   `--force`. In C21, say in "Written by, relied on by" and in "Breaks" that `complete` refuses without `--force` (R8)
-- [ ] In `CONTRACTS.md`, find every line number given for `scripts/agentrite-complete.mjs` and `scripts/agentrite.mjs`
+- [x] In `CONTRACTS.md`, find every line number given for `scripts/agentrite-complete.mjs` and `scripts/agentrite.mjs`
   with `grep -n 'agentrite-complete.mjs\|scripts/agentrite.mjs' CONTRACTS.md`, and correct each that the change moved,
   checking it against the function or text it names
-- [ ] Run `npx agentrite wrap` on `COMMANDS.md`, `CONTRACTS.md` and the unit's documents, run `npm test` and
+- [x] Run `npx agentrite wrap` on `COMMANDS.md`, `CONTRACTS.md` and the unit's documents, run `npm test` and
   `npm run check-changes`, and commit the documentation (R8)
 
 ## Verification
 
-- [ ] `npm test` passes
-- [ ] `npm run check-changes` passes
-- [ ] `npx agentrite wrap --check COMMANDS.md CONTRACTS.md changes/0155-complete-a-unit-by-force/*.md` passes
+- [x] `npm test` passes
+- [x] `npm run check-changes` passes
+- [x] `npx agentrite wrap --check COMMANDS.md CONTRACTS.md changes/0155-complete-a-unit-by-force/*.md` passes
 - [ ] In a scratch clone of this repository, on `master` with a unit `in-progress`, its plan ticked and no review,
   `node scripts/agentrite.mjs complete <unit> --force` exits 0 and commits `record.md` alone with the entry of R4, and
   run with no branch checked out it exits 1 with the message of R10
 
 ## Commit Points
 
-- [ ] `feature-0155 Test complete --force`: the tests of the parsing, the entry, the command with `--force` and the
+- [x] `feature-0155 Test complete --force`: the tests of the parsing, the entry, the command with `--force` and the
   usage, which fail for `--force` alone
-- [ ] `feature-0155 Set a unit to implemented by force with complete --force`: `scripts/agentrite-complete.mjs` and
+- [x] `feature-0155 Set a unit to implemented by force with complete --force`: `scripts/agentrite-complete.mjs` and
   `scripts/agentrite.mjs`, with every test passing
-- [ ] `feature-0155 Document complete --force`: `COMMANDS.md` and `CONTRACTS.md`, with the record's entries of the work
+- [x] `feature-0155 Document complete --force`: `COMMANDS.md` and `CONTRACTS.md`, with the record's entries of the work

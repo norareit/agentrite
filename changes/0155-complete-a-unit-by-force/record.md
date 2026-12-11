@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: approved
+status: in-progress
 timestamp: 2026-12-10T16:09:14Z
 ---
 
@@ -43,5 +43,15 @@ timestamp: 2026-12-10T16:09:14Z
   unit's branch at `8e5a1330`. The checks `--force` keeps and those it skips are split into functions that both paths of
   `completeUnit` share, the tests come first in a commit of their own, and `CONTRACTS.md` gets C20, C21 and the line
   numbers of the two scripts that the change moves. Every requirement R1 to R10 has a task. The status stays `approved`
+- 2026-12-11T00:16:44Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, began the work. The status is
+  `in-progress`
+- 2026-12-11T00:24:48Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, built the unit by its plan in
+  three commits: the tests (`feature-0155 Test complete --force`, which failed on the missing export alone), the code
+  and the documents. The tests of `--force` for the parsing, the entry, the command on `master` and on the unit's
+  branch, the kept refusals and the missing branch are in `tests/agentrite-complete.test.mjs`
+- 2026-12-11T00:24:48Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, on the final tree, `npm test`
+  reports 2835 passing and 0 failing, and `npm run check-changes` passes. The Verification item that runs the command in
+  a scratch clone was not run apart from the tests, which run the command in a temporary repository on `master` and with
+  a detached `HEAD`. The status is `in-progress`
 
 ## Amendments

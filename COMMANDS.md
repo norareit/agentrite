@@ -15,7 +15,7 @@ takes.
 | `npx agentrite log <unit> --author <author> [--role <role>] --text <text> (--message <subject> \| --no-commit)`                                               | Writes an entry of `## Log` in a unit's `record.md`            | [agentrite log](#agentrite-log)                 |
 | `npx agentrite approve <unit>`                                                                                                                                | Approves a unit and commits its `record.md` under the lock     | [agentrite approve](#agentrite-approve)         |
 | `npx agentrite cancel <unit> --reason <text> [--by <unit>]`                                                                                                   | Cancels a unit and commits its `record.md` under the lock      | [agentrite cancel](#agentrite-cancel)           |
-| `npx agentrite complete <unit>`                                                                                                                               | Sets a unit implemented, committing `record.md` under the lock | [agentrite complete](#agentrite-complete)       |
+| `npx agentrite complete <unit> [--force]`                                                                                                                     | Sets a unit implemented, committing `record.md` under the lock | [agentrite complete](#agentrite-complete)       |
 | `npx agentrite run <role> <harness> <unit> [--prompt <text>] [--model <id>] [--effort <level>] [--headless] [--skip-permissions] [-- <harness arguments...>]` | Starts a harness as one of the roles, for one unit             | [agentrite run](#agentrite-run)                 |
 | `npx agentrite orchestrate <unit> [--definition <file>] [--resume [--prompt <text>]] [--rounds <name>=<count>] [--skip-permissions] [--follow]`               | Takes an approved unit through its roles                       | [agentrite orchestrate](#agentrite-orchestrate) |
 | `npx agentrite runs [<number>] [--limit <count>] [--json]`                                                                                                    | Lists the runs of the orchestrator and their state             | [agentrite runs](#agentrite-runs)               |
@@ -701,7 +701,7 @@ says.
 ## agentrite complete
 
 ```sh
-npx agentrite complete <unit>
+npx agentrite complete <unit> [--force]
 ```
 
 Sets a unit to `implemented`, from the project root, on the unit's branch or on a variant's branch of the unit, when
@@ -782,6 +782,19 @@ instant the command runs, in UTC, and the commit of the last review as that revi
 
 The entry names the human whoever runs the command, and names no variant.
 
+With `--force`, the command sets the unit to `implemented` on any branch checked out, without the check of the branch
+and without the checks of the reviews, the proposed declines and the decisions of the run, so that the human sets a
+unit they judge done. It still refuses as the list of refusals below says, but for the refusals that the list names as
+made without `--force` alone. Its entry is an entry of `[human]` that says the unit was set to `implemented` by force,
+names the branch checked out and says that the checks of the review were not made, wrapped the same way, and it takes
+the place of the entry of the review. The commit, its message, the hooks, the lock and the line printed are those
+without it:
+
+```text
+- 2026-12-10T16:07:42Z [human] set the unit to implemented by force on `master`, without the checks of the review.
+  The status is `implemented`
+```
+
 It then commits `record.md` alone, on the branch checked out, with the message `feature-<number> Set the unit to
 implemented`, `bugfix-<number> Set the unit to implemented` or `task-<number> Set the unit to implemented`, by the kind
 of the unit and the four digits of its directory. Whatever else the working tree or the index holds is left as it was,
@@ -810,8 +823,8 @@ for the first of these that holds, in this order:
 * `changes/` holds no directory for the unit, or more than one for its digits
 * the unit's `record.md` is missing, or has no `status` field, no `kind` field or no `## Log` heading, or gives a kind
   that is not `feature`, `bug` or `task`. The message names the file and what is wrong
-* the branch checked out is neither the unit's branch nor a variant's branch of it. The message names the branch
-  checked out and the unit's branch, and says that a unit is set to `implemented` on its branch
+* without `--force`, the branch checked out is neither the unit's branch nor a variant's branch of it. The message
+  names the branch checked out and the unit's branch, and says that a unit is set to `implemented` on its branch
 * the unit's status is not `in-progress`. For `implemented`, the message says that the unit is implemented already on
   the branch checked out, and that a later correction is an amendment or a new unit that names it in `supersedes`. For
   `cancelled`, that a cancelled unit is never set back, and that taking it up again is a new unit that names it in
@@ -855,13 +868,17 @@ for the first of these that holds, in this order:
 * an entry of the human's decision of the run that decides a finding `to be fixed` stands after the last review. The
   message names it, and says that the fix is reviewed first
 
-With no `<unit>`, a second one, or an option, it prints what is wrong, then its usage, and exits 2.
+The refusals from the one for the run having no review to the end of the list are made without `--force` alone.
 
-| Argument or option | What it is                                                                                          |
-|--------------------|-----------------------------------------------------------------------------------------------------|
-| `<unit>`           | A directory of `changes/`, by its name, with or without `changes/` before it, or by its four digits |
+With no `<unit>`, a second one, a second `--force`, a value given to `--force`, or any other option, it prints what is
+wrong, then its usage, and exits 2.
 
-It takes no option. It exits with `0`, `1` when it refuses or fails, and `2` for a wrong argument, as
+| Argument or option | What it is                                                                                                                            |
+|--------------------|---------------------------------------------------------------------------------------------------------------------------------------|
+| `<unit>`           | A directory of `changes/`, by its name, with or without `changes/` before it, or by its four digits                                   |
+| `--force`          | Sets the unit to `implemented` on the branch checked out without the checks of the branch and of the review, before or after `<unit>` |
+
+It exits with `0`, `1` when it refuses or fails, and `2` for a wrong argument, as
 [Exit statuses](#exit-statuses) says.
 
 ## agentrite run

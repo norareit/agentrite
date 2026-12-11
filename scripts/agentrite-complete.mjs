@@ -12,8 +12,8 @@ export const COMPLETE_FORM = 'usage: agentrite complete <unit> [--force]';
 const COMPLETE_OPTIONS = /** @type {const} */ ({ force: { type: 'boolean' } });
 
 /**
- * What `complete` is given: the unit, as it was given, and whether `--force` was. Throws the line that says what is wrong, a line feed and the
- * form, for the entry point to print and exit 2 with.
+ * What `complete` is given: the unit, as it was given, and whether `--force` was. Throws the line that says what is
+ * wrong, a line feed and the form, for the entry point to print and exit 2 with.
  *
  * @param {string[]} args
  * @returns {{ unit: string, force: boolean }}
@@ -336,7 +336,8 @@ export function forcedCompletionEntry(instant, branch) {
  */
 export function completionEntry(instant, commit) {
   return (
-    `- ${instant} [human] set the unit to implemented, on the review at \`${commit}\`. ` + 'The status is `implemented`'
+    `- ${instant} [human] set the unit to implemented, on the review at \`${commit}\`. ` +
+    'The status is `implemented`'
   );
 }
 

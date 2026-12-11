@@ -33,7 +33,13 @@ import {
   instructionsList,
   readProjectFile,
 } from './agentrite-instructions.mjs';
-import { APPROVE_FORM, approvalMessage, approvedLine, approvedRecord, parseApproveArgs } from './agentrite-approve.mjs';
+import {
+  APPROVE_FORM,
+  approvalMessage,
+  approvedLine,
+  approvedRecord,
+  parseApproveArgs,
+} from './agentrite-approve.mjs';
 import {
   CANCEL_FORM,
   cancelledLine,
@@ -592,7 +598,7 @@ export function agentsNotice(agents) {
   const names = AGENTS_SECTIONS.map((heading) => heading.replace(/^#+ /, ''));
   const sections = AGENTS_SECTIONS.map((heading) => sectionOf(agents, heading));
   return (
-    "AGENTS.md exists and was left as it is. For the kit's instructions to reach an agent, it must hold the\n" +
+    'AGENTS.md exists and was left as it is. For the kit\'s instructions to reach an agent, it must hold the\n' +
     `sections ${names.slice(0, -1).join(', ')} and ${names.at(-1)}, as below. Paste in any it lacks:\n\n` +
     `${sections.join('\n\n')}\n`
   );
@@ -1214,11 +1220,7 @@ function refresh(root) {
   }
   if (!hasProcess) return status;
   const hookNotices = refreshHooks(root);
-  removeStaleWrappers(
-    root,
-    harnesses,
-    roles.map((role) => role.name),
-  );
+  removeStaleWrappers(root, harnesses, roles.map((role) => role.name));
   for (const notice of [...instructionNotices(root, harnesses, standards), ...hookNotices]) {
     console.log(`\n${notice}`);
   }
@@ -1356,10 +1358,7 @@ function units(root, parsed) {
     parsed.number === undefined ? directories : directories.filter((name) => name.startsWith(`${parsed.number}-`));
   if (parsed.number !== undefined && named.length === 0) throw new Error(`changes/ holds no unit ${parsed.number}`);
 
-  const selection = selectUnits(
-    named.map((directory) => readUnit(root, directory)),
-    parsed,
-  );
+  const selection = selectUnits(named.map((directory) => readUnit(root, directory)), parsed);
   process.stdout.write(parsed.json ? unitsJson(selection) : unitsListing(selection, parsed));
   return 0;
 }
@@ -2008,7 +2007,8 @@ function checkWrapper(root, roles, harness, role) {
   const wrapper = plannedFiles([harness], roles).find((file) => basename(file.path) === `${role}${extension}`);
   if (wrapper === undefined) throw new Error(`the kit writes no wrapper of ${role} for ${harness}`);
   const absolute = resolve(root, wrapper.path);
-  const remedy = `Run: npx agentrite refresh, which writes the wrappers of the harnesses that ${SETTINGS_FILE} names`;
+  const remedy =
+    `Run: npx agentrite refresh, which writes the wrappers of the harnesses that ${SETTINGS_FILE} names`;
   if (kindOf(absolute) !== 'file') throw new Error(`the project has no file ${wrapper.path}. ${remedy}`);
   const existing = readFileSync(absolute, 'utf-8');
   if (existing !== wrapper.refreshed(existing, wrapper.content)) {
