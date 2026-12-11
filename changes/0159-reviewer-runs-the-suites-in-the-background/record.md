@@ -37,5 +37,9 @@ timestamp: 2026-12-11T15:46:02Z
   beside them, and fixing that needs a rewrite of commits that exist, which `AGENTS.md` forbids unless the human asks
   for it. The files and entries are all present
 - 2026-12-11T16:36:42Z [human] decided the proposed decline of `P2`: declined
+- 2026-12-11T16:39:25Z [Junie, openai/gpt-6.2-sol] as the reviewer, reviewed the unit at `faa66757` as a delta review
+  from `0f167873`. Returned no findings. Blocking findings: none. The findings are in
+  `.reviews/0159-reviewer-runs-the-suites-in-the-background/review-2026-12-11T163904Z-openai-gpt-6.2-sol.md`. Did not
+  verify harness behavior with the new instruction.
 
 ## Amendments
