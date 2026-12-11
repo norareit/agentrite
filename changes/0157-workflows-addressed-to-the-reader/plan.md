@@ -173,29 +173,29 @@ keeps `npx agentrite run reviewer opencode 0007`, since the reviewer runs in ano
 
 ### The row of `AGENTS.md`
 
-- [ ] Change the third cell of the row of `WORKFLOWS.md` in "The documents" of `AGENTS.md` to "The table of the ways,
+- [x] Change the third cell of the row of `WORKFLOWS.md` in "The documents" of `AGENTS.md` to "The table of the ways,
   the exceptions to how the ways combine, a section per way with when to use it, what to set up and its steps, and the
   section of combinations", keeping the question, and pad the third column of every row of the table to the width of
   its widest cell (R6)
-- [ ] Since `AGENTS.md` is in scope of "The length of the kit's instructions", check the rewording against the text
+- [x] Since `AGENTS.md` is in scope of "The length of the kit's instructions", check the rewording against the text
   as commit `f44aa645` of unit 0126 wrote it, which `git log -S "the table of how they combine" -- AGENTS.md` finds,
   and against R2 and R3 of unit 0126 and R2, R3 and R8 of unit 0157, and log in `record.md` the units and commit
   checked against (R6)
-- [ ] Log in `record.md` the reading of R4 that the approach gives, in one line (R4)
+- [x] Log in `record.md` the reading of R4 that the approach gives, in one line (R4)
 
 ## Verification
 
-- [ ] `npm test` passes, the tests of `tests/workflows-document.test.mjs` and `tests/package-documents.test.mjs` among
+- [x] `npm test` passes, the tests of `tests/workflows-document.test.mjs` and `tests/package-documents.test.mjs` among
   them, and `tests/document-links.test.mjs`, which judges the links of `WORKFLOWS.md`
-- [ ] `grep -n '^|' WORKFLOWS.md` shows only the table of the ways
-- [ ] `grep -n 'Combines with\|What it gives you\|What the project sets up\|One unit, from approval' WORKFLOWS.md`
+- [x] `grep -n '^|' WORKFLOWS.md` shows only the table of the ways
+- [x] `grep -n 'Combines with\|What it gives you\|What the project sets up\|One unit, from approval' WORKFLOWS.md`
   shows nothing
-- [ ] `grep -n '"harness": "claude", "model": "claude-opus-5-5", "effort": "high"' WORKFLOWS.md ORCHESTRATOR.md`
+- [x] `grep -n '"harness": "claude", "model": "claude-opus-5-5", "effort": "high"' WORKFLOWS.md ORCHESTRATOR.md`
   shows nothing, and `grep -n 'review-merger.*claude-opus-5-5' WORKFLOWS.md ORCHESTRATOR.md` shows the four steps of
   the review-merger unchanged
-- [ ] The script of R5 in the scratchpad reports no command block and no link target lost
-- [ ] `npx agentrite wrap` leaves `WORKFLOWS.md`, `plan.md` and `record.md` unchanged
-- [ ] `npm run check-changes` passes
+- [x] The script of R5 in the scratchpad reports no command block and no link target lost
+- [x] `npx agentrite wrap` leaves `WORKFLOWS.md`, `plan.md` and `record.md` unchanged
+- [x] `npm run check-changes` passes
 
 ## Commit Points
 
@@ -205,5 +205,5 @@ keeps `npx agentrite run reviewer opencode 0007`, since the reviewer runs in ano
   `ORCHESTRATOR.md`
 - [x] `feature-0157 Address WORKFLOWS.md to the reader`: the title, "How the ways combine", the subheadings and the
   wording of `WORKFLOWS.md`, with the log entry of the check of R5
-- [ ] `feature-0157 Describe WORKFLOWS.md by its new form in AGENTS.md`: the row of `AGENTS.md`, with its log entries
+- [x] `feature-0157 Describe WORKFLOWS.md by its new form in AGENTS.md`: the row of `AGENTS.md`, with its log entries
   and that of the reading of R4

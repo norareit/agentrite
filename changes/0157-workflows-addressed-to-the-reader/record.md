@@ -32,5 +32,14 @@ timestamp: 2026-12-11T14:41:45Z
   but for the three lines of the reviewer of R9, and the only link target lost is `#how-the-ways-combine`, which only
   the removed `Combines with` of the base flow used, its heading being kept. `npm test` reports 2912 passing and none
   failing
+- 2026-12-11T15:39:51Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, checked the new row of
+  `WORKFLOWS.md` in `AGENTS.md` against commit `f44aa645` of unit 0126, which wrote it, against R2 and R3 of unit 0126
+  and against R2, R3 and R8 of this unit: it keeps the question and the table of the ways and the section of
+  combinations, and names the exceptions, when to use it, what to set up and the steps in place of the table of how they
+  combine and the four parts
+- 2026-12-11T15:39:51Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, read R4 as the approach says: the
+  steps that start the planner and the implementer tell the reader to start each with `claude --agent <role>` or to ask
+  any Claude Code session to act as it, and the reviewer's step keeps `npx agentrite run reviewer opencode 0007`, since
+  the reviewer runs in another harness and model
 
 ## Amendments
