@@ -133,5 +133,11 @@ timestamp: 2026-12-10T16:09:14Z
   delta review from `06eb25c7`. Returned `P2`, `P3`, `P4` and `P5`. The findings are in
   `.reviews/0155-complete-a-unit-by-force/review-2026-12-11T010756Z-google-gemini-4-neon.md`. Did not verify the 37
   Docker-dependent tests skipped in the sandbox
+- 2026-12-11T01:09:36Z [Claude Code, anthropic/claude-sonnet-5-5] as the review-merger, merged the reviews of the unit
+  at `042a3e72` into one. Returned `P2`, `P3`, `P4`, `P5` and `C4`. Blocking findings: `C4`. The merged review is
+  `.reviews/0155-complete-a-unit-by-force/merged-2026-12-11T010936Z-anthropic-claude-sonnet-5-5.md`, of the source
+  reviews `review-2026-12-11T010515Z-openai-gpt-6.2-sol.md`, `review-2026-12-11T010451Z-openai-gpt-6.2-sol.md`,
+  `review-2026-12-11T010526Z-anthropic-claude-fable-5-2.md`, `review-2026-12-11T010511Z-google-gemini-4-neon-high.md`
+  and `review-2026-12-11T010756Z-google-gemini-4-neon.md`. None was left out
 
 ## Amendments
