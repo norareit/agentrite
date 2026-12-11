@@ -62,27 +62,27 @@ commands under "Verification".
 
 ## Verification
 
-- [ ] `git diff --numstat 5b2d7fa1 -- roles/reviewer.md` prints `0` as the count of removed lines, the second field
+- [x] `git diff --numstat 5b2d7fa1 -- roles/reviewer.md` prints `0` as the count of removed lines, the second field
   (R3)
-- [ ] `git diff --exit-code 5b2d7fa1 -- process.md standards.md roles/implementer.md roles/planner.md
+- [x] `git diff --exit-code 5b2d7fa1 -- process.md standards.md roles/implementer.md roles/planner.md
   roles/specifier.md roles/review-merger.md extra-roles tests/fixtures`, run as one line, exits 0 (R3)
-- [ ] `grep -c 'whether or not the record claims they passed' roles/reviewer.md` prints `1`, and
+- [x] `grep -c 'whether or not the record claims they passed' roles/reviewer.md` prints `1`, and
   `grep -c 'You change nothing under review' roles/reviewer.md` prints the same count as on `5b2d7fa1` (R3)
-- [ ] `grep -n 'in the background' roles/reviewer.md` shows the added paragraph in "What you read", before the
+- [x] `grep -n 'in the background' roles/reviewer.md` shows the added paragraph in "What you read", before the
   paragraph that opens "**You change nothing under review.**" (R1, R2)
-- [ ] `npx agentrite wrap --check roles/reviewer.md changes/0159-reviewer-runs-the-suites-in-the-background/plan.md
+- [x] `npx agentrite wrap --check roles/reviewer.md changes/0159-reviewer-runs-the-suites-in-the-background/plan.md
   changes/0159-reviewer-runs-the-suites-in-the-background/record.md`, run as one line, exits 0 (R1, R2)
-- [ ] `git diff 5b2d7fa1 -- roles changes/0159-reviewer-runs-the-suites-in-the-background | grep '^+' |
+- [x] `git diff 5b2d7fa1 -- roles changes/0159-reviewer-runs-the-suites-in-the-background | grep '^+' |
   LC_ALL=C grep -c $'\xe2\x80\x94'`, run as one line, prints 0, which is the count of em dashes added (R1, R2)
-- [ ] `npm test` passes (R3)
-- [ ] `npm run check-changes` exits 0, on the committed work (R1, R2, R3)
+- [x] `npm test` passes (R3)
+- [x] `npm run check-changes` exits 0, on the committed work (R1, R2, R3)
 
 ## Commit Points
 
 The unit schedules no planned tests, as "Approach" says, so it has no commit point of them.
 
-- [ ] `feature-0159 Plan the paragraph of the reviewer on the suites`, with `plan.md` and the entry of `record.md`
+- [x] `feature-0159 Plan the paragraph of the reviewer on the suites`, with `plan.md` and the entry of `record.md`
   that the plan is written
-- [ ] `feature-0159 Have the reviewer run the suites in the background`, with `roles/reviewer.md` and the entry of
+- [x] `feature-0159 Have the reviewer run the suites in the background`, with `roles/reviewer.md` and the entry of
   `record.md` on the work
-- [ ] `feature-0159 Record the checks of the finished work`, with `plan.md` and `record.md`
+- [x] `feature-0159 Record the checks of the finished work`, with `plan.md` and `record.md`

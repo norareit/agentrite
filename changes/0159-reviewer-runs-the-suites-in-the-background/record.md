@@ -41,5 +41,9 @@ timestamp: 2026-12-11T15:46:02Z
   from `0f167873`. Returned no findings. Blocking findings: none. The findings are in
   `.reviews/0159-reviewer-runs-the-suites-in-the-background/review-2026-12-11T163904Z-openai-gpt-6.2-sol.md`. Did not
   verify harness behavior with the new instruction.
+- 2026-12-11T17:12:57Z [Claude Code, anthropic/claude-opus-5-5] ticked the boxes of "Verification" and "Commit Points"
+  of `plan.md`, which the implementer had left open. On `f08159c9` every check of "Verification" holds: `npm test`
+  reports 2916 tests, 2912 passed, 0 failed and 4 skipped, and `npm run check-changes` exits 0. The three commits of
+  "Commit Points" are `7c509900`, `58ff4b5e` and `0f167873`
 
 ## Amendments
