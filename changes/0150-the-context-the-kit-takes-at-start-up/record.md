@@ -49,3 +49,8 @@ timestamp: 2026-12-10T12:43:33Z
   delta spec review: the note on Codex and Antigravity CLI names their main sessions started in a role as counted under
   no role, and their subagents count under the role the harness records. The status stays `draft`
 - 2026-12-10T14:06:34Z [human] approved the spec. The status is `approved`
+- 2026-12-11T10:41:30Z [Claude Code, anthropic/claude-opus-5-5] as the planner, wrote `plan.md` against the tree of the
+  unit's branch. Read two things the spec leaves to the build as the only workable ones: without `--since` the command
+  prints no observed data and says that `--since` gives it, since requirement 6 takes the time as given and names no
+  default, and the fresh `AGENTS.md` of a harness is filled for a project of that one harness, so that a harness's
+  figure does not move when another is added to the kit. The status stays `approved`
