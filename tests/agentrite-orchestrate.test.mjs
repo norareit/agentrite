@@ -1488,6 +1488,9 @@ test('callText gives the tool and its label after a space, or the tool alone for
   assert.equal(callText(call(NO_LABEL)), 'Bash');
 });
 
+// What a harness's follower makes of one line, for a step that starts a session and reads no file of the home.
+const followed = (harness, line) => harness.headless.follower(undefined, () => undefined)(line);
+
 test('a call with a pattern of two lines is printed on one line, in each harness', () => {
   const claude = JSON.stringify({
     type: 'assistant',
@@ -1505,14 +1508,10 @@ test('a call with a pattern of two lines is printed on one line, in each harness
     ['opencode', opencode, 'grep'],
   ]) {
     /** @type {string[]} */ const written = [];
-    const follow = harnessNamed(harness).headless.follower(undefined, () => undefined);
-    followPrinter((text) => written.push(text))(timedItems(follow(line), Date.now));
+    followPrinter((text) => written.push(text))(timedItems(followed(harnessNamed(harness), line), Date.now));
     assert.equal(written.join(''), `${dim(`14:03:27 → ${tool} first\\nsecond`)}\n`, harness);
   }
 });
-
-// What a harness's follower makes of one line, for a step that starts a session and reads no file of the home.
-const followed = (harness, line) => harness.headless.follower(undefined, () => undefined)(line);
 
 test('a call of Junie is printed at the instant Junie gives for it', () => {
   const line = JSON.stringify({ type: 'step', name: 'Read file', timestamp: Date.UTC(2026, 9, 22, 14, 3, 27) });

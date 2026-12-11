@@ -95,5 +95,11 @@ timestamp: 2026-12-11T15:31:14Z
   `review-2026-12-11T214915Z-google-gemini-4-neon-high.md`, `review-2026-12-11T214931Z-anthropic-claude-fable-5-2.md`,
   `review-2026-12-11T214936Z-openai-gpt-6.2-sol.md` and `review-2026-12-11T215035Z-google-gemini-4-neon.md`. No source
   review was left out
+- 2026-12-11T21:53:48Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, accepted by the definition of the
+  orchestrator the findings `P1`, `P3` and `P4` of the merged review of round 2, and applied them. `P1`: the checked
+  task and verification line of `plan.md` now say that the existing tests that call the renamed member fail at the
+  tests-only commit too. `P3`: the `followed` helper stands above the printer test, which uses it. `P4`: the plan
+  describes the four-entry history of the fallback test and the stream of the fixture as it is. `npm test` reports 2921
+  tests, 2884 pass, 0 fail
 
 ## Amendments
