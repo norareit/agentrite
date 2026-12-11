@@ -168,7 +168,7 @@ it.
 - [x] `npm test` passes
 - [x] `npm run check-changes` passes
 - [x] `npx agentrite wrap --check COMMANDS.md CONTRACTS.md changes/0155-complete-a-unit-by-force/*.md` passes
-- [ ] In a scratch clone of this repository, on `master` with a unit `in-progress`, its plan ticked and no review,
+- [x] In a scratch clone of this repository, on `master` with a unit `in-progress`, its plan ticked and no review,
   `node scripts/agentrite.mjs complete <unit> --force` exits 0 and commits `record.md` alone with the entry of R4, and
   run with no branch checked out it exits 1 with the message of R10
 

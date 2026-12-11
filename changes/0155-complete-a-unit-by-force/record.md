@@ -82,5 +82,31 @@ timestamp: 2026-12-10T16:09:14Z
   reviews `review-2026-12-11T003037Z-openai-gpt-6.2-sol.md`, `review-2026-12-11T003011Z-google-gemini-4-neon-high.md`,
   `review-2026-12-11T003042Z-openai-gpt-6.2-sol.md`, `review-2026-12-11T003109Z-anthropic-claude-fable-5-2.md` and
   `review-2026-12-11T003521Z-google-gemini-4-neon.md`. None was left out
+- 2026-12-11T00:40:25Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, as accepted by the definition of
+  the orchestrator, applied `S1`, `P1`, `P3`, `P4`, `P5`, `P6`, `C1`, `C2` and `C3` of the merged review. S1:
+  `COMMANDS.md` now says the no-branch message names the force wording and the old-format review refusal is made without
+  `--force`. P1: ran the scratch clone on a scratch branch off the unit's commits with the plan ticked:
+  `complete 0155 --force` exited 0 and committed `record.md` alone with the entry naming `scratch`, and with a detached
+  `HEAD` it exited 1 with the message of R10. The box is ticked. P3: the line range of C25 is 2777 to 2781, found by the
+  content of the original lines. P4: the bug-plan and detached `HEAD` refusal tests assert empty standard output, one
+  `agentrite: ` line and the unchanged state. P5: the `--force` paragraph of `COMMANDS.md` now stands after the line
+  printed on success. P6: the two reformatted tests are put back. C1: `assertForcedCompleted` calls `assertCompleted`
+  with the pattern of its entry. C2: the test context is named `testContext`. C3: `completeUnit` tests `force` once,
+  through `checkedBranchRun`. `P2` and `P4`'s remark on the test-first commit need no change: the import failure of
+  `56f4003d` loaded no test of the file, so the tests failed together
+- 2026-12-11T00:40:25Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, proposed to decline `S2`: the trim
+  of the branch name is that of `checkedOutBranch`, which every command that names the branch uses, and a branch whose
+  name ends in a no-break space is outside the usage the spec supports. The fix would change a function shared with
+  other commands, which the unit does not ask for
+- 2026-12-11T00:40:25Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, proposed to decline `S3`: R4 fixes
+  the form of the entry, with the branch in one pair of backticks, and a backtick in a branch name is outside the usage
+  the spec supports. Escaping it would change the form the spec and `COMMANDS.md` give
+- 2026-12-11T00:40:25Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, proposed to decline `P7`: the tree
+  needs no change, and rewriting the two commits is for the human to ask for, as `AGENTS.md` forbids a rewrite of a
+  commit that exists unasked. The reformatted lines were put back in the later commit, and the code commits that follow
+  keep the diff to the lines of the unit
+- 2026-12-11T00:41:52Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, on the final tree after these
+  changes, `npm test` reports 2835 passing and 0 failing, and `npm run check-changes` passes. The status is
+  `in-progress`
 
 ## Amendments
