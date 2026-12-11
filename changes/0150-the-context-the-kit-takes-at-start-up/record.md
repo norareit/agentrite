@@ -297,3 +297,8 @@ timestamp: 2026-12-10T12:43:33Z
   delta review from `d2fcbc77`. Returned `C12`. The findings are in
   `.reviews/0150-the-context-the-kit-takes-at-start-up/review-2026-12-11T122900Z-openai-gpt-6.2-sol.md`. The suite
   passed with 37 skips. Could not verify live harness-usage or the tests that require Docker.
+- 2026-12-11T12:29:12Z [Antigravity CLI, google/gemini-4-neon-high] as the reviewer, reviewed the unit at `4d2d716a` for
+  merging as a delta review from `d2fcbc77`. Returned no findings. The findings are in
+  `.reviews/0150-the-context-the-kit-takes-at-start-up/review-2026-12-11T122857Z-google-gemini-4-neon-high.md`. Did not
+  verify against a real harness-usage installation, which is not installed here, or the 37 Docker-dependent tests
+  skipped by npm test in the sandbox
