@@ -29,5 +29,10 @@ timestamp: 2026-12-10T16:09:14Z
   `30adfa55` as a delta spec review from `60dcca43`. Returned `F7` and `F8` in
   `.reviews/0155-complete-a-unit-by-force/spec-review-2026-12-11T000819Z-openai-gpt-6.2-sol.md`. The original request
   was available through the specifier’s entry.
+- 2026-12-11T00:11:24Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, revised the spec on the two findings
+  of the delta spec review. F7: the decision on the usage supported asks for an exception of its own only for earlier
+  work on a branch that is neither the unit's branch nor a variant's branch of it. F8: R10 and the decision on a missing
+  branch now say that the message with `--force` does not say that a unit is set to implemented on its branch, since the
+  message without it names no branch. The status stays `draft`
 
 ## Amendments

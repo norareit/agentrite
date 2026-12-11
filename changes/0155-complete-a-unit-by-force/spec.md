@@ -51,7 +51,8 @@ judge it done.
    requirement 2 for a status that is not `in-progress`, for a feature with a task not ticked and for a bug with a task
    not ticked, and the refusal of requirement 10
 10. With `--force`, the command refuses when no branch is checked out, and its message says that no branch is checked
-    out and that a unit is set to implemented by force on the branch checked out, without naming the unit's branch
+    out and that a unit is set to implemented by force on the branch checked out, and not that it is set to
+    implemented on its branch
 
 ## Decisions
 
@@ -66,13 +67,13 @@ judge it done.
   human judges its work done, on the branch checked out and from what is committed there. The entry of `--force`
   attests to that judgement and records the exception for its own commit alone: that the unit was set to
   `implemented` without the checks of the review, on a branch that may not be the unit's. It says nothing of where
-  the earlier work of the unit was done. Work done after the approval on another branch than the unit's is an
-  exception the human records in `## Log` on its own, as was done for unit 0154. The command cannot see where the
-  earlier work was done, so an entry that claimed to cover it would claim what nobody checked. An entry covering all
-  the earlier work on the branch was rejected for that reason
+  the earlier work of the unit was done. Work done after the approval on a branch that is neither the unit's branch
+  nor a variant's branch of it is an exception the human records in `## Log` on its own, as was done for unit 0154.
+  The command cannot see where the earlier work was done, so an entry that claimed to cover it would claim what
+  nobody checked. An entry covering all the earlier work on the branch was rejected for that reason
 - With no branch checked out, `--force` refuses rather than commit there, since a commit made with no branch checked
-  out is reached by no branch and easily lost. Its message does not name the unit's branch, as the message without
-  `--force` does, since with `--force` any branch will do
+  out is reached by no branch and easily lost. Its message does not say that a unit is set to implemented on its
+  branch, as the message without `--force` does, since with `--force` any branch will do
 - The entry written by `--force` says so and names the branch, so that `record.md` records the exception to the rule
   of `process.md` for `implemented` and the rule of where work after the approval is done. A reviewer then finds the
   exception recorded, which `process.md` asks for before a broken rule stops counting as a blocking finding. No text
