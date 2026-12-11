@@ -25,5 +25,9 @@ timestamp: 2026-12-10T16:09:14Z
   checked out whose message does not name the unit's branch, and a decision on it. F5: R8 adds C20 and C21 of
   `CONTRACTS.md`. F6: corrected the fallback of BTR1, since `log` writes no front matter. Added the new requirement as
   R10 so that the numbers the review names keep their meaning. The status stays `draft`
+- 2026-12-11T00:08:44Z [OpenCode, openai/gpt-6.2-sol] as the spec-reviewer, reviewed `spec.md` and `record.md` at
+  `30adfa55` as a delta spec review from `60dcca43`. Returned `F7` and `F8` in
+  `.reviews/0155-complete-a-unit-by-force/spec-review-2026-12-11T000819Z-openai-gpt-6.2-sol.md`. The original request
+  was available through the specifier’s entry.
 
 ## Amendments
