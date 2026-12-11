@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: in-progress
+status: implemented
 timestamp: 2026-12-10T12:43:33Z
 ---
 
@@ -325,3 +325,5 @@ timestamp: 2026-12-10T12:43:33Z
   `node startup-context.mjs v9.1.0 --since 2026-12-01T00:00:00Z` against the installed `harness-usage` exited 0, showed
   Claude Code under `claude` and Antigravity CLI under `agy` with its mark, and gave `spec-reviewer` figures
 - 2026-12-11T12:41:25Z [human] decided the proposed decline of `C12`: declined
+- 2026-12-11T14:02:22Z [human] set the unit to implemented by force on
+  `feature-0150-the-context-the-kit-takes-at-start-up`, without the checks of the review. The status is `implemented`
