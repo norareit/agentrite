@@ -1505,16 +1505,19 @@ test('a call with a pattern of two lines is printed on one line, in each harness
     ['opencode', opencode, 'grep'],
   ]) {
     /** @type {string[]} */ const written = [];
-    followPrinter((text) => written.push(text))(timedItems(harnessNamed(harness).headless.follower(undefined, () => undefined)(line), Date.now));
+    const follow = harnessNamed(harness).headless.follower(undefined, () => undefined);
+    followPrinter((text) => written.push(text))(timedItems(follow(line), Date.now));
     assert.equal(written.join(''), `${dim(`14:03:27 → ${tool} first\\nsecond`)}\n`, harness);
   }
 });
 
+// What a harness's follower makes of one line, for a step that starts a session and reads no file of the home.
+const followed = (harness, line) => harness.headless.follower(undefined, () => undefined)(line);
+
 test('a call of Junie is printed at the instant Junie gives for it', () => {
   const line = JSON.stringify({ type: 'step', name: 'Read file', timestamp: Date.UTC(2026, 9, 22, 14, 3, 27) });
   /** @type {string[]} */ const written = [];
-  const follow = junieHarness.headless.follower(undefined, () => undefined);
-  followPrinter((text) => written.push(text))(timedItems(follow(line), Date.now));
+  followPrinter((text) => written.push(text))(timedItems(followed(junieHarness, line), Date.now));
   assert.equal(written.join(''), `${dim('14:03:27 → Read file')}\n`);
 });
 
@@ -1528,7 +1531,7 @@ test('calls OpenCode makes known in the reverse of the order made are printed as
   /** @type {string[]} */ const written = [];
   const print = followPrinter((text) => written.push(text));
   for (const line of [ended(7, 'true'), ended(9, 'sleep 2')]) {
-    print(timedItems(opencodeHarness.headless.follower(undefined, () => undefined)(line), Date.now));
+    print(timedItems(followed(opencodeHarness, line), Date.now));
   }
   assert.equal(written.join(''), `${dim('17:12:07 → shell true')}\n${dim('17:12:09 → shell sleep 2')}\n`);
 });
@@ -5327,7 +5330,7 @@ test('the followed file of a step of Junie holds its own task alone, at the inst
   );
   assert.deepEqual(reads(again), []);
   assert.deepEqual(
-    again.filter((event) => event.tool === 'Check' || event.text === 'I checked the outcome.').map((event) => event.time),
+    again.filter((event) => event.tool === 'Check' || event.text === 'I checked the outcome.').map(({ time }) => time),
     [iso(61), iso(61)],
   );
   assert.equal(result.stdout.split('I read the unit.').length - 1, 1, result.stdout);

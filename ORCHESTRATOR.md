@@ -264,7 +264,8 @@ the same time, the one that ended first is printed first. Codex makes known its 
 complete, and no tool call, so a step of Codex is followed by its messages alone. Junie makes known each step it takes
 as a tool call with no label, the output of a step as a text message, and its final response last, each at the instant
 Junie gives for it. A step of Junie that continues a session is followed by its own steps alone, without those Junie
-prints again of the session's earlier tasks, in the terminal and in the followed file alike. Antigravity CLI
+prints again of the session's earlier tasks, in the terminal and in the followed file alike, when Junie's list of the
+session's tasks can be read. Antigravity CLI
 makes known each tool step it has finished as a tool call by the name of its tool, each subagent a step starts as a
 call by the subagent's type, and its final response, with no label and no instant for any of them:
 

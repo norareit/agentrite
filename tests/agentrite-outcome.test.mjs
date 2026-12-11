@@ -1046,7 +1046,7 @@ const RESUMED_RUN = [
   { type: 'step', name: 'TASK RESULT', details: 'one', timestamp: 1002 },
   { type: 'system', message: 'Task was interrupted', timestamp: 1003 },
   { type: 'step', name: 'wc -c a.txt', output: '6 a.txt', timestamp: 2000 },
-  { type: 'step', name: 'TASK RESULT', details: 'two', output: 'two', timestamp: 2001 },
+  { type: 'step', name: 'TASK RESULT', details: 'two', timestamp: 2001 },
   { type: 'result', result: 'two', timestamp: 2002 },
 ].map(junieLine);
 
@@ -1059,7 +1059,7 @@ function readingTasks(contents) {
   return { asked, readHome };
 }
 
-test('junie: a step that continues a session follows its own task alone, as many earlier tasks as tasks.json lists', () => {
+test('junie: a step that continues a session follows its own task alone, past the tasks tasks.json lists', () => {
   const { asked, readHome } = readingTasks('[{"id":1},{"id":2}]');
   const own = junieFollowed(RESUMED_RUN, JUNIE_SESSION, readHome).map((event) =>
     event.kind === 'call' ? [event.tool, event.time] : [event.text, event.time],
@@ -1068,20 +1068,19 @@ test('junie: a step that continues a session follows its own task alone, as many
     ['wc -c a.txt', 2000],
     ['6 a.txt', 2000],
     ['TASK RESULT', 2001],
-    ['two', 2001],
     ['two', 2002],
   ]);
   assert.deepEqual(asked, [TASKS_FILE]);
 });
 
-test('junie: every line is followed when no earlier task is known, and a count too high costs the result nothing', () => {
+test('junie: every line is followed when no task is known, and a count too high still follows the result', () => {
   const everything = junieFollowed(RESUMED_RUN, undefined, () => assert.fail('no file is read')).length;
-  assert.equal(everything, 8);
+  assert.equal(everything, 7);
   for (const contents of [undefined, 'not json', '{}', '[]']) {
     const { readHome } = readingTasks(contents);
     assert.equal(junieFollowed(RESUMED_RUN, JUNIE_SESSION, readHome).length, everything, String(contents));
   }
-  const { readHome } = readingTasks('[{},{},{}]');
+  const { readHome } = readingTasks('[{},{},{},{}]');
   assert.deepEqual(junieFollowed(RESUMED_RUN, JUNIE_SESSION, readHome), [
     { kind: 'text', time: 2002, text: 'two' },
   ]);

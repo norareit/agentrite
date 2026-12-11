@@ -54,5 +54,17 @@ timestamp: 2026-12-11T15:31:14Z
   source reviews `review-2026-12-11T212956Z-openai-gpt-6.2-sol.md`, `review-2026-12-11T213012Z-openai-gpt-6.2-sol.md`,
   `review-2026-12-11T213047Z-google-gemini-4-neon-high.md`, `review-2026-12-11T213423Z-anthropic-claude-fable-5-2.md`
   and `review-2026-12-11T213658Z-google-gemini-4-neon.md`. No source review was left out
+- 2026-12-11T21:42:17Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, accepted by the definition of the
+  orchestrator the findings `P1`, `P2`, `P3`, `C1`, `C2` and `C3` of the merged review of `2a449ca4`, and applied them.
+  `P1`: at the tests-only commit `03e18348` the existing follow tests failed too, as they call the renamed member, so
+  the plan's expectation that only the new tests fail did not hold, and the correct statement is this one. `P2`: the own
+  `TASK RESULT` line of the fixture has no `output`, as Junie prints it, and the test expects four events. `P3`: the
+  orchestrate tests use a local `followed` helper. `C1`: no line of the changed files is over 120 characters. `C2`: the
+  test of a count too high uses four entries, and removing the `result` fallback of `junieFollower` now fails it. `C3`:
+  `ORCHESTRATOR.md` says the own-steps-alone rule holds when Junie's list of the session's tasks can be read. `npm test`
+  reports 2921 tests, 2884 pass, 0 fail
+- 2026-12-11T21:42:17Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, proposed to decline `C4`: a
+  `timestamp` beyond the range of a date is outside the usage the spec states, since Junie prints milliseconds since the
+  epoch, and guarding it would add a check past the boundary for a case that has not come
 
 ## Amendments
