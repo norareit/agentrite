@@ -34,9 +34,10 @@ for them the release goes on as before, with the counts from the files.
    none, for each of the roles that this repository's `agentrite.json` names, for a session in no role, and for each
    harness the kit supports, the estimated tokens that such a session is expected to take in before it starts its
    work: each file or text with its tokens, and the total. The files are read as they stand at that revision. A
-   role's file is the one that the revision's `agentrite.json` names for the role, or, at a revision that has no
-   `agentrite.json`, the one that the `agentrite.json` checked out names. A role that the revision's `agentrite.json`
-   does not name, or whose file is not there, is shown as not in the kit at that revision, with no figures.
+   role's file is the one that the revision's `agentrite.json` names for the role, or, at a revision whose
+   `agentrite.json` has no `roles` or that has no `agentrite.json`, the one that the `agentrite.json` checked out
+   names. A role that the `roles` of the revision's `agentrite.json` do not name, or whose file is not there, is shown
+   as not in the kit at that revision, with no figures.
 2. What a session is expected to take in before it starts its work is the text its harness loads into the context
    and the files that text tells the agent to read before anything else: the text of the harness's instruction file,
    as the `developer_instructions` of Codex or `.junie/AGENTS.md`, `process.md`, the standards, the project's
@@ -124,6 +125,8 @@ with 0, or prints the reason to standard error and exits with another status. Th
   kit checked out, not of the revision. A role's file is the one the revision's `agentrite.json` names, since a role
   whose file moved, as `spec-reviewer` from `extra-roles/` to `roles/`, is still in the kit at a revision before the
   move, and the comparison of step 3 would otherwise show it missing at the tag of every release after such a move.
+  A revision before the kit let a project name its roles, whose `agentrite.json` has no `roles` or which has no
+  `agentrite.json`, as `v7.0.0` to `v7.2.0`, takes the paths checked out, since its roles were the kit's own then.
   Where a harness changed how it loads the kit since the revision, the count at
   the revision follows the newer way, which is accepted as a limitation, since the figures compare the instructions
   and such a change is rare and shows in the observed data. A role that the revision does not have is shown as such
