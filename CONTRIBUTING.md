@@ -171,8 +171,9 @@ as a fresh project gets it from `init`, for a role the wrapper or the opening wo
 with, and the role file, and the total. A harness whose start gives opening words has the total of a start as a
 subagent, with the wrapper, beside it. The files are read as they stand at the revision, while the roles listed, the
 harnesses and how a harness loads them are those of the working tree. A role's file is the one the revision's
-`agentrite.json` names, or the one checked out names at a revision that has none. A role that the revision's
-`agentrite.json` does not name, or whose file is not there, is shown as not in the kit there, and another file that is
+`agentrite.json` names, or the one checked out names at a revision whose `agentrite.json` has no `roles` or that has no
+`agentrite.json`. A role that the `roles` of the revision's `agentrite.json` do not name, or whose file is not there, is
+shown as not in the kit there, and another file that is
 not there as not there, with 0 tokens.
 
 With `--since`, the command runs `harness-usage reads --since <time>`, which it finds on the `PATH` and which takes no

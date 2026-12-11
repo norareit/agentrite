@@ -271,6 +271,8 @@ test('observedRuns refuses what is not of the contract, naming it', () => {
   refused(JSON.stringify({ version: 1, since: 'not a date', runs: [] }), /`since`/);
   refused(JSON.stringify({ version: 1, since: SINCE, runs: [{ ...RUN, started: '2026-10-31T23:59:59Z' }] }), /run 1/);
   refused(JSON.stringify({ version: 1, since: SINCE, runs: [{ ...RUN, started: 'later' }] }), /run 1/);
+  refused(JSON.stringify({ version: 1, since: '2026-02-30T00:00:00Z', runs: [] }), /`since`/);
+  refused(JSON.stringify({ version: 1, since: SINCE, runs: [{ ...RUN, started: '2026-11-31T10:00:00Z' }] }), /run 1/);
   refused(JSON.stringify({ version: 1, since: SINCE, runs: {} }), /`runs`/);
   for (const field of ['harness', 'project', 'started', 'first_call_input_tokens', 'reads_recorded', 'reads', 'role']) {
     const { [field]: _removed, ...run } = RUN;
@@ -604,6 +606,28 @@ test('an empty entry of the PATH finds the harness-usage of the working director
   assert.equal(result.status, 0, result.stderr);
   assert.doesNotMatch(result.stdout, /not installed/);
   assert.match(result.stdout, /median first call 100 tokens/);
+});
+
+test('observedRuns takes times with a fraction of a second', () => {
+  const runs = observedRuns(
+    JSON.stringify({
+      version: 1,
+      since: '2026-11-01T00:00:00.000Z',
+      runs: [{ ...RUN, started: '2026-11-02T09:15:00.5Z' }],
+    }),
+  );
+  assert.equal(runs.length, 1);
+});
+
+test('with no PATH set the working directory is not searched for harness-usage', (context) => {
+  const directory = repository(context);
+  const executable = join(directory, 'harness-usage');
+  writeFileSync(executable, '#!/bin/sh\necho {}\n');
+  chmodSync(executable, 0o755);
+  const { PATH: _removed, ...environment } = withoutGitEnvironmentConfiguration(process.env);
+  const result = spawnSync(process.execPath, [script], { cwd: directory, encoding: 'utf-8', env: environment });
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /harness-telemetry is not installed/);
 });
 
 test('a harness-usage that fails with no reason gives the status and no colon', (context) => {

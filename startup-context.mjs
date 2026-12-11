@@ -104,11 +104,15 @@ export function kitPath(path) {
 
 /**
  * @param {string} value
+ * @param {boolean} fraction whether the seconds may have a fraction, as in what harness-telemetry prints
  * @returns {boolean} whether `value` is ISO 8601 as `YYYY-MM-DD` or `YYYY-MM-DDTHH:MM:SS` with `Z` or `±HH:MM`, and
  *   a time that exists
  */
-function isIsoTime(value) {
-  const form = /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}):(\d{2})(?:Z|[+-](\d{2}):(\d{2})))?$/;
+function isIsoTime(value, fraction = false) {
+  const seconds = fraction ? String.raw`(\d{2})(?:\.\d+)?` : String.raw`(\d{2})`;
+  const form = new RegExp(
+    String.raw`^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}):${seconds}(?:Z|[+-](\d{2}):(\d{2})))?$`,
+  );
   const match = form.exec(value);
   if (match === null) return false;
   const [year, month, day, hour, minute, second, offsetHour, offsetMinute] = match
@@ -423,7 +427,7 @@ export function observedRuns(stdout) {
     throw new Error(
       `harness-usage printed version ${JSON.stringify(document.version)}, and the command reads version 1`,
     );
-  if (typeof document.since !== 'string' || Number.isNaN(Date.parse(document.since))) {
+  if (typeof document.since !== 'string' || !isIsoTime(document.since, true)) {
     throw new Error('harness-usage printed no `since` that is a time');
   }
   if (!Array.isArray(document.runs)) throw new Error('harness-usage printed a `runs` that is not a list');
@@ -432,7 +436,7 @@ export function observedRuns(stdout) {
   if (fault !== undefined) throw new Error(`harness-usage printed a run that is not of the contract: ${fault}`);
   const runs = /** @type {Run[]} */ (document.runs);
   const since = Date.parse(document.since);
-  const early = runs.findIndex((run) => !(Date.parse(run.started) >= since));
+  const early = runs.findIndex((run) => !(isIsoTime(run.started, true) && Date.parse(run.started) >= since));
   if (early !== -1) {
     throw new Error(
       `harness-usage printed a run that is not of the contract: run ${early + 1} did not start at or after \`since\``,
@@ -692,8 +696,7 @@ function readJson(path) {
  */
 function harnessUsageInstalled() {
   return (
-    (process.env.PATH ?? '')
-      .split(delimiter)
+    (process.env.PATH?.split(delimiter) ?? [])
       // An empty entry of the PATH is the working directory, as the shell reads it.
       .map((directory) => (directory === '' ? '.' : directory))
       .some((directory) => {

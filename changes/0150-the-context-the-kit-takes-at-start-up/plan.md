@@ -92,7 +92,8 @@ instructions in its own way, and Codex and Junie read `process.md` and the stand
 
 `observedRuns(stdout)` parses what `harness-usage reads --since <time>` printed and returns the runs, or throws an
 `Error` whose message names what is not of the form of "The contract with harness-telemetry" of `spec.md`: text that is
-not JSON, a value that is not an object, a `version` other than `1`, a `since` that is not a time, a `runs` that is
+not JSON, a value that is not an object, a `version` other than `1`, a `since` that is not a time that exists, a `runs`
+that is
 not a list, a run that lacks a field the contract names or has one of another type, a run with `reads` where
 `reads_recorded` is false, and a run that did not start at or after `since`. A field the contract does not name is
 ignored.

@@ -236,3 +236,11 @@ timestamp: 2026-12-10T12:43:33Z
   roles. This is the reading the implementer logged and tested, and the text of `CONTRIBUTING.md` that names only a
   revision with no `agentrite.json` is left to the implementer. `S2` and `C11` need no change of the spec. The status
   stays `in-progress`
+- 2026-12-11T12:13:58Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, accepted by the definition of the
+  orchestrator, as the implementer, and applied, the findings of the merged review of `d5dd328e`: `S2` (`since` and
+  `started` are checked for a date that exists, with a fraction of a second allowed, before they are compared), `S6`
+  (the code already took the paths checked out for a manifest with no `roles`, as the revised spec says, and
+  `CONTRIBUTING.md` now says the same as requirement 1) and `C11` (an unset `PATH` finds no `harness-usage`), with a
+  test for each of `S2` and `C11`
+- 2026-12-11T12:13:58Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, verified on the final tree:
+  `npm test` passed 2874 tests with none failing. Not verified: a real `harness-usage`
