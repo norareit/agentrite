@@ -324,3 +324,4 @@ timestamp: 2026-12-10T12:43:33Z
   passed 2907 of 2911 tests with none failing and 4 skipped, and
   `node startup-context.mjs v9.1.0 --since 2026-12-01T00:00:00Z` against the installed `harness-usage` exited 0, showed
   Claude Code under `claude` and Antigravity CLI under `agy` with its mark, and gave `spec-reviewer` figures
+- 2026-12-11T12:41:25Z [human] decided the proposed decline of `C12`: declined
