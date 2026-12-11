@@ -151,3 +151,7 @@ timestamp: 2026-12-10T12:43:33Z
   names and new line numbers, are updated. The decision to decline `S8` stands, and nothing is changed for it
 - 2026-12-11T11:41:41Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, verified on the final tree:
   `npm test` passed 2867 tests with none failing. Not verified: a real `harness-usage`
+- 2026-12-11T11:45:38Z [OpenCode, openai/gpt-6.2-sol] as the reviewer, reviewed the unit at `a04ed07b` for merging as a
+  delta review from `bf9bdc38`. Returned `S2`, `S6`, `S7`, `S10`, `P3`, `P5` and `C7`. The findings are in
+  `.reviews/0150-the-context-the-kit-takes-at-start-up/review-2026-12-11T114444Z-openai-gpt-6.2-sol.md`. The suite
+  passed with 37 skips. Did not verify live harness-telemetry.
