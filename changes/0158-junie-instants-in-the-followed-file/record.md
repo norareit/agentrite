@@ -71,5 +71,10 @@ timestamp: 2026-12-11T15:31:14Z
   delta review from `2a449ca4`. Returned `P1`, `P3` and `P4`. The findings are in
   `.reviews/0158-junie-instants-in-the-followed-file/review-2026-12-11T214727Z-openai-gpt-6.2-sol.md`. The suite and
   change check passed. Did not verify against live Junie or rerun the full suite at earlier commit points
+- 2026-12-11T21:49:30Z [Antigravity CLI, google/gemini-4-neon-high] as the reviewer, reviewed the unit at `bbb6672f` for
+  merging as a delta review from `2a449ca4`. Returned `P3`. The findings are in
+  `.reviews/0158-junie-instants-in-the-followed-file/review-2026-12-11T214915Z-google-gemini-4-neon-high.md`. Did not
+  verify live Junie sessions (tests run against a faked junie and fake tasks.json) or the 37 Docker-dependent tests of
+  `npm test`, which the sandbox skips for lack of Docker
 
 ## Amendments
