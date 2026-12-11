@@ -360,7 +360,7 @@ function standIn(context, body) {
   return { path: `${directory}:${process.env.PATH}`, arguments: argumentsFile };
 }
 
-test('the command prints the statement, the counts at the revision and that the observed data needs --since', (context) => {
+test('the command prints the statement, the counts at the revision and the need of --since', (context) => {
   const directory = repository(context);
   const second = startup(directory, []);
   assert.equal(second.status, 0, second.stderr);
