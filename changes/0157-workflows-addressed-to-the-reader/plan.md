@@ -44,18 +44,18 @@ keeps `npx agentrite run reviewer opencode 0007`, since the reviewer runs in ano
 
 ### The tests
 
-- [ ] In `tests/workflows-document.test.mjs`, replace `PARTS` with `['Use it when', 'Set up', 'Steps']`, and change
+- [x] In `tests/workflows-document.test.mjs`, replace `PARTS` with `['Use it when', 'Set up', 'Steps']`, and change
   the test "each way holds the same four parts, in order" to "each way holds the three subheadings, in order",
   commented as R3 of unit 0157, so that it fails while a way has any other `###` subheading, `Combines with` among
   them (R3, R7, R8)
-- [ ] Add the test "the title is Workflows", commented as R1 of unit 0157: the first line of `WORKFLOWS.md` is
+- [x] Add the test "the title is Workflows", commented as R1 of unit 0157: the first line of `WORKFLOWS.md` is
   `# Workflows` (R1, R7)
-- [ ] Replace the test "the table of combinations has seven rows and columns, and a reason for each No" with "How the
+- [x] Replace the test "the table of combinations has seven rows and columns, and a reason for each No" with "How the
   ways combine holds no table, and links to each way after the base flow", commented as R2 of unit 0157: no line of
   `section('How the ways combine')` outside fenced code starts with `|`, and the targets of `markdownLinks` of the
   section's text hold `#` and the anchor of each of the seven ways after `The base flow`, the anchor computed as the
   test of the table of the ways computes it, by `headingAnchors` (R2, R7)
-- [ ] Add the constant `IMPERATIVES`, a `Set` of `Approve`, `Compare`, `Connect`, `Continue`, `Cut`, `Do`, `End`,
+- [x] Add the constant `IMPERATIVES`, a `Set` of `Approve`, `Compare`, `Connect`, `Continue`, `Cut`, `Do`, `End`,
   `Have`, `Leave`, `Merge`, `Move`, `Open`, `Replace`, `Resume`, `Run`, `Set`, `Start`, `Tell` and `Write`, with a
   comment that it holds the verbs, in the imperative, that the numbered steps open with. Add a pure function
   `numberedSteps(sectionLines)` that returns the lines outside fenced code that match `/^\d+\. /`, each without its
@@ -63,12 +63,12 @@ keeps `npx agentrite run reviewer opencode 0007`, since the reviewer runs in ano
   commented as R4 of unit 0157: for each way, the numbered steps of the part of its section after `### Steps`, and the
   numbered steps of `section('Combinations')`, are not empty, and the first word of each, up to the first space or
   comma, is in `IMPERATIVES`, the assertion message naming the section and the step (R4, R7)
-- [ ] Add a unit test of `numberedSteps` on a small array of lines: a numbered line inside a ```` ```sh ```` fence is
+- [x] Add a unit test of `numberedSteps` on a small array of lines: a numbered line inside a ```` ```sh ```` fence is
   not counted, a numbered line outside it is, and a nested line indented under a step is not counted (R7)
-- [ ] Keep the comments of the tests of unit 0126 that stay as they are, and change the comment of the test of the
+- [x] Keep the comments of the tests of unit 0126 that stay as they are, and change the comment of the test of the
   `##` headings, which names R3 of unit 0126, to name the sections it still checks, so that no comment names a
   requirement of unit 0126 that unit 0157 replaced (R7)
-- [ ] In `tests/package-documents.test.mjs`, after the loop of the test of unit 0149, add a pure function
+- [x] In `tests/package-documents.test.mjs`, after the loop of the test of unit 0149, add a pure function
   `stepsOf(items)` that returns the steps of a list of items, descending into `repeat.steps` and `parallel.steps`, and
   a loop over `['ORCHESTRATOR.md', 'WORKFLOWS.md']` with the test "no reviewer that ${document} shows runs on the
   harness of an implementer of its definition", commented as R9 and R10 of unit 0157. It takes the same blocks as the
@@ -76,7 +76,7 @@ keeps `npx agentrite run reviewer opencode 0007`, since the reviewer runs in ano
   no `steps` as that test does, and for each, asserts that no step of role `reviewer` has a `harness` that a step of
   role `implementer` of the same block has, the message naming the document and the step. It also asserts that at
   least one block holds both an implementer and a reviewer, so that the test cannot pass on no definitions (R9, R10)
-- [ ] Run `npm test`, and confirm that the new and changed tests above fail, and only those: the title, the table, the
+- [x] Run `npm test`, and confirm that the new and changed tests above fail, and only those: the title, the table, the
   subheadings, the imperatives, and the reviewer of both documents
 
 ### The reviewer of several reviewers
@@ -199,7 +199,7 @@ keeps `npx agentrite run reviewer opencode 0007`, since the reviewer runs in ano
 
 ## Commit Points
 
-- [ ] `feature-0157 Test the form of WORKFLOWS.md and the harness of its reviewers`: the tests of "The tests", which
+- [x] `feature-0157 Test the form of WORKFLOWS.md and the harness of its reviewers`: the tests of "The tests", which
   fail as that task's last step confirms
 - [ ] `feature-0157 Run the second reviewer of several reviewers on agy`: the reviewer of `WORKFLOWS.md` and
   `ORCHESTRATOR.md`

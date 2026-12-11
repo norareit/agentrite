@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: approved
+status: in-progress
 timestamp: 2026-12-11T14:41:45Z
 ---
 
@@ -25,5 +25,7 @@ timestamp: 2026-12-11T14:41:45Z
 - 2026-12-11T15:22:02Z [Claude Code, anthropic/claude-opus-5-5] as the planner, wrote the plan: the tests first, then
   the reviewer of several reviewers on `agy` in `WORKFLOWS.md` and `ORCHESTRATOR.md`, then the form of `WORKFLOWS.md`,
   then the row of `AGENTS.md`. The status is `approved`
+- 2026-12-11T15:31:15Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, began the work. The status is
+  `in-progress`
 
 ## Amendments

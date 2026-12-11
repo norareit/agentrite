@@ -17,7 +17,12 @@ const WAYS = [
   'Two agents on one unit',
   'The sandbox without the change process',
 ];
-const PARTS = ['What it gives you', 'What the project sets up', 'One unit, from approval to merge', 'Combines with'];
+const PARTS = ['Use it when', 'Set up', 'Steps'];
+// The verbs, in the imperative, that the numbered steps open with.
+const IMPERATIVES = new Set([
+  'Approve', 'Compare', 'Connect', 'Continue', 'Cut', 'Do', 'End', 'Have', 'Leave', 'Merge', 'Move', 'Open', 'Replace',
+  'Resume', 'Run', 'Set', 'Start', 'Tell', 'Write',
+]);
 
 // The lines of the document outside fenced code, each with the language its fence marks when inside one.
 function lines() {
@@ -47,6 +52,18 @@ function section(heading) {
   return rest.slice(0, end === -1 ? undefined : end).map(({ line }) => line);
 }
 
+// The numbered steps of a section outside fenced code, each without its number. A nested line is not one.
+function numberedSteps(sectionLines) {
+  let fence = null;
+  const steps = [];
+  for (const line of sectionLines) {
+    const match = /^\s*```(\w*)/.exec(line);
+    if (match) fence = fence === null ? match[1] : null;
+    else if (fence === null && /^\d+\. /.test(line)) steps.push(line.replace(/^\d+\. /, ''));
+  }
+  return steps;
+}
+
 function tableRows(sectionLines) {
   return sectionLines
     .filter((line) => line.startsWith('|'))
@@ -54,7 +71,7 @@ function tableRows(sectionLines) {
     .map((line) => line.split(/(?<!\\)\|/).slice(1, -1).map((cell) => cell.trim()));
 }
 
-// R1, R3 and R4 to R12 of unit 0126: the sections, in order.
+// R1, R3 and R4 to R12 of unit 0126, less the table of combinations: the sections, in order.
 test('WORKFLOWS.md holds the two tables, the eight ways and the combinations as sections, in order', () => {
   assert.deepEqual(headings(2), ['The ways', 'How the ways combine', ...WAYS, 'Combinations']);
 });
@@ -71,28 +88,51 @@ test('the table of the ways has a row per way, each linking to its section', () 
   });
 });
 
-// R3 of unit 0126: the table of combinations names the seven ways after the base flow and gives a reason for each No.
-test('the table of combinations has seven rows and columns, and a reason for each No', () => {
+// R2 of unit 0157: the combinations are prose, each way after the base flow linked.
+test('How the ways combine holds no table, and links to each way after the base flow', () => {
   const part = section('How the ways combine');
-  const header = part.find((line) => line.startsWith('|')).split('|').slice(1, -1);
-  assert.equal(header.length, 8);
-  const rows = tableRows(part);
-  assert.equal(rows.length, 7);
-  for (const cells of rows) {
-    assert.equal(cells.length, 8);
-    for (const cell of cells.filter((value) => value.startsWith('No'))) {
-      assert.ok(cell.length > 'No'.length + 2, `${cell} gives no reason`);
-    }
+  assert.deepEqual(part.filter((line) => line.startsWith('|')), []);
+  const targets = markdownLinks(part.join('\n')).map(({ target }) => target);
+  for (const way of WAYS.slice(1)) {
+    assert.ok(targets.includes(`#${headingAnchors(`## ${way}`)[0]}`), `${way} is linked`);
   }
 });
 
-// R2 of unit 0126: every way is described by the same four parts.
-test('each way holds the same four parts, in order', () => {
+// R3 and R8 of unit 0157: every way is described by the same three subheadings, in order.
+test('each way holds the three subheadings, in order', () => {
   for (const way of WAYS) {
     const part = section(way);
     const subheadings = part.filter((line) => line.startsWith('### ')).map((line) => line.slice(4));
     assert.deepEqual(subheadings, PARTS, way);
   }
+});
+
+// R1 of unit 0157
+test('the title is Workflows', () => {
+  assert.equal(text.split('\n')[0], '# Workflows');
+});
+
+// R4 of unit 0157: a step tells the reader what to do.
+test('each numbered step opens with a verb in the imperative', () => {
+  const groups = [
+    ...WAYS.map((way) => {
+      const part = section(way);
+      return [way, part.slice(part.indexOf('### Steps') + 1)];
+    }),
+    ['Combinations', section('Combinations')],
+  ];
+  for (const [name, part] of groups) {
+    const steps = numberedSteps(part);
+    assert.ok(steps.length > 0, `${name} holds numbered steps`);
+    for (const step of steps) {
+      assert.ok(IMPERATIVES.has(step.split(/[ ,]/)[0]), `${name}: ${step}`);
+    }
+  }
+});
+
+test('numberedSteps counts a numbered line outside fenced code and not a nested one', () => {
+  const sectionLines = ['1. Run it:', '', '   ```sh', '2. not a step', '   ```', '', '   1. nested', '2. Merge it'];
+  assert.deepEqual(numberedSteps(sectionLines), ['Run it:', 'Merge it']);
 });
 
 // R16 of unit 0126: a command is given as a project that installed the kit runs it.

@@ -427,6 +427,33 @@ for (const document of ['ORCHESTRATOR.md', 'WORKFLOWS.md']) {
   });
 }
 
+// R9 and R10 of unit 0157: a unit is reviewed in another harness than the one that implemented it.
+function stepsOf(items) {
+  return items.flatMap((item) => {
+    if ('repeat' in item) return stepsOf(item.repeat.steps);
+    if ('parallel' in item) return stepsOf(item.parallel.steps);
+    return [item];
+  });
+}
+
+for (const document of ['ORCHESTRATOR.md', 'WORKFLOWS.md']) {
+  test(`no reviewer that ${document} shows runs on the harness of an implementer of its definition`, () => {
+    const blocks = jsonBlocks(document).filter((block) => /"(steps|repeat)":/.test(block));
+    let withBoth = 0;
+    for (const block of blocks) {
+      const parsed = JSON.parse(block);
+      const steps = stepsOf(Object.hasOwn(parsed, 'steps') ? parsed.steps : [parsed]);
+      const implementerHarnesses = steps.filter((step) => step.role === 'implementer').map((step) => step.harness);
+      const reviewers = steps.filter((step) => step.role === 'reviewer');
+      if (implementerHarnesses.length > 0 && reviewers.length > 0) withBoth += 1;
+      for (const step of reviewers) {
+        assert.ok(!implementerHarnesses.includes(step.harness), `${document}: ${JSON.stringify(step)}`);
+      }
+    }
+    assert.ok(withBoth > 0, `${document} shows a definition with an implementer and a reviewer`);
+  });
+}
+
 test('the repeat of orchestrator.project.json is named review, and the definition is of the form', () => {
   const definition = parseDefinition(readDocument('orchestrator.project.json'), { path: 'orchestrator.project.json' });
   const repeats = definition.steps.filter((item) => 'repeat' in item).map((item) => item.repeat.name);
