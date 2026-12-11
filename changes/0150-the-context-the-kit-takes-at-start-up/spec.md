@@ -33,8 +33,10 @@ for them the release goes on as before, with the counts from the files.
 1. A command of this repository, not in the package, prints for a revision it is given, `HEAD` when it is given
    none, for each of the roles that this repository's `agentrite.json` names, for a session in no role, and for each
    harness the kit supports, the estimated tokens that such a session is expected to take in before it starts its
-   work: each file or text with its tokens, and the total. The files are read as they stand at that revision, and a
-   role whose file is not there is shown as not in the kit at that revision, with no figures.
+   work: each file or text with its tokens, and the total. The files are read as they stand at that revision. A
+   role's file is the one that the revision's `agentrite.json` names for the role, or, at a revision that has no
+   `agentrite.json`, the one that the `agentrite.json` checked out names. A role that the revision's `agentrite.json`
+   does not name, or whose file is not there, is shown as not in the kit at that revision, with no figures.
 2. What a session is expected to take in before it starts its work is the text its harness loads into the context
    and the files that text tells the agent to read before anything else: the text of the harness's instruction file,
    as the `developer_instructions` of Codex or `.junie/AGENTS.md`, `process.md`, the standards, the project's
@@ -55,7 +57,10 @@ for them the release goes on as before, with the counts from the files.
    their estimated tokens, with the reads of every other file summed in one line. A harness whose reads are not
    recorded is marked so, and shows no reads. A harness whose start by `agentrite run` names the role only in the
    prompt, as Codex and Antigravity CLI, is marked as one whose main sessions started in a role are counted under no
-   role, while its subagents count under their role where the harness records one. It takes the data from
+   role, while its subagents count under their role where the harness records one. A run is of the kit's harness
+   that its `harness` names by the list of "The contract with harness-telemetry", so that a harness's observed data
+   and its counts from the files are under one name, and a run of a name the list does not hold is shown under that
+   name, with no mark. It takes the data from
    `harness-usage reads --since <time>`, in the form of "The contract with harness-telemetry" below.
 7. When `harness-usage` is not on the `PATH`, the command prints the counts of requirement 1, says in one line that
    no observed data is available because harness-telemetry is not installed, and exits with the status of success.
@@ -82,7 +87,7 @@ with 0, or prints the reason to standard error and exits with another status. Th
   "since": "2026-11-01T00:00:00Z",
   "runs": [
     {
-      "harness": "claude",
+      "harness": "claude-code",
       "project": "/home/someone/projects/example",
       "role": "implementer",
       "started": "2026-11-02T09:15:00Z",
@@ -96,6 +101,8 @@ with 0, or prints the reason to standard error and exits with another status. Th
 }
 ```
 
+* `harness` is `claude-code` for Claude Code, `opencode` for OpenCode, `codex` for Codex, `junie` for Junie and
+  `antigravity` for Antigravity CLI, the names harness-telemetry's unit 0012 records
 * A run is one main session or one subagent of it, and `runs` holds the runs of every harness that started at or
   after `since`
 * `role` is the name of the agent the run was started as, where the harness records one, and `null` otherwise
@@ -114,7 +121,10 @@ with 0, or prints the reason to standard error and exits with another status. Th
   counts from the files alone. Other projects are not served, which `BTR1` would change
 - The files are read at the revision given, as step 3 reads the words at `HEAD` and at the tag, so that a tag made
   before the command existed can still be counted. Which files a harness loads and how a role starts are those of the
-  kit checked out, not of the revision. Where a harness changed how it loads the kit since the revision, the count at
+  kit checked out, not of the revision. A role's file is the one the revision's `agentrite.json` names, since a role
+  whose file moved, as `spec-reviewer` from `extra-roles/` to `roles/`, is still in the kit at a revision before the
+  move, and the comparison of step 3 would otherwise show it missing at the tag of every release after such a move.
+  Where a harness changed how it loads the kit since the revision, the count at
   the revision follows the newer way, which is accepted as a limitation, since the figures compare the instructions
   and such a change is rare and shows in the observed data. A role that the revision does not have is shown as such
   rather than left out, which would read as a total that went down, or the revision refused, which would lose the

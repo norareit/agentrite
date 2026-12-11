@@ -131,3 +131,14 @@ timestamp: 2026-12-10T12:43:33Z
 - 2026-12-11T11:06:17Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, verified on the final tree:
   `npm test` passed 2865 tests with none failing, the 28 of `tests/startup-context.test.mjs` among them. Not verified: a
   real `harness-usage`
+- 2026-12-11T11:37:01Z [human] decided the proposed decline of `S7`: to be fixed
+- 2026-12-11T11:37:01Z [human] decided the proposed decline of `S6`: to be fixed
+- 2026-12-11T11:37:01Z [human] decided the proposed decline of `S8`: declined
+- 2026-12-11T11:37:31Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, revised `spec.md` on the human's
+  decisions on the proposed declines of the merged review of `bf9bdc38`. `S7`: the contract lists the names
+  harness-telemetry records for each harness, `claude-code` and `antigravity` among them, as its implemented unit 0012
+  and the installed `harness-usage` show, and requirement 6 shows a run under the kit's harness its name stands for,
+  with a name the list does not hold shown as it is and with no mark. `S6`: requirement 1 and the decision on the
+  revision take a role's file from the revision's `agentrite.json`, and from the one checked out at a revision that has
+  none, so that `spec-reviewer` is in the kit at `v9.1.0`. The check of `plan.md` that expects the opposite is left to
+  the implementer. The status stays `in-progress`
