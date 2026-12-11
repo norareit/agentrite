@@ -307,3 +307,10 @@ timestamp: 2026-12-10T12:43:33Z
   `.reviews/0150-the-context-the-kit-takes-at-start-up/review-2026-12-11T123056Z-google-gemini-4-neon.md`. Did not
   verify a real `harness-usage` binary (not installed in this environment), what each harness sends to the model at
   start-up, or the 37 Docker-dependent tests skipped in the sandbox
+- 2026-12-11T12:32:01Z [Claude Code, anthropic/claude-sonnet-5-5] as the review-merger, merged the reviews of the unit
+  at `4d2d716a` into one. Returned `C12`, `C15` and `C16`. Blocking findings: `C12`. The merged review is
+  `.reviews/0150-the-context-the-kit-takes-at-start-up/merged-2026-12-11T123201Z-anthropic-claude-sonnet-5-5.md`, of the
+  source reviews `review-2026-12-11T122621Z-openai-gpt-6.2-sol.md`,
+  `review-2026-12-11T122823Z-anthropic-claude-fable-5-2.md`, `review-2026-12-11T122900Z-openai-gpt-6.2-sol.md`,
+  `review-2026-12-11T122857Z-google-gemini-4-neon-high.md` and `review-2026-12-11T123056Z-google-gemini-4-neon.md`. No
+  source review was left out
