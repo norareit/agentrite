@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: draft
+status: approved
 timestamp: 2026-12-10T16:09:14Z
 ---
 
@@ -38,5 +38,6 @@ timestamp: 2026-12-10T16:09:14Z
   `4bd557dd` as a delta spec review from `30adfa55`. No findings. The review is in
   `.reviews/0155-complete-a-unit-by-force/spec-review-2026-12-11T001146Z-openai-gpt-6.2-sol.md`. The original request
   was available through the specifier’s entry.
+- 2026-12-11T00:13:53Z [human] approved the spec. The status is `approved`
 
 ## Amendments
