@@ -49,15 +49,15 @@ commands under "Verification".
 
 ## Tasks
 
-- [ ] In `roles/reviewer.md`, add the paragraph of "Approach" after the paragraph that opens "Run what you need in
+- [x] In `roles/reviewer.md`, add the paragraph of "Approach" after the paragraph that opens "Run what you need in
   order to judge the work" and before the paragraph that opens "**You change nothing under review.**", changing no
   other line of the file (R1, R2)
-- [ ] Run `npx agentrite wrap roles/reviewer.md`, and confirm that the paragraph is wrapped at 120 characters and that
+- [x] Run `npx agentrite wrap roles/reviewer.md`, and confirm that the paragraph is wrapped at 120 characters and that
   the wrapping changed no other paragraph of the file (R1, R2)
-- [ ] Confirm by the checks under "Verification" that the change to `roles/reviewer.md` adds lines and removes none,
+- [x] Confirm by the checks under "Verification" that the change to `roles/reviewer.md` adds lines and removes none,
   and that the sentence "and the suites on the tree under review, whether or not the record claims they passed" and
   the section "You change nothing under review" are in the file as on `5b2d7fa1` (R3)
-- [ ] Run the checks under "Verification" on the final commit, and log in `record.md` what each reported, naming any
+- [x] Run the checks under "Verification" on the final commit, and log in `record.md` what each reported, naming any
   test skipped for want of Docker (R1, R2, R3)
 
 ## Verification
