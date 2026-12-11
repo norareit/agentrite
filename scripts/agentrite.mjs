@@ -1922,6 +1922,17 @@ function complete(root, { unit, force }) {
 }
 
 /**
+ * @param {string} branch the branch checked out
+ * @param {string} unitBranch
+ * @returns {{ variant: string | null }} the run the branch is of
+ */
+function checkedBranchRun(branch, unitBranch) {
+  const run = runOfBranch(branch, unitBranch);
+  if (run === null) throw new Error(branchRefusal(branch, unitBranch));
+  return run;
+}
+
+/**
  * Throws unless the unit's work is done as the record, its plan and the commit checked out show: the status is
  * `in-progress`, a feature has its plan, no task is not ticked, the unit's directory is committed, and the change
  * check passes. These are the checks that `--force` keeps.
@@ -1971,15 +1982,14 @@ function completeUnit(root, { prefix, branch, directory, wrapWidth, force }) {
   const text = readFileSync(resolve(root, recordFile), 'utf-8');
   const { status, kind } = recordFields(text, recordFile);
 
-  const unitBranch = `${commitPrefix(kind)}-${directory}`;
-  const branchRun = force ? null : runOfBranch(branch, unitBranch);
-  if (!force && branchRun === null) throw new Error(branchRefusal(branch, unitBranch));
+  // Without `--force`, the run of the branch checked out, which the review is read from.
+  const run = force ? undefined : checkedBranchRun(branch, `${commitPrefix(kind)}-${directory}`);
   checkWorkDone(root, { prefix, directory, kind, status });
   const instant = instantOf(Date.now());
   const entryText =
-    force || branchRun === null
+    run === undefined
       ? forcedCompletionEntry(instant, branch)
-      : completionEntry(instant, reviewedCommit(root, { prefix, directory, text, variant: branchRun.variant }));
+      : completionEntry(instant, reviewedCommit(root, { prefix, directory, text, variant: run.variant }));
 
   const message = completionMessage(kind, directory);
   const hash = commitRecordAlone(

@@ -339,16 +339,7 @@ test('addingCommit takes a commit with no parent that holds the entry, and throw
     parents: [],
   });
   assert.throws(
-    () =>
-      addingCommit(
-        [{ commit: 'b', parents: ['a'] }],
-        countsOf(
-          new Map([
-            ['a', 1],
-            ['b', 1],
-          ]),
-        ),
-      ),
+    () => addingCommit([{ commit: 'b', parents: ['a'] }], countsOf(new Map([['a', 1], ['b', 1]]))),
     { message: /the history holds no commit that adds the entry/ },
   );
 });
@@ -442,7 +433,10 @@ test('decisionsRefusal refuses a proposed decline with no decision after it', ()
   const head = review('2026-11-22T10:00:00Z', 'aaaaaaa', 'none');
   assert.equal(refusal(null, proposed('S2'), head), message);
   assert.equal(refusal(null, decided('S2', 'declined'), proposed('S2'), head), message);
-  assert.equal(refusal(null, proposed('S2'), decided('S2', 'declined', 'on the variant `opus`, '), head), message);
+  assert.equal(
+    refusal(null, proposed('S2'), decided('S2', 'declined', 'on the variant `opus`, '), head),
+    message,
+  );
   const own = 'on the variant `opus`, ';
   const ownReview = review('2026-11-22T10:00:00Z', 'aaaaaaa', 'none', own);
   assert.equal(refusal('opus', proposed('S2', own), decided('S2', 'declined'), ownReview), message);
@@ -614,8 +608,9 @@ function assertRefused(given, expected) {
   return result;
 }
 
-// What the command leaves of the record: the status changed, and one entry after the last of its log.
-function assertCompleted(given, before, result, branch = given.branch) {
+// What the command leaves of the record: the status changed, and one entry after the last of its log, which matches
+// `entryPattern` once its lines are joined.
+function assertCompleted(given, before, result, branch = given.branch, entryPattern = reviewEntryPattern(given.named)) {
   assert.equal(result.status, 0, result.stderr);
   assert.equal(result.stderr, '');
   const hash = git(given.base, given.project, 'rev-parse', '--short', 'HEAD').trim();
@@ -628,13 +623,8 @@ function assertCompleted(given, before, result, branch = given.branch) {
   const unchanged = before.record.replace('status: in-progress', 'status: implemented');
   assert.ok(after.record.startsWith(unchanged), after.record);
   const entry = after.record.slice(unchanged.length);
-  assert.match(
-    entry,
-    new RegExp(
-      `^- ${INSTANT_FORM.source} \\[human\\] set the unit to implemented, on the review at ` +
-        `\`${given.named}\`\\. The status is \`implemented\`\n$`,
-    ),
-  );
+  for (const line of entry.split('\n')) assert.ok(line.length <= 120, line);
+  assert.match(entry.replaceAll(/\n +/g, ' '), entryPattern);
   const changed = git(given.base, given.project, 'diff', '--name-only', before.head, 'HEAD').trim();
   assert.equal(changed, `changes/${UNIT}/record.md`);
   assert.equal(git(given.base, given.project, 'rev-list', '--count', `${before.head}..HEAD`).trim(), '1');
@@ -645,36 +635,20 @@ function assertCompleted(given, before, result, branch = given.branch) {
   assert.equal(after.status, '');
 }
 
+function reviewEntryPattern(commit) {
+  return new RegExp(
+    `^- ${INSTANT_FORM.source} \\[human\\] set the unit to implemented, on the review at \`${commit}\`\\. ` +
+      'The status is `implemented`\n$',
+  );
+}
+
 // What `--force` leaves of the record: as `assertCompleted`, with the entry of `--force`.
 function assertForcedCompleted(given, before, result, branch) {
-  assert.equal(result.status, 0, result.stderr);
-  assert.equal(result.stderr, '');
-  const hash = git(given.base, given.project, 'rev-parse', '--short', 'HEAD').trim();
-  const prefix = given.kind === 'bug' ? 'bugfix' : 'feature';
-  assert.equal(
-    result.stdout,
-    `changes/${UNIT}/ is implemented on ${branch}, in ${hash} ${prefix}-0010 Set the unit to implemented\n`,
+  const entryPattern = new RegExp(
+    `^- ${INSTANT_FORM.source} \\[human\\] set the unit to implemented by force on \`${branch}\`, without the ` +
+      'checks of the review\\. The status is `implemented`\n$',
   );
-  const after = stateOf(given);
-  const unchanged = before.record.replace('status: in-progress', 'status: implemented');
-  assert.ok(after.record.startsWith(unchanged), after.record);
-  const entry = after.record.slice(unchanged.length).split('\n').join(' ').replaceAll(/ +/g, ' ');
-  assert.match(
-    entry,
-    new RegExp(
-      `^- ${INSTANT_FORM.source} \\[human\\] set the unit to implemented by force on \`${branch}\`, without the ` +
-        'checks of the review\\. The status is `implemented` $',
-    ),
-  );
-  for (const line of after.record.slice(unchanged.length).split('\n')) assert.ok(line.length <= 120, line);
-  const changed = git(given.base, given.project, 'diff', '--name-only', before.head, 'HEAD').trim();
-  assert.equal(changed, `changes/${UNIT}/record.md`);
-  assert.equal(git(given.base, given.project, 'rev-list', '--count', `${before.head}..HEAD`).trim(), '1');
-  assert.equal(
-    git(given.base, given.project, 'log', '-1', '--format=%s').trim(),
-    `${prefix}-0010 Set the unit to implemented`,
-  );
-  assert.equal(after.status, '');
+  assertCompleted(given, before, result, branch, entryPattern);
 }
 
 // Puts the unit on `master`, in progress with its work and the review it has, as when the work is done there.
@@ -1401,15 +1375,21 @@ test('complete --force still refuses a bug whose plan has a task not ticked', (t
   const before = stateOf(given);
   const result = runIn(given, [UNIT, '--force']);
   assert.equal(result.status, 1, result.stderr);
+  assert.equal(result.stdout, '');
   assert.match(result.stderr, /plan\.md has 1 task not ticked/);
+  assert.equal(result.stderr.split('\n').filter((line) => line.startsWith('agentrite: ')).length, 1);
   assert.deepEqual(stateOf(given), before);
 });
 
-test('complete --force with no branch checked out says a unit is set to implemented by force on the branch', (t) => {
-  const given = fixture(t);
+test('complete --force with no branch checked out says a unit is set to implemented by force', (testContext) => {
+  const given = fixture(testContext);
   git(given.base, given.project, 'checkout', '--quiet', '--detach');
+  const before = stateOf(given);
   const result = runIn(given, [UNIT, '--force']);
   assert.equal(result.status, 1, result.stderr);
+  assert.equal(result.stdout, '');
+  assert.equal(result.stderr.split('\n').filter((line) => line.startsWith('agentrite: ')).length, 1);
+  assert.deepEqual(stateOf(given), before);
   assert.match(
     result.stderr,
     /no branch is checked out, and a unit is set to implemented by force on the branch checked out/,

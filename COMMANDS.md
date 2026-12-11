@@ -767,7 +767,8 @@ The human's decision on it is an entry of `[human]`, whoever writes it, with no 
 - 2026-11-22T14:35:00Z [human] on the variant `opus`, decided the proposed decline of `C2`: to be fixed
 ```
 
-A record written before these forms has none of them in its entries, and the command refuses a last review that is not
+A record written before these forms has none of them in its entries, and without `--force` the command refuses a last
+review that is not
 of the form of the reviewer's entry, so that a review in the form, as a delta review of the commit checked out, lets
 it go on. A proposed decline that is not of the form is not seen.
 
@@ -781,19 +782,6 @@ instant the command runs, in UTC, and the commit of the last review as that revi
 ```
 
 The entry names the human whoever runs the command, and names no variant.
-
-With `--force`, the command sets the unit to `implemented` on any branch checked out, without the check of the branch
-and without the checks of the reviews, the proposed declines and the decisions of the run, so that the human sets a
-unit they judge done. It still refuses as the list of refusals below says, but for the refusals that the list names as
-made without `--force` alone. Its entry is an entry of `[human]` that says the unit was set to `implemented` by force,
-names the branch checked out and says that the checks of the review were not made, wrapped the same way, and it takes
-the place of the entry of the review. The commit, its message, the hooks, the lock and the line printed are those
-without it:
-
-```text
-- 2026-12-10T16:07:42Z [human] set the unit to implemented by force on `master`, without the checks of the review.
-  The status is `implemented`
-```
 
 It then commits `record.md` alone, on the branch checked out, with the message `feature-<number> Set the unit to
 implemented`, `bugfix-<number> Set the unit to implemented` or `task-<number> Set the unit to implemented`, by the kind
@@ -814,12 +802,25 @@ its message, and exits 0:
 changes/0042-a-unit/ is implemented on feature-0042-a-unit, in 1a2b3c4 feature-0042 Set the unit to implemented
 ```
 
+With `--force`, the command sets the unit to `implemented` on any branch checked out, without the check of the branch
+and without the checks of the reviews, the proposed declines and the decisions of the run, so that the human sets a
+unit they judge done. It still refuses as the list of refusals below says, but for the refusals that the list names as
+made without `--force` alone. Its entry is an entry of `[human]` that says the unit was set to `implemented` by force,
+names the branch checked out and says that the checks of the review were not made, wrapped the same way. It takes the
+place of the entry of the review, and the commit, its message, the hooks, the lock and the line printed are those
+without `--force`. On `master` it is:
+
+```text
+- 2026-12-10T16:07:42Z [human] set the unit to implemented by force on `master`, without the checks of the review.
+  The status is `implemented`
+```
+
 It prints nothing on standard output, writes nothing, commits nothing and exits 1, with one message on standard error
 for the first of these that holds, in this order:
 
 * `agentrite.json` is missing or is not valid
 * the project root is in no git repository, or no branch is checked out, as on a detached `HEAD`. The message says
-  which, and that a unit is set to `implemented` on its branch
+  which, and that a unit is set to `implemented` on its branch, or, with `--force`, by force on the branch checked out
 * `changes/` holds no directory for the unit, or more than one for its digits
 * the unit's `record.md` is missing, or has no `status` field, no `kind` field or no `## Log` heading, or gives a kind
   that is not `feature`, `bug` or `task`. The message names the file and what is wrong
