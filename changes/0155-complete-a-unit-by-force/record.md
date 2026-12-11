@@ -34,5 +34,9 @@ timestamp: 2026-12-10T16:09:14Z
   work on a branch that is neither the unit's branch nor a variant's branch of it. F8: R10 and the decision on a missing
   branch now say that the message with `--force` does not say that a unit is set to implemented on its branch, since the
   message without it names no branch. The status stays `draft`
+- 2026-12-11T00:12:00Z [OpenCode, openai/gpt-6.2-sol] as the spec-reviewer, reviewed `spec.md` and `record.md` at
+  `4bd557dd` as a delta spec review from `30adfa55`. No findings. The review is in
+  `.reviews/0155-complete-a-unit-by-force/spec-review-2026-12-11T001146Z-openai-gpt-6.2-sol.md`. The original request
+  was available through the specifier’s entry.
 
 ## Amendments
