@@ -118,5 +118,9 @@ timestamp: 2026-12-11T15:31:14Z
   delta review from `bbb6672f`. Returned no findings. The review is in
   `.reviews/0158-junie-instants-in-the-followed-file/review-2026-12-11T215753Z-openai-gpt-6.2-sol.md`. The suite and the
   change check passed. The Junie stream was verified with fixtures.
+- 2026-12-11T21:58:19Z [Junie, google/gemini-4-neon] as the reviewer, reviewed the unit at `4b37a926` for merging as a
+  delta review from `bbb6672f`. Returned no findings (`P1`, `P3` and `P4` are corrected). The review is in
+  `.reviews/0158-junie-instants-in-the-followed-file/review-2026-12-11T215755Z-google-gemini-4-neon.md`. Did not verify
+  against a real Junie CLI and a real `tasks.json`, or run the 37 Docker-dependent tests skipped in the sandbox
 
 ## Amendments
