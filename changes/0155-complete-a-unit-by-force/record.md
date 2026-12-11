@@ -17,5 +17,13 @@ timestamp: 2026-12-10T16:09:14Z
   `60dcca43` as a full spec review. Returned `F1` through `F6` in
   `.reviews/0155-complete-a-unit-by-force/spec-review-2026-12-10T235957Z-openai-gpt-6.2-sol.md`. The original request
   was available through the specifier’s entry.
+- 2026-12-11T00:07:02Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, revised the spec on the six findings
+  of the spec review, as the human decided. F1: added the usage supported as a decision, the entry of `--force`
+  attesting to the completion commit alone and earlier work off the unit's branch needing its own entry by the human.
+  F2: R2 keeps the refusal of a feature with no plan and of a task not ticked in the plan of any kind, and R9 tests a
+  bug with a task not ticked. F3: R3 gives the commit prefix of the kind. F4: added R10, a refusal with no branch
+  checked out whose message does not name the unit's branch, and a decision on it. F5: R8 adds C20 and C21 of
+  `CONTRACTS.md`. F6: corrected the fallback of BTR1, since `log` writes no front matter. Added the new requirement as
+  R10 so that the numbers the review names keep their meaning. The status stays `draft`
 
 ## Amendments

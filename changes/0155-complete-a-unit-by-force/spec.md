@@ -21,14 +21,15 @@ judge it done.
    and without the checks of the review: it does not refuse because the branch checked out is not the unit's branch or
    a variant's branch of it, nor for any of the refusals that `complete` makes on the reviews, the proposed declines
    and the decisions of the run
-2. With `--force`, the command still refuses, as without it, when `agentrite.json` is missing or not valid, when no
-   branch is checked out, when the unit has no directory or more than one, when its `record.md` is missing or lacks
-   what the command needs to write it, when the unit's status is not `in-progress`, when the unit is a feature whose
-   `plan.md` is missing or has a task not ticked, when a file of the unit's directory differs from the commit checked
-   out, when the change check fails, and when the lock of the records is not free
+2. With `--force`, the command still refuses, as without it, when `agentrite.json` is missing or not valid, when the
+   unit has no directory or more than one, when its `record.md` is missing or lacks what the command needs to write
+   it, when the unit's status is not `in-progress`, when the unit is a feature with no `plan.md`, when the unit's
+   `plan.md`, of whatever kind, has a task not ticked, when a file of the unit's directory differs from the commit
+   checked out, when the change check fails, and when the lock of the records is not free
 3. With `--force`, the command writes what it writes without it: the `status` of the front matter becomes
    `implemented`, one entry is added to `## Log`, and `record.md` is committed alone with the message
-   `<kind>-<number> Set the unit to implemented`, under the lock of the records and with the repository's hooks
+   `<prefix>-<number> Set the unit to implemented`, where `<prefix>` is that of the unit's kind, `feature`, `bugfix`
+   or `task`, under the lock of the records and with the repository's hooks
 4. The entry that `--force` writes is an entry of `[human]` that says the unit was set to `implemented` by force,
    names the branch checked out, and says that the checks of the review of `process.md` were not made, as in:
 
@@ -42,19 +43,36 @@ judge it done.
 7. `--force` may stand before or after `<unit>`. A second `--force`, or any other option, prints what is wrong and the
    usage, and exits 2
 8. The documentation of the command gives `--force`: its synopsis, its row of options, what it skips, what it still
-   refuses and the entry it writes. The table of every command gives its synopsis with `--force`
+   refuses and the entry it writes. The table of every command gives its synopsis with `--force`. The contracts of the
+   branch of a unit and of the commit of a review that `complete` reads, C20 and C21 of `CONTRACTS.md`, say that
+   `complete` makes their refusals only without `--force`
 9. The unit tests cover, with `--force`: a unit with no review set to `implemented` on the default branch, a unit with
-   a blocking finding open set to `implemented` on its branch, the entry and the commit written, and a refusal of
-   requirement 2 for a status that is not `in-progress` and for a feature with a task not ticked
+   a blocking finding open set to `implemented` on its branch, the entry and the commit written, a refusal of
+   requirement 2 for a status that is not `in-progress`, for a feature with a task not ticked and for a bug with a task
+   not ticked, and the refusal of requirement 10
+10. With `--force`, the command refuses when no branch is checked out, and its message says that no branch is checked
+    out and that a unit is set to implemented by force on the branch checked out, without naming the unit's branch
 
 ## Decisions
 
 - The checks kept are those whose failure leaves the repository wrong or the command unable to write: an
-  `implemented` feature with a task not ticked fails the change check, a unit that is not `in-progress` would be moved
-  past a status `process.md` freezes or past its work, and a file of the unit's directory not committed would be
-  committed with the status or left out of what is set `implemented`. The checks skipped are those the human's own
-  judgement replaces: the branch, and everything about the review. Skipping every check was rejected, since a forced
-  change from `cancelled` or `implemented` breaks the rule of `process.md` that a frozen unit is never set back
+  `implemented` feature with no plan or a unit of any kind with a task not ticked leaves a unit whose work is not
+  done set to `implemented`, a unit that is not `in-progress` would be moved past a status `process.md` freezes or
+  past its work, and a file of the unit's directory not committed would be committed with the status or left out of
+  what is set `implemented`. The checks skipped are those the human's own judgement replaces: the branch, and
+  everything about the review. Skipping every check was rejected, since a forced change from `cancelled` or
+  `implemented` breaks the rule of `process.md` that a frozen unit is never set back
+- The usage supported: the human, or an agent on the human's request, sets a unit to `implemented` by force when the
+  human judges its work done, on the branch checked out and from what is committed there. The entry of `--force`
+  attests to that judgement and records the exception for its own commit alone: that the unit was set to
+  `implemented` without the checks of the review, on a branch that may not be the unit's. It says nothing of where
+  the earlier work of the unit was done. Work done after the approval on another branch than the unit's is an
+  exception the human records in `## Log` on its own, as was done for unit 0154. The command cannot see where the
+  earlier work was done, so an entry that claimed to cover it would claim what nobody checked. An entry covering all
+  the earlier work on the branch was rejected for that reason
+- With no branch checked out, `--force` refuses rather than commit there, since a commit made with no branch checked
+  out is reached by no branch and easily lost. Its message does not name the unit's branch, as the message without
+  `--force` does, since with `--force` any branch will do
 - The entry written by `--force` says so and names the branch, so that `record.md` records the exception to the rule
   of `process.md` for `implemented` and the rule of where work after the approval is done. A reviewer then finds the
   exception recorded, which `process.md` asks for before a broken rule stops counting as a blocking finding. No text
@@ -73,9 +91,9 @@ judge it done.
 ## Beyond the request
 
 1. Let `--force` set a unit to `implemented` from `approved` too, for a task done without the implementer moving it to
-   `in-progress`. It costs one status more in the check and a test. Without it the human logs the move to
-   `in-progress` first, with `npx agentrite log`, and then runs the command again, as its refusal for `approved`
-   already says
+   `in-progress`. It costs one status more in the check and a test. Without it the human moves the unit to
+   `in-progress` first: sets the `status` of the front matter by hand, since `npx agentrite log` writes no front
+   matter, logs the move with `npx agentrite log`, commits both and then runs the command again
 2. A sentence in `process.md` that an agent passes `--force` only when the human asks for it. It costs words in a file
    every session reads. Without it an agent relies on the rule that it runs `complete` only on the human's decision,
    and a forced completion the human did not ask for shows in the entry of the record, where the human sees it
