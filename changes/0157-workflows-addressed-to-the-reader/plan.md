@@ -93,9 +93,9 @@ keeps `npx agentrite run reviewer opencode 0007`, since the reviewer runs in ano
 
 ### The form of `WORKFLOWS.md`
 
-- [ ] Change the title to `# Workflows`, and reword the opening paragraph to speak to the reader as "you", keeping its
+- [x] Change the title to `# Workflows`, and reword the opening paragraph to speak to the reader as "you", keeping its
   links to the four references and what it says of unit `0007`, `feature-0007-<name>` and `master` (R1, R4, R5)
-- [ ] Replace the text and table of "How the ways combine", keeping the heading and its place, with prose that says,
+- [x] Replace the text and table of "How the ways combine", keeping the heading and its place, with prose that says,
   linking each way it names to its section (R2, R8):
     - every way combines with every other, and every way adds to the base flow
     - [variants](#with-variants) need [the sandbox](#with-the-sandbox), since `./sandbox.sh --variant` runs them
@@ -108,16 +108,16 @@ keeps `npx agentrite run reviewer opencode 0007`, since the reviewer runs in ano
       [roles and a definition of the project's own](#with-roles-and-a-definition-of-the-projects-own), since a project
       with no change process has no orchestrator and no roles, nor with variants, since it has no variants, but two
       branches
-- [ ] In each of the eight ways' sections, rename `### What it gives you` to `### Use it when`,
+- [x] In each of the eight ways' sections, rename `### What it gives you` to `### Use it when`,
   `### What the project sets up` to `### Set up` and `### One unit, from approval to merge` to `### Steps`, and delete
   `### Combines with` with its text, which the task above carried into "How the ways combine". Before deleting each,
   check that every statement of it is in that section, as the reason of a pair, a need of the sandbox or a use of
   `--connect` (R3, R8)
-- [ ] Reword the text under each `### Use it when` to say when the reader uses the way, keeping what the way gives,
+- [x] Reword the text under each `### Use it when` to say when the reader uses the way, keeping what the way gives,
   such as "Use it for a first unit, or when you want to see each step. It takes a unit the whole path on your own
   machine, ...", and under each `### Set up` to say what the reader sets up, such as "Run `npx agentrite init` with
   the harnesses you use, ...", keeping every command, option, key and link (R3, R4, R5)
-- [ ] Reword the numbered steps of the base flow so that each opens with a verb of `IMPERATIVES` and speaks to the
+- [x] Reword the numbered steps of the base flow so that each opens with a verb of `IMPERATIVES` and speaks to the
   reader as "you", keeping each step's command blocks and links (R4, R5):
     1. Write the spec on the default branch with the specifier: start it with `claude --agent specifier`, or ask any
        Claude Code session to act as the specifier. The paragraph of the spec-reviewer under it keeps its two ways of
@@ -132,9 +132,9 @@ keeps `npx agentrite run reviewer opencode 0007`, since the reviewer runs in ano
     7. Continue the implementer's session to have it take the reviewer's findings, and repeat steps 6 and 7 until no
        finding blocks
     8. Set the unit to `implemented` on its branch, and merge it, with the note on checking the branch out kept
-- [ ] Reword the paragraphs after the steps of the base flow, on a harness and a model per role and on
+- [x] Reword the paragraphs after the steps of the base flow, on a harness and a model per role and on
   `npx agentrite run`, to speak to the reader, keeping the command and the link to `agentrite run` (R4, R5)
-- [ ] Reword the numbered steps of the other ways in the same way, each opening with a verb of `IMPERATIVES` (R4, R5):
+- [x] Reword the numbered steps of the other ways in the same way, each opening with a verb of `IMPERATIVES` (R4, R5):
     - With the sandbox: "Write and approve the spec, as steps 1 and 2 of the base flow", "Start the unit run, ...",
       "Run the planner, the implementer and the reviewer in that shell, ...", "Leave the shell, ...", "Do step 8 of
       the base flow on the host, ..."
@@ -158,18 +158,18 @@ keeps `npx agentrite run reviewer opencode 0007`, since the reviewer runs in ano
     - The sandbox without the change process: "Run the `init` above, once", "Run the harness on a branch, ...",
       "Start a second command beside it, from another terminal", "Merge the branch with git". The paragraph before the
       steps no longer speaks of a unit only as a list that "runs from the `init` to the merge", and keeps its link
-- [ ] Reword the numbered steps of "Combinations": "Write and approve the spec, ...", "Write the project's
+- [x] Reword the numbered steps of "Combinations": "Write and approve the spec, ...", "Write the project's
   definition, `orchestrator.json`, named in `orchestrator`, ...", "Start one orchestrator run in each variant, in two
   terminals, ...", "Open a shell beside the first variant in a third terminal, ...", "Compare the results, complete
   the variant you take, move the unit's branch, delete the other branch and merge, as steps 3 to 5 of variants", each
   keeping its commands and links (R4, R5)
-- [ ] Reword the remaining prose of the document, as the paragraphs after the steps of two agents and of several
+- [x] Reword the remaining prose of the document, as the paragraphs after the steps of two agents and of several
   reviewers, to speak to the reader as "you" where it speaks of what the reader does (R4)
-- [ ] Check R5 against the version on `master`: every fenced block of `master:WORKFLOWS.md` is in the new file
+- [x] Check R5 against the version on `master`: every fenced block of `master:WORKFLOWS.md` is in the new file
   unchanged, but for the three lines of the reviewer of R9, and every link target of the old file is a link target of
   the new one, by a script in the scratchpad that compares the two, and log in `record.md` the check run and what it
   showed (R5)
-- [ ] Run `npx agentrite wrap WORKFLOWS.md`, and `npm test` (R1 to R5, R7, R8)
+- [x] Run `npx agentrite wrap WORKFLOWS.md`, and `npm test` (R1 to R5, R7, R8)
 
 ### The row of `AGENTS.md`
 
@@ -203,7 +203,7 @@ keeps `npx agentrite run reviewer opencode 0007`, since the reviewer runs in ano
   fail as that task's last step confirms
 - [x] `feature-0157 Run the second reviewer of several reviewers on agy`: the reviewer of `WORKFLOWS.md` and
   `ORCHESTRATOR.md`
-- [ ] `feature-0157 Address WORKFLOWS.md to the reader`: the title, "How the ways combine", the subheadings and the
+- [x] `feature-0157 Address WORKFLOWS.md to the reader`: the title, "How the ways combine", the subheadings and the
   wording of `WORKFLOWS.md`, with the log entry of the check of R5
 - [ ] `feature-0157 Describe WORKFLOWS.md by its new form in AGENTS.md`: the row of `AGENTS.md`, with its log entries
   and that of the reading of R4

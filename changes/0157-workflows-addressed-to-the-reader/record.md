@@ -27,5 +27,10 @@ timestamp: 2026-12-11T14:41:45Z
   then the row of `AGENTS.md`. The status is `approved`
 - 2026-12-11T15:31:15Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, began the work. The status is
   `in-progress`
+- 2026-12-11T15:39:42Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, checked R5 against
+  `master:WORKFLOWS.md` by a script in the scratchpad: all 37 fenced blocks of the old file are in the new one unchanged
+  but for the three lines of the reviewer of R9, and the only link target lost is `#how-the-ways-combine`, which only
+  the removed `Combines with` of the base flow used, its heading being kept. `npm test` reports 2912 passing and none
+  failing
 
 ## Amendments
