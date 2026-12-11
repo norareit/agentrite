@@ -54,3 +54,5 @@ timestamp: 2026-12-10T12:43:33Z
   prints no observed data and says that `--since` gives it, since requirement 6 takes the time as given and names no
   default, and the fresh `AGENTS.md` of a harness is filled for a project of that one harness, so that a harness's
   figure does not move when another is added to the kit. The status stays `approved`
+- 2026-12-11T10:42:08Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, began the work. The status is
+  `in-progress`
