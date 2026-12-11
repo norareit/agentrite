@@ -41,6 +41,10 @@ can be settled neither way, say that it could not be checked rather than accepti
 Run what you need in order to judge the work: `git diff` against the merge base, `git log`, `git show` and
 `git status` for history, and the suites on the tree under review, whether or not the record claims they passed.
 
+Before you read the code, start the full suites on the tree under review, in the background where your harness can
+run a command so, with their output written to a file outside the working tree, and go on with the review while they
+run. Take their result from that file, and run them again only when the tree under review changes.
+
 **You change nothing under review.** You write your findings file and your record entry, and the commit of that entry
 is the one commit you make. No edit, no fix, no new file, and no `--update-snapshots`, which would rewrite the
 baselines you are judging. Tool restrictions, where the harness offers them, are a backstop and not the rule. If you
