@@ -66,5 +66,6 @@ timestamp: 2026-12-11T15:31:14Z
 - 2026-12-11T21:42:17Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, proposed to decline `C4`: a
   `timestamp` beyond the range of a date is outside the usage the spec states, since Junie prints milliseconds since the
   epoch, and guarding it would add a check past the boundary for a case that has not come
+- 2026-12-11T21:45:28Z [human] decided the proposed decline of `C4`: declined
 
 ## Amendments
