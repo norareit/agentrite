@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { spawnSync } from 'node:child_process';
-import { existsSync, readFileSync, realpathSync, statSync } from 'node:fs';
+import { accessSync, constants, existsSync, readFileSync, realpathSync, statSync } from 'node:fs';
+import { delimiter, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 import { optionError } from './scripts/agentrite-run.mjs';
@@ -19,7 +20,7 @@ import { processFiles } from './scripts/agentrite.mjs';
  *   start: Start,
  *   subagent: Start | undefined,
  * }} Session
- * @typedef {{ name: string, title: string, sessions: Session[] }} HarnessCounts
+ * @typedef {{ name: string, sessions: Session[] }} HarnessCounts
  * @typedef {{ path: string, whole: boolean, tokens: number }} Read
  * @typedef {{
  *   harness: string,
@@ -44,6 +45,9 @@ const ALWAYS_PACKAGED = ['package.json', 'README.md', 'LICENSE'];
 
 const NO_ROLE = 'no role';
 
+// What `harness-usage` may print, 1 GiB, where `spawnSync` keeps 1 MiB and ends the command for more.
+const MAX_OUTPUT = 1024 * 1024 * 1024;
+
 export const STATEMENT = [
   'The counts from the files and the tokens of the reads are estimates: the characters of a text divided by 4,',
   'rounded up. The tokens of a first call are as the harness reported them.',
@@ -57,9 +61,15 @@ export const STATEMENT = [
  * `none` a harness whose file is configuration that does not reach the model. No member of the harness contract says
  * it.
  *
- * @type {Record<string, 'template' | 'init' | 'none'>}
+ * @type {Record<string, 'template' | 'init' | 'developer-instructions' | 'none'>}
  */
-export const INSTRUCTION_FILES = { claude: 'template', opencode: 'none', codex: 'init', junie: 'init', agy: 'init' };
+export const INSTRUCTION_FILES = {
+  claude: 'template',
+  opencode: 'none',
+  codex: 'developer-instructions',
+  junie: 'init',
+  agy: 'init',
+};
 
 /**
  * @param {string} text
@@ -86,8 +96,16 @@ export function kitPath(path) {
  *   a time that exists
  */
 function isIsoTime(value) {
-  const form = /^\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}:\d{2}(?:Z|[+-]\d{2}:\d{2}))?$/;
-  return form.test(value) && !Number.isNaN(Date.parse(value));
+  const form = /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}):(\d{2})(?:Z|[+-](\d{2}):(\d{2})))?$/;
+  const match = form.exec(value);
+  if (match === null) return false;
+  const [year, month, day, hour, minute, second, offsetHour, offsetMinute] = match
+    .slice(1)
+    .map((part) => (part === undefined ? 0 : Number(part)));
+  // A day that the month lacks rolls over in Date, so the date is read back to see that it is the one given.
+  const date = new Date(Date.UTC(year, month - 1, day));
+  const exists = date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
+  return exists && hour < 24 && minute < 60 && second < 60 && offsetHour < 24 && offsetMinute < 60;
 }
 
 /**
@@ -137,7 +155,8 @@ function startOf(items) {
 
 /**
  * The role as `agentrite run` and a wrapper need it: its description from the front matter of its file, empty with
- * a note where the file is not of the form of `parseRoleFrontMatter`, and `undefined` where the file is not there.
+ * a note where the file is not of the form of `parseRoleFrontMatter`, and empty with no note where the file is not
+ * there.
  *
  * @param {string} name
  * @param {string} path
@@ -235,8 +254,24 @@ export function startupCounts({ read, standards, roles }) {
         opening === undefined ? undefined : startOf(sessionItems({ instruction, shared, role, asSubagent: true }));
       return { role: part.name, inKit: true, notes: part.notes, start, subagent };
     });
-    return { name: harness.name, title: harness.title, sessions: [...sessions, noRole] };
+    return { name: harness.name, sessions: [...sessions, noRole] };
   });
+}
+
+/**
+ * The value of `developer_instructions` in a TOML file, which is what Codex gives the model: the lines between the
+ * opening and closing quotes of the multi-line basic string, with its escapes read.
+ *
+ * @param {string} toml
+ * @returns {string}
+ */
+function developerInstructions(toml) {
+  const opening = '"""\n';
+  const start = toml.indexOf(opening) + opening.length;
+  const body = toml.slice(start, toml.lastIndexOf('"""'));
+  return body.replace(/\\(?:\n\s*|u([0-9A-Fa-f]{4})|(.))/gs, (_escape, code, character) =>
+    code === undefined ? (character ?? '') : String.fromCharCode(parseInt(code, 16)),
+  );
 }
 
 /**
@@ -250,9 +285,10 @@ function instructionItem(harness, files, templates, standards) {
   const kind = INSTRUCTION_FILES[harness.name];
   if (kind === 'template')
     return itemOf('CLAUDE.md', templates['CLAUDE.md'] === undefined ? undefined : files['CLAUDE.md']);
-  if (kind === 'init')
-    return itemOf(harness.instructions.file, harness.instructions.init({ found: false }, standards).content);
-  return undefined;
+  if (kind === 'none') return undefined;
+  const { content } = harness.instructions.init({ found: false }, standards);
+  const text = kind === 'developer-instructions' && content !== undefined ? developerInstructions(content) : content;
+  return itemOf(harness.instructions.file, text);
 }
 
 /**
@@ -317,6 +353,9 @@ function runFault(run, index) {
   if (typeof run.first_call_input_tokens !== 'number') return `${at} has no number \`first_call_input_tokens\``;
   if (typeof run.reads_recorded !== 'boolean') return `${at} has no boolean \`reads_recorded\``;
   if (!Array.isArray(run.reads)) return `${at} has no list \`reads\``;
+  if (!run.reads_recorded && run.reads.length > 0) {
+    return `${at} has \`reads\` though \`reads_recorded\` is false`;
+  }
   const bad = run.reads.findIndex(
     (read) =>
       !isObject(read) ||
@@ -348,6 +387,7 @@ export function observedRuns(stdout) {
     throw new Error(
       `harness-usage printed version ${JSON.stringify(document.version)}, and the command reads version 1`,
     );
+  if (typeof document.since !== 'string') throw new Error('harness-usage printed no string `since`');
   if (!Array.isArray(document.runs)) throw new Error('harness-usage printed a `runs` that is not a list');
   const faults = document.runs.map(runFault);
   const fault = faults.find((entry) => entry !== undefined);
@@ -474,7 +514,10 @@ export function observedLines(summary) {
   return summary.flatMap(({ name, readsRecorded, mainSessionsUnderNoRole, roles }) => [
     name,
     ...(mainSessionsUnderNoRole
-      ? ['  its main sessions started in a role are counted under no role, and its subagents under their role']
+      ? [
+          '  its main sessions started in a role are counted under no role,',
+          '  and its subagents under their role, where it records one',
+        ]
       : []),
     ...(readsRecorded ? [] : ['  its reads are not recorded']),
     ...roles.flatMap(({ role, runs, median: middle, reads }) => [
@@ -519,24 +562,33 @@ function atRepositoryRoot() {
   );
 }
 
+const NOT_INSTALLED = 'no observed data is available because harness-telemetry is not installed';
+
+/**
+ * @param {string | undefined} time
+ * @param {{ roleNames: string[], packageFiles: string[] }} kit
+ * @returns {string[]} the lines of what was observed, or of why nothing was
+ */
+function observedSectionOf(time, kit) {
+  if (!harnessUsageInstalled()) return [NOT_INSTALLED];
+  return time === undefined ? ['the observed data is printed with --since <time>'] : observedSection(time, kit);
+}
+
 /**
  * @param {string} time
  * @param {{ roleNames: string[], packageFiles: string[] }} kit
  * @returns {string[]} the lines of what was observed, or of why nothing was
  */
 function observedSection(time, { roleNames, packageFiles }) {
-  const result = spawnSync('harness-usage', ['reads', '--since', time], { encoding: 'utf-8' });
+  const result = spawnSync('harness-usage', ['reads', '--since', time], { encoding: 'utf-8', maxBuffer: MAX_OUTPUT });
   if (result.error !== undefined) {
     const notInstalled = 'code' in result.error && result.error.code === 'ENOENT';
-    return [
-      notInstalled
-        ? 'no observed data is available because harness-telemetry is not installed'
-        : `no observed data: harness-usage failed: ${result.error.message}`,
-    ];
+    return [notInstalled ? NOT_INSTALLED : `no observed data: harness-usage failed: ${result.error.message}`];
   }
   if (result.status !== 0) {
     const reason = result.stderr.split('\n')[0];
-    return [`no observed data: harness-usage exited with status ${result.status}: ${reason}`];
+    const ended = result.signal === null ? `exited with status ${result.status}` : `was ended by ${result.signal}`;
+    return [`no observed data: harness-usage ${ended}${reason === '' ? '' : `: ${reason}`}`];
   }
   try {
     const harnesses = HARNESSES.map((harness) => ({
@@ -553,9 +605,52 @@ function observedSection(time, { roleNames, packageFiles }) {
  * @returns {{ standards: string, roles: Record<string, string>, packageFiles: string[] }}
  */
 function readKitSettings() {
-  const settings = JSON.parse(readFileSync('agentrite.json', 'utf-8'));
-  const packageJson = JSON.parse(readFileSync('package.json', 'utf-8'));
-  return { standards: settings.standards, roles: settings.roles, packageFiles: packageJson.files };
+  const settings = readJson('agentrite.json');
+  const packageJson = readJson('package.json');
+  const { standards, roles } = settings;
+  if (typeof standards !== 'string') throw new Error('agentrite.json has no string `standards`');
+  if (!isObject(roles) || !Object.values(roles).every((path) => typeof path === 'string')) {
+    throw new Error('agentrite.json has no `roles` that maps role names to paths');
+  }
+  const { files } = packageJson;
+  if (!Array.isArray(files) || !files.every((file) => typeof file === 'string')) {
+    throw new Error('package.json has no list of strings `files`');
+  }
+  return { standards, roles: /** @type {Record<string, string>} */ (roles), packageFiles: files };
+}
+
+/**
+ * @param {string} path
+ * @returns {Record<string, unknown>}
+ * @throws {Error} naming the file, for one that is not a JSON object
+ */
+function readJson(path) {
+  /** @type {unknown} */ let value;
+  try {
+    value = JSON.parse(readFileSync(path, 'utf-8'));
+  } catch (error) {
+    throw new Error(`${path} cannot be read as JSON: ${error.message}`);
+  }
+  if (!isObject(value)) throw new Error(`${path} is not a JSON object`);
+  return value;
+}
+
+/**
+ * @returns {boolean} whether an executable `harness-usage` stands in a directory of the `PATH`
+ */
+function harnessUsageInstalled() {
+  return (process.env.PATH ?? '')
+    .split(delimiter)
+    .filter((directory) => directory !== '')
+    .some((directory) => {
+      try {
+        const path = join(directory, 'harness-usage');
+        accessSync(path, constants.X_OK);
+        return statSync(path).isFile();
+      } catch {
+        return false;
+      }
+    });
 }
 
 /**
@@ -592,12 +687,16 @@ function main(args) {
     console.error(`startup-context: ${parsed.revision} names no commit`);
     return 1;
   }
-  const { standards, roles, packageFiles } = readKitSettings();
+  let kit;
+  try {
+    kit = readKitSettings();
+  } catch (error) {
+    console.error(`startup-context: ${error.message}`);
+    return 1;
+  }
+  const { standards, roles, packageFiles } = kit;
   const counts = startupCounts({ read: readerAt(commit), standards, roles });
-  const observed =
-    parsed.since === undefined
-      ? ['the observed data is printed with --since <time>']
-      : observedSection(parsed.since, { roleNames: Object.keys(roles), packageFiles });
+  const observed = observedSectionOf(parsed.since, { roleNames: Object.keys(roles), packageFiles });
   const heading = `Revision ${parsed.revision} (${commit.slice(0, 8)})`;
   console.log([STATEMENT, '', heading, ...startupLines(counts), '', 'Observed', ...observed].join('\n'));
   return 0;

@@ -180,11 +180,13 @@ input tokens of the first call, and for a harness whose reads are recorded, a li
 whose reads are not recorded is marked so, and a harness whose main sessions started in a role count under no role is
 marked. Where `harness-usage` is not on the `PATH`, the output says that harness-telemetry is not installed, and where
 it fails or prints what is not of `C31` of [`CONTRACTS.md`](CONTRACTS.md), the output names the failure. In both the
-counts from the files are printed. Without `--since` the output says that the observed data is printed with it.
+counts from the files are printed. Without `--since` the output says that the observed data is printed with it, or
+that harness-telemetry is not installed where `harness-usage` is not on the `PATH`.
 
 It exits with `0` once it printed, with `2` and its usage for a second revision, an option it does not take,
 `--since` without a value or given twice and a time that is not ISO 8601, and with `1` for a revision that names no
-commit and when it is not run at the root of a git repository that holds `agentrite.json`, by "Exit statuses" of
+commit, for an `agentrite.json` or a `package.json` that is not of the form it reads, and when it is not run at the root
+of a git repository that holds `agentrite.json`, by "Exit statuses" of
 [`COMMANDS.md`](COMMANDS.md#exit-statuses).
 
 For example, the counts at the last release and the observed data since its date:

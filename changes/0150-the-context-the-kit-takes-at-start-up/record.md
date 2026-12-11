@@ -101,3 +101,33 @@ timestamp: 2026-12-10T12:43:33Z
   source reviews `review-2026-12-11T105351Z-openai-gpt-6.2-sol.md`, `review-2026-12-11T105334Z-openai-gpt-6.2-sol.md`,
   `review-2026-12-11T105552Z-google-gemini-4-neon-high.md`, `review-2026-12-11T105549Z-anthropic-claude-fable-5-2.md`
   and `review-2026-12-11T110007Z-google-gemini-4-neon.md`. No source review was left out
+- 2026-12-11T11:06:16Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, accepted by the definition of the
+  orchestrator, as the implementer, and applied, the findings of the merged review of `bf9bdc38`: `S1` (Codex counts the
+  decoded `developer_instructions`), `S2` (`since` is required, and `reads` must be empty where `reads_recorded` is
+  false, with `C31` naming `runFault` as well), `S3` (without `--since` the command looks for `harness-usage` on the
+  `PATH` and says it is not installed), `S4` (a 1 GiB output buffer, and a signal is named), `S5` (step 3 of
+  `RELEASING.md` takes the tag's own date by `git for-each-ref`), `S9`, `P1` (tokens of each harness's instruction file
+  are tested), `P4` (true after `S3`), `C1` (a date the month lacks is refused), `C2` (`agentrite.json` and
+  `package.json` are checked and exit 1 naming the key), `C3` (tests for the statement, `some` for `every`, a path
+  ending in `AGENTS.md` and a harness of another name), `C4`, `C5` and `C6`
+- 2026-12-11T11:06:16Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, accepted by the definition of the
+  orchestrator, as the implementer, the notes of the merged review. `P2`: the earlier entry that says the three test
+  files failed on the missing module is corrected: `tests/startup-context.test.mjs` and `tests/contracts.test.mjs`
+  failed with `ERR_MODULE_NOT_FOUND`, and `tests/package-documents.test.mjs` loaded and failed one assertion, on the
+  script. `P3`: `plan.md` names `startupItems`, and the code has `startupCounts` and `sessionItems` for it. The planned
+  tests of `f1513814` were changed in `0c5e58fe`: the fixtures for absent and valid telemetry, the OpenCode expectation,
+  the role of the stand-in and the lookup of the instruction file's label
+- 2026-12-11T11:06:16Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, proposed to decline `S6`: the spec
+  decides that which files a harness loads, how a role starts and the roles themselves are those of the kit checked out,
+  and that a role whose file is not at the revision is shown as not in the kit there, recorded as a limitation. Reading
+  the roles from the revision's `agentrite.json` would be the other design, which the spec decided against, and the
+  plan's own check expects `spec-reviewer` not in the kit at `v9.1.0`
+- 2026-12-11T11:06:16Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, proposed to decline `S7`: the
+  contract of `spec.md` names no harness names, so a run of a name the kit does not know is listed after the kit's
+  harnesses without a mark, which shows it and claims nothing about it, and the finding does not block
+- 2026-12-11T11:06:16Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, proposed to decline `S8`:
+  `spec.md` records, among its decisions, that `package.json`, `README.md` and `LICENSE` are files of the package and
+  that a project's own file of the same path counts as the kit's, accepted as a limitation of a trend
+- 2026-12-11T11:06:17Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, verified on the final tree:
+  `npm test` passed 2865 tests with none failing, the 28 of `tests/startup-context.test.mjs` among them. Not verified: a
+  real `harness-usage`

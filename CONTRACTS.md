@@ -441,8 +441,9 @@ roles it binds, and which test guards it.
   a list `runs`, each run holding `harness`, `project`, `role` or null, `started`, `first_call_input_tokens`,
   `reads_recorded` and `reads` of `path`, `whole` and `tokens`
 * **Written by, relied on by**: written by harness-telemetry's `harness-usage`. Read by `startup-context.mjs`
-* **Stated at**: `changes/0150-the-context-the-kit-takes-at-start-up/spec.md` 74 to 109 and `observedRuns` of
-  `startup-context.mjs` 339 to 356
+* **Stated at**: `changes/0150-the-context-the-kit-takes-at-start-up/spec.md` 74 to 109 and `runFault` and
+  `observedRuns` of
+  `startup-context.mjs` 345 to 396
 * **Breaks**: the observed data turns into a line that names the failure, with the counts from the files still
   printed. A `version` the command does not know is refused the same way
 * **Binds**: no role

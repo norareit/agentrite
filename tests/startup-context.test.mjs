@@ -4,10 +4,11 @@ import { chmodSync, mkdirSync, symlinkSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { HARNESSES, HARNESS_NAMES } from '../scripts/agentrite-harness.mjs';
-import { wrapperBody } from '../scripts/agentrite-roles.mjs';
+import { instructionPaths } from '../scripts/agentrite-instructions.mjs';
 import {
   INSTRUCTION_FILES,
   STARTUP_FORM,
+  STATEMENT,
   estimatedTokens,
   median,
   observedLines,
@@ -90,6 +91,23 @@ test('the items of each harness are those of its start, in order, with the total
       opening === undefined ? 'wrapper of specifier' : 'opening words',
       ROLES.specifier,
     ]);
+    const instructionTokens = specifier.start.items.find((item) => item.label === instruction)?.tokens;
+    const kitPaths = instructionPaths(STANDARDS)
+      .map((path) => `- ${path}\n`)
+      .join('');
+    const expectedInstruction = {
+      claude: `C${STANDARDS}\n`,
+      opencode: undefined,
+      // What Codex gives the model: the value of developer_instructions, with no TOML around it.
+      codex:
+        'Before anything else, read the files below in the project root and follow them. ' +
+        `They hold the project's process and its standards.\n\n${kitPaths}`,
+    }[harness.name];
+    if (harness.name === 'claude' || harness.name === 'codex') {
+      assert.equal(instructionTokens, tokens(/** @type {string} */ (expectedInstruction)), harness.name);
+    } else if (instruction !== undefined) {
+      assert.equal(instructionTokens, tokens(harness.instructions.init({ found: false }, STANDARDS).content ?? ''));
+    }
     const roleItem = (/** @type {string} */ label) => specifier.start.items.find((item) => item.label === label);
     assert.equal(roleItem('process.md')?.tokens, tokens(FILES['process.md']));
     assert.equal(roleItem(STANDARDS)?.tokens, tokens(FILES['standards.md']));
@@ -154,12 +172,12 @@ test('the lines name the wrapper in place of the opening words for a subagent', 
     lines.some((line) => line.includes('as a subagent')),
     lines.join('\n'),
   );
-  assert.ok(wrapperBody('x').length > 0);
 });
 
 test('parseStartupArgs takes a revision and a time, and refuses what is not the form', () => {
   assert.deepEqual(parseStartupArgs([]), { revision: 'HEAD', since: undefined });
   assert.deepEqual(parseStartupArgs(['v9.2.0']), { revision: 'v9.2.0', since: undefined });
+  assert.equal(parseStartupArgs(['--since', '2028-02-29']).since, '2028-02-29T00:00:00Z');
   assert.deepEqual(parseStartupArgs(['--since', '2026-11-01']), { revision: 'HEAD', since: '2026-11-01T00:00:00Z' });
   assert.deepEqual(parseStartupArgs(['v1', '--since', '2026-11-01T10:00:00+02:00']), {
     revision: 'v1',
@@ -172,11 +190,16 @@ test('parseStartupArgs takes a revision and a time, and refuses what is not the 
     ['--since', '2026-11-01', '--since', '2026-11-02'],
     ['--since', 'yesterday'],
     ['--since', '2026-13-45'],
+    ['--since', '2026-02-30'],
+    ['--since', '2026-04-31T10:00:00Z'],
+    ['--since', '2026-04-30T24:00:00Z'],
     ['--since', '2026-11-01T10:00:00'],
   ]) {
     assert.throws(() => parseStartupArgs(args), new RegExp(STARTUP_FORM.replace(/[[\]|]/g, '\\$&')), args.join(' '));
   }
 });
+
+const SINCE = '2026-11-01T00:00:00Z';
 
 const RUN = {
   harness: 'claude',
@@ -189,7 +212,7 @@ const RUN = {
 };
 
 test('observedRuns takes the document of the contract and ignores a field it does not name', () => {
-  const document = { version: 1, since: 'x', extra: 1, runs: [{ ...RUN, extra: true }] };
+  const document = { version: 1, since: '2026-11-01T00:00:00Z', extra: 1, runs: [{ ...RUN, extra: true }] };
   const runs = observedRuns(JSON.stringify(document));
   assert.equal(runs.length, 1);
   assert.equal(runs[0].harness, 'claude');
@@ -200,13 +223,16 @@ test('observedRuns refuses what is not of the contract, naming it', () => {
     assert.throws(() => observedRuns(text), message);
   refused('not json', /did not print JSON/);
   refused('[]', /not an object/);
-  refused(JSON.stringify({ version: 2, runs: [] }), /version 2/);
-  refused(JSON.stringify({ version: 1, runs: {} }), /`runs`/);
+  refused(JSON.stringify({ version: 2, since: SINCE, runs: [] }), /version 2/);
+  refused(JSON.stringify({ version: 1, runs: [] }), /`since`/);
+  refused(JSON.stringify({ version: 1, since: SINCE, runs: {} }), /`runs`/);
   for (const field of ['harness', 'project', 'started', 'first_call_input_tokens', 'reads_recorded', 'reads', 'role']) {
     const { [field]: _removed, ...run } = RUN;
-    refused(JSON.stringify({ version: 1, runs: [run] }), new RegExp(`\`${field}\``));
+    refused(JSON.stringify({ version: 1, since: SINCE, runs: [run] }), new RegExp(`\`${field}\``));
   }
-  refused(JSON.stringify({ version: 1, runs: [{ ...RUN, reads: [{ path: 'a' }] }] }), /read 1/);
+  refused(JSON.stringify({ version: 1, since: SINCE, runs: [{ ...RUN, reads: [{ path: 'a' }] }] }), /read 1/);
+  const unrecorded = { ...RUN, reads_recorded: false };
+  refused(JSON.stringify({ version: 1, since: SINCE, runs: [unrecorded] }), /`reads_recorded` is false/);
 });
 
 const ROLE_NAMES = ['specifier', 'implementer'];
@@ -265,6 +291,33 @@ test('observedSummary counts whole and partial reads, each file once on a line b
     { path: 'process.md', totals: { whole: { count: 2, tokens: 20 }, partial: { count: 1, tokens: 3 } } },
     { path: 'every other file', totals: { whole: { count: 2, tokens: 51 }, partial: { count: 1, tokens: 2 } } },
   ]);
+});
+
+test('observedSummary reads a harness as unrecorded when any run is, and keeps a harness of another name', () => {
+  const runs = [run({}), run({ reads_recorded: false, reads: [] }), run({ harness: 'newcomer' })];
+  const summary = observedSummary(runs, ROLE_NAMES, HARNESS_LIST, PACKAGE_FILES);
+  assert.deepEqual(
+    summary.map((entry) => [entry.name, entry.readsRecorded]),
+    [
+      ['claude', false],
+      ['newcomer', true],
+    ],
+  );
+});
+
+test('observedSummary counts only the AGENTS.md of the project as its own line', () => {
+  const reads = [
+    { path: 'AGENTS.md', whole: true, tokens: 1 },
+    { path: 'docs/AGENTS.md', whole: true, tokens: 2 },
+  ];
+  const [claude] = observedSummary([run({ reads })], ROLE_NAMES, HARNESS_LIST, PACKAGE_FILES);
+  assert.deepEqual(
+    claude.roles[0].reads.map((line) => [line.path, line.totals.whole.tokens]),
+    [
+      ['AGENTS.md', 1],
+      ['every other file', 2],
+    ],
+  );
 });
 
 test('observedSummary marks a harness whose reads are not recorded, and one that counts under no role', () => {
@@ -371,12 +424,14 @@ function standIn(context, body) {
 
 test('the command prints the statement, the counts at the revision and the need of --since', (context) => {
   const directory = repository(context);
-  const second = startup(directory, []);
+  const { path } = standIn(context, 'echo "{}"');
+  const second = startup(directory, [], path);
   assert.equal(second.status, 0, second.stderr);
-  assert.ok(second.stdout.indexOf('estimates') < second.stdout.indexOf('claude'), 'the statement comes first');
+  assert.ok(second.stdout.startsWith(STATEMENT), 'the statement comes first');
+  assert.ok(second.stdout.indexOf(STATEMENT) < second.stdout.indexOf('claude'));
   assert.match(second.stdout, /own: \d+ tokens/);
   assert.match(second.stdout, /the observed data is printed with --since <time>/);
-  const first = startup(directory, ['HEAD~1']);
+  const first = startup(directory, ['HEAD~1'], path);
   assert.equal(first.status, 0, first.stderr);
   assert.match(first.stdout, /own: not in the kit at this revision/);
   assert.notEqual(first.stdout, second.stdout);
@@ -414,7 +469,7 @@ test('without harness-usage on the PATH it says harness-telemetry is not install
 test('with a stand-in harness-usage it prints the observed data and gives it reads --since <time>', (context) => {
   const directory = repository(context);
   const inRole = { ...RUN, role: 'specifier', reads: [{ path: 'roles/specifier.md', whole: true, tokens: 10 }] };
-  const document = JSON.stringify({ version: 1, runs: [inRole] });
+  const document = JSON.stringify({ version: 1, since: SINCE, runs: [inRole] });
   const stub = standIn(context, `cat <<'EOF'\n${document}\nEOF`);
   const result = startup(directory, ['--since', '2026-11-01'], stub.path);
   assert.equal(result.status, 0, result.stderr);
@@ -437,6 +492,25 @@ test('a harness-usage that fails or prints another version gives the counts and 
   assert.match(versioned.stdout, /no observed data: .*version 2/);
 });
 
+test('without --since and without harness-usage it says harness-telemetry is not installed', (context) => {
+  const directory = repository(context);
+  const result = startup(directory, [], binWithout(context));
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /harness-telemetry is not installed/);
+});
+
+test('a document of more than a mebibyte is read, and a harness-usage ended by a signal is named', (context) => {
+  const directory = repository(context);
+  const big = { ...RUN, role: 'specifier', reads: [], reads_recorded: false, project: 'p'.repeat(1_300_000) };
+  const bigStub = standIn(context, `cat <<'EOF'\n${JSON.stringify({ version: 1, since: SINCE, runs: [big] })}\nEOF`);
+  const read = startup(directory, ['--since', '2026-11-01'], bigStub.path);
+  assert.equal(read.status, 0, read.stderr);
+  assert.match(read.stdout, /specifier: 1 runs/);
+  const killed = startup(directory, ['--since', '2026-11-01'], standIn(context, 'kill -9 $$').path);
+  assert.equal(killed.status, 0, killed.stderr);
+  assert.match(killed.stdout, /was ended by SIGKILL/);
+});
+
 test('without --since it runs no harness-usage', (context) => {
   const directory = repository(context);
   const stub = standIn(context, 'echo "{}"');
@@ -452,6 +526,19 @@ test('a revision that names no commit exits 1, and wrong arguments exit 2', (con
   assert.match(unknown.stderr, /no-such-revision/);
   assert.equal(startup(directory, ['--bogus']).status, 2);
   assert.equal(startup(directory, ['a', 'b']).status, 2);
+});
+
+test('an agentrite.json or package.json that is not of the form exits 1, naming the key', (context) => {
+  const directory = repository(context);
+  writeFileSync(join(directory, 'agentrite.json'), JSON.stringify({ standards: STANDARDS }));
+  const noRoles = startup(directory, []);
+  assert.equal(noRoles.status, 1);
+  assert.match(noRoles.stderr, /agentrite\.json has no `roles`/);
+  writeFileSync(join(directory, 'agentrite.json'), JSON.stringify({ standards: STANDARDS, roles: ROLES }));
+  writeFileSync(join(directory, 'package.json'), '{}');
+  const noFiles = startup(directory, []);
+  assert.equal(noFiles.status, 1);
+  assert.match(noFiles.stderr, /package\.json has no list of strings `files`/);
 });
 
 test('outside the root of a git repository that holds agentrite.json it exits 1', (context) => {
