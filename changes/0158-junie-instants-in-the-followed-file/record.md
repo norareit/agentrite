@@ -25,5 +25,9 @@ timestamp: 2026-12-11T15:31:14Z
   `npm test` reports 2921 tests, 2884 pass, 0 fail on the final tree, and `grep -rn 'headless\.follow\b' scripts tests`
   finds nothing. The end-to-end test and the unit tests were run against a faked Junie and a fake `tasks.json`, not a
   real Junie
+- 2026-12-11T21:30:12Z [Codex, openai/gpt-6.2-sol] as the reviewer, reviewed the unit at `2a449ca4` for merging in full.
+  Returned `P1`, `C1` and `C2`. The findings are in
+  `.reviews/0158-junie-instants-in-the-followed-file/review-2026-12-11T213012Z-openai-gpt-6.2-sol.md`. The suite and the
+  change check passed. The Junie stream was verified with a fixture.
 
 ## Amendments
