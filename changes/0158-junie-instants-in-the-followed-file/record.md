@@ -43,5 +43,9 @@ timestamp: 2026-12-11T15:31:14Z
   are in `.reviews/0158-junie-instants-in-the-followed-file/review-2026-12-11T213423Z-anthropic-claude-fable-5-2.md`.
   Did not verify Junie on the host outside the sandbox, nor a resumed session whose earlier task ended in another way
   than finished or interrupted
+- 2026-12-11T21:37:31Z [Junie, google/gemini-4-neon] as the reviewer, reviewed the unit at `2a449ca4` for merging as a
+  full review. Returned `P1`, `P2`, `C1` and `C2`. The findings are in
+  `.reviews/0158-junie-instants-in-the-followed-file/review-2026-12-11T213658Z-google-gemini-4-neon.md`. Did not verify
+  against a real Junie CLI and a real `tasks.json`, or run the 37 Docker-dependent tests skipped in the sandbox
 
 ## Amendments
