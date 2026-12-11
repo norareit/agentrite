@@ -318,3 +318,9 @@ timestamp: 2026-12-10T12:43:33Z
   merged review of `4d2d716a`, a decision that the times of the document are those `harness-usage` prints, whole seconds
   or with milliseconds, as the installed `harness-usage` printed them on the host, and that a time with more than 15
   digits after the seconds is outside the supported usage, accepted as a limitation. The status stays `in-progress`
+- 2026-12-11T12:41:24Z [Claude Code, anthropic/claude-opus-5-5] as the implementer, proposed to decline `C12`: it fails
+  only for a time with more than 15 digits after the seconds, which `spec.md` records as outside the supported usage,
+  and the installed `harness-usage` prints whole seconds or milliseconds. Verified on `5b81674b` on the host: `npm test`
+  passed 2907 of 2911 tests with none failing and 4 skipped, and
+  `node startup-context.mjs v9.1.0 --since 2026-12-01T00:00:00Z` against the installed `harness-usage` exited 0, showed
+  Claude Code under `claude` and Antigravity CLI under `agy` with its mark, and gave `spec-reviewer` figures
