@@ -18,5 +18,8 @@ timestamp: 2026-12-11T14:41:45Z
   reviewer of "With several reviewers" on `claude` with `claude-opus-5-5` runs on `agy` with `gemini-4-neon`, so that no
   reviewer shares the implementer's harness, with its decisions and BTR2 for the same pair in `ORCHESTRATOR.md`. The
   status is `draft`
+- 2026-12-11T15:19:02Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, on the human's decision to take BTR2,
+  moved it into the requirements as R10: the reviewer of the examples of several reviewers of `ORCHESTRATOR.md` runs on
+  `agy` with `gemini-4-neon` too. The status is `draft`
 
 ## Amendments

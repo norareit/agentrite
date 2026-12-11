@@ -43,6 +43,9 @@ of the workflows will take its models from the document, so the example is corre
   the model `gemini-4-neon`, in the command of the review by hand and in the step of both definitions, where it keeps
   the effort `high`. A test checks that no step of a reviewer in a definition `WORKFLOWS.md` shows runs on the harness
   of a step of the implementer in the same definition
+- R10: The reviewer that the two examples of several reviewers of `ORCHESTRATOR.md` show on `claude` with the model
+  `claude-opus-5-5` runs on `agy` with the model `gemini-4-neon`, keeping the effort `high`, as R9 gives for
+  `WORKFLOWS.md`, and the test of R9 checks the definitions `ORCHESTRATOR.md` shows too (was BTR2)
 
 ## Decisions
 
@@ -71,22 +74,19 @@ of the workflows will take its models from the document, so the example is corre
   section are, rather than as `gemini-4-neon-high` with no effort, as this repository's `orchestrator.project.json`
   gives it. `npx agentrite run` and the orchestrator pass an effort to `agy`, so the step keeps the form of its
   neighbours and only its harness and model change
-- The review-merger of the section stays on `claude` with `claude-opus-5-5`. It merges reviews and reviews nothing, so
-  the rule on the reviewer's model and harness does not bind it
+- The human took BTR2, so that `ORCHESTRATOR.md` shows no reviewer in the implementer's harness either
+- The review-merger of the section, and of the examples of `ORCHESTRATOR.md`, stays on `claude` with `claude-opus-5-5`.
+  It merges reviews and reviews nothing, so the rule on the reviewer's model and harness does not bind it
 
 ## Non-goals
 
 - The kit's website, and how it shows `WORKFLOWS.md`. That is in another repository
 - The names of the ways, which stay as the table of the ways and the headings of their sections give them
-- Speaking to the reader in the other documents, as `SANDBOX.md`, `ORCHESTRATOR.md` and `SETUP.md`
+- Speaking to the reader in the other documents, as `SANDBOX.md`, `ORCHESTRATOR.md` and `SETUP.md`, and any change to
+  `ORCHESTRATOR.md` but that of R10
 - `CHANGELOG.md`, which is written at the release
-- The same pair of an implementer and a reviewer on `claude` in the examples of "The definition" of `ORCHESTRATOR.md`,
-  as BTR2 gives
 
 ## Beyond the request
 
 1. BTR1: taken, now R8
-2. Change the reviewer on `claude` with `claude-opus-5-5` to `agy` with `gemini-4-neon` in the two examples of
-   several reviewers in `ORCHESTRATOR.md` too, which pair it with an implementer on `claude` as `WORKFLOWS.md` does.
-   It costs two lines of that document. Without it, `ORCHESTRATOR.md` keeps showing a pair that breaks the rule, and
-   a reader who copies that definition has the unit reviewed in the harness that built it
+2. BTR2: taken, now R10
