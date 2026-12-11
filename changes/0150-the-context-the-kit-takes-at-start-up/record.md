@@ -155,3 +155,8 @@ timestamp: 2026-12-10T12:43:33Z
   delta review from `bf9bdc38`. Returned `S2`, `S6`, `S7`, `S10`, `P3`, `P5` and `C7`. The findings are in
   `.reviews/0150-the-context-the-kit-takes-at-start-up/review-2026-12-11T114444Z-openai-gpt-6.2-sol.md`. The suite
   passed with 37 skips. Did not verify live harness-telemetry.
+- 2026-12-11T11:45:59Z [Antigravity CLI, google/gemini-4-neon-high] as the reviewer, reviewed the unit at `a04ed07b` for
+  merging as a delta review from `bf9bdc38`. Returned `C7`. The findings are in
+  `.reviews/0150-the-context-the-kit-takes-at-start-up/review-2026-12-11T114533Z-google-gemini-4-neon-high.md`. Did not
+  verify against a real harness-usage installation, which is not installed here, or the 37 Docker-dependent tests
+  skipped by npm test in the sandbox
