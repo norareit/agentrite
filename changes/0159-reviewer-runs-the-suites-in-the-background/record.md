@@ -28,5 +28,13 @@ timestamp: 2026-12-11T15:46:02Z
   `.reviews/0159-reviewer-runs-the-suites-in-the-background/review-2026-12-11T163202Z-openai-gpt-6.2-sol.md`. Could not
   verify which checks the implementer ran on the final tree or their skip reasons. Did not verify harness behavior with
   the new instruction.
+- 2026-12-11T16:36:00Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, applied `P1`: on `17d9a900`, which
+  holds the work of `58ff4b5e` and records only, `npm run check-changes` exits 0 and `npm test` again skips 4 tests,
+  none for want of Docker: two need the sandbox image's hooks directory, which cannot be written, and two are the
+  pre-release wrapper cases for junie, which carry a plain skip
+- 2026-12-11T16:36:00Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, proposed to decline `P2`: the
+  plan's commit points put the log entry of each step in the same commit as its files, but the entries were committed
+  beside them, and fixing that needs a rewrite of commits that exist, which `AGENTS.md` forbids unless the human asks
+  for it. The files and entries are all present
 
 ## Amendments
