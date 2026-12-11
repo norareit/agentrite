@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: in-progress
+status: implemented
 timestamp: 2026-12-11T15:46:02Z
 ---
 
@@ -45,5 +45,6 @@ timestamp: 2026-12-11T15:46:02Z
   of `plan.md`, which the implementer had left open. On `f08159c9` every check of "Verification" holds: `npm test`
   reports 2916 tests, 2912 passed, 0 failed and 4 skipped, and `npm run check-changes` exits 0. The three commits of
   "Commit Points" are `7c509900`, `58ff4b5e` and `0f167873`
+- 2026-12-11T17:13:21Z [human] set the unit to implemented, on the review at `faa66757`. The status is `implemented`
 
 ## Amendments
