@@ -302,3 +302,8 @@ timestamp: 2026-12-10T12:43:33Z
   `.reviews/0150-the-context-the-kit-takes-at-start-up/review-2026-12-11T122857Z-google-gemini-4-neon-high.md`. Did not
   verify against a real harness-usage installation, which is not installed here, or the 37 Docker-dependent tests
   skipped by npm test in the sandbox
+- 2026-12-11T12:31:24Z [Junie, google/gemini-4-neon] as the reviewer, reviewed the unit at `4d2d716a` for merging as a
+  delta review from `d2fcbc77`. Returned `C15`. The findings are in
+  `.reviews/0150-the-context-the-kit-takes-at-start-up/review-2026-12-11T123056Z-google-gemini-4-neon.md`. Did not
+  verify a real `harness-usage` binary (not installed in this environment), what each harness sends to the model at
+  start-up, or the 37 Docker-dependent tests skipped in the sandbox
