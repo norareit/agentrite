@@ -287,3 +287,9 @@ timestamp: 2026-12-10T12:43:33Z
   delta review from `d2fcbc77`. Returned `C15`. The findings are in
   `.reviews/0150-the-context-the-kit-takes-at-start-up/review-2026-12-11T122621Z-openai-gpt-6.2-sol.md`. The suite
   passed with 37 skips. Did not verify live harness-telemetry.
+- 2026-12-11T12:28:57Z [Claude Code, anthropic/claude-fable-5-2] as the reviewer, reviewed the unit at `4d2d716a` for
+  merging as a delta review from `d2fcbc77`. Verified every finding of the merged review of `d2fcbc77`. Returned `C15`
+  and `C16`. The findings are in
+  `.reviews/0150-the-context-the-kit-takes-at-start-up/review-2026-12-11T122823Z-anthropic-claude-fable-5-2.md`. Did not
+  verify a real `harness-usage`, which is not installed here, the form of the times it prints, what each harness sends
+  to the model at the start of a session, or the 37 tests that need Docker
