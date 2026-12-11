@@ -164,3 +164,9 @@ timestamp: 2026-12-10T12:43:33Z
   delta review from `bf9bdc38`. Returned `S2`, `S6`, `S7`, `S10`, `P3` and `P5`. The findings are in
   `.reviews/0150-the-context-the-kit-takes-at-start-up/review-2026-12-11T114552Z-openai-gpt-6.2-sol.md`. The suite
   passed with 37 skips. Could not verify live harness-usage or the tests that require Docker.
+- 2026-12-11T11:46:40Z [Claude Code, anthropic/claude-fable-5-2] as the reviewer, reviewed the unit at `a04ed07b` for
+  merging as a delta review from `bf9bdc38`. Verified every finding of the merged review of `bf9bdc38` and reported none
+  of them again. Returned `S10`, `P5`, `C7`, `C8` and `C9`. The findings are in
+  `.reviews/0150-the-context-the-kit-takes-at-start-up/review-2026-12-11T114542Z-anthropic-claude-fable-5-2.md`. Did not
+  verify a real `harness-usage`, which is not installed here, the names it gives the harnesses, what each harness sends
+  to the model at the start of a session, or the 37 tests that need Docker
