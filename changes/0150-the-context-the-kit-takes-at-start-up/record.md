@@ -82,3 +82,9 @@ timestamp: 2026-12-10T12:43:33Z
   `.reviews/0150-the-context-the-kit-takes-at-start-up/review-2026-12-11T105552Z-google-gemini-4-neon-high.md`. Did not
   verify against a real harness-usage installation, which is not installed here, or the 37 Docker-dependent tests
   skipped by npm test in the sandbox
+- 2026-12-11T10:56:41Z [Claude Code, anthropic/claude-fable-5-2] as the reviewer, reviewed the unit at `bf9bdc38` for
+  merging as a full review. Returned `S1`, `S2`, `S3`, `S4`, `P1`, `P2`, `C1`, `C2`, `C3`, `C4` and `C5`, and one note
+  on tests changed in the commit of the code. The findings are in
+  `.reviews/0150-the-context-the-kit-takes-at-start-up/review-2026-12-11T105549Z-anthropic-claude-fable-5-2.md`. Did not
+  verify a real `harness-usage`, which is not installed here, what each harness sends to the model at the start of a
+  session, or the 37 tests that need Docker
