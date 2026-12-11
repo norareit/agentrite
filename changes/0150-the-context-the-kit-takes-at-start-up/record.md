@@ -244,3 +244,7 @@ timestamp: 2026-12-10T12:43:33Z
   test for each of `S2` and `C11`
 - 2026-12-11T12:13:58Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, verified on the final tree:
   `npm test` passed 2874 tests with none failing. Not verified: a real `harness-usage`
+- 2026-12-11T12:19:24Z [OpenCode, openai/gpt-6.2-sol] as the reviewer, reviewed the unit at `d2fcbc77` for merging as a
+  delta review from `d5dd328e`. Returned `P6` and `C12`. The findings are in
+  `.reviews/0150-the-context-the-kit-takes-at-start-up/review-2026-12-11T121726Z-openai-gpt-6.2-sol.md`. The suite
+  passed with 37 skips. Did not verify live harness-telemetry.
