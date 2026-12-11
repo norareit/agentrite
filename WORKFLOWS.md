@@ -291,7 +291,7 @@ one list of findings. It fits a unit whose review you want to hear from more tha
 
    ```sh
    npx agentrite run reviewer opencode 0007 --prompt "The review-merger merges your review of this round."
-   npx agentrite run reviewer claude 0007 --prompt "The review-merger merges your review of this round."
+   npx agentrite run reviewer agy 0007 --prompt "The review-merger merges your review of this round."
    ```
 
 4. The review-merger merges them, and the implementer takes the merged review, as step 7 of the base flow:
@@ -311,7 +311,7 @@ one list of findings. It fits a unit whose review you want to hear from more tha
        "steps": [
          { "role": "implementer", "harness": "claude", "model": "claude-sonnet-5-5" },
          { "role": "reviewer", "harness": "opencode", "model": "openai/gpt-6.2-sol", "effort": "high" },
-         { "role": "reviewer", "harness": "claude", "model": "claude-opus-5-5", "effort": "high" },
+         { "role": "reviewer", "harness": "agy", "model": "gemini-4-neon", "effort": "high" },
          { "role": "review-merger", "harness": "claude", "model": "claude-opus-5-5" }
        ]
      }
@@ -332,7 +332,7 @@ one list of findings. It fits a unit whose review you want to hear from more tha
            "parallel": {
              "steps": [
                { "role": "reviewer", "harness": "opencode", "model": "openai/gpt-6.2-sol", "effort": "high" },
-               { "role": "reviewer", "harness": "claude", "model": "claude-opus-5-5", "effort": "high" }
+               { "role": "reviewer", "harness": "agy", "model": "gemini-4-neon", "effort": "high" }
              ]
            }
          },

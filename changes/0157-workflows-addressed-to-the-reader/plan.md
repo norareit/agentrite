@@ -81,15 +81,15 @@ keeps `npx agentrite run reviewer opencode 0007`, since the reviewer runs in ano
 
 ### The reviewer of several reviewers
 
-- [ ] In `WORKFLOWS.md`, "With several reviewers", change the second command of the review by hand from
+- [x] In `WORKFLOWS.md`, "With several reviewers", change the second command of the review by hand from
   `npx agentrite run reviewer claude 0007 --prompt ...` to `npx agentrite run reviewer agy 0007 --prompt ...`, with
   the prompt unchanged, and in both definitions change the reviewer step
   `{ "role": "reviewer", "harness": "claude", "model": "claude-opus-5-5", "effort": "high" }` to
   `{ "role": "reviewer", "harness": "agy", "model": "gemini-4-neon", "effort": "high" }`, keeping the alignment of the
   block. The review-merger steps stay as they are (R9)
-- [ ] In `ORCHESTRATOR.md`, make the same change to the reviewer step of the two examples of several reviewers, the
+- [x] In `ORCHESTRATOR.md`, make the same change to the reviewer step of the two examples of several reviewers, the
   sequential one and the one with a group, and nothing else (R10)
-- [ ] Run `npm test`, and confirm that the test of R9 and R10 passes for both documents
+- [x] Run `npm test`, and confirm that the test of R9 and R10 passes for both documents
 
 ### The form of `WORKFLOWS.md`
 
@@ -201,7 +201,7 @@ keeps `npx agentrite run reviewer opencode 0007`, since the reviewer runs in ano
 
 - [x] `feature-0157 Test the form of WORKFLOWS.md and the harness of its reviewers`: the tests of "The tests", which
   fail as that task's last step confirms
-- [ ] `feature-0157 Run the second reviewer of several reviewers on agy`: the reviewer of `WORKFLOWS.md` and
+- [x] `feature-0157 Run the second reviewer of several reviewers on agy`: the reviewer of `WORKFLOWS.md` and
   `ORCHESTRATOR.md`
 - [ ] `feature-0157 Address WORKFLOWS.md to the reader`: the title, "How the ways combine", the subheadings and the
   wording of `WORKFLOWS.md`, with the log entry of the check of R5

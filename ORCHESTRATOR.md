@@ -113,7 +113,7 @@ non-blocking findings lets the run end, with those findings listed in the end re
       "steps": [
         { "role": "implementer", "harness": "claude", "model": "claude-sonnet-5-5" },
         { "role": "reviewer", "harness": "opencode", "model": "openai/gpt-6.2-sol", "effort": "high" },
-        { "role": "reviewer", "harness": "claude", "model": "claude-opus-5-5", "effort": "high" },
+        { "role": "reviewer", "harness": "agy", "model": "gemini-4-neon", "effort": "high" },
         { "role": "review-merger", "harness": "claude", "model": "claude-opus-5-5" }
       ]
     }
@@ -134,7 +134,7 @@ non-blocking findings lets the run end, with those findings listed in the end re
           "parallel": {
             "steps": [
               { "role": "reviewer", "harness": "opencode", "model": "openai/gpt-6.2-sol", "effort": "high" },
-              { "role": "reviewer", "harness": "claude", "model": "claude-opus-5-5", "effort": "high" }
+              { "role": "reviewer", "harness": "agy", "model": "gemini-4-neon", "effort": "high" }
             ]
           }
         },
