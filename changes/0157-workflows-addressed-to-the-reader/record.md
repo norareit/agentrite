@@ -22,5 +22,8 @@ timestamp: 2026-12-11T14:41:45Z
   moved it into the requirements as R10: the reviewer of the examples of several reviewers of `ORCHESTRATOR.md` runs on
   `agy` with `gemini-4-neon` too. The status is `draft`
 - 2026-12-11T15:19:50Z [human] approved the spec. The status is `approved`
+- 2026-12-11T15:22:02Z [Claude Code, anthropic/claude-opus-5-5] as the planner, wrote the plan: the tests first, then
+  the reviewer of several reviewers on `agy` in `WORKFLOWS.md` and `ORCHESTRATOR.md`, then the form of `WORKFLOWS.md`,
+  then the row of `AGENTS.md`. The status is `approved`
 
 ## Amendments
