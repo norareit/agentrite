@@ -14,5 +14,9 @@ timestamp: 2026-12-11T14:41:45Z
 - 2026-12-11T14:53:34Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, on the human's decision to take BTR1,
   moved it into the requirements as R8: no way's section has a "Combines with" subheading, and what those said is in
   "How the ways combine". R3, R5, R6 and the decisions follow. The status is `draft`
+- 2026-12-11T15:18:26Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, on the human's request, added R9: the
+  reviewer of "With several reviewers" on `claude` with `claude-opus-5-5` runs on `agy` with `gemini-4-neon`, so that no
+  reviewer shares the implementer's harness, with its decisions and BTR2 for the same pair in `ORCHESTRATOR.md`. The
+  status is `draft`
 
 ## Amendments

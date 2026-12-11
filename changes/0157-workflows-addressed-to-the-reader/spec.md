@@ -9,6 +9,10 @@ the project sets up" and "One unit, from approval to merge", that read long for 
 describe what happens rather than tell the reader what to do, as step 1 of the base flow says that the specifier
 writes the spec "in a session of a harness started with the role as its agent".
 
+The section "With several reviewers" also shows an implementer on Claude Sonnet in Claude Code reviewed by Claude Opus
+in Claude Code, against the rule that a unit is reviewed by another model in another harness. The website's animation
+of the workflows will take its models from the document, so the example is corrected in the kit.
+
 ## Requirements
 
 - R1: The title of `WORKFLOWS.md` is "Workflows". The file keeps its name
@@ -16,17 +20,16 @@ writes the spec "in a session of a harness started with the role as its agent".
   except that variants and two agents on one unit need the sandbox, and that the sandbox without the change process
   combines only with two agents on one unit. Each way it names links to that way's section
 - R3: Each way's section has the subheadings "Use it when", "Set up" and "Steps", in that order, in place of "What it
-  gives you", "What the project sets up" and "One unit, from approval to merge".
-  The text under "Use it when" reads as when a reader uses the way, and under "Set up" as what the reader sets up for
-  it
+  gives you", "What the project sets up" and "One unit, from approval to merge". The text under "Use it when" reads
+  as when a reader uses the way, and under "Set up" as what the reader sets up for it
 - R4: The document speaks to the reader as "you". Each numbered step of a "Steps" subheading, and of the section
   "Combinations", opens with a verb in the imperative that tells the reader what to do. Step 1 of the base flow tells
   the reader to start the specifier with `claude --agent specifier`, or to ask any Claude Code session to act as the
   specifier, and a step that starts another role tells the reader to start it in the same manner
-- R5: Every command, definition and link that `WORKFLOWS.md` holds before the unit is still in it, and what it says
-  each way gives, sets up and runs, and what each way combines with and why, keeps its meaning. The table of the ways,
-  the
-  sections of the ways with their headings, and the section "Combinations" are kept
+- R5: Every command, definition and link that `WORKFLOWS.md` holds before the unit is still in it, but for the change
+  of R9, and what it says each way gives, sets up and runs, and what each way combines with and why, keeps its
+  meaning. The table of the ways, the sections of the ways with their headings, and the section "Combinations" are
+  kept
 - R6: The row of `WORKFLOWS.md` in "The documents" of `AGENTS.md` keeps its question, and says that what goes in it
   is the table of the ways, the exceptions to how the ways combine, and a section per way with when to use it, what
   to set up and its steps, and the section of combinations
@@ -36,6 +39,10 @@ writes the spec "in a session of a harness started with the role as its agent".
   reason each pair does not combine, that `--connect` with `--variant` joins the container of a variant, and that
   `--connect` takes the branch of the sandbox without the change process, is in the section "How the ways combine"
   (was BTR1)
+- R9: The reviewer that "With several reviewers" shows on `claude` with the model `claude-opus-5-5` runs on `agy` with
+  the model `gemini-4-neon`, in the command of the review by hand and in the step of both definitions, where it keeps
+  the effort `high`. A test checks that no step of a reviewer in a definition `WORKFLOWS.md` shows runs on the harness
+  of a step of the implementer in the same definition
 
 ## Decisions
 
@@ -60,6 +67,12 @@ writes the spec "in a session of a harness started with the role as its agent".
   and R8 of this unit replace R3 and the four parts of R2 of unit 0126
 - The human took BTR1: what the ways combine with is said once, in "How the ways combine", rather than there and again
   in each way's section
+- The Gemini reviewer is given as the model `gemini-4-neon` with the effort `high`, as the other reviewers of the
+  section are, rather than as `gemini-4-neon-high` with no effort, as this repository's `orchestrator.project.json`
+  gives it. `npx agentrite run` and the orchestrator pass an effort to `agy`, so the step keeps the form of its
+  neighbours and only its harness and model change
+- The review-merger of the section stays on `claude` with `claude-opus-5-5`. It merges reviews and reviews nothing, so
+  the rule on the reviewer's model and harness does not bind it
 
 ## Non-goals
 
@@ -67,7 +80,13 @@ writes the spec "in a session of a harness started with the role as its agent".
 - The names of the ways, which stay as the table of the ways and the headings of their sections give them
 - Speaking to the reader in the other documents, as `SANDBOX.md`, `ORCHESTRATOR.md` and `SETUP.md`
 - `CHANGELOG.md`, which is written at the release
+- The same pair of an implementer and a reviewer on `claude` in the examples of "The definition" of `ORCHESTRATOR.md`,
+  as BTR2 gives
 
 ## Beyond the request
 
 1. BTR1: taken, now R8
+2. Change the reviewer on `claude` with `claude-opus-5-5` to `agy` with `gemini-4-neon` in the two examples of
+   several reviewers in `ORCHESTRATOR.md` too, which pair it with an implementer on `claude` as `WORKFLOWS.md` does.
+   It costs two lines of that document. Without it, `ORCHESTRATOR.md` keeps showing a pair that breaks the rule, and
+   a reader who copies that definition has the unit reviewed in the harness that built it
