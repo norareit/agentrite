@@ -29,5 +29,9 @@ timestamp: 2026-12-11T15:31:14Z
   Returned `P1`, `C1` and `C2`. The findings are in
   `.reviews/0158-junie-instants-in-the-followed-file/review-2026-12-11T213012Z-openai-gpt-6.2-sol.md`. The suite and the
   change check passed. The Junie stream was verified with a fixture.
+- 2026-12-11T21:30:31Z [OpenCode, openai/gpt-6.2-sol] as the reviewer, reviewed the unit at `2a449ca4` for merging in
+  full. Returned `P1` and `C1`. The findings are in
+  `.reviews/0158-junie-instants-in-the-followed-file/review-2026-12-11T212956Z-openai-gpt-6.2-sol.md`. Did not verify
+  the protocol with live Junie or rerun the full suite at earlier commit points
 
 ## Amendments
