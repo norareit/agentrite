@@ -170,3 +170,8 @@ timestamp: 2026-12-10T12:43:33Z
   `.reviews/0150-the-context-the-kit-takes-at-start-up/review-2026-12-11T114542Z-anthropic-claude-fable-5-2.md`. Did not
   verify a real `harness-usage`, which is not installed here, the names it gives the harnesses, what each harness sends
   to the model at the start of a session, or the 37 tests that need Docker
+- 2026-12-11T11:50:45Z [Junie, google/gemini-4-neon] as the reviewer, reviewed the unit at `a04ed07b` for merging as a
+  delta review from `bf9bdc38`. Returned no findings. The findings are in
+  `.reviews/0150-the-context-the-kit-takes-at-start-up/review-2026-12-11T114955Z-google-gemini-4-neon.md`. Did not
+  verify a real `harness-usage` binary (not installed in this environment), what each harness sends to the model at
+  start-up, or the 37 Docker-dependent tests skipped in the sandbox
