@@ -29,6 +29,7 @@ import {
 } from '../scripts/agentrite-outcome.mjs';
 import { orchestrate } from '../scripts/agentrite-orchestrate.mjs';
 import { wrapMarkdown } from '../scripts/agentrite-wrap.mjs';
+import { observedRuns } from '../startup-context.mjs';
 import { commitPrefix, recordFields } from '../scripts/agentrite-record.mjs';
 import { agentsNamesList, instructionsList } from '../scripts/agentrite-instructions.mjs';
 import { parseRoleFrontMatter } from '../scripts/agentrite-roles.mjs';
@@ -870,4 +871,23 @@ contract('C30', 'Markdown is wrapped by the command that the pre-commit hook che
   const wrapped = wrapMarkdown(long, 120);
   assert.notEqual(wrapped, long, because('C30', 'a long line is wrapped'));
   assert.equal(wrapMarkdown(wrapped, 120), wrapped, because('C30', 'what the command wrote it leaves as it is'));
+});
+
+contract('C31', 'the output of harness-usage is read as the contract of harness-telemetry gives it', () => {
+  const run = {
+    harness: 'claude',
+    project: '/p',
+    role: 'implementer',
+    started: '2026-11-02T09:15:00Z',
+    first_call_input_tokens: 41200,
+    reads_recorded: true,
+    reads: [{ path: 'roles/implementer.md', whole: true, tokens: 2210 }],
+  };
+  const runs = observedRuns(JSON.stringify({ version: 1, since: '2026-11-01T00:00:00Z', runs: [run] }));
+  assert.deepEqual(runs, [run], because('C31', 'a document with every field of the contract is read'));
+  assert.throws(
+    () => observedRuns(JSON.stringify({ version: 2, runs: [run] })),
+    /version 2/,
+    because('C31', 'a version it does not know is refused'),
+  );
 });

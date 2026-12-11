@@ -439,3 +439,10 @@ test('package.json has the script spec-review-stats, and the package does not sh
   assert.equal(packageJson.scripts['spec-review-stats'], 'node spec-review-stats.mjs');
   assert.ok(!packageJson.files.includes('spec-review-stats.mjs'), `files holds ${packageJson.files.join(', ')}`);
 });
+
+// R1 of unit 0150: the start-up counts are for this repository's own releases, so the package does not hold the
+// command.
+test('package.json has the script startup-context, and the package does not ship its file', () => {
+  assert.equal(packageJson.scripts['startup-context'], 'node startup-context.mjs');
+  assert.ok(!packageJson.files.includes('startup-context.mjs'), `files holds ${packageJson.files.join(', ')}`);
+});

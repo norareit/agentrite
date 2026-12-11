@@ -1,0 +1,435 @@
+import assert from 'node:assert/strict';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { chmodSync, mkdirSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { test } from 'node:test';
+import { HARNESSES, HARNESS_NAMES } from '../scripts/agentrite-harness.mjs';
+import { wrapperBody } from '../scripts/agentrite-roles.mjs';
+import {
+  INSTRUCTION_FILES,
+  STARTUP_FORM,
+  estimatedTokens,
+  median,
+  observedLines,
+  observedRuns,
+  observedSummary,
+  parseStartupArgs,
+  startupCounts,
+  startupLines,
+} from '../startup-context.mjs';
+import { withoutGitEnvironmentConfiguration } from './git-environment.mjs';
+import { temporaryDirectory } from './temporary-directory.mjs';
+
+const script = join(import.meta.dirname, '..', 'startup-context.mjs');
+
+const ROLE_TEXT = (/** @type {string} */ name) => `---\ndescription: The ${name}.\n---\n\n# ${name}\n`;
+const ROLES = { specifier: 'node_modules/agentrite/roles/specifier.md', own: 'roles/own.md' };
+const STANDARDS = 'node_modules/agentrite/standards.md';
+
+/** @type {Record<string, string>} */
+const FILES = {
+  'process.md': 'p'.repeat(40),
+  'standards.md': 's'.repeat(41),
+  'templates/project/AGENTS.md': 'A{{role_wrapper_directories}}\n',
+  'templates/project/CLAUDE.md': 'C{{standards}}\n',
+  'roles/specifier.md': ROLE_TEXT('specifier'),
+  'roles/own.md': ROLE_TEXT('own'),
+};
+
+/** @param {Record<string, string>} files */
+const readerOf = (files) => (/** @type {string} */ path) => files[path];
+
+/** @param {string} text */
+const tokens = (text) => estimatedTokens(text);
+
+test('estimatedTokens is the characters divided by 4, rounded up', () => {
+  assert.equal(estimatedTokens(''), 0);
+  assert.equal(estimatedTokens('a'), 1);
+  assert.equal(estimatedTokens('abcd'), 1);
+  assert.equal(estimatedTokens('abcde'), 2);
+});
+
+test('every harness of the kit has an entry of INSTRUCTION_FILES, and no other has one', () => {
+  assert.deepEqual(Object.keys(INSTRUCTION_FILES).sort(), [...HARNESS_NAMES].sort());
+});
+
+test('the items of each harness are those of its start, in order, with the totals of their tokens', () => {
+  const counts = startupCounts({ read: readerOf(FILES), standards: STANDARDS, roles: ROLES });
+  assert.deepEqual(
+    counts.map((harness) => harness.name),
+    HARNESS_NAMES,
+  );
+  for (const harness of HARNESSES) {
+    const entry = counts.find((counted) => counted.name === harness.name);
+    const { sessions } = /** @type {NonNullable<typeof entry>} */ (entry);
+    assert.deepEqual(
+      sessions.map((session) => session.role),
+      ['specifier', 'own', undefined],
+    );
+    const specifier = sessions[0];
+    const labels = specifier.start.items.map((item) => item.label);
+    const wrapper = harness.wrappers.render({
+      name: 'specifier',
+      path: ROLES.specifier,
+      description: 'The specifier.',
+      parallelizable: false,
+    });
+    const { opening } = harness.start.role('specifier', ROLES.specifier);
+    const instruction = { claude: 'CLAUDE.md', opencode: undefined }[harness.name] ?? harness.instructions.file;
+    assert.deepEqual(labels, [
+      ...(instruction === undefined ? [] : [instruction]),
+      'process.md',
+      STANDARDS,
+      'AGENTS.md',
+      opening === undefined ? 'wrapper of specifier' : 'opening words',
+      ROLES.specifier,
+    ]);
+    const roleItem = (/** @type {string} */ label) => specifier.start.items.find((item) => item.label === label);
+    assert.equal(roleItem('process.md')?.tokens, tokens(FILES['process.md']));
+    assert.equal(roleItem(STANDARDS)?.tokens, tokens(FILES['standards.md']));
+    assert.equal(roleItem(ROLES.specifier)?.tokens, tokens(FILES['roles/specifier.md']));
+    const started = opening ?? wrapper;
+    assert.equal(roleItem(opening === undefined ? 'wrapper of specifier' : 'opening words')?.tokens, tokens(started));
+    assert.equal(
+      specifier.start.total,
+      specifier.start.items.reduce((sum, item) => sum + item.tokens, 0),
+    );
+    if (opening === undefined) {
+      assert.equal(specifier.subagent, undefined, `${harness.name} starts as the agent, with no second total`);
+    } else {
+      const items = /** @type {NonNullable<typeof specifier.subagent>} */ (specifier.subagent).items;
+      assert.ok(items.some((item) => item.label === 'wrapper of specifier'));
+      assert.ok(!items.some((item) => item.label === 'opening words'));
+      assert.equal(specifier.subagent?.total, specifier.start.total - tokens(opening) + tokens(wrapper));
+    }
+    assert.equal(sessions[2].start.items.length, instruction === undefined ? 3 : 4, 'no role has no role file');
+  }
+  const opencode = counts.find((entry) => entry.name === 'opencode');
+  assert.ok(!opencode?.sessions[2].start.items.some((item) => item.label.endsWith('opencode.json')));
+});
+
+test('AGENTS.md is the template filled for the one harness, so another harness does not move it', () => {
+  const claude = startupCounts({ read: readerOf(FILES), standards: STANDARDS, roles: ROLES })[0];
+  const agents = claude.sessions[2].start.items.find((item) => item.label === 'AGENTS.md');
+  assert.equal(agents?.tokens, tokens('A* `.claude/agents/`\n'));
+});
+
+test('a role whose file is not there is shown as not in the kit, and the others are counted', () => {
+  const { 'roles/specifier.md': _removed, ...without } = FILES;
+  const [claude] = startupCounts({ read: readerOf(without), standards: STANDARDS, roles: ROLES });
+  assert.equal(claude.sessions[0].inKit, false);
+  assert.equal(claude.sessions[1].inKit, true);
+  const lines = startupLines([claude]);
+  assert.ok(lines.includes('  specifier: not in the kit at this revision'), lines.join('\n'));
+});
+
+test('a file that is not there is shown as not there with 0 tokens', () => {
+  const { 'process.md': _removed, ...without } = FILES;
+  const [claude] = startupCounts({ read: readerOf(without), standards: STANDARDS, roles: ROLES });
+  const processItem = claude.sessions[2].start.items.find((item) => item.label === 'process.md');
+  assert.deepEqual(processItem, { label: 'process.md', tokens: 0, missing: true });
+  assert.ok(startupLines([claude]).includes('    process.md: not there, 0 tokens'));
+});
+
+test('a role whose front matter is not of the form is counted with an empty description, and says so', () => {
+  const files = { ...FILES, 'roles/specifier.md': '# specifier\n' };
+  const [claude] = startupCounts({ read: readerOf(files), standards: STANDARDS, roles: ROLES });
+  assert.equal(claude.sessions[0].inKit, true);
+  assert.equal(claude.sessions[0].notes.length, 1);
+  assert.ok(startupLines([claude]).some((line) => line.includes('description is empty')));
+});
+
+test('the lines name the wrapper in place of the opening words for a subagent', () => {
+  const codex = startupCounts({ read: readerOf(FILES), standards: STANDARDS, roles: ROLES }).find(
+    (entry) => entry.name === 'codex',
+  );
+  const lines = startupLines([/** @type {NonNullable<typeof codex>} */ (codex)]);
+  assert.ok(lines.some((line) => line.includes('as a subagent')), lines.join('\n'));
+  assert.ok(wrapperBody('x').length > 0);
+});
+
+test('parseStartupArgs takes a revision and a time, and refuses what is not the form', () => {
+  assert.deepEqual(parseStartupArgs([]), { revision: 'HEAD', since: undefined });
+  assert.deepEqual(parseStartupArgs(['v9.2.0']), { revision: 'v9.2.0', since: undefined });
+  assert.deepEqual(parseStartupArgs(['--since', '2026-11-01']), { revision: 'HEAD', since: '2026-11-01T00:00:00Z' });
+  assert.deepEqual(parseStartupArgs(['v1', '--since', '2026-11-01T10:00:00+02:00']), {
+    revision: 'v1',
+    since: '2026-11-01T08:00:00Z',
+  });
+  for (const args of [
+    ['one', 'two'],
+    ['--unknown'],
+    ['--since'],
+    ['--since', '2026-11-01', '--since', '2026-11-02'],
+    ['--since', 'yesterday'],
+    ['--since', '2026-13-45'],
+    ['--since', '2026-11-01T10:00:00'],
+  ]) {
+    assert.throws(() => parseStartupArgs(args), new RegExp(STARTUP_FORM.replace(/[[\]|]/g, '\\$&')), args.join(' '));
+  }
+});
+
+const RUN = {
+  harness: 'claude',
+  project: '/p',
+  role: 'implementer',
+  started: '2026-11-02T09:15:00Z',
+  first_call_input_tokens: 100,
+  reads_recorded: true,
+  reads: [{ path: 'node_modules/agentrite/roles/implementer.md', whole: true, tokens: 10 }],
+};
+
+test('observedRuns takes the document of the contract and ignores a field it does not name', () => {
+  const document = { version: 1, since: 'x', extra: 1, runs: [{ ...RUN, extra: true }] };
+  const runs = observedRuns(JSON.stringify(document));
+  assert.equal(runs.length, 1);
+  assert.equal(runs[0].harness, 'claude');
+});
+
+test('observedRuns refuses what is not of the contract, naming it', () => {
+  const refused = (/** @type {string} */ text, /** @type {RegExp} */ message) =>
+    assert.throws(() => observedRuns(text), message);
+  refused('not json', /did not print JSON/);
+  refused('[]', /not an object/);
+  refused(JSON.stringify({ version: 2, runs: [] }), /version 2/);
+  refused(JSON.stringify({ version: 1, runs: {} }), /`runs`/);
+  for (const field of ['harness', 'project', 'started', 'first_call_input_tokens', 'reads_recorded', 'reads', 'role']) {
+    const { [field]: _removed, ...run } = RUN;
+    refused(JSON.stringify({ version: 1, runs: [run] }), new RegExp(`\`${field}\``));
+  }
+  refused(JSON.stringify({ version: 1, runs: [{ ...RUN, reads: [{ path: 'a' }] }] }), /read 1/);
+});
+
+const ROLE_NAMES = ['specifier', 'implementer'];
+const HARNESS_LIST = [
+  { name: 'claude', mainSessionsUnderNoRole: false },
+  { name: 'codex', mainSessionsUnderNoRole: true },
+];
+const PACKAGE_FILES = ['process.md', 'roles'];
+
+/** @param {Record<string, unknown>} changes */
+const run = (changes) => ({ ...RUN, ...changes });
+
+test('median is the middle value, or the rounded mean of the two middle ones', () => {
+  assert.equal(median([3, 1, 2]), 2);
+  assert.equal(median([4, 1, 2, 3]), 3);
+  assert.equal(median([1, 2]), 2);
+  assert.equal(median([5]), 5);
+});
+
+test('observedSummary counts runs by harness and role, with the median of the first calls', () => {
+  const runs = [
+    run({ first_call_input_tokens: 10 }),
+    run({ first_call_input_tokens: 30 }),
+    run({ first_call_input_tokens: 20 }),
+    run({ role: 'specifier', first_call_input_tokens: 5, reads: [] }),
+    run({ role: null, first_call_input_tokens: 7, reads: [] }),
+    run({ role: 'build', first_call_input_tokens: 9, reads: [] }),
+    run({ role: null, project: '/other', first_call_input_tokens: 1, reads: [] }),
+  ];
+  const [claude] = observedSummary(runs, ROLE_NAMES, HARNESS_LIST, PACKAGE_FILES);
+  assert.deepEqual(
+    claude.roles.map(({ role, runs: count, median: middle }) => [role, count, middle]),
+    [
+      ['specifier', 1, 5],
+      ['implementer', 3, 20],
+      [null, 2, 8],
+    ],
+  );
+});
+
+test('observedSummary counts whole and partial reads, each file once on a line by its kit path', () => {
+  const reads = [
+    { path: 'node_modules/agentrite/process.md', whole: true, tokens: 10 },
+    { path: 'process.md', whole: true, tokens: 10 },
+    { path: 'process.md', whole: false, tokens: 3 },
+    { path: 'AGENTS.md', whole: true, tokens: 7 },
+    { path: 'node_modules/agentrite/README.md', whole: true, tokens: 4 },
+    { path: 'src/other.js', whole: false, tokens: 2 },
+    { path: '/etc/hosts', whole: true, tokens: 1 },
+    { path: 'node_modules/agentrite/scripts/agentrite.mjs', whole: true, tokens: 50 },
+  ];
+  const [claude] = observedSummary([run({ reads })], ROLE_NAMES, HARNESS_LIST, PACKAGE_FILES);
+  assert.deepEqual(claude.roles[0].reads, [
+    { path: 'AGENTS.md', totals: { whole: { count: 1, tokens: 7 }, partial: { count: 0, tokens: 0 } } },
+    { path: 'README.md', totals: { whole: { count: 1, tokens: 4 }, partial: { count: 0, tokens: 0 } } },
+    { path: 'process.md', totals: { whole: { count: 2, tokens: 20 }, partial: { count: 1, tokens: 3 } } },
+    { path: 'every other file', totals: { whole: { count: 2, tokens: 51 }, partial: { count: 1, tokens: 2 } } },
+  ]);
+});
+
+test('observedSummary marks a harness whose reads are not recorded, and one that counts under no role', () => {
+  const runs = [
+    run({}),
+    run({ harness: 'codex', reads_recorded: false, reads: [] }),
+    run({ harness: 'codex', role: null, reads_recorded: false, reads: [] }),
+  ];
+  const summary = observedSummary(runs, ROLE_NAMES, HARNESS_LIST, PACKAGE_FILES);
+  assert.deepEqual(
+    summary.map((entry) => [entry.name, entry.readsRecorded, entry.mainSessionsUnderNoRole]),
+    [
+      ['claude', true, false],
+      ['codex', false, true],
+    ],
+  );
+  assert.deepEqual(summary[1].roles[0].reads, []);
+  const lines = observedLines(summary);
+  assert.ok(lines.includes('  its reads are not recorded'), lines.join('\n'));
+  assert.ok(lines.some((line) => line.includes('counted under no role')));
+});
+
+// End to end
+
+/**
+ * @param {string} directory
+ * @param {string[]} args
+ */
+function git(directory, ...args) {
+  return execFileSync('git', ['-C', directory, ...args], {
+    encoding: 'utf-8',
+    env: {
+      ...withoutGitEnvironmentConfiguration(process.env),
+      GIT_AUTHOR_NAME: 'Test',
+      GIT_AUTHOR_EMAIL: 'test@example.com',
+      GIT_COMMITTER_NAME: 'Test',
+      GIT_COMMITTER_EMAIL: 'test@example.com',
+    },
+  });
+}
+
+/**
+ * @param {string} directory
+ * @param {Record<string, string>} files
+ * @param {string} message
+ */
+function commit(directory, files, message) {
+  for (const [path, text] of Object.entries(files)) {
+    mkdirSync(dirname(join(directory, path)), { recursive: true });
+    writeFileSync(join(directory, path), text);
+  }
+  git(directory, 'add', '-A');
+  git(directory, 'commit', '-q', '-m', message);
+}
+
+/**
+ * A repository whose first commit lacks the file of the role `own` and whose second holds it.
+ *
+ * @param {import('node:test').TestContext} context
+ * @returns {string}
+ */
+function repository(context) {
+  const directory = temporaryDirectory(context, 'startup-context');
+  git(directory, 'init', '-q', '-b', 'master');
+  const { 'roles/own.md': own, ...first } = FILES;
+  const settings = { standards: STANDARDS, roles: ROLES, harnesses: HARNESS_NAMES };
+  const base = {
+    'agentrite.json': JSON.stringify(settings),
+    'package.json': JSON.stringify({ files: ['process.md', 'roles'] }),
+  };
+  commit(directory, { ...base, ...first }, 'first');
+  commit(directory, { 'roles/own.md': own, 'process.md': 'p'.repeat(400) }, 'second');
+  return directory;
+}
+
+/**
+ * @param {string} directory
+ * @param {string[]} args
+ * @param {string} path the `PATH` of the command
+ */
+function startup(directory, args, path = process.env.PATH ?? '') {
+  return spawnSync('node', [script, ...args], {
+    cwd: directory,
+    encoding: 'utf-8',
+    env: { ...withoutGitEnvironmentConfiguration(process.env), PATH: path },
+  });
+}
+
+/**
+ * A directory that holds a `harness-usage` that writes its arguments to `arguments` and then runs `body`.
+ *
+ * @param {import('node:test').TestContext} context
+ * @param {string} body
+ * @returns {{ path: string, arguments: string }}
+ */
+function standIn(context, body) {
+  const directory = temporaryDirectory(context, 'harness-usage');
+  const argumentsFile = join(directory, 'arguments');
+  const executable = join(directory, 'harness-usage');
+  writeFileSync(executable, `#!/bin/sh\necho "$@" > '${argumentsFile}'\n${body}\n`);
+  chmodSync(executable, 0o755);
+  return { path: `${directory}:${process.env.PATH}`, arguments: argumentsFile };
+}
+
+test('the command prints the statement, the counts at the revision and that the observed data needs --since', (context) => {
+  const directory = repository(context);
+  const second = startup(directory, []);
+  assert.equal(second.status, 0, second.stderr);
+  assert.ok(second.stdout.indexOf('estimates') < second.stdout.indexOf('claude'), 'the statement comes first');
+  assert.match(second.stdout, /own: \d+ tokens/);
+  assert.match(second.stdout, /the observed data is printed with --since <time>/);
+  const first = startup(directory, ['HEAD~1']);
+  assert.equal(first.status, 0, first.stderr);
+  assert.match(first.stdout, /own: not in the kit at this revision/);
+  assert.notEqual(first.stdout, second.stdout);
+});
+
+test('process.md is counted as the characters of the file at the revision divided by 4', (context) => {
+  const directory = repository(context);
+  assert.match(startup(directory, ['HEAD~1']).stdout, /process\.md: 10 tokens/);
+  assert.match(startup(directory, ['HEAD']).stdout, /process\.md: 100 tokens/);
+});
+
+test('without harness-usage on the PATH it says harness-telemetry is not installed and exits 0', (context) => {
+  const directory = repository(context);
+  const result = startup(directory, ['--since', '2026-11-01'], dirname(process.execPath));
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /harness-telemetry is not installed/);
+  assert.match(result.stdout, /own: \d+ tokens/);
+});
+
+test('with a stand-in harness-usage it prints the observed data and gives it reads --since <time>', (context) => {
+  const directory = repository(context);
+  const document = JSON.stringify({ version: 1, runs: [RUN] });
+  const stub = standIn(context, `cat <<'EOF'\n${document}\nEOF`);
+  const result = startup(directory, ['--since', '2026-11-01'], stub.path);
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /implementer: 1 runs, median first call 100 tokens/);
+  assert.match(result.stdout, /roles\/implementer\.md: 1 whole \(10 tokens\)/);
+  const given = spawnSync('cat', [stub.arguments], { encoding: 'utf-8' }).stdout.trim();
+  assert.equal(given, 'reads --since 2026-11-01T00:00:00Z');
+});
+
+test('a harness-usage that fails or prints another version gives the counts and a line naming it', (context) => {
+  const directory = repository(context);
+  const failure = standIn(context, 'echo "no database" >&2\nexit 1');
+  const failing = startup(directory, ['--since', '2026-11-01'], failure.path);
+  assert.equal(failing.status, 0, failing.stderr);
+  assert.match(failing.stdout, /status 1: no database/);
+  assert.match(failing.stdout, /own: \d+ tokens/);
+  const other = standIn(context, `echo '{"version":2,"runs":[]}'`);
+  const versioned = startup(directory, ['--since', '2026-11-01'], other.path);
+  assert.equal(versioned.status, 0, versioned.stderr);
+  assert.match(versioned.stdout, /no observed data: .*version 2/);
+});
+
+test('without --since it runs no harness-usage', (context) => {
+  const directory = repository(context);
+  const stub = standIn(context, 'echo "{}"');
+  const result = startup(directory, [], stub.path);
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(spawnSync('test', ['-e', stub.arguments]).status, 1, 'the stand-in was not run');
+});
+
+test('a revision that names no commit exits 1, and wrong arguments exit 2', (context) => {
+  const directory = repository(context);
+  const unknown = startup(directory, ['no-such-revision']);
+  assert.equal(unknown.status, 1);
+  assert.match(unknown.stderr, /no-such-revision/);
+  assert.equal(startup(directory, ['--bogus']).status, 2);
+  assert.equal(startup(directory, ['a', 'b']).status, 2);
+});
+
+test('outside the root of a git repository that holds agentrite.json it exits 1', (context) => {
+  const directory = temporaryDirectory(context, 'startup-context-empty');
+  assert.equal(startup(directory, []).status, 1);
+});
