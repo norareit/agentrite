@@ -108,5 +108,8 @@ timestamp: 2026-12-10T16:09:14Z
 - 2026-12-11T00:41:52Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, on the final tree after these
   changes, `npm test` reports 2835 passing and 0 failing, and `npm run check-changes` passes. The status is
   `in-progress`
+- 2026-12-11T00:54:31Z [human] decided the proposed decline of `S2`: declined
+- 2026-12-11T00:54:31Z [human] decided the proposed decline of `S3`: declined
+- 2026-12-11T00:54:32Z [human] decided the proposed decline of `P7`: declined
 
 ## Amendments
