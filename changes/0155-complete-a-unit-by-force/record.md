@@ -148,5 +148,10 @@ timestamp: 2026-12-10T16:09:14Z
   the rest of it. The kept-refusal tests that stay on the unit's branch do so because their setup is that branch's
 - 2026-12-11T01:11:33Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, on the final tree, `npm test`
   reports 2835 passing and 0 failing, and `npm run check-changes` passes. The status is `in-progress`
+- 2026-12-11T01:15:31Z [Claude Code, anthropic/claude-fable-5-2] as the reviewer, reviewed the unit at `a44b8921` for
+  merging as a delta review from `042a3e72`, the commit of the merged review. Verified `P2` to `P5` and `C4` of it.
+  Returned `S4`, `P2` and `P4`. The findings are in
+  `.reviews/0155-complete-a-unit-by-force/review-2026-12-11T011528Z-anthropic-claude-fable-5-2.md`. Did not verify that
+  the hooks of the kit run on the commit of `--force` apart from the tests, nor the 37 tests the suite skips here
 
 ## Amendments
