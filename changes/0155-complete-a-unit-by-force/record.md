@@ -71,5 +71,9 @@ timestamp: 2026-12-10T16:09:14Z
   `.reviews/0155-complete-a-unit-by-force/review-2026-12-11T003109Z-anthropic-claude-fable-5-2.md`. Ran the open item of
   the Verification of the plan in a scratch clone. Did not verify that the hooks of the kit run on the commit of
   `--force` apart from the tests
+- 2026-12-11T00:35:51Z [Junie, google/gemini-4-neon] as the reviewer, reviewed the unit at `06eb25c7` for merging as a
+  full review. Returned `S1`, `P1`, `P2`, `P3`, `C1` and `C2`. The findings are in
+  `.reviews/0155-complete-a-unit-by-force/review-2026-12-11T003521Z-google-gemini-4-neon.md`. Did not verify the 37
+  Docker-dependent tests skipped in the sandbox
 
 ## Amendments
