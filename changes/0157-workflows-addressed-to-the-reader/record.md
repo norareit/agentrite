@@ -49,5 +49,10 @@ timestamp: 2026-12-11T14:41:45Z
   `.reviews/0157-workflows-addressed-to-the-reader/review-2026-12-11T155231Z-google-gemini-4-neon-high.md`. Did not
   verify the 39 Docker-dependent tests skipped in this sandbox or the 2 process-reaping tests of
   `tests/agentrite-orchestrate-group.test.mjs` affected by the sandbox PID namespace
+- 2026-12-11T15:57:27Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, took the findings of the review at
+  `b6176aba` and fixed all five: `C1` and `P1` by giving `lines()` a source parameter that `numberedSteps` and the test
+  of `How the ways combine` now use, so the table check ignores fenced code as planned, `P2` and `C2` by rewording the
+  comment and the title of the test of the sections, and `C3` by restoring the blank line before
+  `## How the ways combine`. `npm test` reports 2912 passing and none failing on the tree of this fix
 
 ## Amendments

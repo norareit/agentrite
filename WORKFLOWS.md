@@ -18,6 +18,7 @@ references: [`COMMANDS.md`](COMMANDS.md), [`SANDBOX.md`](SANDBOX.md), [`ORCHESTR
 | With roles and a definition of the project's own | Roles the kit does not have, and a definition that runs them                 | [With roles and a definition of the project's own](#with-roles-and-a-definition-of-the-projects-own) |
 | Two agents on one unit                           | Two harnesses at once on one tree                                            | [Two agents on one unit](#two-agents-on-one-unit)                                                    |
 | The sandbox without the change process           | A harness in the sandbox on a branch, with no unit                           | [The sandbox without the change process](#the-sandbox-without-the-change-process)                    |
+
 ## How the ways combine
 
 Every way combines with every other, and every way adds to [the base flow](#the-base-flow). There are three

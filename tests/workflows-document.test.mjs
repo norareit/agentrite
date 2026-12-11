@@ -25,9 +25,9 @@ const IMPERATIVES = new Set([
 ]);
 
 // The lines of the document outside fenced code, each with the language its fence marks when inside one.
-function lines() {
+function lines(source = text.split('\n')) {
   let fence = null;
-  return text.split('\n').map((line) => {
+  return source.map((line) => {
     const match = /^\s*```(\w*)/.exec(line);
     if (match) {
       fence = fence === null ? match[1] : null;
@@ -54,14 +54,9 @@ function section(heading) {
 
 // The numbered steps of a section outside fenced code, each without its number. A nested line is not one.
 function numberedSteps(sectionLines) {
-  let fence = null;
-  const steps = [];
-  for (const line of sectionLines) {
-    const match = /^\s*```(\w*)/.exec(line);
-    if (match) fence = fence === null ? match[1] : null;
-    else if (fence === null && /^\d+\. /.test(line)) steps.push(line.replace(/^\d+\. /, ''));
-  }
-  return steps;
+  return lines(sectionLines)
+    .filter(({ line, fence }) => fence === null && /^\d+\. /.test(line))
+    .map(({ line }) => line.replace(/^\d+\. /, ''));
 }
 
 function tableRows(sectionLines) {
@@ -71,8 +66,8 @@ function tableRows(sectionLines) {
     .map((line) => line.split(/(?<!\\)\|/).slice(1, -1).map((cell) => cell.trim()));
 }
 
-// R1, R3 and R4 to R12 of unit 0126, less the table of combinations: the sections, in order.
-test('WORKFLOWS.md holds the two tables, the eight ways and the combinations as sections, in order', () => {
+// The sections of the document: the table of the ways, how they combine, each way and the combinations, in order.
+test('WORKFLOWS.md holds its sections, in order', () => {
   assert.deepEqual(headings(2), ['The ways', 'How the ways combine', ...WAYS, 'Combinations']);
 });
 
@@ -91,7 +86,10 @@ test('the table of the ways has a row per way, each linking to its section', () 
 // R2 of unit 0157: the combinations are prose, each way after the base flow linked.
 test('How the ways combine holds no table, and links to each way after the base flow', () => {
   const part = section('How the ways combine');
-  assert.deepEqual(part.filter((line) => line.startsWith('|')), []);
+  assert.deepEqual(
+    lines(part).filter(({ line, fence }) => fence === null && line.startsWith('|')),
+    [],
+  );
   const targets = markdownLinks(part.join('\n')).map(({ target }) => target);
   for (const way of WAYS.slice(1)) {
     assert.ok(targets.includes(`#${headingAnchors(`## ${way}`)[0]}`), `${way} is linked`);
