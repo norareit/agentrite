@@ -1,6 +1,6 @@
 ---
 kind: bug
-status: in-progress
+status: implemented
 timestamp: 2026-12-11T15:31:14Z
 ---
 
@@ -129,5 +129,6 @@ timestamp: 2026-12-11T15:31:14Z
   `review-2026-12-11T215737Z-google-gemini-4-neon-high.md`, `review-2026-12-11T215749Z-anthropic-claude-fable-5-2.md`,
   `review-2026-12-11T215753Z-openai-gpt-6.2-sol.md` and `review-2026-12-11T215755Z-google-gemini-4-neon.md`. No source
   review was left out
+- 2026-12-11T22:02:59Z [human] set the unit to implemented, on the review at `4b37a926`. The status is `implemented`
 
 ## Amendments
