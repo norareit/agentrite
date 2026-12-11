@@ -14,6 +14,7 @@ import {
   completionMessage,
   decisionsRefusal,
   filesOutside,
+  forcedCompletionEntry,
   lastReview,
   mergeRefusal,
   openingCount,
@@ -40,14 +41,23 @@ import { wrappedEntry } from '../scripts/agentrite-record.mjs';
 import { temporaryDirectory } from './temporary-directory.mjs';
 
 test('parseCompleteArgs gives the unit as it was given', () => {
-  assert.deepEqual(parseCompleteArgs(['0117']), { unit: '0117' });
-  assert.deepEqual(parseCompleteArgs(['changes/0117-x/']), { unit: 'changes/0117-x/' });
+  assert.deepEqual(parseCompleteArgs(['0117']), { unit: '0117', force: false });
+  assert.deepEqual(parseCompleteArgs(['changes/0117-x/']), { unit: 'changes/0117-x/', force: false });
+});
+
+test('parseCompleteArgs gives force for --force before or after the unit', () => {
+  assert.deepEqual(parseCompleteArgs(['0117', '--force']), { unit: '0117', force: true });
+  assert.deepEqual(parseCompleteArgs(['--force', '0117']), { unit: '0117', force: true });
 });
 
 for (const [args, line] of [
   [[], 'no unit given'],
   [['0117', '0118'], 'unexpected argument: 0118'],
   [['0117', '--json'], 'unknown option: --json'],
+  [['0117', '--force', '--json'], 'unknown option: --json'],
+  [['0117', '--force', '--force'], '--force was given twice'],
+  [['--force', '0117', '--force'], '--force was given twice'],
+  [['0117', '--force=yes'], '--force takes no value'],
   [['-x', '0117'], 'unknown option: -x'],
   [['--', '0117'], 'unexpected argument: --'],
   [['0117', '--'], 'unexpected argument: --'],
@@ -329,7 +339,16 @@ test('addingCommit takes a commit with no parent that holds the entry, and throw
     parents: [],
   });
   assert.throws(
-    () => addingCommit([{ commit: 'b', parents: ['a'] }], countsOf(new Map([['a', 1], ['b', 1]]))),
+    () =>
+      addingCommit(
+        [{ commit: 'b', parents: ['a'] }],
+        countsOf(
+          new Map([
+            ['a', 1],
+            ['b', 1],
+          ]),
+        ),
+      ),
     { message: /the history holds no commit that adds the entry/ },
   );
 });
@@ -423,10 +442,7 @@ test('decisionsRefusal refuses a proposed decline with no decision after it', ()
   const head = review('2026-11-22T10:00:00Z', 'aaaaaaa', 'none');
   assert.equal(refusal(null, proposed('S2'), head), message);
   assert.equal(refusal(null, decided('S2', 'declined'), proposed('S2'), head), message);
-  assert.equal(
-    refusal(null, proposed('S2'), decided('S2', 'declined', 'on the variant `opus`, '), head),
-    message,
-  );
+  assert.equal(refusal(null, proposed('S2'), decided('S2', 'declined', 'on the variant `opus`, '), head), message);
   const own = 'on the variant `opus`, ';
   const ownReview = review('2026-11-22T10:00:00Z', 'aaaaaaa', 'none', own);
   assert.equal(refusal('opus', proposed('S2', own), decided('S2', 'declined'), ownReview), message);
@@ -479,6 +495,14 @@ test('completionEntry, completionMessage and completedLine are the texts of the 
   assert.equal(
     completedLine('0042-a-unit', 'feature-0042-a-unit', '1a2b3c4', 'feature-0042 Set the unit to implemented'),
     'changes/0042-a-unit/ is implemented on feature-0042-a-unit, in 1a2b3c4 feature-0042 Set the unit to implemented',
+  );
+});
+
+test('forcedCompletionEntry says the unit was set to implemented by force on the branch', () => {
+  assert.equal(
+    forcedCompletionEntry('2026-12-10T16:07:42Z', 'master'),
+    '- 2026-12-10T16:07:42Z [human] set the unit to implemented by force on `master`, without the checks of the ' +
+      'review. The status is `implemented`',
   );
 });
 
@@ -620,6 +644,102 @@ function assertCompleted(given, before, result, branch = given.branch) {
   );
   assert.equal(after.status, '');
 }
+
+// What `--force` leaves of the record: as `assertCompleted`, with the entry of `--force`.
+function assertForcedCompleted(given, before, result, branch) {
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.stderr, '');
+  const hash = git(given.base, given.project, 'rev-parse', '--short', 'HEAD').trim();
+  const prefix = given.kind === 'bug' ? 'bugfix' : 'feature';
+  assert.equal(
+    result.stdout,
+    `changes/${UNIT}/ is implemented on ${branch}, in ${hash} ${prefix}-0010 Set the unit to implemented\n`,
+  );
+  const after = stateOf(given);
+  const unchanged = before.record.replace('status: in-progress', 'status: implemented');
+  assert.ok(after.record.startsWith(unchanged), after.record);
+  const entry = after.record.slice(unchanged.length).split('\n').join(' ').replaceAll(/ +/g, ' ');
+  assert.match(
+    entry,
+    new RegExp(
+      `^- ${INSTANT_FORM.source} \\[human\\] set the unit to implemented by force on \`${branch}\`, without the ` +
+        'checks of the review\\. The status is `implemented` $',
+    ),
+  );
+  for (const line of after.record.split('\n')) assert.ok(line.length <= 120, line);
+  const changed = git(given.base, given.project, 'diff', '--name-only', before.head, 'HEAD').trim();
+  assert.equal(changed, `changes/${UNIT}/record.md`);
+  assert.equal(git(given.base, given.project, 'rev-list', '--count', `${before.head}..HEAD`).trim(), '1');
+  assert.equal(
+    git(given.base, given.project, 'log', '-1', '--format=%s').trim(),
+    `${prefix}-0010 Set the unit to implemented`,
+  );
+  assert.equal(after.status, '');
+}
+
+// Puts the unit on `master`, in progress with its work and the review it has, as when the work is done there.
+function moveUnitToMaster(given) {
+  git(given.base, given.project, 'checkout', '--quiet', 'master');
+  git(given.base, given.project, 'merge', '--quiet', '--ff-only', given.branch);
+}
+
+test('complete --force sets a unit with no review to implemented on the default branch', (testContext) => {
+  const given = { ...fixture(testContext), kind: 'feature' };
+  moveUnitToMaster(given);
+  const before = stateOf(given);
+  assertForcedCompleted(given, before, runIn(given, [UNIT, '--force']), 'master');
+});
+
+test('complete --force takes --force before the unit', (testContext) => {
+  const given = { ...fixture(testContext), kind: 'feature' };
+  moveUnitToMaster(given);
+  const before = stateOf(given);
+  assertForcedCompleted(given, before, runIn(given, ['--force', UNIT]), 'master');
+});
+
+test('complete --force sets a unit with a blocking finding open to implemented on its branch', (testContext) => {
+  const given = { ...fixture(testContext), kind: 'feature' };
+  logEntry(given, reviewLine(given.reviewed, '`S1`'));
+  const before = stateOf(given);
+  assertForcedCompleted(given, before, runIn(given, [UNIT, '--force']), BRANCH);
+});
+
+test('complete --force passes an undecided proposed decline and code after the last review', (testContext) => {
+  const given = { ...fixture(testContext), kind: 'feature' };
+  logEntry(given, `- 2026-11-22T10:30:00Z ${IMPLEMENTER} proposed to decline \`S2\`: a reason`);
+  logEntry(given, reviewLine(given.reviewed));
+  write(given.project, 'tracked.txt', 'three\n');
+  commitAll(given, 'More work');
+  const before = stateOf(given);
+  assertForcedCompleted(given, before, runIn(given, [UNIT, '--force']), BRANCH);
+});
+
+test('complete --force sets a bug with no plan to implemented, as bugfix', (testContext) => {
+  const given = { ...fixture(testContext, { kind: 'bug', plan: undefined }), kind: 'bug' };
+  moveUnitToMaster(given);
+  const before = stateOf(given);
+  assertForcedCompleted(given, before, runIn(given, [UNIT, '--force']), 'master');
+});
+
+test('complete --force wraps the entry within 120 characters on a branch with a long name', (testContext) => {
+  const given = { ...fixture(testContext), kind: 'feature' };
+  const long = 'feature-0010-a-feature-on-a-branch-whose-name-is-long';
+  git(given.base, given.project, 'checkout', '--quiet', '-b', long);
+  const before = stateOf(given);
+  assertForcedCompleted(given, before, runIn(given, [UNIT, '--force']), long);
+  assertWrapCheckPasses(given, `changes/${UNIT}/record.md`);
+});
+
+test('complete --force puts the record back and exits 1 when a hook refuses the commit', (testContext) => {
+  const given = fixture(testContext);
+  installHook(given, 'echo "the hook says no" >&2\nexit 1');
+  const before = stateOf(given);
+  const result = runIn(given, [UNIT, '--force']);
+  assert.equal(result.status, 1);
+  assert.equal(result.stdout, '');
+  assert.match(result.stderr, /the hook says no/);
+  assert.deepEqual(stateOf(given), before);
+});
 
 test('complete sets a unit to implemented on its branch, and commits its record alone', (testContext) => {
   const given = { ...fixture(testContext), kind: 'feature' };
@@ -985,7 +1105,8 @@ test('complete runs with its standard input closed, and with no controlling term
 for (const [args, line] of [
   [[], 'no unit given'],
   [['0010', '0011'], 'unexpected argument: 0011'],
-  [['0010', '--force'], 'unknown option: --force'],
+  [['0010', '--json'], 'unknown option: --json'],
+  [['0010', '--force', '--force'], '--force was given twice'],
   [['--', '0010'], 'unexpected argument: --'],
 ]) {
   test(`complete exits 2 with the line and the form for ${JSON.stringify(args)}`, (testContext) => {
@@ -1004,7 +1125,7 @@ test('complete is listed after cancel in the usage', () => {
   const result = spawnSync(process.execPath, [script], { encoding: 'utf-8' });
   const lines = result.stderr.split('\n').map((line) => line.trim());
   const cancel = lines.findIndex((line) => line.includes('agentrite cancel'));
-  assert.equal(lines.indexOf('agentrite complete <unit>'), cancel + 1);
+  assert.equal(lines.indexOf('agentrite complete <unit> [--force]'), cancel + 1);
 });
 
 const REFUSALS = [
@@ -1239,4 +1360,57 @@ test('complete waits for the lock of the records, and completes once it is gone'
   const { status, output } = await runAfterLock(given, ['complete', UNIT]);
   assert.equal(status, 0, output);
   assert.match(readFileSync(recordPath(given), 'utf-8'), /status: implemented/);
+});
+
+// The refusals that `--force` keeps, each set up on the unit's branch and then moved to `master`, as the unit is when
+// its work is done there.
+const FORCED_KEPT = [
+  'no agentrite.json',
+  'an invalid agentrite.json',
+  'no directory for the unit',
+  'no record.md',
+  'a feature without a plan.md',
+  'a plan with an open task',
+  'a changed file in the unit directory',
+  'a change check that fails',
+  ...['implemented', 'cancelled', 'draft', 'approved', 'blocked'].map((status) => `the status ${status}`),
+];
+
+for (const [name, setup, expected] of REFUSALS.filter(([name]) => FORCED_KEPT.includes(name))) {
+  test(`complete --force still refuses ${name}, and changes nothing`, (testContext) => {
+    const given = fixture(testContext);
+    setup(given);
+    if (!name.includes('agentrite.json') && !name.includes('record.md') && !name.includes('directory')) {
+      moveUnitToMaster(given);
+    }
+    const before = !name.includes('record.md') ? stateOf(given) : undefined;
+    const result = runIn(given, [given.unit ?? UNIT, '--force']);
+    assert.equal(result.status, 1, result.stderr);
+    assert.equal(result.stdout, '');
+    assert.match(result.stderr, expected);
+    assert.equal(result.stderr.split('\n').filter((line) => line.startsWith('agentrite: ')).length, 1);
+    if (before !== undefined) assert.deepEqual(stateOf(given), before);
+  });
+}
+
+test('complete --force still refuses a bug whose plan has a task not ticked', (testContext) => {
+  const given = fixture(testContext, { kind: 'bug', plan: '- [x] a\n- [ ] b\n' });
+  moveUnitToMaster(given);
+  const before = stateOf(given);
+  const result = runIn(given, [UNIT, '--force']);
+  assert.equal(result.status, 1, result.stderr);
+  assert.match(result.stderr, /plan\.md has 1 task not ticked/);
+  assert.deepEqual(stateOf(given), before);
+});
+
+test('complete --force with no branch checked out says a unit is set to implemented by force on the branch', (t) => {
+  const given = fixture(t);
+  git(given.base, given.project, 'checkout', '--quiet', '--detach');
+  const result = runIn(given, [UNIT, '--force']);
+  assert.equal(result.status, 1, result.stderr);
+  assert.match(
+    result.stderr,
+    /no branch is checked out, and a unit is set to implemented by force on the branch checked out/,
+  );
+  assert.doesNotMatch(result.stderr, /on its branch/);
 });
