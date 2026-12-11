@@ -5,6 +5,52 @@ The numbers in parentheses are change units. Each is a directory under `changes/
 holds the reasoning and is not in the package. The changelog begins at 2.3.0, and first shipped in the release after
 it.
 
+## 9.3.0
+
+### What changed
+
+* `npx agentrite complete` takes `--force`, before or after the unit, for a unit the human judges done whose record
+  holds no review the command reads, or whose branch is not checked out. It sets the unit to `implemented` on whatever
+  branch is checked out, without the checks of the branch, the reviews, the proposed declines and the decisions of the
+  run. It still refuses a unit that is not `in-progress`, a feature without a `plan.md`, a plan with a task not ticked,
+  a file of the unit's directory that is not committed, a failing change check and a detached `HEAD`. Its entry in
+  `## Log` says that the unit was set to `implemented` by force, on which branch, and without the checks of the review.
+  Without `--force` the command does what it did (0155)
+* The reviewer starts the full suites before it reads the code, in the background where its harness can run a command
+  so, with their output in a file outside the working tree, and goes on with the review while they run. It takes their
+  result from that file and runs them again only when the tree under review changes (0159)
+* A step of Junie in a run of the orchestrator is now followed with the instant Junie gives for each message and call,
+  in the followed file and with `--follow`, in the place of the instant the command read it. A step that continues a
+  session, as a reviewer's in a second round, no longer opens with the events of the session's earlier tasks, which
+  Junie prints again (0158)
+* `WORKFLOWS.md` is titled "Workflows" and speaks to the reader. Each way has the parts "Use it when", "Set up" and
+  "Steps", and the table of how the ways combine is now the few exceptions in prose. Its example of several reviewers,
+  and those of `ORCHESTRATOR.md`, run the second reviewer on `agy` with `gemini-4-neon` in the place of Claude Code, the
+  harness of their implementer (0157)
+* Not in the package: `npm run startup-context`, which prints the context the kit takes at the start of a session, and
+  which each release now reports. `CONTRACTS.md` gains the entry C31 for the output it reads, which binds no role
+  (0150). And `npm run spec-review-stats`, which prints the statistics of this repository's spec reviews (0156)
+
+### Worth knowing when you update
+
+* The reviewer's new way of running the suites was tried before the change in two reviews, by Junie on a Gemini model
+  given the same instruction in its prompt. It was not tried with the role file as it ships, nor in Claude Code,
+  OpenCode, Codex or Antigravity CLI
+* Reviewers that run at the same time, as a group of the orchestrator, now each start the suites at the outset, so their
+  suites are more likely to run at once. A suite that cannot run twice at the same time in one container, as one that
+  takes a fixed port or writes to a fixed file, may fail in a review for that reason. This was not tested
+* A project whose `roles` names a reviewer file of its own keeps that file, and its reviewer runs the suites as that
+  file says
+* An agent may run `complete`, so it may also pass `--force`. `process.md` lets it run the command only on the human's
+  decision, and no new rule was added for the option. A unit completed by force shows it in the entry in its `record.md`
+* Which events of a resumed session of Junie are left out is read from Junie's own list of the session's tasks,
+  `.junie/sessions/<session>/tasks.json` in the home directory, as seen with Junie 26.12.1. Where that file cannot be
+  read, the earlier events are followed as before. The change was tested with a stand-in for Junie and not in a run with
+  Junie itself. The followed files of earlier runs are not corrected
+* A link to the old title of `WORKFLOWS.md` or to a part of a way, as `#what-it-gives-you`, no longer finds its heading.
+  The headings of the ways and "How the ways combine" are unchanged
+* The first start of the sandbox after the update builds the image again, as after every update of the kit
+
 ## 9.2.0
 
 ### What changed
