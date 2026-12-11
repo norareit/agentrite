@@ -93,7 +93,7 @@
     "startup-context": "node startup-context.mjs"
   },
   "devDependencies": {
-    "agentrite": "9.2.0",
+    "agentrite": "9.3.0",
     "markdown-it": "15.0.3"
   }
 }
