@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: draft
+status: approved
 timestamp: 2026-12-11T15:46:02Z
 ---
 
@@ -11,5 +11,6 @@ timestamp: 2026-12-11T15:46:02Z
 - 2026-12-11T15:46:15Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, on the human's request, wrote the spec
   of a feature: the reviewer's role file has the reviewer start the full suites in the background at the outset, with
   their output in a file outside the working tree, and take their result from it. The status is `draft`
+- 2026-12-11T16:17:09Z [human] approved the spec. The status is `approved`
 
 ## Amendments
