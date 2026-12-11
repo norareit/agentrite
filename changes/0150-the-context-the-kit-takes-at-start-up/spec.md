@@ -162,6 +162,10 @@ with 0, or prints the reason to standard error and exits with another status. Th
   observed data is a trend, and such a project shows in the counts as a file read far more than in the others
 - The harnesses whose runs in a role are counted under no role are told from the kit's own description of how
   `agentrite run` starts a role in each, and not from harness-telemetry, which records only what the harness does
+- The times of the document are those `harness-usage` prints, whole seconds or seconds with milliseconds. A time with
+  more digits after the seconds than a clock gives, as more than 15, is outside the supported usage, and two such
+  times of one instant may compare as different, which is accepted as a limitation: no producer prints them, and the
+  figures are a trend
 - harness-telemetry is found as `harness-usage` on the `PATH`, with no setting of the kit's own, since the human
   installs it there and another developer has nothing to configure
 - The contract is a command's JSON output and not the tables of harness-telemetry's database, so that the database

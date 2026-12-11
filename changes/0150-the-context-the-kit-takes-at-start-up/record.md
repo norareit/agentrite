@@ -314,3 +314,7 @@ timestamp: 2026-12-10T12:43:33Z
   `review-2026-12-11T122823Z-anthropic-claude-fable-5-2.md`, `review-2026-12-11T122900Z-openai-gpt-6.2-sol.md`,
   `review-2026-12-11T122857Z-google-gemini-4-neon-high.md` and `review-2026-12-11T123056Z-google-gemini-4-neon.md`. No
   source review was left out
+- 2026-12-11T12:41:24Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, recorded in `spec.md`, on `C12` of the
+  merged review of `4d2d716a`, a decision that the times of the document are those `harness-usage` prints, whole seconds
+  or with milliseconds, as the installed `harness-usage` printed them on the host, and that a time with more than 15
+  digits after the seconds is outside the supported usage, accepted as a limitation. The status stays `in-progress`
