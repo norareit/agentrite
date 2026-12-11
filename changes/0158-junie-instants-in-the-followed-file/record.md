@@ -122,5 +122,12 @@ timestamp: 2026-12-11T15:31:14Z
   delta review from `bbb6672f`. Returned no findings (`P1`, `P3` and `P4` are corrected). The review is in
   `.reviews/0158-junie-instants-in-the-followed-file/review-2026-12-11T215755Z-google-gemini-4-neon.md`. Did not verify
   against a real Junie CLI and a real `tasks.json`, or run the 37 Docker-dependent tests skipped in the sandbox
+- 2026-12-11T21:58:43Z [Claude Code, anthropic/claude-sonnet-5-5] as the review-merger, merged the reviews of the unit
+  at `4b37a926` into one. Returned no findings. Blocking findings: none. The merged review is
+  `.reviews/0158-junie-instants-in-the-followed-file/merged-2026-12-11T215843Z-anthropic-claude-sonnet-5-5.md`, of the
+  source reviews `review-2026-12-11T215438Z-openai-gpt-6.2-sol.md`,
+  `review-2026-12-11T215737Z-google-gemini-4-neon-high.md`, `review-2026-12-11T215749Z-anthropic-claude-fable-5-2.md`,
+  `review-2026-12-11T215753Z-openai-gpt-6.2-sol.md` and `review-2026-12-11T215755Z-google-gemini-4-neon.md`. No source
+  review was left out
 
 ## Amendments
