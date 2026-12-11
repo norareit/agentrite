@@ -18,7 +18,9 @@ reads it. The command passes it on as `new Date(value).toISOString()` without it
 `harness-usage` opens with a digit (R6).
 
 Without `--since` the command prints no observed data, and says in one line that the observed data is printed with
-`--since <time>`. R6 speaks of a time the command is given and names no default, and a default chosen by the command
+`--since <time>`, or that harness-telemetry is not installed where no executable `harness-usage` stands in a directory
+of the `PATH`, an empty entry being the working directory. R6 speaks of a time the command is given and names no
+default, and a default chosen by the command
 would be a period the human did not ask for. This reading is logged in `record.md`.
 
 The revision is resolved with `git rev-parse --verify --quiet --end-of-options <revision>^{commit}`. One that does
@@ -40,11 +42,13 @@ Which files a harness loads and how a role starts are those of the kit checked o
   keyed by the harness's name, since no member of the harness contract says it:
     * `claude`: `CLAUDE.md`, as `processFiles` of `scripts/agentrite.mjs` fills the template
     * `opencode`: none, since `opencode.json` is configuration that does not reach the model
-    * `codex`, `junie` and `agy`: the `content` of `harness.instructions.init({ found: false }, standards)`, the text
-      `init` writes into a project that has none
+    * `junie` and `agy`: the `content` of `harness.instructions.init({ found: false }, standards)`, the text `init`
+      writes into a project that has none
+    * `codex`: the value of `developer_instructions` in that content, which `developerInstructions` reads, since the
+      TOML around it does not reach the model
 
-The files are read at the revision, with `git cat-file -e` for whether a path is there and `git cat-file blob` for its
-text, each path after `--end-of-options` or joined to the revision as `<commit>:<path>`. A path of `agentrite.json`
+The files are read at the revision, with `git cat-file blob`, which fails for a path that is not there, each path after
+`--end-of-options` or joined to the revision as `<commit>:<path>`. A path of `agentrite.json`
 that opens with `node_modules/agentrite/` is read at the path that follows it, since this repository holds the kit at
 its root, and any other path, as `roles/spec-reviewer.md`, is read as it is. The templates are
 `templates/project/AGENTS.md` and `templates/project/CLAUDE.md` at the revision.
@@ -88,8 +92,14 @@ instructions in its own way, and Codex and Junie read `process.md` and the stand
 
 `observedRuns(stdout)` parses what `harness-usage reads --since <time>` printed and returns the runs, or throws an
 `Error` whose message names what is not of the form of "The contract with harness-telemetry" of `spec.md`: text that is
-not JSON, a value that is not an object, a `version` other than `1`, a `runs` that is not a list, and a run that lacks
-a field the contract names or has one of another type. A field the contract does not name is ignored.
+not JSON, a value that is not an object, a `version` other than `1`, a `since` that is not a time, a `runs` that is
+not a list, a run that lacks a field the contract names or has one of another type, a run with `reads` where
+`reads_recorded` is false, and a run that did not start at or after `since`. A field the contract does not name is
+ignored.
+
+A run's `harness` is the name harness-telemetry records, `claude-code` for `claude` and `antigravity` for `agy`, by
+`KIT_HARNESS_NAMES`. Runs are grouped by that recorded name, so that a name outside the list is shown as it is, with no
+mark, and never joins a harness of the kit.
 
 `observedSummary(runs, roles, harnesses, packageFiles)` is pure and returns, per harness, in the order of `HARNESSES`
 and then any other harness name in the order first met, and within it per role, the seven in their order and then no
@@ -110,12 +120,13 @@ role:
 * A harness whose start by `agentrite run` gives opening words, as above, is marked as one whose main sessions started
   in a role are counted under no role, while its subagents count under their role where the harness records one
 
-The entry point runs `harness-usage` with `spawnSync('harness-usage', ['reads', '--since', time])`:
+The entry point runs `harness-usage` with `spawnSync('harness-usage', ['reads', '--since', time])`, with a buffer
+of 1 GiB for what it prints:
 
 * An error whose code is `ENOENT` means it is not on the `PATH`: the line says that no observed data is available
   because harness-telemetry is not installed
-* Any other error, a status other than `0`, or `observedRuns` throwing: the line names the failure, with the first line
-  of what `harness-usage` printed to standard error, or the message of `observedRuns`
+* Any other error, a status other than `0`, a signal, or `observedRuns` throwing: the line names the failure, with the
+  first line of what `harness-usage` printed to standard error where there is one, or the message of `observedRuns`
 
 In each of these cases the counts from the files are printed and the command exits `0`. The counts from the files are
 printed before the observed data, which follows the statement of R5 as the counts do.
@@ -123,7 +134,8 @@ printed before the observed data, which follows the statement of R5 as the count
 ### The release, the documents and the contract (R8, R9)
 
 Step 3 of `RELEASING.md` gains a bullet after that of the words: the output of
-`npm run startup-context -- HEAD --since "$(git log -1 --format=%cI <tag>)"` and of
+`npm run startup-context -- HEAD --since "$(git for-each-ref --format='%(creatordate:iso-strict)' refs/tags/<tag>)"`
+and of
 `npm run startup-context -- <tag>`, with the tag of step 2, given to the human with the words that the figures follow a
 harness over time and do not compare harnesses, and nothing asked of the human about them.
 
@@ -141,8 +153,9 @@ guarded by `C31` of `tests/contracts.test.mjs`.
 ## Files
 
 - `startup-context.mjs`: new. `STARTUP_FORM`, `parseStartupArgs`, `INSTRUCTION_FILES`, `STATEMENT`,
-  `estimatedTokens`, `kitPath`, `startupItems`, `startupLines`, `observedRuns`, `observedSummary`, `observedLines`,
-  `median`, the entry point
+  `estimatedTokens`, `kitPath`, `startupCounts`, `sessionItems`, `developerInstructions`, `startupLines`,
+  `observedRuns`, `observedSummary`, `observedLines`,
+  `median`, `KIT_HARNESS_NAMES`, `readKitSettings`, `harnessUsageInstalled`, the entry point
 - `package.json`: the script `"startup-context": "node startup-context.mjs"`
 - `tests/startup-context.test.mjs`: new. The unit tests of R10, with a temporary repository and a stand-in for
   `harness-usage`
@@ -200,6 +213,9 @@ guarded by `C31` of `tests/contracts.test.mjs`.
   `process.md` at `HEAD` is counted as `Math.ceil` of `git show HEAD:process.md | wc -m` divided by 4, for a file
   with only ASCII, and that the totals add up (R1, R4)
 - [x] Add the bullet to step 3 of `RELEASING.md` (R8)
+- [x] Add the tests the reviews of the unit asked for: the tokens of each instruction file, the revision's role paths,
+  the manifest without `roles`, the harness names, the checks of `since` and of the settings, a document of more than a
+  mebibyte, a signal, and an empty entry of the `PATH` (R7, R10)
 - [x] Write the section `### npm run startup-context` of `CONTRIBUTING.md`, its row in "What the repository holds
   besides the package", and the entry of `INSTRUCTION_FILES` in "Adding a harness" (R9)
 - [x] Add `C31` to `CONTRACTS.md`, with the line numbers of `observedRuns` in `startup-context.mjs` and of "The

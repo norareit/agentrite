@@ -48,6 +48,14 @@ const NO_ROLE = 'no role';
 // The names harness-telemetry records for the harnesses whose names differ from the kit's, by the contract of C31.
 const KIT_HARNESS_NAMES = { 'claude-code': 'claude', antigravity: 'agy' };
 
+/**
+ * @param {string} kitName
+ * @returns {string} the name harness-telemetry records for the harness
+ */
+function telemetryName(kitName) {
+  return Object.entries(KIT_HARNESS_NAMES).find(([, kit]) => kit === kitName)?.[0] ?? kitName;
+}
+
 // What `harness-usage` may print, 1 GiB, where `spawnSync` keeps 1 MiB and ends the command for more.
 const MAX_OUTPUT = 1024 * 1024 * 1024;
 
@@ -61,8 +69,9 @@ export const STATEMENT = [
 /**
  * What reaches the model of each harness's instruction file, by the harness's name. `template` is the file
  * `processFiles` fills from `templates/project/`, `init` the text `init` writes into a project that has none, and
- * `none` a harness whose file is configuration that does not reach the model. No member of the harness contract says
- * it.
+ * `none` a harness whose file is configuration that does not reach the model, and `developer-instructions` the text of
+ * the `developer_instructions` value that the file `init` writes holds, which is all that Codex gives the model. No
+ * member of the harness contract says it.
  *
  * @type {Record<string, 'template' | 'init' | 'developer-instructions' | 'none'>}
  */
@@ -106,7 +115,8 @@ function isIsoTime(value) {
     .slice(1)
     .map((part) => (part === undefined ? 0 : Number(part)));
   // A day that the month lacks rolls over in Date, so the date is read back to see that it is the one given.
-  const date = new Date(Date.UTC(year, month - 1, day));
+  const date = new Date(0);
+  date.setUTCFullYear(year, month - 1, day);
   const exists = date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
   return exists && hour < 24 && minute < 60 && second < 60 && offsetHour < 24 && offsetMinute < 60;
 }
@@ -282,15 +292,19 @@ export function startupCounts({ read, standards, roles }) {
 
 /**
  * The value of `developer_instructions` in a TOML file, which is what Codex gives the model: the lines between the
- * opening and closing quotes of the multi-line basic string, with its escapes read.
+ * opening and closing quotes of the multi-line basic string, with its escapes read. It reads what
+ * `scripts/harnesses/codex.mjs` writes, a line break that is escaped, `\\`, `\"` and `\uXXXX`, and the whole text where
+ * it holds no such string.
  *
  * @param {string} toml
  * @returns {string}
  */
-function developerInstructions(toml) {
+export function developerInstructions(toml) {
   const opening = '"""\n';
-  const start = toml.indexOf(opening) + opening.length;
-  const body = toml.slice(start, toml.lastIndexOf('"""'));
+  const openingAt = toml.indexOf(opening);
+  const closingAt = toml.lastIndexOf('"""');
+  if (openingAt === -1 || closingAt < openingAt + opening.length) return toml;
+  const body = toml.slice(openingAt + opening.length, closingAt);
   return body.replace(/\\(?:\n\s*|u([0-9A-Fa-f]{4})|(.))/gs, (_escape, code, character) =>
     code === undefined ? (character ?? '') : String.fromCharCode(parseInt(code, 16)),
   );
@@ -409,12 +423,22 @@ export function observedRuns(stdout) {
     throw new Error(
       `harness-usage printed version ${JSON.stringify(document.version)}, and the command reads version 1`,
     );
-  if (typeof document.since !== 'string') throw new Error('harness-usage printed no string `since`');
+  if (typeof document.since !== 'string' || Number.isNaN(Date.parse(document.since))) {
+    throw new Error('harness-usage printed no `since` that is a time');
+  }
   if (!Array.isArray(document.runs)) throw new Error('harness-usage printed a `runs` that is not a list');
   const faults = document.runs.map(runFault);
   const fault = faults.find((entry) => entry !== undefined);
   if (fault !== undefined) throw new Error(`harness-usage printed a run that is not of the contract: ${fault}`);
-  return /** @type {Run[]} */ (document.runs);
+  const runs = /** @type {Run[]} */ (document.runs);
+  const since = Date.parse(document.since);
+  const early = runs.findIndex((run) => !(Date.parse(run.started) >= since));
+  if (early !== -1) {
+    throw new Error(
+      `harness-usage printed a run that is not of the contract: run ${early + 1} did not start at or after \`since\``,
+    );
+  }
+  return runs;
 }
 
 /**
@@ -494,13 +518,17 @@ function countedRuns(runs, roleNames) {
  * @returns {HarnessSummary[]}
  */
 export function observedSummary(runs, roleNames, harnesses, packageFiles) {
-  const counted = countedRuns(runs, roleNames).map((run) => ({
-    ...run,
-    harness: Object.hasOwn(KIT_HARNESS_NAMES, run.harness) ? KIT_HARNESS_NAMES[run.harness] : run.harness,
-  }));
-  const names = [...new Set([...harnesses.map((harness) => harness.name), ...counted.map((run) => run.harness)])];
-  return names.flatMap((name) => {
-    const own = counted.filter((run) => run.harness === name);
+  const counted = countedRuns(runs, roleNames);
+  const kitHarness = (/** @type {string} */ recorded) =>
+    harnesses.find((harness) => telemetryName(harness.name) === recorded);
+  // Runs are grouped by the name harness-telemetry recorded, so that a name outside its list never joins a harness of
+  // the kit that has the same name here.
+  const recordedNames = [
+    ...new Set([...harnesses.map((harness) => telemetryName(harness.name)), ...counted.map((run) => run.harness)]),
+  ];
+  return recordedNames.flatMap((recorded) => {
+    const name = Object.hasOwn(KIT_HARNESS_NAMES, recorded) ? KIT_HARNESS_NAMES[recorded] : recorded;
+    const own = counted.filter((run) => run.harness === recorded);
     if (own.length === 0) return [];
     const readsRecorded = own.every((run) => run.reads_recorded);
     const roles = [...roleNames, null].flatMap((role) => {
@@ -514,8 +542,7 @@ export function observedSummary(runs, roleNames, harnesses, packageFiles) {
         : [];
       return [{ role, runs: inRole.length, median: median(inRole.map((run) => run.first_call_input_tokens)), reads }];
     });
-    const mainSessionsUnderNoRole =
-      harnesses.find((harness) => harness.name === name)?.mainSessionsUnderNoRole ?? false;
+    const mainSessionsUnderNoRole = kitHarness(recorded)?.mainSessionsUnderNoRole ?? false;
     return [{ name, readsRecorded, mainSessionsUnderNoRole, roles }];
   });
 }
@@ -664,18 +691,21 @@ function readJson(path) {
  * @returns {boolean} whether an executable `harness-usage` stands in a directory of the `PATH`
  */
 function harnessUsageInstalled() {
-  return (process.env.PATH ?? '')
-    .split(delimiter)
-    .filter((directory) => directory !== '')
-    .some((directory) => {
-      try {
-        const path = join(directory, 'harness-usage');
-        accessSync(path, constants.X_OK);
-        return statSync(path).isFile();
-      } catch {
-        return false;
-      }
-    });
+  return (
+    (process.env.PATH ?? '')
+      .split(delimiter)
+      // An empty entry of the PATH is the working directory, as the shell reads it.
+      .map((directory) => (directory === '' ? '.' : directory))
+      .some((directory) => {
+        try {
+          const path = join(directory, 'harness-usage');
+          accessSync(path, constants.X_OK);
+          return statSync(path).isFile();
+        } catch {
+          return false;
+        }
+      })
+  );
 }
 
 /**

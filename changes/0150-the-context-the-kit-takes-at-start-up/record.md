@@ -183,3 +183,19 @@ timestamp: 2026-12-10T12:43:33Z
   `review-2026-12-11T114533Z-google-gemini-4-neon-high.md`, `review-2026-12-11T114552Z-openai-gpt-6.2-sol.md`,
   `review-2026-12-11T114542Z-anthropic-claude-fable-5-2.md` and `review-2026-12-11T114955Z-google-gemini-4-neon.md`. No
   source review was left out
+- 2026-12-11T11:53:52Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, accepted by the definition of the
+  orchestrator, as the implementer, and applied, the findings of the merged review of `a04ed07b`: `S2` (`since` must be
+  a time, `started` a time at or after it), `S6` and `C7` (read as below, with a test), `S7` (runs are grouped by the
+  name harness-telemetry recorded, so a raw `agy` stays apart from `antigravity`), `S10` (an empty entry of the `PATH`
+  is the working directory), `P3` and `P5` (`plan.md` now names `startupCounts`, `sessionItems` and
+  `developerInstructions`, and states the Codex value, the tag date, the check of `PATH` without `--since`, the buffer,
+  the checks of the document, the harness names and the tests added), `C8` (years 0000 to 0099), `C9` (the comment of
+  `INSTRUCTION_FILES` names `developer-instructions`, and `developerInstructions` says what it reads and returns a text
+  with no string whole), and `C10` (tests for the `\\u` branch, the bounds of the time, the check of `standards`, the
+  words "where it records one" and the status line with no reason). The test of the instruction files' tokens was added
+  in `8cae99f9` with the Codex fix, which the review noted as a late planned test
+- 2026-12-11T11:53:52Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, read, as the only workable
+  reading, a revision whose `agentrite.json` has no `roles` or is not JSON as one with no `agentrite.json`: it names no
+  path for a role, so the roles checked out stand, as `v7.0.0` to `v7.2.0` show
+- 2026-12-11T11:55:21Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, verified on the final tree:
+  `npm test` passed 2872 tests with none failing. Not verified: a real `harness-usage`

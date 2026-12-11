@@ -443,7 +443,7 @@ roles it binds, and which test guards it.
   `junie` or `antigravity`
 * **Written by, relied on by**: written by harness-telemetry's `harness-usage`. Read by `startup-context.mjs`
 * **Stated at**: `changes/0150-the-context-the-kit-takes-at-start-up/spec.md` 79 to 116, `KIT_HARNESS_NAMES` of
-  `startup-context.mjs` 49 and `runFault` and `observedRuns` of it 367 to 418
+  `startup-context.mjs` 49 and `runFault` and `observedRuns` of it 381 to 442
 * **Breaks**: the observed data turns into a line that names the failure, with the counts from the files still
   printed. A `version` the command does not know is refused the same way
 * **Binds**: no role

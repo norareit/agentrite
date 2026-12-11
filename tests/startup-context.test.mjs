@@ -9,6 +9,7 @@ import {
   INSTRUCTION_FILES,
   STARTUP_FORM,
   STATEMENT,
+  developerInstructions,
   estimatedTokens,
   median,
   observedLines,
@@ -151,6 +152,24 @@ test('a role is the file the revision names, and not in the kit where the revisi
   assert.equal(none.sessions[0].inKit, true, 'a revision with no agentrite.json takes the paths checked out');
 });
 
+test('a revision whose agentrite.json names no roles, or is not JSON, takes the roles checked out', () => {
+  for (const manifest of ['{}', '{"standards": "x"}', '{not json']) {
+    const files = { ...FILES, 'agentrite.json': manifest };
+    const [claude] = startupCounts({ read: readerOf(files), standards: STANDARDS, roles: ROLES });
+    assert.deepEqual(
+      claude.sessions.map((session) => session.inKit),
+      [true, true, true],
+      manifest,
+    );
+  }
+});
+
+test('developerInstructions reads the value of the string and its escapes', () => {
+  const toml = 'developer_instructions = """\nA \\"q\\" \\\\ \\u0041 one \\\n    two\n"""\n';
+  assert.equal(developerInstructions(toml), 'A "q" \\ A one two\n');
+  assert.equal(developerInstructions('no string here'), 'no string here');
+});
+
 test('AGENTS.md is the template filled for the one harness, so another harness does not move it', () => {
   const claude = startupCounts({ read: readerOf(FILES), standards: STANDARDS, roles: ROLES })[0];
   const agents = claude.sessions[2].start.items.find((item) => item.label === 'AGENTS.md');
@@ -197,6 +216,7 @@ test('parseStartupArgs takes a revision and a time, and refuses what is not the 
   assert.deepEqual(parseStartupArgs([]), { revision: 'HEAD', since: undefined });
   assert.deepEqual(parseStartupArgs(['v9.2.0']), { revision: 'v9.2.0', since: undefined });
   assert.equal(parseStartupArgs(['--since', '2028-02-29']).since, '2028-02-29T00:00:00Z');
+  assert.ok(parseStartupArgs(['--since', '0001-01-01']).since !== undefined);
   assert.deepEqual(parseStartupArgs(['--since', '2026-11-01']), { revision: 'HEAD', since: '2026-11-01T00:00:00Z' });
   assert.deepEqual(parseStartupArgs(['v1', '--since', '2026-11-01T10:00:00+02:00']), {
     revision: 'v1',
@@ -212,6 +232,10 @@ test('parseStartupArgs takes a revision and a time, and refuses what is not the 
     ['--since', '2026-02-30'],
     ['--since', '2026-04-31T10:00:00Z'],
     ['--since', '2026-04-30T24:00:00Z'],
+    ['--since', '2026-04-30T10:60:00Z'],
+    ['--since', '2026-04-30T10:00:60Z'],
+    ['--since', '2026-04-30T10:00:00+24:00'],
+    ['--since', '2026-04-30T10:00:00+01:60'],
     ['--since', '2026-11-01T10:00:00'],
   ]) {
     assert.throws(() => parseStartupArgs(args), new RegExp(STARTUP_FORM.replace(/[[\]|]/g, '\\$&')), args.join(' '));
@@ -244,6 +268,9 @@ test('observedRuns refuses what is not of the contract, naming it', () => {
   refused('[]', /not an object/);
   refused(JSON.stringify({ version: 2, since: SINCE, runs: [] }), /version 2/);
   refused(JSON.stringify({ version: 1, runs: [] }), /`since`/);
+  refused(JSON.stringify({ version: 1, since: 'not a date', runs: [] }), /`since`/);
+  refused(JSON.stringify({ version: 1, since: SINCE, runs: [{ ...RUN, started: '2026-10-31T23:59:59Z' }] }), /run 1/);
+  refused(JSON.stringify({ version: 1, since: SINCE, runs: [{ ...RUN, started: 'later' }] }), /run 1/);
   refused(JSON.stringify({ version: 1, since: SINCE, runs: {} }), /`runs`/);
   for (const field of ['harness', 'project', 'started', 'first_call_input_tokens', 'reads_recorded', 'reads', 'role']) {
     const { [field]: _removed, ...run } = RUN;
@@ -339,6 +366,23 @@ test('observedSummary counts only the AGENTS.md of the project as its own line',
   );
 });
 
+test('observedSummary keeps a name outside the list of harness-telemetry apart from the harness of the kit', () => {
+  const harnesses = [{ name: 'agy', mainSessionsUnderNoRole: true }];
+  const summary = observedSummary(
+    [run({ harness: 'antigravity' }), run({ harness: 'agy' })],
+    ROLE_NAMES,
+    harnesses,
+    PACKAGE_FILES,
+  );
+  assert.deepEqual(
+    summary.map((entry) => [entry.name, entry.mainSessionsUnderNoRole, entry.roles[0].runs]),
+    [
+      ['agy', true, 1],
+      ['agy', false, 1],
+    ],
+  );
+});
+
 test('observedSummary shows a run under the kit name of its harness, and an unknown name as it is', () => {
   const harnesses = [
     { name: 'claude', mainSessionsUnderNoRole: false },
@@ -374,6 +418,7 @@ test('observedSummary marks a harness whose reads are not recorded, and one that
   const lines = observedLines(summary);
   assert.ok(lines.includes('  its reads are not recorded'), lines.join('\n'));
   assert.ok(lines.some((line) => line.includes('counted under no role')));
+  assert.ok(lines.some((line) => line.includes('where it records one')));
 });
 
 // End to end
@@ -547,6 +592,26 @@ test('a document of more than a mebibyte is read, and a harness-usage ended by a
   assert.match(killed.stdout, /was ended by SIGKILL/);
 });
 
+test('an empty entry of the PATH finds the harness-usage of the working directory', (context) => {
+  const directory = repository(context);
+  const executable = join(directory, 'harness-usage');
+  writeFileSync(
+    executable,
+    `#!/bin/sh\necho '${JSON.stringify({ version: 1, since: SINCE, runs: [{ ...RUN, role: 'specifier' }] })}'\n`,
+  );
+  chmodSync(executable, 0o755);
+  const result = startup(directory, ['--since', '2026-11-01'], `${binWithout(context)}:`);
+  assert.equal(result.status, 0, result.stderr);
+  assert.doesNotMatch(result.stdout, /not installed/);
+  assert.match(result.stdout, /median first call 100 tokens/);
+});
+
+test('a harness-usage that fails with no reason gives the status and no colon', (context) => {
+  const directory = repository(context);
+  const result = startup(directory, ['--since', '2026-11-01'], standIn(context, 'exit 3').path);
+  assert.match(result.stdout, /exited with status 3\n/);
+});
+
 test('without --since it runs no harness-usage', (context) => {
   const directory = repository(context);
   const stub = standIn(context, 'echo "{}"');
@@ -570,6 +635,10 @@ test('an agentrite.json or package.json that is not of the form exits 1, naming 
   const noRoles = startup(directory, []);
   assert.equal(noRoles.status, 1);
   assert.match(noRoles.stderr, /agentrite\.json has no `roles`/);
+  writeFileSync(join(directory, 'agentrite.json'), JSON.stringify({ roles: ROLES }));
+  const noStandards = startup(directory, []);
+  assert.equal(noStandards.status, 1);
+  assert.match(noStandards.stderr, /agentrite\.json has no string `standards`/);
   writeFileSync(join(directory, 'agentrite.json'), JSON.stringify({ standards: STANDARDS, roles: ROLES }));
   writeFileSync(join(directory, 'package.json'), '{}');
   const noFiles = startup(directory, []);
