@@ -38,5 +38,10 @@ timestamp: 2026-12-11T15:31:14Z
   `.reviews/0158-junie-instants-in-the-followed-file/review-2026-12-11T213047Z-google-gemini-4-neon-high.md`. Did not
   verify live Junie sessions (tests run against a faked junie and fake tasks.json) or the 37 Docker-dependent tests of
   `npm test`, which the sandbox skips for lack of Docker
+- 2026-12-11T21:34:31Z [Claude Code, anthropic/claude-fable-5-2] as the reviewer, reviewed the unit at `2a449ca4` for
+  merging as a full review. Returned `P1`, `P2`, `C1` and `C2`, and a note on a test changed with the fix. The findings
+  are in `.reviews/0158-junie-instants-in-the-followed-file/review-2026-12-11T213423Z-anthropic-claude-fable-5-2.md`.
+  Did not verify Junie on the host outside the sandbox, nor a resumed session whose earlier task ended in another way
+  than finished or interrupted
 
 ## Amendments
