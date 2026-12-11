@@ -29,8 +29,10 @@ that holds `agentrite.json`.
 
 Which files a harness loads and how a role starts are those of the kit checked out. They come from three places:
 
-* The roles, their paths and the standards are those of this repository's `agentrite.json` in the working tree, read
-  once. Its `roles` hold the seven roles, in their order, and a session in no role comes after them
+* The roles, in their order, and the standards are those of this repository's `agentrite.json` in the working tree, read
+  once. A role's path is the one the revision's `agentrite.json` names, or the checked out one where the revision has
+  none, and a role it does not name is not in the kit there. Its `roles` hold the seven roles, in their order, and a
+  session in no role comes after them
 * How `agentrite run` starts a role is `harness.start.role(name, path).opening` of each harness of `HARNESSES` of
   `scripts/agentrite-harness.mjs`, in its order: a harness whose opening is `undefined` starts the role as its agent,
   with the wrapper, and one whose opening is a text starts it with those opening words and no wrapper
@@ -208,9 +210,9 @@ guarded by `C31` of `tests/contracts.test.mjs`.
 - [x] `npm test` passes
 - [x] `npm run startup-context` exits `0` and prints the statement before the counts, and the line that
   harness-telemetry is not installed where `harness-usage` is not on `PATH`
-- [x] `npm run startup-context -- v9.2.0` shows `review-merger` with figures and every role of `agentrite.json`, and
-  `npm run startup-context -- v9.1.0` shows `spec-reviewer` as not in the kit, since its file was under
-  `extra-roles/` then
+- [x] `npm run startup-context -- v9.2.0` shows `review-merger` with figures and every role of `agentrite.json`,
+  `npm run startup-context -- v9.1.0` shows `spec-reviewer` with figures, since the `agentrite.json` of that tag names
+  its file under `extra-roles/`, and `npm run startup-context -- v9.0.0` shows `review-merger` as not in the kit
 - [x] `npx agentrite wrap --check` passes on the Markdown of the unit's commits
 - [x] `npm run check-changes` passes
 

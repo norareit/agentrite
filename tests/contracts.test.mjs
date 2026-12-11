@@ -875,7 +875,7 @@ contract('C30', 'Markdown is wrapped by the command that the pre-commit hook che
 
 contract('C31', 'the output of harness-usage is read as the contract of harness-telemetry gives it', () => {
   const run = {
-    harness: 'claude',
+    harness: 'claude-code',
     project: '/p',
     role: 'implementer',
     started: '2026-11-02T09:15:00Z',

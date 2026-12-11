@@ -439,11 +439,11 @@ roles it binds, and which test guards it.
 
 * **Form**: one JSON document on standard output of `harness-usage reads --since <time>`, with `version` 1, `since` and
   a list `runs`, each run holding `harness`, `project`, `role` or null, `started`, `first_call_input_tokens`,
-  `reads_recorded` and `reads` of `path`, `whole` and `tokens`
+  `reads_recorded` and `reads` of `path`, `whole` and `tokens`, where `harness` is `claude-code`, `opencode`, `codex`,
+  `junie` or `antigravity`
 * **Written by, relied on by**: written by harness-telemetry's `harness-usage`. Read by `startup-context.mjs`
-* **Stated at**: `changes/0150-the-context-the-kit-takes-at-start-up/spec.md` 74 to 109 and `runFault` and
-  `observedRuns` of
-  `startup-context.mjs` 345 to 396
+* **Stated at**: `changes/0150-the-context-the-kit-takes-at-start-up/spec.md` 79 to 116, `KIT_HARNESS_NAMES` of
+  `startup-context.mjs` 49 and `runFault` and `observedRuns` of it 367 to 418
 * **Breaks**: the observed data turns into a line that names the failure, with the counts from the files still
   printed. A `version` the command does not know is refused the same way
 * **Binds**: no role

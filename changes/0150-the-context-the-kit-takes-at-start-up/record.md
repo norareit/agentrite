@@ -142,3 +142,12 @@ timestamp: 2026-12-10T12:43:33Z
   revision take a role's file from the revision's `agentrite.json`, and from the one checked out at a revision that has
   none, so that `spec-reviewer` is in the kit at `v9.1.0`. The check of `plan.md` that expects the opposite is left to
   the implementer. The status stays `in-progress`
+- 2026-12-11T11:40:12Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, applied `S6` and `S7`, decided to
+  be fixed by the human, on the revised spec. `S6`: a role's file is the one the revision's `agentrite.json` names, the
+  checked out one where the revision has none, and a role it does not name is not in the kit there. `S7`: a run of
+  `claude-code` is shown under `claude` and one of `antigravity` under `agy`, any other name as it is with no mark. The
+  check of `plan.md` for `v9.1.0` now expects `spec-reviewer` with figures, and one for `v9.0.0` expects `review-merger`
+  not in the kit, which the command printed. `CONTRIBUTING.md` and the entry `C31` of `CONTRACTS.md`, with the harness
+  names and new line numbers, are updated. The decision to decline `S8` stands, and nothing is changed for it
+- 2026-12-11T11:41:41Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, verified on the final tree:
+  `npm test` passed 2867 tests with none failing. Not verified: a real `harness-usage`

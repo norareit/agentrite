@@ -132,6 +132,25 @@ test('the items of each harness are those of its start, in order, with the total
   assert.ok(!opencode?.sessions[2].start.items.some((item) => item.label.endsWith('opencode.json')));
 });
 
+test('a role is the file the revision names, and not in the kit where the revision does not name it', () => {
+  const moved = {
+    ...FILES,
+    'agentrite.json': JSON.stringify({ roles: { specifier: 'extra-roles/specifier.md' } }),
+    'extra-roles/specifier.md': ROLE_TEXT('specifier'),
+  };
+  const [claude] = startupCounts({ read: readerOf(moved), standards: STANDARDS, roles: ROLES });
+  assert.equal(claude.sessions[0].inKit, true);
+  assert.ok(claude.sessions[0].start.items.some((item) => item.label === 'extra-roles/specifier.md'));
+  assert.equal(claude.sessions[1].inKit, false, 'own is not named by that revision, though its file is there');
+  const unnamed = { ...FILES, 'agentrite.json': JSON.stringify({ roles: {} }) };
+  assert.equal(
+    startupCounts({ read: readerOf(unnamed), standards: STANDARDS, roles: ROLES })[0].sessions[0].inKit,
+    false,
+  );
+  const [none] = startupCounts({ read: readerOf(FILES), standards: STANDARDS, roles: ROLES });
+  assert.equal(none.sessions[0].inKit, true, 'a revision with no agentrite.json takes the paths checked out');
+});
+
 test('AGENTS.md is the template filled for the one harness, so another harness does not move it', () => {
   const claude = startupCounts({ read: readerOf(FILES), standards: STANDARDS, roles: ROLES })[0];
   const agents = claude.sessions[2].start.items.find((item) => item.label === 'AGENTS.md');
@@ -202,7 +221,7 @@ test('parseStartupArgs takes a revision and a time, and refuses what is not the 
 const SINCE = '2026-11-01T00:00:00Z';
 
 const RUN = {
-  harness: 'claude',
+  harness: 'claude-code',
   project: '/p',
   role: 'implementer',
   started: '2026-11-02T09:15:00Z',
@@ -215,7 +234,7 @@ test('observedRuns takes the document of the contract and ignores a field it doe
   const document = { version: 1, since: '2026-11-01T00:00:00Z', extra: 1, runs: [{ ...RUN, extra: true }] };
   const runs = observedRuns(JSON.stringify(document));
   assert.equal(runs.length, 1);
-  assert.equal(runs[0].harness, 'claude');
+  assert.equal(runs[0].harness, 'claude-code');
 });
 
 test('observedRuns refuses what is not of the contract, naming it', () => {
@@ -316,6 +335,23 @@ test('observedSummary counts only the AGENTS.md of the project as its own line',
     [
       ['AGENTS.md', 1],
       ['every other file', 2],
+    ],
+  );
+});
+
+test('observedSummary shows a run under the kit name of its harness, and an unknown name as it is', () => {
+  const harnesses = [
+    { name: 'claude', mainSessionsUnderNoRole: false },
+    { name: 'agy', mainSessionsUnderNoRole: true },
+  ];
+  const runs = [run({}), run({ harness: 'antigravity' }), run({ harness: 'newcomer' })];
+  const summary = observedSummary(runs, ROLE_NAMES, harnesses, PACKAGE_FILES);
+  assert.deepEqual(
+    summary.map((entry) => [entry.name, entry.mainSessionsUnderNoRole]),
+    [
+      ['claude', false],
+      ['agy', true],
+      ['newcomer', false],
     ],
   );
 });

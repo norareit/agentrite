@@ -169,12 +169,16 @@ within it for each role of `agentrite.json` and then for no role, come the token
 takes in before its work, in the order of the instruction file of the harness, `process.md`, the standards, `AGENTS.md`
 as a fresh project gets it from `init`, for a role the wrapper or the opening words that `agentrite run` starts it
 with, and the role file, and the total. A harness whose start gives opening words has the total of a start as a
-subagent, with the wrapper, beside it. The files are read as they stand at the revision, while the roles, the harnesses
-and how a harness loads them are those of the working tree. A role whose file is not at the revision is shown as not in
-the kit there, and a file that is not there as not there, with 0 tokens.
+subagent, with the wrapper, beside it. The files are read as they stand at the revision, while the roles listed, the
+harnesses and how a harness loads them are those of the working tree. A role's file is the one the revision's
+`agentrite.json` names, or the one checked out names at a revision that has none. A role that the revision's
+`agentrite.json` does not name, or whose file is not there, is shown as not in the kit there, and another file that is
+not there as not there, with 0 tokens.
 
 With `--since`, the command runs `harness-usage reads --since <time>`, which it finds on the `PATH` and which takes no
-setting. It prints for each harness and role, with no role as one of them, the number of runs and the median of the
+setting. A run of `claude-code` is shown under `claude` and one of `antigravity` under `agy`, and a run of another name
+under that name, with no mark. It prints for each harness and role, with no role as one of them, the number of runs and
+the median of the
 input tokens of the first call, and for a harness whose reads are recorded, a line for each file of the kit and for
 `AGENTS.md` with its whole and partial reads and their estimated tokens, and one line for every other file. A harness
 whose reads are not recorded is marked so, and a harness whose main sessions started in a role count under no role is

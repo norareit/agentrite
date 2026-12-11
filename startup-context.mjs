@@ -45,6 +45,9 @@ const ALWAYS_PACKAGED = ['package.json', 'README.md', 'LICENSE'];
 
 const NO_ROLE = 'no role';
 
+// The names harness-telemetry records for the harnesses whose names differ from the kit's, by the contract of C31.
+const KIT_HARNESS_NAMES = { 'claude-code': 'claude', antigravity: 'agy' };
+
 // What `harness-usage` may print, 1 GiB, where `spawnSync` keeps 1 MiB and ends the command for more.
 const MAX_OUTPUT = 1024 * 1024 * 1024;
 
@@ -154,6 +157,22 @@ function startOf(items) {
 }
 
 /**
+ * @param {string | undefined} text the `agentrite.json` of a revision, or `undefined` where it has none
+ * @returns {Record<string, string> | undefined} the paths it gives the roles, or `undefined` where there is no file or
+ *   it does not name roles, so that the roles of the `agentrite.json` checked out stand
+ */
+function rolesAt(text) {
+  if (text === undefined) return undefined;
+  try {
+    const { roles } = JSON.parse(text);
+    const isPaths = isObject(roles) && Object.values(roles).every((path) => typeof path === 'string');
+    return isPaths ? roles : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/**
  * The role as `agentrite run` and a wrapper need it: its description from the front matter of its file, empty with
  * a note where the file is not of the form of `parseRoleFrontMatter`, and empty with no note where the file is not
  * there.
@@ -211,8 +230,11 @@ export function startupCounts({ read, standards, roles }) {
     'AGENTS.md': read('templates/project/AGENTS.md'),
     'CLAUDE.md': read('templates/project/CLAUDE.md'),
   };
-  const roleParts = Object.entries(roles).map(([name, path]) => {
-    const text = read(kitPath(path));
+  const revisionRoles = rolesAt(read('agentrite.json'));
+  const roleParts = Object.entries(roles).map(([name, checkedOut]) => {
+    // A role the revision's agentrite.json does not name is not in the kit there, whatever the checked out one says.
+    const path = revisionRoles === undefined ? checkedOut : (revisionRoles[name] ?? checkedOut);
+    const text = revisionRoles !== undefined && !(name in revisionRoles) ? undefined : read(kitPath(path));
     return { name, path, text, ...roleOf(name, path, text) };
   });
   const fills = { 'AGENTS.md': templates['AGENTS.md'] ?? '', 'CLAUDE.md': templates['CLAUDE.md'] ?? '' };
@@ -472,7 +494,10 @@ function countedRuns(runs, roleNames) {
  * @returns {HarnessSummary[]}
  */
 export function observedSummary(runs, roleNames, harnesses, packageFiles) {
-  const counted = countedRuns(runs, roleNames);
+  const counted = countedRuns(runs, roleNames).map((run) => ({
+    ...run,
+    harness: Object.hasOwn(KIT_HARNESS_NAMES, run.harness) ? KIT_HARNESS_NAMES[run.harness] : run.harness,
+  }));
   const names = [...new Set([...harnesses.map((harness) => harness.name), ...counted.map((run) => run.harness)])];
   return names.flatMap((name) => {
     const own = counted.filter((run) => run.harness === name);
