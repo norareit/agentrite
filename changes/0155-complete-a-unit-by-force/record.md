@@ -75,5 +75,12 @@ timestamp: 2026-12-10T16:09:14Z
   full review. Returned `S1`, `P1`, `P2`, `P3`, `C1` and `C2`. The findings are in
   `.reviews/0155-complete-a-unit-by-force/review-2026-12-11T003521Z-google-gemini-4-neon.md`. Did not verify the 37
   Docker-dependent tests skipped in the sandbox
+- 2026-12-11T00:37:27Z [Claude Code, anthropic/claude-sonnet-5-5] as the review-merger, merged the reviews of the unit
+  at `06eb25c7` into one. Returned `S1`, `S2`, `S3`, `P1`, `P2`, `P3`, `P4`, `P5`, `P6`, `P7`, `C1`, `C2` and `C3`.
+  Blocking findings: `S1`, `S2`, `S3`, `P1`, `P6`, `P7`, `C1`, `C2`. The merged review is
+  `.reviews/0155-complete-a-unit-by-force/merged-2026-12-11T003700Z-anthropic-claude-sonnet-5-5.md`, of the source
+  reviews `review-2026-12-11T003037Z-openai-gpt-6.2-sol.md`, `review-2026-12-11T003011Z-google-gemini-4-neon-high.md`,
+  `review-2026-12-11T003042Z-openai-gpt-6.2-sol.md`, `review-2026-12-11T003109Z-anthropic-claude-fable-5-2.md` and
+  `review-2026-12-11T003521Z-google-gemini-4-neon.md`. None was left out
 
 ## Amendments
