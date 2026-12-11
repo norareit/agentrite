@@ -6,17 +6,17 @@ import { optionError } from './agentrite-run.mjs';
 import { untickedTaskCount } from './check-changes.mjs';
 
 /** How `complete` is run, on one line. */
-export const COMPLETE_FORM = 'usage: agentrite complete <unit>';
+export const COMPLETE_FORM = 'usage: agentrite complete <unit> [--force]';
 
-/** The command takes no option, so every option given is an unknown one. */
-const COMPLETE_OPTIONS = /** @type {const} */ ({});
+/** The command takes `--force` alone, so every other option given is an unknown one. */
+const COMPLETE_OPTIONS = /** @type {const} */ ({ force: { type: 'boolean' } });
 
 /**
- * What `complete` is given: the unit, as it was given. Throws the line that says what is wrong, a line feed and the
+ * What `complete` is given: the unit, as it was given, and whether `--force` was. Throws the line that says what is wrong, a line feed and the
  * form, for the entry point to print and exit 2 with.
  *
  * @param {string[]} args
- * @returns {{ unit: string }}
+ * @returns {{ unit: string, force: boolean }}
  */
 export function parseCompleteArgs(args) {
   // Not strict, so that an option the command does not take is named in the kit's words and not in node's.
@@ -29,20 +29,30 @@ export function parseCompleteArgs(args) {
   });
   const error = tokensError(tokens) ?? (positionals.length === 0 ? 'no unit given' : undefined);
   if (error !== undefined) throw new Error(`${error}\n${COMPLETE_FORM}`);
-  return { unit: positionals[0] };
+  return {
+    unit: positionals[0],
+    force: (tokens ?? []).some((token) => token.kind === 'option' && token.name === 'force'),
+  };
 }
 
 /**
- * What is wrong with the first token of the arguments that the command does not take, or `undefined`: an option, a
- * `--`, or a word after the unit.
+ * What is wrong with the first token of the arguments that the command does not take, or `undefined`: an option but
+ * `--force`, a second `--force`, a `--`, or a word after the unit.
  *
  * @param {ReturnType<typeof parseArgs>['tokens']} tokens
  * @returns {string | undefined}
  */
 function tokensError(tokens) {
   let words = 0;
+  let forced = false;
   for (const token of tokens ?? []) {
-    if (token.kind === 'option') return optionError(COMPLETE_OPTIONS, {}, token);
+    if (token.kind === 'option') {
+      const error = optionError(COMPLETE_OPTIONS, {}, token);
+      if (error !== undefined) return error;
+      if (forced) return '--force was given twice';
+      forced = true;
+      continue;
+    }
     if (token.kind === 'option-terminator') return 'unexpected argument: --';
     words += 1;
     if (words > 1) return `unexpected argument: ${token.value}`;
@@ -309,13 +319,24 @@ export function decisionsRefusal(entries, variant, review) {
 
 /**
  * @param {string} instant
+ * @param {string} branch the branch checked out
+ * @returns {string} the entry of `--force`, on one line
+ */
+export function forcedCompletionEntry(instant, branch) {
+  return (
+    `- ${instant} [human] set the unit to implemented by force on \`${branch}\`, without the checks of the review. ` +
+    'The status is `implemented`'
+  );
+}
+
+/**
+ * @param {string} instant
  * @param {string} commit the commit the last review names, as its entry has it
  * @returns {string} the entry, on one line
  */
 export function completionEntry(instant, commit) {
   return (
-    `- ${instant} [human] set the unit to implemented, on the review at \`${commit}\`. ` +
-    'The status is `implemented`'
+    `- ${instant} [human] set the unit to implemented, on the review at \`${commit}\`. ` + 'The status is `implemented`'
   );
 }
 

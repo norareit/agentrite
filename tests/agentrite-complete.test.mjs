@@ -666,7 +666,7 @@ function assertForcedCompleted(given, before, result, branch) {
         'checks of the review\\. The status is `implemented` $',
     ),
   );
-  for (const line of after.record.split('\n')) assert.ok(line.length <= 120, line);
+  for (const line of after.record.slice(unchanged.length).split('\n')) assert.ok(line.length <= 120, line);
   const changed = git(given.base, given.project, 'diff', '--name-only', before.head, 'HEAD').trim();
   assert.equal(changed, `changes/${UNIT}/record.md`);
   assert.equal(git(given.base, given.project, 'rev-list', '--count', `${before.head}..HEAD`).trim(), '1');
@@ -1380,7 +1380,9 @@ for (const [name, setup, expected] of REFUSALS.filter(([name]) => FORCED_KEPT.in
   test(`complete --force still refuses ${name}, and changes nothing`, (testContext) => {
     const given = fixture(testContext);
     setup(given);
-    if (!name.includes('agentrite.json') && !name.includes('record.md') && !name.includes('directory')) {
+    // The change check compares with the default branch, which holds the change once the unit is moved there.
+    const staysOnBranch = ['agentrite.json', 'record.md', 'directory', 'change check'];
+    if (!staysOnBranch.some((part) => name.includes(part))) {
       moveUnitToMaster(given);
     }
     const before = !name.includes('record.md') ? stateOf(given) : undefined;

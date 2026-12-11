@@ -33,13 +33,7 @@ import {
   instructionsList,
   readProjectFile,
 } from './agentrite-instructions.mjs';
-import {
-  APPROVE_FORM,
-  approvalMessage,
-  approvedLine,
-  approvedRecord,
-  parseApproveArgs,
-} from './agentrite-approve.mjs';
+import { APPROVE_FORM, approvalMessage, approvedLine, approvedRecord, parseApproveArgs } from './agentrite-approve.mjs';
 import {
   CANCEL_FORM,
   cancelledLine,
@@ -60,6 +54,7 @@ import {
   completionMessage,
   decisionsRefusal,
   filesOutside,
+  forcedCompletionEntry,
   lastReview,
   mergeRefusal,
   openingCount,
@@ -597,7 +592,7 @@ export function agentsNotice(agents) {
   const names = AGENTS_SECTIONS.map((heading) => heading.replace(/^#+ /, ''));
   const sections = AGENTS_SECTIONS.map((heading) => sectionOf(agents, heading));
   return (
-    'AGENTS.md exists and was left as it is. For the kit\'s instructions to reach an agent, it must hold the\n' +
+    "AGENTS.md exists and was left as it is. For the kit's instructions to reach an agent, it must hold the\n" +
     `sections ${names.slice(0, -1).join(', ')} and ${names.at(-1)}, as below. Paste in any it lacks:\n\n` +
     `${sections.join('\n\n')}\n`
   );
@@ -1219,7 +1214,11 @@ function refresh(root) {
   }
   if (!hasProcess) return status;
   const hookNotices = refreshHooks(root);
-  removeStaleWrappers(root, harnesses, roles.map((role) => role.name));
+  removeStaleWrappers(
+    root,
+    harnesses,
+    roles.map((role) => role.name),
+  );
   for (const notice of [...instructionNotices(root, harnesses, standards), ...hookNotices]) {
     console.log(`\n${notice}`);
   }
@@ -1357,7 +1356,10 @@ function units(root, parsed) {
     parsed.number === undefined ? directories : directories.filter((name) => name.startsWith(`${parsed.number}-`));
   if (parsed.number !== undefined && named.length === 0) throw new Error(`changes/ holds no unit ${parsed.number}`);
 
-  const selection = selectUnits(named.map((directory) => readUnit(root, directory)), parsed);
+  const selection = selectUnits(
+    named.map((directory) => readUnit(root, directory)),
+    parsed,
+  );
   process.stdout.write(parsed.json ? unitsJson(selection) : unitsListing(selection, parsed));
   return 0;
 }
@@ -1900,35 +1902,35 @@ function checkReviewedCommits(root, prefix, directory, opening, timestamp) {
 /**
  * Sets a unit to `implemented` when its record shows that the rule for it holds, logs it, and commits the record
  * alone on the branch checked out, which is the unit's branch or a variant's. Nothing is written when a refusal comes
- * first, and when the commit fails the record is put back as it was.
+ * first, and when the commit fails the record is put back as it was. With `force`, any branch will do and neither the
+ * branch nor the reviews, the proposed declines and the decisions of the run are checked.
  *
  * @param {string} root
- * @param {{ unit: string }} parsed
+ * @param {{ unit: string, force: boolean }} parsed
  * @returns {number}
  */
-function complete(root, { unit }) {
+function complete(root, { unit, force }) {
   const { wrapWidth } = readSettings(root);
-  const { prefix, branch } = branchCommittedOn(root, 'a unit is set to implemented on its branch');
+  const { prefix, branch } = branchCommittedOn(
+    root,
+    force
+      ? 'a unit is set to implemented by force on the branch checked out'
+      : 'a unit is set to implemented on its branch',
+  );
   const directory = resolveUnit(unit, changeDirectories(root));
-  underRecordLock(root, () => completeUnit(root, { prefix, branch, directory, wrapWidth }));
+  underRecordLock(root, () => completeUnit(root, { prefix, branch, directory, wrapWidth, force }));
   return 0;
 }
 
 /**
- * Completes the unit in `directory`, with the lock on the records held.
+ * Throws unless the unit's work is done as the record, its plan and the commit checked out show: the status is
+ * `in-progress`, a feature has its plan, no task is not ticked, the unit's directory is committed, and the change
+ * check passes. These are the checks that `--force` keeps.
  *
  * @param {string} root
- * @param {{ prefix: string, branch: string, directory: string, wrapWidth: number }} where
+ * @param {{ prefix: string, directory: string, kind: string, status: string }} unit
  */
-function completeUnit(root, { prefix, branch, directory, wrapWidth }) {
-  const recordFile = `changes/${directory}/record.md`;
-  if (!isRegularFile(resolve(root, recordFile))) throw new Error(`${recordFile} does not exist`);
-  const text = readFileSync(resolve(root, recordFile), 'utf-8');
-  const { status, kind } = recordFields(text, recordFile);
-
-  const unitBranch = `${commitPrefix(kind)}-${directory}`;
-  const branchRun = runOfBranch(branch, unitBranch);
-  if (branchRun === null) throw new Error(branchRefusal(branch, unitBranch));
+function checkWorkDone(root, { prefix, directory, kind, status }) {
   const refusal = statusRefusal(directory, status);
   if (refusal !== undefined) throw new Error(refusal);
   const planFile = resolve(root, `changes/${directory}/plan.md`);
@@ -1937,18 +1939,57 @@ function completeUnit(root, { prefix, branch, directory, wrapWidth }) {
   if (planProblem !== undefined) throw new Error(planProblem);
   checkCommitted(root, directory, prefix, 'completes');
   checkChangeDocuments(root);
+}
 
+/**
+ * Throws unless the last review of the run was of the work as it stands, with no blocking finding open and every
+ * proposed decline decided. These are the checks that `--force` skips.
+ *
+ * @param {string} root
+ * @param {{ prefix: string, directory: string, text: string, variant: string | null }} run
+ * @returns {string} the commit the last review names
+ */
+function reviewedCommit(root, { prefix, directory, text, variant }) {
   const entries = logEntries(text);
-  const runName = branchRun.variant === null ? "the unit's branch" : `the variant \`${branchRun.variant}\``;
-  const review = lastReview(entries, branchRun.variant, runName);
+  const runName = variant === null ? "the unit's branch" : `the variant \`${variant}\``;
+  const review = lastReview(entries, variant, runName);
   const reviewEntry = entries[review.index];
   checkReviewedCommits(root, prefix, directory, reviewOpening(reviewEntry), reviewEntry.timestamp);
-  const held = decisionsRefusal(entries, branchRun.variant, review);
+  const held = decisionsRefusal(entries, variant, review);
   if (held !== undefined) throw new Error(held);
+  return review.commit;
+}
+
+/**
+ * Completes the unit in `directory`, with the lock on the records held.
+ *
+ * @param {string} root
+ * @param {{ prefix: string, branch: string, directory: string, wrapWidth: number, force: boolean }} where
+ */
+function completeUnit(root, { prefix, branch, directory, wrapWidth, force }) {
+  const recordFile = `changes/${directory}/record.md`;
+  if (!isRegularFile(resolve(root, recordFile))) throw new Error(`${recordFile} does not exist`);
+  const text = readFileSync(resolve(root, recordFile), 'utf-8');
+  const { status, kind } = recordFields(text, recordFile);
+
+  const unitBranch = `${commitPrefix(kind)}-${directory}`;
+  const branchRun = force ? null : runOfBranch(branch, unitBranch);
+  if (!force && branchRun === null) throw new Error(branchRefusal(branch, unitBranch));
+  checkWorkDone(root, { prefix, directory, kind, status });
+  const instant = instantOf(Date.now());
+  const entryText =
+    force || branchRun === null
+      ? forcedCompletionEntry(instant, branch)
+      : completionEntry(instant, reviewedCommit(root, { prefix, directory, text, variant: branchRun.variant }));
 
   const message = completionMessage(kind, directory);
-  const entry = wrappedEntry(completionEntry(instantOf(Date.now()), review.commit), wrapWidth);
-  const hash = commitRecordAlone(root, recordFile, text, completedRecord(text, entry), message);
+  const hash = commitRecordAlone(
+    root,
+    recordFile,
+    text,
+    completedRecord(text, wrappedEntry(entryText, wrapWidth)),
+    message,
+  );
   console.log(completedLine(directory, branch, hash, message));
 }
 
@@ -1967,8 +2008,7 @@ function checkWrapper(root, roles, harness, role) {
   const wrapper = plannedFiles([harness], roles).find((file) => basename(file.path) === `${role}${extension}`);
   if (wrapper === undefined) throw new Error(`the kit writes no wrapper of ${role} for ${harness}`);
   const absolute = resolve(root, wrapper.path);
-  const remedy =
-    `Run: npx agentrite refresh, which writes the wrappers of the harnesses that ${SETTINGS_FILE} names`;
+  const remedy = `Run: npx agentrite refresh, which writes the wrappers of the harnesses that ${SETTINGS_FILE} names`;
   if (kindOf(absolute) !== 'file') throw new Error(`the project has no file ${wrapper.path}. ${remedy}`);
   const existing = readFileSync(absolute, 'utf-8');
   if (existing !== wrapper.refreshed(existing, wrapper.content)) {
