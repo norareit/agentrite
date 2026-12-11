@@ -357,8 +357,8 @@ roles it binds, and which test guards it.
 * **Written by, relied on by**: written by the orchestrator. Relied on by the reviewer, which makes a source review as
   C4 gives it, by the review-merger, which gives its findings as above, and by a role that says `parallelizable: true`,
   which does what `SETUP.md` says of it
-* **Stated at**: `scripts/agentrite-outcome.mjs` 121, 126 and 130 to 133, appended at `scripts/agentrite.mjs` 2777 to
-  2781, and read at `scripts/agentrite-orchestrate.mjs` 90 to 92; `roles/reviewer.md` 132 to 145 and `SETUP.md` 591 to
+* **Stated at**: `scripts/agentrite-outcome.mjs` 121, 126 and 130 to 133, appended at `scripts/agentrite.mjs` 2781 to
+  2788, and read at `scripts/agentrite-orchestrate.mjs` 90 to 92; `roles/reviewer.md` 132 to 145 and `SETUP.md` 591 to
   595
 * **Breaks**: a reviewer that is not asked for a source review makes a review that the merger does not take, and a role
   in a group that commits breaks the working tree of the group, and a review-merger whose `findings` omit a blocking

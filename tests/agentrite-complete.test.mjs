@@ -597,9 +597,9 @@ function stateOf({ base, project }) {
 }
 
 // Runs the command for the unit and asserts that it refuses, with the message, and changes nothing.
-function assertRefused(given, expected) {
+function assertRefused(given, expected, args = [UNIT]) {
   const before = stateOf(given);
-  const result = runIn(given, [UNIT]);
+  const result = runIn(given, args);
   assert.equal(result.status, 1, result.stderr);
   assert.equal(result.stdout, '');
   assert.match(result.stderr, expected);
@@ -1372,27 +1372,16 @@ for (const [name, setup, expected] of REFUSALS.filter(([name]) => FORCED_KEPT.in
 test('complete --force still refuses a bug whose plan has a task not ticked', (testContext) => {
   const given = fixture(testContext, { kind: 'bug', plan: '- [x] a\n- [ ] b\n' });
   moveUnitToMaster(given);
-  const before = stateOf(given);
-  const result = runIn(given, [UNIT, '--force']);
-  assert.equal(result.status, 1, result.stderr);
-  assert.equal(result.stdout, '');
-  assert.match(result.stderr, /plan\.md has 1 task not ticked/);
-  assert.equal(result.stderr.split('\n').filter((line) => line.startsWith('agentrite: ')).length, 1);
-  assert.deepEqual(stateOf(given), before);
+  assertRefused(given, /plan\.md has 1 task not ticked/, [UNIT, '--force']);
 });
 
 test('complete --force with no branch checked out says a unit is set to implemented by force', (testContext) => {
   const given = fixture(testContext);
   git(given.base, given.project, 'checkout', '--quiet', '--detach');
-  const before = stateOf(given);
-  const result = runIn(given, [UNIT, '--force']);
-  assert.equal(result.status, 1, result.stderr);
-  assert.equal(result.stdout, '');
-  assert.equal(result.stderr.split('\n').filter((line) => line.startsWith('agentrite: ')).length, 1);
-  assert.deepEqual(stateOf(given), before);
-  assert.match(
-    result.stderr,
+  const result = assertRefused(
+    given,
     /no branch is checked out, and a unit is set to implemented by force on the branch checked out/,
+    [UNIT, '--force'],
   );
   assert.doesNotMatch(result.stderr, /on its branch/);
 });

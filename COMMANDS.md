@@ -842,6 +842,7 @@ for the first of these that holds, in this order:
 * the change check fails on the repository. The message gives what the check reported
 * the lock of the records is not free after 60 seconds. The message names the lock and says to remove it when no other
   call of `log`, `approve`, `cancel` or `complete` runs
+* the refusals from this one to the end of the list are made without `--force` alone
 * the run of the branch checked out has no review. The message names the run, the unit's branch or the variant, and
   says that the reviewer reviews the unit first
 * a source review of the run stands after the last review, or the run holds a source review and no last review. The
@@ -868,8 +869,6 @@ for the first of these that holds, in this order:
   message names each such decline by its label, and says that the human decides it
 * an entry of the human's decision of the run that decides a finding `to be fixed` stands after the last review. The
   message names it, and says that the fix is reviewed first
-
-The refusals from the one for the run having no review to the end of the list are made without `--force` alone.
 
 With no `<unit>`, a second one, a second `--force`, a value given to `--force`, or any other option, it prints what is
 wrong, then its usage, and exits 2.

@@ -139,5 +139,14 @@ timestamp: 2026-12-10T16:09:14Z
   reviews `review-2026-12-11T010515Z-openai-gpt-6.2-sol.md`, `review-2026-12-11T010451Z-openai-gpt-6.2-sol.md`,
   `review-2026-12-11T010526Z-anthropic-claude-fable-5-2.md`, `review-2026-12-11T010511Z-google-gemini-4-neon-high.md`
   and `review-2026-12-11T010756Z-google-gemini-4-neon.md`. None was left out
+- 2026-12-11T01:11:33Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, as accepted by the definition of
+  the orchestrator, applied `C4`, `P3` and `P5` of the merged review at `042a3e72`. C4: the tests of a bug's plan and of
+  no branch checked out call `assertRefused`, which takes the arguments. P3: C25 gives `scripts/agentrite.mjs` 2781 to
+  2788, the `merging` array to the line that joins the prompt. P5: the note on the refusals made without `--force` alone
+  stands in the list before the first of them. `P2` and `P4` need no change in the tree: `56f4003d` is a commit that
+  exists, and failed on the missing export, which stopped the file from loading, so that the two usage tests failed with
+  the rest of it. The kept-refusal tests that stay on the unit's branch do so because their setup is that branch's
+- 2026-12-11T01:11:33Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, on the final tree, `npm test`
+  reports 2835 passing and 0 failing, and `npm run check-changes` passes. The status is `in-progress`
 
 ## Amendments
