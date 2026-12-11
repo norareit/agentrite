@@ -36,5 +36,6 @@ timestamp: 2026-12-11T15:46:02Z
   plan's commit points put the log entry of each step in the same commit as its files, but the entries were committed
   beside them, and fixing that needs a rewrite of commits that exist, which `AGENTS.md` forbids unless the human asks
   for it. The files and entries are all present
+- 2026-12-11T16:36:42Z [human] decided the proposed decline of `P2`: declined
 
 ## Amendments
