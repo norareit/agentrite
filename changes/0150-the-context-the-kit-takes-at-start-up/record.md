@@ -293,3 +293,7 @@ timestamp: 2026-12-10T12:43:33Z
   `.reviews/0150-the-context-the-kit-takes-at-start-up/review-2026-12-11T122823Z-anthropic-claude-fable-5-2.md`. Did not
   verify a real `harness-usage`, which is not installed here, the form of the times it prints, what each harness sends
   to the model at the start of a session, or the 37 tests that need Docker
+- 2026-12-11T12:29:08Z [Codex, openai/gpt-6.2-sol] as the reviewer, reviewed the unit at `4d2d716a` for merging as a
+  delta review from `d2fcbc77`. Returned `C12`. The findings are in
+  `.reviews/0150-the-context-the-kit-takes-at-start-up/review-2026-12-11T122900Z-openai-gpt-6.2-sol.md`. The suite
+  passed with 37 skips. Could not verify live harness-usage or the tests that require Docker.
