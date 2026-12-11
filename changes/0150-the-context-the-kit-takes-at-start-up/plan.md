@@ -13,8 +13,10 @@ package, so `files` of `package.json` does not name it (R1).
 `parseStatsArgs` does, at most one positional, the revision, `HEAD` when none is given, and the option `--since` with
 a value. A second positional, an option it does not take, `--since` without a value or given twice, and a value of
 `--since` that is not ISO 8601 refuse with a line that names what is wrong and the form `STARTUP_FORM`, and exit `2`.
-A time is ISO 8601 when it matches `YYYY-MM-DD` or `YYYY-MM-DDTHH:MM:SS` followed by `Z` or `±HH:MM`, and `Date.parse`
-reads it. The command passes it on as `new Date(value).toISOString()` without its milliseconds, so the value given to
+A time is ISO 8601 when it matches `YYYY-MM-DD` or `YYYY-MM-DDTHH:MM:SS` followed by `Z` or `±HH:MM`, with no
+fraction of a second, and is a date and time that exist. The same form, with an optional fraction of a second, is the
+form of a time in the document of `harness-usage`. The command passes it on as `new Date(value).toISOString()` without
+its milliseconds, so the value given to
 `harness-usage` opens with a digit (R6).
 
 Without `--since` the command prints no observed data, and says in one line that the observed data is printed with
@@ -33,7 +35,8 @@ Which files a harness loads and how a role starts are those of the kit checked o
 
 * The roles, in their order, and the standards are those of this repository's `agentrite.json` in the working tree, read
   once. A role's path is the one the revision's `agentrite.json` names, or the checked out one where the revision has
-  none, and a role it does not name is not in the kit there. Its `roles` hold the seven roles, in their order, and a
+  no `agentrite.json` or its `agentrite.json` has no `roles`, and a role the `roles` do not name is not in the kit
+  there. Its `roles` hold the seven roles, in their order, and a
   session in no role comes after them
 * How `agentrite run` starts a role is `harness.start.role(name, path).opening` of each harness of `HARNESSES` of
   `scripts/agentrite-harness.mjs`, in its order: a harness whose opening is `undefined` starts the role as its agent,
@@ -93,9 +96,9 @@ instructions in its own way, and Codex and Junie read `process.md` and the stand
 `observedRuns(stdout)` parses what `harness-usage reads --since <time>` printed and returns the runs, or throws an
 `Error` whose message names what is not of the form of "The contract with harness-telemetry" of `spec.md`: text that is
 not JSON, a value that is not an object, a `version` other than `1`, a `since` that is not a time that exists, a `runs`
-that is
-not a list, a run that lacks a field the contract names or has one of another type, a run with `reads` where
-`reads_recorded` is false, and a run that did not start at or after `since`. A field the contract does not name is
+that is not a list, a run that lacks a field the contract names or has one of another type, a run with `reads` where
+`reads_recorded` is false, a run whose `started` is not a time that exists, and a run that started before `since`,
+compared to the digit of the fraction. A field the contract does not name is
 ignored.
 
 A run's `harness` is the name harness-telemetry records, `claude-code` for `claude` and `antigravity` for `agy`, by
@@ -216,7 +219,8 @@ guarded by `C31` of `tests/contracts.test.mjs`.
 - [x] Add the bullet to step 3 of `RELEASING.md` (R8)
 - [x] Add the tests the reviews of the unit asked for: the tokens of each instruction file, the revision's role paths,
   the manifest without `roles`, the harness names, the checks of `since` and of the settings, a document of more than a
-  mebibyte, a signal, and an empty entry of the `PATH` (R7, R10)
+  mebibyte, a signal, an empty and an unset `PATH`, a fraction of a second in a time of the document and not in
+  `--since`, and a `started` that is no time (R7, R10)
 - [x] Write the section `### npm run startup-context` of `CONTRIBUTING.md`, its row in "What the repository holds
   besides the package", and the entry of `INSTRUCTION_FILES` in "Adding a harness" (R9)
 - [x] Add `C31` to `CONTRACTS.md`, with the line numbers of `observedRuns` in `startup-context.mjs` and of "The

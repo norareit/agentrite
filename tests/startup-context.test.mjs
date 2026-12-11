@@ -232,6 +232,7 @@ test('parseStartupArgs takes a revision and a time, and refuses what is not the 
     ['--since', '2026-02-30'],
     ['--since', '2026-04-31T10:00:00Z'],
     ['--since', '2026-04-30T24:00:00Z'],
+    ['--since', '2026-04-30T10:00:00.5Z'],
     ['--since', '2026-04-30T10:60:00Z'],
     ['--since', '2026-04-30T10:00:60Z'],
     ['--since', '2026-04-30T10:00:00+24:00'],
@@ -272,7 +273,15 @@ test('observedRuns refuses what is not of the contract, naming it', () => {
   refused(JSON.stringify({ version: 1, since: SINCE, runs: [{ ...RUN, started: '2026-10-31T23:59:59Z' }] }), /run 1/);
   refused(JSON.stringify({ version: 1, since: SINCE, runs: [{ ...RUN, started: 'later' }] }), /run 1/);
   refused(JSON.stringify({ version: 1, since: '2026-02-30T00:00:00Z', runs: [] }), /`since`/);
-  refused(JSON.stringify({ version: 1, since: SINCE, runs: [{ ...RUN, started: '2026-11-31T10:00:00Z' }] }), /run 1/);
+  refused(
+    JSON.stringify({ version: 1, since: SINCE, runs: [{ ...RUN, started: '2026-11-31T10:00:00Z' }] }),
+    /not a time/,
+  );
+  const finer = (/** @type {string} */ since, /** @type {string} */ started) =>
+    JSON.stringify({ version: 1, since, runs: [{ ...RUN, started }] });
+  refused(finer('2026-11-01T00:00:00.000002Z', '2026-11-01T00:00:00.000001Z'), /at or after/);
+  assert.equal(observedRuns(finer('2026-11-01T00:00:00.000001Z', '2026-11-01T00:00:00.000001Z')).length, 1);
+  assert.equal(observedRuns(finer('2026-11-01T00:00:00.000001Z', '2026-11-01T00:00:00.000002Z')).length, 1);
   refused(JSON.stringify({ version: 1, since: SINCE, runs: {} }), /`runs`/);
   for (const field of ['harness', 'project', 'started', 'first_call_input_tokens', 'reads_recorded', 'reads', 'role']) {
     const { [field]: _removed, ...run } = RUN;

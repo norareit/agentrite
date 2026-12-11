@@ -435,14 +435,26 @@ export function observedRuns(stdout) {
   const fault = faults.find((entry) => entry !== undefined);
   if (fault !== undefined) throw new Error(`harness-usage printed a run that is not of the contract: ${fault}`);
   const runs = /** @type {Run[]} */ (document.runs);
-  const since = Date.parse(document.since);
-  const early = runs.findIndex((run) => !(isIsoTime(run.started, true) && Date.parse(run.started) >= since));
-  if (early !== -1) {
-    throw new Error(
-      `harness-usage printed a run that is not of the contract: run ${early + 1} did not start at or after \`since\``,
-    );
+  const notOfContract = 'harness-usage printed a run that is not of the contract';
+  const unreadable = runs.findIndex((run) => !isIsoTime(run.started, true));
+  if (unreadable !== -1) {
+    throw new Error(`${notOfContract}: run ${unreadable + 1} has a \`started\` that is not a time that exists`);
   }
+  const early = runs.findIndex((run) => compareInstants(run.started, document.since) < 0);
+  if (early !== -1) throw new Error(`${notOfContract}: run ${early + 1} did not start at or after \`since\``);
   return runs;
+}
+
+/**
+ * @param {string} first an instant that `isIsoTime` accepts
+ * @param {string} second likewise
+ * @returns {number} below 0, 0 or above 0 as `first` is before, at or after `second`, to the digit of the fraction
+ */
+function compareInstants(first, second) {
+  const milliseconds = (/** @type {string} */ instant) => Date.parse(instant.replace(/(\.\d{3})\d*/, '$1'));
+  // The digits of the fraction beyond the milliseconds, which Date does not keep.
+  const finer = (/** @type {string} */ instant) => (/\.\d{3}(\d+)/.exec(instant)?.[1] ?? '').padEnd(12, '0');
+  return milliseconds(first) - milliseconds(second) || finer(first).localeCompare(finer(second));
 }
 
 /**

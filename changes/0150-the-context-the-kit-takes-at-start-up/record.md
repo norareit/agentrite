@@ -275,3 +275,11 @@ timestamp: 2026-12-10T12:43:33Z
   `review-2026-12-11T121911Z-google-gemini-4-neon-high.md`, `review-2026-12-11T121932Z-openai-gpt-6.2-sol.md`,
   `review-2026-12-11T122046Z-anthropic-claude-fable-5-2.md` and `review-2026-12-11T122121Z-google-gemini-4-neon.md`. No
   source review was left out
+- 2026-12-11T12:24:52Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, accepted by the definition of the
+  orchestrator, as the implementer, and applied, the findings of the merged review of `d2fcbc77`: `P6` (`plan.md` gives
+  the fallback for a manifest with no `roles`, the form of the times, the check of `started` and the added tests), `C12`
+  (`since` and `started` are compared to the digit of the fraction of a second), `C13` (a fraction in `--since` is
+  refused by a test) and `C14` (a `started` that is no time has its own message, and the check stays as strict as that
+  of `since`, the spec showing the form by its example)
+- 2026-12-11T12:24:52Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, verified on the final tree:
+  `npm test` passed 2874 tests with none failing. Not verified: a real `harness-usage`
