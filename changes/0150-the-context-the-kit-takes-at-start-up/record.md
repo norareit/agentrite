@@ -230,3 +230,9 @@ timestamp: 2026-12-10T12:43:33Z
   `review-2026-12-11T115904Z-anthropic-claude-fable-5-2.md`, `review-2026-12-11T115926Z-openai-gpt-6.2-sol.md`,
   `review-2026-12-11T115908Z-google-gemini-4-neon-high.md` and `review-2026-12-11T120149Z-google-gemini-4-neon.md`. No
   source review was left out
+- 2026-12-11T12:12:47Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, revised `spec.md` on `S6` of the
+  merged review of `d5dd328e`: requirement 1 and the decision on the revision take the paths checked out also at a
+  revision whose `agentrite.json` has no `roles`, as `v7.0.0` to `v7.2.0`, from before the kit let a project name its
+  roles. This is the reading the implementer logged and tested, and the text of `CONTRIBUTING.md` that names only a
+  revision with no `agentrite.json` is left to the implementer. `S2` and `C11` need no change of the spec. The status
+  stays `in-progress`
