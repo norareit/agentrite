@@ -67,5 +67,9 @@ timestamp: 2026-12-11T15:31:14Z
   `timestamp` beyond the range of a date is outside the usage the spec states, since Junie prints milliseconds since the
   epoch, and guarding it would add a check past the boundary for a case that has not come
 - 2026-12-11T21:45:28Z [human] decided the proposed decline of `C4`: declined
+- 2026-12-11T21:49:18Z [OpenCode, openai/gpt-6.2-sol] as the reviewer, reviewed the unit at `bbb6672f` for merging as a
+  delta review from `2a449ca4`. Returned `P1`, `P3` and `P4`. The findings are in
+  `.reviews/0158-junie-instants-in-the-followed-file/review-2026-12-11T214727Z-openai-gpt-6.2-sol.md`. The suite and
+  change check passed. Did not verify against live Junie or rerun the full suite at earlier commit points
 
 ## Amendments
