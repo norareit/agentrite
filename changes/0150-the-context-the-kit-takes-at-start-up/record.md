@@ -56,3 +56,16 @@ timestamp: 2026-12-10T12:43:33Z
   figure does not move when another is added to the kit. The status stays `approved`
 - 2026-12-11T10:42:08Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, began the work. The status is
   `in-progress`
+- 2026-12-11T10:49:19Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, built the unit. Read as the only
+  workable ones, as the plan says: without `--since` the command prints no observed data and says that `--since` gives
+  it, and the `AGENTS.md` of a harness is filled for a project of that harness alone. Also read the presence of a file
+  by `git cat-file blob` failing, with no `cat-file -e` before it, since the text is wanted whenever the file is there.
+  The tests were committed before the command in 'feature-0150 Test the start-up counts and the observed data', where
+  the three test files failed with `ERR_MODULE_NOT_FOUND` for the missing `startup-context.mjs`
+- 2026-12-11T10:49:19Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, verified on the final tree:
+  `npm test` passed 2860 tests with none failing, including the 23 of `tests/startup-context.test.mjs`.
+  `npm run startup-context` printed the counts at `HEAD`, with `process.md` at 3217 tokens, which is `wc -m` of
+  `git show HEAD:process.md` plus 3, divided by 4. `npm run startup-context -- v9.2.0` showed `review-merger` with
+  figures and `spec-reviewer` with figures, and `v9.1.0` showed `spec-reviewer` as not in the kit for the five
+  harnesses. Not verified: a real `harness-usage`, which is not installed here, so the observed data was run only
+  against stand-ins

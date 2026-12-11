@@ -89,6 +89,11 @@ Stop there. Commit nothing before the human's word. In your answer:
   directory in scope is taken from `git ls-tree -r --name-only` of `HEAD` and of `<tag>`, and a file not there at
   one of them counts 0 there. When the total at the release is larger than at the tag, ask whether to release or to
   trim the instructions first. Otherwise give the counts and ask nothing about them
+* Give the context the kit takes at start-up, per role and harness: the output of
+  `npm run startup-context -- HEAD --since "$(git log -1 --format=%cI <tag>)"` and of
+  `npm run startup-context -- <tag>`, with the tag of step 2. Say, as the output does, that the figures follow a
+  harness over time and do not compare harnesses, and ask nothing about them. Where `harness-usage` is not installed,
+  the output says that no observed data is available, and the release goes on
 
 The human reads the section, corrects it and picks the version, changing the heading when the pick differs from the
 proposal.

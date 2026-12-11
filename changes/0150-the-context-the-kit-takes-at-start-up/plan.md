@@ -154,7 +154,7 @@ guarded by `C31` of `tests/contracts.test.mjs`.
 
 ## Tasks
 
-- [ ] Write `tests/startup-context.test.mjs`. In a temporary git repository, with `withoutGitEnvironmentConfiguration`
+- [x] Write `tests/startup-context.test.mjs`. In a temporary git repository, with `withoutGitEnvironmentConfiguration`
   and `temporaryDirectory` as `tests/spec-review-stats.test.mjs` uses them, made of the files the command reads at a
   revision, with a first commit that lacks the file of one role and a second that holds it, and an `agentrite.json`
   that names roles under `node_modules/agentrite/` and at the root, these cases (R10):
@@ -188,36 +188,36 @@ guarded by `C31` of `tests/contracts.test.mjs`.
     - without `--since`, it prints the counts and the line that observed data needs `--since`, and runs no
       `harness-usage`
     - a revision that does not resolve exits `1`, and wrong arguments exit `2`
-- [ ] Add to `tests/package-documents.test.mjs` that `package.json` has the script `startup-context` as
+- [x] Add to `tests/package-documents.test.mjs` that `package.json` has the script `startup-context` as
   `node startup-context.mjs` and that `files` does not hold `startup-context.mjs` (R1)
-- [ ] Add to `tests/contracts.test.mjs` the test `C31`, whose messages open with `C31 of CONTRACTS.md`: `observedRuns`
+- [x] Add to `tests/contracts.test.mjs` the test `C31`, whose messages open with `C31 of CONTRACTS.md`: `observedRuns`
   takes a document with every field of the contract and refuses one whose `version` it does not know (R9)
-- [ ] Write `startup-context.mjs` with the functions of "Files", as the Approach gives them, and add the script to
+- [x] Write `startup-context.mjs` with the functions of "Files", as the Approach gives them, and add the script to
   `package.json` (R1 to R7)
-- [ ] Run `npm run startup-context` and `npm run startup-context -- v9.2.0` in this repository, and check by hand that
+- [x] Run `npm run startup-context` and `npm run startup-context -- v9.2.0` in this repository, and check by hand that
   `process.md` at `HEAD` is counted as `Math.ceil` of `git show HEAD:process.md | wc -m` divided by 4, for a file
   with only ASCII, and that the totals add up (R1, R4)
-- [ ] Add the bullet to step 3 of `RELEASING.md` (R8)
-- [ ] Write the section `### npm run startup-context` of `CONTRIBUTING.md`, its row in "What the repository holds
+- [x] Add the bullet to step 3 of `RELEASING.md` (R8)
+- [x] Write the section `### npm run startup-context` of `CONTRIBUTING.md`, its row in "What the repository holds
   besides the package", and the entry of `INSTRUCTION_FILES` in "Adding a harness" (R9)
-- [ ] Add `C31` to `CONTRACTS.md`, with the line numbers of `observedRuns` in `startup-context.mjs` and of "The
+- [x] Add `C31` to `CONTRACTS.md`, with the line numbers of `observedRuns` in `startup-context.mjs` and of "The
   contract with harness-telemetry" in `spec.md` (R9)
 
 ## Verification
 
-- [ ] `npm test` passes
-- [ ] `npm run startup-context` exits `0` and prints the statement before the counts, and the line that
+- [x] `npm test` passes
+- [x] `npm run startup-context` exits `0` and prints the statement before the counts, and the line that
   harness-telemetry is not installed where `harness-usage` is not on `PATH`
-- [ ] `npm run startup-context -- v9.2.0` shows `review-merger` with figures and every role of `agentrite.json`, and
+- [x] `npm run startup-context -- v9.2.0` shows `review-merger` with figures and every role of `agentrite.json`, and
   `npm run startup-context -- v9.1.0` shows `spec-reviewer` as not in the kit, since its file was under
   `extra-roles/` then
-- [ ] `npx agentrite wrap --check` passes on the Markdown of the unit's commits
-- [ ] `npm run check-changes` passes
+- [x] `npx agentrite wrap --check` passes on the Markdown of the unit's commits
+- [x] `npm run check-changes` passes
 
 ## Commit Points
 
-- [ ] `feature-0150 Test the start-up counts and the observed data`: `tests/startup-context.test.mjs`, the additions
+- [x] `feature-0150 Test the start-up counts and the observed data`: `tests/startup-context.test.mjs`, the additions
   to `tests/package-documents.test.mjs` and `tests/contracts.test.mjs`, which fail here for the command that is not
   there yet
-- [ ] `feature-0150 Count the context the kit takes at start-up`: `startup-context.mjs` and `package.json`
-- [ ] `feature-0150 Document the start-up counts`: `RELEASING.md`, `CONTRIBUTING.md`, `CONTRACTS.md`
+- [x] `feature-0150 Count the context the kit takes at start-up`: `startup-context.mjs` and `package.json`
+- [x] `feature-0150 Document the start-up counts`: `RELEASING.md`, `CONTRIBUTING.md`, `CONTRACTS.md`

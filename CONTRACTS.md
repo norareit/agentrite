@@ -434,3 +434,16 @@ roles it binds, and which test guards it.
 * **Breaks**: a commit of Markdown that the command would change is refused
 * **Binds**: every role that commits Markdown
 * **Guarded by**: `C30` of `tests/contracts.test.mjs`
+
+## C31 The output of harness-usage
+
+* **Form**: one JSON document on standard output of `harness-usage reads --since <time>`, with `version` 1, `since` and
+  a list `runs`, each run holding `harness`, `project`, `role` or null, `started`, `first_call_input_tokens`,
+  `reads_recorded` and `reads` of `path`, `whole` and `tokens`
+* **Written by, relied on by**: written by harness-telemetry's `harness-usage`. Read by `startup-context.mjs`
+* **Stated at**: `changes/0150-the-context-the-kit-takes-at-start-up/spec.md` 74 to 109 and `observedRuns` of
+  `startup-context.mjs` 339 to 356
+* **Breaks**: the observed data turns into a line that names the failure, with the counts from the files still
+  printed. A `version` the command does not know is refused the same way
+* **Binds**: no role
+* **Guarded by**: `C31` of `tests/contracts.test.mjs`

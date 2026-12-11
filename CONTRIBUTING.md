@@ -41,6 +41,7 @@ What the package holds is in "What is here" of `README.md`. The repository holds
 | `sandbox-dev.sh`              | Runs the sandbox of the working copy                                                              |
 | `generate-diagrams.sh`        | Generates the SVGs of `diagrams/`, which `npm run diagrams` runs                                  |
 | `spec-review-stats.mjs`       | Prints the statistics of the spec reviews of `changes/`, which `npm run spec-review-stats` runs   |
+| `startup-context.mjs`         | Prints the context the kit takes at start-up, which `npm run startup-context` runs                |
 | `setup-security-audit.sh`     | Makes the clone that an audit of the security reviewer runs in                                    |
 | `finish-security-audit.sh`    | Moves an audit's findings files into the project and removes its clone                            |
 | `package-lock.json`           | The lockfile, which pins the installed release of the kit                                         |
@@ -144,6 +145,52 @@ For example, the periods before the change of the spec-reviewer, between it and 
 
 ```sh
 npm run spec-review-stats -- --split 2026-12-10T11:11:09Z --split 2026-12-10T21:09:25Z
+```
+
+### npm run startup-context
+
+```sh
+npm run startup-context -- [<revision>] [--since <time>]
+```
+
+Prints how much context a session of each role and of no role is expected to take in before its work, for each harness
+of the kit, and what harness-telemetry observed of the sessions since a time. It runs on the host, at the root of the
+repository, reads git and `agentrite.json`, and writes nothing. It is no command of the package.
+
+| Argument or option | What it is                                                                                                     |
+|--------------------|----------------------------------------------------------------------------------------------------------------|
+| `<revision>`       | The revision whose files are counted, `HEAD` when none is given                                                |
+| `--since <time>`   | An ISO 8601 time, `YYYY-MM-DD` or `YYYY-MM-DDTHH:MM:SS` with `Z` or `±HH:MM`, to print what was observed since |
+
+The output opens with a statement that the counts from the files and the tokens of the reads are estimates of the
+characters divided by 4, rounded up, that the tokens of a first call are as the harness reported them, and that every
+figure follows one harness over time and does not compare harnesses. Then, for each harness in the order of the kit and
+within it for each role of `agentrite.json` and then for no role, come the tokens of each file or text that a session
+takes in before its work, in the order of the instruction file of the harness, `process.md`, the standards, `AGENTS.md`
+as a fresh project gets it from `init`, for a role the wrapper or the opening words that `agentrite run` starts it
+with, and the role file, and the total. A harness whose start gives opening words has the total of a start as a
+subagent, with the wrapper, beside it. The files are read as they stand at the revision, while the roles, the harnesses
+and how a harness loads them are those of the working tree. A role whose file is not at the revision is shown as not in
+the kit there, and a file that is not there as not there, with 0 tokens.
+
+With `--since`, the command runs `harness-usage reads --since <time>`, which it finds on the `PATH` and which takes no
+setting. It prints for each harness and role, with no role as one of them, the number of runs and the median of the
+input tokens of the first call, and for a harness whose reads are recorded, a line for each file of the kit and for
+`AGENTS.md` with its whole and partial reads and their estimated tokens, and one line for every other file. A harness
+whose reads are not recorded is marked so, and a harness whose main sessions started in a role count under no role is
+marked. Where `harness-usage` is not on the `PATH`, the output says that harness-telemetry is not installed, and where
+it fails or prints what is not of `C31` of [`CONTRACTS.md`](CONTRACTS.md), the output names the failure. In both the
+counts from the files are printed. Without `--since` the output says that the observed data is printed with it.
+
+It exits with `0` once it printed, with `2` and its usage for a second revision, an option it does not take,
+`--since` without a value or given twice and a time that is not ISO 8601, and with `1` for a revision that names no
+commit and when it is not run at the root of a git repository that holds `agentrite.json`, by "Exit statuses" of
+[`COMMANDS.md`](COMMANDS.md#exit-statuses).
+
+For example, the counts at the last release and the observed data since its date:
+
+```sh
+npm run startup-context -- v9.2.0 --since 2026-12-10
 ```
 
 ### sandbox-dev.sh
@@ -367,6 +414,8 @@ the harness contract. Add:
 * Its file in `files` of `package.json`, and in the list of the test of the package's files in
   `tests/package-documents.test.mjs`
 * Its line in "The harnesses" of `README.md`, with its title and the name `init` takes for it
+* Its entry in `INSTRUCTION_FILES` of `startup-context.mjs`, which says whether its instruction file reaches the
+  model and where its text comes from. A test ties the table to `HARNESSES`
 
 How a run starts in a role, and the format of the role wrappers, are the module's too. Of a new harness they ask:
 
