@@ -331,7 +331,7 @@ export const agy = {
       return { args: session === undefined ? stream : [...stream, '--conversation', session], session };
     },
     read: readAgy,
-    follow: followAgy,
+    follower: () => followAgy,
     // Without a mode the sandbox runs `agy` with every tool approved, and a refusal is printed on stderr only.
     refused: () => [],
     errors: errorsAgy,

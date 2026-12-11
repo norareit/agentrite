@@ -285,7 +285,7 @@ export const claude = {
         .findLast((event) => event?.type === 'result');
       return { response: stringOrNone(printed?.result), session: stringOrNone(printed?.session_id) };
     },
-    follow: followClaude,
+    follower: () => followClaude,
     refused: refusedClaude,
     errors: errorsClaude,
   },

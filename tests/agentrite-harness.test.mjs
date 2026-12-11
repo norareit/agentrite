@@ -268,7 +268,7 @@ test('a harness that lacks a member, or has one of another kind, is named with t
   const withoutHeadless = { ...opencode, headless: undefined };
   assert.deepEqual(
     contractFaults(withoutHeadless, HARNESS_CONTRACT).filter((fault) => fault.includes('headless')),
-    ['arguments', 'read', 'follow', 'refused', 'errors'].map((member) => `opencode lacks headless.${member}`),
+    ['arguments', 'read', 'follower', 'refused', 'errors'].map((member) => `opencode lacks headless.${member}`),
   );
 });
 

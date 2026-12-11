@@ -131,7 +131,10 @@ import { opencode } from './harnesses/opencode.mjs';
  *   headless: {
  *     arguments: (session: string | undefined) => { args: string[], session: string | undefined },
  *     read: (stdout: string) => { response: string | undefined, session: string | undefined },
- *     follow: (line: string) => Followed[],
+ *     follower: (
+ *       session: string | undefined,
+ *       readHome: (path: string) => string | undefined,
+ *     ) => (line: string) => Followed[],
  *     refused: (stdout: string) => Call[],
  *     errors: (stdout: string) => string[],
  *   },
@@ -257,7 +260,13 @@ export const HARNESS_CONTRACT = [
     kind: 'function',
     purpose: 'the final response and the session of a headless run, read from what it printed',
   },
-  { member: 'headless.follow', kind: 'function', purpose: 'what --follow shows of one line a headless run printed' },
+  {
+    member: 'headless.follower',
+    kind: 'function',
+    purpose:
+      'the reader of what --follow shows of each line a headless run of one step printed, from the session the step ' +
+      'continues and the files of the home directory',
+  },
   {
     member: 'headless.refused',
     kind: 'function',

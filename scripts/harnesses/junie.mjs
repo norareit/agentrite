@@ -55,26 +55,94 @@ function readJunie(stdout) {
 
 /**
  * What Junie makes known in one line of its stream: a `step` as a call of the tool named by its `name`, and then the
- * `output` of it when that holds more than line breaks, and the `result` of a `result` line. Junie prints no instant
- * for a line, and no label that the follower could use for a call.
+ * `output` of it when that holds more than line breaks, and the `result` of a `result` line. Each has the `timestamp`
+ * of the line, the instant in milliseconds since the epoch, when the line has one. Junie gives no label that the
+ * follower could use for a call.
  *
  * @param {string} line
  * @returns {Followed[]}
  */
 function followJunie(line) {
   const printed = jsonRecord(line);
-  if (printed?.type === 'result') return textFollowed(undefined, printed.result);
+  const time = typeof printed?.timestamp === 'number' ? printed.timestamp : undefined;
+  if (printed?.type === 'result') return textFollowed(time, printed.result);
   if (printed?.type !== 'step' || typeof printed.name !== 'string') return [];
   const call = {
     kind: /** @type {const} */ ('call'),
-    time: undefined,
+    time,
     tool: printed.name,
     description: undefined,
     path: undefined,
     pattern: undefined,
     command: undefined,
   };
-  return [call, ...textFollowed(undefined, printed.output)];
+  return [call, ...textFollowed(time, printed.output)];
+}
+
+/**
+ * The file below the home directory in which Junie keeps one entry for each task of a session, those it interrupted
+ * among them. Seen with Junie 26.12.1, build 4289.3, on 2026-12-11: a resumed run printed as many earlier tasks as the
+ * file held entries.
+ *
+ * @param {string} session
+ * @returns {string}
+ */
+function tasksFile(session) {
+  return `.junie/sessions/${session}/tasks.json`;
+}
+
+/**
+ * The number of earlier tasks that the text of a `tasks.json` lists: the entries of its array, and 0 for no text, for
+ * text that is not JSON and for JSON that is not an array.
+ *
+ * @param {string | undefined} text
+ * @returns {number}
+ */
+function earlierTasks(text) {
+  if (text === undefined) return 0;
+  try {
+    const parsed = JSON.parse(text);
+    return Array.isArray(parsed) ? parsed.length : 0;
+  } catch {
+    return 0;
+  }
+}
+
+/**
+ * Whether a line ends a task: the `TASK RESULT` step of a task that finished, or the system line of one that was
+ * interrupted.
+ *
+ * @param {Record<string, unknown> | undefined} printed
+ * @returns {boolean}
+ */
+function isTaskEnd(printed) {
+  if (printed?.type === 'step') return printed.name === 'TASK RESULT';
+  return printed?.type === 'system' && printed.message === 'Task was interrupted';
+}
+
+/**
+ * The reader of the lines of one step of Junie. A resumed run prints the session's earlier tasks again before its own,
+ * with nothing to mark them, so a step that continues `session` leaves out the lines until as many task ends as
+ * `tasks.json` of the session lists have passed. A `result` line is always followed and ends the leaving out, so that
+ * a count too high costs the step nothing but its own steps.
+ *
+ * @param {string | undefined} session
+ * @param {(path: string) => string | undefined} readHome
+ * @returns {(line: string) => Followed[]}
+ */
+function junieFollower(session, readHome) {
+  const earlier = session === undefined ? 0 : earlierTasks(readHome(tasksFile(session)));
+  let ended = 0;
+  return (line) => {
+    if (ended >= earlier) return followJunie(line);
+    const printed = jsonRecord(line);
+    if (printed?.type === 'result') {
+      ended = earlier;
+      return followJunie(line);
+    }
+    if (isTaskEnd(printed)) ended += 1;
+    return [];
+  };
 }
 
 /**
@@ -302,7 +370,7 @@ export const junie = {
       return { args: session === undefined ? stream : [...stream, '--session-id', session, '--resume'], session };
     },
     read: readJunie,
-    follow: followJunie,
+    follower: junieFollower,
     // A headless run asks no question and refuses no tool for lack of a permission, so there is nothing to read.
     refused: () => [],
     errors: errorsJunie,

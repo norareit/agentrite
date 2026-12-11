@@ -2752,6 +2752,20 @@ function runGrouped(root, args, timeoutMinutes, wholeLines, grouped, line) {
 }
 
 /**
+ * The text of the file at `path` below the home directory, or `undefined` when it cannot be read.
+ *
+ * @param {string} path
+ * @returns {string | undefined}
+ */
+function readHome(path) {
+  try {
+    return readFileSync(join(homedir(), path), 'utf-8');
+  } catch {
+    return undefined;
+  }
+}
+
+/**
  * Runs one step as `agentrite run` of this file, headless, in a process group of its own, with the step's prompt and
  * the request of its outcome, for the rerun of a resume with the human's `words` between them, for a step of the round
  * a resume opens the `words` when given, or for an ask again
@@ -2804,7 +2818,8 @@ async function runStep(root, directory, skipPermissions, words, planned, grouped
     '--',
     ...start.args,
   ];
-  const line = (/** @type {string} */ text) => follow(headless.follow(text));
+  const followLine = headless.follower(session, readHome);
+  const line = (/** @type {string} */ text) => follow(followLine(text));
   const { stdout, ...ended } = await runGrouped(root, args, step.timeoutMinutes, planned.grouped, grouped, line);
   const read = headless.read(stdout);
   return {

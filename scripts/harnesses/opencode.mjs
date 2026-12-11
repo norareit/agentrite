@@ -447,7 +447,7 @@ export const opencode = {
       return { args: ['--format', 'json', ...(session === undefined ? [] : ['--session', session])], session };
     },
     read: readOpencode,
-    follow: followOpencode,
+    follower: () => followOpencode,
     refused: refusedOpencode,
     errors: errorsOpencode,
   },

@@ -273,7 +273,7 @@ export const codex = {
       return { args: ['--json', ...(session === undefined ? [] : ['resume', session])], session };
     },
     read: readCodex,
-    follow: followCodex,
+    follower: () => followCodex,
     // `exec` never asks for an approval, so no refusal can be read of what it printed.
     refused: () => [],
     errors: errorsCodex,

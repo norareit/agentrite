@@ -5281,6 +5281,8 @@ test('the followed file of a step of Junie holds its own task alone, at the inst
   const { base, home, agentrite, answer, read } = junieProject(context);
   mkdirSync(join(home, '.junie', 'sessions', JUNIE_SESSION), { recursive: true });
   writeFileSync(join(home, '.junie', 'sessions', JUNIE_SESSION, 'tasks.json'), '[{"id":"task-1"}]');
+  // The followed file writes each instant as a UTC time to the second.
+  const at = (second) => Date.UTC(2026, 11, 11, 12, 0, second);
   const printed = (events) => `${events.map((event) => JSON.stringify(event)).join('\n')}\n`;
   const session = (timestamp) => ({ type: 'session', sessionId: JUNIE_SESSION, timestamp });
   const reading = { type: 'step', name: 'Read', output: 'I read the unit.' };
@@ -5288,21 +5290,21 @@ test('the followed file of a step of Junie holds its own task alone, at the inst
   answer(
     1,
     printed([
-      session(1000),
-      { ...reading, timestamp: 1100 },
-      { ...taskEnd, timestamp: 1200 },
-      { type: 'result', result: 'No block.', timestamp: 1300 },
+      session(at(10)),
+      { ...reading, timestamp: at(11) },
+      { ...taskEnd, timestamp: at(12) },
+      { type: 'result', result: 'No block.', timestamp: at(13) },
     ]),
   );
   answer(
     2,
     printed([
-      session(5000),
-      { ...reading, timestamp: 5001 },
-      { ...taskEnd, timestamp: 5002 },
-      { type: 'step', name: 'Check', output: 'I checked the outcome.', timestamp: 6100 },
-      { ...taskEnd, timestamp: 6200 },
-      { type: 'result', result: responseOf({ ...DONE, summary: 'Reviewed.' }), timestamp: 6300 },
+      session(at(50)),
+      { ...reading, timestamp: at(51) },
+      { ...taskEnd, timestamp: at(52) },
+      { type: 'step', name: 'Check', output: 'I checked the outcome.', timestamp: at(61) },
+      { ...taskEnd, timestamp: at(62) },
+      { type: 'result', result: responseOf({ ...DONE, summary: 'Reviewed.' }), timestamp: at(63) },
     ]),
   );
 
@@ -5318,14 +5320,15 @@ test('the followed file of a step of Junie holds its own task alone, at the inst
   assert.equal(files.length, 2, files.join(' '));
   const [first, again] = files.sort().map(followedEvents);
   const reads = (events) => events.filter((event) => event.tool === 'Read' || event.text === 'I read the unit.');
+  const iso = (second) => new Date(at(second)).toISOString().replace('.000Z', 'Z');
   assert.deepEqual(
     reads(first).map((event) => event.time),
-    [1100, 1100],
+    [iso(11), iso(11)],
   );
   assert.deepEqual(reads(again), []);
   assert.deepEqual(
     again.filter((event) => event.tool === 'Check' || event.text === 'I checked the outcome.').map((event) => event.time),
-    [6100, 6100],
+    [iso(61), iso(61)],
   );
   assert.equal(result.stdout.split('I read the unit.').length - 1, 1, result.stdout);
 });
