@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: in-progress
+status: implemented
 timestamp: 2026-12-11T14:41:45Z
 ---
 
@@ -60,5 +60,6 @@ timestamp: 2026-12-11T14:41:45Z
   `.reviews/0157-workflows-addressed-to-the-reader/review-2026-12-11T160018Z-google-gemini-4-neon-high.md`. Did not
   verify the 39 Docker-dependent tests skipped in this sandbox or the 2 process-reaping tests of
   `tests/agentrite-orchestrate-group.test.mjs` affected by the sandbox PID namespace
+- 2026-12-11T16:14:41Z [human] set the unit to implemented, on the review at `56fc51d2`. The status is `implemented`
 
 ## Amendments
