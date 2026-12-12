@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: approved
+status: in-progress
 timestamp: 2026-12-12T11:07:40Z
 ---
 
@@ -42,5 +42,7 @@ timestamp: 2026-12-12T11:07:40Z
   and `CONTRIBUTING.md` that the unit touches, the tests of the documents and the records that name the hosts a run
   asked for. Every requirement has a task, and BTR1 and BTR2, which the human has not decided, are not planned. The
   status stays `approved`
+- 2026-12-12T11:56:50Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, began the work. The status is
+  `in-progress`
 
 ## Amendments
