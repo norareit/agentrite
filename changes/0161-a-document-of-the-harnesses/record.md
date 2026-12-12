@@ -22,5 +22,14 @@ timestamp: 2026-12-12T11:07:40Z
   `3ad34502`. Returned `F1`, `F2`, `F3`, `F4` and `F5`. The findings are in
   `.reviews/0161-a-document-of-the-harnesses/spec-review-2026-12-12T113552Z-openai-gpt-6.3-astra.md`. Checked the
   recorded network observations of units 0129 and 0130 without repeating authenticated harness runs
+- 2026-12-12T11:45:20Z [Claude Code, anthropic/claude-fable-5-2] as the specifier, settled the spec review's findings
+  with the human. F1: requirements 2 and 3 tell the hosts a section gives as admitted, which are the module's, from
+  those it gives as not admitted, which are the ones a unit recorded, with a decision, and BTR1 reads the admitted ones
+  alone. F2: a failure is described in `SANDBOX.md` alone, and requirement 6 excepts a statement that an entry of "When
+  something goes wrong" makes already. F3: requirement 7 covers whatever sends a reader to a document for moved text, a
+  reference by the document's name alone among it, and names the note of a start without Junie's token and the comment
+  of the compose template. F4: the human decided that "OpenCode and the host's local providers" stays in `SANDBOX.md`,
+  and the list of requirement 4 is complete. F5: the human decided to drop the pointer under "The harnesses" of
+  `README.md`, and requirement 8 changes the map and "What is here" alone. The status is `draft`
 
 ## Amendments
