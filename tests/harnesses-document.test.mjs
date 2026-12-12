@@ -34,10 +34,10 @@ test('each section of HARNESSES.md holds the six headings in their order', () =>
 
 test('the table that opens HARNESSES.md names each harness, its name and its login', () => {
   const rows = firstTableRows(document.opening);
-  assert.deepEqual(
-    rows.map(([title, name]) => [title, name]),
-    HARNESSES.map((harness) => [harness.title, `\`${harness.name}\``]),
-    'the table before the first section of HARNESSES.md names other harnesses or names',
-  );
-  for (const [title, , login] of rows) assert.ok(login, `the table says no login for ${title}`);
+  assert.equal(rows.length, HARNESSES.length, 'the table before the first section has not one row per harness');
+  HARNESSES.forEach((harness, index) => {
+    const [title, name, login] = rows[index];
+    assert.deepEqual([title, name], [harness.title, `\`${harness.name}\``], `the row of ${harness.title} is wrong`);
+    assert.ok(login, `the table says no login for ${harness.title}`);
+  });
 });

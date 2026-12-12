@@ -119,7 +119,6 @@ function commandForms(text) {
     });
 }
 
-// The rows of the first table of a text, each a list of its cells, the header and the separator left out.
 // R5 of unit 0094: a short reference of every command, before the first command's section.
 test('COMMANDS.md opens with a table of every form of every command, in the order of the sections', () => {
   const text = readFileSync(join(root, 'COMMANDS.md'), 'utf-8');
