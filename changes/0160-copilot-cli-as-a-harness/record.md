@@ -56,5 +56,10 @@ timestamp: 2026-12-12T10:46:43Z
   names the host alone. F10: BTR3 gives the scope the help gives. Besides the findings, the sentence of requirement 13
   on an organization's host moved into requirement 18, since unit 0161 put that text in `HARNESSES.md`, and requirement
   20 names the new cases. The human has not decided BTR1 to BTR4. The status is `draft`
+- 2026-12-12T17:09:22Z [Junie, openai/gpt-6.2-sol] as the spec-reviewer, Reviewed `spec.md` and `record.md` at
+  `d9cb6110` on `master` as a delta from `b12b571d`. Findings F5, F6 and F11 are in
+  `.reviews/0160-copilot-cli-as-a-harness/spec-review-2026-12-12T170851Z-openai-gpt-6.2-sol.md`. Did not independently
+  verify authenticated runs, Copilot in the kit’s sandbox, organization seats, Codespaces login, updates, telemetry,
+  account sync or the original request beyond the unit documents.
 
 ## Amendments
