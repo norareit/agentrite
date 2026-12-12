@@ -99,5 +99,9 @@ timestamp: 2026-12-12T11:07:40Z
   with 2888 passes, no failure and 37 skipped, and the unit's tests at `5bd41082`, which failed as the record says. Did
   not verify the 37 skipped tests, of which 35 need Docker, or the behavior of the harnesses that `HARNESSES.md` states
   from the records of earlier units
+- 2026-12-12T12:18:05Z [Junie, google/gemini-4-neon] as the reviewer, reviewed the unit at `ed04ceba` for merging as a
+  full review. Returned `P1`, `C1` and `C2`. The findings are in
+  `.reviews/0161-a-document-of-the-harnesses/review-2026-12-12T121735Z-google-gemini-4-neon.md`. Did not verify the 37
+  Docker-dependent tests, live harness runs, or re-running the suite on the pre-move test commit `5bd41082`
 
 ## Amendments
