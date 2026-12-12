@@ -107,6 +107,12 @@ it.
   of unit 0160 asks for its section
 * **The hosts are checked by the reviewer, not by a test.** Requirement 3 is checked against the modules at the review.
   A test of it is item 1 of "Beyond the request"
+* **What the tests take for a section.** The tests of requirement 12 read a section as a line that starts with `## `
+  outside fenced code, and a fence as a line that starts with three backticks, the forms in which the documents of this
+  repository are written. A heading or a fence in another form that Markdown renders, as an indented one, one with a tab
+  after its hashes, one with no title or one underlined by `=` or `-`, is outside what the tests must catch, and that
+  the tests miss one is a limit of this unit and no failure of requirement 12. The same holds for the headings of
+  requirement 2 and for a table
 
 ## Non-goals
 

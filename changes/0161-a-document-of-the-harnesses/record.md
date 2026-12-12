@@ -212,5 +212,12 @@ timestamp: 2026-12-12T11:07:40Z
   `review-2026-12-12T124409Z-google-gemini-4-neon-high.md`, `review-2026-12-12T124432Z-openai-gpt-6.2-sol.md`,
   `review-2026-12-12T124451Z-openai-gpt-6.2-sol.md` and `review-2026-12-12T124616Z-google-gemini-4-neon.md`. None was
   left out
+- 2026-12-12T16:25:18Z [Claude Code, anthropic/claude-fable-5-2] as the specifier, the run stopped after its third round
+  on `S4` of the merged review of `c718b4a3`, which two of five reviewers returned again: the tests' reader of headings
+  misses forms that Markdown renders. Requirement 12 did not say what the tests take for a section. The human decided
+  that it is recorded as a limit: added to `spec.md` the decision that the tests read a section as a line that starts
+  with `## ` outside fenced code, in the forms the repository's documents are written in, and that a form outside them
+  is not a failure of requirement 12. No requirement changed, and nothing outside the unit's directory. `S4` is to be
+  judged against that decision at the next review. The status is `in-progress`
 
 ## Amendments
