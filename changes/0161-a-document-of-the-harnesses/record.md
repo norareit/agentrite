@@ -72,5 +72,12 @@ timestamp: 2026-12-12T11:07:40Z
   Junie. From `SETUP.md`, "Logging in to Antigravity CLI": the Google login is in "Logging in" of Antigravity CLI, the
   terms and the telemetry in its "What is particular to it". From "Logging in" of
   `SANDBOX.md": the entries of Claude Code, OpenCode, Codex, Junie and Antigravity CLI are in "Logging in" of each, and the paragraph on trust and updates is split between "Logging in" of Codex and of Junie. From the table of "Reaching more hosts": the two rows of `claude`, three of `opencode`, three of `codex`, one of `junie` and four of `agy` are in "Hosts" of each, and the column that said when a host is admitted is the sentence above each table
+- 2026-12-12T12:07:24Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, finished the implementation. On
+  `9cab4e2e`, `npm test` reported 2888 passes, no failure and 37 skipped, and `npm run check-changes` passed. On the
+  tree of `8edcd138`, the admitted hosts printed from `HARNESSES` matched the host table of each section,
+  `npm pack --dry-run` listed `HARNESSES.md`, `agentrite wrap --check` passed on the Markdown files changed since
+  `origin/master`, and `README.md` differed from `origin/master` by the line of the map and the row of "What is here".
+  The statements of `HARNESSES.md` were written from the modules, the documents and unit records; no test checks them
+  against those, and no harness was run. Every task of `plan.md` is ticked. The status is `in-progress`
 
 ## Amendments
