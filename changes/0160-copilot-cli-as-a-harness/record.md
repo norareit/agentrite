@@ -277,3 +277,9 @@ timestamp: 2026-12-12T10:46:43Z
   The status is `implemented`
 
 ## Amendments
+
+- 2026-12-12T20:47:15Z [Claude Code, anthropic/claude-fable-5-2] on the human's request, fetched from the host the three
+  addresses of GitHub that Copilot CLI's section of `HARNESSES.md` gives, which no step of the run could open. The
+  authentication reference and the reference of session data answered `200` and hold what the section says of them, the
+  names of the token's variables and `remoteExport`. The address for making the token answered with GitHub's sign-in, as
+  a page of the settings does for one who is not signed in, and was not seen past it. Nothing was changed
