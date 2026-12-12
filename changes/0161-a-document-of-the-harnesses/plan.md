@@ -73,11 +73,15 @@ memory of the harness:
 ## Files
 
 - `tests/harnesses-document.test.mjs`: new. The sections, their headings and the table of `HARNESSES.md`
+- `tests/markdown.mjs`: new. The one reader the tests share of the fences, headings, sections and tables of a document
+- `tests/markdown.test.mjs`: new. The tests of that reader
+- `tests/document-links.mjs` and `tests/workflows-document.test.mjs`: read a document with `tests/markdown.mjs`
 - `tests/document-links.test.mjs`: `HARNESSES.md` in `DOCUMENTS`
 - `tests/package-documents.test.mjs`: `HARNESSES.md` in the list of the documents the package ships, and in the list
   that pins `files` of `package.json`
 - `tests/agentrite-harness.test.mjs`: the note of a start without Junie's token names `HARNESSES.md`
 - `HARNESSES.md`: new
+- `CONTRACTS.md`: the line numbers of the entries that cite `SETUP.md`
 - `package.json`: `HARNESSES.md` in `files`
 - `scripts/harnesses/junie.mjs`: the note names `HARNESSES.md`
 - `SETUP.md`: "Giving Junie its token" and "Logging in to Antigravity CLI" leave, and the two pointers on trust in "How
@@ -210,6 +214,12 @@ memory of the harness:
   its section in their order, written as they are in the document, with "Nothing" where the harness has none. The entry
   "The documents" of
   that list names `HARNESSES.md` as well (R11)
+
+### From the reviews
+
+- [x] Read the fences, headings, sections and tables of a document for every test with `tests/markdown.mjs`, as
+  Markdown renders them, and test it in `tests/markdown.test.mjs`
+- [x] Point the line numbers of `CONTRACTS.md` that cite `SETUP.md` at the text each entry means
 
 ## Verification
 
