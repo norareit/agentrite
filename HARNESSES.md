@@ -67,8 +67,8 @@ See [`agentrite run`](COMMANDS.md#agentrite-run) of `COMMANDS.md`.
 
 ### What is particular to it
 
-* A status line of your own is shown in the sandbox when the host has it as the file
-  `~/.claude/statusline-command.sh`. See ["The status line"](SANDBOX.md#the-status-line) of `SANDBOX.md`
+* A status line of your own is shown in the sandbox when `~/.claude/statusline-command.sh` is a file on the host that
+  can be read as the sandbox starts. See ["The status line"](SANDBOX.md#the-status-line) of `SANDBOX.md`
 * How long its sessions are kept in the sandbox follows `cleanupPeriodDays` of the host's `~/.claude/settings.json`,
   and of no other file of the host. See
   ["Where things are kept on the host"](SANDBOX.md#where-things-are-kept-on-the-host) of `SANDBOX.md`
@@ -95,9 +95,10 @@ See [`agentrite run`](COMMANDS.md#agentrite-run) of `COMMANDS.md`.
 * For OpenAI with a ChatGPT account, run `opencode auth login openai --method chatgpt-headless`, open the address it
   prints in any browser and enter the code there. For a login that needs a callback to `localhost`, see "When
   something goes wrong" of [`SANDBOX.md`](SANDBOX.md#when-something-goes-wrong)
-* For another provider, run `opencode auth login` and follow what it asks, and add the provider's API host to the
-  project's `ALLOWLIST`
-* A login with an API key of OpenAI needs `api.openai.com` in the project's `ALLOWLIST`
+* For OpenAI with an API key, run `opencode auth login openai --method key` and paste the key when it asks. The
+  project needs `api.openai.com` in its `ALLOWLIST`, unless it names `codex`, which admits it
+* For another provider, run `opencode auth login` and follow what it asks. Add the provider's API host to the project's
+  `ALLOWLIST`, unless the kit admits it already
 * Where the login is kept is in ["Where things are kept on the host"](SANDBOX.md#where-things-are-kept-on-the-host)
   of `SANDBOX.md`
 
