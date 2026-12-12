@@ -156,5 +156,12 @@ timestamp: 2026-12-12T17:46:05Z
   `.reviews/0162-spec-reviews-that-know-when-to-stop/review-2026-12-12T214240Z-openai-gpt-6.2-sol.md`. `npm test`
   reported 3077 passed and 38 skipped; `npm run check-changes` passed. Did not verify how individual harnesses follow
   the role instructions or whether future specs stay smaller.
+- 2026-12-12T21:43:12Z [Claude Code, anthropic/claude-sonnet-5-5] as the review-merger, merged the reviews of the unit
+  at `5416ce15cd6d8c457f0e5a1867261bb0a33aec7c` into one. Returned no findings. Blocking findings: none. The merged
+  review is
+  `.reviews/0162-spec-reviews-that-know-when-to-stop/merged-2026-12-12T214312Z-anthropic-claude-sonnet-5-5.md`, of the
+  source reviews `review-2026-12-12T213955Z-openai-gpt-6.2-sol.md`,
+  `review-2026-12-12T214236Z-anthropic-claude-fable-5-2.md`, `review-2026-12-12T214236Z-google-gemini-4-neon-high.md`
+  and `review-2026-12-12T214240Z-openai-gpt-6.2-sol.md`. None was left out
 
 ## Amendments
