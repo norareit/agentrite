@@ -84,5 +84,9 @@ timestamp: 2026-12-12T11:07:40Z
   `.reviews/0161-a-document-of-the-harnesses/review-2026-12-12T121136Z-openai-gpt-6.2-sol.md`. The full suite reported
   2888 passes and 37 skips. Checked the login instructions against repository sources and prior unit records without
   repeating authenticated logins.
+- 2026-12-12T12:12:46Z [OpenCode, openai/gpt-6.2-sol] as the reviewer, reviewed the unit at `ed04ceba` for merging as a
+  full review. Returned `S1`, `S2`, `S3`, `S4`, `S5`, `C1` and `C2`. The findings are in
+  `.reviews/0161-a-document-of-the-harnesses/review-2026-12-12T121234Z-openai-gpt-6.2-sol.md`. Did not verify
+  authenticated harness logins or tests needing Docker.
 
 ## Amendments
