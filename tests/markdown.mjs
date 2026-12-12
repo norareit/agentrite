@@ -2,7 +2,8 @@
 // take a text and return data, and read no file.
 
 const FENCE = /^\s*(```|~~~)/;
-const HEADING = /^(#{1,6})\s+(.*?)\s*#*\s*$/;
+const HEADING = /^ {0,3}(#{1,6})\s+(.*?)\s*#*\s*$/;
+const DELIMITER_ROW = /^\|(\s*:?-+:?\s*\|)+\s*$/;
 
 // The text with every line of a fenced code block, fences included, blanked, so that line numbers keep.
 export function outsideFences(text) {
@@ -46,6 +47,7 @@ export function sections(text) {
 export function firstTableRows(text) {
   const lines = text.split('\n');
   const start = lines.findIndex((line) => line.startsWith('|'));
+  if (!DELIMITER_ROW.test(lines[start + 1] ?? '')) return [];
   const end = lines.findIndex((line, index) => index > start && !line.startsWith('|'));
   return lines
     .slice(start + 2, end === -1 ? undefined : end)
