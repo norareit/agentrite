@@ -23,8 +23,8 @@ alarm on the length of a spec. They asked that the roles do not grow for it.
   read the documents, would do the wrong thing or lose something for those who use it, and nobody would see that and put
   it right cheaply, or when the unit could not be built or checked. Every other finding is minor
 - R2: Each finding has a heading of one form, as `### F1. Serious. Contradiction.` followed by what is wrong and where,
-  with `No kind` for a finding of none of the kinds. The serious ones come first. A minor finding is that heading
-  alone, and a serious one is reported as a finding is today
+  with `No kind` for a finding of none of the kinds. The serious ones come first. A minor finding is that heading alone,
+  and a serious one is reported as a finding is today
 - R3: A review, full or delta, without a serious finding says that the documents need no further review
 - R4: The specifier's role has the specifier recommend to the human, for each finding of a spec review, to fix it, to
   record it as a limitation or to decline it, and say what that adds to the spec. It says that fixing is no default, and
@@ -36,7 +36,8 @@ alarm on the length of a spec. They asked that the roles do not grow for it.
 - R6: By `wc -w`, the spec-reviewer's role holds at most the 1,571 words it holds today, and it and the specifier's role
   together at most the 2,477 they hold today
 - R7: The entry C27 of `CONTRACTS.md` gives the form of that heading and names `npm run spec-review-stats` as a reader
-  of the labels and kinds, and the lines `CONTRACTS.md` names of the two role files are right
+  of the labels and kinds. A test guards it, as `CONTRACTS.md` asks of a form that code reads: the statistics read the
+  label and the kind from the heading the role gives. The lines `CONTRACTS.md` names of the two role files are right
 
 ## Decisions
 
@@ -60,7 +61,7 @@ alarm on the length of a spec. They asked that the roles do not grow for it.
   number of an item never changes
 - The heading has one form, for a minor finding too, because `npm run spec-review-stats` finds a finding by its heading
   and takes the first kind it names
-- No test is added, since the unit changes the text of roles and of `CONTRACTS.md` alone
+- The test of C27 is the only one added, since the unit changes no code
 
 ## Non-goals
 

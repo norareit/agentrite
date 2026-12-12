@@ -34,5 +34,10 @@ timestamp: 2026-12-12T17:46:05Z
   `.reviews/0162-spec-reviews-that-know-when-to-stop/spec-review-2026-12-12T180117Z-openai-gpt-6.2-sol.md`. Could not
   verify the revised off-tree draft, the original request or human decisions independently of the record, or the other
   project’s counts and revision history.
+- 2026-12-12T18:02:59Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, settled the findings of the delta spec
+  review of `ef9bf890`, as the human decided. F10: requirement 7 asks for a test of C27, since code reads the form, and
+  the decision on tests follows. F4 and F9 are declined: a finding of no kind that names one in its text is still
+  counted, under that kind, and the rationale of the grade leaves requirement 1 as it is. The human left BTR1 out, and
+  decided that this revision gets no further spec review. The status is `draft`
 
 ## Amendments
