@@ -3,6 +3,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { headingAnchors, linkFaults, markdownLinks } from './document-links.mjs';
+import { firstTableRows } from './markdown.mjs';
 
 const root = join(import.meta.dirname, '..');
 
@@ -119,15 +120,6 @@ function commandForms(text) {
 }
 
 // The rows of the first table of a text, each a list of its cells, the header and the separator left out.
-function firstTableRows(text) {
-  const lines = text.split('\n');
-  const start = lines.findIndex((line) => line.startsWith('|'));
-  const end = lines.findIndex((line, index) => index > start && !line.startsWith('|'));
-  return lines
-    .slice(start + 2, end)
-    .map((line) => line.split(/(?<!\\)\|/).slice(1, -1).map((cell) => cell.trim()));
-}
-
 // R5 of unit 0094: a short reference of every command, before the first command's section.
 test('COMMANDS.md opens with a table of every form of every command, in the order of the sections', () => {
   const text = readFileSync(join(root, 'COMMANDS.md'), 'utf-8');

@@ -1,27 +1,11 @@
 // The links between the kit's documents, judged against the headings each holds. Pure: these take the texts of the
 // documents and return data, and read no file.
 
-const FENCE = /^\s*(```|~~~)/;
-const HEADING = /^#{1,6}\s+(.*?)\s*#*\s*$/;
+import { headings, outsideFences } from './markdown.mjs';
 
 // An inline code span, or a link whose text may hold inline code and wrap over lines. The alternation is tried at
 // each position, so a span outside a link swallows any link written inside it.
 const CODE_OR_LINK = /(`+)[\s\S]*?\1|(?<!!)\[((?:[^[\]`]|`[^`]*`)*)\]\(([^)\s]*)\)/g;
-
-// The text with every line of a fenced code block, fences included, blanked, so that line numbers keep.
-function outsideFences(text) {
-  let fenced = false;
-  return text
-    .split('\n')
-    .map((line) => {
-      if (FENCE.test(line)) {
-        fenced = !fenced;
-        return '';
-      }
-      return fenced ? '' : line;
-    })
-    .join('\n');
-}
 
 function anchorOf(heading) {
   return heading
@@ -33,16 +17,12 @@ function anchorOf(heading) {
 // The anchors GitHub gives the headings of a text, in order, a repeat taking `-1`, `-2` and so on.
 export function headingAnchors(text) {
   const seen = new Map();
-  return outsideFences(text)
-    .split('\n')
-    .flatMap((line) => {
-      const match = HEADING.exec(line);
-      if (!match) return [];
-      const anchor = anchorOf(match[1]);
-      const count = seen.get(anchor) ?? 0;
-      seen.set(anchor, count + 1);
-      return [count === 0 ? anchor : `${anchor}-${count}`];
-    });
+  return headings(text).map(({ title }) => {
+    const anchor = anchorOf(title);
+    const count = seen.get(anchor) ?? 0;
+    seen.set(anchor, count + 1);
+    return count === 0 ? anchor : `${anchor}-${count}`;
+  });
 }
 
 // The links `[text](target)` of a text outside fenced and inline code. An image is not a link.

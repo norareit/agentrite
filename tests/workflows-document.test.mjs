@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { headingAnchors, markdownLinks } from './document-links.mjs';
+import { firstTableRows, headings, sections } from './markdown.mjs';
 
 const root = join(import.meta.dirname, '..');
 const text = readFileSync(join(root, 'WORKFLOWS.md'), 'utf-8');
@@ -37,19 +38,15 @@ function lines(source = text.split('\n')) {
   });
 }
 
-function headings(level) {
-  return lines()
-    .filter(({ line, fence }) => fence === null && line.startsWith(`${'#'.repeat(level)} `))
-    .map(({ line }) => line.slice(level + 1));
+function titles(level) {
+  return headings(text)
+    .filter((heading) => heading.level === level)
+    .map((heading) => heading.title);
 }
 
-// The text of the section of a `##` heading, up to the next `##` heading outside fenced code.
+// The lines of the section of a `##` heading, up to the next `##` heading outside fenced code.
 function section(heading) {
-  const all = lines();
-  const start = all.findIndex(({ line, fence }) => fence === null && line === `## ${heading}`);
-  const rest = all.slice(start + 1);
-  const end = rest.findIndex(({ line, fence }) => fence === null && line.startsWith('## '));
-  return rest.slice(0, end === -1 ? undefined : end).map(({ line }) => line);
+  return sections(text).sections.find(({ title }) => title === heading)?.text.split('\n') ?? [];
 }
 
 // The numbered steps of a section outside fenced code, each without its number. A nested line is not one.
@@ -59,21 +56,14 @@ function numberedSteps(sectionLines) {
     .map(({ line }) => line.replace(/^\d+\. /, ''));
 }
 
-function tableRows(sectionLines) {
-  return sectionLines
-    .filter((line) => line.startsWith('|'))
-    .slice(2)
-    .map((line) => line.split(/(?<!\\)\|/).slice(1, -1).map((cell) => cell.trim()));
-}
-
 // The sections of the document: the table of the ways, how they combine, each way and the combinations, in order.
 test('WORKFLOWS.md holds its sections, in order', () => {
-  assert.deepEqual(headings(2), ['The ways', 'How the ways combine', ...WAYS, 'Combinations']);
+  assert.deepEqual(titles(2), ['The ways', 'How the ways combine', ...WAYS, 'Combinations']);
 });
 
 // R3 of unit 0126: the table of the ways comes first and links to each way's section.
 test('the table of the ways has a row per way, each linking to its section', () => {
-  const rows = tableRows(section('The ways'));
+  const rows = firstTableRows(section('The ways').join('\n'));
   assert.equal(rows.length, WAYS.length);
   const anchors = headingAnchors(text);
   rows.forEach((cells, index) => {
