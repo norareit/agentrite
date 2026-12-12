@@ -70,8 +70,8 @@ See [`agentrite run`](COMMANDS.md#agentrite-run) of `COMMANDS.md`.
   ["The status line"](SANDBOX.md#the-status-line) of `SANDBOX.md`
 * How long its sessions are kept follows `cleanupPeriodDays` of the host's settings. See
   ["Where things are kept on the host"](SANDBOX.md#where-things-are-kept-on-the-host) of `SANDBOX.md`
-* When your organization delivers managed settings from the claude.ai console, Claude Code may ignore the kit's
-  status line, bell and session period
+* When your organization delivers managed settings from the claude.ai console, Claude Code may ignore the status
+  line, the bell and the session period that the kit gives it
 * Pasting an image with Ctrl+V pastes nothing in the sandbox: see "When something goes wrong" of
   [`SANDBOX.md`](SANDBOX.md#when-something-goes-wrong)
 

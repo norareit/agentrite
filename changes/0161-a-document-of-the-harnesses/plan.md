@@ -98,7 +98,7 @@ memory of the harness:
 
 ### The tests
 
-- [ ] Write `tests/harnesses-document.test.mjs`, which reads `HARNESSES.md` at the root and imports `HARNESSES` from
+- [x] Write `tests/harnesses-document.test.mjs`, which reads `HARNESSES.md` at the root and imports `HARNESSES` from
   `scripts/agentrite-harness.mjs`. Lines inside fenced code are not read as headings, as `headingAnchors` of
   `tests/document-links.mjs` does. Its tests:
     * the `##` headings are exactly the `title` of each harness of `HARNESSES`, in its order, with none left out, none
@@ -109,20 +109,20 @@ memory of the harness:
       give in the first column the `title` and in the second the `name` in backticks, as `` `claude` ``, of each
       harness of `HARNESSES` in its order, with a third column that is not empty (R1)
   Each assertion's message names the harness or the heading it found wrong
-- [ ] Add `'HARNESSES.md'` to `DOCUMENTS` in `tests/document-links.test.mjs`, after `'SANDBOX.md'`, and name R12 of
+- [x] Add `'HARNESSES.md'` to `DOCUMENTS` in `tests/document-links.test.mjs`, after `'SANDBOX.md'`, and name R12 of
   unit 0161 in the comment above the list (R12)
-- [ ] Add `'HARNESSES.md'` to the list of documents of the test `the package ships ${document}, as a file at the root`
+- [x] Add `'HARNESSES.md'` to the list of documents of the test `the package ships ${document}, as a file at the root`
   in `tests/package-documents.test.mjs`, in the list's alphabetical place, and name R9 of unit 0161 in the comment
   above it (R9)
-- [ ] In `tests/package-documents.test.mjs`, add `'HARNESSES.md'` after `'SANDBOX.md'` to the list of the test
+- [x] In `tests/package-documents.test.mjs`, add `'HARNESSES.md'` after `'SANDBOX.md'` to the list of the test
   `package.json keeps the one command and the files the package holds`, with the change of `package.json` (R9)
-- [ ] In `tests/agentrite-harness.test.mjs`, the expected note near line 1443 reads
+- [x] In `tests/agentrite-harness.test.mjs`, the expected note near line 1443 reads
   `` `Junie will not be logged in: there is no token in ${TOKEN_FILE}. HARNESSES.md says how to make one and put it
   there` `` (R7)
 
 ### The document and the move
 
-- [ ] Find the hosts each harness asked for that the kit does not admit. Search every `changes/*/record.md` with
+- [x] Find the hosts each harness asked for that the kit does not admit. Search every `changes/*/record.md` with
   `grep -n -i 'refused\|not allowlisted' changes/*/record.md` and read each hit that names a host a harness's run asked
   for. Leave out `example.com`, the entrypoint's canary, a host that a module now admits, as `models.opencode.ai` and
   `auth.openai.com` that unit 0015 saw refused, and a host the kit's own tooling asked for rather than the harness. The
@@ -137,31 +137,31 @@ memory of the harness:
     * Antigravity CLI: `lh3.googleusercontent.com` and `play.googleapis.com`, in unit 0130
   Check each against the hosts of every module, `grep -rn "host: '" scripts/harnesses/`, so that none is admitted by
   any (R3). Log the hosts found per harness, and the units, in one entry of `record.md` (R2, R3)
-- [ ] Write `HARNESSES.md`: a title `# The harnesses`, a paragraph that says who it is for and what each section says,
+- [x] Write `HARNESSES.md`: a title `# The harnesses`, a paragraph that says who it is for and what each section says,
   the table of the harnesses with the columns `Harness`, `Name` and `Logging in`, and the five sections of the approach,
   each with its six headings written from the sources the approach names (R1, R2, R3, R5)
-- [ ] Move "Giving Junie its token" of `SETUP.md`, its paragraph and its five entries, into Junie's section: the token's
+- [x] Move "Giving Junie its token" of `SETUP.md`, its paragraph and its five entries, into Junie's section: the token's
   making, its file and its mode into "Logging in", the statistics and the bell into "What is particular to it". The
   statement that a start without the file goes on and the first run fails is made by the entry "A start prints that
   Junie will not be logged in, and goes on." of "When something goes wrong" of `SANDBOX.md`, so "Logging in" points to
   that entry and does not repeat it. Remove the section from `SETUP.md` (R4, R6)
-- [ ] Move "Logging in to Antigravity CLI" of `SETUP.md`, its paragraph and its two entries, into Antigravity CLI's
+- [x] Move "Logging in to Antigravity CLI" of `SETUP.md`, its paragraph and its two entries, into Antigravity CLI's
   section: the Google login into "Logging in", Google's terms and the telemetry into "What is particular to it".
   Remove the section from `SETUP.md` (R4, R6)
-- [ ] Move the five entries of "Logging in" of `SANDBOX.md` that each say how one harness is logged in, those of Claude
+- [x] Move the five entries of "Logging in" of `SANDBOX.md` that each say how one harness is logged in, those of Claude
   Code, OpenCode, Codex, Junie and Antigravity CLI, into "Logging in" of their sections, each with its exact commands,
   as `codex login --device-auth`, `codex login --with-api-key` and `./sandbox.sh --in-place agy`. The entry of Junie's
   question on importing a configuration stays. Turn the opening sentence of the section into one that says a harness is
   logged in from the sandbox's shell, that the login is kept, and that each harness's section of `HARNESSES.md` says
   how, with a link to `HARNESSES.md` (R4, R6)
-- [ ] Move the paragraph after those entries, on what Codex and Junie load in every run with no question of trust and
+- [x] Move the paragraph after those entries, on what Codex and Junie load in every run with no question of trust and
   on their checks for an update, into "Logging in" of Codex's and of Junie's sections, each with its own statements
   (R4, R6)
-- [ ] Move the thirteen rows of harnesses of the table of "Reaching more hosts" of `SANDBOX.md` into the host tables of
+- [x] Move the thirteen rows of harnesses of the table of "Reaching more hosts" of `SANDBOX.md` into the host tables of
   their sections. The row of the npm registry stays. The sentence before the table says that a harness's hosts are
   admitted only in a project that names it, and that the section of each harness in `HARNESSES.md` lists them, with a
   link (R3, R4, R6)
-- [ ] Turn every pointer to the moved text towards `HARNESSES.md` (R7):
+- [x] Turn every pointer to the moved text towards `HARNESSES.md` (R7):
     * `SETUP.md`, "How the kit's instructions reach an agent": the two places that say the project is trusted in the
       sandbox "as 'Logging in' in `SANDBOX.md` says", for Codex and for Junie, name "Logging in" of that harness's
       section of `HARNESSES.md`
@@ -176,7 +176,7 @@ memory of the harness:
     * `templates/project/sandbox/compose.project.yml`: the comment above `ALLOWLIST` sends the reader to the kit's
       `HARNESSES.md` for the hosts of each harness, keeping `SANDBOX.md` for the boundary under "Reaching more hosts",
       with the comment's lines no longer than its others
-- [ ] Search for what still sends a reader to the moved text, and turn each hit that does towards `HARNESSES.md`. A
+- [x] Search for what still sends a reader to the moved text, and turn each hit that does towards `HARNESSES.md`. A
   hit that sends the reader to the text that stays, as the npm registry, the `ALLOWLIST` or the boundary of egress,
   stays. `CHANGELOG.md` and `changes/` are history and stay (R7):
 
@@ -187,25 +187,25 @@ memory of the harness:
     | grep -v -e '^\(\./\)\?node_modules/' -e '^\(\./\)\?changes/' -e '^\(\./\)\?CHANGELOG.md:'
   ```
 
-- [ ] Add `"HARNESSES.md"` to `files` of `package.json`, after `"SANDBOX.md"` (R9)
-- [ ] Log in `record.md` one entry that accounts for every paragraph, entry and row that left `SETUP.md` and
+- [x] Add `"HARNESSES.md"` to `files` of `package.json`, after `"SANDBOX.md"` (R9)
+- [x] Log in `record.md` one entry that accounts for every paragraph, entry and row that left `SETUP.md` and
   `SANDBOX.md`, each by where it is now: the heading of `HARNESSES.md` it went under, or, for the statement that a
   start without Junie's token goes on and the first run fails, the entry of "When something goes wrong" of
   `SANDBOX.md` that makes it. The two readings of the approach are logged in the same commit (R6)
 
 ### The map of the documents
 
-- [ ] `README.md`: in "The documents", a line `` [`HARNESSES.md`](HARNESSES.md): what do I do to use a harness with the
+- [x] `README.md`: in "The documents", a line `` [`HARNESSES.md`](HARNESSES.md): what do I do to use a harness with the
   kit, and what is particular to it? `` after the line of `SANDBOX.md`; in "What is here", a row `` `HARNESSES.md` ``
   after that of `SANDBOX.md`, holding that it says for each harness how it is configured and logged in, the hosts it
   is admitted and what is particular to it, its column padded to the table's width. Nothing else of `README.md` changes
   (R8)
-- [ ] `AGENTS.md`: in the table of "The documents", a row `` `HARNESSES.md` `` after that of `SANDBOX.md`, with the
+- [x] `AGENTS.md`: in the table of "The documents", a row `` `HARNESSES.md` `` after that of `SANDBOX.md`, with the
   reader's question "What do I do to use a harness with the kit, and what is particular to it?" and what goes in it: the
   table of the harnesses, and a section per harness under the same six headings. In the list under the table, a line
   that a unit that adds a harness, or changes what a developer does to use one, the hosts it is admitted or what is
   particular to it, changes `HARNESSES.md` in the same unit (R10)
-- [ ] `CONTRIBUTING.md`, "Adding a harness": in the list of the places outside the module, an entry
+- [x] `CONTRIBUTING.md`, "Adding a harness": in the list of the places outside the module, an entry
   `**Its section in HARNESSES.md**`, which names its row in the table that opens the document and the six headings of
   its section in their order, written as they are in the document, with "Nothing" where the harness has none. The entry
   "The documents" of
@@ -213,28 +213,28 @@ memory of the harness:
 
 ## Verification
 
-- [ ] `npm test` at the commit point of the tests: the three new tests of `tests/harnesses-document.test.mjs`, the
+- [x] `npm test` at the commit point of the tests: the three new tests of `tests/harnesses-document.test.mjs`, the
   package test of `HARNESSES.md` and the harness test of the note fail, and every other test passes
-- [ ] `npm test` on the final tree: every test passes
-- [ ] The hosts of each section's table are those of its module, none left out and none added, checked by printing
+- [x] `npm test` on the final tree: every test passes
+- [x] The hosts of each section's table are those of its module, none left out and none added, checked by printing
   them: `node -e "import('./scripts/agentrite-harness.mjs').then(({ HARNESSES }) => HARNESSES.forEach((harness) =>
   console.log(harness.title, harness.sandbox.hosts.map(({ host }) => host).join(' '))))"` and comparing each line with
   the table of its section. No host given as not admitted is printed (R3)
-- [ ] Every path, option, environment variable and command of `HARNESSES.md` is found in the module of its
+- [x] Every path, option, environment variable and command of `HARNESSES.md` is found in the module of its
   harness, in `SETUP.md`, `SANDBOX.md` or `COMMANDS.md` as they stand, or in the moved text: none is written from memory
   (R3)
-- [ ] The search of the task on pointers prints no hit that sends a reader to moved text (R7)
-- [ ] `npm pack --dry-run` lists `HARNESSES.md` (R9)
-- [ ] `git diff master -- README.md` shows only the line of "The documents" and the row of "What is here" (R8)
-- [ ] Each paragraph, entry and row removed from `SETUP.md` and `SANDBOX.md` by `git diff master -- SETUP.md
+- [x] The search of the task on pointers prints no hit that sends a reader to moved text (R7)
+- [x] `npm pack --dry-run` lists `HARNESSES.md` (R9)
+- [x] `git diff master -- README.md` shows only the line of "The documents" and the row of "What is here" (R8)
+- [x] Each paragraph, entry and row removed from `SETUP.md` and `SANDBOX.md` by `git diff master -- SETUP.md
   SANDBOX.md` has its line in the accounting entry of `record.md` (R6)
-- [ ] `npx agentrite wrap` has run on every Markdown file of each commit before it, and `npm run check-changes` passes
+- [x] `npx agentrite wrap` has run on every Markdown file of each commit before it, and `npm run check-changes` passes
   after the last commit
 
 ## Commit Points
 
-- [ ] `feature-0161 Test the document of the harnesses`: the four test files of "The tests"
-- [ ] `feature-0161 Move the text of each harness into HARNESSES.md`: `HARNESSES.md`, `package.json`,
+- [x] `feature-0161 Test the document of the harnesses`: the four test files of "The tests"
+- [x] `feature-0161 Move the text of each harness into HARNESSES.md`: `HARNESSES.md`, `package.json`,
   `scripts/harnesses/junie.mjs`, `SETUP.md`, `SANDBOX.md`, `templates/project/sandbox/compose.project.yml` and the
   entries of `record.md` on the hosts found, the readings and the accounting
-- [ ] `feature-0161 Name HARNESSES.md in the map of the documents`: `README.md`, `AGENTS.md` and `CONTRIBUTING.md`
+- [x] `feature-0161 Name HARNESSES.md in the map of the documents`: `README.md`, `AGENTS.md` and `CONTRIBUTING.md`
