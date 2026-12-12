@@ -152,7 +152,8 @@ The notices come in this order: the sections of `AGENTS.md`, the notice of `AGEN
 `opencode.json`, the paths `.codex/config.toml` lacks, the kit's standards in it, the paths `.junie/AGENTS.md` lacks,
 the kit's standards in it, the lines `.agents/AGENTS.md` lacks, the kit's standards in it, and last that no hook was
 written, outside a git repository, or that no `pre-commit` hook was written, where git's hooks directory is the sandbox
-image's.
+image's. With `copilot` and without `claude`, the two notices of `CLAUDE.md` come after those of `.agents/AGENTS.md`
+instead.
 
 With `--no-sandbox`, or with `sandbox` `false` in the file, `init` writes the role wrappers, the list, `AGENTS.md`,
 `CLAUDE.md` and the hooks, amends `package.json`, writes or amends `opencode.json` with `opencode`, writes a missing
@@ -253,12 +254,12 @@ process, so that a project that changes `process` runs `refresh` to have the shi
 
 After the lines of the files and before the notices, `refresh` removes the wrapper of a role that `roles` no longer
 names, as a role taken out or renamed leaves one. In the wrapper directory of each harness that `harnesses` names, it
-removes a regular file `<name>.md`, or `<name>.toml` for Codex, whose `<name>` is not a role `roles` names, when the
-text after its front matter, or after the line `developer_instructions = """` of a Codex wrapper, is the body the kit
-writes in a wrapper: to read a file by its path from the project root and follow it, whatever the path. A model
-pinned in the front matter, or before that line, does not stop the removal. It prints `removed <path>` for each file it
-removes. A file with another body, such as an agent of the project's own, a symbolic link and a directory are left as
-they are, and `refresh` says nothing of them. `init` removes nothing.
+removes a regular file `<name>.md`, or `<name>.toml` for Codex and `<name>.agent.md` for Copilot CLI, whose `<name>` is
+not a role `roles` names, when the text after its front matter, or after the line `developer_instructions = """` of a
+Codex wrapper, is the body the kit writes in a wrapper: to read a file by its path from the project root and follow it,
+whatever the path. A model pinned in the front matter, or before that line, does not stop the removal. It prints
+`removed <path>` for each file it removes. A file with another body, such as an agent of the project's own, a symbolic
+link and a directory are left as they are, and `refresh` says nothing of them. `init` removes nothing.
 
 It reads `CLAUDE.md` with `claude` or `copilot` among the harnesses, `opencode.json` with `opencode`, and
 `.codex/config.toml` with `codex`, `.junie/AGENTS.md` with `junie` and `.agents/AGENTS.md` with `agy`, and never writes
@@ -281,8 +282,8 @@ hold. The notices come in this order: the lines `CLAUDE.md` lacks, the kit's sta
 lacks, the kit's standards in it, what `.codex/config.toml` lacks, the kit's standards in it, what `.junie/AGENTS.md`
 lacks, the kit's standards in it, what `.agents/AGENTS.md` lacks, the kit's standards in it, `AGENTS.md`, then the
 hooks': a hook of the project's own at its path, none written outside a git repository, or no `pre-commit` hook written
-in the sandbox image's hooks directory. None of them changes what
-`refresh` writes or its exit status.
+in the sandbox image's hooks directory. With `copilot` and without `claude`, the two notices of `CLAUDE.md` come after
+those of `.agents/AGENTS.md` instead. None of them changes what `refresh` writes or its exit status.
 
 It exits with `0`, `1` when it refuses or fails, and `2` for an argument, as [Exit statuses](#exit-statuses) says.
 

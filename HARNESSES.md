@@ -426,8 +426,10 @@ See [`agentrite run`](COMMANDS.md#agentrite-run) of `COMMANDS.md`.
 ### What is particular to it
 
 * `copilot` may send a session's history to your GitHub account, where the plan and the policy of the account have it.
-  The setting `remoteExport` set to `false` turns that off for a run that says nothing else, and `--sync-session=on`
-  and `--sync-session=off` decide it for one run whatever the setting holds, as GitHub documents and no run checked
+  The setting `remoteExport` set to `false` turns that off for a run that says nothing else, and `--sync-session=on` and
+  `--sync-session=off` decide it for one run whatever the setting holds, as GitHub documents and no run checked. The
+  rest is in GitHub's reference of [session
+  data](https://docs.github.com/en/copilot/concepts/security-governance-and-network-settings/session-data)
 * GitHub's cloud agent offers the role wrappers as custom agents of a repository on `github.com`, where the kit's
   package is not installed
 * It has no status line of yours in the sandbox
