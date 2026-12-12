@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: approved
+status: in-progress
 timestamp: 2026-12-12T10:46:43Z
 ---
 
@@ -103,5 +103,21 @@ timestamp: 2026-12-12T10:46:43Z
   with a login, and nothing in the kit's sandbox, was made: that the bell's hook for `permission_prompt` fires, and that
   `copilot` starts with an empty hooks file, is read from documentation or assumed, and the plan has the checks on the
   host. `npm test` passed on the tree before the plan
+- 2026-12-12T17:32:03Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, began the work. The status is
+  `in-progress`
+- 2026-12-12T17:43:29Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, added a task to the plan: the case
+  of `tests/bell.test.mjs` of unit 0123 that no harness admits `github.com` matched every host ending in `github.com`,
+  so R13's `api.github.com` failed it. It now matches the host `github.com` alone
+- 2026-12-12T17:48:26Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, built the unit, with the documents
+  in `78e35426`. Verified: `npm test` passed 3071 of 3109 tests on that tree, with 38 skipped, those that need Docker
+  among them; `init` and `refresh` of a scratch project of the five other harnesses wrote the same files and printed the
+  same lines with the kit at `4a4ef233` and with this tree; `@github/copilot` 1.0.125, installed with no login, printed
+  a version `readVersion` reads and ended with the missing login, not an unknown option, given the kit's options, with
+  and without `--model`; and `git diff 4a4ef233` shows no change to this repository's own files the plan names. Not
+  verified: the six checks of the plan that need Docker, the token file and a terminal, whose boxes are open; the mount
+  of the bell's hooks file, which the tests check with fakes alone; the text of the authentication page `HARNESSES.md`
+  links, whose address a web search gave and which could not be opened; and the address it gives for making the token.
+  `diagrams/components.svg` is not generated, since `npm run diagrams` fails in the sandbox with no headless Chrome, so
+  its task stays open for the host
 
 ## Amendments

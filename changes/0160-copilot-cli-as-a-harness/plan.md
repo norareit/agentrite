@@ -232,42 +232,42 @@ and `research` now name two harnesses.
 
 ### This repository's own files
 
-- [ ] Check that `git diff 4a4ef233` shows no change to `agentrite.json`, `CLAUDE.md`, `opencode.json`, `.agentrite/`,
+- [x] Check that `git diff 4a4ef233` shows no change to `agentrite.json`, `CLAUDE.md`, `opencode.json`, `.agentrite/`,
   `sandbox/`, `templates/` or the wrapper directories at the root, and that the root has no `.github/agents/` (R16, R17)
 
 ### The documents
 
 - [ ] `README.md`: "The harnesses" and the text of the components image. `diagrams/components.mmd`: Copilot CLI and
   `.github/agents`, with the SVG by `npm run diagrams` (R18)
-- [ ] `COMMANDS.md`: `init`, `refresh` and `run` wherever they list the harnesses, with "so the five do not do the same"
+- [x] `COMMANDS.md`: `init`, `refresh` and `run` wherever they list the harnesses, with "so the five do not do the same"
   made true for six. `init` and `refresh` judge `CLAUDE.md` with `claude` or `copilot`, and print each notice once. What
   `--effort` and `--skip-permissions` give `copilot`, where its prompt stands, and the resume of a session:
   `--session-id=<uuid>` and then `--resume=<id>` (R3, R4, R18)
-- [ ] `ORCHESTRATOR.md`: what `--follow` shows of a step of `copilot`, a shell call by its command with no description,
+- [x] `ORCHESTRATOR.md`: what `--follow` shows of a step of `copilot`, a shell call by its command with no description,
   and that a step of it never has a refused call, as a denied tool is not read from its lines (R7, R18)
-- [ ] `SETUP.md`: the table of the files, the list of the wrappers, the paragraphs on an existing `CLAUDE.md` and on
+- [x] `SETUP.md`: the table of the files, the list of the wrappers, the paragraphs on an existing `CLAUDE.md` and on
   `CLAUDE.md` in "How the kit's instructions reach an agent", with `copilot` beside `claude` and that it reads
   `AGENTS.md` itself and again by the import, the names `harnesses` takes, the table of the harnesses' own agents, and
   what `refresh` reads (R2, R3, R18)
-- [ ] `SANDBOX.md`: `COPILOT_VERSION` and the form of its version in "Holding a harness version"; its line and its hooks
+- [x] `SANDBOX.md`: `COPILOT_VERSION` and the form of its version in "Holding a harness version"; its line and its hooks
   file in "The bell"; its token file, as a row and a paragraph, and `<logs>/.copilot` with the bell's hooks file in
   "Where things are kept on the host"; and the entry of R21 in "When something goes wrong", after Junie's, with its four
   cases, the messages as the spec gives them, why, and what to do (R8, R10, R11, R14, R18, R21)
-- [ ] "Adding a harness" of `CONTRIBUTING.md`: the sixth module to follow; that a harness may read the instruction file
+- [x] "Adding a harness" of `CONTRIBUTING.md`: the sixth module to follow; that a harness may read the instruction file
   of another, which then gives the members of that harness's module as its `instructions`, is named in `readers` and
   gets one notice with it; `scripts/agentrite-token-file.mjs` for a credential in a file of the developer's; under the
   trailers, that Copilot CLI's `Co-authored-by` is refused already. Change there what is no longer true (R18, R19)
-- [ ] Correct the line numbers that `CONTRACTS.md` gives in `scripts/agentrite.mjs`, `scripts/agentrite-run.mjs` and
+- [x] Correct the line numbers that `CONTRACTS.md` gives in `scripts/agentrite.mjs`, `scripts/agentrite-run.mjs` and
   `startup-context.mjs` where this unit moved them (R18)
-- [ ] Run `npx agentrite wrap` on the Markdown changed, and check by hand that the lines it leaves are at most 120
+- [x] Run `npx agentrite wrap` on the Markdown changed, and check by hand that the lines it leaves are at most 120
   characters, but for tables (R18)
 
 ## Verification
 
-- [ ] `npm test` passes, and `npm run check-changes` passes after the commits
-- [ ] In a scratch project of the five other harnesses, `init` and `refresh` of the kit at `4a4ef233` and of this tree
+- [x] `npm test` passes, and `npm run check-changes` passes after the commits
+- [x] In a scratch project of the five other harnesses, `init` and `refresh` of the kit at `4a4ef233` and of this tree
   write the same files and print the same lines (R16)
-- [ ] With `@github/copilot` at the version current when it is run, installed in a directory of its own with no login:
+- [x] With `@github/copilot` at the version current when it is run, installed in a directory of its own with no login:
   `copilot --version` is read by `readVersion`, and `--agent=`, `--model=`, `--reasoning-effort=high`, `--session-id=`,
   `--allow-all`, `--output-format json` and `--prompt=` together end with the missing login and not with an unknown
   option (R4, R5, R8)
@@ -297,5 +297,5 @@ make one leaves its box open and names it to the human, as a check for after the
 - [x] `feature-0160 Test Copilot CLI as a harness`: the tests of the module, which may fail
 - [x] `feature-0160 Add Copilot CLI as a harness`: the module, its bell file, the usage, the pointer package and its
   section of `HARNESSES.md`. `npm test` passes
-- [ ] `feature-0160 Describe Copilot CLI as a harness`: the other documents and the diagram
-- [ ] `feature-0160 Record the implementation`: the implementer's entries
+- [x] `feature-0160 Describe Copilot CLI as a harness`: the other documents and the diagram
+- [x] `feature-0160 Record the implementation`: the implementer's entries
