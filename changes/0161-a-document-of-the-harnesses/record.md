@@ -147,5 +147,10 @@ timestamp: 2026-12-12T11:07:40Z
   `.reviews/0161-a-document-of-the-harnesses/review-2026-12-12T123049Z-openai-gpt-6.2-sol.md`. The full suite reported
   2892 passes and 37 skips. Checked the login changes against repository sources and the installed OpenCode help without
   repeating authenticated logins.
+- 2026-12-12T12:30:59Z [Antigravity CLI, google/gemini-4-neon-high] as the reviewer, reviewed the unit at `a6fa6264` for
+  merging as a delta review from `ed04ceba`. Returned `P3`, `C4` and `C5`. The findings are in
+  `.reviews/0161-a-document-of-the-harnesses/review-2026-12-12T123035Z-google-gemini-4-neon-high.md`. Did not run the 37
+  Docker-dependent tests skipped in the sandbox, live authenticated harness runs, or the historical failing-test run at
+  `b8c8307a`
 
 ## Amendments
