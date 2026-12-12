@@ -422,7 +422,7 @@ for (const [readers, names, reads, loads] of [
     assert.ok(flat(init).includes(`${reads} the kit's`), init);
     assert.ok(flat(refresh).includes(reads), refresh);
     assert.ok(flat(standards).includes(`${loads} both sets`), standards);
-    for (const notice of [init, refresh, standards]) assertLinesFit(notice);
+    for (const notice of [init, refresh, standards, claudeRefreshNotice(false, LINES, readers)]) assertLinesFit(notice);
   });
 }
 

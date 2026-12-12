@@ -1845,6 +1845,36 @@ for (const [harnesses, readers] of [
   });
 }
 
+for (const [harnesses, readers] of [
+  [['copilot'], ['Copilot CLI']],
+  [['claude', 'copilot'], ['Claude Code', 'Copilot CLI']],
+]) {
+  test(`refresh of ${harnesses.join(' and ')} names the lines a CLAUDE.md lacks, once`, (context) => {
+    const { refresh, write } = project(context);
+    write('CLAUDE.md', '# Ours\n\n@AGENTS.md\n');
+
+    const result = refresh(harnesses);
+
+    assert.equal(result.status, 0, result.stderr);
+    const notice = claudeRefreshNotice(false, [IMPORT, STANDARDS_IMPORT], readers);
+    assert.equal(result.stdout.split(notice).length, 2, result.stdout);
+  });
+
+  test(`refresh of ${harnesses.join(' and ')} names the kit's standards a CLAUDE.md imports, once`, (context) => {
+    const { run, write } = project(context);
+    write('CLAUDE.md', `${CLAUDE_LOADS}@${HOUSE}\n`);
+    write(HOUSE, '# Our standards\n');
+    const text = kitSettingsText({ defaultBranch: 'master', harnesses, sandbox: true });
+    write('agentrite.json', JSON.stringify({ ...JSON.parse(text), standards: HOUSE }));
+
+    const result = run('refresh');
+
+    assert.equal(result.status, 0, result.stderr);
+    const notice = claudeKitStandardsNotice(HOUSE, readers);
+    assert.equal(result.stdout.split(notice).length, 2, result.stdout);
+  });
+}
+
 test('refresh of the five other harnesses writes nothing in .github', (context) => {
   const { base, refresh } = project(context);
 

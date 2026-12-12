@@ -1246,6 +1246,17 @@ test('copilot: a new run is given its session as --session-id, and a later one r
   });
 });
 
+test('copilot: a message of line breaks alone is followed, as it is the response', () => {
+  const blank = copilotMessage('\n');
+
+  const { response } = copilotHarness.headless.read(copilotOf([copilotMessage('Done.'), blank, copilotResult(0)]));
+
+  assert.equal(response, '\n');
+  assert.deepEqual(copilotHarness.headless.follower()(blank), [
+    { kind: 'text', time: Date.parse(COPILOT_AT), text: '\n' },
+  ]);
+});
+
 test('copilot: the response is the last message of the main agent, and the session that of the result line', () => {
   for (const run of [COPILOT_RUN, COPILOT_RECOVERED]) {
     assert.deepEqual(copilotHarness.headless.read(copilotOf(run)), {
