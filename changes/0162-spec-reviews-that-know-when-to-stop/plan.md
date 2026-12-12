@@ -149,12 +149,11 @@ since neither `description` does. `CHANGELOG.md` is written at the release.
   every other test passes
 - [ ] `npm test` on the final tree, which runs the end-to-end tests as well: every test passes
 - [ ] `wc -w roles/spec-reviewer.md roles/specifier.md` prints at most 1571 for the first and at most 2477 in total (R6)
-- [ ] `git diff 3014c310 -- roles/`, from the commit of the approval, removes nothing but what the spec names, the
-  bullets that "Reporting" restates and the
-  words of the renamed heading (R2, R4, R6)
+- [ ] `git diff d14c92ef -- roles/`, from the commit the branch is cut from, removes nothing but what the spec names,
+  the bullets that "Reporting" restates and the words of the renamed heading (R2, R4, R6)
 - [ ] `grep -n "spec-reviewer.md\|specifier.md" CONTRACTS.md` finds no line number that does not hold the text its entry
   means (R7)
-- [ ] `git diff 3014c310 --stat` names the files of "Files" and those of this unit's directory alone
+- [ ] `git diff d14c92ef --stat` names the files of "Files" and those of this unit's directory alone
 - [ ] `npx agentrite wrap` has run on the Markdown files of each commit before it, and `npm run check-changes` passes
   after the last commit
 

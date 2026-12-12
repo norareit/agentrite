@@ -45,5 +45,8 @@ timestamp: 2026-12-12T17:46:05Z
   1,514 and 963 words, 2,477 together. `findingsOfFile` read the heading of that wording with each grade, each kind and
   `No kind`. R5 is read as the decision on the length has it: an accepted length replaces the first version as what a
   revision is measured against. `npm test` passes on the tree as it stands. The status stays `approved`
+- 2026-12-12T20:54:44Z [Claude Code, anthropic/claude-opus-5-5] as the planner, corrected the base the plan compares
+  against: the branch is cut from `d14c92ef`, the head of `master`, and not from `3014c310`, the commit of the approval
+  that the entry above names. The plan was written on the tree of `d14c92ef`. The status stays `approved`
 
 ## Amendments
