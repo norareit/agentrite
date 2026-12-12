@@ -67,5 +67,10 @@ timestamp: 2026-12-12T17:46:05Z
   heading. At `2898d110`, `npm test`, the end-to-end tests among it, reports 3077 passed, 0 failed and 38 skipped,
   `npm run check-changes` passes, and each line of the two role files that `CONTRACTS.md` names was opened and holds
   what its entry means. The status stays `in-progress`
+- 2026-12-12T21:05:55Z [OpenCode, openai/gpt-6.2-sol] as the reviewer, reviewed the unit at
+  `6492223e2ae593ee0dae50414c45eef69bb847b3` for merging as a full review. Returned `C1`, `C2` and `C3`. The findings
+  are in `.reviews/0162-spec-reviews-that-know-when-to-stop/review-2026-12-12T210457Z-openai-gpt-6.2-sol.md`. `npm test`
+  reported 3077 passed and 38 skipped. Verified the written role instructions, not how reliably individual harnesses
+  follow them.
 
 ## Amendments
