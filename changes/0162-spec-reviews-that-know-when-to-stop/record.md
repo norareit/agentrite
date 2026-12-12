@@ -40,5 +40,10 @@ timestamp: 2026-12-12T17:46:05Z
   counted, under that kind, and the rationale of the grade leaves requirement 1 as it is. The human left BTR1 out, and
   decided that this revision gets no further spec review. The status is `draft`
 - 2026-12-12T18:03:06Z [human] approved the spec. The status is `approved`
+- 2026-12-12T20:54:32Z [Claude Code, anthropic/claude-opus-5-5] as the planner, wrote `plan.md` against `3014c310`, with
+  the wording of both role files, so that the limit of R6 is kept: applied to copies outside the repository it holds
+  1,514 and 963 words, 2,477 together. `findingsOfFile` read the heading of that wording with each grade, each kind and
+  `No kind`. R5 is read as the decision on the length has it: an accepted length replaces the first version as what a
+  revision is measured against. `npm test` passes on the tree as it stands. The status stays `approved`
 
 ## Amendments
