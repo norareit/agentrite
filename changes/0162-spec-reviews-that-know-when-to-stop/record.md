@@ -15,5 +15,10 @@ timestamp: 2026-12-12T17:46:05Z
   requirement 6: with the removals the spec names, the two hold 2,477 words together. Wrote `spec.md`, with the bounds
   of a serious finding, the 50% and the texts to remove as the specifier's choices, which the human has not decided. The
   status is `draft`
+- 2026-12-12T17:55:54Z [Junie, openai/gpt-6.2-sol] as the spec-reviewer, Reviewed `spec.md` and `record.md` in full at
+  `0fea8c91480db9ceb6d2988d7be7917762de18cc`. Findings F1 to F8 are in
+  `.reviews/0162-spec-reviews-that-know-when-to-stop/spec-review-2026-12-12T175520Z-openai-gpt-6.2-sol.md`. Could not
+  independently verify the original request and choices, the other project’s counts and revision history, or the
+  off-tree draft of the role text.
 
 ## Amendments
