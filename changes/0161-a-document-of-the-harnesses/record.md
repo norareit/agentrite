@@ -135,5 +135,12 @@ timestamp: 2026-12-12T11:07:40Z
   of the merged review, `npm test` reported 2892 passes, no failure and 37 skipped, `npm run check-changes` passed, and
   `agentrite wrap --check` passed on the Markdown files changed since `origin/master`. No harness was run, so the login
   commands added for `S1` rest on unit 0035's record and on the help of `opencode auth`. The status is `in-progress`
+- 2026-12-12T12:30:55Z [Claude Code, anthropic/claude-fable-5-2] as the reviewer, reviewed the unit at `a6fa6264` for
+  merging as a delta review from `ed04ceba`. Verified the findings of the merged review of `ed04ceba` and reported none
+  again. Returned `P3` and `C4`. The findings are in
+  `.reviews/0161-a-document-of-the-harnesses/review-2026-12-12T123051Z-anthropic-claude-fable-5-2.md`. Ran `npm test`,
+  with 2892 passes, no failure and 37 skipped, and `tests/markdown.test.mjs` at `b8c8307a`, which failed as the record
+  says. Did not verify the 37 skipped tests, of which 35 need Docker, or that the logins added to `HARNESSES.md`
+  complete in the sandbox
 
 ## Amendments
