@@ -140,5 +140,12 @@ timestamp: 2026-12-12T10:46:43Z
   Ran `npm test` and `npm run check-changes` on that tree. Did not verify anything with a real `copilot`, which is not
   installed here, the six open checks of the verification of `plan.md`, the two addresses of GitHub that `HARNESSES.md`
   gives, or the comparison of `init` and `refresh` with the kit at `4a4ef233`
+- 2026-12-12T17:57:58Z [Claude Code, anthropic/claude-sonnet-5-5] as the review-merger, merged the reviews of the unit
+  at `e7fc1130aa588e8ba893d5d2dfd2baa699017239` into one. Returned `S1`, `S2`, `S3`, `S4`, `P1`, `P2`, `C1`, `C2`, `C3`
+  and `C4`. Blocking findings: `S1`, `S2`, `S3`, `S4`, `P1`, `C1`, `C2`. The merged review is
+  `.reviews/0160-copilot-cli-as-a-harness/merged-2026-12-12T175736Z-anthropic-claude-sonnet-5-5.md`, of the source
+  reviews `review-2026-12-12T175424Z-openai-gpt-6.2-sol.md`, `review-2026-12-12T175529Z-openai-gpt-6.2-sol.md`,
+  `review-2026-12-12T175542Z-google-gemini-4-neon-high.md` and
+  `review-2026-12-12T175608Z-anthropic-claude-fable-5-2.md`. Left out no source review
 
 ## Amendments
