@@ -136,5 +136,6 @@ timestamp: 2026-12-12T17:46:05Z
   two commits. Both are in one test of one contract, which passes and which the delta reviews found corrected, and only
   a rewrite of the commit would separate them, which no new commit can stand in for. Declining it records the exception
   for that one commit
+- 2026-12-12T21:37:30Z [human] decided the proposed decline of `C7`: declined
 
 ## Amendments
