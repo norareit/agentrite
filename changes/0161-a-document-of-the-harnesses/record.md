@@ -247,5 +247,11 @@ timestamp: 2026-12-12T11:07:40Z
   delta review from `c718b4a3`. Returned `P5`. The findings are in
   `.reviews/0161-a-document-of-the-harnesses/review-2026-12-12T163903Z-openai-gpt-6.2-sol.md`. The full suite reported
   2898 passes and 37 skips.
+- 2026-12-12T16:41:23Z [Claude Code, anthropic/claude-sonnet-5-5] as the review-merger, merged the reviews of the unit
+  at `162d23ad` into one. Returned `S9` and `P5`. Blocking findings: none. The merged review is
+  `.reviews/0161-a-document-of-the-harnesses/merged-2026-12-12T164123Z-anthropic-claude-sonnet-5-5.md`, of the source
+  reviews `review-2026-12-12T162903Z-openai-gpt-6.2-sol.md`, `review-2026-12-12T163111Z-google-gemini-4-neon-high.md`,
+  `review-2026-12-12T163155Z-anthropic-claude-fable-5-2.md`, `review-2026-12-12T163203Z-google-gemini-4-neon.md` and
+  `review-2026-12-12T163903Z-openai-gpt-6.2-sol.md`. None was left out
 
 ## Amendments
