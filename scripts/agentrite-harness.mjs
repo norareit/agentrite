@@ -2,6 +2,7 @@ import { claude } from './harnesses/claude.mjs';
 import { codex } from './harnesses/codex.mjs';
 import { junie } from './harnesses/junie.mjs';
 import { agy } from './harnesses/agy.mjs';
+import { copilot } from './harnesses/copilot.mjs';
 import { opencode } from './harnesses/opencode.mjs';
 
 /**
@@ -360,7 +361,7 @@ export const HARNESS_CONTRACT = [
 ];
 
 /** The harnesses the kit knows, in its order, which every listing of them follows. The kit's only list of them. */
-export const HARNESSES = [claude, opencode, codex, junie, agy];
+export const HARNESSES = [claude, opencode, codex, junie, agy, copilot];
 
 /** The names of the harnesses, as the commands take them. */
 export const HARNESS_NAMES = HARNESSES.map((harness) => harness.name);

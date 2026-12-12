@@ -12,6 +12,7 @@ holds for every harness is in [`SETUP.md`](SETUP.md), [`SANDBOX.md`](SANDBOX.md)
 | Codex           | `codex`    | A device code or an API key, once per log directory           |
 | Junie           | `junie`    | A token you make and put in a file on the host                |
 | Antigravity CLI | `agy`      | Your Google login, by a pasted code, once per log directory   |
+| Copilot CLI     | `copilot`  | A token you make and put in a file on the host                |
 
 The name is the one `npx agentrite init` takes and `harnesses` of `agentrite.json` holds.
 
@@ -354,4 +355,79 @@ See [`agentrite run`](COMMANDS.md#agentrite-run) of `COMMANDS.md`.
 * `agy` documents a limit of 24,000 bytes for an instruction file. Standards of your own that take the kit's
   instructions past it would have them cut, which the kit does not check
 * `agy` documents a limit of 20,000 tokens for all rules together, which the kit does not check either
+* It has no status line of yours in the sandbox
+
+## Copilot CLI
+
+### The files in the project
+
+* The role wrappers are in `.github/agents`
+* Copilot CLI, `copilot`, gets the kit's instructions from `CLAUDE.md`, which imports them and `AGENTS.md`
+* `init` writes a missing `CLAUDE.md`. `init` and `refresh` never change one that exists, and print a notice of what it
+  lacks. See
+  ["How the kit's instructions reach an agent"](SETUP.md#how-the-kits-instructions-reach-an-agent) of `SETUP.md`
+* `copilot` reads the project's `AGENTS.md` twice, as a file of its own and by the import of `CLAUDE.md`
+
+### Logging in
+
+* On the host, the kit gives `copilot` no token: a run on the host uses `copilot`'s own login. A token you exported as
+  `COPILOT_GITHUB_TOKEN`, `GH_TOKEN` or `GITHUB_TOKEN` goes before a login `copilot` has kept, so unset or replace one
+  that is stale. The rest is in GitHub's
+  [authentication
+  reference](https://docs.github.com/en/copilot/how-tos/copilot-cli/set-up-copilot-cli/authenticate-copilot-cli)
+* In the sandbox, `copilot` is logged in by a token. Every run of a project that names `copilot` is given the token in
+  your file `agentrite/copilot-token` as `COPILOT_GITHUB_TOKEN`, so there is nothing to log in to in the sandbox
+* Make the token at `https://github.com/settings/personal-access-tokens/new`: a fine-grained personal access token of
+  your own account, with the account permission "Copilot Requests" and no other
+* Put it in the file `agentrite/copilot-token` under `$XDG_CONFIG_HOME`, or under `~/.config` when that is not set. The
+  file holds the token alone, with white space around it allowed, and is to be yours alone, as
+  `chmod 600 ~/.config/agentrite/copilot-token`. A start of the sandbox refuses a file that others can read, and says so
+* The wrapper reads the file at each start, and puts the token in no command line, no file of the project, its clone or
+  its log directory, and no image
+* For a `copilot` in the sandbox that is not logged in, see "When something goes wrong" of
+  [`SANDBOX.md`](SANDBOX.md#when-something-goes-wrong)
+
+### Hosts
+
+The hosts the allowlist admits in a project that names `copilot`:
+
+| Host                               | What it is for                                                      |
+|------------------------------------|---------------------------------------------------------------------|
+| `api.github.com`                   | `copilot` logs in with the token and reads its account there        |
+| `api.individual.githubcopilot.com` | `copilot` sends its prompts and the code it reads there             |
+
+`copilot` was also seen asking for these, which the kit does not admit, as unit 0160 recorded. A turn did not need
+them:
+
+* `cafe.github.com`
+* `exp.individual.githubcopilot.com`
+* `telemetry.individual.githubcopilot.com`
+
+The kit was checked with a licence of a personal account. With a seat of an organization, `copilot` works only where the
+organization's policy allows the CLI and you can make the token above on your own account, as GitHub documents, and no
+run checked it. Where both hold, such a licence may send its requests to another host, which you add to the
+`ALLOWLIST` of your project's own compose file.
+
+### Its version in the sandbox
+
+The version of the npm package `@github/copilot`: the one your project gives in the build argument `COPILOT_VERSION`,
+else the one installed on the host, else the latest published when the image is built. See
+["Holding a harness version"](SANDBOX.md#holding-a-harness-version) of `SANDBOX.md`.
+
+### Running it
+
+* `npx agentrite run <role> copilot <unit>` starts it with `--agent=<role>`
+* `--skip-permissions` gives `--allow-all`, which allows every tool, path and URL
+* `--effort <level>` gives `--reasoning-effort=<level>`
+* A model is named by `copilot`'s own id of it
+
+See [`agentrite run`](COMMANDS.md#agentrite-run) of `COMMANDS.md`.
+
+### What is particular to it
+
+* `copilot` may send a session's history to your GitHub account, where the plan and the policy of the account have it.
+  The setting `remoteExport` set to `false` turns that off for a run that says nothing else, and `--sync-session=on`
+  and `--sync-session=off` decide it for one run whatever the setting holds, as GitHub documents and no run checked
+* GitHub's cloud agent offers the role wrappers as custom agents of a repository on `github.com`, where the kit's
+  package is not installed
 * It has no status line of yours in the sandbox

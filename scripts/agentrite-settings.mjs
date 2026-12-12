@@ -40,10 +40,20 @@ function isProjectPath(value) {
 
 const PATH_MUST = 'the path of a file, relative to the project root, that does not lead outside the project';
 
+/**
+ * The words as a message lists them: commas, and "and" before the last.
+ *
+ * @param {string[]} words one or more
+ * @returns {string}
+ */
+function joined(words) {
+  return words.length === 1 ? words[0] : `${words.slice(0, -1).join(', ')} and ${words.at(-1)}`;
+}
+
 const ROLE_LIST = `${ROLE_NAMES.slice(0, -1).join(', ')} and ${ROLE_NAMES.at(-1)}`;
 
 const QUOTED_HARNESSES = HARNESS_NAMES.map((name) => JSON.stringify(name));
-const HARNESS_LIST = `${QUOTED_HARNESSES.slice(0, -1).join(', ')} and ${QUOTED_HARNESSES.at(-1)}`;
+const HARNESS_LIST = joined(QUOTED_HARNESSES);
 
 /**
  * The keys of the file, in the order they are written and judged in, each with whether a value is one it may hold
@@ -286,7 +296,7 @@ function checkRoleName(name) {
   const verb = titles.length === 1 ? 'has' : 'have';
   throw new Error(
     `${SETTINGS_FILE}: roles holds ${JSON.stringify(name)}, which is the name of an agent that ` +
-      `${titles.join(' and ')} ${verb} of its own. ` +
+      `${joined(titles)} ${verb} of its own. ` +
       'A role cannot have the name of an agent of a harness the kit writes wrappers for',
   );
 }

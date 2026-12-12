@@ -64,6 +64,7 @@ export const STATEMENT = [
   'rounded up. The tokens of a first call are as the harness reported them.',
   'Every figure follows one harness over time and does not compare harnesses: each loads and reads the',
   'instructions in its own way, and Codex and Junie read process.md and the standards only after their first call.',
+  'Copilot CLI reads AGENTS.md twice, as a source of its own and by the import of CLAUDE.md, counted once here.',
 ].join('\n');
 
 /**
@@ -81,6 +82,7 @@ export const INSTRUCTION_FILES = {
   codex: 'developer-instructions',
   junie: 'init',
   agy: 'init',
+  copilot: 'template',
 };
 
 /**

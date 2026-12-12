@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "hooks": {
+    "agentStop": [
+      { "type": "command", "bash": "sh /etc/agentrite/bell/ring-bell.sh" }
+    ],
+    "notification": [
+      { "type": "command", "matcher": "permission_prompt", "bash": "sh /etc/agentrite/bell/ring-bell.sh" }
+    ]
+  }
+}

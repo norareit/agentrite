@@ -161,7 +161,7 @@ and `research` now name two harnesses.
 
 ### The tests of the `copilot` module
 
-- [ ] `tests/agentrite-harness.test.mjs`: the list of six; `readVersion` of `GitHub Copilot CLI 1.0.125.` with and
+- [x] `tests/agentrite-harness.test.mjs`: the list of six; `readVersion` of `GitHub Copilot CLI 1.0.125.` with and
   without the second line, of a prerelease, of a line without the last period, of another text and of nothing; the role,
   the command lines of a session and of a headless run, with a prompt that opens with a dash, `--allow-all` in both
   modes and the effort; the wrapper as written, with no `tools`, at `.github/agents/planner.agent.md`, recognized, and
@@ -169,7 +169,7 @@ and `research` now name two harnesses.
   refusals and white space in a file others can read, each naming `agentrite/copilot-token`; exactly the two hosts, and
   none of `cafe.github.com`, `exp.individual.githubcopilot.com` and `telemetry.individual.githubcopilot.com`; the
   updates, the log directory and the bell's mount (R1, R2, R3, R4, R8, R9, R10, R11, R12, R13, R14, R20)
-- [ ] `tests/agentrite-outcome.test.mjs`: the arguments of a new and of a resumed run. Fixtures of the lines the spec
+- [x] `tests/agentrite-outcome.test.mjs`: the arguments of a new and of a resumed run. Fixtures of the lines the spec
   records: a run with an `assistant.message` of an empty `content`, a message, a `bash` call with a `description` beside
   its `command`, a call of another tool that has a `command` of its own, a `task` call, a `subagent.started`, a
   subagent's message and call with their `agentId`, a last message and a `result` of `0`; the same with a
@@ -177,55 +177,57 @@ and `research` now name two harnesses.
   login, its one `result` line; a run with a `session.error` and no `result` line; an empty output, as the classic
   token's. Of each, the response, the session, the errors, `refused` empty, and what `follow` shows, the last message
   shown being the response (R5, R6, R7, R20)
-- [ ] `tests/agentrite-roles.test.mjs` and `tests/agentrite-settings.test.mjs`: each of the eight names refused in a
+- [x] `tests/agentrite-roles.test.mjs` and `tests/agentrite-settings.test.mjs`: each of the eight names refused in a
   project of `claude` alone with the message that names Copilot CLI, and the changed titles of `explore`,
   `general-purpose` and `research` (R2, R16, R20)
-- [ ] `tests/agentrite-init.test.mjs` and `tests/agentrite-refresh.test.mjs`: a project of `copilot` alone and one of
+- [x] `tests/agentrite-init.test.mjs` and `tests/agentrite-refresh.test.mjs`: a project of `copilot` alone and one of
   `claude` and `copilot`, each with a `CLAUDE.md` that lacks lines and one that imports the kit's standards beside its
   own, and for `refresh` one that is missing: each notice once, naming Copilot CLI. `init` writes the wrappers and,
   where it is missing, `CLAUDE.md`, and no other instruction file. `refresh` keeps a `model:` line, removes the wrapper
   of a role that is gone and leaves an agent of the project's own. A project of the five other harnesses gets no
   `.github/` (R2, R3, R16, R20)
-- [ ] `tests/agentrite-run.test.mjs`: the rows of `copilot`, its effort, its start as the specifier and the usage, whose
+- [x] `tests/agentrite-run.test.mjs`: the rows of `copilot`, its effort, its start as the specifier and the usage, whose
   lines stay within 120 characters (R4, R18, R20)
-- [ ] `tests/orchestrate-project.mjs` and `tests/agentrite-orchestrate.test.mjs`: a `copilotPrinted` and a step of
+- [x] `tests/orchestrate-project.mjs` and `tests/agentrite-orchestrate.test.mjs`: a `copilotPrinted` and a step of
   `copilot`: its arguments with a `--session-id=` of the form of a UUID, asked again with `--resume=` of that id, and
   `--follow` showing a message before the last, the shell command and the subagent; a step that exits `1` with the one
   `result` line of a run without a login, and one that exits `1` with nothing printed, each judged by its exit status
   (R5, R6, R7, R20)
-- [ ] `tests/wrapper-fixture.mjs`: the form `GitHub <title> <version>.` of a fake harness's version, and the token file
+- [x] `tests/wrapper-fixture.mjs`: the form `GitHub <title> <version>.` of a fake harness's version, and the token file
   of `copilot` in the fake home, written by the function that writes Junie's (R8, R20)
-- [ ] `tests/sandbox-wrapper.test.mjs`: the mount point `.copilot/hooks/agentrite-bell.json` among the files of a start
+- [x] `tests/sandbox-wrapper.test.mjs`: the mount point `.copilot/hooks/agentrite-bell.json` among the files of a start
   with the bell; `COPILOT_GITHUB_TOKEN` given by its name alone, the token in no call; a token file others can read
   refused before a container starts; a start without the file printing its line (R10, R11, R12, R14, R20)
-- [ ] `tests/agentrite-sandbox.test.mjs`: the note of `copilot` for an empty home (R12, R20)
-- [ ] `tests/bell.test.mjs`: the hooks file holds `agentStop` and `notification` with its matcher and nothing else, and
+- [x] `tests/agentrite-sandbox.test.mjs`: the note of `copilot` for an empty home (R12, R20)
+- [x] `tests/bell.test.mjs`: the hooks file holds `agentStop` and `notification` with its matcher and nothing else, and
   runs the script where the shared mount puts it (R14, R20)
-- [ ] `tests/startup-context.test.mjs`: `CLAUDE.md` as the instruction file of `copilot`, with the tokens of Claude
+- [x] `tests/startup-context.test.mjs`: `CLAUDE.md` as the instruction file of `copilot`, with the tokens of Claude
   Code's (R18, R20)
-- [ ] `tests/package-documents.test.mjs` and `tests/pointers.test.mjs`: the module in `files`, `copilot-cli` in
+- [x] `tests/package-documents.test.mjs` and `tests/pointers.test.mjs`: the module in `files`, `copilot-cli` in
   `keywords`, and the pointer's texts with `copilot` (R18, R20)
 
 ### The `copilot` module
 
-- [ ] Write `scripts/harnesses/copilot.mjs`, add it to `HARNESSES` after `agy`, and to `files` of `package.json` with
+- [x] Narrow the test of `tests/bell.test.mjs` that no harness admits `github.com`, which took every host ending in it,
+  to that host alone, since R13 admits `api.github.com` (R13)
+- [x] Write `scripts/harnesses/copilot.mjs`, add it to `HARNESSES` after `agy`, and to `files` of `package.json` with
   the keyword `copilot-cli` (R1 to R13, R18)
-- [ ] Write `container/harnesses/copilot/bell-hooks.json` (R14)
-- [ ] Join the titles of the refusal of a role's name as the approach says (R2)
-- [ ] Change the usage of `agentrite run`: `--reasoning-effort=<level>` for copilot, `--allow-all` for copilot in a
+- [x] Write `container/harnesses/copilot/bell-hooks.json` (R14)
+- [x] Join the titles of the refusal of a role's name as the approach says (R2)
+- [x] Change the usage of `agentrite run`: `--reasoning-effort=<level>` for copilot, `--allow-all` for copilot in a
   session and headless, and no model id for it, since no run showed one (R18)
-- [ ] Add `copilot: 'template'` to `INSTRUCTION_FILES`, and one sentence to `STATEMENT` that Copilot CLI reads
+- [x] Add `copilot: 'template'` to `INSTRUCTION_FILES`, and one sentence to `STATEMENT` that Copilot CLI reads
   `AGENTS.md` twice and it is counted once (R18)
-- [ ] Name Copilot CLI in `pointers/agentrite-roles/pointer.mjs` and its `README.md` (R18)
-- [ ] Write Copilot CLI's row and section of `HARNESSES.md`, last, with the six headings in their order, since
+- [x] Name Copilot CLI in `pointers/agentrite-roles/pointer.mjs` and its `README.md` (R18)
+- [x] Write Copilot CLI's row and section of `HARNESSES.md`, last, with the six headings in their order, since
   `tests/harnesses-document.test.mjs` goes over `HARNESSES`. It says every point of R18's list, with links to GitHub's
   authentication reference and to the entry of `SANDBOX.md`, without describing the failure. "Its version in the
   sandbox" and "Running it" are written as those of Claude Code. "What is particular to it" holds besides that GitHub's
   cloud agent offers the wrappers as agents of a repository on `github.com`, and that it has no status line in the
   sandbox (R18, R21)
-- [ ] Leave `container/check-commit-message.mjs`, its tests, `standards.md`, `container/sandbox.sh`,
+- [x] Leave `container/check-commit-message.mjs`, its tests, `standards.md`, `container/sandbox.sh`,
   `container/Dockerfile` and `container/compose.yml` as they are (R15, R16)
-- [ ] Run `npm test` and correct until it passes. Where a test that goes over `HARNESSES` assumed one harness to a file
+- [x] Run `npm test` and correct until it passes. Where a test that goes over `HARNESSES` assumed one harness to a file
   or to a secret, make it go over the module's values (R20)
 
 ### This repository's own files
@@ -292,8 +294,8 @@ make one leaves its box open and names it to the human, as a check for after the
   The existing cases, with the readers added to their calls, pass
 - [x] `feature-0160 Share the CLAUDE.md notices and the token file`: the rest of the first part. No command behaves
   otherwise, and `npm test` passes
-- [ ] `feature-0160 Test Copilot CLI as a harness`: the tests of the module, which may fail
-- [ ] `feature-0160 Add Copilot CLI as a harness`: the module, its bell file, the usage, the pointer package and its
+- [x] `feature-0160 Test Copilot CLI as a harness`: the tests of the module, which may fail
+- [x] `feature-0160 Add Copilot CLI as a harness`: the module, its bell file, the usage, the pointer package and its
   section of `HARNESSES.md`. `npm test` passes
 - [ ] `feature-0160 Describe Copilot CLI as a harness`: the other documents and the diagram
 - [ ] `feature-0160 Record the implementation`: the implementer's entries
