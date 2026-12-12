@@ -69,5 +69,10 @@ timestamp: 2026-12-12T10:46:43Z
   decided besides that the section gives the normal case of what `copilot` does on the host outside the kit and links
   GitHub's reference, and that a documented exception it leaves out is a limit, as a decision. The human has not decided
   BTR1 to BTR4. The status is `draft`
+- 2026-12-12T17:13:09Z [Junie, openai/gpt-6.2-sol] as the spec-reviewer, Reviewed `spec.md` and `record.md` at
+  `0d085b88` on `master` as a delta from `d9cb6110`. Findings F12 and F13 are in
+  `.reviews/0160-copilot-cli-as-a-harness/spec-review-2026-12-12T171250Z-openai-gpt-6.2-sol.md`. Did not independently
+  check live authentication, Codespaces login, organization seats, account sync, updates, telemetry, Copilot in the
+  kit’s sandbox or the original request beyond the unit documents.
 
 ## Amendments
