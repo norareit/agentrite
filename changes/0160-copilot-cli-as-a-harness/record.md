@@ -81,5 +81,10 @@ timestamp: 2026-12-12T10:46:43Z
   gives the entry by its cases and no longer as a list of messages, and that a message on the login that nobody saw is a
   limit, as a decision. The context records the two runs of the spec-reviewer. The human has not decided BTR1 to BTR4.
   The status is `draft`
+- 2026-12-12T17:19:24Z [Junie, openai/gpt-6.2-sol] as the spec-reviewer, reviewed `spec.md` and `record.md` at
+  `7be610d6` on `master` as a delta from `0d085b88`. Finding F14 is in
+  `.reviews/0160-copilot-cli-as-a-harness/spec-review-2026-12-12T171853Z-openai-gpt-6.2-sol.md`. Reused the prior
+  offline CLI observations. Did not independently verify live credential validation or rejection, Copilot in the kit
+  sandbox, or the original request beyond the unit documents.
 
 ## Amendments
