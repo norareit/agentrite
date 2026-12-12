@@ -36,5 +36,11 @@ timestamp: 2026-12-12T11:07:40Z
   `.reviews/0161-a-document-of-the-harnesses/spec-review-2026-12-12T114926Z-openai-gpt-6.3-astra.md`. Checked the
   recorded network observations without repeating authenticated harness runs
 - 2026-12-12T11:52:03Z [human] approved the spec. The status is `approved`
+- 2026-12-12T11:56:30Z [Claude Code, anthropic/claude-opus-5-5] as the planner, wrote `plan.md` against the tree at
+  `48f45ced`, in three commit points: the tests, the new document with the moved text and the pointers to it, and the
+  map of the documents. Read the harness modules, the sections of `SETUP.md`, `SANDBOX.md`, `COMMANDS.md`, `README.md`
+  and `CONTRIBUTING.md` that the unit touches, the tests of the documents and the records that name the hosts a run
+  asked for. Every requirement has a task, and BTR1 and BTR2, which the human has not decided, are not planned. The
+  status stays `approved`
 
 ## Amendments
