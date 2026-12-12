@@ -234,5 +234,10 @@ timestamp: 2026-12-12T11:07:40Z
   corrected, and returned no findings. The review is in
   `.reviews/0161-a-document-of-the-harnesses/review-2026-12-12T163111Z-google-gemini-4-neon-high.md`. Did not run the 37
   Docker-dependent tests skipped in the sandbox or live authenticated harness runs
+- 2026-12-12T16:32:03Z [Claude Code, anthropic/claude-fable-5-2] as the reviewer, reviewed the unit at `162d23ad` for
+  merging as a delta review from `c718b4a3`. Returned `S9`. The findings are in
+  `.reviews/0161-a-document-of-the-harnesses/review-2026-12-12T163155Z-anthropic-claude-fable-5-2.md`. Did not verify
+  the 37 tests skipped in this environment, 35 of which need Docker, that the logins `HARNESSES.md` gives complete with
+  real credentials, or that the human made the decision the specifier's entry of 2026-12-12T16:25:18Z records
 
 ## Amendments
