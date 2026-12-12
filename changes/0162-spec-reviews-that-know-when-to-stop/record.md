@@ -131,5 +131,10 @@ timestamp: 2026-12-12T17:46:05Z
   source reviews `review-2026-12-12T211832Z-openai-gpt-6.2-sol.md`,
   `review-2026-12-12T212037Z-google-gemini-4-neon-high.md`, `review-2026-12-12T212256Z-openai-gpt-6.2-sol.md` and
   `review-2026-12-12T212721Z-anthropic-claude-fable-5-2.md`. None was left out
+- 2026-12-12T21:28:26Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, proposed to decline `C7`:
+  `38a90abd` does hold both the restructuring of `C1` and the changed `No kind` input of `C4`, which should have been
+  two commits. Both are in one test of one contract, which passes and which the delta reviews found corrected, and only
+  a rewrite of the commit would separate them, which no new commit can stand in for. Declining it records the exception
+  for that one commit
 
 ## Amendments
