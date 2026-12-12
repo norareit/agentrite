@@ -131,5 +131,9 @@ timestamp: 2026-12-12T11:07:40Z
   `tests/markdown.test.mjs`, which `plan.md` does not name, for `C1` and `S4`
 - 2026-12-12T12:25:08Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, corrected the line numbers of
   `SETUP.md` that `CONTRACTS.md` gives, which the removal of the two sections had shifted. No review found it
+- 2026-12-12T12:26:38Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, on `46a23845`, after the findings
+  of the merged review, `npm test` reported 2892 passes, no failure and 37 skipped, `npm run check-changes` passed, and
+  `agentrite wrap --check` passed on the Markdown files changed since `origin/master`. No harness was run, so the login
+  commands added for `S1` rest on unit 0035's record and on the help of `opencode auth`. The status is `in-progress`
 
 ## Amendments
