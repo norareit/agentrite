@@ -86,5 +86,10 @@ timestamp: 2026-12-12T10:46:43Z
   `.reviews/0160-copilot-cli-as-a-harness/spec-review-2026-12-12T171853Z-openai-gpt-6.2-sol.md`. Reused the prior
   offline CLI observations. Did not independently verify live credential validation or rejection, Copilot in the kit
   sandbox, or the original request beyond the unit documents.
+- 2026-12-12T17:21:21Z [Claude Code, anthropic/claude-fable-5-2] as the specifier, settled F14 of the delta spec review
+  of `7be610d6`: requirement 12 no longer says that the first run fails with a token `copilot` does not accept. It says
+  that `copilot` is then not logged in, that a headless run fails and a session may stay open with a warning, as the
+  cases of requirement 21, and that the kit does not end a run for it. The human has not decided BTR1 to BTR4. The
+  status is `draft`
 
 ## Amendments

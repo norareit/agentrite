@@ -160,7 +160,9 @@ Not checked, and taken from the documentation and the schema alone:
     on, and prints a line that Copilot CLI will not be logged in and where the file belongs. Then it refuses a file that
     the developer cannot read, then one that a user other than the developer can read, then one whose token holds a tab
     or a line break inside it, each with the message it gives for Junie's, naming this file and never the token. A token
-    `copilot` does not accept is not checked at the start, and the first run fails with `copilot`'s own message
+    `copilot` does not accept is not checked at the start, and the kit does not end a run for it: `copilot` is then not
+    logged in, a headless run fails with `copilot`'s own message, and a session may stay open with a warning, as
+    requirement 21 gives the cases
 13. The allowlist admits, for `copilot`, in a project that names it, `api.github.com` and
     `api.individual.githubcopilot.com`, each with its reason, and no other host
 14. With `"bell": true`, `copilot` in the sandbox rings the bell through the sandbox's bell script when its main agent
