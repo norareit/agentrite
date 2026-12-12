@@ -217,9 +217,11 @@ memory of the harness:
 
 ### From the reviews
 
-- [x] Read the fences, headings, sections and tables of a document for every test with `tests/markdown.mjs`, as
-  Markdown renders them, and test it in `tests/markdown.test.mjs`
-- [x] Point the line numbers of `CONTRACTS.md` that cite `SETUP.md` at the text each entry means
+- [x] Put the reader of a document's fences, headings, sections and tables that the tests share in
+  `tests/markdown.mjs`, and test it in `tests/markdown.test.mjs`. The check of `tests/workflows-document.test.mjs` for
+  a subheading and the test of the form of the commands in `tests/document-links.test.mjs` go on scanning the text
+  themselves (R12)
+- [x] Point the line numbers of `CONTRACTS.md` that cite `SETUP.md` at the text each entry means (R7)
 
 ## Verification
 
