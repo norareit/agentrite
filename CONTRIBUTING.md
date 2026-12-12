@@ -540,9 +540,12 @@ list. Each says what a new harness takes there.
 * **The default orchestrator**, `orchestrator.json`, whose steps each name a harness, a model of it and an effort
 * **The help texts that name harnesses**, in the usage of `agentrite run` in `scripts/agentrite-run.mjs`: a model id
   of each harness, and what `--effort` and `--skip-permissions` give each
-* **The documents**: the sections of `README.md`, `COMMANDS.md`, `ORCHESTRATOR.md`, `SETUP.md` and `SANDBOX.md` that
-  name each harness, the `keywords` of `package.json`, and the text of the `agentrite-roles` pointer package in
-  `pointers/agentrite-roles/`
+* **Its section in `HARNESSES.md`**: its row in the table that opens the document, and its section, with the headings
+  "The files in the project", "Logging in", "Hosts", "Its version in the sandbox", "Running it" and "What is
+  particular to it", in that order, and "Nothing" where the harness has none
+* **The documents**: the sections of `README.md`, `COMMANDS.md`, `ORCHESTRATOR.md`, `SETUP.md`, `SANDBOX.md` and
+  `HARNESSES.md` that name each harness, the `keywords` of `package.json`, and the text of the `agentrite-roles`
+  pointer package in `pointers/agentrite-roles/`
 * **The components diagram**, `diagrams/components.mmd`, which names each harness and the directory of its role
   wrappers. Generate its SVG with `npm run diagrams` and commit both
 * **The tests**. Those of the sandbox that hold a case for each harness go over `HARNESSES`, and a harness added to

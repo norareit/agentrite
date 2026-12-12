@@ -20,17 +20,18 @@ document of the repository, since a row cannot be wrapped and the command leaves
 Each document answers the question its reader brings to it. Before a change to what a document covers, read the parts
 of it the change touches, and keep them true as below:
 
-| Document          | The reader's question                                         | What goes in it                                                                                                                                                     |
-|-------------------|---------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `README.md`       | What is the kit, and how do I start?                          | What the kit is, its components, the quick start, how it works, the map of the documents, "What is here"                                                            |
-| `WORKFLOWS.md`    | Which way of using the kit fits me, and what do I run for it? | The table of the ways, the exceptions to how the ways combine, a section per way with when to use it, what to set up and its steps, and the section of combinations |
-| `COMMANDS.md`     | What does a command take, do and exit with?                   | The table of every command, each command's section with every argument, option and environment variable, and the exit statuses                                      |
-| `CONTRACTS.md`    | Which forms do the pieces of the kit rely on?                 | The entries of the contracts: the form, who writes and relies on it, where it is stated, what breaks, the roles it binds and its test                               |
-| `ORCHESTRATOR.md` | How does the orchestrator take a unit through its roles?      | Its definition, the outcome of a step, how a run ends, what `.orchestrator` holds, where it runs                                                                    |
-| `SETUP.md`        | How do I install, configure and update the kit?               | Installing it, the git hooks, the project's settings, replacing and adding roles, updating                                                                          |
-| `SANDBOX.md`      | How do I run an agent in the sandbox?                         | What a developer does with the sandbox and meets in it, by what they are doing                                                                                      |
-| `CONTRIBUTING.md` | How do I work on the kit itself?                              | This repository's own commands, tests, copy of the kit and sandbox, what it holds besides the package, and what adding a harness takes                              |
-| `ANOMALIES.md`    | Which anomalies were seen, and how often?                     | A section per kind, with its count and a row per occurrence                                                                                                         |
+| Document          | The reader's question                                                     | What goes in it                                                                                                                                                     |
+|-------------------|---------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `README.md`       | What is the kit, and how do I start?                                      | What the kit is, its components, the quick start, how it works, the map of the documents, "What is here"                                                            |
+| `WORKFLOWS.md`    | Which way of using the kit fits me, and what do I run for it?             | The table of the ways, the exceptions to how the ways combine, a section per way with when to use it, what to set up and its steps, and the section of combinations |
+| `COMMANDS.md`     | What does a command take, do and exit with?                               | The table of every command, each command's section with every argument, option and environment variable, and the exit statuses                                      |
+| `CONTRACTS.md`    | Which forms do the pieces of the kit rely on?                             | The entries of the contracts: the form, who writes and relies on it, where it is stated, what breaks, the roles it binds and its test                               |
+| `ORCHESTRATOR.md` | How does the orchestrator take a unit through its roles?                  | Its definition, the outcome of a step, how a run ends, what `.orchestrator` holds, where it runs                                                                    |
+| `SETUP.md`        | How do I install, configure and update the kit?                           | Installing it, the git hooks, the project's settings, replacing and adding roles, updating                                                                          |
+| `SANDBOX.md`      | How do I run an agent in the sandbox?                                     | What a developer does with the sandbox and meets in it, by what they are doing                                                                                      |
+| `HARNESSES.md`    | What do I do to use a harness with the kit, and what is particular to it? | The table of the harnesses, and a section per harness under the same six headings                                                                                   |
+| `CONTRIBUTING.md` | How do I work on the kit itself?                                          | This repository's own commands, tests, copy of the kit and sandbox, what it holds besides the package, and what adding a harness takes                              |
+| `ANOMALIES.md`    | Which anomalies were seen, and how often?                                 | A section per kind, with its count and a row per occurrence                                                                                                         |
 
 They are kept as follows.
 
@@ -48,6 +49,8 @@ They are kept as follows.
 * The documents say what there is and how to use it: what a command, a file or the sandbox does, what a reader
   types, sees, must do or must not do, what is refused and how to recover. The rule on refusals below is the
   exception for `SANDBOX.md`. The why of a change is written in its unit under `changes/` and not in them
+* A unit that adds a harness, or changes what a developer does to use one, the hosts it is admitted or what is
+  particular to it, changes `HARNESSES.md` in the same unit
 * `diagrams/` holds each diagram of the README as its Mermaid source and the SVG generated from it. A unit that
   changes a source generates its SVG with `npm run diagrams` and commits both in the same unit. A unit that changes
   a component or the workflow the diagrams show changes the diagram
