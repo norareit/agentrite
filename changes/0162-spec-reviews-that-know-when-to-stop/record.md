@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: approved
+status: in-progress
 timestamp: 2026-12-12T17:46:05Z
 ---
 
@@ -48,5 +48,7 @@ timestamp: 2026-12-12T17:46:05Z
 - 2026-12-12T20:54:44Z [Claude Code, anthropic/claude-opus-5-5] as the planner, corrected the base the plan compares
   against: the branch is cut from `d14c92ef`, the head of `master`, and not from `3014c310`, the commit of the approval
   that the entry above names. The plan was written on the tree of `d14c92ef`. The status stays `approved`
+- 2026-12-12T20:55:04Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, began the work. The status is
+  `in-progress`
 
 ## Amendments
