@@ -29,6 +29,7 @@ import {
 } from '../scripts/agentrite-outcome.mjs';
 import { orchestrate } from '../scripts/agentrite-orchestrate.mjs';
 import { wrapMarkdown } from '../scripts/agentrite-wrap.mjs';
+import { findingsOfFile, SPEC_REVIEW_KINDS } from '../spec-review-stats.mjs';
 import { observedRuns } from '../startup-context.mjs';
 import { commitPrefix, recordFields } from '../scripts/agentrite-record.mjs';
 import { agentsNamesList, instructionsList } from '../scripts/agentrite-instructions.mjs';
@@ -861,6 +862,34 @@ contract('C26', 'the list of the instruction files that the kit writes is the on
   assert.ok(
     agentsNamesList({ found: true, text: read('templates/project/AGENTS.md') }),
     because('C26', 'the AGENTS.md template names the list the way the checks of init read it'),
+  );
+});
+
+contract('C27', 'the statistics read the label and the kind from the heading the spec-reviewer gives', () => {
+  const heading = exampleEntry('C27', 'roles/spec-reviewer.md', 'Reporting', '### F1. ');
+  for (const part of ['Serious', 'Contradiction']) {
+    assert.ok(heading.includes(part), because('C27', `the heading of the example holds ${part}`));
+  }
+  const otherKinds = SPEC_REVIEW_KINDS.join(', ');
+  for (const grade of ['Serious', 'Minor']) {
+    for (const kind of SPEC_REVIEW_KINDS) {
+      for (const label of [1, 12]) {
+        const finding = heading.replace('F1', `F${label}`).replace('Serious', grade).replace('Contradiction', kind);
+        for (const text of [finding, `${finding}\n\n${otherKinds}`]) {
+          assert.deepEqual(
+            findingsOfFile(text),
+            [{ label, kind }],
+            because('C27', `F${label} of the grade ${grade} is read as ${kind}`),
+          );
+        }
+      }
+    }
+  }
+  assert.ok(read('roles/spec-reviewer.md').includes('`No kind`'), because('C27', 'the role names `No kind`'));
+  assert.deepEqual(
+    findingsOfFile('### F1. Minor. No kind. The text is loose: spec.md, context'),
+    [{ label: 1, kind: 'unlabelled' }],
+    because('C27', 'a finding of `No kind` is read with its label'),
   );
 });
 
