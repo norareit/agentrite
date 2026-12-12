@@ -61,5 +61,13 @@ timestamp: 2026-12-12T10:46:43Z
   `.reviews/0160-copilot-cli-as-a-harness/spec-review-2026-12-12T170851Z-openai-gpt-6.2-sol.md`. Did not independently
   verify authenticated runs, Copilot in the kit’s sandbox, organization seats, Codespaces login, updates, telemetry,
   account sync or the original request beyond the unit documents.
+- 2026-12-12T17:10:39Z [Claude Code, anthropic/claude-fable-5-2] as the specifier, settled the findings of the delta
+  spec review of `d9cb6110` with the human. F5: requirement 18 speaks of a token the developer exported and links
+  GitHub's authentication reference. F6: it says that `remoteExport` set to `false` is the default of a run, which
+  `--sync-session` decides either way. F11: the entry of requirement 21 covers the message of a classic token too, the
+  context records the spec-reviewer's run, and a decision says that the start does not refuse such a token. The human
+  decided besides that the section gives the normal case of what `copilot` does on the host outside the kit and links
+  GitHub's reference, and that a documented exception it leaves out is a limit, as a decision. The human has not decided
+  BTR1 to BTR4. The status is `draft`
 
 ## Amendments

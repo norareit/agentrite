@@ -95,6 +95,10 @@ login, the token given as `COPILOT_GITHUB_TOKEN`:
   one `result` line with the `exitCode` `1` and no `session.error` line. On the host, with a login `copilot` had kept,
   the same token was passed over without a word and the run answered
 
+The spec-reviewer's session ran `copilot` 1.0.125 in a throwaway container with no network, the token a made-up one
+that opens as a classic token does: the run exited `1` with
+`Error: Classic Personal Access Tokens (ghp_) are not supported by Copilot.` and printed no `result` line.
+
 Not checked, and taken from the documentation and the schema alone:
 
 * whether a `session.error` is printed for an error the run recovers from, which requirement 6 does not depend on
@@ -178,29 +182,32 @@ Not checked, and taken from the documentation and the schema alone:
       only where the organization's policy allows the CLI and the developer can make that token on their own account, as
       GitHub documents, and no run checked it. Where both hold, such a licence may send its requests to another host,
       which the developer adds to the project's own allowlist
-    * that on the host the kit gives `copilot` no token, and that a token in `COPILOT_GITHUB_TOKEN`, `GH_TOKEN` or
-      `GITHUB_TOKEN` goes before a login `copilot` has kept, so that a developer unsets or replaces one that is stale,
-      as GitHub documents
+    * that on the host the kit gives `copilot` no token, and that a token the developer exported as
+      `COPILOT_GITHUB_TOKEN`, `GH_TOKEN` or `GITHUB_TOKEN` goes before a login `copilot` has kept, so that a developer
+      unsets or replaces one that is stale, with a link to GitHub's authentication reference for the rest
     * that `copilot` may send a session's history to the developer's GitHub account, where the plan and the policy of
-      the account have it, and that the setting `remoteExport` turns it off, and `--sync-session=off` for one run, as
-      GitHub documents and no run checked
+      the account have it, that the setting `remoteExport` set to `false` turns it off for a run that says nothing else,
+      and that `--sync-session=on` and `--sync-session=off` decide it for one run whatever the setting holds, as GitHub
+      documents and no run checked
     * that the project's `AGENTS.md` is read twice
 19. "Adding a harness" of `CONTRIBUTING.md` says that a harness may read the instruction file of another, as `copilot`
     reads `CLAUDE.md`, and what the contract asks of such a harness
 20. The tests cover `copilot` as the existing tests cover the other harnesses: its module's own readings, its command
     lines, its wrapper as written, recognized and refreshed, the notices of `init` and `refresh` in a project that names
     `copilot` alone and in one that names `claude` too, its headless readings of the lines a run with a login printed, a
-    subagent's lines, a run without a login and a run that prints no `result` line among them, its version read from
+    subagent's lines, a run without a login and a run that prints no `result` line among them, as the run with a classic
+    token is, its version read from
     `GitHub Copilot CLI 1.0.125.`, what `--follow` shows of a run with a message before its last, the token file's
     refusals, the one of a token with a tab or a line break among them, its absence, a file of white space only and one
     of white space only that another user can read, the refusal of each of `copilot`'s own agents as a role's name in a
     project that does not name `copilot`, and the sandbox's cases
     that go over `HARNESSES`, the version chosen and the label among them
 21. "When something goes wrong" of `SANDBOX.md` has an entry for a run of `copilot` in the sandbox that fails with
-    `Error: No authentication information found.` or with
-    `Error: Authentication token found but could not be validated.`. It says what is seen, that the token file is
-    missing, holds nothing but white space or holds a token GitHub does not accept, and that the developer puts a token
-    in the file as the section of `HARNESSES.md` says and starts the sandbox again, and does not sign in as `copilot`'s
+    `Error: No authentication information found.`, with `Error: Authentication token found but could not be validated.`
+    or with `Error: Classic Personal Access Tokens (ghp_) are not supported by Copilot.`. It says what is seen, that the
+    token file is missing, holds nothing but white space, holds a token GitHub does not accept or holds a classic token,
+    and that the developer puts a fine-grained token in the file as the section of `HARNESSES.md` says and starts the
+    sandbox again, and does not sign in as `copilot`'s
     message suggests. The section of `HARNESSES.md` points to the entry and does not describe the failure
 
 ## Decisions
@@ -265,6 +272,12 @@ Not checked, and taken from the documentation and the schema alone:
   white space that another user can read goes on with the line, and the same refusal of a token with a tab or a line
   break inside it
 * **A failed login is described in `SANDBOX.md` alone**, as unit 0161 decided for every failure a reader recovers from
+* **A classic token is not refused at the start.** The start checks the file and not the token, as for Junie. The
+  entry of requirement 21 says what to do
+* **What `copilot` does on the host outside the kit is given by its normal case.** The human decided it. Where the
+  section of `HARNESSES.md` says what `copilot` does that the kit does not control, as which login it takes on the host
+  and whether it sends a session's history, it gives the normal case and links GitHub's reference. An exception GitHub
+  documents that the section leaves out, as the token Codespaces gives, is a limit and no failure of requirement 18
 * **The trailer is left to the check.** `includeCoAuthoredBy` is a setting in `copilot`'s log directory, which the agent
   can write, so the kit does not set it. The check of the sandbox refuses the trailer, and the standards forbid it
 * **The adversary is the agent in the container, as for the sandbox as a whole.** This unit does not defend against a
