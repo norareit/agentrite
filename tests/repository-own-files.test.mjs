@@ -183,7 +183,7 @@ test('the installed release runs the units of this repository with four reviewer
     'agy --model=gemini-4-neon-high',
     'claude --agent reviewer --model=claude-fable-5-2 --effort=high',
     'junie --agent reviewer --model=gpt-6.2-sol --effort=high',
-    'opencode --agent reviewer --model=openai/gpt-6.2-sol#high',
+    'opencode --agent reviewer --model=openai/gpt-6.3-astra#high',
   ];
   const merger = 'claude --agent review-merger --model=claude-sonnet-5-5 --effort=medium';
   const round = [implementer, ...reviewers, merger];
