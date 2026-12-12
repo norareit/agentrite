@@ -196,5 +196,9 @@ timestamp: 2026-12-12T11:07:40Z
   delta review from `a6fa6264`. Returned `S4` and `P4`. The findings are in
   `.reviews/0161-a-document-of-the-harnesses/review-2026-12-12T124432Z-openai-gpt-6.2-sol.md`. The full suite reported
   2898 passes and 37 skips. Did not complete an independent OpenCode login in a scratch home.
+- 2026-12-12T12:44:52Z [OpenCode, openai/gpt-6.2-sol] as the reviewer, reviewed the unit at `c718b4a3` for merging as a
+  delta review from `a6fa6264`. Returned `S4` and `P4`. The findings are in
+  `.reviews/0161-a-document-of-the-harnesses/review-2026-12-12T124451Z-openai-gpt-6.2-sol.md`. Did not verify
+  authenticated harness logins or tests needing Docker.
 
 ## Amendments
