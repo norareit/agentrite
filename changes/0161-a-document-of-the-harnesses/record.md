@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: draft
+status: approved
 timestamp: 2026-12-12T11:07:40Z
 ---
 
@@ -35,5 +35,6 @@ timestamp: 2026-12-12T11:07:40Z
   `6a64682b` as a delta from `3ad34502`. No findings. The review is in
   `.reviews/0161-a-document-of-the-harnesses/spec-review-2026-12-12T114926Z-openai-gpt-6.3-astra.md`. Checked the
   recorded network observations without repeating authenticated harness runs
+- 2026-12-12T11:52:03Z [human] approved the spec. The status is `approved`
 
 ## Amendments
