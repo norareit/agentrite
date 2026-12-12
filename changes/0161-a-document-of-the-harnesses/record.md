@@ -31,5 +31,9 @@ timestamp: 2026-12-12T11:07:40Z
   of the compose template. F4: the human decided that "OpenCode and the host's local providers" stays in `SANDBOX.md`,
   and the list of requirement 4 is complete. F5: the human decided to drop the pointer under "The harnesses" of
   `README.md`, and requirement 8 changes the map and "What is here" alone. The status is `draft`
+- 2026-12-12T11:49:34Z [Codex, openai/gpt-6.3-astra] as the spec-reviewer, reviewed `spec.md` and `record.md` at
+  `6a64682b` as a delta from `3ad34502`. No findings. The review is in
+  `.reviews/0161-a-document-of-the-harnesses/spec-review-2026-12-12T114926Z-openai-gpt-6.3-astra.md`. Checked the
+  recorded network observations without repeating authenticated harness runs
 
 ## Amendments
