@@ -1441,7 +1441,7 @@ const TOKEN_START = (read) => ({
 });
 const NO_TOKEN_NOTE =
   `Junie will not be logged in: there is no token in ${TOKEN_FILE}. ` +
-  'SETUP.md says how to make one and put it there';
+  'HARNESSES.md says how to make one and put it there';
 const junieHost = (read) => junie.sandbox.host(HOME, unread, TOKEN_START(read));
 
 test('Junie is given the token of the file, with the white space around it taken off, as JUNIE_API_KEY', () => {

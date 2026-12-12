@@ -6,7 +6,8 @@ import { headingAnchors, linkFaults, markdownLinks } from './document-links.mjs'
 
 const root = join(import.meta.dirname, '..');
 
-// The documents whose links to one another are judged, R26 of unit 0094 and R16 of unit 0126.
+// The documents whose links to one another are judged, R26 of unit 0094 and R16 of unit 0126, and
+// R12 of unit 0161.
 const DOCUMENTS = [
   'README.md',
   'COMMANDS.md',
@@ -14,6 +15,7 @@ const DOCUMENTS = [
   'SETUP.md',
   'WORKFLOWS.md',
   'SANDBOX.md',
+  'HARNESSES.md',
   'CONTRIBUTING.md',
 ];
 
