@@ -105,5 +105,6 @@ timestamp: 2026-12-12T17:46:05Z
   the test failed. `C2`: C12 of `CONTRACTS.md` names the statistics as a reader of a spec review file. `C3` and `C6`:
   C27 says which headings break the statistics and that the path stands in backticks. At `371e2b94`, `npm test` reports
   3077 passed, 0 failed and 38 skipped, and `npm run check-changes` passes. The status stays `in-progress`
+- 2026-12-12T21:15:25Z [human] decided the proposed decline of `C5`: declined
 
 ## Amendments
