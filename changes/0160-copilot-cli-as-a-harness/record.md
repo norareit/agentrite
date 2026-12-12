@@ -208,5 +208,10 @@ timestamp: 2026-12-12T10:46:43Z
   source reviews `review-2026-12-12T182318Z-openai-gpt-6.2-sol.md`,
   `review-2026-12-12T182340Z-google-gemini-4-neon-high.md`, `review-2026-12-12T182340Z-anthropic-claude-fable-5-2.md`
   and `review-2026-12-12T182551Z-openai-gpt-6.2-sol.md`. Left out no source review
+- 2026-12-12T18:51:35Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, applied findings `C5` and `C6` of
+  the merged review of `deadd1be` in `6c4b774b`, accepted by the definition of the orchestrator: the three tests of the
+  `CLAUDE.md` notices of `refresh` stand under one loop, and the call of `follower` is made as the other calls of its
+  file are. On `6c4b774b`, `npm test` passed 3076 of 3114 tests with 38 skipped. The six checks of the plan that need
+  Docker, the token file and a terminal stay open
 
 ## Amendments
