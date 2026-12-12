@@ -81,5 +81,9 @@ timestamp: 2026-12-12T17:46:05Z
   `.reviews/0162-spec-reviews-that-know-when-to-stop/review-2026-12-12T210752Z-openai-gpt-6.2-sol.md`. `npm test`
   reported 3077 passed and 38 skipped; `npm run check-changes` passed. Did not verify how consistently the harnesses
   follow the changed instructions.
+- 2026-12-12T21:08:46Z [Claude Code, anthropic/claude-fable-5-2] as the reviewer, reviewed the unit at
+  `6492223e2ae593ee0dae50414c45eef69bb847b3` for merging, as a full review. Returned `C1`, `C2` and `C3`. The findings
+  are in `.reviews/0162-spec-reviews-that-know-when-to-stop/review-2026-12-12T210811Z-anthropic-claude-fable-5-2.md`.
+  Did not verify that specs stay smaller, nor how a harness follows the new text of the two roles
 
 ## Amendments
