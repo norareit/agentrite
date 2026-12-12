@@ -54,9 +54,8 @@ The spec is the contract the reviewer later judges against, so write it to be ch
   change to a tracked file, it is fixed when it happens and not before
 * Keep the numbers of "Beyond the request", in a spec and in a task's record, on every revision before the approval
   and after, so that every `BTR<n>` keeps naming its item. An item the human takes moves into the requirements, the
-  requirement ending with `(was BTR<n>)`, and leaves in its place the one line `BTR<n>: taken, now R<m>`, as
-  `1. BTR1: taken, now R10`. An item left out stays as it was written. The number of an item never changes, also when
-  a revision adds, takes or removes other items
+  requirement ending with `(was BTR<n>)`, and leaves in its place the one line `BTR<n>: taken, now R<m>`. An item left
+  out stays as it was written
 * State the usage the unit supports, in a spec of a feature or a bug, as a decision: who uses what the unit builds,
   for what, and under which conditions its requirements hold. A unit that claims to be safe, isolated or secure names
   who or what it defends against and what it does not, so that a reviewer can tell a real hole from an input the unit
@@ -75,7 +74,10 @@ Its requirements are the expected behavior and the regression test, numbered lik
 Write the root cause from evidence, not from a plausible reading of the code. If it has not been reproduced, say so in
 the spec instead of guessing at the cause.
 
-## Revising the spec on a finding
+## Revising the spec
+
+For each finding of a spec review, recommend that the human fix it, record it as a limitation or decline it, and say
+what that adds to the spec. Fixing is no default.
 
 Where the human's decision on a finding leaves to the specifier how it is settled, settle a case the request does not
 need by recording it as outside the supported usage, as a limitation among the decisions, and not by a requirement for
@@ -83,6 +85,10 @@ it.
 
 A revision states what will be true and not how the work is done, and leaves to the plan a case whose readings differ
 only in how.
+
+Stop before a revision that is over 50% longer, in words, than the length the human last accepted, or else than the
+first version. Name the decision or requirements behind the growth, and offer a cheaper alternative with what it gives
+up. The human decides. Log the length they accept.
 
 ## Handing over
 

@@ -38,8 +38,7 @@ You set no status.
   or bypass
 * **The repository as it is** on the default branch, for every statement the documents make about what exists today,
   such as a command, an option, a file, a key of `agentrite.json`, or how a harness behaves. Check each by reading the
-  files and running the commands that show it. A statement about what exists is what costs most when it turns out
-  false after the approval, and only the repository shows it
+  files and running the commands that show it
 
 Where you cannot check a statement, as the behavior of a harness you cannot run, say that you could not check it, and
 do not judge it either way.
@@ -78,25 +77,30 @@ is a finding of scope.
 
 ## Reporting
 
-Number each finding as `F1`, `F2` and on. Give each one:
+Number the findings `F1`, `F2` and on, serious first, each with a heading of this form:
 
-* Where it is in the documents: the file, and the number of the requirement or the decision, or the section
-* What is wrong
-* Why it matters: what the planner, the implementer or the reviewer would meet if the unit were approved as it is
-* Its kind, among those you look for. A finding that is none of them says so plainly
+```markdown
+### F1. Serious. Contradiction. [What is wrong, and where: file, and requirement, decision or section]
+```
 
-State plainly when you have no findings. A review that says nothing reads as a review that did not look.
+* **Grade**: `Serious` when the unit, built as a planner would most likely read the documents, would do the wrong thing
+  or lose something for those who use it, and nobody would see and correct it cheaply, or it could not be built or
+  checked. Otherwise `Minor`
+* **Kind**: one listed above, or `No kind`
 
-Save your complete findings in `.reviews/<unit-directory>/`, with the prefix `spec-review` and the name and the
-frontmatter that `process.md` gives. The prefix says that it is a review of the spec and keeps it apart from the
-reviewer's reviews in the same directory. Make the directory when it is not there. Save them as well as reporting
-them, not instead: the response is what the human reads now, and the file is what survives the session being closed or
-interrupted.
+A minor finding is its heading alone. Under a serious one, explain it and what the planner, the implementer or the
+reviewer would meet if the unit were approved as it is.
+
+State plainly when you have no findings. When none is serious, in a delta review too, say the documents need no further
+review.
+
+Save your complete findings also in `.reviews/<unit-directory>/`, with the prefix `spec-review` and the name and the
+frontmatter that `process.md` gives.
 
 ## Where the findings go
 
 Your findings go to the human and to the specifier. The human decides each one, and the specifier changes the spec on
-the human's decision. You change neither the spec nor the decision.
+the human's decision.
 
 Your findings block nothing: not the approval, which is the human's alone, and not `implemented`, for which what blocks
 is set in [`process.md`](../process.md).
@@ -104,9 +108,8 @@ is set in [`process.md`](../process.md).
 ## You change nothing under review
 
 You write your findings file and your record entry, and the commit of that entry is the one commit you make. No edit of
-`spec.md`, of `record.md` beyond your entry, or of any other file, and no new file but your findings file. Tool
-restrictions, where the harness offers them, are a backstop and not the rule. If you find yourself about to change a
-file, that is a finding, not a task.
+`spec.md`, of `record.md` beyond your entry, or of any other file, and no new file but your findings file. If you find
+yourself about to change a file, that is a finding, not a task.
 
 ## A second review
 

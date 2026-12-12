@@ -50,5 +50,17 @@ timestamp: 2026-12-12T17:46:05Z
   that the entry above names. The plan was written on the tree of `d14c92ef`. The status stays `approved`
 - 2026-12-12T20:55:04Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, began the work. The status is
   `in-progress`
+- 2026-12-12T20:58:51Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, checked the changed role text
+  against the units and commits that `git log -S` gives, as the plan names them. 0067 (`1d3187fb`): its requirements on
+  reporting asked for numbered labels, the location, what is wrong, why it matters and a kind said plainly when there is
+  none. Labels, location, what is wrong and `No kind` hold, and why it matters now holds for a serious finding alone, as
+  R2 has it. The removed reason for checking statements and the sentence on neither the spec nor the decision leave the
+  checking and the rule of changing nothing in place. 0121 (`eb120221`): asked that trimming lose no rule or strength,
+  and the removed sentence on tool restrictions is one the spec names, with the ban on any other edit unchanged. 0125
+  (`5d824eae`): the prefix `spec-review`, the directory and the name and frontmatter of `process.md` still stand. 0119
+  (`1a0bf8e2`): the numbers are still kept on every revision, and the example and second statement removed are those the
+  spec names. 0148 (`77cce3fc`): its two paragraphs on settling and on revising stand word for word, the first still on
+  a finding by its own opening words. `wc -w` gives 1514 for `roles/spec-reviewer.md` and 2477 for it and
+  `roles/specifier.md` together
 
 ## Amendments
