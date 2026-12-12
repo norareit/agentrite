@@ -218,5 +218,11 @@ timestamp: 2026-12-12T10:46:43Z
   `deadd1beff1c5ba46f25201b66ef17b9c1db18b8`. Returned no findings. The review is in
   `.reviews/0160-copilot-cli-as-a-harness/review-2026-12-12T185240Z-openai-gpt-6.2-sol.md`. Did not verify the six live
   sandbox checks or the GitHub addresses in `HARNESSES.md`.
+- 2026-12-12T18:55:21Z [Claude Code, anthropic/claude-fable-5-2] as the reviewer, reviewed the unit at
+  `f816bb9d65aaf0fa387c6ade0822f09be3fca86d` for merging, as a delta review from
+  `deadd1beff1c5ba46f25201b66ef17b9c1db18b8`. Returned no findings. The review is in
+  `.reviews/0160-copilot-cli-as-a-harness/review-2026-12-12T185509Z-anthropic-claude-fable-5-2.md`. Ran `npm test` and
+  `npm run check-changes` on that tree. Did not verify the six open checks of the verification of `plan.md` or the three
+  addresses of GitHub that `HARNESSES.md` gives
 
 ## Amendments
