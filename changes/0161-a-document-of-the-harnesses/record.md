@@ -219,5 +219,11 @@ timestamp: 2026-12-12T11:07:40Z
   with `## ` outside fenced code, in the forms the repository's documents are written in, and that a form outside them
   is not a failure of requirement 12. No requirement changed, and nothing outside the unit's directory. `S4` is to be
   judged against that decision at the next review. The status is `in-progress`
+- 2026-12-12T16:27:37Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, for the merged review of c718b4a3:
+  `S4` is settled by the decision 'What the tests take for a section' of spec.md at 1851da79, and no test was changed
+  for it. accepted by the definition of the orchestrator `P4` and `P5`, and applied both in plan.md at 363b211b: its
+  task now claims only what tests/markdown.mjs reads and names the two checks that scan the text themselves, and the two
+  tasks from the reviews end with their requirements. No test or code changed, and no decline is proposed. On 363b211b
+  `npm test` gives 2898 pass, 0 fail, 37 skip, and `npm run check-changes` exits 0
 
 ## Amendments
