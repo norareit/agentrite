@@ -85,12 +85,21 @@ in the second and third, refused all but two:
   `COPILOT_TELEMETRY_DISABLED=true` a run asked for the first two and `exp.individual.githubcopilot.com` alone, and
   worked with that one refused. No run was made with a licence of an organization
 
+After the human made the token and put it in the file, two more runs were made in a throwaway container with no other
+login, the token given as `COPILOT_GITHUB_TOKEN`:
+
+* **A token of the file.** A fine-grained token of the human's personal account with the permission "Copilot Requests"
+  alone answered a prompt and exited `0`
+* **A token GitHub does not accept.** A run exited `1` with
+  `Error: Authentication token found but could not be validated.` and GitHub's `Bad credentials` on stderr, and printed
+  one `result` line with the `exitCode` `1` and no `session.error` line. On the host, with a login `copilot` had kept,
+  the same token was passed over without a word and the run answered
+
 Not checked, and taken from the documentation and the schema alone:
 
-* that a token of the file reaches a run as `COPILOT_GITHUB_TOKEN`, which the human checks once the token is made,
-  before the approval
 * whether a `session.error` is printed for an error the run recovers from, which requirement 6 does not depend on
 * what `copilot` does with a custom agent of the name of one of its own, which requirement 2 refuses whatever it does
+* a run with a licence of an organization
 
 ## Requirements
 
@@ -155,10 +164,12 @@ Not checked, and taken from the documentation and the schema alone:
     the root holds no `.github/agents/`
 18. The places of "Adding a harness" outside the module name Copilot CLI where they name each harness, as requirement 18
     of unit 0129 lists them, and the module is in `files` of `package.json` and in the test of the package's files.
-    `SETUP.md` says how to make the token, a fine-grained personal access token with the permission "Copilot Requests"
-    and no other, what the token file holds and where to put it, and that a session of `copilot` sends its history to
-    the developer's GitHub account unless `remoteExport` is off. `SANDBOX.md` names the token file in "Where things are
-    kept on the host", `copilot`'s log directory and its hosts
+    `HARNESSES.md` has a section for Copilot CLI, with the headings of the other sections. It says how to make the
+    token, a fine-grained personal access token with the permission "Copilot Requests" and no other, what the token file
+    holds and where to put it, the two hosts and that a licence of an organization may need another, that on the host a
+    token GitHub does not accept is passed over for a login `copilot` has kept, that a session of `copilot` sends its
+    history to the developer's GitHub account unless `remoteExport` is off, and that the project's `AGENTS.md` is read
+    twice. `SANDBOX.md` names the token file and `copilot`'s log directory in "Where things are kept on the host"
 19. "Adding a harness" of `CONTRIBUTING.md` says that a harness may read the instruction file of another, as `copilot`
     reads `CLAUDE.md`, and what the contract asks of such a harness
 20. The tests cover `copilot` as the existing tests cover the other harnesses: its module's own readings, its command
@@ -175,6 +186,8 @@ Not checked, and taken from the documentation and the schema alone:
   roles in sessions of `copilot` on the host and in the sandbox, and the orchestrator's steps on it headless. The
   requirements hold for `copilot` on `github.com`, logged in on the host however the developer chose, and in the sandbox
   through the token file
+* **Built after 0161.** The human decided that unit `0161-a-document-of-the-harnesses` is built first, so that what a
+  developer does to use `copilot` is written once, in its section of `HARNESSES.md`
 * **Installed from npm.** The package holds the vendor's own binary for the platform at an exact version, so the
   contract's member for npm serves as it is, and the version follows the host as unit
   `0027-harness-versions-follow-the-host` decided. The vendor's installer was rejected: it would need a script of the

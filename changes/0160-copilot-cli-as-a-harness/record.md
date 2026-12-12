@@ -29,5 +29,11 @@ timestamp: 2026-12-12T10:46:43Z
   seen and no host of another licence, and the decisions record the two hosts, the second reading of `AGENTS.md` as a
   limit and the human's choices. The token file with `COPILOT_GITHUB_TOKEN` is not checked yet. The human has not
   decided BTR1 to BTR4. The status is `draft`
+- 2026-12-12T11:17:37Z [Claude Code, anthropic/claude-fable-5-2] as the specifier, after the human made the token and
+  put it in the file, made two runs in a throwaway container with no other login: one with the token of the file, which
+  answered, and one with a token GitHub does not accept, which exited `1` with its message on stderr. The human decided
+  that unit 0161 is built first. Revised `spec.md`: the context gives the two runs and that a kept login on the host
+  passes over a token GitHub does not accept, requirement 18 asks for Copilot CLI's section of `HARNESSES.md` in place
+  of text in `SETUP.md`, and a decision records the order. The human has not decided BTR1 to BTR4. The status is `draft`
 
 ## Amendments
