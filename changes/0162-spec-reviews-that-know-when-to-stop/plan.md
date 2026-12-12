@@ -143,9 +143,9 @@ since neither `description` does. `CHANGELOG.md` is written at the release.
   wrong, why it matters and the kind of each finding, which R2 changes for a minor one. Log the two counts of `wc -w` in
   the same entry (R6)
 
-- [ ] In the test of C27, nest no deeper than two levels, say in each message which text was read, and make the
+- [x] In the test of C27, nest no deeper than two levels, say in each message which text was read, and make the
   `No kind` heading from the one of the role (review findings `C1` and `C4`)
-- [ ] In `CONTRACTS.md`, have C12 name the statistics as a reader of a spec review file, and C27 say which headings
+- [x] In `CONTRACTS.md`, have C12 name the statistics as a reader of a spec review file, and C27 say which headings
   break the statistics and that the path stands in backticks (review findings `C2`, `C3` and `C6`)
 
 ## Verification

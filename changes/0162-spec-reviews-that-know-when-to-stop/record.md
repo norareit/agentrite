@@ -99,5 +99,11 @@ timestamp: 2026-12-12T17:46:05Z
   heading of a finding holds what is wrong, which for a missing decision is where its readings and what differs between
   them go, so a minor one can name both and still be its heading alone. Words in the role to say so have no room under
   R6, and a decision or a limitation is the spec's to record
+- 2026-12-12T21:11:49Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, applied the accepted findings.
+  `C1`: the test of C27 nests two loops at most, and its messages say which text was read. `C4`: its `No kind` heading
+  is made from the one of the role, and with a kind named in that heading's placeholder, in a run that was then undone,
+  the test failed. `C2`: C12 of `CONTRACTS.md` names the statistics as a reader of a spec review file. `C3` and `C6`:
+  C27 says which headings break the statistics and that the path stands in backticks. At `371e2b94`, `npm test` reports
+  3077 passed, 0 failed and 38 skipped, and `npm run check-changes` passes. The status stays `in-progress`
 
 ## Amendments
