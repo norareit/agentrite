@@ -19,5 +19,15 @@ timestamp: 2026-12-12T10:46:43Z
   was made, and the spec lists what is checked with a licence before the approval. Wrote `spec.md`, with a token file as
   for Junie, `CLAUDE.md` as the instruction file and the install from npm as the specifier's choices, which the human
   has not decided. The status is `draft`
+- 2026-12-12T11:00:51Z [Claude Code, anthropic/claude-fable-5-2] as the specifier, after the human took a licence of a
+  personal account and installed `copilot` 1.0.125 on the host, made three headless runs there in a project made for it,
+  through a proxy that logged the hosts asked for: a run as a custom agent with imports in `CLAUDE.md` and a shell
+  command, a resumed run with all hosts but `api.github.com` and `api.individual.githubcopilot.com` refused, and a run
+  with a subagent and client telemetry off. The human decided the token file, `CLAUDE.md` as the instruction file, and
+  that the allowlist admits only hosts a run was seen to need. Revised `spec.md`: the context gives what the runs
+  showed, requirement 5 tells the main agent's lines from a subagent's by `agentId`, requirement 13 admits the two hosts
+  seen and no host of another licence, and the decisions record the two hosts, the second reading of `AGENTS.md` as a
+  limit and the human's choices. The token file with `COPILOT_GITHUB_TOKEN` is not checked yet. The human has not
+  decided BTR1 to BTR4. The status is `draft`
 
 ## Amendments

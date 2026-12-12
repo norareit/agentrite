@@ -63,16 +63,34 @@ agents, custom instructions, hooks and the allowlist.
 * **Commits.** By default it tells the agent to add a `Co-authored-by` trailer to a commit, which its setting
   `includeCoAuthoredBy` turns off
 
-No run with a login was made. What follows is taken from the documentation and the schema alone, and is checked with a
-licence before the human approves the unit:
+After the human took a licence of a personal account and installed `copilot` 1.0.125 on the host, the specifier's
+session made three headless runs there, in a project made for it, through a proxy that logged every host asked for and,
+in the second and third, refused all but two:
 
-* that a run reads the kit's instructions through the imports of `CLAUDE.md`, and what the paths are relative to
-* the lines a headless run prints: which `assistant.message` is the final response, how a subagent's lines differ from
-  the main agent's, and whether a `session.error` is printed for an error the run recovers from
-* that `--session-id` and `--resume` take a session across two runs
-* that a token of the file reaches a run as `COPILOT_GITHUB_TOKEN`, with a licence that an organization gives
-* the hosts a run contacts, and that it works with the others blocked
-* that a custom agent of the name of one of its own is not usable
+* **Instructions.** A run read `CLAUDE.md`, the file it imports with `@kit/process.md`, and the file that one imports
+  with `@nested.md`, beside it in `kit/`: a path is relative to the file that names it. It read `AGENTS.md` twice, as a
+  source of its own and through the import of `CLAUDE.md`, and said so
+* **Agents.** `--agent=reviewer` started the run as the agent of `.github/agents/reviewer.agent.md`, with every tool, in
+  a folder that was not trusted
+* **Sessions.** The run took the id given with `--session-id=<uuid>`, and its `session.start` and `result` lines named
+  it. A second run with `--resume=<id>` knew the first one's reply
+* **Lines.** A turn that calls a tool prints an `assistant.message` with an empty `content`, and the last
+  `assistant.message` holds the reply. A line of a subagent, its `assistant.message` and `tool.execution_start` among
+  them, has an `agentId` beside its `type`, and a line of the main agent has none. A subagent's start is a
+  `tool.execution_start` of the tool `task` and then a `subagent.started` with its `agentName`. A shell command is a
+  `tool.execution_start` of the tool `bash` with the command as `command` of its `arguments`
+* **Hosts.** A run with nothing blocked asked for `api.github.com`, `api.individual.githubcopilot.com`,
+  `cafe.github.com`, `exp.individual.githubcopilot.com` and `telemetry.individual.githubcopilot.com`. A run with all but
+  the first two refused exited `0` with its reply, in 16 seconds where the others took 3 to 5. With
+  `COPILOT_TELEMETRY_DISABLED=true` a run asked for the first two and `exp.individual.githubcopilot.com` alone, and
+  worked with that one refused. No run was made with a licence of an organization
+
+Not checked, and taken from the documentation and the schema alone:
+
+* that a token of the file reaches a run as `COPILOT_GITHUB_TOKEN`, which the human checks once the token is made,
+  before the approval
+* whether a `session.error` is printed for an error the run recovers from, which requirement 6 does not depend on
+* what `copilot` does with a custom agent of the name of one of its own, which requirement 2 refuses whatever it does
 
 ## Requirements
 
@@ -94,10 +112,10 @@ licence before the human approves the unit:
    `--allow-all`, in a session and in a headless run alike
 5. A step of the orchestrator runs `copilot` headless with `--output-format json`, which the step gives after `--`, as
    it gives the other harnesses' output options. A new run is given its session as `--session-id=<uuid>`, with an id the
-   kit makes, and a later run of the same session continues it with `--resume=<id>`, as for Claude Code. The final
-   response is the `content` of the last `assistant.message` line of the main agent whose `content` is not empty. A run
-   that prints no such line gives no final response, and the step is judged by its exit status, as for the other
-   harnesses
+   kit makes, and a later run of the same session continues it with `--resume=<id>`, as for Claude Code. A line of a
+   subagent has an `agentId` beside its `type`, and a line of the main agent has none. The final response is the
+   `content` of the last `assistant.message` line without an `agentId` whose `content` is not empty. A run that prints
+   no such line gives no final response, and the step is judged by its exit status, as for the other harnesses
 6. The errors of a step of the orchestrator on `copilot` are the `message` of each `session.error` line, in the order
    printed, when the `exitCode` of the `result` line is not `0` or the run prints no `result` line. A run whose `result`
    line has the `exitCode` `0` has none
@@ -122,9 +140,9 @@ licence before the human approves the unit:
     gives for Junie's, naming this file. A start without the file, or with one that holds nothing but white space, goes
     on, and prints a line that Copilot CLI will not be logged in and where the file belongs. A token `copilot` does not
     accept is not checked at the start, and the first run fails with `copilot`'s own message
-13. The allowlist admits, for `copilot`, in a project that names it, `api.github.com`, `api.githubcopilot.com`,
-    `api.individual.githubcopilot.com`, `api.business.githubcopilot.com` and `api.enterprise.githubcopilot.com`, each
-    with its reason. It admits neither `github.com` nor a host of telemetry for it
+13. The allowlist admits, for `copilot`, in a project that names it, `api.github.com` and
+    `api.individual.githubcopilot.com`, each with its reason, and no other host. `SANDBOX.md` says that a licence of an
+    organization may send its requests to another host, which the developer adds to the project's own allowlist
 14. With `"bell": true`, `copilot` in the sandbox rings the bell through the sandbox's bell script when its main agent
     finishes a turn and when it asks for a permission
 15. The sandbox's check of a commit message's trailers is as before this unit. It refuses `Co-Authored-By` in any case
@@ -161,12 +179,15 @@ licence before the human approves the unit:
   contract's member for npm serves as it is, and the version follows the host as unit
   `0027-harness-versions-follow-the-host` decided. The vendor's installer was rejected: it would need a script of the
   kit's as Junie's does, for the same binary
-* **`CLAUDE.md` is the instruction file.** `init` writes `CLAUDE.md` into every project, and `copilot` reads it and its
-  imports. A file of `copilot`'s own, as `.github/copilot-instructions.md`, was rejected: `copilot` would read the kit's
-  instructions twice, about 4,500 tokens more in every run, and GitHub's cloud agent and code review read that file too,
-  on a checkout that holds no `node_modules`. The cost is that the file's title and first lines name Claude Code, which
-  `copilot` reads as text. Should the check with a licence show that the imports are not read, this decision is taken
-  again before the approval
+* **`CLAUDE.md` is the instruction file.** The human chose it. `init` writes `CLAUDE.md` into every project, and a run
+  of `copilot` was seen to read it and its imports. A file of `copilot`'s own, as `.github/copilot-instructions.md`, was
+  rejected: `copilot` would read the kit's instructions twice, about 4,500 tokens more in every run, and GitHub's cloud
+  agent and code review read that file too, on a checkout that holds no `node_modules`. The cost is that the file's
+  title and first lines name Claude Code, which `copilot` reads as text
+* **The project's `AGENTS.md` is read twice, as a limit.** `copilot` reads `AGENTS.md` itself and again through the
+  import of `CLAUDE.md`, and the run seen said so. Taking the import out of `CLAUDE.md` would take the project's
+  instructions from Claude Code, and `copilot` has no option that leaves out one source. The cost is the size of the
+  project's `AGENTS.md` once more in every run
 * **A role through `--agent`.** A custom agent without `tools` has every tool, so a run that starts as a role loses
   nothing, as with Claude Code and Junie, and unlike Antigravity CLI
 * **`copilot`'s own agents are refused everywhere**, as the kit refuses the own agents of every harness, so that a
@@ -175,15 +196,21 @@ licence before the human approves the unit:
 * **The wrappers are also agents on GitHub.** GitHub's cloud agent reads `.github/agents/` of a repository on
   `github.com`, so a project there offers the roles as custom agents on the web, where the role files are in the
   checkout and the kit's package is not. The kit does not prevent it, as a limit
-* **One token for all projects, in a file of the developer's, as for Junie.** A login inside the sandbox was rejected:
+* **One token for all projects, in a file of the developer's, as for Junie.** The human chose it. A login inside the
+  sandbox was rejected:
   its code is entered at `github.com`, and `copilot` reaches that page's service from the container, so the allowlist
   would admit `github.com` to the agent of every project that names `copilot`. It would also keep a token of the scope
   of the Copilot CLI app in the project's log directory, where a token that can make Copilot requests and nothing else
   is enough. `copilot` takes the token from its environment, so the agent of a run can read it, as the agent of a run
   can read the login of any harness of its project
-* **`api.github.com` is admitted, as a limit.** `copilot` exchanges its token there, so the agent of a project that
-  names `copilot` reaches GitHub's API, with the token of the file, which can make Copilot requests alone, and without a
-  token for what GitHub gives anyone
+* **`api.github.com` is admitted, as a limit.** Every run contacts it, so the agent of a project that names `copilot`
+  reaches GitHub's API, with the token of the file, which can make Copilot requests alone, and without a token for what
+  GitHub gives anyone
+* **Only the hosts that were seen.** The human decided that the allowlist admits no host on a guess. The runs were made
+  with a licence of a personal account, whose model requests go to `api.individual.githubcopilot.com`. GitHub's
+  documentation names hosts under `business.githubcopilot.com` and `enterprise.githubcopilot.com` for the other
+  licences, which nobody saw a run contact, so the kit does not admit them. A developer with such a licence adds the
+  host their run asks for to the `ALLOWLIST` of the project's own compose file, as a limit, and `SANDBOX.md` says so
 * **The kit trusts no folder.** A headless run in a folder that is not trusted reads the instructions and the agents,
   and skips only the folder's MCP servers and hooks, which the kit does not use. A session asks once and remembers the
   answer in the log directory. On the host, trusting a project is the developer's
@@ -214,8 +241,10 @@ licence before the human approves the unit:
 
 1. **No client telemetry in a run the kit starts.** Every run of `copilot` the kit starts, on the host and in the
    sandbox, passes `--disable-client-telemetry`, as every run of Junie shares no anonymous statistics. It costs an
-   option and a test. Without it, `copilot` sends its client telemetry as the developer's own settings say, and the
-   allowlist blocks its hosts in the sandbox anyway
+   option and a test. Without it, `copilot` sends its client telemetry as the developer's own settings say, and in the
+   sandbox each run asks for `cafe.github.com` and `telemetry.individual.githubcopilot.com`, which the allowlist does
+   not admit. The one run seen with them blocked took 16 seconds where the others took 3 to 5, which one run does not
+   explain
 2. **No history sent to the account from a run the kit starts.** Every run of `copilot` the kit starts passes
    `--sync-session=off`, so that the session's history is not exported to the developer's GitHub account. It costs an
    option and a test. Without it, `SETUP.md` names the setting, by requirement 18, and the developer turns it off
