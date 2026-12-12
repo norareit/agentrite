@@ -42,6 +42,8 @@ import {
   opencodeVerdict,
 } from '../scripts/harnesses/opencode.mjs';
 
+const CLAUDE_READERS = ['Claude Code'];
+
 const PROCESS = 'node_modules/agentrite/process.md';
 const STANDARDS = 'node_modules/agentrite/standards.md';
 const HOUSE = 'docs/house-standards.md';
@@ -435,36 +437,43 @@ test("OpenCode's init adds the notice of the kit's standards listed beside the p
 
 test("Claude Code's init writes nothing and judges a CLAUDE.md that exists", () => {
   assert.equal(claude.instructions.file, 'CLAUDE.md');
-  assert.deepEqual(claude.instructions.init(MISSING, STANDARDS), { content: undefined, line: undefined, notices: [] });
-  assert.deepEqual(claude.instructions.init(found(`${LINES.join('\n')}\n`), STANDARDS), {
+  const silent = { content: undefined, line: undefined, notices: [] };
+  assert.deepEqual(claude.instructions.init(MISSING, STANDARDS, CLAUDE_READERS), silent);
+  assert.deepEqual(claude.instructions.init(found(`${LINES.join('\n')}\n`), STANDARDS, CLAUDE_READERS), {
     content: undefined,
     line: undefined,
     notices: [],
   });
-  assert.deepEqual(claude.instructions.init(found('@AGENTS.md\n'), STANDARDS), {
+  assert.deepEqual(claude.instructions.init(found('@AGENTS.md\n'), STANDARDS, CLAUDE_READERS), {
     content: undefined,
     line: undefined,
-    notices: [claudeInitNotice(LINES.slice(0, 2))],
+    notices: [claudeInitNotice(LINES.slice(0, 2), CLAUDE_READERS)],
   });
-  assert.deepEqual(claude.instructions.init(UNREADABLE, STANDARDS).notices, [claudeInitNotice(LINES)]);
+  assert.deepEqual(claude.instructions.init(UNREADABLE, STANDARDS, CLAUDE_READERS).notices, [
+    claudeInitNotice(LINES, CLAUDE_READERS),
+  ]);
   const both = found(`@${PROCESS}\n@${HOUSE}\n@${STANDARDS}\n@AGENTS.md\n`);
-  assert.deepEqual(claude.instructions.init(both, HOUSE), {
+  assert.deepEqual(claude.instructions.init(both, HOUSE, CLAUDE_READERS), {
     content: undefined,
     line: undefined,
-    notices: [claudeKitStandardsNotice(HOUSE)],
+    notices: [claudeKitStandardsNotice(HOUSE, CLAUDE_READERS)],
   });
 });
 
 // R1, R5: what refresh says of the instruction file of each harness
 
 test("Claude Code's refresh names a CLAUDE.md that is missing, lacks lines or imports the kit's standards", () => {
-  assert.deepEqual(claude.instructions.refresh(found(`${LINES.join('\n')}\n`), STANDARDS), []);
-  assert.deepEqual(claude.instructions.refresh(MISSING, STANDARDS), [claudeRefreshNotice(true, LINES)]);
-  assert.deepEqual(claude.instructions.refresh(found('@AGENTS.md\n'), STANDARDS), [
-    claudeRefreshNotice(false, LINES.slice(0, 2)),
+  assert.deepEqual(claude.instructions.refresh(found(`${LINES.join('\n')}\n`), STANDARDS, CLAUDE_READERS), []);
+  assert.deepEqual(claude.instructions.refresh(MISSING, STANDARDS, CLAUDE_READERS), [
+    claudeRefreshNotice(true, LINES, CLAUDE_READERS),
+  ]);
+  assert.deepEqual(claude.instructions.refresh(found('@AGENTS.md\n'), STANDARDS, CLAUDE_READERS), [
+    claudeRefreshNotice(false, LINES.slice(0, 2), CLAUDE_READERS),
   ]);
   const both = found(`@${PROCESS}\n@${HOUSE}\n@${STANDARDS}\n@AGENTS.md\n`);
-  assert.deepEqual(claude.instructions.refresh(both, HOUSE), [claudeKitStandardsNotice(HOUSE)]);
+  assert.deepEqual(claude.instructions.refresh(both, HOUSE, CLAUDE_READERS), [
+    claudeKitStandardsNotice(HOUSE, CLAUDE_READERS),
+  ]);
 });
 
 test("OpenCode's refresh names an opencode.json that does not load the instructions or lists the kit standards", () => {

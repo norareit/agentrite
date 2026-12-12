@@ -33,6 +33,8 @@ import { withoutGitEnvironmentConfiguration } from './git-environment.mjs';
 import { installKit, KIT_ROLES, KIT_SETTINGS, kitSettingsText } from './installed-kit.mjs';
 import { temporaryDirectory } from './temporary-directory.mjs';
 
+const CLAUDE_READERS = ['Claude Code'];
+
 const TEMPLATE = readFileSync(new URL('../templates/project/agentrite.json', import.meta.url), 'utf-8');
 const SHIM_TEMPLATE = readFileSync(new URL('../templates/project/sandbox.sh', import.meta.url), 'utf-8');
 // The shim of a project with the process, and that of a sandbox-only project, as unit 0095 has them.
@@ -822,12 +824,12 @@ test(
   'refresh with claude notices a CLAUDE.md that is missing or lacks a line, after the lines of the files',
   (testContext) => {
     const cases = [
-      [undefined, claudeRefreshNotice(true, LINES)],
-      [`${STANDARDS_IMPORT}\n@AGENTS.md\n`, claudeRefreshNotice(false, [IMPORT])],
-      ['@AGENTS.md\n', claudeRefreshNotice(false, [IMPORT, STANDARDS_IMPORT])],
+      [undefined, claudeRefreshNotice(true, LINES, CLAUDE_READERS)],
+      [`${STANDARDS_IMPORT}\n@AGENTS.md\n`, claudeRefreshNotice(false, [IMPORT], CLAUDE_READERS)],
+      ['@AGENTS.md\n', claudeRefreshNotice(false, [IMPORT, STANDARDS_IMPORT], CLAUDE_READERS)],
       // The CLAUDE.md of the last release, which loads process.md alone.
-      [`# Ours\n\n${IMPORT}\n@AGENTS.md\n`, claudeRefreshNotice(false, [STANDARDS_IMPORT])],
-      ['our own\n', claudeRefreshNotice(false, LINES)],
+      [`# Ours\n\n${IMPORT}\n@AGENTS.md\n`, claudeRefreshNotice(false, [STANDARDS_IMPORT], CLAUDE_READERS)],
+      ['our own\n', claudeRefreshNotice(false, LINES, CLAUDE_READERS)],
     ];
     for (const [claude, notice] of cases) {
       const result = refreshWith(testContext, ['claude'], { claude });
@@ -888,7 +890,7 @@ test(
 
 test('refresh with both harnesses prints the notice of CLAUDE.md and then that of opencode.json', (testContext) => {
   const result = refreshWith(testContext, ['claude', 'opencode'], { claude: undefined, opencode: undefined });
-  const claude = claudeRefreshNotice(true, LINES);
+  const claude = claudeRefreshNotice(true, LINES, CLAUDE_READERS);
   const opencode = opencodeRefreshNotice('it is missing', [PROCESS, STANDARDS]);
   assert.equal(noticesOf(result), withNoRepository(`${claude}\n\n${opencode}\n`));
 });
@@ -1137,7 +1139,7 @@ test(
     assert.equal(result.status, 0, result.stderr);
     assert.equal(
       noticesOf(result),
-      withNoRepository(`${claudeKitStandardsNotice(HOUSE)}\n\n${opencodeKitStandardsNotice(HOUSE)}\n`),
+      withNoRepository(`${claudeKitStandardsNotice(HOUSE, CLAUDE_READERS)}\n\n${opencodeKitStandardsNotice(HOUSE)}\n`),
     );
     assert.equal(made.read('CLAUDE.md'), claude);
     assert.equal(made.read('opencode.json'), opencode);

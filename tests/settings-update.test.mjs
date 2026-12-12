@@ -24,6 +24,8 @@ import { fakeHost, installKitPackage } from './wrapper-fixture.mjs';
 import { withoutGitEnvironmentConfiguration } from './git-environment.mjs';
 import { temporaryDirectory } from './temporary-directory.mjs';
 
+const CLAUDE_READERS = ['Claude Code'];
+
 const kit = join(import.meta.dirname, '..');
 const agentrite = join(kit, 'scripts', 'agentrite.mjs');
 const checker = join(kit, 'scripts', 'check-changes.mjs');
@@ -143,7 +145,7 @@ test('a project with the wrappers, the sandbox and no agentrite.json gets one in
   // A project set up before the release that loads the kit's instructions has neither file that loads them, nor an
   // AGENTS.md that names the list, and is told so.
   const paths = ['node_modules/agentrite/process.md', 'node_modules/agentrite/standards.md'];
-  const claude = claudeRefreshNotice(true, [...paths.map((path) => `@${path}`), '@AGENTS.md']);
+  const claude = claudeRefreshNotice(true, [...paths.map((path) => `@${path}`), '@AGENTS.md'], CLAUDE_READERS);
   const opencode = opencodeRefreshNotice('it is missing', paths);
   const agents = agentsListNotice(true);
   assert.ok(refreshed.stdout.endsWith(`\n\n${claude}\n\n${opencode}\n\n${agents}\n`), refreshed.stdout);

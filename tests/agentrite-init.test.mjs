@@ -40,6 +40,8 @@ import { withoutGitEnvironmentConfiguration } from './git-environment.mjs';
 import { installKit, KIT_ROLES, KIT_SETTINGS, kitSettingsText } from './installed-kit.mjs';
 import { temporaryDirectory } from './temporary-directory.mjs';
 
+const CLAUDE_READERS = ['Claude Code'];
+
 const TEMPLATE_PATHS = ['AGENTS.md', 'CLAUDE.md', 'sandbox.sh', 'sandbox/compose.project.yml'];
 const templates = Object.fromEntries(
   TEMPLATE_PATHS.map((path) => [
@@ -57,7 +59,7 @@ const PROCESS = 'node_modules/agentrite/process.md';
 const STANDARDS = 'node_modules/agentrite/standards.md';
 const LIST = '.agentrite/instructions.md';
 // The notice of init for a CLAUDE.md that holds none of the lines.
-const CLAUDE_NOTICE = claudeInitNotice([`@${PROCESS}`, `@${STANDARDS}`, '@AGENTS.md']);
+const CLAUDE_NOTICE = claudeInitNotice([`@${PROCESS}`, `@${STANDARDS}`, '@AGENTS.md'], CLAUDE_READERS);
 // The opencode.json of R3 of unit 0048, R18 of unit 0052 and task 0063, byte for byte.
 const OPENCODE =
   `{\n  "$schema": "https://opencode.ai/config.json",\n` +
@@ -1573,8 +1575,8 @@ test('init claude neither reads, writes nor names opencode.json, whatever is at 
 test('init claude notices an existing CLAUDE.md only for the lines it lacks', (testContext) => {
   const cases = [
     ['our own\n', CLAUDE_NOTICE],
-    ['# Ours\n\n@AGENTS.md\n', claudeInitNotice([`@${PROCESS}`, `@${STANDARDS}`])],
-    [`# Ours\n\n@${PROCESS}\n@AGENTS.md\n`, claudeInitNotice([`@${STANDARDS}`])],
+    ['# Ours\n\n@AGENTS.md\n', claudeInitNotice([`@${PROCESS}`, `@${STANDARDS}`], CLAUDE_READERS)],
+    [`# Ours\n\n@${PROCESS}\n@AGENTS.md\n`, claudeInitNotice([`@${STANDARDS}`], CLAUDE_READERS)],
     [`# Ours\n\n@${PROCESS}\n@${STANDARDS}\n@AGENTS.md\n`, undefined],
     [`# Ours\r\n\r\n@${PROCESS}\r\n@${STANDARDS}\r\n@AGENTS.md\r\n`, undefined],
   ];
@@ -1770,7 +1772,8 @@ test(
     assert.equal(read('opencode.json'), opencode);
     assert.equal(
       noticesOf(result),
-      `${claudeKitStandardsNotice(HOUSE)}\n\n${opencodeKitStandardsNotice(HOUSE)}\n\n${NO_REPOSITORY}\n`,
+      `${claudeKitStandardsNotice(HOUSE, CLAUDE_READERS)}\n\n${opencodeKitStandardsNotice(HOUSE)}\n\n` +
+        `${NO_REPOSITORY}\n`,
     );
   },
 );

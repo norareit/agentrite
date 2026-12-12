@@ -34,6 +34,8 @@ import {
 import { KIT_SETTINGS } from './installed-kit.mjs';
 import { temporaryDirectory } from './temporary-directory.mjs';
 
+const CLAUDE_READERS = ['Claude Code'];
+
 const PROCESS = 'node_modules/agentrite/process.md';
 const STANDARDS = 'node_modules/agentrite/standards.md';
 const IMPORT = `@${PROCESS}`;
@@ -230,14 +232,14 @@ test('a list that holds both paths loads them, in either order', () => {
 // R2, R5, R9, R12 of unit 0048, R18 of unit 0052
 
 test('the notice of init for CLAUDE.md names the lines it was given and points to the section', () => {
-  const all = claudeInitNotice(LINES);
+  const all = claudeInitNotice(LINES, CLAUDE_READERS);
   assert.ok(all.startsWith('CLAUDE.md exists and was left as it is.'), all);
   assert.ok(all.includes("Claude Code does not read the kit's\ninstructions without them"), all);
   assert.ok(all.includes(`\n\n${IMPORT}\n${STANDARDS_IMPORT}\n@AGENTS.md\n\n`), all);
   assert.ok(all.endsWith(`${SECTION}\n`), all);
   assertLinesFit(all);
 
-  const one = claudeInitNotice([STANDARDS_IMPORT]);
+  const one = claudeInitNotice([STANDARDS_IMPORT], CLAUDE_READERS);
   assert.ok(one.includes(`\n\n${STANDARDS_IMPORT}\n\n`), one);
   assert.ok(!one.includes(`${IMPORT}\n`) && !one.includes('@AGENTS.md\n'), one);
 });
@@ -259,14 +261,14 @@ test('the notice of init for opencode.json gives the problem, the paths it was g
 });
 
 test('the notice of refresh for CLAUDE.md says why, names the lines and says refresh does not add them', () => {
-  const missing = claudeRefreshNotice(true, LINES);
+  const missing = claudeRefreshNotice(true, LINES, CLAUDE_READERS);
   assert.ok(missing.startsWith("CLAUDE.md does not load the kit's instructions, because it is missing."), missing);
   assert.ok(missing.includes(`\n\n${IMPORT}\n${STANDARDS_IMPORT}\n@AGENTS.md\n\n`), missing);
   assert.ok(missing.includes('refresh does\nnot add them'), missing);
   assert.ok(missing.endsWith(`${SECTION}\n`), missing);
   assertLinesFit(missing);
 
-  const lacking = claudeRefreshNotice(false, [STANDARDS_IMPORT]);
+  const lacking = claudeRefreshNotice(false, [STANDARDS_IMPORT], CLAUDE_READERS);
   assert.ok(lacking.includes('because it lacks the lines below.'), lacking);
   assert.ok(lacking.includes(`\n\n${STANDARDS_IMPORT}\n\n`), lacking);
   assertLinesFit(lacking);
@@ -293,9 +295,9 @@ test('the notice of refresh for opencode.json gives the problem, the paths, and 
 
 test('no notice holds an em dash', () => {
   const notices = [
-    claudeInitNotice(LINES),
+    claudeInitNotice(LINES, CLAUDE_READERS),
     opencodeInitNotice('it is missing', [PROCESS, STANDARDS]),
-    claudeRefreshNotice(true, LINES),
+    claudeRefreshNotice(true, LINES, CLAUDE_READERS),
     opencodeRefreshNotice('it is missing', [PROCESS, STANDARDS]),
   ];
   for (const notice of notices) assert.ok(!notice.includes('\u2014'), notice);
@@ -386,7 +388,7 @@ test('an opencode.json that lists the kit standards loads them only when the pro
 
 test('the notices of the kit standards name the project standards, the line or entry, and the section', () => {
   assert.equal(
-    claudeKitStandardsNotice(HOUSE),
+    claudeKitStandardsNotice(HOUSE, CLAUDE_READERS),
     `CLAUDE.md imports the kit's standards.md, and the project's standards are ${HOUSE}. Claude Code then loads\n` +
       'both sets of rules. Remove this line, which init and refresh do not remove:\n\n' +
       `${STANDARDS_IMPORT}\n\n${SECTION}\n`,
@@ -397,9 +399,32 @@ test('the notices of the kit standards name the project standards, the line or e
       'both sets of rules. Remove this entry from its instructions list, which init and refresh do not remove:\n\n' +
       `${STANDARDS}\n\n${SECTION}\n`,
   );
-  assertLinesFit(claudeKitStandardsNotice(HOUSE));
+  assertLinesFit(claudeKitStandardsNotice(HOUSE, CLAUDE_READERS));
   assertLinesFit(opencodeKitStandardsNotice(HOUSE));
 });
+
+// Unit 0160, R3: one notice names every harness that reads CLAUDE.md, with the verb that agrees.
+
+for (const [readers, names, reads, loads] of [
+  [['Copilot CLI'], 'Copilot CLI', 'Copilot CLI does not read', 'Copilot CLI then loads'],
+  [
+    ['Claude Code', 'Copilot CLI'],
+    'Claude Code and Copilot CLI',
+    'Claude Code and Copilot CLI do not read',
+    'Claude Code and Copilot CLI then load',
+  ],
+]) {
+  test(`the notices of CLAUDE.md name ${names}`, () => {
+    const init = claudeInitNotice(LINES, readers);
+    const refresh = claudeRefreshNotice(true, LINES, readers);
+    const standards = claudeKitStandardsNotice(HOUSE, readers);
+    const flat = (/** @type {string} */ notice) => notice.replaceAll('\n', ' ');
+    assert.ok(flat(init).includes(`${reads} the kit's`), init);
+    assert.ok(flat(refresh).includes(reads), refresh);
+    assert.ok(flat(standards).includes(`${loads} both sets`), standards);
+    for (const notice of [init, refresh, standards]) assertLinesFit(notice);
+  });
+}
 
 // Unit 0054, R16: AGENTS.md and the list.
 
@@ -431,7 +456,7 @@ test('the notice of AGENTS.md says it is missing or does not name the list, that
 
 test('no notice of the unit holds an em dash', () => {
   for (const notice of [
-    claudeKitStandardsNotice(HOUSE),
+    claudeKitStandardsNotice(HOUSE, CLAUDE_READERS),
     opencodeKitStandardsNotice(HOUSE),
     agentsListNotice(true),
     agentsListNotice(false),
