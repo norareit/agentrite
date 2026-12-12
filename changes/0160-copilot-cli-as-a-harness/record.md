@@ -270,5 +270,8 @@ timestamp: 2026-12-12T10:46:43Z
   the matcher is honored. So the bell rings about a second after a background command ends, for the turn `copilot` gives
   the agent then, and not for the notification. The human could not tell the bell by ear, in a terminal that makes
   sounds of its own. The check of the bell is not ticked, and is the human's to judge
+- 2026-12-12T20:43:13Z [human] accepted the check of the bell in `plan.md` as made: the bell rings at the end of a turn
+  and at a permission prompt, the matcher is honored, and the ring about a second after a background command ends is
+  that of the turn `copilot` gives the agent then, which requirement 14 covers. The unit does not go back to the planner
 
 ## Amendments

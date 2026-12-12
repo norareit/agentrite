@@ -279,7 +279,7 @@ make one leaves its box open and names it to the human, as a check for after the
   `copilot@<version>`, `copilot --version` in it prints that version, and a second start builds nothing (R8)
 - [x] In that sandbox a run of `copilot` with `--skip-permissions` answers, reads and writes `/work` and runs a command.
   The proxy's log shows it was refused no host it needed and asked for none of an update (R9, R11, R13)
-- [ ] The bell rings once at the end of a turn and once at a permission prompt, and not when a background command ends.
+- [x] The bell rings once at the end of a turn and once at a permission prompt, and not when a background command ends.
   Where the matcher is not honored, record what was seen, and the unit goes back to the planner (R14)
 - [x] With `"bell": false` afterwards, `copilot` starts with the empty `agentrite-bell.json` the earlier start left.
   Where it refuses to start or says an error, record it, and the unit goes back to the planner (R14)
