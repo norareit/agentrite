@@ -230,9 +230,8 @@ and `research` now name two harnesses.
 
 ### This repository's own files
 
-- [ ] Check that
-  `git diff 4a4ef233 -- agentrite.json .agentrite .agents .claude .codex .junie .opencode CLAUDE.md opencode.json sandbox templates`
-  shows nothing, that the root has no `.github/agents/`, and that `npm run kit -- refresh` changes no file (R17)
+- [ ] Check that `git diff 4a4ef233` shows no change to `agentrite.json`, `CLAUDE.md`, `opencode.json`, `.agentrite/`,
+  `sandbox/`, `templates/` or the wrapper directories at the root, and that the root has no `.github/agents/` (R16, R17)
 
 ### The documents
 
@@ -289,8 +288,8 @@ make one leaves its box open and names it to the human, as a check for after the
 ## Commit Points
 
 - [ ] `feature-0160 Plan Copilot CLI as a harness`: `plan.md` and the planner's entry
-- [ ] `feature-0160 Test what Copilot CLI shares with another harness`: the first two tasks, whose new cases and changed
-  calls may fail
+- [ ] `feature-0160 Test what Copilot CLI shares with another harness`: the first two tasks, whose new cases may fail.
+  The existing cases, with the readers added to their calls, pass
 - [ ] `feature-0160 Share the CLAUDE.md notices and the token file`: the rest of the first part. No command behaves
   otherwise, and `npm test` passes
 - [ ] `feature-0160 Test Copilot CLI as a harness`: the tests of the module, which may fail
