@@ -47,7 +47,7 @@ harnesses and the sandbox setting from it.
 
 | Argument or option        | What it is                                                                              |
 |---------------------------|-----------------------------------------------------------------------------------------|
-| `<harness>...`            | `claude`, `opencode`, `codex`, `junie` or `agy`, one or more, for the harnesses the project uses |
+| `<harness>...`            | `claude`, `opencode`, `codex`, `junie`, `agy` or `copilot`, one or more, for the harnesses the project uses |
 | `--sandbox-only`          | For a project that uses the sandbox without the change process, as said below           |
 | `--no-sandbox`            | For a project without the sandbox. Leaves out what is only for it, as said below        |
 | `--no-orchestrator`       | For a project without the orchestrator. Writes `orchestrator` as `false`                |
@@ -56,14 +56,14 @@ harnesses and the sandbox setting from it.
 In a project with no `agentrite.json`:
 
 * `init` writes the file with the harnesses given, each once and in the order `claude`, `opencode`, `codex`, `junie`,
-  `agy` whatever order they were given in, with `process` as `true`, with `sandbox` as `false` when `--no-sandbox` is
-  given and `true` when it is not, with `defaultBranch` as the name given, or `master`, with `orchestrator` as `false`
-  when `--no-orchestrator` is given and as the kit's default definition, `node_modules/agentrite/orchestrator.json`,
-  when it is not, with `bell` as `true`, `modelServer` as `false` and `wrapWidth` as `120`, and with `standards` and
-  `roles` naming the kit's
-  own files, as the default file does. `roles` holds the four roles and, after them, the review-merger and the
-  spec-reviewer, with the paths of the kit's `roles/review-merger.md` and `roles/spec-reviewer.md`. No command requires
-  either there, and a project may take either out
+  `agy`, `copilot` whatever order they were given in, with `process` as `true`, with `sandbox` as `false` when
+  `--no-sandbox` is given and `true` when it is not, with `defaultBranch` as the name given, or `master`, with
+  `orchestrator` as `false` when `--no-orchestrator` is given and as the kit's default definition,
+  `node_modules/agentrite/orchestrator.json`, when it is not, with `bell` as `true`, `modelServer` as `false` and
+  `wrapWidth` as `120`, and with `standards` and `roles` naming the kit's own files, as the default file does. `roles`
+  holds the four roles and, after them, the review-merger and the spec-reviewer, with the paths of the kit's
+  `roles/review-merger.md` and `roles/spec-reviewer.md`. No command requires either there, and a project may take either
+  out
 * Before it writes anything, it checks that each path of `standards`, `orchestrator` and `roles` names a file. In a
   project where the kit is not installed under `node_modules`, it refuses as a command that reads an `agentrite.json`
   whose path names no file does, writes nothing and exits 1
@@ -129,16 +129,17 @@ keep their own text in it. When its text imports both paths it prints
 that cannot be read, it prints `skipped .agents/AGENTS.md, which does not name the kit's instructions` and a notice that
 names the lines to add by hand. Without `agy`, `init` does not read `.agents/AGENTS.md` and prints nothing of it.
 
-`CLAUDE.md` that exists is left as it is. With `claude` among the harnesses, and only when it lacks one of the lines
-`@node_modules/agentrite/process.md`, `@<standards path>` and `@AGENTS.md`, `init` prints a notice that names the
-lines it lacks. A line counts when it is exactly that text, ending in LF or CRLF.
+`CLAUDE.md` that exists is left as it is. With `claude` or `copilot` among the harnesses, which both read it, and only
+when it lacks one of the lines `@node_modules/agentrite/process.md`, `@<standards path>` and `@AGENTS.md`, `init` prints
+a notice that names the lines it lacks, once also with both. A line counts when it is exactly that text, ending in LF or
+CRLF.
 
 When `standards` names another file than `node_modules/agentrite/standards.md`, `init` also prints a notice for a
-`CLAUDE.md` that still holds the line `@node_modules/agentrite/standards.md`, with `claude` among the harnesses, and for
-an `opencode.json` that still holds `node_modules/agentrite/standards.md` in its `instructions` list, or in quotes in a
-file that is not JSON, with `opencode`, and for a `.codex/config.toml`, a `.junie/AGENTS.md` or a `.agents/AGENTS.md`
-whose text still holds it, with `codex`, `junie` or `agy`. The harness then loads both sets of rules. The notice names
-the line or the entry to remove, and `init` removes neither.
+`CLAUDE.md` that still holds the line `@node_modules/agentrite/standards.md`, with `claude` or `copilot` among the
+harnesses, and for an `opencode.json` that still holds `node_modules/agentrite/standards.md` in its `instructions` list,
+or in quotes in a file that is not JSON, with `opencode`, and for a `.codex/config.toml`, a `.junie/AGENTS.md` or a
+`.agents/AGENTS.md` whose text still holds it, with `codex`, `junie` or `agy`. The harness then loads both sets of
+rules. The notice names the line or the entry to remove, and `init` removes neither.
 
 An `AGENTS.md` that exists is left as it is, and `init` prints the sections it would have written, as "Installing it
 into a project" says. When that `AGENTS.md` does not hold the text `.agentrite/instructions.md`, a notice follows: that
@@ -259,19 +260,19 @@ pinned in the front matter, or before that line, does not stop the removal. It p
 removes. A file with another body, such as an agent of the project's own, a symbolic link and a directory are left as
 they are, and `refresh` says nothing of them. `init` removes nothing.
 
-It reads `CLAUDE.md` with `claude` among the harnesses, `opencode.json` with `opencode`, and `.codex/config.toml` with
-`codex`, `.junie/AGENTS.md` with `junie` and `.agents/AGENTS.md` with `agy`, and never writes or creates any of them.
-After the lines of the files, it prints a notice, after an empty line, for each that does not load the kit's
-instructions: a `CLAUDE.md` that is missing or lacks one of the lines `@node_modules/agentrite/process.md`, `@` and the
-path that `standards` names, and `@AGENTS.md`, and an `opencode.json` that is missing or does not hold both
-`node_modules/agentrite/process.md` and the path that `standards` names in its `instructions` list, judged as `init`
-judges it, and a `.codex/config.toml` that is missing, cannot be read, or whose text does not hold both paths, and a
-`.junie/AGENTS.md` that is missing, cannot be read, or whose text does not hold both paths, and a `.agents/AGENTS.md`
-that is missing, cannot be read, or whose text does not import both paths. The notice says why the file does not load
-them, names the lines or paths that are missing, and says that `refresh` does not add them. When `standards` names
-another file than `node_modules/agentrite/standards.md`, it prints the notices `init` prints for a `CLAUDE.md`, an
-`opencode.json`, a `.codex/config.toml`, a `.junie/AGENTS.md` and a `.agents/AGENTS.md` that still load the kit's
-`standards.md`.
+It reads `CLAUDE.md` with `claude` or `copilot` among the harnesses, `opencode.json` with `opencode`, and
+`.codex/config.toml` with `codex`, `.junie/AGENTS.md` with `junie` and `.agents/AGENTS.md` with `agy`, and never writes
+or creates any of them. After the lines of the files, it prints a notice, after an empty line, for each that does not
+load the kit's instructions: a `CLAUDE.md` that is missing or lacks one of the lines
+`@node_modules/agentrite/process.md`, `@` and the path that `standards` names, and `@AGENTS.md`, and an `opencode.json`
+that is missing or does not hold both `node_modules/agentrite/process.md` and the path that `standards` names in its
+`instructions` list, judged as `init` judges it, and a `.codex/config.toml` that is missing, cannot be read, or whose
+text does not hold both paths, and a `.junie/AGENTS.md` that is missing, cannot be read, or whose text does not hold
+both paths, and a `.agents/AGENTS.md` that is missing, cannot be read, or whose text does not import both paths. The
+notice says why the file does not load them, names the lines or paths that are missing, and says that `refresh` does not
+add them. When `standards` names another file than `node_modules/agentrite/standards.md`, it prints the notices `init`
+prints for a `CLAUDE.md`, an `opencode.json`, a `.codex/config.toml`, a `.junie/AGENTS.md` and a `.agents/AGENTS.md`
+that still load the kit's `standards.md`.
 
 It reads `AGENTS.md` too, whatever the harnesses, and never writes it. For one that is missing, or does not hold the
 text `.agentrite/instructions.md`, it prints a notice: that agents then do not learn from `AGENTS.md` which role and
@@ -896,7 +897,7 @@ the project has, starts nothing and exits 1.
 | Argument or option          | What it is                                                                          |
 |-----------------------------|-------------------------------------------------------------------------------------|
 | `<role>`                    | A role that `agentrite.json` names, as `agentrite roles` lists them                 |
-| `<harness>`                 | `claude`, `opencode`, `codex`, `junie` or `agy`                                     |
+| `<harness>`                 | `claude`, `opencode`, `codex`, `junie`, `agy` or `copilot`                          |
 | `<unit>`                    | A directory of `changes/`, by its name or by the four digits its name opens with    |
 | `--prompt <text>`           | Adds its text to the prompt, as it is written. Also `--prompt="<text>"`             |
 | `--model <id>`              | The harness's own id of a model, passed on as `--model=<id>`. Also `--model=<id>`   |
@@ -916,6 +917,7 @@ npx agentrite run reviewer opencode 0032
 npx agentrite run reviewer codex 0032
 npx agentrite run reviewer junie 0032
 npx agentrite run reviewer agy 0032
+npx agentrite run reviewer copilot 0032
 ```
 
 * The unit is given by its directory's name, with or without `changes/` before it and a slash after it, or by the
@@ -940,48 +942,50 @@ The options, which may stand anywhere among the arguments before a `--`:
   on, with the prompt as its first, which for OpenCode the developer gives, as item 3 below says. With it the harness is
   run without a session
 * `--model` takes an id such as `claude-sonnet-5-5` for Claude Code, `openai/gpt-6.2-sol` for OpenCode or `gpt-6.2-sol`
-  for Codex, and `gemini-4-hydrogen` for Antigravity CLI. Junie takes the ids of its own list. The kit has no names of
-  its own for models. The harness gets the id as it is written, joined to its option as one argument, `--model=<id>`, so
-  an id that opens with a dash is not taken for an option of the harness. Without `--model` the harness gets no model
-  and decides by itself. For Claude Code and OpenCode, a model pinned in the role's wrapper is what such a run is
-  expected to use. Codex does not start its run as the wrapper's agent, so a model pinned in a Codex wrapper holds only
-  for a subagent of that role that the run spawns, and the run itself uses `--model` or the model Codex chooses by its
-  own configuration
+  for Codex, and `gemini-4-hydrogen` for Antigravity CLI. Junie and Copilot CLI take ids of their own. The kit has no
+  names of its own for models. The harness gets the id as it is written, joined to its option as one argument,
+  `--model=<id>`, so an id that opens with a dash is not taken for an option of the harness. Without `--model` the
+  harness gets no model and decides by itself. For Claude Code and OpenCode, a model pinned in the role's wrapper is
+  what such a run is expected to use. Codex does not start its run as the wrapper's agent, so a model pinned in a Codex
+  wrapper holds only for a subagent of that role that the run spawns, and the run itself uses `--model` or the model
+  Codex chooses by its own configuration
 * `--effort` takes the harness's own word for a level of reasoning, such as `high`, and the command does not judge it:
   the harness refuses a level it does not know, with its own message. Claude Code, Junie and Antigravity CLI get
-  `--effort=<level>`, OpenCode gets the level joined to its model, `--model=<id>#<level>`, a variant of the model, which
-  is the provider's own reasoning effort, and Codex gets `-c` and `model_reasoning_effort=<level>`, which sets that
-  configuration key for the run. Each level is joined to its option or its key in one argument, so a level that opens
-  with a dash is not taken for an option of the harness. `--effort` without `--model` is refused, since a level is meant
-  for a model: the command prints that an effort is given only with `--model`, prints its usage, starts no harness and
-  exits 2. So is `--effort` with a `--model` for OpenCode that already names a variant after a `#`: the command prints
-  a line that names both and says to give the effort in one of them only, prints its usage, starts no harness and
-  exits 2. Without `--effort` the harness gets no effort and decides by itself
+  `--effort=<level>`, Copilot CLI gets `--reasoning-effort=<level>`, OpenCode gets the level joined to its model,
+  `--model=<id>#<level>`, a variant of the model, which is the provider's own reasoning effort, and Codex gets `-c` and
+  `model_reasoning_effort=<level>`, which sets that configuration key for the run. Each level is joined to its option or
+  its key in one argument, so a level that opens with a dash is not taken for an option of the harness. `--effort`
+  without `--model` is refused, since a level is meant for a model: the command prints that an effort is given only with
+  `--model`, prints its usage, starts no harness and exits 2. So is `--effort` with a `--model` for OpenCode that
+  already names a variant after a `#`: the command prints a line that names both and says to give the effort in one of
+  them only, prints its usage, starts no harness and exits 2. Without `--effort` the harness gets no effort and decides
+  by itself
 * `--skip-permissions` holds in both modes. Claude Code gets `--dangerously-skip-permissions`, which bypasses every
   check, OpenCode gets `--auto`, which approves what is not explicitly denied, and Codex gets
   `--dangerously-bypass-approvals-and-sandbox`, which skips every approval and Codex's own sandbox, and Junie gets
   `--brave` in a session, which runs its tools without asking, and Antigravity CLI gets `--dangerously-skip-permissions`
-  in a session and in a headless run, which approves every tool, so the five do not do the same. A headless run of Junie
-  asks no question, so it is given none. The command does not look where it runs, and on the host the flag does what its
-  name says
+  in a session and in a headless run, which approves every tool, and Copilot CLI gets `--allow-all` in both, which
+  allows every tool, path and URL, so the six do not do the same. A headless run of Junie asks no question, so it is
+  given none. The command does not look where it runs, and on the host the flag does what its name says
 
 What the harness is given, in this order:
 
-1. The role, as an option for Claude Code, OpenCode and Junie, the model as `--model=<id>`, the effort as the harness
-   takes it, and the permission flag. Every start of OpenCode gets `--standalone` before these, so that it works in a
-   server of its own and not in the shared one that OpenCode starts in the background. A headless start of OpenCode
-   gets the role as `--agent <role>`. An interactive start, OpenCode's full terminal client, takes no `--agent` or
-   `--model`, so it gets them in `OPENCODE_CONFIG_CONTENT`, as `default_agent` and as `model`, with the level of
+1. The role, as an option for Claude Code, OpenCode, Junie and Copilot CLI, the model as `--model=<id>`, the effort as
+   the harness takes it, and the permission flag. Every start of OpenCode gets `--standalone` before these, so that it
+   works in a server of its own and not in the shared one that OpenCode starts in the background. A headless start of
+   OpenCode gets the role as `--agent <role>`. An interactive start, OpenCode's full terminal client, takes no `--agent`
+   or `--model`, so it gets them in `OPENCODE_CONFIG_CONTENT`, as `default_agent` and as `model`, with the level of
    `--effort` joined to it, over what the variable holds already, which is read with comments and trailing commas as
-   OpenCode reads it and kept. The command refuses an interactive start of OpenCode whose `OPENCODE_CONFIG_CONTENT`
-   is no JSON object once read so, with a line that names the variable and what is wrong with it, starts no harness
-   and exits 1. An empty one is taken as not set, and a headless start passes the variable on as it is and is not
-   refused for it
+   OpenCode reads it and kept. The command refuses an interactive start of OpenCode whose `OPENCODE_CONFIG_CONTENT` is
+   no JSON object once read so, with a line that names the variable and what is wrong with it, starts no harness and
+   exits 1. An empty one is taken as not set, and a headless start passes the variable on as it is and is not refused
+   for it
 2. Every argument after the `--`, as it is written and in the order given
 3. The prompt, which is the last argument the harness gets, opening with the role for Codex and Antigravity CLI. Where
    the harness takes it as an argument of its own, the command puts a `--` in front of it, except Antigravity CLI, whose
-   prompt is joined to its option, `--prompt-interactive=<prompt>` in a session and `--print=<prompt>` headless. An
-   interactive start of OpenCode gets no prompt. Before it starts OpenCode, the command prints that OpenCode is not
+   prompt is joined to its option, `--prompt-interactive=<prompt>` in a session and `--print=<prompt>` headless, and
+   except Copilot CLI, whose prompt is joined to `--interactive=<prompt>` in a session and `--prompt=<prompt>` headless.
+   An interactive start of OpenCode gets no prompt. Before it starts OpenCode, the command prints that OpenCode is not
    given the prompt at its start, the prompt, to be given to OpenCode as the first message, and that Enter starts it,
    and waits for a line of its standard input or the end of it. What follows that line is OpenCode's
 
@@ -1027,6 +1031,14 @@ In Antigravity CLI, read the conversation from the `conversation_id` of the firs
 ```sh
 npx agentrite run reviewer agy 0032 --headless -- --output-format stream-json
 npx agentrite run reviewer agy 0032 --headless --prompt "go on" -- --conversation <id>
+```
+
+In Copilot CLI, give the first run an id, which is a UUID, with `--session-id`, and resume it by that id with
+`--resume`:
+
+```sh
+npx agentrite run reviewer copilot 0032 --headless -- --session-id=0b6f3c1e-58a4-4c0f-9d1b-2f1f6e3a7c55
+npx agentrite run reviewer copilot 0032 --headless --prompt "go on" -- --resume=0b6f3c1e-58a4-4c0f-9d1b-2f1f6e3a7c55
 ```
 
 In Codex, read the id of the thread from what `codex exec --json` prints, the `thread_id` of its `thread.started`

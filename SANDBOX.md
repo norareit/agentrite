@@ -452,6 +452,7 @@ services:
         OPENCODE_VERSION: 2.4.2
         CODEX_VERSION: 0.167.0
         JUNIE_VERSION: 4231.3
+        COPILOT_VERSION: 1.0.125
 ```
 
 A project holds a version by adding the build argument to its `sandbox/compose.project.yml`, for any of its
@@ -459,8 +460,9 @@ harnesses but Antigravity CLI, which is always the latest release and whose argu
 Give an exact version. The argument of a harness the project does not name is ignored.
 
 The image holds the harnesses the project's `agentrite.json` names under `harnesses`, and no other: of Claude Code,
-OpenCode, Codex, Junie and Antigravity CLI, any one or more. A harness the project does not name is not in the sandbox,
-and its command is not found there. For each harness on its own, the version is the first of these that exists:
+OpenCode, Codex, Junie, Antigravity CLI and Copilot CLI, any one or more. A harness the project does not name is not in
+the sandbox, and its command is not found there. For each harness on its own, the version is the first of these that
+exists:
 
 1. the version the project's `sandbox/compose.project.yml` gives
 2. the version installed on the host
@@ -470,11 +472,13 @@ exception: neither the project nor the host chooses its version, as "Antigravity
 
 The host's version:
 
-* It is what `claude --version`, `opencode --version`, `codex --version` and `junie --version` print, for the command on
-  the `PATH` of whoever runs `./sandbox.sh`. Of what OpenCode prints, as `opencode v2.4.2`, the version is the word
-  after the `v`, `2.4.2`. Of what Codex prints, as `codex-cli 0.167.0`, the version is the word after
-  `codex-cli`. Of what Junie prints, as `Junie version: 26.11.4 (4231.3)`, the version is the build in the brackets,
-  `4231.3`, which is what `JUNIE_VERSION` gives too. Only the harnesses the project names are asked
+* It is what `claude --version`, `opencode --version`, `codex --version`, `junie --version` and `copilot --version`
+  print, for the command on the `PATH` of whoever runs `./sandbox.sh`. Of what OpenCode prints, as `opencode v2.4.2`,
+  the version is the word after the `v`, `2.4.2`. Of what Codex prints, as `codex-cli 0.167.0`, the version is the word
+  after `codex-cli`. Of what Junie prints, as `Junie version: 26.11.4 (4231.3)`, the version is the build in the
+  brackets, `4231.3`, which is what `JUNIE_VERSION` gives too. Of what Copilot CLI prints, whose first line is
+  `GitHub Copilot CLI 1.0.125.`, the version is the word after `CLI`, without the full stop, `1.0.125`. Only the
+  harnesses the project names are asked
 * Antigravity CLI's host version is not a source: of what `agy --version` prints, as `1.5.23`, a start only compares it
   with the image's and says when they differ
 * A harness that is not there, or that is reached only through a shell alias, counts as not installed
@@ -632,16 +636,20 @@ The harnesses in the sandbox ring the terminal's bell when they need the develop
 * OpenCode each time a turn ends, each time a turn fails and each time it asks for a permission
 * Codex each time it ends a turn
 * Antigravity CLI each time its loop ends, by a `Stop` hook
+* Copilot CLI each time a turn ends and each time it asks for a permission, by an `agentStop` hook and a `notification`
+  hook
 * Junie rings none: it has no hook that runs a command when a turn ends
 
-It rings in every project whose `agentrite.json` holds `"bell": true`, which the file `init` and `config` write
-holds. Nothing is set in the home volume or on the host: the wrapper mounts the kit's `container/bell/ring-bell.sh`
-read-only at each start, and for each harness the project names its file of `container/harnesses/<name>/`, Claude
-Code's hooks as managed settings, OpenCode's plugin, a directory named in its configuration, and Codex's `notify`
-command in its system configuration, `/etc/codex/config.toml`, and Antigravity CLI's `Stop` hook in its hooks file
-under its log directory, `.gemini/config/hooks.json`, which the wrapper makes empty in the log directory first when it
-is missing, so that Docker does not make it as root. With `"bell": false` that file is not mounted. A `notify` the
-project's `.codex/config.toml` or the home sets stands above the kit's, and Codex then runs that one instead.
+It rings in every project whose `agentrite.json` holds `"bell": true`, which the file `init` and `config` write holds.
+Nothing is set in the home volume or on the host: the wrapper mounts the kit's `container/bell/ring-bell.sh` read-only
+at each start, and for each harness the project names its file of `container/harnesses/<name>/`, Claude Code's hooks as
+managed settings, OpenCode's plugin, a directory named in its configuration, and Codex's `notify` command in its system
+configuration, `/etc/codex/config.toml`, and Antigravity CLI's `Stop` hook in its hooks file under its log directory,
+`.gemini/config/hooks.json`, which the wrapper makes empty in the log directory first when it is missing, so that Docker
+does not make it as root. With `"bell": false` that file is not mounted. Copilot CLI's hooks are in the hooks file
+`agentrite-bell.json` of `.copilot/hooks`, under its log directory, which the wrapper mounts read-only there and makes
+empty first when it is missing. With `"bell": false` it is not mounted. A `notify` the project's `.codex/config.toml` or
+the home sets stands above the kit's, and Codex then runs that one instead.
 
 * The bell is the one byte BEL, written to the session's terminal. It comes out on the terminal the sandbox was
   started from, and through it tmux, which marks the window whose pane rang
@@ -761,6 +769,7 @@ What the sandbox keeps on the host, where it is and how it is removed:
 | The image         | `<image>`                                             | `docker image rm <image>`               |
 | The kit's image   | `<image>-base`                                        | `docker image rm <image>-base`          |
 | Junie's token     | `<config>/agentrite/junie-token`                      | `rm` of the file                        |
+| Copilot's token   | `<config>/agentrite/copilot-token`                    | `rm` of the file                        |
 
 **Junie's token**
 
@@ -770,6 +779,12 @@ around it allowed, and is the developer's alone, as `chmod 600`. The wrapper onl
 writes, copies or moves it. "Logging in" of Junie's section of [`HARNESSES.md`](HARNESSES.md#junie) says how it is made.
 Junie sends what it reads of the project to its service with each prompt, to the model chosen and to a helper model of
 another provider besides.
+
+**Copilot CLI's token**
+
+The file of the developer's that Copilot CLI's token is read from, in a project that names `copilot`, in the same
+`<config>` directory, and held and read as Junie's is. "Logging in" of Copilot CLI's section of
+[`HARNESSES.md`](HARNESSES.md#copilot-cli) says how the token is made.
 
 **The clone of a unit run**
 
@@ -786,10 +801,10 @@ back".
 
 **The project's log directory**
 
-Claude Code, OpenCode, Codex, Junie and Antigravity CLI each keep a log of every session on disk: what was asked, what
-was answered and how many tokens it took. In the sandbox those logs are on the host and not in the home volume. In every
-run, whatever is mounted at `/work`, the wrapper mounts a directory of the host over each directory in the agent's home
-that holds the logs of a harness the project names.
+Claude Code, OpenCode, Codex, Junie, Antigravity CLI and Copilot CLI each keep a log of every session on disk: what was
+asked, what was answered and how many tokens it took. In the sandbox those logs are on the host and not in the home
+volume. In every run, whatever is mounted at `/work`, the wrapper mounts a directory of the host over each directory in
+the agent's home that holds the logs of a harness the project names.
 
 Every run of one project root uses that directory: a unit run of any branch, `--in-place` and `--workdir` alike.
 The wrapper makes it, with the directories of the project's harnesses in it, as the developer, before the container
@@ -821,6 +836,9 @@ It holds, of each harness the project names or named before:
   that holds a refresh token and is the developer's alone, as mode 600. With `"bell": true` it holds
   `<logs>/.gemini/config/hooks.json` too, the hooks file of the bell, which the wrapper mounts read-only over the empty
   file it makes
+* `<logs>/.copilot`, mounted at `/home/agent/.copilot`: Copilot CLI's home: its settings, its sessions, its hooks and
+  its logs. With `"bell": true` it holds `<logs>/.copilot/hooks/agentrite-bell.json` too, the hooks file of the bell,
+  which the wrapper mounts read-only over the empty file it makes
 * `<logs>/claude-cleanup-period-<n>.json`, such as `claude-cleanup-period-365.json`, mounted read-only at
   `/etc/claude-code/managed-settings.d/agentrite-cleanup-period.json`: the number `<n>` of "How long Claude Code's
   sessions are kept", alone. The wrapper writes the file of a number at a start when the host holds that number
@@ -1171,6 +1189,23 @@ first run of Junie then fails with `Cannot find authorization`, and the orchestr
 What to do: make the token and put it in the file as "Logging in" of Junie's section of
 [`HARNESSES.md`](HARNESSES.md#junie) says, and start again.
 The next start reads the file again, with no rebuild.
+
+**Copilot CLI is not logged in, or refuses its token.**
+
+Why: the file `agentrite/copilot-token` holds no token `copilot` can use. What is seen tells which:
+
+* The file is missing, or holds nothing but white space: a headless run fails with
+  `Error: No authentication information found.`
+* GitHub does not accept the token: `Error: Authentication token found but could not be validated.`, and GitHub's
+  `Bad credentials`
+* The token is a classic one: `Error: Classic Personal Access Tokens (ghp_) are not supported by Copilot.`, and a
+  session starts with a warning that `COPILOT_GITHUB_TOKEN` is ignored
+* The token could not be checked: `Error: Authentication token found but could not be validated.`, and a line that the
+  token may still be valid and to check the network connection
+
+What to do: in the first three cases, put a fine-grained token in the file as "Logging in" of Copilot CLI's section of
+[`HARNESSES.md`](HARNESSES.md#copilot-cli) says, and start the sandbox again. Do not sign in as `copilot`'s message
+suggests, with `/login` among it. In the fourth, leave the token as it is, and see that GitHub can be reached.
 
 **A login or a prompt fails. A refused client fails with a TLS `unrecognized_name` alert.**
 

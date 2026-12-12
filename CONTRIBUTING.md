@@ -411,10 +411,11 @@ What the kit's code knows of a harness, the sandbox's part among it, is in one m
 the harness contract. Add:
 
 * A module `scripts/harnesses/<name>.mjs` that exports an object implementing `HARNESS_CONTRACT` of
-  `scripts/agentrite-harness.mjs`: its name and title, its role wrappers, its start, its headless run, how the
-  kit's instructions reach it, and what the sandbox knows of it. The JSDoc type `Harness` beside the contract says
-  what each member takes and returns, and `scripts/harnesses/claude.mjs`, `scripts/harnesses/opencode.mjs`,
-  `scripts/harnesses/codex.mjs`, `scripts/harnesses/junie.mjs` and `scripts/harnesses/agy.mjs` are the five to follow
+  `scripts/agentrite-harness.mjs`: its name and title, its role wrappers, its start, its headless run, how the kit's
+  instructions reach it, and what the sandbox knows of it. The JSDoc type `Harness` beside the contract says what each
+  member takes and returns, and `scripts/harnesses/claude.mjs`, `scripts/harnesses/opencode.mjs`,
+  `scripts/harnesses/codex.mjs`, `scripts/harnesses/junie.mjs`, `scripts/harnesses/agy.mjs` and
+  `scripts/harnesses/copilot.mjs` are the six to follow
 * Its place in `HARNESSES` of `scripts/agentrite-harness.mjs`, the kit's only list of its harnesses. Every command
   that goes over the harnesses takes them from it, in its order, and so does the sandbox, through
   `scripts/agentrite-sandbox.mjs`, which the wrapper runs at each start
@@ -499,7 +500,8 @@ The member group `sandbox` asks of a new harness:
   developer or stops, given with `"bell": true`
 * `host`: what a run gives it besides from the host's home, as Claude Code's status line and how long it keeps its
   sessions, or nothing. It may give secrets: an environment variable whose value is in no command line, since the
-  wrapper passes it to the run by its name alone, as Junie's token from a file of the developer's
+  wrapper passes it to the run by its name alone, as Junie's token from a file of the developer's, which
+  `scripts/agentrite-token-file.mjs` reads for a harness whose credential is in such a file
 
 A file it needs in the sandbox that is not code of the kit's commands, such as a hook or a configuration, is in its
 own directory `container/harnesses/<name>/`, and a mount of `kit` names it by its path in that directory. The image,
@@ -522,9 +524,9 @@ list. Each says what a new harness takes there.
 * **Its login**: where the harness keeps it, which must survive a container in the home volume or in a directory of
   its logs, and a way to log in that needs no callback from a browser on the host into the sandbox. A harness that keeps
   none is given its credential at every run, from a file of the developer's on the host, as an environment variable
-* **The trailers it adds to a commit message**, which `container/check-commit-message.mjs` refuses, and the rule on
-  them in `standards.md`. Where none of its own is known the check stays as it is, and the unit that adds the harness
-  says so, as unit 0129 does for Junie
+* **The trailers it adds to a commit message**, which `container/check-commit-message.mjs` refuses, and the rule on them
+  in `standards.md`. Where none of its own is known the check stays as it is, and the unit that adds the harness says
+  so, as unit 0129 does for Junie. Copilot CLI's `Co-authored-by` is refused already
 * **The terminal variables** that `container/sandbox.sh` passes on into the container, which were added for
   OpenCode's colours: a new harness may need others
 * **This repository's own files**: the default `harnesses` of `templates/project/agentrite.json`, this repository's
@@ -536,7 +538,9 @@ list. Each says what a new harness takes there.
 * **The `CLAUDE.md` that `init` writes into every project**, from `templates/project/CLAUDE.md` in `processFiles` of
   `scripts/agentrite.mjs`, whatever the harnesses. A new harness's instruction file is written only by its module's
   `instructions.init`, which names the process and the standards in use, with the notices `init` and `refresh` print for
-  a file that lacks them
+  a file that lacks them. A harness may read another's instruction file, as Copilot CLI reads `CLAUDE.md`: its module
+  gives that module's `instructions`, it is named in the `readers` the notices are given, and the file is judged once
+  and gets one notice with both
 * **The default orchestrator**, `orchestrator.json`, whose steps each name a harness, a model of it and an effort
 * **The help texts that name harnesses**, in the usage of `agentrite run` in `scripts/agentrite-run.mjs`: a model id
   of each harness, and what `--effort` and `--skip-permissions` give each
