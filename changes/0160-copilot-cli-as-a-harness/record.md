@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: in-progress
+status: implemented
 timestamp: 2026-12-12T10:46:43Z
 ---
 
@@ -273,5 +273,7 @@ timestamp: 2026-12-12T10:46:43Z
 - 2026-12-12T20:43:13Z [human] accepted the check of the bell in `plan.md` as made: the bell rings at the end of a turn
   and at a permission prompt, the matcher is honored, and the ring about a second after a background command ends is
   that of the turn `copilot` gives the agent then, which requirement 14 covers. The unit does not go back to the planner
+- 2026-12-12T20:45:19Z [human] set the unit to implemented, on the review at `f816bb9d65aaf0fa387c6ade0822f09be3fca86d`.
+  The status is `implemented`
 
 ## Amendments
