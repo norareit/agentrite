@@ -210,7 +210,7 @@ The writers current workflow:
 | `README.md`          | What the kit is and how a project uses it                                                   |
 | `LICENSE`            | The MIT License, which the kit is open source under                                         |
 | `SANDBOX.md`         | The reference of the sandbox                                                                |
-| `HARNESSES.md`       | Per harness, its configuration, login, admitted hosts and what is particular to it         |
+| `HARNESSES.md`       | Per harness, its configuration, login, admitted hosts and what is particular to it          |
 | `COMMANDS.md`        | Every command a project runs, with every argument and option, and the exit statuses         |
 | `CONTRACTS.md`       | The forms one piece of the kit writes and another relies on, with what binds a role         |
 | `ORCHESTRATOR.md`    | The orchestrator: its definition, how a run ends and what it keeps                          |

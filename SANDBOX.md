@@ -395,8 +395,8 @@ by the same checker, as "Git hooks" in [`SETUP.md`](SETUP.md) says.
 
 ## Logging in
 
-A harness is logged in to its model provider from the sandbox's shell, and the login is kept. How each harness is
-logged in is in its section of [`HARNESSES.md`](HARNESSES.md).
+How each harness is logged in to its model provider is in its section of [`HARNESSES.md`](HARNESSES.md). A login made
+from the sandbox's shell is kept.
 
 * Junie asks in its first session of a project's log directory whether to import the configuration of Claude Code or
   Codex. Choose `Skip`: the kit's instructions reach Junie through `.junie/AGENTS.md` and its wrappers already, and

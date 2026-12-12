@@ -70,8 +70,11 @@ timestamp: 2026-12-12T11:07:40Z
   goes on and the first run fails is made by the entry "A start prints that Junie will not be logged in, and goes on."
   of "When something goes wrong" of `SANDBOX.md`; the statistics and the bell are in "What is particular to it" of
   Junie. From `SETUP.md`, "Logging in to Antigravity CLI": the Google login is in "Logging in" of Antigravity CLI, the
-  terms and the telemetry in its "What is particular to it". From "Logging in" of
-  `SANDBOX.md": the entries of Claude Code, OpenCode, Codex, Junie and Antigravity CLI are in "Logging in" of each, and the paragraph on trust and updates is split between "Logging in" of Codex and of Junie. From the table of "Reaching more hosts": the two rows of `claude`, three of `opencode`, three of `codex`, one of `junie` and four of `agy` are in "Hosts" of each, and the column that said when a host is admitted is the sentence above each table
+  terms and the telemetry in its "What is particular to it". From "Logging in" of `SANDBOX.md`: the entries of Claude
+  Code, OpenCode, Codex, Junie and Antigravity CLI are in "Logging in" of each, and the paragraph on trust and updates
+  is split between "Logging in" of Codex and of Junie. From the table of "Reaching more hosts": the two rows of
+  `claude`, three of `opencode`, three of `codex`, one of `junie` and four of `agy` are in "Hosts" of each, and the
+  column that said when a host is admitted is the sentence above each table
 - 2026-12-12T12:07:24Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, finished the implementation. On
   `9cab4e2e`, `npm test` reported 2888 passes, no failure and 37 skipped, and `npm run check-changes` passed. On the
   tree of `8edcd138`, the admitted hosts printed from `HARNESSES` matched the host table of each section,
@@ -110,5 +113,23 @@ timestamp: 2026-12-12T11:07:40Z
   reviews `review-2026-12-12T121136Z-openai-gpt-6.2-sol.md`, `review-2026-12-12T121234Z-openai-gpt-6.2-sol.md`,
   `review-2026-12-12T121306Z-google-gemini-4-neon-high.md`, `review-2026-12-12T121348Z-anthropic-claude-fable-5-2.md`
   and `review-2026-12-12T121735Z-google-gemini-4-neon.md`. None was left out
+- 2026-12-12T12:25:07Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, applied the findings of the merged
+  review of `ed04ceba`, all of them accepted by the definition of the orchestrator. `S1`: Claude Code's "Logging in"
+  gives `/login`, as unit 0035 records it working, and OpenCode's gives `opencode auth login` for another provider.
+  `S2`: the three pointers name what the reader does and no longer describe the failure. `S3`: the limit on all rules is
+  there. `S5`: the status line and the session period name the host's files they come from. `S6`: `SETUP.md` points to
+  Antigravity CLI's section. `S7`: "Logging in" of `SANDBOX.md` no longer says of every harness that it is logged in
+  from the sandbox's shell. `P2`: the row of "What is here" is padded and the assertion has a message. `C2`: the quote
+  and the wrapping of the accounting entry are corrected. `C3`: corrected
+- 2026-12-12T12:25:08Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, applied `S4`, `P1` and `C1`,
+  accepted by the definition of the orchestrator: the tests' readers of fenced code, headings, sections and first tables
+  are in `tests/markdown.mjs`, which the link, workflows and harnesses tests use. On `b8c8307a`, `npm test` reported two
+  failures, the tests of an indented heading and of a table without a delimiter row, with 2890 passes and 37 skipped,
+  and none after the fix. With `## Extra` added to `HARNESSES.md` indented by one space, or with a tab after its hashes,
+  two tests of `tests/harnesses-document.test.mjs` fail. Setext headings are not read, which was not asked
+- 2026-12-12T12:25:08Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, added `tests/markdown.mjs` and
+  `tests/markdown.test.mjs`, which `plan.md` does not name, for `C1` and `S4`
+- 2026-12-12T12:25:08Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, corrected the line numbers of
+  `SETUP.md` that `CONTRACTS.md` gives, which the removal of the two sections had shifted. No review found it
 
 ## Amendments

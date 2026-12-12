@@ -29,7 +29,8 @@ The name is the one `npx agentrite init` takes and `harnesses` of `agentrite.jso
 
 * On the host, the kit depends on no login of Claude Code's: a run on the host uses Claude Code's own
 * In the sandbox, Claude Code is logged in from the sandbox's shell, and the login is kept. It is logged in once per
-  home volume. Where the login is kept is in
+  home volume: start `claude` there, run `/login` and follow what it asks
+* Where the login is kept is in
   ["Where things are kept on the host"](SANDBOX.md#where-things-are-kept-on-the-host) of `SANDBOX.md`
 
 ### Hosts
@@ -66,13 +67,14 @@ See [`agentrite run`](COMMANDS.md#agentrite-run) of `COMMANDS.md`.
 
 ### What is particular to it
 
-* Your own status line of Claude Code on the host is shown in the sandbox. See
-  ["The status line"](SANDBOX.md#the-status-line) of `SANDBOX.md`
-* How long its sessions are kept follows `cleanupPeriodDays` of the host's settings. See
+* A status line of your own is shown in the sandbox when the host has it as the file
+  `~/.claude/statusline-command.sh`. See ["The status line"](SANDBOX.md#the-status-line) of `SANDBOX.md`
+* How long its sessions are kept in the sandbox follows `cleanupPeriodDays` of the host's `~/.claude/settings.json`,
+  and of no other file of the host. See
   ["Where things are kept on the host"](SANDBOX.md#where-things-are-kept-on-the-host) of `SANDBOX.md`
 * When your organization delivers managed settings from the claude.ai console, Claude Code may ignore the status
   line, the bell and the session period that the kit gives it
-* Pasting an image with Ctrl+V pastes nothing in the sandbox: see "When something goes wrong" of
+* For pasting an image into a session in the sandbox, see "When something goes wrong" of
   [`SANDBOX.md`](SANDBOX.md#when-something-goes-wrong)
 
 ## OpenCode
@@ -91,8 +93,10 @@ See [`agentrite run`](COMMANDS.md#agentrite-run) of `COMMANDS.md`.
 * In the sandbox, OpenCode is logged in from the sandbox's shell, and the login is kept. It is logged in once per log
   directory, so a new home volume of the project needs no new login of OpenCode
 * For OpenAI with a ChatGPT account, run `opencode auth login openai --method chatgpt-headless`, open the address it
-  prints in any browser and enter the code there. A login that needs a callback to `localhost` cannot complete: see
-  "When something goes wrong" of [`SANDBOX.md`](SANDBOX.md#when-something-goes-wrong)
+  prints in any browser and enter the code there. For a login that needs a callback to `localhost`, see "When
+  something goes wrong" of [`SANDBOX.md`](SANDBOX.md#when-something-goes-wrong)
+* For another provider, run `opencode auth login` and follow what it asks, and add the provider's API host to the
+  project's `ALLOWLIST`
 * A login with an API key of OpenAI needs `api.openai.com` in the project's `ALLOWLIST`
 * Where the login is kept is in ["Where things are kept on the host"](SANDBOX.md#where-things-are-kept-on-the-host)
   of `SANDBOX.md`
@@ -233,7 +237,7 @@ See [`agentrite run`](COMMANDS.md#agentrite-run) of `COMMANDS.md`.
   `agentrite/junie-token` as `JUNIE_API_KEY`, so there is nothing to log in to in the sandbox
 * Make the token at `https://junie.jetbrains.com/cli`, in the account that Junie is to be used with
 * Put it in the file `agentrite/junie-token` under `$XDG_CONFIG_HOME`, or under `~/.config` when that is not set. The
-  file holds the token alone, with white space around it allowed, and is to be your alone, as
+  file holds the token alone, with white space around it allowed, and is to be yours alone, as
   `chmod 600 ~/.config/agentrite/junie-token`. A start of the sandbox refuses a file that others can read, and says so
 * The wrapper reads the file at each start, and puts the token in no command line, no file of the project, its clone or
   its log directory, and no image. Junie itself writes it into the files of its sessions, as
@@ -342,10 +346,11 @@ See [`agentrite run`](COMMANDS.md#agentrite-run) of `COMMANDS.md`.
 * Google's terms allow a headless run of `agy`, also as a subagent of another harness, and forbid using its
   credentials in other software and sharing a subscription between people
 * Telemetry is turned off in the account, with `/config` in an interactive `agy`. The kit does not turn it off
-* A headless run without a login waits and then fails: see "When something goes wrong" of
+* For a headless run without a login, see "When something goes wrong" of
   [`SANDBOX.md`](SANDBOX.md#when-something-goes-wrong)
 * The role wrappers list tools by the names of `agy`'s documentation. A release that does not know a name may make a
   subagent hang, when a session hands work to a role
 * `agy` documents a limit of 24,000 bytes for an instruction file. Standards of your own that take the kit's
   instructions past it would have them cut, which the kit does not check
+* `agy` documents a limit of 20,000 tokens for all rules together, which the kit does not check either
 * It has no status line of yours in the sandbox

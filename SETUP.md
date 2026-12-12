@@ -213,9 +213,11 @@ paths below are those of a project that did not. Each file, what it must hold, a
   every run, as "Logging in" of Junie's section of [`HARNESSES.md`](HARNESSES.md#junie) says
 
 * `.agents/AGENTS.md`, read by Antigravity CLI, and needed only with `agy` among the harnesses: a Markdown file that
-  imports `node_modules/agentrite/process.md` and `node_modules/agentrite/standards.md`, each as
-  `@[label](../path)`, relative to the file. Antigravity CLI reads the project's `AGENTS.md` too. With standards of the
-  project's own, their path stands in the place of the second. One that exists is judged by its text and never changed
+  imports `node_modules/agentrite/process.md` and `node_modules/agentrite/standards.md`, each as `@[label](../path)`,
+  relative to the file. Antigravity CLI reads the project's `AGENTS.md` too. With standards of the project's own, their
+  path stands in the place of the second. One that exists is judged by its text and never changed. How Antigravity CLI
+  is logged in, what Google's terms allow and where its telemetry is turned off are in [its section of
+  `HARNESSES.md`](HARNESSES.md#antigravity-cli)
 
 The list `.agentrite/instructions.md`, which the kit writes from `agentrite.json` with `init` and `refresh`, names by
 their paths from the project root, each linked: the kit's `process.md`, the standards, and the file of each role, the
