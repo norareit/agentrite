@@ -241,5 +241,20 @@ timestamp: 2026-12-12T10:46:43Z
   source reviews `review-2026-12-12T185240Z-openai-gpt-6.2-sol.md`,
   `review-2026-12-12T185509Z-anthropic-claude-fable-5-2.md`, `review-2026-12-12T185512Z-google-gemini-4-neon-high.md`
   and `review-2026-12-12T185524Z-openai-gpt-6.2-sol.md`. Left out no source review
+- 2026-12-12T19:40:24Z [Claude Code, anthropic/claude-fable-5-2] in a session on the host, in no role, on the human's
+  request, made four of the six checks of `plan.md` that need Docker and the token file, in a scratch project of
+  `claude` and `copilot` with `"bell": true` and the kit packed from `146a142f`. The image: the first start built it,
+  its label named `claude@2.1.346 copilot@1.0.125`, `copilot --version` in it printed `GitHub Copilot CLI 1.0.125.`, and
+  the second start built nothing. A run: `agentrite run implementer copilot` headless with `--skip-permissions` exited
+  `0`, read a file of `/work`, wrote one and ran commands, and the proxy's log showed `api.github.com` and
+  `api.individual.githubcopilot.com` allowed and `exp.individual.githubcopilot.com`, `cafe.github.com` and
+  `telemetry.individual.githubcopilot.com` refused, with no other host of `copilot` asked for. The token was in the
+  run's environment and in no file of the project or of the log directory. The trailer: a commit that run made with
+  `Co-authored-by`, which it was told to add, was refused by the hook with the hook's message. Told nothing, the agent
+  of the later step left the trailer out, naming the standards. The orchestrator: a step on `copilot` with `--follow`
+  showed its shell command and its message and ended `needs-human` with its question, and `--resume` with the answer in
+  a new container continued the same session, whose id both runs kept and whose files are under `.copilot` of the log
+  directory on the host, showed the calls `create` and `edit` by their names and the shell commands with their text, did
+  the work without asking again and ended `done`. Not made: the two checks of the bell, which need a terminal
 
 ## Amendments
