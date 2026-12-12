@@ -76,5 +76,10 @@ timestamp: 2026-12-12T17:46:05Z
   merging as a full review. Returned `C1` and `C2`. The findings are in
   `.reviews/0162-spec-reviews-that-know-when-to-stop/review-2026-12-12T210626Z-google-gemini-4-neon-high.md`. Did not
   verify the 38 tests skipped in the sandbox or the future effect on spec length
+- 2026-12-12T21:08:11Z [Junie, openai/gpt-6.2-sol] as the reviewer, reviewed the unit at `6492223e` for merging as a
+  full review. Returned `C1` and `C2`. The findings are in
+  `.reviews/0162-spec-reviews-that-know-when-to-stop/review-2026-12-12T210752Z-openai-gpt-6.2-sol.md`. `npm test`
+  reported 3077 passed and 38 skipped; `npm run check-changes` passed. Did not verify how consistently the harnesses
+  follow the changed instructions.
 
 ## Amendments
