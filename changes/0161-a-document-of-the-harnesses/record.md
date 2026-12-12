@@ -93,5 +93,11 @@ timestamp: 2026-12-12T11:07:40Z
   `.reviews/0161-a-document-of-the-harnesses/review-2026-12-12T121306Z-google-gemini-4-neon-high.md`. Did not run the 37
   Docker-dependent tests skipped in the sandbox, live authenticated harness runs, or the historical failing-test run at
   `5bd41082`
+- 2026-12-12T12:14:00Z [Claude Code, anthropic/claude-fable-5-2] as the reviewer, reviewed the unit at `ed04ceba` for
+  merging as a full review. Returned `S1`, `S2`, `P1`, `C1`, `C2` and `C3`. The findings are in
+  `.reviews/0161-a-document-of-the-harnesses/review-2026-12-12T121348Z-anthropic-claude-fable-5-2.md`. Ran `npm test`,
+  with 2888 passes, no failure and 37 skipped, and the unit's tests at `5bd41082`, which failed as the record says. Did
+  not verify the 37 skipped tests, of which 35 need Docker, or the behavior of the harnesses that `HARNESSES.md` states
+  from the records of earlier units
 
 ## Amendments
