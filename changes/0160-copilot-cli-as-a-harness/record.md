@@ -147,5 +147,20 @@ timestamp: 2026-12-12T10:46:43Z
   reviews `review-2026-12-12T175424Z-openai-gpt-6.2-sol.md`, `review-2026-12-12T175529Z-openai-gpt-6.2-sol.md`,
   `review-2026-12-12T175542Z-google-gemini-4-neon-high.md` and
   `review-2026-12-12T175608Z-anthropic-claude-fable-5-2.md`. Left out no source review
+- 2026-12-12T18:04:12Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, applied findings `S2`, `S3`, `S4`,
+  `P1`, `C1`, `C2`, `C3` and `C4` of the merged review of `e7fc1130`, accepted by the definition of the orchestrator.
+  `S2`: `--follow` shows every message of the main agent that is not empty, one of line breaks alone among them, as the
+  response is read. `S3`: `HARNESSES.md` links GitHub's reference of session data, whose address a web search gave and
+  which was not opened. `S4`: `COMMANDS.md` names the `.agent.md` wrappers that `refresh` removes and where the notices
+  of `CLAUDE.md` come with `copilot` and without `claude`. The new tests of `S2` and `C3` failed on the tree of the test
+  commit, two of the 225 of the three files run, and pass with the fix; those of `P1` passed there, as they pin what
+  `refresh` already did. On `9b1ec619`, `npm test` passed 3076 of 3114 tests with 38 skipped. `S1` is open:
+  `diagrams/components.svg` needs `npm run diagrams` on the host
+- 2026-12-12T18:04:12Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, proposed to decline `P2`:
+  `copilot` 1.0.125 with an empty `agentrite-bell.json`, an isolated home and no login wrote
+  `Invalid hook configuration` to its own log file, printed nothing of it, and ended on the missing login alone. R14
+  promises the bell only when it is on, and another content of the file would change how the wrapper makes the mount
+  points, that of Antigravity CLI's hooks file among them. A run with a login was not made, and the check of the plan
+  for it stays open
 
 ## Amendments
