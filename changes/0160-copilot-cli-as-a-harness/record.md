@@ -35,5 +35,10 @@ timestamp: 2026-12-12T10:46:43Z
   that unit 0161 is built first. Revised `spec.md`: the context gives the two runs and that a kept login on the host
   passes over a token GitHub does not accept, requirement 18 asks for Copilot CLI's section of `HARNESSES.md` in place
   of text in `SETUP.md`, and a decision records the order. The human has not decided BTR1 to BTR4. The status is `draft`
+- 2026-12-12T16:59:21Z [Junie, openai/gpt-6.2-sol] as the spec-reviewer, Reviewed `spec.md` and `record.md` in full at
+  `b12b571d` on `master`. Findings F1 to F10 are in
+  `.reviews/0160-copilot-cli-as-a-harness/spec-review-2026-12-12T165842Z-openai-gpt-6.2-sol.md`. Did not independently
+  verify authenticated runs or their behavior, Copilot in the kit's sandbox, updates, telemetry, account sync or the
+  original request beyond the unit documents.
 
 ## Amendments
