@@ -1252,7 +1252,7 @@ test('copilot: a message of line breaks alone is followed, as it is the response
   const { response } = copilotHarness.headless.read(copilotOf([copilotMessage('Done.'), blank, copilotResult(0)]));
 
   assert.equal(response, '\n');
-  assert.deepEqual(copilotHarness.headless.follower()(blank), [
+  assert.deepEqual(followed(copilotHarness, blank), [
     { kind: 'text', time: Date.parse(COPILOT_AT), text: '\n' },
   ]);
 });

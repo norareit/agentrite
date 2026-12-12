@@ -1843,12 +1843,7 @@ for (const [harnesses, readers] of [
     const notice = claudeRefreshNotice(true, LINES, readers);
     assert.equal(result.stdout.split(notice).length, 2, result.stdout);
   });
-}
 
-for (const [harnesses, readers] of [
-  [['copilot'], ['Copilot CLI']],
-  [['claude', 'copilot'], ['Claude Code', 'Copilot CLI']],
-]) {
   test(`refresh of ${harnesses.join(' and ')} names the lines a CLAUDE.md lacks, once`, (context) => {
     const { refresh, write } = project(context);
     write('CLAUDE.md', '# Ours\n\n@AGENTS.md\n');
