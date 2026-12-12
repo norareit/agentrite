@@ -225,5 +225,9 @@ timestamp: 2026-12-12T11:07:40Z
   task now claims only what tests/markdown.mjs reads and names the two checks that scan the text themselves, and the two
   tasks from the reviews end with their requirements. No test or code changed, and no decline is proposed. On 363b211b
   `npm test` gives 2898 pass, 0 fail, 37 skip, and `npm run check-changes` exits 0
+- 2026-12-12T16:31:14Z [OpenCode, openai/gpt-6.2-sol] as the reviewer, reviewed the unit at `162d23ad` for merging as a
+  delta review from `c718b4a3`. Verified the findings of the previous merged review and returned none. The review is in
+  `.reviews/0161-a-document-of-the-harnesses/review-2026-12-12T162903Z-openai-gpt-6.2-sol.md`. Ran npm test, with 2898
+  passes, no failures and 37 skipped. Did not verify authenticated harness logins or tests needing Docker.
 
 ## Amendments
