@@ -152,5 +152,9 @@ timestamp: 2026-12-12T11:07:40Z
   `.reviews/0161-a-document-of-the-harnesses/review-2026-12-12T123035Z-google-gemini-4-neon-high.md`. Did not run the 37
   Docker-dependent tests skipped in the sandbox, live authenticated harness runs, or the historical failing-test run at
   `b8c8307a`
+- 2026-12-12T12:31:20Z [OpenCode, openai/gpt-6.2-sol] as the reviewer, reviewed the unit at `a6fa6264` for merging as a
+  delta review from `ed04ceba`. Returned `S1`, `S4`, `S5`, `S8`, `P1`, `P2`, `P3`, `C1` and `C4`. The findings are in
+  `.reviews/0161-a-document-of-the-harnesses/review-2026-12-12T123109Z-openai-gpt-6.2-sol.md`. Did not verify
+  authenticated harness logins or tests needing Docker.
 
 ## Amendments
