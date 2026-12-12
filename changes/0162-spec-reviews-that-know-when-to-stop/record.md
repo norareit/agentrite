@@ -28,5 +28,11 @@ timestamp: 2026-12-12T17:46:05Z
   of the context. F1 and F8 are declined: a finding the human defers is known to them, and 0148 left a file path in a
   spec to a unit of its own. A new draft of both roles holds 2,477 words, the most requirement 6 allows. The human has
   not decided BTR1. The status is `draft`
+- 2026-12-12T18:01:41Z [Junie, openai/gpt-6.2-sol] as the spec-reviewer, Reviewed `spec.md` and `record.md` at
+  `ef9bf8907bbbda70046a6dc913e5b2bc508e7768` as a delta from `0fea8c91480db9ceb6d2988d7be7917762de18cc`. Findings F4, F9
+  and F10 are in
+  `.reviews/0162-spec-reviews-that-know-when-to-stop/spec-review-2026-12-12T180117Z-openai-gpt-6.2-sol.md`. Could not
+  verify the revised off-tree draft, the original request or human decisions independently of the record, or the other
+  project’s counts and revision history.
 
 ## Amendments
