@@ -192,14 +192,16 @@ roles it binds, and which test guards it.
   reviewer alone
 * **Written by, relied on by**: written by the reviewer, the review-merger, the spec-reviewer and the security reviewer.
   Read by the implementer, the reviewer, the review-merger and the human, who take findings only from the files of their
-  run. The record entries of the reviewers name the files
+  run. The record entries of the reviewers name the files. `npm run spec-review-stats` reads the file of a spec review
+  that such an entry names, and relies on neither its name nor its frontmatter
 * **Stated at**: `process.md` 151 to 165, `roles/reviewer.md` 104, `roles/review-merger.md` 56 to 61,
   `roles/spec-reviewer.md` 97 to 98 and `extra-roles/security-reviewer.md` 209 to 214 for the writers, and
   `roles/implementer.md` 59 to 60, `roles/reviewer.md` 123 to 124, `roles/review-merger.md` 14 to 22 and `AGENTS.md` for
-  the readers. No code reads them
+  the readers, and `spec-review-stats.mjs` 365 to 371 for `reviewOf`
 * **Breaks**: a file named otherwise is not found, and one of another variant is taken for the run's
 * **Binds**: the reviewer, the review-merger, the implementer, the spec-reviewer, the security reviewer
-* **Guarded by**: no test: no code reads or writes the files, and two text sides are not compared
+* **Guarded by**: no test: no code writes the files or reads their name or frontmatter, and two text sides are not
+  compared. What the statistics read of a spec review file is C27's
 
 ## C13 The numbering of "Beyond the request"
 
@@ -389,7 +391,8 @@ roles it binds, and which test guards it.
 * **Form**: the findings are labelled `F1`, `F2` and on, each with the heading
   `### F<n>. <grade>. <kind>. <what is wrong, and where>`, the grade `Serious` or `Minor` and the kind one of "What you
   look for" or `No kind`. The entry `as the spec-reviewer` says that the spec was reviewed, fully or as a delta, the
-  commit of a delta, the documents and the commit reviewed, the labels of the findings and the path of the findings file
+  commit of a delta, the documents and the commit reviewed, the labels of the findings and the path of the findings
+  file, in backticks
 * **Written by, relied on by**: written by the spec-reviewer. Read by the specifier and the human for the labels, and by
   the next spec-reviewer, which takes the commit of the last entry as the base of a delta review and reads from it
   whether it reviewed fully or as a delta, to choose the kinds of finding the review makes. Read by
@@ -400,8 +403,10 @@ roles it binds, and which test guards it.
   `kindOf`, 113 to 131 for `findingsOfFile` and 137 to 148 for `labelsOfEntry`
 * **Breaks**: an entry without the commit leaves the next review without a base, an entry that does not say whether it
   reviewed fully or as a delta leaves it without the kinds it reviews for, and a relabelled finding is not found again
-  by the human's decision. With a heading of another form, the statistics miss the finding, or count it under another
-  kind or as `unlabelled`. A finding of `No kind` whose text names a kind is counted under that kind
+  by the human's decision. The statistics miss a finding whose heading does not open with `F<n>`, count one as
+  `unlabelled` when neither its heading nor its text names a kind, and under another kind when that one is named first.
+  With the path outside backticks, they count the labels of the entry, with no kind. A finding of `No kind` whose text
+  names a kind is counted under that kind
 * **Binds**: the spec-reviewer, the specifier
 * **Guarded by**: `C27` of `tests/contracts.test.mjs`
 
