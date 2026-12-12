@@ -168,5 +168,10 @@ timestamp: 2026-12-12T10:46:43Z
   `diagrams/workflow.svg` anew, whose source this unit does not change, and that file is left as it was. Ticked the task
   of the README and the diagram in `plan.md`. `P2` and the six checks of the plan that need Docker, the token file and a
   terminal are open
+- 2026-12-12T18:15:09Z [Claude Code, anthropic/claude-fable-5-2] in a session on the host, in no role, for the proposed
+  decline of `P2`: ran `copilot` 1.0.125 headless on the host with the token of the file, in a home of its own whose
+  `hooks/agentrite-bell.json` is empty. It answered and exited `0`, its `result` line held the `exitCode` `0`, and
+  nothing of the hooks was on stdout or stderr. Its log file held `Invalid hook configuration` for that file. A session
+  in a terminal was not started, so the check of the plan with the bell off stays open for it
 
 ## Amendments
