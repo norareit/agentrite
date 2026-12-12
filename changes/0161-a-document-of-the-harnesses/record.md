@@ -103,5 +103,12 @@ timestamp: 2026-12-12T11:07:40Z
   full review. Returned `P1`, `C1` and `C2`. The findings are in
   `.reviews/0161-a-document-of-the-harnesses/review-2026-12-12T121735Z-google-gemini-4-neon.md`. Did not verify the 37
   Docker-dependent tests, live harness runs, or re-running the suite on the pre-move test commit `5bd41082`
+- 2026-12-12T12:19:06Z [Claude Code, anthropic/claude-sonnet-5-5] as the review-merger, merged the reviews of the unit
+  at `ed04ceba` into one. Returned `S1`, `S2`, `S3`, `S4`, `S5`, `S6`, `S7`, `P1`, `P2`, `C1`, `C2` and `C3`. Blocking
+  findings: `S1`, `S2`, `S3`, `S4`, `S5`, `S6`, `C1`, `C2`. The merged review is
+  `.reviews/0161-a-document-of-the-harnesses/merged-2026-12-12T121845Z-anthropic-claude-sonnet-5-5.md`, of the source
+  reviews `review-2026-12-12T121136Z-openai-gpt-6.2-sol.md`, `review-2026-12-12T121234Z-openai-gpt-6.2-sol.md`,
+  `review-2026-12-12T121306Z-google-gemini-4-neon-high.md`, `review-2026-12-12T121348Z-anthropic-claude-fable-5-2.md`
+  and `review-2026-12-12T121735Z-google-gemini-4-neon.md`. None was left out
 
 ## Amendments
