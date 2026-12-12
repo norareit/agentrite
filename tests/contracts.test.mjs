@@ -871,23 +871,29 @@ contract('C27', 'the statistics read the label and the kind from the heading the
     assert.ok(heading.includes(part), because('C27', `the heading of the example holds ${part}`));
   }
   const otherKinds = SPEC_REVIEW_KINDS.join(', ');
-  for (const grade of ['Serious', 'Minor']) {
+  const assertReadAs = (
+    /** @type {string} */ finding,
+    /** @type {{ label: number, kind: string }} */ expected,
+    /** @type {string} */ what,
+  ) => {
+    assert.deepEqual(findingsOfFile(finding), [expected], because('C27', `${what}, its heading alone, is read`));
+    assert.deepEqual(
+      findingsOfFile(`${finding}\n\n${otherKinds}`),
+      [expected],
+      because('C27', `${what}, over a text that names other kinds, is read`),
+    );
+  };
+  const graded = ['Serious', 'Minor'].flatMap((grade) =>
+    [1, 12].map((label) => ({ grade, label, form: heading.replace('F1', `F${label}`).replace('Serious', grade) })),
+  );
+  for (const { grade, label, form } of graded) {
     for (const kind of SPEC_REVIEW_KINDS) {
-      for (const label of [1, 12]) {
-        const finding = heading.replace('F1', `F${label}`).replace('Serious', grade).replace('Contradiction', kind);
-        for (const text of [finding, `${finding}\n\n${otherKinds}`]) {
-          assert.deepEqual(
-            findingsOfFile(text),
-            [{ label, kind }],
-            because('C27', `F${label} of the grade ${grade} is read as ${kind}`),
-          );
-        }
-      }
+      assertReadAs(form.replace('Contradiction', kind), { label, kind }, `F${label}, ${grade}, ${kind}`);
     }
   }
   assert.ok(read('roles/spec-reviewer.md').includes('`No kind`'), because('C27', 'the role names `No kind`'));
   assert.deepEqual(
-    findingsOfFile('### F1. Minor. No kind. The text is loose: spec.md, context'),
+    findingsOfFile(heading.replace('Serious', 'Minor').replace('Contradiction', 'No kind')),
     [{ label: 1, kind: 'unlabelled' }],
     because('C27', 'a finding of `No kind` is read with its label'),
   );
