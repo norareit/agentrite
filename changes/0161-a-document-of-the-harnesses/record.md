@@ -142,5 +142,10 @@ timestamp: 2026-12-12T11:07:40Z
   with 2892 passes, no failure and 37 skipped, and `tests/markdown.test.mjs` at `b8c8307a`, which failed as the record
   says. Did not verify the 37 skipped tests, of which 35 need Docker, or that the logins added to `HARNESSES.md`
   complete in the sandbox
+- 2026-12-12T12:30:56Z [Codex, openai/gpt-6.2-sol] as the reviewer, reviewed the unit at `a6fa6264` for merging as a
+  delta review from `ed04ceba`. Returned `S1`, `S4`, `S5`, `S8`, `P1`, `P3`, `C1` and `C4`. The findings are in
+  `.reviews/0161-a-document-of-the-harnesses/review-2026-12-12T123049Z-openai-gpt-6.2-sol.md`. The full suite reported
+  2892 passes and 37 skips. Checked the login changes against repository sources and the installed OpenCode help without
+  repeating authenticated logins.
 
 ## Amendments
