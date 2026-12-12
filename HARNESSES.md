@@ -1,0 +1,351 @@
+# The harnesses
+
+For a developer of a project that uses the kit, who has chosen a harness or is choosing one. Each section says what
+you do to use that harness with the kit and what is particular to it: its files in the project, how it is logged in,
+the hosts it opens, where its version in the sandbox comes from, how a run starts and what you meet with it alone. What
+holds for every harness is in [`SETUP.md`](SETUP.md), [`SANDBOX.md`](SANDBOX.md) and [`COMMANDS.md`](COMMANDS.md).
+
+| Harness         | Name       | Logging in                                                    |
+|-----------------|------------|---------------------------------------------------------------|
+| Claude Code     | `claude`   | From the sandbox's shell, once per home volume                |
+| OpenCode        | `opencode` | From the sandbox's shell, once per log directory              |
+| Codex           | `codex`    | A device code or an API key, once per log directory           |
+| Junie           | `junie`    | A token you make and put in a file on the host                |
+| Antigravity CLI | `agy`      | Your Google login, by a pasted code, once per log directory   |
+
+The name is the one `npx agentrite init` takes and `harnesses` of `agentrite.json` holds.
+
+## Claude Code
+
+### The files in the project
+
+* The role wrappers are in `.claude/agents`
+* Claude Code gets the kit's instructions from `CLAUDE.md`, which imports them and `AGENTS.md`
+* `init` writes a missing `CLAUDE.md`. `init` and `refresh` never change one that exists, and print a notice of what it
+  lacks. See
+  ["How the kit's instructions reach an agent"](SETUP.md#how-the-kits-instructions-reach-an-agent) of `SETUP.md`
+
+### Logging in
+
+* On the host, the kit depends on no login of Claude Code's: a run on the host uses Claude Code's own
+* In the sandbox, Claude Code is logged in from the sandbox's shell, and the login is kept. It is logged in once per
+  home volume. Where the login is kept is in
+  ["Where things are kept on the host"](SANDBOX.md#where-things-are-kept-on-the-host) of `SANDBOX.md`
+
+### Hosts
+
+The hosts the allowlist admits in a project that names `claude`:
+
+| Host                  | What it is for                                                   |
+|-----------------------|------------------------------------------------------------------|
+| `api.anthropic.com`   | The API Claude Code uses                                         |
+| `platform.claude.com` | Claude Code contacts it at start-up when it holds no saved login |
+
+Claude Code was also seen asking for these, which the kit does not admit. It showed its prompt and its status line
+without them, as unit 0028 recorded:
+
+* `raw.githubusercontent.com`, at start-up
+* `downloads.claude.ai`
+* `github.com`
+* `http-intake.logs.us5.datadoghq.com`
+
+### Its version in the sandbox
+
+The version of the npm package `@anthropic-ai/claude-code`: the one your project gives in the build argument
+`CLAUDE_CODE_VERSION`, else the one installed on the host, else the latest published when the image is built. See
+["Holding a harness version"](SANDBOX.md#holding-a-harness-version) of `SANDBOX.md`.
+
+### Running it
+
+* `npx agentrite run <role> claude <unit>` starts it with `--agent <role>`
+* `--skip-permissions` gives `--dangerously-skip-permissions`, which bypasses every check
+* `--effort <level>` gives `--effort=<level>`
+* A model is named like `claude-sonnet-5-5`
+
+See [`agentrite run`](COMMANDS.md#agentrite-run) of `COMMANDS.md`.
+
+### What is particular to it
+
+* Your own status line of Claude Code on the host is shown in the sandbox. See
+  ["The status line"](SANDBOX.md#the-status-line) of `SANDBOX.md`
+* How long its sessions are kept follows `cleanupPeriodDays` of the host's settings. See
+  ["Where things are kept on the host"](SANDBOX.md#where-things-are-kept-on-the-host) of `SANDBOX.md`
+* When your organization delivers managed settings from the claude.ai console, Claude Code may ignore the kit's
+  status line, bell and session period
+* Pasting an image with Ctrl+V pastes nothing in the sandbox: see "When something goes wrong" of
+  [`SANDBOX.md`](SANDBOX.md#when-something-goes-wrong)
+
+## OpenCode
+
+### The files in the project
+
+* The role wrappers are in `.opencode/agents`
+* OpenCode gets the kit's instructions from the `instructions` list of `opencode.json` at the project root
+* `init` writes a missing `opencode.json` and amends one it can. `init` and `refresh` print a notice for what is
+  missing that they do not add, and `refresh` never changes the file. See
+  ["How the kit's instructions reach an agent"](SETUP.md#how-the-kits-instructions-reach-an-agent) of `SETUP.md`
+
+### Logging in
+
+* On the host, the kit depends on no login of OpenCode's: a run on the host uses OpenCode's own
+* In the sandbox, OpenCode is logged in from the sandbox's shell, and the login is kept. It is logged in once per log
+  directory, so a new home volume of the project needs no new login of OpenCode
+* For OpenAI with a ChatGPT account, run `opencode auth login openai --method chatgpt-headless`, open the address it
+  prints in any browser and enter the code there. A login that needs a callback to `localhost` cannot complete: see
+  "When something goes wrong" of [`SANDBOX.md`](SANDBOX.md#when-something-goes-wrong)
+* A login with an API key of OpenAI needs `api.openai.com` in the project's `ALLOWLIST`
+* Where the login is kept is in ["Where things are kept on the host"](SANDBOX.md#where-things-are-kept-on-the-host)
+  of `SANDBOX.md`
+
+### Hosts
+
+The hosts the allowlist admits in a project that names `opencode`:
+
+| Host                 | What it is for                                                    |
+|----------------------|-------------------------------------------------------------------|
+| `models.opencode.ai` | OpenCode fetches its model catalog from it                        |
+| `auth.openai.com`    | OpenCode logged in with a ChatGPT account signs in there          |
+| `chatgpt.com`        | OpenCode logged in with a ChatGPT account sends its prompts there |
+
+Hosts it was recorded asking for that the kit does not admit: Nothing.
+
+### Its version in the sandbox
+
+The version of the npm package `@opencode/cli`: the one your project gives in the build argument `OPENCODE_VERSION`,
+else the one installed on the host, else the latest published when the image is built. See
+["Holding a harness version"](SANDBOX.md#holding-a-harness-version) of `SANDBOX.md`.
+
+### Running it
+
+* `npx agentrite run <role> opencode <unit>` starts it with `--standalone`, a server of its own. A headless run gets
+  `--agent <role>`, and a session gets the role and the model in `OPENCODE_CONFIG_CONTENT`
+* `--skip-permissions` gives `--auto`, which approves what is not explicitly denied
+* `--effort <level>` is joined to the model, as `--model=<id>#<level>`, and is refused for a model that already names a
+  variant after a `#`
+* A model is named like `openai/gpt-6.2-sol`
+
+See [`agentrite run`](COMMANDS.md#agentrite-run) of `COMMANDS.md`.
+
+### What is particular to it
+
+* A session is not given the prompt at its start: the kit prints it, and you give it as the first message
+* The kit needs OpenCode 2
+* An effort that the model does not have makes a headless run end with OpenCode's error, and a session run at the
+  model's default variant without a word
+* A session that the kit resumes keeps its own role, model and effort
+* The local providers of your OpenCode configuration on the host can be given to OpenCode in the sandbox. See
+  "OpenCode and the host's local providers" in
+  ["The local model server"](SANDBOX.md#the-local-model-server) of `SANDBOX.md`
+* A command of OpenCode that you connect to a run yourself is not given `--standalone`. See
+  ["Two agents on one unit"](SANDBOX.md#two-agents-on-one-unit) of `SANDBOX.md`
+* It has no status line of yours in the sandbox
+
+## Codex
+
+### The files in the project
+
+* The role wrappers are in `.codex/agents`
+* Codex gets the kit's instructions from the `developer_instructions` of `.codex/config.toml`
+* `init` writes a missing `.codex/config.toml`. `init` and `refresh` never change one that exists, and print a notice
+  of what it lacks. See
+  ["How the kit's instructions reach an agent"](SETUP.md#how-the-kits-instructions-reach-an-agent) of `SETUP.md`
+
+### Logging in
+
+* On the host, the kit depends on no login of Codex's: a run on the host uses Codex's own. Codex loads
+  `.codex/config.toml` and `.codex/agents/` only in a project you marked trusted in your own configuration of Codex, as
+  Codex asks at its first interactive start in the project
+* In the sandbox, Codex is logged in from the sandbox's shell, and the login is kept. It is logged in once per log
+  directory, as OpenCode is
+    * With a ChatGPT account, log in with a device code, which needs no browser to reach the sandbox: run
+      `codex login --device-auth`, open the address it prints on the host and enter the code there
+    * With an API key, run `codex login --with-api-key`, which reads the key from its standard input: paste the key,
+      press Enter and then Ctrl-D
+* Codex loads the project's `.codex/config.toml` and `.codex/agents/` in every run of the sandbox, `--in-place`,
+  `--workdir` and a unit run alike, with no need to mark the project trusted: the kit's configuration of Codex in the
+  sandbox trusts `/work`. It also turns Codex's check for an update off, and neither the project nor the home can turn
+  it back on
+* Where the login is kept is in ["Where things are kept on the host"](SANDBOX.md#where-things-are-kept-on-the-host)
+  of `SANDBOX.md`
+
+### Hosts
+
+The hosts the allowlist admits in a project that names `codex`:
+
+| Host              | What it is for                                                    |
+|-------------------|-------------------------------------------------------------------|
+| `api.openai.com`  | Codex logged in with an API key sends its prompts there           |
+| `chatgpt.com`     | Codex logged in with a ChatGPT account sends its prompts there    |
+| `auth.openai.com` | Codex logs in with a ChatGPT account there, by a device code too  |
+
+Codex was also seen asking for these, which the kit does not admit, as unit 0100 recorded. A turn needed none of them:
+
+* `github.com`, `api.github.com` and `raw.githubusercontent.com`, for its sync of curated plugins and its announcement
+  tip, as its log gives them
+* `files.openai.com`, which its log does not name
+* `ab.chatgpt.com`, for the export of its metrics
+* Hosts under `oaiusercontent.com`, such as `sdmntprsouthcentralus.oaiusercontent.com`, for the downloads of the
+  bundles of the remote plugins installed in the account
+
+### Its version in the sandbox
+
+The version of the npm package `@openai/codex`: the one your project gives in the build argument `CODEX_VERSION`, else
+the one installed on the host, else the latest published when the image is built. See
+["Holding a harness version"](SANDBOX.md#holding-a-harness-version) of `SANDBOX.md`.
+
+### Running it
+
+* `npx agentrite run <role> codex <unit>` starts it with a prompt that opens with the role and its file, since Codex has
+  no option that starts a session as one of its agents
+* `--skip-permissions` gives `--dangerously-bypass-approvals-and-sandbox`, which skips every approval and Codex's own
+  sandbox
+* `--effort <level>` gives `-c model_reasoning_effort=<level>`
+* A model is named like `gpt-6.2-sol`
+
+See [`agentrite run`](COMMANDS.md#agentrite-run) of `COMMANDS.md`.
+
+### What is particular to it
+
+* The project's `developer_instructions` replaces one that your own configuration of Codex sets, rather than adding
+  to it
+* A model pinned in a role's wrapper holds only for a subagent of that role, not for the run itself
+* A step of the orchestrator is followed by Codex's messages alone, with no tool call, and never has a refused call
+* A `notify` that the project's `.codex/config.toml` or the home sets stands above the kit's bell
+* It has no status line of yours in the sandbox
+
+## Junie
+
+### The files in the project
+
+* The role wrappers are in `.junie/agents`
+* Junie gets the kit's instructions from `.junie/AGENTS.md`, which points at the files
+* `init` writes a missing `.junie/AGENTS.md`. `init` and `refresh` never change one that exists, which may hold your
+  own text, and print a notice of what it lacks. See
+  ["How the kit's instructions reach an agent"](SETUP.md#how-the-kits-instructions-reach-an-agent) of `SETUP.md`
+
+### Logging in
+
+* On the host, the kit depends on no login of Junie's: a run on the host uses Junie's own. Junie loads
+  `.junie/AGENTS.md`, `AGENTS.md` and `.junie/agents/` only in a project it trusts, which is yours to grant. The kit
+  does not check the trust
+* In the sandbox, Junie keeps no login of its own. It is logged in by a token, which the kit gives it at every run of
+  the sandbox and never writes anywhere. Every run of a project that names `junie` is given the token in your file
+  `agentrite/junie-token` as `JUNIE_API_KEY`, so there is nothing to log in to in the sandbox
+* Make the token at `https://junie.jetbrains.com/cli`, in the account that Junie is to be used with
+* Put it in the file `agentrite/junie-token` under `$XDG_CONFIG_HOME`, or under `~/.config` when that is not set. The
+  file holds the token alone, with white space around it allowed, and is to be your alone, as
+  `chmod 600 ~/.config/agentrite/junie-token`. A start of the sandbox refuses a file that others can read, and says so
+* The wrapper reads the file at each start, and puts the token in no command line, no file of the project, its clone or
+  its log directory, and no image. Junie itself writes it into the files of its sessions, as
+  ["Where things are kept on the host"](SANDBOX.md#where-things-are-kept-on-the-host) of `SANDBOX.md` says
+* For a start without the file, see "When something goes wrong" of
+  [`SANDBOX.md`](SANDBOX.md#when-something-goes-wrong)
+* Junie reads the project's `AGENTS.md`, `.junie/AGENTS.md` and `.junie/agents/` in every run of the sandbox, with no
+  question of trust, and neither checks for an update nor applies one
+
+### Hosts
+
+The hosts the allowlist admits in a project that names `junie`:
+
+| Host                              | What it is for                                      |
+|-----------------------------------|-----------------------------------------------------|
+| `ingrazzio-cloud-prod.labs.jb.gg` | Junie sends its prompts and the code it reads there |
+
+Junie was also seen asking for this one, which the kit does not admit, as unit 0129 recorded. A turn did not need it:
+
+* `resources.jetbrains.com`
+
+### Its version in the sandbox
+
+A build from the vendor's list of builds, installed with the vendor's installer: the one your project gives in the
+build argument `JUNIE_VERSION`, else the one installed on the host, else the latest of the list when the image is
+built. See ["Holding a harness version"](SANDBOX.md#holding-a-harness-version) of `SANDBOX.md`.
+
+### Running it
+
+* `npx agentrite run <role> junie <unit>` starts it with `--agent <role>`
+* `--skip-permissions` gives `--brave` in a session, which runs its tools without asking. A headless run asks no
+  question, and is given none
+* `--effort <level>` gives `--effort=<level>`
+* A model is one of the ids of Junie's own list, such as `gemini-4-neon`
+
+See [`agentrite run`](COMMANDS.md#agentrite-run) of `COMMANDS.md`.
+
+### What is particular to it
+
+* In its first session of a project's log directory it asks whether to import the configuration of Claude Code or
+  Codex. See ["Logging in"](SANDBOX.md#logging-in) of `SANDBOX.md` for what to choose
+* It sends what it reads of the project to its service with each prompt, to the model chosen and to a helper model of
+  another provider besides
+* The kit's runs of Junie share no anonymous statistics, unless you pass the option after `--`. A session you start
+  without the kit follows `shareAnonymousStatistics` of Junie's own settings
+* A run of Junie rings no bell, whatever `bell` says
+* It has no status line of yours in the sandbox
+* Your token is in the files of its sessions, in every project's log directory that a run of Junie has used
+
+## Antigravity CLI
+
+### The files in the project
+
+* The role wrappers are in `.agents/agents`
+* Antigravity CLI gets the kit's instructions from `.agents/AGENTS.md`, which imports them
+* `init` writes a missing `.agents/AGENTS.md`. `init` and `refresh` never change one that exists, and print a notice of
+  what it lacks. See
+  ["How the kit's instructions reach an agent"](SETUP.md#how-the-kits-instructions-reach-an-agent) of `SETUP.md`
+
+### Logging in
+
+* On the host, the kit depends on no login of Antigravity CLI's: a run on the host uses its own
+* Antigravity CLI, `agy`, is logged in by your own Google login, which the sandbox mounts
+* In the sandbox, it is logged in once per log directory, as Codex is, with the code its login prints, which needs no
+  browser to reach the sandbox: run `./sandbox.sh --in-place agy`, open the address it prints on the host, and paste
+  the code the page shows into the session
+* Its login is kept in the log directory, and is refreshed there. The file is named in
+  ["Where things are kept on the host"](SANDBOX.md#where-things-are-kept-on-the-host) of `SANDBOX.md`
+* A start of a project that names `agy` says when the log directory holds no login
+
+### Hosts
+
+The hosts the allowlist admits in a project that names `agy`:
+
+| Host                                | What it is for                                                 |
+|-------------------------------------|----------------------------------------------------------------|
+| `daily-cloudcode-pa.googleapis.com` | Antigravity CLI sends its prompts and the code it reads there  |
+| `aicode.googleapis.com`             | Antigravity CLI contacts it in every run                       |
+| `www.googleapis.com`                | Antigravity CLI reads the account it is logged in with from it |
+| `oauth2.googleapis.com`             | Antigravity CLI's login, and every refresh of its token        |
+
+Antigravity CLI was also seen asking for these, which the kit does not admit, as unit 0130 recorded. A turn did not
+need them:
+
+* `play.googleapis.com`
+* `lh3.googleusercontent.com`
+
+### Its version in the sandbox
+
+The latest release that the vendor's manifest names when the image is built. No build argument holds a version: a
+start refuses a project that gives `AGY_VERSION`. See
+["Holding a harness version"](SANDBOX.md#holding-a-harness-version) of `SANDBOX.md`.
+
+### Running it
+
+* `npx agentrite run <role> agy <unit>` starts it with a prompt that opens with the role and its file, so that it keeps
+  all its tools
+* `--skip-permissions` gives `--dangerously-skip-permissions`, which approves every tool
+* `--effort <level>` gives `--effort=<level>`
+* A model is named like `gemini-4-hydrogen`
+
+See [`agentrite run`](COMMANDS.md#agentrite-run) of `COMMANDS.md`.
+
+### What is particular to it
+
+* Google's terms allow a headless run of `agy`, also as a subagent of another harness, and forbid using its
+  credentials in other software and sharing a subscription between people
+* Telemetry is turned off in the account, with `/config` in an interactive `agy`. The kit does not turn it off
+* A headless run without a login waits and then fails: see "When something goes wrong" of
+  [`SANDBOX.md`](SANDBOX.md#when-something-goes-wrong)
+* The role wrappers list tools by the names of `agy`'s documentation. A release that does not know a name may make a
+  subagent hang, when a session hands work to a role
+* `agy` documents a limit of 24,000 bytes for an instruction file. Standards of your own that take the kit's
+  instructions past it would have them cut, which the kit does not check
+* It has no status line of yours in the sandbox

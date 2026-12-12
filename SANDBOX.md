@@ -395,32 +395,12 @@ by the same checker, as "Git hooks" in [`SETUP.md`](SETUP.md) says.
 
 ## Logging in
 
-A harness is logged in to its model provider from the sandbox's shell, and the login is kept:
+A harness is logged in to its model provider from the sandbox's shell, and the login is kept. How each harness is
+logged in is in its section of [`HARNESSES.md`](HARNESSES.md).
 
-* Claude Code is logged in once per home volume
-* OpenCode is logged in once per log directory, so a new home volume of the project needs no new login of OpenCode
-* Codex is logged in once per log directory too. With a ChatGPT account, log in with a device code, which needs no
-  browser to reach the sandbox: run `codex login --device-auth`, open the address it prints on the host and enter the
-  code there. With an API key, run `codex login --with-api-key`, which reads the key from its standard input: paste
-  the key, press Enter and then Ctrl-D
-* Junie keeps no login of its own. Every run of a project that names `junie` is given the token in the developer's
-  file `agentrite/junie-token` as `JUNIE_API_KEY`, so there is nothing to log in to in the sandbox. SETUP.md, in
-  "Giving Junie its token", says how to make the token and where to put it. The wrapper reads the file at each start,
-  and puts the token in no command line, no file of the project, its clone or its log directory, and no image. Junie
-  itself writes it into the files of its sessions, as "Where things are kept on the host" says
-* Antigravity CLI is logged in once per log directory, as Codex is, with the code its login prints, which needs no
-  browser to reach the sandbox: run `./sandbox.sh --in-place agy`, open the address it prints on the host, and paste the
-  code the page shows into the session. Its login is kept in the log directory, and is refreshed there. A start of a
-  project that names `agy` says when the log directory holds no login
 * Junie asks in its first session of a project's log directory whether to import the configuration of Claude Code or
   Codex. Choose `Skip`: the kit's instructions reach Junie through `.junie/AGENTS.md` and its wrappers already, and
   the question is not asked again
-
-Codex loads the project's `.codex/config.toml` and `.codex/agents/` in every run of the sandbox, `--in-place`,
-`--workdir` and a unit run alike, with no need to mark the project trusted: the kit's configuration of Codex in the
-sandbox trusts `/work`. It also turns Codex's check for an update off, and neither the project nor the home can turn
-it back on. Junie reads the project's `AGENTS.md`, `.junie/AGENTS.md` and `.junie/agents/` in every run likewise, with
-no question of trust, and neither checks for an update nor applies one.
 
 Where each harness keeps its login is in "Where things are kept on the host". For a login that cannot complete, and
 for a login or a prompt that fails, see "When something goes wrong".
@@ -441,24 +421,12 @@ The allowlist is two lists together. Both are checked the same way, and a host i
 `KIT_ALLOWLIST`, in the kit's `container/compose.yml`, holds the hosts the kit itself needs: its own host, and the
 hosts of each harness the project's `agentrite.json` names under `harnesses`, which the wrapper adds at each start.
 They need no listing in a project, and a kit release that needs another host adds it, with no change to any project.
-A harness's hosts are admitted only in a project that names that harness:
+A harness's hosts are admitted only in a project that names that harness, and the section of each harness in
+[`HARNESSES.md`](HARNESSES.md) lists them. The kit's own host is:
 
 | Host                                | Admitted                 | What it is for                                                      |
 |-------------------------------------|--------------------------|---------------------------------------------------------------------|
 | The npm registry                    | Always                   | The probe host, and `npm ci` and `npm install` inside the container |
-| `api.anthropic.com`                 | When it names `claude`   | The API Claude Code uses                                            |
-| `platform.claude.com`               | When it names `claude`   | Claude Code contacts it at start-up when it holds no saved login    |
-| `models.opencode.ai`                | When it names `opencode` | OpenCode fetches its model catalog from it                          |
-| `auth.openai.com`                   | When it names `opencode` | OpenCode logged in with a ChatGPT account signs in there            |
-| `chatgpt.com`                       | When it names `opencode` | OpenCode logged in with a ChatGPT account sends its prompts there   |
-| `api.openai.com`                    | When it names `codex`    | Codex logged in with an API key sends its prompts there             |
-| `chatgpt.com`                       | When it names `codex`    | Codex logged in with a ChatGPT account sends its prompts there      |
-| `auth.openai.com`                   | When it names `codex`    | Codex logs in with a ChatGPT account there, by a device code too    |
-| `ingrazzio-cloud-prod.labs.jb.gg`   | When it names `junie`    | Junie sends its prompts and the code it reads there                 |
-| `daily-cloudcode-pa.googleapis.com` | When it names `agy`      | Antigravity CLI sends its prompts and the code it reads there       |
-| `aicode.googleapis.com`             | When it names `agy`      | Antigravity CLI contacts it in every run                            |
-| `www.googleapis.com`                | When it names `agy`      | Antigravity CLI reads the account it is logged in with from it      |
-| `oauth2.googleapis.com`             | When it names `agy`      | Antigravity CLI's login, and every refresh of its token             |
 
 A project's `sandbox/compose.project.yml` does not set `KIT_ALLOWLIST`, nor the build arguments `HARNESS_PACKAGES`,
 `HARNESS_RECORD` and `HARNESS_DIRECTORIES`, which are the kit's to set, and a start refuses a file that sets one.
@@ -799,8 +767,9 @@ What the sandbox keeps on the host, where it is and how it is removed:
 The file of the developer's that Junie's token is read from, in a project that names `junie`. `<config>` is
 `$XDG_CONFIG_HOME` when that is set and `~/.config` when it is not. The file holds the token alone, with white space
 around it allowed, and is the developer's alone, as `chmod 600`. The wrapper only reads it, at each start, and never
-writes, copies or moves it. SETUP.md, in "Giving Junie its token", says how it is made. Junie sends what it reads of the
-project to its service with each prompt, to the model chosen and to a helper model of another provider besides.
+writes, copies or moves it. "Logging in" of Junie's section of [`HARNESSES.md`](HARNESSES.md#junie) says how it is made.
+Junie sends what it reads of the project to its service with each prompt, to the model chosen and to a helper model of
+another provider besides.
 
 **The clone of a unit run**
 
@@ -1183,8 +1152,8 @@ opencode auth login openai --method chatgpt-headless
   differently
 * It prints an address and a code to enter there, in any browser, and completes on its own once the code is
   accepted
-* The kit admits the two hosts this login needs itself, so the project adds nothing for it. See "Reaching more
-  hosts"
+* The kit admits the two hosts this login needs itself, so the project adds nothing for it. See OpenCode's section of
+  [`HARNESSES.md`](HARNESSES.md#opencode)
 * A login with an API key needs `api.openai.com` in the project's `ALLOWLIST` instead
 
 **A headless run of Antigravity CLI waits about a minute and ends with `authentication failed or timed out`.**
@@ -1192,13 +1161,15 @@ opencode auth login openai --method chatgpt-headless
 Why: `agy` is not logged in in this project's log directory, and it waits for the code of a login even with no
 terminal, then gives up with that message, which does not say what to do. A start of the project says that there is no
 login, and a step of the orchestrator names the missing login.
-What to do: log in as "Logging in" says, with `./sandbox.sh --in-place agy`, and run again.
+What to do: log in as "Logging in" of Antigravity CLI's section of [`HARNESSES.md`](HARNESSES.md#antigravity-cli) says,
+with `./sandbox.sh --in-place agy`, and run again.
 
 **A start prints that Junie will not be logged in, and goes on.**
 
 Why: the project names `junie` and the file `agentrite/junie-token` is missing, or holds nothing but white space. The
 first run of Junie then fails with `Cannot find authorization`, and the orchestrator ends the step with Junie's message.
-What to do: make the token and put it in the file as "Giving Junie its token" in `SETUP.md` says, and start again.
+What to do: make the token and put it in the file as "Logging in" of Junie's section of
+[`HARNESSES.md`](HARNESSES.md#junie) says, and start again.
 The next start reads the file again, with no rebuild.
 
 **A login or a prompt fails. A refused client fails with a TLS `unrecognized_name` alert.**

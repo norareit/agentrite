@@ -199,7 +199,8 @@ paths below are those of a project that did not. Each file, what it must hold, a
     * Codex loads `.codex/config.toml` and `.codex/agents/` only in a project the developer marked trusted in their own
       configuration of Codex, as Codex asks at its first interactive start in the project. In a project that is not
       trusted it reads `AGENTS.md` alone. The kit does not write the developer's configuration and does not check the
-      trust. In the sandbox the project is trusted for every run, as "Logging in" in `SANDBOX.md` says
+      trust. In the sandbox the project is trusted for every run, as "Logging in" of Codex's section of
+      [`HARNESSES.md`](HARNESSES.md#codex) says
     * The project's `developer_instructions` replaces one that the developer's own configuration of Codex sets, rather
       than adding to it
 * `.junie/AGENTS.md`, read by Junie, and needed only with `junie` among the harnesses: a Markdown file that tells Junie
@@ -209,7 +210,7 @@ paths below are those of a project that did not. Each file, what it must hold, a
   is removed, as for `CLAUDE.md`. The developer may keep their own text in it, so one that exists is judged by its text
   and never changed. Junie loads `.junie/AGENTS.md`, `AGENTS.md` and `.junie/agents/` only in a project it trusts, which
   on the host is the developer's to grant. The kit does not check the trust. In the sandbox the project is trusted for
-  every run, as "Logging in" in `SANDBOX.md` says
+  every run, as "Logging in" of Junie's section of [`HARNESSES.md`](HARNESSES.md#junie) says
 
 * `.agents/AGENTS.md`, read by Antigravity CLI, and needed only with `agy` among the harnesses: a Markdown file that
   imports `node_modules/agentrite/process.md` and `node_modules/agentrite/standards.md`, each as
@@ -280,30 +281,6 @@ and its standards.
 * `refresh` never adds them to `CLAUDE.md`, `opencode.json`, `.codex/config.toml`, `.junie/AGENTS.md` or
   `.agents/AGENTS.md`. It prints a notice on each run for as long as one of them lacks them, so a project that leaves
   them out on purpose gets that notice on every `refresh`
-
-### Giving Junie its token
-
-Junie is logged in by a token, which the kit gives it at every run of the sandbox and never writes anywhere. Junie
-itself writes it into the files of its sessions, as "Where things are kept on the host" of `SANDBOX.md` says:
-
-* Make the token at `https://junie.jetbrains.com/cli`, in the account that Junie is to be used with
-* Put it in the file `agentrite/junie-token` under `$XDG_CONFIG_HOME`, or under `~/.config` when that is not set. The
-  file holds the token alone, with white space around it allowed, and is to be the developer's alone, as
-  `chmod 600 ~/.config/agentrite/junie-token`. A start of the sandbox refuses a file that others can read, and says so
-* A start without the file goes on, and prints a note that Junie will not be logged in. The first run of Junie then
-  fails with its own message
-* The kit's runs of Junie share no anonymous statistics, unless the developer passes the option after `--`. A session
-  the developer starts without the kit follows `shareAnonymousStatistics` of Junie's own settings
-* A run of Junie rings no bell, whatever `bell` says
-
-### Logging in to Antigravity CLI
-
-Antigravity CLI, `agy`, is logged in by the developer's own Google login, which the sandbox mounts. See "Logging in" in
-`SANDBOX.md` for the file and how to make it:
-
-* Google's terms allow a headless run of `agy`, also as a subagent of another harness, and forbid using its credentials
-  in other software and sharing a subscription between people
-* Telemetry is turned off in the account, with `/config` in an interactive `agy`. The kit does not turn it off
 
 ### On a fresh clone
 

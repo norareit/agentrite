@@ -73,6 +73,7 @@ test('package.json keeps the one command and the files the package holds', () =>
     'orchestrator.json',
     'CHANGELOG.md',
     'SANDBOX.md',
+    'HARNESSES.md',
     'COMMANDS.md',
     'CONTRACTS.md',
     'ORCHESTRATOR.md',

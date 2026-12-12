@@ -44,5 +44,33 @@ timestamp: 2026-12-12T11:07:40Z
   status stays `approved`
 - 2026-12-12T11:56:50Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, began the work. The status is
   `in-progress`
+- 2026-12-12T12:04:14Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, saw the tests of `5bd41082`'s
+  content fail before the document was written: `npm test` reported 5 failures, the three tests of
+  `tests/harnesses-document.test.mjs`, the package test of `HARNESSES.md` and the harness test of the note, and 2883
+  passes and 37 skipped
+- 2026-12-12T12:04:15Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, added to `plan.md` the list in
+  `tests/package-documents.test.mjs` that pins `files` of `package.json`, which the plan missed and which failed once
+  `package.json` named `HARNESSES.md`. It changes in the commit of the move and not in that of the tests
+- 2026-12-12T12:04:15Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, found the hosts asked for and not
+  admitted: Claude Code `raw.githubusercontent.com`, `downloads.claude.ai`, `github.com` and
+  `http-intake.logs.us5.datadoghq.com` (unit 0028); Codex `github.com`, `api.github.com`, `raw.githubusercontent.com`,
+  `files.openai.com`, `ab.chatgpt.com` and hosts under `oaiusercontent.com` (unit 0100); Junie `resources.jetbrains.com`
+  (unit 0129); Antigravity CLI `play.googleapis.com` and `lh3.googleusercontent.com` (unit 0130); OpenCode none. Left
+  out, as no record says which harness asked: `mcp-proxy.anthropic.com` (units 0015 and 0023). Left out for OpenCode:
+  `models.dev`, which unit 0036 saw the OpenCode then in use not ask for
+- 2026-12-12T12:04:15Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, built the reading that Junie's
+  question on importing a configuration does not say how Junie is logged in, so its entry stays in "Logging in" of
+  `SANDBOX.md` and Junie's section points to it
+- 2026-12-12T12:04:15Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, built the reading that this
+  repository's `sandbox/compose.project.yml` keeps its comment naming `SANDBOX.md`, since the root is a project of the
+  installed release, which holds no `HARNESSES.md`
+- 2026-12-12T12:04:15Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, accounts for what left the
+  documents, by where it is in `HARNESSES.md`. From `SETUP.md`, "Giving Junie its token": the opening paragraph, the
+  token's making and the token's file and mode are in "Logging in" of Junie; the statement that a start without the file
+  goes on and the first run fails is made by the entry "A start prints that Junie will not be logged in, and goes on."
+  of "When something goes wrong" of `SANDBOX.md`; the statistics and the bell are in "What is particular to it" of
+  Junie. From `SETUP.md`, "Logging in to Antigravity CLI": the Google login is in "Logging in" of Antigravity CLI, the
+  terms and the telemetry in its "What is particular to it". From "Logging in" of
+  `SANDBOX.md": the entries of Claude Code, OpenCode, Codex, Junie and Antigravity CLI are in "Logging in" of each, and the paragraph on trust and updates is split between "Logging in" of Codex and of Junie. From the table of "Reaching more hosts": the two rows of `claude`, three of `opencode`, three of `codex`, one of `junie` and four of `agy` are in "Hosts" of each, and the column that said when a host is admitted is the sentence above each table
 
 ## Amendments

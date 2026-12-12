@@ -312,7 +312,7 @@ function junieHost(_home, _read, { config, readPrivate }) {
   const read = readPrivate(file);
   if (!read.found || ('text' in read && read.text.trim() === '')) {
     const note =
-      `Junie will not be logged in: there is no token in ${file}. SETUP.md says how to make one and put it there`;
+      `Junie will not be logged in: there is no token in ${file}. HARNESSES.md says how to make one and put it there`;
     return { ...nothing, notes: [note] };
   }
   if ('error' in read) throw new Error(`${file} cannot be read: ${read.error}. Junie's token is read from it`);

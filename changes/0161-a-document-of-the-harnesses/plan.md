@@ -74,7 +74,8 @@ memory of the harness:
 
 - `tests/harnesses-document.test.mjs`: new. The sections, their headings and the table of `HARNESSES.md`
 - `tests/document-links.test.mjs`: `HARNESSES.md` in `DOCUMENTS`
-- `tests/package-documents.test.mjs`: `HARNESSES.md` in the list of the documents the package ships
+- `tests/package-documents.test.mjs`: `HARNESSES.md` in the list of the documents the package ships, and in the list
+  that pins `files` of `package.json`
 - `tests/agentrite-harness.test.mjs`: the note of a start without Junie's token names `HARNESSES.md`
 - `HARNESSES.md`: new
 - `package.json`: `HARNESSES.md` in `files`
@@ -113,6 +114,8 @@ memory of the harness:
 - [ ] Add `'HARNESSES.md'` to the list of documents of the test `the package ships ${document}, as a file at the root`
   in `tests/package-documents.test.mjs`, in the list's alphabetical place, and name R9 of unit 0161 in the comment
   above it (R9)
+- [ ] In `tests/package-documents.test.mjs`, add `'HARNESSES.md'` after `'SANDBOX.md'` to the list of the test
+  `package.json keeps the one command and the files the package holds`, with the change of `package.json` (R9)
 - [ ] In `tests/agentrite-harness.test.mjs`, the expected note near line 1443 reads
   `` `Junie will not be logged in: there is no token in ${TOKEN_FILE}. HARNESSES.md says how to make one and put it
   there` `` (R7)
