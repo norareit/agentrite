@@ -85,5 +85,12 @@ timestamp: 2026-12-12T17:46:05Z
   `6492223e2ae593ee0dae50414c45eef69bb847b3` for merging, as a full review. Returned `C1`, `C2` and `C3`. The findings
   are in `.reviews/0162-spec-reviews-that-know-when-to-stop/review-2026-12-12T210811Z-anthropic-claude-fable-5-2.md`.
   Did not verify that specs stay smaller, nor how a harness follows the new text of the two roles
+- 2026-12-12T21:09:30Z [Claude Code, anthropic/claude-sonnet-5-5] as the review-merger, merged the reviews of the unit
+  at `6492223e2ae593ee0dae50414c45eef69bb847b3` into one. Returned `C1`, `C2`, `C3`, `C4`, `C5` and `C6`. Blocking
+  findings: `C1`. The merged review is
+  `.reviews/0162-spec-reviews-that-know-when-to-stop/merged-2026-12-12T210930Z-anthropic-claude-sonnet-5-5.md`, of the
+  source reviews `review-2026-12-12T210457Z-openai-gpt-6.2-sol.md`,
+  `review-2026-12-12T210626Z-google-gemini-4-neon-high.md`, `review-2026-12-12T210752Z-openai-gpt-6.2-sol.md` and
+  `review-2026-12-12T210811Z-anthropic-claude-fable-5-2.md`. None was left out
 
 ## Amendments
