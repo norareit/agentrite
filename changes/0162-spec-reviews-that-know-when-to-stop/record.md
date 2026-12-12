@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: draft
+status: approved
 timestamp: 2026-12-12T17:46:05Z
 ---
 
@@ -39,5 +39,6 @@ timestamp: 2026-12-12T17:46:05Z
   the decision on tests follows. F4 and F9 are declined: a finding of no kind that names one in its text is still
   counted, under that kind, and the rationale of the grade leaves requirement 1 as it is. The human left BTR1 out, and
   decided that this revision gets no further spec review. The status is `draft`
+- 2026-12-12T18:03:06Z [human] approved the spec. The status is `approved`
 
 ## Amendments
