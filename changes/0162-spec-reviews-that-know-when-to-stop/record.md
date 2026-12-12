@@ -137,5 +137,10 @@ timestamp: 2026-12-12T17:46:05Z
   a rewrite of the commit would separate them, which no new commit can stand in for. Declining it records the exception
   for that one commit
 - 2026-12-12T21:37:30Z [human] decided the proposed decline of `C7`: declined
+- 2026-12-12T21:42:43Z [OpenCode, openai/gpt-6.2-sol] as the reviewer, reviewed the unit at
+  `5416ce15cd6d8c457f0e5a1867261bb0a33aec7c` for merging as a delta review from
+  `2287bae8a0c4d544c673f5a76e05364eb1d9ba79`. Returned no findings. The findings file is
+  `.reviews/0162-spec-reviews-that-know-when-to-stop/review-2026-12-12T213955Z-openai-gpt-6.2-sol.md`. `npm test`
+  reported 3077 passed and 38 skipped; the skipped cases were not verified.
 
 ## Amendments
