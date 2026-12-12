@@ -5,6 +5,66 @@ The numbers in parentheses are change units. Each is a directory under `changes/
 holds the reasoning and is not in the package. The changelog begins at 2.3.0, and first shipped in the release after
 it.
 
+## 9.4.0
+
+### What changed
+
+* GitHub's Copilot CLI is a sixth harness, named `copilot`, optional and changing nothing for a project that does not
+  name it, but for the names of its own agents. A project can name it in `harnesses`, in `init`, in `agentrite run` and
+  in a step of the orchestrator (0160):
+    * Its role wrappers are custom agents, `.github/agents/<role>.agent.md`, which a run starts as with
+      `--agent=<role>`. It reads the kit's instructions from `CLAUDE.md`, as Claude Code does, so `init` writes no file
+      of its own for it. The notices of `init` and `refresh` on `CLAUDE.md` name each harness of the project that reads
+      it, once for both
+    * `--skip-permissions` gives it `--allow-all`, and `--effort <level>` gives it `--reasoning-effort=<level>`.
+      `--follow` shows its messages, its tool calls and its subagents. A step of it never reports a refused permission
+    * The image installs `@github/copilot` at the version that `COPILOT_VERSION` in `sandbox/compose.project.yml` gives,
+      else the host's, else the latest, and it does not update itself there. The whole of `~/.copilot` is kept in the
+      project's log directory, and with `"bell": true` it rings the bell when a turn ends and when it asks for a
+      permission
+    * Its token is read from `agentrite/copilot-token` under `$XDG_CONFIG_HOME` or `~/.config`, and given to every
+      sandbox run as `COPILOT_GITHUB_TOKEN`. A start refuses a token file that others can read. The sandbox admits
+      `api.github.com` and `api.individual.githubcopilot.com` for it
+* `HARNESSES.md` ships in the package: a section per harness, under the same six headings, with its files in the
+  project, how it is logged in, the hosts it opens, where its version in the sandbox comes from, how it is run and what
+  is particular to it. The text on one harness alone moved there from `SETUP.md`, "Giving Junie its token" and "Logging
+  in to Antigravity CLI", and from `SANDBOX.md`, the logins and the hosts of each harness. The note of a start without
+  Junie's token now names `HARNESSES.md` (0161)
+* The spec-reviewer grades each finding as serious or minor, in a heading of one form, as
+  `### F1. Serious. Contradiction.` and then what is wrong and where. The serious ones come first, a minor one is its
+  heading alone, and a review without a serious finding says that the documents need no further review. The grade
+  blocks nothing (0162)
+* The specifier recommends, for each finding of a spec review, to fix it, to record it as a limitation or to decline
+  it, and says what that adds to the spec. It stops before a revision that makes a spec over 50% longer, in words, than
+  its first version or than the length the human last accepted, names what the growth comes from and offers a cheaper
+  alternative. The human decides, and the specifier logs the length they accept (0162)
+* Not in the package: nothing
+
+### Worth knowing when you update
+
+* `task`, `code-review`, `rubber-duck`, `security-review` and `rem-agent`, the names of Copilot CLI's own agents that
+  were not refused already, are refused as the name of a role in every project, whatever harnesses it names. A project
+  with a role of one of those names renames it
+* A project that wants Copilot CLI adds `copilot` to `harnesses` and runs `npx agentrite refresh`, which writes its
+  wrappers. The next start of the sandbox builds the image with it. "Copilot CLI" of `HARNESSES.md` says how to make
+  the token and where to put it. On the host the kit gives `copilot` no token, and it uses its own login
+* In a project that names `copilot`, the agent in the sandbox reaches GitHub's API, with a token that should hold the
+  permission "Copilot Requests" alone, and can read that token
+* Where a repository is on `github.com`, GitHub's cloud agent offers the wrappers in `.github/agents/` as custom agents
+  too, in a checkout that does not hold the kit's package
+* Copilot CLI was tested with version 1.0.125 and a licence of a personal account: headless runs, a step of the
+  orchestrator resumed in a new container, the check of a commit's trailers, and the bell. A seat of an organization was
+  not tested, and may send its requests to a host the sandbox does not admit, which the project then adds to its
+  `ALLOWLIST`. That Copilot CLI may send a session's history to the GitHub account, and how to turn that off, is from
+  GitHub's documentation and was not tested
+* The specifier's alarm on the length of a spec holds in every project that uses the kit's specifier, with or without a
+  spec-reviewer, and for a spec that is a draft at the update, which is measured against its first version
+* How well a harness follows the new text of the specifier and the spec-reviewer, and that specs stay smaller for it,
+  was not tested. A project whose `roles` names a file of its own for either keeps working by that file
+* A link to "Giving Junie its token" or "Logging in to Antigravity CLI" of `SETUP.md` no longer finds its heading. The
+  text is in the sections of `HARNESSES.md`
+* The first start of the sandbox after the update builds the image again, as after every update of the kit
+
 ## 9.3.0
 
 ### What changed
