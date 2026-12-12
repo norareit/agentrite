@@ -120,7 +120,7 @@ since neither `description` does. `CHANGELOG.md` is written at the release.
 
 ## Tasks
 
-- [ ] In `tests/contracts.test.mjs`, after the test of C26, add `contract('C27', ...)`: take the heading from the fenced
+- [x] In `tests/contracts.test.mjs`, after the test of C26, add `contract('C27', ...)`: take the heading from the fenced
   block of "Reporting" of `roles/spec-reviewer.md` with `exampleEntry`, given the start `### F1. `, and import
   `findingsOfFile` and `SPEC_REVIEW_KINDS` from `../spec-review-stats.mjs`. Assert that the heading holds `Serious` and
   `Contradiction`, so that the replacements below replace something. For both grades, each kind of
@@ -128,14 +128,14 @@ since neither `description` does. `CHANGELOG.md` is written at the release.
   that label and that kind, also when the text under the heading names other kinds. Assert that the role names
   `No kind`, and that a heading with it and nothing below that names a kind is read with its label, as `unlabelled`.
   Each message is made with `because('C27', ...)` (R7)
-- [ ] In `roles/spec-reviewer.md`, replace the text of "Reporting" with the text above (R1, R2, R3, R6)
-- [ ] In `roles/spec-reviewer.md`, make the three removals outside "Reporting" (R6)
-- [ ] In `roles/specifier.md`, shorten the bullet on the numbers of "Beyond the request" as above (R6)
-- [ ] In `roles/specifier.md`, rename the section on revising and add its first and its last paragraph as above, the two
+- [x] In `roles/spec-reviewer.md`, replace the text of "Reporting" with the text above (R1, R2, R3, R6)
+- [x] In `roles/spec-reviewer.md`, make the three removals outside "Reporting" (R6)
+- [x] In `roles/specifier.md`, shorten the bullet on the numbers of "Beyond the request" as above (R6)
+- [x] In `roles/specifier.md`, rename the section on revising and add its first and its last paragraph as above, the two
   between them unchanged (R4, R5)
-- [ ] In `CONTRACTS.md`, rewrite C27 as above (R7)
-- [ ] In `CONTRACTS.md`, correct the lines of the two role files in C12, C13, C19 and C27 (R7)
-- [ ] Log in `record.md` the units and commits the changed text was checked against, as `AGENTS.md` asks, with what each
+- [x] In `CONTRACTS.md`, rewrite C27 as above (R7)
+- [x] In `CONTRACTS.md`, correct the lines of the two role files in C12, C13, C19 and C27 (R7)
+- [x] Log in `record.md` the units and commits the changed text was checked against, as `AGENTS.md` asks, with what each
   asked for that still holds. `git log -S` gives 0067 (`1d3187fb`) for the text of "Reporting", the reason for checking
   statements and the sentence on neither the spec nor the decision, 0121 (`eb120221`) for the sentence on tool
   restrictions, 0125 (`5d824eae`) for the prefix and the directory, 0119 (`1a0bf8e2`) for the numbers of "Beyond the
@@ -145,20 +145,20 @@ since neither `description` does. `CHANGELOG.md` is written at the release.
 
 ## Verification
 
-- [ ] `npm test` at the commit point of the test: the test of C27 fails, since the role holds no fenced heading, and
+- [x] `npm test` at the commit point of the test: the test of C27 fails, since the role holds no fenced heading, and
   every other test passes
-- [ ] `npm test` on the final tree, which runs the end-to-end tests as well: every test passes
-- [ ] `wc -w roles/spec-reviewer.md roles/specifier.md` prints at most 1571 for the first and at most 2477 in total (R6)
-- [ ] `git diff d14c92ef -- roles/`, from the commit the branch is cut from, removes nothing but what the spec names,
+- [x] `npm test` on the final tree, which runs the end-to-end tests as well: every test passes
+- [x] `wc -w roles/spec-reviewer.md roles/specifier.md` prints at most 1571 for the first and at most 2477 in total (R6)
+- [x] `git diff d14c92ef -- roles/`, from the commit the branch is cut from, removes nothing but what the spec names,
   the bullets that "Reporting" restates and the words of the renamed heading (R2, R4, R6)
-- [ ] `grep -n "spec-reviewer.md\|specifier.md" CONTRACTS.md` finds no line number that does not hold the text its entry
+- [x] `grep -n "spec-reviewer.md\|specifier.md" CONTRACTS.md` finds no line number that does not hold the text its entry
   means (R7)
-- [ ] `git diff d14c92ef --stat` names the files of "Files" and those of this unit's directory alone
-- [ ] `npx agentrite wrap` has run on the Markdown files of each commit before it, and `npm run check-changes` passes
+- [x] `git diff d14c92ef --stat` names the files of "Files" and those of this unit's directory alone
+- [x] `npx agentrite wrap` has run on the Markdown files of each commit before it, and `npm run check-changes` passes
   after the last commit
 
 ## Commit Points
 
-- [ ] `feature-0162 Test the heading of a finding of the spec-reviewer`: `tests/contracts.test.mjs`
-- [ ] `feature-0162 Grade the findings of a spec review and watch the length of a spec`: the two role files,
+- [x] `feature-0162 Test the heading of a finding of the spec-reviewer`: `tests/contracts.test.mjs`
+- [x] `feature-0162 Grade the findings of a spec review and watch the length of a spec`: the two role files,
   `CONTRACTS.md`, and the entry of `record.md` on the text checked

@@ -62,5 +62,10 @@ timestamp: 2026-12-12T17:46:05Z
   spec names. 0148 (`77cce3fc`): its two paragraphs on settling and on revising stand word for word, the first still on
   a finding by its own opening words. `wc -w` gives 1514 for `roles/spec-reviewer.md` and 2477 for it and
   `roles/specifier.md` together
+- 2026-12-12T21:00:30Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, finished the tasks of `plan.md`
+  and ticked it. At `5a6607f5`, the test's commit point, the test of C27 failed and it alone, the role holding no fenced
+  heading. At `2898d110`, `npm test`, the end-to-end tests among it, reports 3077 passed, 0 failed and 38 skipped,
+  `npm run check-changes` passes, and each line of the two role files that `CONTRACTS.md` names was opened and holds
+  what its entry means. The status stays `in-progress`
 
 ## Amendments
