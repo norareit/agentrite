@@ -91,5 +91,10 @@ timestamp: 2026-12-12T10:46:43Z
   that `copilot` is then not logged in, that a headless run fails and a session may stay open with a warning, as the
   cases of requirement 21, and that the kit does not end a run for it. The human has not decided BTR1 to BTR4. The
   status is `draft`
+- 2026-12-12T17:22:12Z [Junie, openai/gpt-6.2-sol] as the spec-reviewer, reviewed `spec.md` and `record.md` at
+  `6d655c2a` on `master` as a delta from `7be610d6`. No findings. The review is in
+  `.reviews/0160-copilot-cli-as-a-harness/spec-review-2026-12-12T172200Z-openai-gpt-6.2-sol.md`. Reused the prior
+  offline CLI observations. Did not independently verify live authentication or credential rejection, Copilot in the kit
+  sandbox, or the original request beyond the unit documents.
 
 ## Amendments
