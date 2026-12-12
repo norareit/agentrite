@@ -162,5 +162,11 @@ timestamp: 2026-12-12T10:46:43Z
   promises the bell only when it is on, and another content of the file would change how the wrapper makes the mount
   points, that of Antigravity CLI's hooks file among them. A run with a login was not made, and the check of the plan
   for it stays open
+- 2026-12-12T18:14:51Z [Claude Code, anthropic/claude-fable-5-2] in a session on the host, in no role, after the run
+  stopped for the human: generated `diagrams/components.svg` from its source with `npm run diagrams`, for `S1` of the
+  merged review of `e7fc1130`. The SVG names Copilot CLI and `.github/agents`. The command also wrote
+  `diagrams/workflow.svg` anew, whose source this unit does not change, and that file is left as it was. Ticked the task
+  of the README and the diagram in `plan.md`. `P2` and the six checks of the plan that need Docker, the token file and a
+  terminal are open
 
 ## Amendments

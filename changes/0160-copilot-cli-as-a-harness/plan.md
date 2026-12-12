@@ -237,7 +237,7 @@ and `research` now name two harnesses.
 
 ### The documents
 
-- [ ] `README.md`: "The harnesses" and the text of the components image. `diagrams/components.mmd`: Copilot CLI and
+- [x] `README.md`: "The harnesses" and the text of the components image. `diagrams/components.mmd`: Copilot CLI and
   `.github/agents`, with the SVG by `npm run diagrams` (R18)
 - [x] `COMMANDS.md`: `init`, `refresh` and `run` wherever they list the harnesses, with "so the five do not do the same"
   made true for six. `init` and `refresh` judge `CLAUDE.md` with `claude` or `copilot`, and print each notice once. What
