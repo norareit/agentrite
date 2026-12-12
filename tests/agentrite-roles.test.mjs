@@ -366,6 +366,16 @@ test('harnessesWithAgent names the harness of each of its own agents, without re
   const table = {
     'Claude Code': ['Explore', 'Plan', 'general-purpose', 'claude', 'statusline-setup', 'claude-code-guide', 'fork'],
     OpenCode: ['build', 'plan', 'general', 'explore', 'compaction', 'title', 'summary'],
+    'Copilot CLI': [
+      'explore',
+      'task',
+      'general-purpose',
+      'code-review',
+      'research',
+      'rubber-duck',
+      'security-review',
+      'rem-agent',
+    ],
   };
   for (const [title, names] of Object.entries(table)) {
     for (const name of names) {
@@ -378,7 +388,7 @@ test('harnessesWithAgent names the harness of each of its own agents, without re
 
 test('harnessesWithAgent gives both titles in order for plan and explore, and none for any other name', () => {
   assert.deepEqual(harnessesWithAgent('plan'), ['Claude Code', 'OpenCode']);
-  assert.deepEqual(harnessesWithAgent('explore'), ['Claude Code', 'OpenCode']);
+  assert.deepEqual(harnessesWithAgent('explore'), ['Claude Code', 'OpenCode', 'Copilot CLI']);
   assert.deepEqual(harnessesWithAgent('security-reviewer'), []);
   for (const name of ROLE_NAMES) assert.deepEqual(harnessesWithAgent(name), []);
 });

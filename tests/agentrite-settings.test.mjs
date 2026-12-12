@@ -146,7 +146,8 @@ test('JSON that is no object is refused with the file and what the file must hol
 });
 
 const BRANCH_MUST = 'It must hold the name of a branch, as a string that is not empty';
-const HARNESSES_MUST = 'It must hold a list of one or more of "claude", "opencode", "codex", "junie" and "agy"';
+const HARNESSES_MUST =
+  'It must hold a list of one or more of "claude", "opencode", "codex", "junie", "agy" and "copilot"';
 const SANDBOX_MUST = 'It must hold true or false';
 
 const PATH_MUST =
@@ -368,13 +369,13 @@ test('a name of the wrong form is refused with the form, the name written as JSO
 
 test('the name of an agent that a harness has of its own is refused with the harnesses that have it', () => {
   for (const [name, who, verb] of [
-    ['general-purpose', 'Claude Code', 'has'],
+    ['general-purpose', 'Claude Code and Copilot CLI', 'have'],
     ['claude', 'Claude Code', 'has'],
     ['fork', 'Claude Code', 'has'],
     ['build', 'OpenCode', 'has'],
     ['compaction', 'OpenCode', 'has'],
     ['plan', 'Claude Code and OpenCode', 'have'],
-    ['explore', 'Claude Code and OpenCode', 'have'],
+    ['explore', 'Claude Code, OpenCode and Copilot CLI', 'have'],
     ['default', 'Codex', 'has'],
     ['worker', 'Codex', 'has'],
     ['explorer', 'Codex', 'has'],
@@ -944,11 +945,32 @@ test(
 
 // Unit 0130, R15: the names of Antigravity CLI's own agents are refused in a project that does not name it, in any case
 test("the names of Antigravity CLI's own agents are refused as a role's in a project of claude alone", () => {
-  for (const name of ['research', 'browser', 'self']) {
+  for (const name of ['browser', 'self']) {
     const text = textOf({ ...VALID, harnesses: ['claude'], roles: { ...VALID.roles, [name]: 'x.md' } });
     assert.throws(() => parseSettings(text), {
       message:
         `agentrite.json: roles holds "${name}", which is the name of an agent that Antigravity CLI has of its own. ` +
+        OWN_AGENT_REFUSAL,
+    });
+  }
+});
+
+// Unit 0160, R2, R16: the names of Copilot CLI's own agents are refused in a project that does not name it.
+test("the names of Copilot CLI's own agents are refused as a role's in a project of claude alone", () => {
+  for (const [name, who, verb] of [
+    ['explore', 'Claude Code, OpenCode and Copilot CLI', 'have'],
+    ['task', 'Copilot CLI', 'has'],
+    ['general-purpose', 'Claude Code and Copilot CLI', 'have'],
+    ['code-review', 'Copilot CLI', 'has'],
+    ['research', 'Antigravity CLI and Copilot CLI', 'have'],
+    ['rubber-duck', 'Copilot CLI', 'has'],
+    ['security-review', 'Copilot CLI', 'has'],
+    ['rem-agent', 'Copilot CLI', 'has'],
+  ]) {
+    const text = textOf({ ...VALID, harnesses: ['claude'], roles: { ...VALID.roles, [name]: 'x.md' } });
+    assert.throws(() => parseSettings(text), {
+      message:
+        `agentrite.json: roles holds "${name}", which is the name of an agent that ${who} ${verb} of its own. ` +
         OWN_AGENT_REFUSAL,
     });
   }

@@ -95,7 +95,7 @@ const NO_ORCHESTRATOR = '--no-orchestrator';
 const BRANCH = '--default-branch';
 const INIT_USAGE =
   'usage: agentrite init [--sandbox-only] [--no-sandbox] [--no-orchestrator] [--default-branch <name>]\n' +
-  '                      claude | opencode | codex | junie | agy\n       agentrite init';
+  '                      claude | opencode | codex | junie | agy | copilot\n       agentrite init';
 
 function parsedInit(overrides) {
   return {
@@ -244,7 +244,7 @@ test('parseArgs gives roles and run what they print for an argument they do not 
 test('parseArgs gives the usage of every command for no command and for one that is none of them', () => {
   const usage =
     'usage: agentrite init [--sandbox-only] [--no-sandbox] [--no-orchestrator] [--default-branch <name>]\n' +
-    '                      claude | opencode | codex | junie | agy\n' +
+    '                      claude | opencode | codex | junie | agy | copilot\n' +
     '       agentrite init\n' +
     '       agentrite config\n' +
     '       agentrite refresh\n' +
@@ -2543,4 +2543,66 @@ test('init of a project of the four other harnesses writes nothing of Antigravit
   assert.equal(result.status, 0, result.stderr);
   assert.equal(exists(join(base, '.agents')), false);
   assert.doesNotMatch(result.stdout, /\.agents/);
+});
+
+// Unit 0160, R2, R3, R16: the wrappers of Copilot CLI, and the notices of the CLAUDE.md it reads with Claude Code.
+
+const COPILOT_READERS = [
+  [['copilot'], ['Copilot CLI']],
+  [['claude', 'copilot'], ['Claude Code', 'Copilot CLI']],
+];
+
+test('init of copilot writes its wrappers and CLAUDE.md, and no other instruction file', (context) => {
+  const { base, run, read } = project(context);
+
+  const result = run('init', 'copilot');
+
+  assert.equal(result.status, 0, result.stderr);
+  const wrappers = plannedFiles(['copilot'], KIT_ROLES);
+  assert.deepEqual(
+    wrappers.map((file) => file.path),
+    ALL_KIT_ROLE_NAMES.map((name) => `.github/agents/${name}.agent.md`),
+  );
+  for (const file of wrappers) assert.equal(read(file.path), file.content, file.path);
+  assert.ok(read('CLAUDE.md').includes('@AGENTS.md'));
+  for (const other of ['.junie', '.agents', '.codex', 'opencode.json']) {
+    assert.equal(exists(join(base, other)), false, other);
+  }
+});
+
+for (const [harnesses, readers] of COPILOT_READERS) {
+  test(`init of ${harnesses.join(' and ')} gives each notice of CLAUDE.md once, naming the readers`, (context) => {
+    const { base, run, read } = project(context);
+    writeFileSync(join(base, 'CLAUDE.md'), `@${STANDARDS}\n`);
+    const lacking = run('init', ...harnesses);
+
+    assert.equal(lacking.status, 0, lacking.stderr);
+    const notice = claudeInitNotice([`@${PROCESS}`, '@AGENTS.md'], readers);
+    assert.equal(lacking.stdout.split(notice).length, 2, lacking.stdout);
+    assert.equal(read('CLAUDE.md'), `@${STANDARDS}\n`);
+  });
+
+  test(`init of ${harnesses.join(' and ')} notices the kit standards beside its own once`, (context) => {
+    const { base, run } = project(context);
+    mkdirSync(join(base, 'rules'));
+    writeFileSync(join(base, HOUSE), '# Ours\n');
+    const text = kitSettingsText({ defaultBranch: 'master', harnesses, sandbox: false });
+    writeFileSync(join(base, 'agentrite.json'), JSON.stringify({ ...JSON.parse(text), standards: HOUSE }));
+    writeFileSync(join(base, 'CLAUDE.md'), `@${PROCESS}\n@${HOUSE}\n@${STANDARDS}\n@AGENTS.md\n`);
+
+    const result = run('init');
+
+    assert.equal(result.status, 0, result.stderr);
+    const notice = claudeKitStandardsNotice(HOUSE, readers);
+    assert.equal(result.stdout.split(notice).length, 2, result.stdout);
+  });
+}
+
+test('init of the five other harnesses writes nothing in .github', (context) => {
+  const { base, run } = project(context);
+
+  const result = run('init', 'claude', 'opencode', 'codex', 'junie', 'agy');
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(exists(join(base, '.github')), false);
 });

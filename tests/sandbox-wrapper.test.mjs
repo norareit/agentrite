@@ -49,6 +49,8 @@ import {
   junieToken,
   writeAgyLogin,
   writeJunieToken,
+  writeCopilotToken,
+  copilotToken,
   writeStartSettings,
 } from './wrapper-fixture.mjs';
 import { parseCleanupPeriod } from '../scripts/agentrite-cleanup-period.mjs';
@@ -168,6 +170,7 @@ function setUp(
   const home = join(base, 'home');
   mkdirSync(home);
   writeJunieToken(home);
+  writeCopilotToken(home);
   const host = fakeHost(base, [
     'AGENTRITE_CONTAINER',
     'SANDBOX_HARNESS_PACKAGES',
@@ -981,6 +984,7 @@ const logDirectoryHolds = [
   '.claude',
   '.claude/projects',
   '.codex',
+  '.copilot',
   '.junie',
   '.local',
   '.local/share',
@@ -1578,6 +1582,43 @@ test('a start refuses a token file of Junie that others can read, and starts no 
   assert.ok(dockerCalls().every((call) => !call.includes(' run ')));
 });
 
+// Unit 0160, R10, R11, R12, R14: the token of Copilot CLI, and the mount point of its bell file.
+
+test('a start gives Copilot CLI its token by the name of the variable alone, never the token', (testContext) => {
+  const { root, run, dockerCalls } = setUp(testContext, kitPath);
+
+  const result = run(root, '--in-place', 'echo', 'hi');
+
+  assert.equal(result.status, 0, result.stderr);
+  const runs = dockerCalls().filter((call) => call.includes('run --rm '));
+  assert.ok(runs.length > 0);
+  assert.ok(runs.every((call) => call.includes('--env COPILOT_GITHUB_TOKEN ')));
+  assert.ok(dockerCalls().every((call) => !call.includes(copilotToken)));
+});
+
+test('a start refuses a token file of Copilot CLI that others can read, and starts no container', (testContext) => {
+  const { root, home, run, dockerCalls } = setUp(testContext, kitPath);
+  chmodSync(join(home, '.config', 'agentrite', 'copilot-token'), 0o644);
+
+  const result = run(root, '--in-place', 'echo', 'hi');
+
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /copilot-token/);
+  assert.ok(dockerCalls().every((call) => !call.includes(' run ')));
+});
+
+test('a start without the token file of Copilot CLI goes on, and says where the file belongs', (testContext) => {
+  const { root, home, run, dockerCalls } = setUp(testContext, kitPath);
+  rmSync(join(home, '.config', 'agentrite', 'copilot-token'));
+
+  const result = run(root, '--in-place', 'echo', 'hi');
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stderr, /Copilot CLI will not be logged in: there is no token in .*copilot-token/);
+  assert.ok(dockerCalls().some((call) => call.includes('run --rm ')));
+  assert.ok(dockerCalls().every((call) => !call.includes('COPILOT_GITHUB_TOKEN')));
+});
+
 const hostSettingsWithNumber = (days) => JSON.stringify({ cleanupPeriodDays: days, env: { TOKEN: 'secret' } });
 
 for (const [form, formArgs] of startForms) {
@@ -1739,6 +1780,7 @@ test('the file of the number can be read by every user, which the agent of the s
   assert.deepEqual(readdirSync(homeLogs(root)).sort(), [
     '.claude',
     '.codex',
+    '.copilot',
     '.junie',
     '.local',
     'claude-cleanup-period-365.json',
@@ -1921,7 +1963,9 @@ for (const harness of STANDARD) {
           '.gemini/config',
           '.gemini/config/hooks.json',
         ]
-      : [];
+      : name === 'copilot'
+        ? ['.copilot/hooks', '.copilot/hooks/agentrite-bell.json']
+        : [];
     assert.deepEqual(readdirSync(homeLogs(root), { recursive: true }).sort(), [
       ...new Set(sandbox.logDirectories.flatMap((directory) => directory.split('/').map((_, index, parts) =>
         parts.slice(0, index + 1).join('/')))),
@@ -2008,7 +2052,8 @@ for (const [form, formArgs] of startForms) {
   test(`a start with ${form} and harnesses at fault is refused with the reader's message, asking nothing`, (
     testContext,
   ) => {
-    const HARNESSES_MUST = 'It must hold a list of one or more of "claude", "opencode", "codex", "junie" and "agy"';
+    const HARNESSES_MUST =
+      'It must hold a list of one or more of "claude", "opencode", "codex", "junie", "agy" and "copilot"';
     for (const [text, message] of [
       ['{"bell": false, "modelServer": false}', `agentrite.json: harnesses is missing. ${HARNESSES_MUST}`],
       ['{"bell": false, "modelServer": false, "harnesses": []}', `agentrite.json: harnesses is []. ${HARNESSES_MUST}`],

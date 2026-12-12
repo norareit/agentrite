@@ -5,6 +5,7 @@ import { claude as claudeHarness } from '../scripts/harnesses/claude.mjs';
 import { codex as codexHarness } from '../scripts/harnesses/codex.mjs';
 import { agy as agyHarness } from '../scripts/harnesses/agy.mjs';
 import { junie as junieHarness } from '../scripts/harnesses/junie.mjs';
+import { copilot as copilotHarness } from '../scripts/harnesses/copilot.mjs';
 import { opencode as opencodeHarness } from '../scripts/harnesses/opencode.mjs';
 import {
   askAgainRequest,
@@ -1189,4 +1190,116 @@ test('agy: follow shows each DONE tool step by its name, each subagent by its ty
 
 test('agy: refused is empty for every run', () => {
   for (const run of [AGY_RUN, AGY_NO_LOGIN]) assert.deepEqual(agyHarness.headless.refused(agyOf(run)), []);
+});
+
+// 0160 R5, R6, R7: what `copilot --output-format json` prints, as the unit records it: one object per line, the fields
+// of an event under `data`, a subagent's line with an `agentId` beside its `type`, and a `result` line last.
+
+const COPILOT_SESSION = '0f8d2a4e-5b1c-4c7e-8a90-3d5f7b9c1e2a';
+const COPILOT_AT = '2026-12-12T11:00:00.000Z';
+const copilotLine = (type, data, extra = {}) => JSON.stringify({ type, data, timestamp: COPILOT_AT, ...extra });
+const copilotMessage = (content, extra) => copilotLine('assistant.message', { content }, extra);
+const copilotCall = (toolName, args, extra) =>
+  copilotLine('tool.execution_start', { toolName, arguments: args }, extra);
+const copilotResult = (exitCode) =>
+  JSON.stringify({ type: 'result', sessionId: COPILOT_SESSION, exitCode, usage: {} });
+const copilotOf = (run) => run.map((line) => `${line}\n`).join('');
+const SUBAGENT = { agentId: 'a-1' };
+const COPILOT_WORK = [
+  copilotLine('session.start', { sessionId: COPILOT_SESSION }),
+  copilotMessage(''),
+  copilotMessage('I read the unit.'),
+  copilotCall('bash', { command: 'npm test', description: 'Run the tests' }),
+  copilotCall('view', { path: 'README.md', command: 'view' }),
+  copilotCall('task', { agent_type: 'explore' }),
+  copilotLine('subagent.started', { agentName: 'explore' }),
+  copilotMessage('From the subagent.', SUBAGENT),
+  copilotCall('grep', { pattern: 'x' }, SUBAGENT),
+  copilotMessage('The unit is done.'),
+  copilotMessage(''),
+  copilotMessage('Also from the subagent.', SUBAGENT),
+];
+const COPILOT_RUN = [...COPILOT_WORK, copilotResult(0)];
+const COPILOT_RECOVERED = [
+  copilotLine('session.error', { message: 'Retried.' }),
+  ...COPILOT_WORK,
+  copilotResult(0),
+];
+const COPILOT_FAILED = [
+  copilotLine('session.error', { message: 'First.' }),
+  copilotLine('session.error', { message: 'Second.' }),
+  copilotResult(1),
+];
+const COPILOT_CUT_OFF = [copilotLine('session.error', { message: 'Lost.' })];
+const COPILOT_NO_LOGIN = [copilotResult(1)];
+
+test('copilot: a new run is given its session as --session-id, and a later one resumes it', () => {
+  const first = copilotHarness.headless.arguments(undefined);
+  assert.deepEqual(first.args.slice(0, 2), ['--output-format', 'json']);
+  assert.equal(first.args.length, 3);
+  assert.equal(first.args[2], `--session-id=${first.session}`);
+  assert.match(first.session, UUID);
+  assert.notEqual(copilotHarness.headless.arguments(undefined).session, first.session);
+  assert.deepEqual(copilotHarness.headless.arguments(COPILOT_SESSION), {
+    args: ['--output-format', 'json', `--resume=${COPILOT_SESSION}`],
+    session: COPILOT_SESSION,
+  });
+});
+
+test('copilot: the response is the last message of the main agent, and the session that of the result line', () => {
+  for (const run of [COPILOT_RUN, COPILOT_RECOVERED]) {
+    assert.deepEqual(copilotHarness.headless.read(copilotOf(run)), {
+      response: 'The unit is done.',
+      session: COPILOT_SESSION,
+    });
+  }
+  for (const run of [COPILOT_FAILED, COPILOT_NO_LOGIN]) {
+    assert.deepEqual(copilotHarness.headless.read(copilotOf(run)), { response: undefined, session: COPILOT_SESSION });
+  }
+  const nothing = { response: undefined, session: undefined };
+  for (const output of ['', 'Loading...\n', copilotOf(COPILOT_CUT_OFF)]) {
+    assert.deepEqual(copilotHarness.headless.read(output), nothing, output);
+  }
+});
+
+test('copilot: the errors are those of a run whose result is not 0, or that printed no result, and none else', () => {
+  const errors = (run) => copilotHarness.headless.errors(copilotOf(run));
+  assert.deepEqual(errors(COPILOT_RUN), []);
+  assert.deepEqual(errors(COPILOT_RECOVERED), []);
+  assert.deepEqual(errors(COPILOT_FAILED), ['First.', 'Second.']);
+  assert.deepEqual(errors(COPILOT_CUT_OFF), ['Lost.']);
+  assert.deepEqual(errors(COPILOT_NO_LOGIN), []);
+  assert.deepEqual(copilotHarness.headless.errors(''), []);
+  for (const run of [COPILOT_RUN, COPILOT_FAILED, COPILOT_NO_LOGIN]) {
+    assert.deepEqual(copilotHarness.headless.refused(copilotOf(run)), []);
+  }
+});
+
+test('copilot: follow shows the calls, the subagent and the messages of the main agent, in their order', () => {
+  const time = Date.parse(COPILOT_AT);
+  const text = (words) => ({ kind: 'text', time, text: words });
+  const call = (tool, command) => ({
+    kind: 'call',
+    time,
+    tool,
+    description: undefined,
+    path: undefined,
+    pattern: undefined,
+    command,
+  });
+  const follow = copilotHarness.headless.follower(undefined, () => undefined);
+  assert.deepEqual(COPILOT_RUN.flatMap((line) => follow(line)), [
+    text('I read the unit.'),
+    call('bash', 'npm test'),
+    call('view', undefined),
+    call('task', undefined),
+    call('explore', undefined),
+    call('grep', undefined),
+    text('The unit is done.'),
+  ]);
+  for (const line of ['', 'not json', '{"type":"other"}', '{"type":"tool.execution_start","data":{}}']) {
+    assert.deepEqual(followed(copilotHarness, line), [], line);
+  }
+  const untimed = JSON.stringify({ type: 'assistant.message', data: { content: 'x' }, timestamp: 'no instant' });
+  assert.deepEqual(followed(copilotHarness, untimed), [{ kind: 'text', time: undefined, text: 'x' }]);
 });

@@ -28,6 +28,7 @@ import {
   agyKitStandardsNotice,
   agyRefreshNotice,
 } from '../scripts/harnesses/agy.mjs';
+import { copilot } from '../scripts/harnesses/copilot.mjs';
 import {
   junie,
   junieInitNotice,
@@ -368,9 +369,11 @@ test('a module the list lacks, and an entry of the list without its module, are 
 
 // R3
 
-test('the list holds claude, opencode, codex, junie and then agy, and each is found by its name', () => {
-  assert.deepEqual(HARNESS_NAMES, ['claude', 'opencode', 'codex', 'junie', 'agy']);
-  assert.deepEqual(HARNESSES, [claude, opencode, codex, junie, agy]);
+test('the list holds claude, opencode, codex, junie, agy and then copilot, and each is found by its name', () => {
+  assert.deepEqual(HARNESS_NAMES, ['claude', 'opencode', 'codex', 'junie', 'agy', 'copilot']);
+  assert.deepEqual(HARNESSES, [claude, opencode, codex, junie, agy, copilot]);
+  assert.equal(harnessNamed('copilot'), copilot);
+  assert.equal(copilot.title, 'Copilot CLI');
   assert.equal(harnessNamed('agy'), agy);
   assert.equal(agy.title, 'Antigravity CLI');
   assert.equal(harnessNamed('junie'), junie);
@@ -947,6 +950,7 @@ test('each harness gives an effort as an option joined to its own, Codex as -c, 
     codex: (model, level) => ({ model, options: ['-c', `model_reasoning_effort=${level}`] }),
     junie: (model, level) => ({ model, options: [`--effort=${level}`] }),
     agy: (model, level) => ({ model, options: [`--effort=${level}`] }),
+    copilot: (model, level) => ({ model, options: [`--reasoning-effort=${level}`] }),
   };
   for (const harness of HARNESSES) {
     for (const level of ['high', '-x']) {
@@ -1666,5 +1670,118 @@ test('Antigravity CLI admits exactly four hosts, keeps its logs in .gemini and i
   assert.deepEqual(sandbox.bell, {
     environment: [],
     mounts: [{ from: 'kit', path: 'bell-hooks.json', target: '/home/agent/.gemini/config/hooks.json' }],
+  });
+});
+
+// 0160: Copilot CLI
+
+test("Copilot CLI's version is the one of a first line 'GitHub Copilot CLI <version>.', and none otherwise", () => {
+  const { readVersion } = copilot.sandbox;
+  const second = "Run 'copilot update' to check for updates.";
+  assert.equal(readVersion('GitHub Copilot CLI 1.0.125.\n'), '1.0.125');
+  assert.equal(readVersion(`GitHub Copilot CLI 1.0.125.\n${second}\n`), '1.0.125');
+  assert.equal(readVersion('GitHub Copilot CLI 1.0.126-1.\n'), '1.0.126-1');
+  assert.equal(readVersion('GitHub Copilot CLI 1.0.125\n'), undefined);
+  assert.equal(readVersion('copilot 1.0.125\n'), undefined);
+  assert.equal(readVersion(`${second}\nGitHub Copilot CLI 1.0.125.\n`), undefined);
+  assert.equal(readVersion(''), undefined);
+});
+
+test('Copilot CLI starts in its role, with the prompt joined to its option, and takes the effort as its own', () => {
+  assert.equal(copilot.start.command, 'copilot');
+  assert.deepEqual(copilot.start.role('reviewer', 'rules/our reviewer.md'), {
+    options: ['--agent=reviewer'],
+    opening: undefined,
+  });
+  assert.deepEqual(copilot.start.interactive(['--model=m'], '-p'), ['--model=m', '--interactive=-p']);
+  assert.deepEqual(copilot.start.headless(['--model=m'], '-p'), ['--model=m', '--prompt=-p']);
+  assert.deepEqual(copilot.start.skipPermissions, { interactive: ['--allow-all'], headless: ['--allow-all'] });
+  assert.deepEqual(copilot.start.effort('m', 'high'), { model: 'm', options: ['--reasoning-effort=high'] });
+});
+
+test('the Copilot CLI wrapper of planner is an agent of .github/agents with every tool, kept when refreshed', () => {
+  const { directory, extension, render, isKit, refreshed } = copilot.wrappers;
+  assert.equal(`${directory}/planner${extension}`, '.github/agents/planner.agent.md');
+  const wrapper = render(PLANNER);
+  assert.match(wrapper, /^---\nname: planner\ndescription: /);
+  assert.doesNotMatch(wrapper, /^tools:/m);
+  assert.ok(wrapper.includes('Read `node_modules/agentrite/roles/planner.md` in the project root and follow it.'));
+  assert.equal(isKit(wrapper), true);
+  assert.equal(isKit('# my own agent\n'), false);
+  const pinned = wrapper.replace('\n---\n\n', '\nmodel: some-model\n---\n\n');
+  assert.equal(isKit(pinned), true);
+  assert.equal(refreshed(pinned.replace('Writes the plan', 'Wrote the plan'), wrapper), pinned);
+});
+
+test("Copilot CLI's own agents are the eight it names, and it reads CLAUDE.md as Claude Code does", () => {
+  assert.deepEqual(copilot.wrappers.ownAgents, [
+    'explore',
+    'task',
+    'general-purpose',
+    'code-review',
+    'research',
+    'rubber-duck',
+    'security-review',
+    'rem-agent',
+  ]);
+  assert.equal(copilot.instructions, claude.instructions);
+});
+
+const COPILOT_TOKEN_FILE = '/config/agentrite/copilot-token';
+const copilotHost = (read) =>
+  copilot.sandbox.host(HOME, unread, {
+    modelServer: false,
+    readKit: () => MISSING,
+    config: '/config',
+    readPrivate: (path) => {
+      assert.equal(path, COPILOT_TOKEN_FILE);
+      return read;
+    },
+  });
+
+test('Copilot CLI is given the token of its file as COPILOT_GITHUB_TOKEN, and a note where there is none', () => {
+  const nothing = { environment: [], mounts: [], files: [], secrets: [], notes: [] };
+  assert.deepEqual(copilotHost({ found: true, text: ' the-token\n', shared: false }), {
+    ...nothing,
+    secrets: [{ name: 'COPILOT_GITHUB_TOKEN', value: 'the-token' }],
+  });
+  const note =
+    `Copilot CLI will not be logged in: there is no token in ${COPILOT_TOKEN_FILE}. ` +
+    'HARNESSES.md says how to make one and put it there';
+  for (const read of [MISSING, { found: true, text: ' \n', shared: false }, { found: true, text: '', shared: true }]) {
+    assert.deepEqual(copilotHost(read), { ...nothing, notes: [note] });
+  }
+});
+
+test('Copilot CLI refuses a token file that is unreadable or shared, or a token of two lines, without it', () => {
+  for (const [read, start] of [
+    [{ found: true, error: 'EACCES' }, `${COPILOT_TOKEN_FILE} cannot be read`],
+    [{ found: true, text: 'alpha\n', shared: true }, `${COPILOT_TOKEN_FILE} can be read by users other than you`],
+    [{ found: true, text: 'alpha\nbeta', shared: false }, `${COPILOT_TOKEN_FILE} holds a token with a tab or a line`],
+  ]) {
+    assert.throws(
+      () => copilotHost(read),
+      (error) => {
+        assert.ok(error.message.startsWith(start), error.message);
+        assert.ok(!error.message.includes('alpha'), error.message);
+        return true;
+      },
+    );
+  }
+});
+
+test('Copilot CLI is admitted its two hosts alone, updates off, its log directory and its bell hooks', () => {
+  const { sandbox } = copilot;
+  assert.deepEqual(sandbox.install, { from: 'npm', package: '@github/copilot' });
+  assert.equal(sandbox.versionArgument, 'COPILOT_VERSION');
+  assert.deepEqual(
+    sandbox.hosts.map(({ host }) => host),
+    ['api.github.com', 'api.individual.githubcopilot.com'],
+  );
+  assert.deepEqual(sandbox.updates, { environment: ['COPILOT_AUTO_UPDATE=false'], mounts: [] });
+  assert.deepEqual(sandbox.logDirectories, ['.copilot']);
+  assert.deepEqual(sandbox.bell, {
+    environment: [],
+    mounts: [{ from: 'kit', path: 'bell-hooks.json', target: '/home/agent/.copilot/hooks/agentrite-bell.json' }],
   });
 });

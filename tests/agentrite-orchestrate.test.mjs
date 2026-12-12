@@ -104,6 +104,7 @@ import {
   responseOf,
   JUNIE_SESSION,
   juniePrinted,
+  copilotPrinted,
 } from './orchestrate-project.mjs';
 import { temporaryDirectory } from './temporary-directory.mjs';
 import { TERMINAL_SKIP } from './terminal-skip.mjs';
@@ -6690,4 +6691,50 @@ test('parseOrchestrateArgs throws the usage after a line that names the fault of
     '--rounds takes a name and a count, and none was given',
     USAGE_FORM,
   ]);
+});
+
+// Unit 0160: a step of Copilot CLI, which is given its role and its session as options.
+
+function copilotProject(context) {
+  const made = project(context);
+  made.write('bin/copilot', FAKE_HARNESS);
+  chmodSync(join(made.base, 'bin', 'copilot'), 0o755);
+  made.write('agentrite.json', SETTINGS.replace('["claude", "opencode"]', '["claude", "opencode", "copilot"]'));
+  assert.equal(made.agentrite('refresh').status, 0);
+  made.write('copilot.json', JSON.stringify({ steps: [{ role: 'reviewer', harness: 'copilot', model: 'some-model' }] }));
+  return made;
+}
+
+test('a step of copilot starts in its role, is followed, and is asked again in its session', (context) => {
+  const { agentrite, answer, calls } = copilotProject(context);
+  answer(1, copilotPrinted('No block.'));
+  answer(2, copilotPrinted(responseOf({ ...DONE, summary: 'Reviewed.' })));
+
+  const result = agentrite('orchestrate', '0029', '--definition', 'copilot.json', '--follow');
+
+  assert.equal(result.status, 0, result.stderr);
+  const [first, again] = calls();
+  assert.equal(calls().length, 2);
+  assert.equal(first.harness, 'copilot');
+  assert.deepEqual(first.options.slice(0, 2), ['--agent=reviewer', '--model=some-model']);
+  assert.equal(first.options[first.options.indexOf('--output-format') + 1], 'json');
+  const session = first.options.find((option) => option.startsWith('--session-id='))?.slice('--session-id='.length);
+  assert.match(session ?? '', /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/);
+  assert.ok(again.options.includes(`--resume=${session}`), again.options.join(' '));
+  for (const shown of ['I read the unit.', 'No block.', 'npm test', 'explore', 'Summary: Reviewed.']) {
+    assert.ok(result.stdout.includes(shown), `${shown} in ${result.stdout}`);
+  }
+  assert.ok(result.stdout.indexOf('I read the unit.') < result.stdout.indexOf('npm test'), result.stdout);
+});
+
+test('a step of copilot that exits 1 is judged by its exit status, with a result line or with nothing', (context) => {
+  for (const printed of [`${JSON.stringify({ type: 'result', exitCode: 1 })}\n`, '']) {
+    const { agentrite, answer } = copilotProject(context);
+    answer(1, printed, 1);
+
+    const result = agentrite('orchestrate', '0029', '--definition', 'copilot.json');
+
+    assert.notEqual(result.status, 0);
+    assert.ok(result.stdout.includes('its harness exited with 1.'), result.stdout + result.stderr);
+  }
 });

@@ -336,3 +336,17 @@ export function juniePrinted(response, errors = []) {
     .map((event) => `${JSON.stringify(event)}\n`)
     .join('');
 }
+
+// What `copilot --output-format json` prints for a final response: a message before the last, a shell command, a
+// subagent and a `result` line, which names no session, so that the orchestrator keeps the one it gave the run.
+export function copilotPrinted(response) {
+  return [
+    { type: 'assistant.message', data: { content: 'I read the unit.' } },
+    { type: 'tool.execution_start', data: { toolName: 'bash', arguments: { command: 'npm test' } } },
+    { type: 'subagent.started', data: { agentName: 'explore' } },
+    { type: 'assistant.message', data: { content: response } },
+    { type: 'result', exitCode: 0, usage: {} },
+  ]
+    .map((event) => `${JSON.stringify(event)}\n`)
+    .join('');
+}

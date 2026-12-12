@@ -1807,3 +1807,49 @@ test('an agentrite.json without wrapWidth is left as it is by refresh', (testCon
   assert.equal(result.status, 0, result.stderr);
   assert.equal(read('agentrite.json'), text);
 });
+
+// Unit 0160, R2, R3, R16: the wrappers of Copilot CLI, and the notices of the CLAUDE.md it reads with Claude Code.
+
+test('refresh keeps a model line of a copilot wrapper, and removes the one of a role that is gone', (context) => {
+  const { refresh, read, write, base } = project(context);
+  write('CLAUDE.md', CLAUDE_LOADS);
+  assert.equal(refresh(['copilot']).status, 0);
+  const path = '.github/agents/reviewer.agent.md';
+  const pinned = read(path).replace('\n---\n\n', '\nmodel: some-model\n---\n\n');
+  write(path, pinned.replace('Reviews', 'Reviewed'));
+  write('.github/agents/auditor.agent.md', read(path).replace('name: reviewer', 'name: auditor'));
+  write('.github/agents/ours.agent.md', '---\nname: ours\ndescription: Ours.\n---\n\nDo it.\n');
+
+  const result = refresh(['copilot']);
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(read(path), pinned);
+  assert.match(result.stdout, /^removed \.github\/agents\/auditor\.agent\.md$/m);
+  assert.equal(exists(join(base, '.github/agents/auditor.agent.md')), false);
+  assert.ok(exists(join(base, '.github/agents/ours.agent.md')));
+});
+
+for (const [harnesses, readers] of [
+  [['copilot'], ['Copilot CLI']],
+  [['claude', 'copilot'], ['Claude Code', 'Copilot CLI']],
+]) {
+  test(`refresh of ${harnesses.join(' and ')} gives each notice of CLAUDE.md once`, (context) => {
+    const { refresh, base } = project(context);
+
+    const result = refresh(harnesses);
+
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(exists(join(base, 'CLAUDE.md')), false);
+    const notice = claudeRefreshNotice(true, LINES, readers);
+    assert.equal(result.stdout.split(notice).length, 2, result.stdout);
+  });
+}
+
+test('refresh of the five other harnesses writes nothing in .github', (context) => {
+  const { base, refresh } = project(context);
+
+  const result = refresh(['claude', 'opencode', 'codex', 'junie', 'agy']);
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(exists(join(base, '.github')), false);
+});

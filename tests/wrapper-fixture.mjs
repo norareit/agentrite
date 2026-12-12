@@ -58,7 +58,8 @@ export const manifestVersions = Object.fromEntries(
 );
 
 // What a fake harness prints for --version: the first of the bare version, its name and the version, its command and
-// the version, and its command with -cli and the version, as Codex prints it, that its module reads as the version.
+// the version, its command with -cli and the version, as Codex prints it, and `GitHub <title> <version>.`, as Copilot
+// CLI prints it, that its module reads as the version.
 // A harness whose module reads none of them fails here, naming it, so that a harness added to the list gets a fake
 // of its own.
 export function versionPrinted({ name, title, start, sandbox }, version) {
@@ -68,6 +69,7 @@ export function versionPrinted({ name, title, start, sandbox }, version) {
     `${start.command} ${version}`,
     `${start.command}-cli ${version}`,
     `${title} version: 26.1.0 (${version})`,
+    `GitHub ${title} ${version}.`,
   ];
   const printed = candidates.find(
     (candidate) => sandbox.readVersion(`${candidate}\n`) === version,
@@ -238,9 +240,20 @@ export function writeAgyLogin(logs) {
 }
 
 export function writeJunieToken(home, text = `${junieToken}\n`) {
+  writeTokenFile(home, 'junie-token', text);
+}
+
+// The token of Copilot CLI, as `junieToken` is Junie's.
+export const copilotToken = 'another-token-of-the-suite';
+
+export function writeCopilotToken(home, text = `${copilotToken}\n`) {
+  writeTokenFile(home, 'copilot-token', text);
+}
+
+function writeTokenFile(home, name, text) {
   const directory = join(home, '.config', 'agentrite');
   mkdirSync(directory, { recursive: true });
-  writeFileSync(join(directory, 'junie-token'), text, { mode: 0o600 });
+  writeFileSync(join(directory, name), text, { mode: 0o600 });
 }
 
 // The log directory of the project at `root` on a host whose data directory is `data`.

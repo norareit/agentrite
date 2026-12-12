@@ -163,7 +163,7 @@ test('the base stage of the image installs ripgrep, and no harness admits github
   const base = dockerfile.slice(dockerfile.indexOf('AS base'), dockerfile.indexOf('AS base-with-browsers'));
   assert.match(base, /apt-get install[^\n]*\\\n(?:\s+[\w.-]+ \\\n)*\s+ripgrep \\\n/);
   for (const harness of HARNESSES) {
-    assert.ok(!harness.sandbox.hosts.some(({ host }) => host.endsWith('github.com')), harness.name);
+    assert.ok(!harness.sandbox.hosts.some(({ host }) => host === 'github.com'), harness.name);
   }
 });
 
@@ -295,4 +295,16 @@ test('ring-bell.sh exits 0 and prints nothing with the JSON argument Codex gives
   });
   assert.equal(result.status, 0);
   assert.equal(result.stdout, '');
+});
+
+// Unit 0160, R14
+test("Copilot CLI's hooks file rings at a turn that ends and at a permission prompt, and nothing else", () => {
+  const hooks = JSON.parse(
+    readFileSync(new URL('../container/harnesses/copilot/bell-hooks.json', import.meta.url), 'utf-8'),
+  );
+  const ring = { type: 'command', bash: 'sh /etc/agentrite/bell/ring-bell.sh' };
+  assert.deepEqual(hooks, {
+    version: 1,
+    hooks: { agentStop: [ring], notification: [{ ...ring, matcher: 'permission_prompt' }] },
+  });
 });

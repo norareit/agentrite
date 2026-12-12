@@ -83,6 +83,7 @@ test('the items of each harness are those of its start, in order, with the total
       codex: harness.instructions.file,
       junie: harness.instructions.file,
       agy: harness.instructions.file,
+      copilot: 'CLAUDE.md',
     }[harness.name];
     assert.deepEqual(labels, [
       ...(instruction === undefined ? [] : [instruction]),
@@ -98,13 +99,14 @@ test('the items of each harness are those of its start, in order, with the total
       .join('');
     const expectedInstruction = {
       claude: `C${STANDARDS}\n`,
+      copilot: `C${STANDARDS}\n`,
       opencode: undefined,
       // What Codex gives the model: the value of developer_instructions, with no TOML around it.
       codex:
         'Before anything else, read the files below in the project root and follow them. ' +
         `They hold the project's process and its standards.\n\n${kitPaths}`,
     }[harness.name];
-    if (harness.name === 'claude' || harness.name === 'codex') {
+    if (['claude', 'codex', 'copilot'].includes(harness.name)) {
       assert.equal(instructionTokens, tokens(/** @type {string} */ (expectedInstruction)), harness.name);
     } else if (instruction !== undefined) {
       assert.equal(instructionTokens, tokens(harness.instructions.init({ found: false }, STANDARDS).content ?? ''));
