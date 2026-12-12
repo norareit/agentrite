@@ -124,13 +124,16 @@ Not checked, and taken from the documentation and the schema alone:
    kit makes, and a later run of the same session continues it with `--resume=<id>`, as for Claude Code. A line of a
    subagent has an `agentId` beside its `type`, and a line of the main agent has none. The final response is the
    `content` of the last `assistant.message` line without an `agentId` whose `content` is not empty. A run that prints
-   no such line gives no final response, and the step is judged by its exit status, as for the other harnesses
+   no such line gives no final response, and the orchestrator judges the step as it judges a step of any harness that
+   gave none
 6. The errors of a step of the orchestrator on `copilot` are the `message` of each `session.error` line, in the order
    printed, when the `exitCode` of the `result` line is not `0` or the run prints no `result` line. A run whose `result`
    line has the `exitCode` `0` has none
 7. `--follow` shows each `tool.execution_start` line of a `copilot` run by its `toolName`, with the command of a shell
-   tool, each `subagent.started` line by its `agentName`, and the final response. `refused` of a `copilot` run is always
-   empty
+   tool, each `subagent.started` line by its `agentName`, and each `assistant.message` line without an `agentId` whose
+   `content` is not empty by its `content`, each as its line is printed and in that order, as it shows the messages of
+   Claude Code, Codex and OpenCode. The last of those messages is the final response of requirement 5. `refused` of a
+   `copilot` run is always empty
 8. The image of a project that names `copilot` holds `@github/copilot` of npm, at the version chosen as for the other
    harnesses of npm in "Holding a harness version" of `SANDBOX.md`: the version its `sandbox/compose.project.yml` gives
    as `COPILOT_VERSION`, else the version `copilot --version` prints on the host, else the latest of the registry when
@@ -144,14 +147,14 @@ Not checked, and taken from the documentation and the schema alone:
     or under `~/.config` when that is not set, and is given to `copilot` in every sandbox run of a project that names
     `copilot` as `COPILOT_GITHUB_TOKEN`. The token is the file's text with the white space at its start and end removed.
     The kit puts it in no command line, in no file of the project, its clone or its log directory, and in no image
-12. A start of the sandbox in a project that names `copilot` treats the token file as it treats Junie's: it refuses a
-    file that a user other than the developer can read and one that the developer cannot read, each with the message it
-    gives for Junie's, naming this file. A start without the file, or with one that holds nothing but white space, goes
-    on, and prints a line that Copilot CLI will not be logged in and where the file belongs. A token `copilot` does not
-    accept is not checked at the start, and the first run fails with `copilot`'s own message
+12. A start of the sandbox in a project that names `copilot` treats the token file as it treats Junie's, in Junie's
+    order. First, a start without the file, or with one that holds nothing but white space, whoever can read it, goes
+    on, and prints a line that Copilot CLI will not be logged in and where the file belongs. Then it refuses a file that
+    the developer cannot read, then one that a user other than the developer can read, then one whose token holds a tab
+    or a line break inside it, each with the message it gives for Junie's, naming this file and never the token. A token
+    `copilot` does not accept is not checked at the start, and the first run fails with `copilot`'s own message
 13. The allowlist admits, for `copilot`, in a project that names it, `api.github.com` and
-    `api.individual.githubcopilot.com`, each with its reason, and no other host. `SANDBOX.md` says that a licence of an
-    organization may send its requests to another host, which the developer adds to the project's own allowlist
+    `api.individual.githubcopilot.com`, each with its reason, and no other host
 14. With `"bell": true`, `copilot` in the sandbox rings the bell through the sandbox's bell script when its main agent
     finishes a turn and when it asks for a permission
 15. The sandbox's check of a commit message's trailers is as before this unit. It refuses `Co-Authored-By` in any case
@@ -164,28 +167,51 @@ Not checked, and taken from the documentation and the schema alone:
     the root holds no `.github/agents/`
 18. The places of "Adding a harness" outside the module name Copilot CLI where they name each harness, as requirement 18
     of unit 0129 lists them, and the module is in `files` of `package.json` and in the test of the package's files.
-    `HARNESSES.md` has a section for Copilot CLI, with the headings of the other sections. It says how to make the
-    token, a fine-grained personal access token with the permission "Copilot Requests" and no other, what the token file
-    holds and where to put it, the two hosts and that a licence of an organization may need another, that on the host a
-    token GitHub does not accept is passed over for a login `copilot` has kept, that a session of `copilot` sends its
-    history to the developer's GitHub account unless `remoteExport` is off, and that the project's `AGENTS.md` is read
-    twice. `SANDBOX.md` names the token file and `copilot`'s log directory in "Where things are kept on the host"
+    `HARNESSES.md` has a section for Copilot CLI, with the headings of the other sections. `SANDBOX.md` names the token
+    file and `copilot`'s log directory in "Where things are kept on the host". The section says:
+    * how to make the token, a fine-grained personal access token of the developer's own account with the permission
+      "Copilot Requests" and no other, what the token file holds and where to put it
+    * the two hosts the kit admits, and apart from them the three hosts a run was seen asking for that the kit does not
+      admit, `cafe.github.com`, `exp.individual.githubcopilot.com` and `telemetry.individual.githubcopilot.com`, with
+      that a turn did not need them
+    * that the kit was checked with a licence of a personal account. With a seat of an organization, `copilot` works
+      only where the organization's policy allows the CLI and the developer can make that token on their own account, as
+      GitHub documents, and no run checked it. Where both hold, such a licence may send its requests to another host,
+      which the developer adds to the project's own allowlist
+    * that on the host the kit gives `copilot` no token, and that a token in `COPILOT_GITHUB_TOKEN`, `GH_TOKEN` or
+      `GITHUB_TOKEN` goes before a login `copilot` has kept, so that a developer unsets or replaces one that is stale,
+      as GitHub documents
+    * that `copilot` may send a session's history to the developer's GitHub account, where the plan and the policy of
+      the account have it, and that the setting `remoteExport` turns it off, and `--sync-session=off` for one run, as
+      GitHub documents and no run checked
+    * that the project's `AGENTS.md` is read twice
 19. "Adding a harness" of `CONTRIBUTING.md` says that a harness may read the instruction file of another, as `copilot`
     reads `CLAUDE.md`, and what the contract asks of such a harness
 20. The tests cover `copilot` as the existing tests cover the other harnesses: its module's own readings, its command
     lines, its wrapper as written, recognized and refreshed, the notices of `init` and `refresh` in a project that names
     `copilot` alone and in one that names `claude` too, its headless readings of the lines a run with a login printed, a
     subagent's lines, a run without a login and a run that prints no `result` line among them, its version read from
-    `GitHub Copilot CLI 1.0.125.`, the token file's refusals, its absence and a file of white space only, the refusal of
-    each of `copilot`'s own agents as a role's name in a project that does not name `copilot`, and the sandbox's cases
+    `GitHub Copilot CLI 1.0.125.`, what `--follow` shows of a run with a message before its last, the token file's
+    refusals, the one of a token with a tab or a line break among them, its absence, a file of white space only and one
+    of white space only that another user can read, the refusal of each of `copilot`'s own agents as a role's name in a
+    project that does not name `copilot`, and the sandbox's cases
     that go over `HARNESSES`, the version chosen and the label among them
+21. "When something goes wrong" of `SANDBOX.md` has an entry for a run of `copilot` in the sandbox that fails with
+    `Error: No authentication information found.` or with
+    `Error: Authentication token found but could not be validated.`. It says what is seen, that the token file is
+    missing, holds nothing but white space or holds a token GitHub does not accept, and that the developer puts a token
+    in the file as the section of `HARNESSES.md` says and starts the sandbox again, and does not sign in as `copilot`'s
+    message suggests. The section of `HARNESSES.md` points to the entry and does not describe the failure
 
 ## Decisions
 
-* **Who uses it, and for what.** A developer with a Copilot licence, their own or an organization's, runs the kit's
-  roles in sessions of `copilot` on the host and in the sandbox, and the orchestrator's steps on it headless. The
+* **Who uses it, and for what.** A developer with a Copilot licence of a personal account runs the kit's roles in
+  sessions of `copilot` on the host and in the sandbox, and the orchestrator's steps on it headless. The
   requirements hold for `copilot` on `github.com`, logged in on the host however the developer chose, and in the sandbox
-  through the token file
+  through the token file. A seat of an organization is not promised: every run was made with a personal licence, and
+  GitHub documents that an organization's policy can turn the CLI off and that the token is one of the developer's own
+  account. `HARNESSES.md` says under which conditions it works, so that a developer is not sent to the allowlist for
+  what the allowlist cannot mend
 * **Built after 0161.** The human decided that unit `0161-a-document-of-the-harnesses` is built first, so that what a
   developer does to use `copilot` is written once, in its section of `HARNESSES.md`
 * **Installed from npm.** The package holds the vendor's own binary for the platform at an exact version, so the
@@ -223,14 +249,22 @@ Not checked, and taken from the documentation and the schema alone:
   with a licence of a personal account, whose model requests go to `api.individual.githubcopilot.com`. GitHub's
   documentation names hosts under `business.githubcopilot.com` and `enterprise.githubcopilot.com` for the other
   licences, which nobody saw a run contact, so the kit does not admit them. A developer with such a licence adds the
-  host their run asks for to the `ALLOWLIST` of the project's own compose file, as a limit, and `SANDBOX.md` says so
+  host their run asks for to the `ALLOWLIST` of the project's own compose file, as a limit, and `HARNESSES.md` says so
 * **The kit trusts no folder.** A headless run in a folder that is not trusted reads the instructions and the agents,
   and skips only the folder's MCP servers and hooks, which the kit does not use. A session asks once and remembers the
   answer in the log directory. On the host, trusting a project is the developer's
 * **An error only of a run that failed.** The stream may hold a `session.error` that the run recovered from, so the
   errors are read only where the run's own exit code says it failed, as a tool's error of `agy` is not a run's error
-* **`refused` is empty.** In the sandbox the kit runs `copilot` with `--allow-all`. Without it a headless run denies
-  what it would ask for and goes on, which the kit does not read, as a limit
+* **`refused` is empty.** The kit passes `--allow-all` only where a run is given `--skip-permissions`. Without it a
+  headless run denies what it would ask for and goes on, in the sandbox as on the host, which the kit does not read, as
+  a limit
+* **`--follow` shows every message of the main agent.** The human decided it. The other harnesses' messages are shown
+  as they arrive, between the calls. Showing the final response alone was rejected: it would come at the end of the run,
+  after the calls it preceded
+* **The token file is Junie's in every case.** The human decided it: the same order of the checks, so that a file of
+  white space that another user can read goes on with the line, and the same refusal of a token with a tab or a line
+  break inside it
+* **A failed login is described in `SANDBOX.md` alone**, as unit 0161 decided for every failure a reader recovers from
 * **The trailer is left to the check.** `includeCoAuthoredBy` is a setting in `copilot`'s log directory, which the agent
   can write, so the kit does not set it. The check of the sandbox refuses the trailer, and the standards forbid it
 * **The adversary is the agent in the container, as for the sandbox as a whole.** This unit does not defend against a
@@ -260,13 +294,15 @@ Not checked, and taken from the documentation and the schema alone:
    explain
 2. **No history sent to the account from a run the kit starts.** Every run of `copilot` the kit starts passes
    `--sync-session=off`, so that the session's history is not exported to the developer's GitHub account. It costs an
-   option and a test. Without it, `SETUP.md` names the setting, by requirement 18, and the developer turns it off
-   themselves
+   option and a test. Without it, `HARNESSES.md` names the setting and the option, by requirement 18, and the developer
+   turns it off themselves. No run checked that a session is exported
 3. **The token kept out of the agent's commands.** A sandbox run passes `--secret-env-vars=COPILOT_GITHUB_TOKEN`, so
-   that `copilot` removes the token from the environment of the commands it runs and masks it in its output. It costs an
-   option, a test and a check with a licence that the run still authenticates. It is no boundary, since the agent can
+   that `copilot` removes the token from the environments of the shells and the MCP servers it starts and masks it in
+   some of its output, as its help says. A value that reaches a tool's result another way still goes to the model and
+   the session's history. It costs an option, a test and a check with a licence that the run still authenticates. It is
+   no boundary, since the agent can
    read the environment of `copilot`'s own process. Without it, a command of the agent sees the token in its
    environment, as with Junie
 4. **A denied permission as `refused`.** `refused` reads the `permission.completed` lines of a headless run, so that a
-   step on the host without `--skip-permissions` reports what `copilot` denied. It costs a run with a licence to see the
+   step without `--skip-permissions` reports what `copilot` denied. It costs a run with a licence to see the
    lines, the reading and its tests. Without it, such a step is judged by its exit status and its response

@@ -40,5 +40,21 @@ timestamp: 2026-12-12T10:46:43Z
   `.reviews/0160-copilot-cli-as-a-harness/spec-review-2026-12-12T165842Z-openai-gpt-6.2-sol.md`. Did not independently
   verify authenticated runs or their behavior, Copilot in the kit's sandbox, updates, telemetry, account sync or the
   original request beyond the unit documents.
+- 2026-12-12T17:07:07Z [Claude Code, anthropic/claude-fable-5-2] as the specifier, settled the findings of the spec
+  review of `b12b571d` with the human. F1: requirement 5 leaves a step without a final response to the orchestrator's
+  judgement of any such step, and no longer to its exit status alone. F2: the human decided that `--follow` shows every
+  message of the main agent that is not empty as it is printed, in requirement 7, with a decision. F3: the human decided
+  that the token file is treated as Junie's in every case. Requirement 12 gives the order of the checks, in which a file
+  of white space goes on whoever can read it, and the refusal of a token with a tab or a line break inside it. F4: the
+  human decided that the unit promises a licence of a personal account, and that a seat of an organization is recorded
+  as not checked, with the two conditions GitHub documents, in the decision on who uses it and in requirement 18. F5:
+  `HARNESSES.md` says that a token of the environment goes before a kept login, as GitHub documents, and the one run
+  seen stays in the context. F6: BTR2 names `HARNESSES.md`, and the sentence on the history is conditional and names
+  `--sync-session`. F7: the new requirement 21 asks for an entry of "When something goes wrong" of `SANDBOX.md` for the
+  two messages of a failed login, with a decision. F8: requirement 18 asks for the three hosts seen and not admitted.
+  F9: the decision on `refused` says that `--allow-all` is passed only with `--skip-permissions`, and BTR4 no longer
+  names the host alone. F10: BTR3 gives the scope the help gives. Besides the findings, the sentence of requirement 13
+  on an organization's host moved into requirement 18, since unit 0161 put that text in `HARNESSES.md`, and requirement
+  20 names the new cases. The human has not decided BTR1 to BTR4. The status is `draft`
 
 ## Amendments
