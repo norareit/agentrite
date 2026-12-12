@@ -186,5 +186,11 @@ timestamp: 2026-12-12T11:07:40Z
   with 2898 passes, no failure and 37 skipped, and `tests/markdown.test.mjs` at `cca3aa73`, where six tests failed as
   the record says. Did not verify the 37 skipped tests, of which 35 need Docker, or that the logins `HARNESSES.md` gives
   complete in the sandbox
+- 2026-12-12T12:44:33Z [Antigravity CLI, google/gemini-4-neon-high] as the reviewer, reviewed the unit at `c718b4a3` for
+  merging as a delta review from `a6fa6264`. Verified all findings of the merged review of `a6fa6264` corrected and
+  returned no findings. The review is in
+  `.reviews/0161-a-document-of-the-harnesses/review-2026-12-12T124409Z-google-gemini-4-neon-high.md`. Did not run the 37
+  Docker-dependent tests skipped in the sandbox, live authenticated harness runs with real credentials, or the
+  historical failing-test run at `cca3aa73`
 
 ## Amendments
