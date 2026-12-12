@@ -957,8 +957,23 @@ function writeHooks(root, planned) {
 }
 
 /**
- * Writes, amends or leaves the instruction file of each harness of `harnesses`, in the kit's order, as its module
- * says, prints the line it gives of the file, and returns the notices to print for it.
+ * Each instruction file that a harness of `harnesses` reads, once, in the kit's order: the `instructions` of the first
+ * harness that reads it, and the titles of all that do.
+ *
+ * @param {string[]} harnesses
+ * @returns {{ instructions: typeof HARNESSES[number]['instructions'], readers: string[] }[]}
+ */
+function instructionFiles(harnesses) {
+  const given = HARNESSES.filter((harness) => harnesses.includes(harness.name));
+  return [...new Set(given.map((harness) => harness.instructions.file))].map((file) => {
+    const reading = given.filter((harness) => harness.instructions.file === file);
+    return { instructions: reading[0].instructions, readers: reading.map((harness) => harness.title) };
+  });
+}
+
+/**
+ * Writes, amends or leaves each instruction file of the harnesses of `harnesses`, in the kit's order, as the module of
+ * its first reader says, prints the line it gives of the file, and returns the notices to print for it.
  *
  * @param {string} root
  * @param {string[]} harnesses
@@ -966,9 +981,9 @@ function writeHooks(root, planned) {
  * @returns {string[]}
  */
 function writeInstructionFiles(root, harnesses, standards) {
-  return HARNESSES.filter((harness) => harnesses.includes(harness.name)).flatMap(({ instructions }) => {
+  return instructionFiles(harnesses).flatMap(({ instructions, readers }) => {
     const read = readProjectFile(root, instructions.file);
-    const { content, line, notices } = instructions.init(read, standards);
+    const { content, line, notices } = instructions.init(read, standards, readers);
     if (content !== undefined) {
       const absolute = resolve(root, instructions.file);
       mkdirSync(dirname(absolute), { recursive: true });
@@ -1166,9 +1181,8 @@ function kindOf(path) {
  */
 function instructionNotices(root, harnesses, standards) {
   /** @type {string[]} */ const notices = [];
-  for (const { name, instructions } of HARNESSES) {
-    if (!harnesses.includes(name)) continue;
-    notices.push(...instructions.refresh(readProjectFile(root, instructions.file), standards));
+  for (const { instructions, readers } of instructionFiles(harnesses)) {
+    notices.push(...instructions.refresh(readProjectFile(root, instructions.file), standards, readers));
   }
   const agents = readProjectFile(root, 'AGENTS.md');
   if (!agentsNamesList(agents)) notices.push(agentsListNotice(!agents.found));

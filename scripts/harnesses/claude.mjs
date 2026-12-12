@@ -121,14 +121,28 @@ export function claudeLacks(read, standards) {
 }
 
 /**
+ * The harnesses that read `CLAUDE.md`, as the subject of a sentence, and the form of a verb that agrees with it.
+ *
+ * @param {string[]} readers their titles
+ * @param {string} singular
+ * @param {string} plural
+ * @returns {string}
+ */
+function subjectOf(readers, singular, plural) {
+  return `${readers.join(' and ')} ${readers.length === 1 ? singular : plural}`;
+}
+
+/**
  * What `init` tells a project whose `CLAUDE.md` exists and lacks `lines`.
  *
  * @param {string[]} lines
+ * @param {string[]} readers
  * @returns {string}
  */
-export function claudeInitNotice(lines) {
+export function claudeInitNotice(lines, readers) {
   return (
-    "CLAUDE.md exists and was left as it is. It lacks the lines below, and Claude Code does not read the kit's\n" +
+    'CLAUDE.md exists and was left as it is. It lacks the lines below, and ' +
+    `${subjectOf(readers, 'does', 'do')} not read the kit's\n` +
     'instructions without them. Add each on a line of its own, outside a code span or a fenced block:\n\n' +
     `${lines.join('\n')}\n\n${INSTRUCTIONS_SECTION}\n`
   );
@@ -139,12 +153,14 @@ export function claudeInitNotice(lines) {
  *
  * @param {boolean} missing
  * @param {string[]} lines
+ * @param {string[]} readers
  * @returns {string}
  */
-export function claudeRefreshNotice(missing, lines) {
+export function claudeRefreshNotice(missing, lines, readers) {
   const problem = missing ? 'it is missing' : 'it lacks the lines below';
   return (
-    `CLAUDE.md does not load the kit's instructions, because ${problem}. Claude Code does not read\n` +
+    `CLAUDE.md does not load the kit's instructions, because ${problem}. ` +
+    `${subjectOf(readers, 'does', 'do')} not read\n` +
     'them without these lines, each on a line of its own and outside a code span or a fenced block, ' +
     'and refresh does\n' +
     'not add them:\n\n' +
@@ -170,11 +186,15 @@ export function claudeLoadsKitStandards(read, standards) {
  * What `init` and `refresh` tell a project whose `CLAUDE.md` imports the kit's standards beside its own.
  *
  * @param {string} standards
+ * @param {string[]} readers
  * @returns {string}
  */
-export function claudeKitStandardsNotice(standards) {
+export function claudeKitStandardsNotice(standards, readers) {
+  // Two names make the first line too long, so the second sentence then stands on a line of its own.
+  const separator = readers.length === 1 ? ' ' : '\n';
   return (
-    `CLAUDE.md imports the kit's standards.md, and the project's standards are ${standards}. Claude Code then loads\n` +
+    `CLAUDE.md imports the kit's standards.md, and the project's standards are ${standards}.${separator}` +
+    `${subjectOf(readers, 'then loads', 'then load')}\n` +
     'both sets of rules. Remove this line, which init and refresh do not remove:\n\n' +
     `@${STANDARDS_PATH}\n\n${INSTRUCTIONS_SECTION}\n`
   );
@@ -185,10 +205,11 @@ export function claudeKitStandardsNotice(standards) {
  *
  * @param {ProjectFile} read
  * @param {string} standards
+ * @param {string[]} readers
  * @returns {string[]}
  */
-function kitStandardsNotices(read, standards) {
-  return claudeLoadsKitStandards(read, standards) ? [claudeKitStandardsNotice(standards)] : [];
+function kitStandardsNotices(read, standards, readers) {
+  return claudeLoadsKitStandards(read, standards) ? [claudeKitStandardsNotice(standards, readers)] : [];
 }
 
 /**
@@ -293,20 +314,23 @@ export const claude = {
     file: CLAUDE_FILE,
     // `init` writes `CLAUDE.md` from its template where it is missing before it judges it, and a file it wrote holds
     // every line and gives no notice. A file that is missing, which `init` does not leave, gives none either.
-    init(read, standards) {
+    init(read, standards, readers) {
       if (!read.found) return { content: undefined, line: undefined, notices: [] };
       const lacks = claudeLacks(read, standards);
       return {
         content: undefined,
         line: undefined,
-        notices: [...(lacks.length > 0 ? [claudeInitNotice(lacks)] : []), ...kitStandardsNotices(read, standards)],
+        notices: [
+          ...(lacks.length > 0 ? [claudeInitNotice(lacks, readers)] : []),
+          ...kitStandardsNotices(read, standards, readers),
+        ],
       };
     },
-    refresh(read, standards) {
+    refresh(read, standards, readers) {
       const lacks = claudeLacks(read, standards);
       return [
-        ...(lacks.length > 0 ? [claudeRefreshNotice(!read.found, lacks)] : []),
-        ...kitStandardsNotices(read, standards),
+        ...(lacks.length > 0 ? [claudeRefreshNotice(!read.found, lacks, readers)] : []),
+        ...kitStandardsNotices(read, standards, readers),
       ];
     },
   },

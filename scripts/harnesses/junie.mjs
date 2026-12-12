@@ -8,6 +8,7 @@ import {
   STANDARDS_PATH,
 } from '../agentrite-instructions.mjs';
 import { descriptionBlock, isKitWrapper, refreshedWrapper, wrapperBody } from '../agentrite-roles.mjs';
+import { tokenFileGiven } from '../agentrite-token-file.mjs';
 
 /**
  * @typedef {import('../agentrite-headless.mjs').Followed} Followed
@@ -296,40 +297,15 @@ function isLaterBuild(build, other) {
 
 /**
  * What Junie in the sandbox is given of the host: the token, from the developer's file `agentrite/junie-token` in the
- * configuration directory, as `JUNIE_API_KEY` for every run, since Junie keeps no login of its own. The token is the
- * file's text without the white space around it. A file that is missing or holds only white space gives none, and a
- * note says where it belongs. A file that cannot be read, that another user can read, or whose token holds a tab or a
- * line break is refused, naming the file and what to do, and never the token.
+ * configuration directory, as `JUNIE_API_KEY` for every run, since Junie keeps no login of its own.
  *
  * @param {string} _home
  * @param {(path: string) => ProjectFile} _read
  * @param {Start} start
  * @returns {Given}
  */
-function junieHost(_home, _read, { config, readPrivate }) {
-  /** @type {Given} */ const nothing = { environment: [], mounts: [], files: [], secrets: [], notes: [] };
-  const file = `${config}/${TOKEN_FILE}`;
-  const read = readPrivate(file);
-  if (!read.found || ('text' in read && read.text.trim() === '')) {
-    const note =
-      `Junie will not be logged in: there is no token in ${file}. HARNESSES.md says how to make one and put it there`;
-    return { ...nothing, notes: [note] };
-  }
-  if ('error' in read) throw new Error(`${file} cannot be read: ${read.error}. Junie's token is read from it`);
-  if (read.shared) {
-    throw new Error(
-      `${file} can be read by users other than you, and it holds Junie's token. ` +
-        `Make it yours alone with: chmod 600 '${file}'`,
-    );
-  }
-  const token = read.text.trim();
-  if (/[\t\n\r]/.test(token)) {
-    throw new Error(`${file} holds a token with a tab or a line break inside it. It must be one line`);
-  }
-  return {
-    ...nothing,
-    secrets: [{ name: 'JUNIE_API_KEY', value: token }],
-  };
+function junieHost(_home, _read, start) {
+  return tokenFileGiven({ title: 'Junie', file: TOKEN_FILE, variable: 'JUNIE_API_KEY' }, start);
 }
 
 /**

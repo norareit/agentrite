@@ -142,22 +142,22 @@ and `research` now name two harnesses.
 
 ### What Copilot CLI shares with another harness
 
-- [ ] In `tests/agentrite-harness.test.mjs`, `tests/agentrite-instructions.test.mjs`, `tests/agentrite-init.test.mjs`,
+- [x] In `tests/agentrite-harness.test.mjs`, `tests/agentrite-instructions.test.mjs`, `tests/agentrite-init.test.mjs`,
   `tests/agentrite-refresh.test.mjs` and `tests/settings-update.test.mjs`, give the calls of Claude Code's notices and
   of its `instructions` the readers `['Claude Code']`, with every expected text as it is. Add the three notices for
   `['Copilot CLI']` and for both readers: the names, the verb, and every line at most 120 characters (R3, R16, R20)
-- [ ] Add a test of `tokenFileGiven` in `tests/agentrite-token-file.test.mjs`, with a title, a file and a variable of
+- [x] Add a test of `tokenFileGiven` in `tests/agentrite-token-file.test.mjs`, with a title, a file and a variable of
   the test's own: the token trimmed; the note for no file, for an empty one, for one of white space and for one of white
   space that others can read; the refusals of an unreadable file, a shared one and a token with a tab or a line break
   inside it, none holding the token. Leave Junie's cases of `tests/agentrite-harness.test.mjs` as they are, as the pin
   of its messages (R12, R16, R20)
-- [ ] Give the contract's two members their `readers`, and change `scripts/agentrite.mjs` and
+- [x] Give the contract's two members their `readers`, and change `scripts/agentrite.mjs` and
   `scripts/harnesses/claude.mjs` as the approach says (R3, R16, R19)
-- [ ] Write `scripts/agentrite-token-file.mjs`, have `scripts/harnesses/junie.mjs` call it, and add it to `files` of
+- [x] Write `scripts/agentrite-token-file.mjs`, have `scripts/harnesses/junie.mjs` call it, and add it to `files` of
   `package.json`, to the list of `tests/package-documents.test.mjs`, and to the kit's scripts that
   `tests/sandbox-wrapper.test.mjs`, `tests/sandbox-dev.test.mjs` and `tests/sandbox-project-dockerfile.test.mjs` copy
   (R12, R16)
-- [ ] Run `npm test`: no expected output of a command or of a start changed in this part (R16)
+- [x] Run `npm test`: no expected output of a command or of a start changed in this part (R16)
 
 ### The tests of the `copilot` module
 
@@ -287,10 +287,10 @@ make one leaves its box open and names it to the human, as a check for after the
 
 ## Commit Points
 
-- [ ] `feature-0160 Plan Copilot CLI as a harness`: `plan.md` and the planner's entry
-- [ ] `feature-0160 Test what Copilot CLI shares with another harness`: the first two tasks, whose new cases may fail.
+- [x] `feature-0160 Plan Copilot CLI as a harness`: `plan.md` and the planner's entry
+- [x] `feature-0160 Test what Copilot CLI shares with another harness`: the first two tasks, whose new cases may fail.
   The existing cases, with the readers added to their calls, pass
-- [ ] `feature-0160 Share the CLAUDE.md notices and the token file`: the rest of the first part. No command behaves
+- [x] `feature-0160 Share the CLAUDE.md notices and the token file`: the rest of the first part. No command behaves
   otherwise, and `npm test` passes
 - [ ] `feature-0160 Test Copilot CLI as a harness`: the tests of the module, which may fail
 - [ ] `feature-0160 Add Copilot CLI as a harness`: the module, its bell file, the usage, the pointer package and its

@@ -103,6 +103,9 @@ import { opencode } from './harnesses/opencode.mjs';
  * end with what the developer gives after `--`. A harness whose `typedPrompt` is true is given no prompt by
  * `interactive`, which leaves it out.
  *
+ * In `instructions`, `readers` holds the titles of the project's harnesses whose `instructions.file` is the same file,
+ * in the order of `HARNESSES`. `init` and `refresh` are run once for them all, through the first of them.
+ *
  * @typedef {{
  *   name: string,
  *   title: string,
@@ -143,8 +146,9 @@ import { opencode } from './harnesses/opencode.mjs';
  *     init: (
  *       read: ProjectFile,
  *       standards: string,
+ *       readers: string[],
  *     ) => { content: string | undefined, line: string | undefined, notices: string[] },
- *     refresh: (read: ProjectFile, standards: string) => string[],
+ *     refresh: (read: ProjectFile, standards: string, readers: string[]) => string[],
  *   },
  *   sandbox: {
  *     install: Install,
@@ -281,9 +285,15 @@ export const HARNESS_CONTRACT = [
   {
     member: 'instructions.init',
     kind: 'function',
-    purpose: 'what init writes of that file, the line it prints of it, and the notices it prints for it',
+    purpose:
+      'what init writes of that file, the line it prints of it, and the notices it prints for it, naming the ' +
+      "harnesses of the project that read it, from their titles, `readers`",
   },
-  { member: 'instructions.refresh', kind: 'function', purpose: 'the notices refresh prints for that file' },
+  {
+    member: 'instructions.refresh',
+    kind: 'function',
+    purpose: 'the notices refresh prints for that file, naming the harnesses that read it, from `readers`',
+  },
   {
     member: 'sandbox.install',
     kind: 'install',
