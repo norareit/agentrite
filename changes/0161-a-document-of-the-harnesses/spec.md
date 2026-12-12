@@ -76,7 +76,8 @@ it.
 
 * **Who reads it.** A developer of a project that uses the kit, who has chosen a harness or is choosing one. It is not
   for one who adds a harness to the kit, whose text is "Adding a harness" of `CONTRIBUTING.md`
-* **Moved, not copied.** The human's approval of this unit approves moving the text of requirement 4 out of `SETUP.md`
+* **Moved, not copied.** The human chose it, and the human's approval of this unit approves moving the text of
+  requirement 4 out of `SETUP.md`
   and `SANDBOX.md`. A copy was rejected: two places that say how Junie gets its token drift apart, and the documents say
   each thing once. Leaving the text and only pointing to it from `HARNESSES.md` was rejected: the new document would
   then be a list of links, and the reader would still read four documents
@@ -88,8 +89,8 @@ it.
   and a harness that has nothing under a heading says so, so that a missing statement is seen as one
 * **`SANDBOX.md` keeps its failures.** A failure a reader recovers from stays an entry of "When something goes wrong"
   and is described nowhere else, as `AGENTS.md` rules, also when it is of one harness
-* **Built before 0160.** Copilot CLI's text is then written once, in its section. Requirement 18 of unit 0160 is revised
-  before that unit's approval, to place in `HARNESSES.md` what it now places in `SETUP.md` and `SANDBOX.md`
+* **Built before 0160.** The human decided it. Copilot CLI's text is then written once, in its section. Requirement 18
+  of unit 0160 asks for its section
 * **The hosts are checked by the reviewer, not by a test.** Requirement 3 is checked against the modules at the review.
   A test of it is item 1 of "Beyond the request"
 
