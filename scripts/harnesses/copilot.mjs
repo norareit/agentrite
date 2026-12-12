@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { callFollowed, isRecord, jsonRecord, jsonRecords, stringOrNone, textFollowed } from '../agentrite-headless.mjs';
+import { callFollowed, isRecord, jsonRecord, jsonRecords, stringOrNone } from '../agentrite-headless.mjs';
 import { descriptionBlock, isKitWrapper, refreshedWrapper, wrapperBody } from '../agentrite-roles.mjs';
 import { tokenFileGiven } from '../agentrite-token-file.mjs';
 import { claude } from './claude.mjs';
@@ -89,7 +89,8 @@ function followCopilot(line) {
   const timestamp = typeof printed.timestamp === 'string' ? Date.parse(printed.timestamp) : NaN;
   const time = Number.isNaN(timestamp) ? undefined : timestamp;
   const message = messageOf(printed);
-  if (message !== undefined) return textFollowed(time, message);
+  // Not by `textFollowed`, which drops a message of line breaks alone: such a message can be the response.
+  if (message !== undefined) return [{ kind: 'text', time, text: message }];
   return callsOf(time, String(printed.type), printed.data);
 }
 

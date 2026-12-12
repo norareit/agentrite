@@ -159,7 +159,7 @@ export function claudeInitNotice(lines, readers) {
 export function claudeRefreshNotice(missing, lines, readers) {
   const problem = missing ? 'it is missing' : 'it lacks the lines below';
   return (
-    `CLAUDE.md does not load the kit's instructions, because ${problem}. ` +
+    `CLAUDE.md does not load the kit's instructions, because ${problem}.${readers.length > 1 ? '\n' : ' '}` +
     `${subjectOf(readers, 'does', 'do')} not read\n` +
     'them without these lines, each on a line of its own and outside a code span or a fenced block, ' +
     'and refresh does\n' +
