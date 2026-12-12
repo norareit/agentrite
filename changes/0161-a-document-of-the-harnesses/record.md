@@ -79,5 +79,10 @@ timestamp: 2026-12-12T11:07:40Z
   `origin/master`, and `README.md` differed from `origin/master` by the line of the map and the row of "What is here".
   The statements of `HARNESSES.md` were written from the modules, the documents and unit records; no test checks them
   against those, and no harness was run. Every task of `plan.md` is ticked. The status is `in-progress`
+- 2026-12-12T12:11:42Z [Codex, openai/gpt-6.2-sol] as the reviewer, reviewed the unit at `ed04ceba` for merging as a
+  full review. Returned `S1`, `S2`, `S3`, `S4` and `P1`. The findings are in
+  `.reviews/0161-a-document-of-the-harnesses/review-2026-12-12T121136Z-openai-gpt-6.2-sol.md`. The full suite reported
+  2888 passes and 37 skips. Checked the login instructions against repository sources and prior unit records without
+  repeating authenticated logins.
 
 ## Amendments
