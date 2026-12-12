@@ -18,5 +18,9 @@ timestamp: 2026-12-12T11:07:40Z
   one harness moves into `HARNESSES.md` and leaves the documents it was in, and that this unit is built before 0160.
   Revised `spec.md`: the two decisions name the human's choice, and requirement 18 of unit 0160 now asks for its
   section. The human has not decided BTR1 and BTR2. The status is `draft`
+- 2026-12-12T11:36:20Z [Codex, openai/gpt-6.3-astra] as the spec-reviewer, reviewed `spec.md` and `record.md` in full at
+  `3ad34502`. Returned `F1`, `F2`, `F3`, `F4` and `F5`. The findings are in
+  `.reviews/0161-a-document-of-the-harnesses/spec-review-2026-12-12T113552Z-openai-gpt-6.3-astra.md`. Checked the
+  recorded network observations of units 0129 and 0130 without repeating authenticated harness runs
 
 ## Amendments
