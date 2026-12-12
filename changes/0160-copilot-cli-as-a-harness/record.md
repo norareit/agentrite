@@ -74,5 +74,12 @@ timestamp: 2026-12-12T10:46:43Z
   `.reviews/0160-copilot-cli-as-a-harness/spec-review-2026-12-12T171250Z-openai-gpt-6.2-sol.md`. Did not independently
   check live authentication, Codespaces login, organization seats, account sync, updates, telemetry, Copilot in the
   kit’s sandbox or the original request beyond the unit documents.
+- 2026-12-12T17:17:56Z [Claude Code, anthropic/claude-fable-5-2] as the specifier, settled the findings of the delta
+  spec review of `0d085b88` with the human. F12: the entry of requirement 21 names the warning a session shows for a
+  classic token, beside the headless message. F13: it tells a token GitHub does not accept, by `Bad credentials`, from
+  one that could not be checked for the network, which is left as it is. The human decided besides that requirement 21
+  gives the entry by its cases and no longer as a list of messages, and that a message on the login that nobody saw is a
+  limit, as a decision. The context records the two runs of the spec-reviewer. The human has not decided BTR1 to BTR4.
+  The status is `draft`
 
 ## Amendments

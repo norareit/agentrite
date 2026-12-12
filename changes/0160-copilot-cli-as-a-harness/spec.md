@@ -97,7 +97,11 @@ login, the token given as `COPILOT_GITHUB_TOKEN`:
 
 The spec-reviewer's session ran `copilot` 1.0.125 in a throwaway container with no network, the token a made-up one
 that opens as a classic token does: the run exited `1` with
-`Error: Classic Personal Access Tokens (ghp_) are not supported by Copilot.` and printed no `result` line.
+`Error: Classic Personal Access Tokens (ghp_) are not supported by Copilot.` and printed no `result` line. A session
+started with that token showed a warning that `COPILOT_GITHUB_TOKEN` is
+ignored, which named `/login` and replacing the token, and did not exit. A headless run with a token of the other form
+and no network printed `Error: Authentication token found but could not be validated.` and then
+`Your token may still be valid. Check your network connection and try again.`
 
 Not checked, and taken from the documentation and the schema alone:
 
@@ -202,13 +206,22 @@ Not checked, and taken from the documentation and the schema alone:
     of white space only that another user can read, the refusal of each of `copilot`'s own agents as a role's name in a
     project that does not name `copilot`, and the sandbox's cases
     that go over `HARNESSES`, the version chosen and the label among them
-21. "When something goes wrong" of `SANDBOX.md` has an entry for a run of `copilot` in the sandbox that fails with
-    `Error: No authentication information found.`, with `Error: Authentication token found but could not be validated.`
-    or with `Error: Classic Personal Access Tokens (ghp_) are not supported by Copilot.`. It says what is seen, that the
-    token file is missing, holds nothing but white space, holds a token GitHub does not accept or holds a classic token,
-    and that the developer puts a fine-grained token in the file as the section of `HARNESSES.md` says and starts the
-    sandbox again, and does not sign in as `copilot`'s
-    message suggests. The section of `HARNESSES.md` points to the entry and does not describe the failure
+21. "When something goes wrong" of `SANDBOX.md` has an entry for `copilot` in the sandbox that is not logged in. It
+    says what is seen, why and what to do, by these cases:
+    * no token, where the file is missing or holds nothing but white space: a headless run fails with
+      `Error: No authentication information found.`
+    * a token GitHub does not accept: a headless run fails with
+      `Error: Authentication token found but could not be validated.` and GitHub's `Bad credentials`
+    * a classic token: a headless run fails with
+      `Error: Classic Personal Access Tokens (ghp_) are not supported by Copilot.`, and a session starts with a warning
+      that `COPILOT_GITHUB_TOKEN` is ignored
+    * a token that could not be checked: a headless run fails with
+      `Error: Authentication token found but could not be validated.` and a line that the token may still be valid and
+      to check the network connection. The token is left as it is, and the entry says so
+
+    For the first three, the developer puts a fine-grained token in the file as the section of `HARNESSES.md` says and
+    starts the sandbox again, and does not sign in as `copilot`'s message suggests, with `/login` among it. The section
+    of `HARNESSES.md` points to the entry and does not describe the failure
 
 ## Decisions
 
@@ -274,6 +287,9 @@ Not checked, and taken from the documentation and the schema alone:
 * **A failed login is described in `SANDBOX.md` alone**, as unit 0161 decided for every failure a reader recovers from
 * **A classic token is not refused at the start.** The start checks the file and not the token, as for Junie. The
   entry of requirement 21 says what to do
+* **The entry of a failed login covers what was seen.** The human decided it. Requirement 21 gives the entry by its
+  cases, with the messages the context records. A message of `copilot` on its login that nobody saw, in a session or in
+  a headless run, is a limit and no failure of requirement 21
 * **What `copilot` does on the host outside the kit is given by its normal case.** The human decided it. Where the
   section of `HARNESSES.md` says what `copilot` does that the kit does not control, as which login it takes on the host
   and whether it sends a session's history, it gives the normal case and links GitHub's reference. An exception GitHub
