@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { headingAnchors, markdownLinks } from './document-links.mjs';
-import { firstTableRows, headings, sections } from './markdown.mjs';
+import { fenceLines, firstTableRows, headings, sections } from './markdown.mjs';
 
 const root = join(import.meta.dirname, '..');
 const text = readFileSync(join(root, 'WORKFLOWS.md'), 'utf-8');
@@ -25,17 +25,9 @@ const IMPERATIVES = new Set([
   'Resume', 'Run', 'Set', 'Start', 'Tell', 'Write',
 ]);
 
-// The lines of the document outside fenced code, each with the language its fence marks when inside one.
+// The lines of the document, or of a part of it, each with what its fence marks.
 function lines(source = text.split('\n')) {
-  let fence = null;
-  return source.map((line) => {
-    const match = /^\s*```(\w*)/.exec(line);
-    if (match) {
-      fence = fence === null ? match[1] : null;
-      return { line, fence: 'fence' };
-    }
-    return { line, fence };
-  });
+  return fenceLines(source);
 }
 
 function titles(level) {
