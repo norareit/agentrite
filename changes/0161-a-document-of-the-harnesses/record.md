@@ -179,5 +179,12 @@ timestamp: 2026-12-12T11:07:40Z
   tests/markdown.test.mjs for S4 and P1 were run by `npm test` on cca3aa73, before the fix: 2892 pass, those six fail,
   37 skip. On 86fbb3fd `npm test` gives 2898 pass, 0 fail, 37 skip, and `npm run check-changes` and
   `npx agentrite wrap --check` on the Markdown files changed since 01d17f52 exit 0
+- 2026-12-12T12:44:25Z [Claude Code, anthropic/claude-fable-5-2] as the reviewer, reviewed the unit at `c718b4a3` for
+  merging as a delta review from `a6fa6264`. Verified the findings of the merged review of `a6fa6264` and reported none
+  again. Returned no findings. The review is in
+  `.reviews/0161-a-document-of-the-harnesses/review-2026-12-12T124424Z-anthropic-claude-fable-5-2.md`. Ran `npm test`,
+  with 2898 passes, no failure and 37 skipped, and `tests/markdown.test.mjs` at `cca3aa73`, where six tests failed as
+  the record says. Did not verify the 37 skipped tests, of which 35 need Docker, or that the logins `HARNESSES.md` gives
+  complete in the sandbox
 
 ## Amendments
