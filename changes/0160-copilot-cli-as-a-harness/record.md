@@ -256,5 +256,19 @@ timestamp: 2026-12-12T10:46:43Z
   a new container continued the same session, whose id both runs kept and whose files are under `.copilot` of the log
   directory on the host, showed the calls `create` and `edit` by their names and the shell commands with their text, did
   the work without asking again and ended `done`. Not made: the two checks of the bell, which need a terminal
+- 2026-12-12T20:42:02Z [Claude Code, anthropic/claude-fable-5-2] in a session on the host, in no role, on the human's
+  request, made the check of `plan.md` with the bell off, and gathered what was seen for the check of the bell, in the
+  scratch project of the earlier entry. With `"bell": false`, a session of `copilot` started in the sandbox through a
+  pseudo-terminal, with the empty `agentrite-bell.json` the earlier starts left in the log directory: it answered a
+  prompt, its events held no hook, and neither the screen nor its log file held an error of the hooks. For the bell, the
+  events of the human's session in a terminal, with `"bell": true`, show the hook of `agentStop` run at the end of each
+  turn, and the hook of `notification` started with the `notificationType` `permission_prompt` in the millisecond
+  `copilot` asked to create a file. When a background command ended, `copilot` started the hook of `notification` with
+  the type `shell_completed`, then gave the agent a turn of its own, at whose end the hook of `agentStop` ran. A run on
+  the host with hooks that write their input to a file, the one of `notification` with the matcher `permission_prompt`,
+  showed that the command of that hook does not run for `shell_completed`, though the events name the hook as started:
+  the matcher is honored. So the bell rings about a second after a background command ends, for the turn `copilot` gives
+  the agent then, and not for the notification. The human could not tell the bell by ear, in a terminal that makes
+  sounds of its own. The check of the bell is not ticked, and is the human's to judge
 
 ## Amendments
