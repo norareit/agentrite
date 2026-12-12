@@ -168,5 +168,16 @@ timestamp: 2026-12-12T11:07:40Z
   reviews `review-2026-12-12T123051Z-anthropic-claude-fable-5-2.md`, `review-2026-12-12T123049Z-openai-gpt-6.2-sol.md`,
   `review-2026-12-12T123035Z-google-gemini-4-neon-high.md`, `review-2026-12-12T123109Z-openai-gpt-6.2-sol.md` and
   `review-2026-12-12T123054Z-google-gemini-4-neon.md`. None was left out
+- 2026-12-12T12:40:25Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, accepted by the definition of the
+  orchestrator the findings of the merged review of a6fa6264, and applied them: S1, S5 and S8 in the logins and the
+  status line of HARNESSES.md; S4, P1 and C1 in tests/markdown.mjs, which workflows-document.test.mjs now reads fences
+  with; P2 in the messages of the table test; P3 in plan.md; C4 by removing the comment; C5 in the line numbers of C14,
+  C23 and C25 of CONTRACTS.md. No decline is proposed. For S1, `opencode auth login openai --method key` was run with
+  OpenCode 2.4.5 and a made-up key in a scratch home: it asked for the key, printed that it connected, and
+  `opencode auth list` showed the login. No request with a real key was made
+- 2026-12-12T12:40:25Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, the six tests added to
+  tests/markdown.test.mjs for S4 and P1 were run by `npm test` on cca3aa73, before the fix: 2892 pass, those six fail,
+  37 skip. On 86fbb3fd `npm test` gives 2898 pass, 0 fail, 37 skip, and `npm run check-changes` and
+  `npx agentrite wrap --check` on the Markdown files changed since 01d17f52 exit 0
 
 ## Amendments
