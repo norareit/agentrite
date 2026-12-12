@@ -20,5 +20,13 @@ timestamp: 2026-12-12T17:46:05Z
   `.reviews/0162-spec-reviews-that-know-when-to-stop/spec-review-2026-12-12T175520Z-openai-gpt-6.2-sol.md`. Could not
   independently verify the original request and choices, the other project’s counts and revision history, or the
   off-tree draft of the role text.
+- 2026-12-12T17:59:02Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, settled the findings of the spec
+  review of `0fea8c91`, as the human decided. F5 and F2: requirement 1 grades by the most likely reading and by whether
+  the failure would be seen and put right cheaply, and no longer by the usage the spec supports, with a decision. F4:
+  requirement 2 gives the heading one form, which the parser of `npm run spec-review-stats` was run on. F3: requirement
+  5 has the accepted length logged. F6: requirement 7 has C27 name the statistics as a reader. F7: softened the sentence
+  of the context. F1 and F8 are declined: a finding the human defers is known to them, and 0148 left a file path in a
+  spec to a unit of its own. A new draft of both roles holds 2,477 words, the most requirement 6 allows. The human has
+  not decided BTR1. The status is `draft`
 
 ## Amendments
