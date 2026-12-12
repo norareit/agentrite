@@ -97,5 +97,11 @@ timestamp: 2026-12-12T10:46:43Z
   offline CLI observations. Did not independently verify live authentication or credential rejection, Copilot in the kit
   sandbox, or the original request beyond the unit documents.
 - 2026-12-12T17:24:31Z [human] approved the spec. The status is `approved`
+- 2026-12-12T17:31:41Z [Claude Code, anthropic/claude-opus-5-5] as the planner, wrote `plan.md` against the tree at
+  `4a4ef233`. Read `copilot` 1.0.125 from npm with no login, its schema of the session events and its help of the hooks,
+  and made headless runs without a token and with a made-up classic one, which printed what the spec records. No run
+  with a login, and nothing in the kit's sandbox, was made: that the bell's hook for `permission_prompt` fires, and that
+  `copilot` starts with an empty hooks file, is read from documentation or assumed, and the plan has the checks on the
+  host. `npm test` passed on the tree before the plan
 
 ## Amendments
