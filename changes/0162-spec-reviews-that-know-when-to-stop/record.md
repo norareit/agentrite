@@ -106,5 +106,10 @@ timestamp: 2026-12-12T17:46:05Z
   C27 says which headings break the statistics and that the path stands in backticks. At `371e2b94`, `npm test` reports
   3077 passed, 0 failed and 38 skipped, and `npm run check-changes` passes. The status stays `in-progress`
 - 2026-12-12T21:15:25Z [human] decided the proposed decline of `C5`: declined
+- 2026-12-12T21:20:41Z [OpenCode, openai/gpt-6.2-sol] as the reviewer, reviewed the unit at
+  `2287bae8a0c4d544c673f5a76e05364eb1d9ba79` for merging as a delta review from
+  `6492223e2ae593ee0dae50414c45eef69bb847b3`. Returned no findings. The findings file is
+  `.reviews/0162-spec-reviews-that-know-when-to-stop/review-2026-12-12T211832Z-openai-gpt-6.2-sol.md`. `npm test`
+  reported 3077 passed and 38 skipped. Did not check how individual harnesses follow the unchanged role instructions.
 
 ## Amendments
