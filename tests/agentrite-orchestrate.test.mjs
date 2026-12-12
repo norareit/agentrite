@@ -6701,7 +6701,8 @@ function copilotProject(context) {
   chmodSync(join(made.base, 'bin', 'copilot'), 0o755);
   made.write('agentrite.json', SETTINGS.replace('["claude", "opencode"]', '["claude", "opencode", "copilot"]'));
   assert.equal(made.agentrite('refresh').status, 0);
-  made.write('copilot.json', JSON.stringify({ steps: [{ role: 'reviewer', harness: 'copilot', model: 'some-model' }] }));
+  const step = { role: 'reviewer', harness: 'copilot', model: 'some-model' };
+  made.write('copilot.json', JSON.stringify({ steps: [step] }));
   return made;
 }
 

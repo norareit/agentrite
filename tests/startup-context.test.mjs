@@ -109,7 +109,8 @@ test('the items of each harness are those of its start, in order, with the total
     if (['claude', 'codex', 'copilot'].includes(harness.name)) {
       assert.equal(instructionTokens, tokens(/** @type {string} */ (expectedInstruction)), harness.name);
     } else if (instruction !== undefined) {
-      assert.equal(instructionTokens, tokens(harness.instructions.init({ found: false }, STANDARDS).content ?? ''));
+      const { content } = harness.instructions.init({ found: false }, STANDARDS, [harness.title]);
+      assert.equal(instructionTokens, tokens(content ?? ''));
     }
     const roleItem = (/** @type {string} */ label) => specifier.start.items.find((item) => item.label === label);
     assert.equal(roleItem('process.md')?.tokens, tokens(FILES['process.md']));

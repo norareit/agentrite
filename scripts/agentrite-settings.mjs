@@ -50,7 +50,7 @@ function joined(words) {
   return words.length === 1 ? words[0] : `${words.slice(0, -1).join(', ')} and ${words.at(-1)}`;
 }
 
-const ROLE_LIST = `${ROLE_NAMES.slice(0, -1).join(', ')} and ${ROLE_NAMES.at(-1)}`;
+const ROLE_LIST = joined(ROLE_NAMES);
 
 const QUOTED_HARNESSES = HARNESS_NAMES.map((name) => JSON.stringify(name));
 const HARNESS_LIST = joined(QUOTED_HARNESSES);

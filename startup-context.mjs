@@ -328,7 +328,7 @@ function instructionItem(harness, files, templates, standards) {
   if (kind === 'template')
     return itemOf('CLAUDE.md', templates['CLAUDE.md'] === undefined ? undefined : files['CLAUDE.md']);
   if (kind === 'none') return undefined;
-  const { content } = harness.instructions.init({ found: false }, standards);
+  const { content } = harness.instructions.init({ found: false }, standards, [harness.title]);
   const text = kind === 'developer-instructions' && content !== undefined ? developerInstructions(content) : content;
   return itemOf(harness.instructions.file, text);
 }
