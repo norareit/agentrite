@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: draft
+status: approved
 timestamp: 2026-12-12T10:46:43Z
 ---
 
@@ -96,5 +96,6 @@ timestamp: 2026-12-12T10:46:43Z
   `.reviews/0160-copilot-cli-as-a-harness/spec-review-2026-12-12T172200Z-openai-gpt-6.2-sol.md`. Reused the prior
   offline CLI observations. Did not independently verify live authentication or credential rejection, Copilot in the kit
   sandbox, or the original request beyond the unit documents.
+- 2026-12-12T17:24:31Z [human] approved the spec. The status is `approved`
 
 ## Amendments
