@@ -161,5 +161,12 @@ timestamp: 2026-12-12T11:07:40Z
   `.reviews/0161-a-document-of-the-harnesses/review-2026-12-12T123054Z-google-gemini-4-neon.md`. Did not verify the 37
   Docker-dependent tests skipped in this environment, or live authenticated logins for Claude Code `/login` and OpenCode
   `opencode auth login`
+- 2026-12-12T12:32:45Z [Claude Code, anthropic/claude-sonnet-5-5] as the review-merger, merged the reviews of the unit
+  at `a6fa6264` into one. Returned `S1`, `S4`, `S5`, `S8`, `P1`, `P2`, `P3`, `C1`, `C4` and `C5`. Blocking findings:
+  `S1`, `S4`, `S5`, `S8`, `C1`, `C4`. The merged review is
+  `.reviews/0161-a-document-of-the-harnesses/merged-2026-12-12T123245Z-anthropic-claude-sonnet-5-5.md`, of the source
+  reviews `review-2026-12-12T123051Z-anthropic-claude-fable-5-2.md`, `review-2026-12-12T123049Z-openai-gpt-6.2-sol.md`,
+  `review-2026-12-12T123035Z-google-gemini-4-neon-high.md`, `review-2026-12-12T123109Z-openai-gpt-6.2-sol.md` and
+  `review-2026-12-12T123054Z-google-gemini-4-neon.md`. None was left out
 
 ## Amendments
