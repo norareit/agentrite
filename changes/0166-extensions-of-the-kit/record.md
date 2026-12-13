@@ -40,5 +40,10 @@ timestamp: 2026-12-13T12:32:22Z
   BTR4. The status is `draft`
 - 2026-12-13T14:17:28Z [Claude Code, anthropic/claude-fable-5-2] as the specifier, recorded the human's decision that
   `refresh` judges the extensions, as R6 has it. The spec did not change. The status is `draft`
+- 2026-12-13T14:19:43Z [Junie, openai/gpt-6.2-sol] as the spec-reviewer, reviewed `spec.md` and `record.md` in full at
+  `e395ceef4633b39dab186dbca9d71f98e4ef9d41`. Findings: F1, F2 and F3, in
+  `.reviews/0166-extensions-of-the-kit/spec-review-2026-12-13T141914Z-openai-gpt-6.2-sol.md`. Checked scope against the
+  recorded request and decisions; the original notes were unavailable. Checked sandbox behavior against the wrapper and
+  documentation, without running a container.
 
 ## Amendments
