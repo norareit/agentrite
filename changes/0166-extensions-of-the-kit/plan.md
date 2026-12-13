@@ -124,8 +124,8 @@ role files, `process.md` and `standards.md` do not change.
 
 The tests, before the code:
 
-- [x] In `tests/installed-kit.mjs`, add `extensions` to what is taken from the template into `KIT_SETTINGS`, and let
-  `kitSettingsText` take another `extensions` (R1)
+- [x] In `tests/installed-kit.mjs`, take `extensions` from the template as the default of `kitSettingsText`, and let it
+  take another. `KIT_SETTINGS` stays the settings that name the kit's files, since `instructionsList` is given it (R1)
 - [x] Write `tests/extension-fixture.mjs` with one function that writes a package into `node_modules/<name>` of a root:
   its `package.json` with the peer dependency, its manifest and its files, each of which a test can replace or leave out
   (R17)
@@ -224,6 +224,20 @@ The other documents:
 - [x] Bring the line numbers in `CONTRACTS.md` up to date in every entry that cites `SETUP.md` or
   `scripts/agentrite.mjs`, whose lines this unit moves: C3, C14, C21, C22, C23 and C25. Change no other text of them
   (R17)
+
+## Fixes of the first review
+
+- [ ] Write the new tests and the code as the standards ask: the shared predicate for a JSON object,
+  the name `testContext`, lines of at most 120 characters, the layout of the test of `refresh` (C1, C2, C3, C5, C6)
+- [ ] Tests, before the fixes: a path of a manifest is checked and run as it is written, with symbolic links followed,
+  and a command of an extension with another faulty entry still clashes (S2, S4)
+- [ ] Tests that pin what holds: a failed start of a command, a command of the kit's own name in a project, the
+  statuses of the comparison of the other commands, and the status through the kit's executable under `SIGINT` (C6, C7,
+  P2, S1)
+- [ ] Check a command's path with symbolic links followed and give Node.js the file that lookup found. Keep the names
+  of a manifest's commands when one of its entries is at fault (S2, S4)
+- [ ] Bring `COMMANDS.md`, `EXTENSIONS.md` and `SETUP.md` up to date, and the message of a path that does not hold
+  (S1, C4, C8, C9)
 
 ## Verification
 

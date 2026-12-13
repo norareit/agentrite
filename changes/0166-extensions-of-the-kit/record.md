@@ -111,5 +111,8 @@ timestamp: 2026-12-13T12:32:22Z
   `review-2026-12-13T152151Z-openai-gpt-6.2-sol.md`, `review-2026-12-13T152249Z-google-gemini-4-neon-high.md`,
   `review-2026-12-13T152412Z-anthropic-claude-fable-5-2.md` and `review-2026-12-13T164820Z-openai-gpt-6.3-astra.md`.
   None is left out
+- 2026-12-13T16:51:40Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, accepted by the definition of the
+  orchestrator the findings `S1`, `S2`, `S4`, `P1`, `P2`, `P3` and `C1` to `C9` of the merged review of `970419f6`, and
+  added the tasks of their fixes to `plan.md`. For `P1` the first task of `plan.md` now says what was built
 
 ## Amendments
