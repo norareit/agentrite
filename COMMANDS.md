@@ -249,8 +249,7 @@ that is missing. With `sandbox` `false`, `sandbox.sh` is not read or written and
 its path, a symbolic link or a directory included, changes neither what `refresh` prints nor its exit status. After them
 it writes the `commit-msg` and `pre-commit` hooks where there are none, and rewrites one that carries the kit's mark, as
 [Git hooks](SETUP.md#git-hooks) says. Where git's hooks directory is the sandbox image's, which cannot be written, it
-writes no `pre-commit` hook and prints a notice. It never writes `agentrite.json`, so a file that lacks `wrapWidth` is
-left as it is and has the default of `120`.
+writes no `pre-commit` hook and prints a notice.
 
 In a sandbox-only project, one whose `agentrite.json` holds `"process": false`, `refresh` writes `sandbox.sh` as the
 shim of a sandbox-only project, which passes `--sandbox-only` to the kit's wrapper, and writes or reads nothing else. It
@@ -331,10 +330,11 @@ Which files:
 
 The width:
 
-* The width is `wrapWidth` of `agentrite.json`, a whole number of 100 or more, and `120` when the file has no such key
-  or there is no file. The command reads `agentrite.json` in the directory it runs in when files are named, and at the
-  top of the work tree when none is, which is where the hook reads it. A value that is not a whole number of 100 or
-  more, or a file that is not valid JSON, ends the command with `1`, naming the file and, for a value, the key
+* The width is `wrapWidth` of `agentrite.json`, a whole number of 100 or more. The command reads `agentrite.json` in
+  the directory it runs in when files are named, and at the top of the work tree when none is, which is where the hook
+  reads it. A value that is not a whole number of 100 or more, or a file that is not valid JSON, ends the command with
+  `1`, naming the file and, for a value, the key. A file that lacks the key, or a project with no such file, is refused
+  the same way, naming what is missing and, for the key, the line to add
 
 What it breaks:
 

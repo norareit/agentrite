@@ -10,9 +10,9 @@ are **required reading** before any change, and a role's file when the role is t
 ### Line limit
 
 Wrap code by hand at 120 characters, the default of IntelliJ. Markdown is wrapped by `npx agentrite wrap`, as
-`process.md` says, this repository keeping `wrapWidth` at its default of 120. The lines the command leaves as they are,
-such as headings and link reference definitions, are held to 120 characters by hand. A line of a Markdown table may be
-longer, in every
+`process.md` says, this repository setting `wrapWidth` to 120. The lines the command leaves as they are, such as
+headings and link reference definitions, are held to 120 characters by hand. A line of a Markdown table may be longer,
+in every
 document of the repository, since a row cannot be wrapped and the command leaves it as it is.
 
 ## The documents

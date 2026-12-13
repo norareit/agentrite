@@ -447,7 +447,7 @@ The default file, which `npx agentrite config` writes, and `npx agentrite init c
 * `init` writes the file from its arguments in a project that has none, and `config` writes the default file. The
   default branch is `master` unless `--default-branch` or an edit says otherwise
 * The file is committed
-* The first ten keys are required, and `wrapWidth` may be left out. `defaultBranch` is a string that is not empty,
+* Every key is required. `defaultBranch` is a string that is not empty,
   `harnesses` is a list of one or more of `claude`, `opencode`, `codex`, `junie`, `agy` and `copilot`, in which a name
   given more than once counts once, and `process`, `sandbox`, `bell` and `modelServer` are each `true` or `false`, not a
   string. A key the kit does not know is ignored
@@ -469,11 +469,10 @@ The default file, which `npx agentrite config` writes, and `npx agentrite init c
   `init` write, and a project that uses a local model server sets it to `true`. It is read at each start of the
   sandbox, so a change holds from the next start, with no rebuild of the image. It has no effect outside the sandbox
 * `wrapWidth` is the width above which `npx agentrite wrap` breaks a line of Markdown prose, and the `pre-commit` hook
-  checks it at, a whole number of 100 or more. It is `120` in the file `config` and `init` write, and where the key is
-  missing the command and the hook use `120`, so a project set up before the key needs no change and `refresh` does not
-  add it. A value that is not a whole number of 100 or more, as `99` or `"120"`, is refused by every command that reads
-  the whole file, and by `wrap`, naming the file and the key. The entries that `log`, `approve`, `cancel` and `complete`
-  write are wrapped at it
+  checks it at, a whole number of 100 or more. It is `120` in the file `config` and `init` write. A value that is not a
+  whole number of 100 or more, as `99` or `"120"`, is refused by every command that reads the whole file, and by
+  `wrap`, naming the file and the key. A file that lacks the key is refused the same way, with the line to add. The
+  entries that `log`, `approve`, `cancel` and `complete` write are wrapped at it
 * `orchestrator` names the definition that `agentrite orchestrate` runs, or holds `false` for a project that does not
   use the orchestrator, which `init --no-orchestrator` writes. It is `false` or a path, not a string that says
   `false`. The file `config` and `init` write names the kit's default definition, and a project that wants another
@@ -775,6 +774,15 @@ keys of their own alone, and are not refused for it. The line, after `roles`:
 ```
 
 Where no key follows `roles` in the file, add a comma after the `}` that closes it, and leave out the one after `{}`.
+
+A project whose `agentrite.json` lacks `wrapWidth` adds it before any command that reads the whole file runs again:
+until then every such command refuses the file. Unlike `extensions`, `npx agentrite wrap` and the `pre-commit` hook
+refuse the file too, since both need the width. The line, after `extensions`, with the comma before it added to the
+line it follows:
+
+```json
+  "wrapWidth": 120
+```
 
 A project whose `agentrite.json` lacks `process` adds it before any command that reads the file runs again: until then
 every such command refuses the file. A start of the sandbox that cuts no branch judges `bell`, `modelServer` and
