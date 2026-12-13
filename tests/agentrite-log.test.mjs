@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { installKit, kitSettingsText } from './installed-kit.mjs';
 import {
@@ -654,3 +654,41 @@ for (const [name, prepare, variables] of [
     assert.deepEqual(run(prepare, variables), written);
   });
 }
+
+test('a line after a fragment that a short write left stands on a line of its own', (context) => {
+  const given = fixture(context);
+  const home = join(given.base, 'home');
+  // Under a file size limit of 1024 bytes, 100 of which are free, only a part of the line can be written.
+  const filled = `${'x'.repeat(923)}\n`;
+  write(home, TRACE, filled);
+  const env = { ...environment(given.base), ...SESSION };
+  const limited = ['-c', 'ulimit -f 1; exec "$0" "$@"', process.execPath, script, 'log', ...ENTRY_ARGS, '--no-commit'];
+  const short = spawnSync('bash', limited, { cwd: given.project, encoding: 'utf-8', env });
+  assert.equal(short.status, 0, short.stderr);
+  const fragment = traceOf(home).slice(filled.length);
+  assert.equal(fragment.length, 100);
+
+  const result = logWith(given, SESSION, ...ENTRY_ARGS, '--no-commit');
+
+  assert.equal(result.status, 0, result.stderr);
+  const [kept, left, line, end] = traceOf(home).split('\n');
+  assert.equal(`${kept}\n`, filled);
+  assert.equal(left, fragment);
+  assert.equal(JSON.parse(line).session, 'a1-b2');
+  assert.equal(end, '');
+});
+
+test('a named pipe where the trace should be keeps log from neither ending nor releasing its lock', (context) => {
+  const given = fixture(context);
+  const file = join(given.base, 'home', TRACE);
+  mkdirSync(dirname(file), { recursive: true });
+  assert.equal(spawnSync('mkfifo', [file]).status, 0);
+  const env = { ...environment(given.base), ...SESSION };
+
+  const args = [script, 'log', ...ENTRY_ARGS, '--no-commit'];
+  const result = spawnSync(process.execPath, args, { cwd: given.project, encoding: 'utf-8', env, timeout: 20000 });
+
+  assert.equal(result.status, 0, `${result.signal} ${result.stderr}`);
+  assert.equal(result.stderr, '');
+  assert.equal(existsSync(join(given.project, '.git', 'agentrite-record.lock')), false);
+});
