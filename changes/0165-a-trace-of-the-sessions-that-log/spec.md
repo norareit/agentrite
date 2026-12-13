@@ -75,9 +75,9 @@ spec-reviewer's among them. No role file and no prompt changes for it, since eve
       typed of itself, and may be wrong
 - What the unit defends against: nothing new. A sandbox's trace is written by an agent that may have been misled, as
   everything in the project's log directory is, and may hold any line. By the reading above such an agent mislabels only
-  the sandboxed sessions of the projects that share its log directory, which are those whose root has the same name. The
-  host's trace is written by the developer's own sessions, which
-  the kit trusts as it trusts the developer
+  the sandboxed sessions of the projects that share its log directory, which are those whose root has the same name and
+  whose runs have the same data directory. The host's trace is written by the developer's own sessions, which the kit
+  trusts as it trusts the developer
 - The version: a change to a field of R5 raises `version`, and a field added does not
 - The path is fixed in the home and does not follow `XDG_STATE_HOME`, unlike the kit's other state, so that a reader
   that is given a home finds the trace without knowing that home's environment, and the path is one on the host and in
@@ -103,10 +103,10 @@ spec-reviewer's among them. No role file and no prompt changes for it, since eve
   it
 - Limitations, accepted for this version:
     - Copilot CLI was not checked, so its sessions have no line
-    - Cost by unit and role is supported for a session that logs for one unit in one role, as every session the
-      orchestrator or `npx agentrite run` starts. A session that logs for several units or in several roles, as one
-      started by hand may, has a line for each with its time, and how its usage is divided among them is the reader's to
-      decide
+    - Cost by unit and role is supported for a session that logs for one unit in one role, as a session the orchestrator
+      starts, and one `npx agentrite run` starts that continues no session of another unit or role. A session that logs
+      for several units or in several roles, as one started by hand may, has a line for each with its time, and how its
+      usage is divided among them is the reader's to decide
     - A role that runs as a subagent of another session most likely sees the main session's id, so its line labels the
       main session. This was not tested. A role started by the orchestrator or by `npx agentrite run` is a main session
     - A session that never runs `log` has no line
