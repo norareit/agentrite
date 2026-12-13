@@ -55,5 +55,10 @@ timestamp: 2026-12-13T21:14:52Z
   merging as a full review. Returned no findings. The findings are in
   `.reviews/0171-a-test-that-writes-to-the-developers-trace/review-2026-12-13T213334Z-google-gemini-4-neon-high.md`. Did
   not verify the 36 Docker-dependent tests of `npm test`, which the sandbox skips for lack of Docker
+- 2026-12-13T21:34:06Z [Claude Code, anthropic/claude-fable-5-2] as the reviewer, reviewed the unit at `488f447d` for
+  merging as a full review. Returned `C1`. The findings are in
+  `.reviews/0171-a-test-that-writes-to-the-developers-trace/review-2026-12-13T213342Z-anthropic-claude-fable-5-2.md`.
+  Did not verify the tests that need Docker, which this host skips, and judged by reading the code, not by watching the
+  files opened, that the regression test reads nothing in the home of the developer who runs it
 
 ## Amendments
