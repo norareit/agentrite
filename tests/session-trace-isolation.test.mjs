@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
+import { existsSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { sessionOf, sessionTraceFile } from '../scripts/agentrite-session-trace.mjs';
@@ -15,6 +15,8 @@ test('the tests of the extensions leave the trace of the home they are run in as
   // replaced HOME does not move. `log` writes no line with the sessions of two harnesses, so the one of the marker is
   // the only one, or the test would pass without checking anything.
   const isolated = { ...environment(base), CLAUDE_CODE_SESSION_ID: 'marker' };
+  // A developer's home exists, and the test must not rest on `log` making one.
+  mkdirSync(isolated.HOME);
   assert.ok(sessionOf(isolated), 'the run has the session of exactly one harness');
 
   assertTestFilesPass([FILE], isolated);
