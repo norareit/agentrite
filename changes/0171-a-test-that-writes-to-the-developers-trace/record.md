@@ -19,5 +19,11 @@ timestamp: 2026-12-13T21:14:52Z
   `d671ffc2`. Returned `F1`, `F2`, `F3` and `F4`. The findings are in
   `.reviews/0171-a-test-that-writes-to-the-developers-trace/spec-review-2026-12-13T212120Z-openai-gpt-6.3-astra.md`.
   Could not verify the original request, the notice or the allocation of usage. Ran the tests on the host only
+- 2026-12-13T21:22:34Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, on `master`, on the human's request to
+  settle the findings of the spec review, accepted all four and reworded `spec.md`. `F1`: the steps to reproduce say how
+  to run them outside a session of a harness and inside one. `F2`: the decision on R1 says why an empty home settles it
+  for a home that holds a trace. `F3`: the Context gives the share of the usage as reported and not checked. `F4`: the
+  spec names the test and no longer its file's path. No requirement changed in what it asks. The human has not decided
+  BTR1. The spec went from 758 to 857 words. The status stays `draft`
 
 ## Amendments
