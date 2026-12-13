@@ -45,8 +45,9 @@ A new module, `scripts/agentrite-extensions.mjs`, finds and judges them and star
 
 `readExtensions` reads every extension first and judges afterwards, because the first at fault in the order of
 `extensions` may be one whose command clashes with that of a later one (R4, R5). Reading one gives
-`{ name, commands, fault }`. `commands` is what its manifest holds whenever `parseManifest` takes it, also when the
-extension is at fault for another reason, so that a clash is seen. `fault` is the first that holds of:
+`{ name, names, commands, fault }`. `names` are the names of the commands of its manifest that are of the form, kept
+also when a path or another entry is at fault, so that a clash is seen. A path is looked up as it is written, without
+normalizing it, and Node.js is given the file that lookup found. `fault` is the first that holds of:
 
 1. `node_modules/<name>` is no directory, symbolic links followed
 2. its `package.json` cannot be read, is not a JSON object, or has no own key `agentrite` in an object
@@ -227,16 +228,16 @@ The other documents:
 
 ## Fixes of the first review
 
-- [ ] Write the new tests and the code as the standards ask: the shared predicate for a JSON object,
+- [x] Write the new tests and the code as the standards ask: the shared predicate for a JSON object,
   the name `testContext`, lines of at most 120 characters, the layout of the test of `refresh` (C1, C2, C3, C5, C6)
-- [ ] Tests, before the fixes: a path of a manifest is checked and run as it is written, with symbolic links followed,
+- [x] Tests, before the fixes: a path of a manifest is checked and run as it is written, with symbolic links followed,
   and a command of an extension with another faulty entry still clashes (S2, S4)
-- [ ] Tests that pin what holds: a failed start of a command, a command of the kit's own name in a project, the
+- [x] Tests that pin what holds: a failed start of a command, a command of the kit's own name in a project, the
   statuses of the comparison of the other commands, and the status through the kit's executable under `SIGINT` (C6, C7,
   P2, S1)
-- [ ] Check a command's path with symbolic links followed and give Node.js the file that lookup found. Keep the names
+- [x] Check a command's path with symbolic links followed and give Node.js the file that lookup found. Keep the names
   of a manifest's commands when one of its entries is at fault (S2, S4)
-- [ ] Bring `COMMANDS.md`, `EXTENSIONS.md` and `SETUP.md` up to date, and the message of a path that does not hold
+- [x] Bring `COMMANDS.md`, `EXTENSIONS.md` and `SETUP.md` up to date, and the message of a path that does not hold
   (S1, C4, C8, C9)
 
 ## Verification

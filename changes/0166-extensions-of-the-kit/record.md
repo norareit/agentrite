@@ -114,5 +114,26 @@ timestamp: 2026-12-13T12:32:22Z
 - 2026-12-13T16:51:40Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, accepted by the definition of the
   orchestrator the findings `S1`, `S2`, `S4`, `P1`, `P2`, `P3` and `C1` to `C9` of the merged review of `970419f6`, and
   added the tasks of their fixes to `plan.md`. For `P1` the first task of `plan.md` now says what was built
+- 2026-12-13T16:57:44Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, fixed `S2` and `S4`. On
+  `4238784e`, the commit of their tests, `tests/agentrite-extensions.test.mjs` reported 4 failures, of those tests, and
+  42 passes. The fix is `e843f6f6`
+- 2026-12-13T16:57:44Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, fixed `C1` to `C3`, `C5` to `C9`,
+  `C4`, `P1` and `P2`. `scripts/agentrite-settings.mjs` has a predicate of its own for a JSON object, used at its three
+  places, since the plan gives it no new import for the sandbox's wrapper's sake, and the extensions module imports the
+  one of `agentrite-json.mjs`. The log call with `--message` of the comparison of `P2` comes before `init`, whose hooks
+  need more of the kit than the fixture installs
+- 2026-12-13T16:57:44Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, for `P3`, the plan's first commit
+  point claims more than `e0fcb252` showed: `tests/agentrite-extensions.test.mjs` failed there as a whole at its import,
+  and the fixture of the test of a command of the kit's name lacked the `changes/` directory, which `06d83c69` added.
+  The run with a stub logged above is what showed the tests of that file one by one
+- 2026-12-13T16:57:44Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, fixed `S1` by the second way the
+  review gives, a limitation of R8 and its documentation: under `npx`, Ctrl-C ends `npx` by `SIGINT` whatever the
+  command exits with, so R8 holds of the kit's command and not of `npx` around it. Seen on Linux with npm 11.21.3, where
+  `node_modules/.bin/x` gave its status 3 and `npx x` gave the signal, npm raising on itself the signal its child ended
+  by. The kit cannot change that. A test sends `SIGINT` to the process group of a link to the kit's command
+- 2026-12-13T16:57:44Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, proposed to decline `S3`: a
+  terminal's Ctrl-C reaches the extension's command already, so passing on a `SIGINT` would give it two, and the kit
+  cannot tell one sent to its process alone from that of a terminal. The behavior is the one `plan.md` gives, and
+  `COMMANDS.md` and `EXTENSIONS.md` state it
 
 ## Amendments
