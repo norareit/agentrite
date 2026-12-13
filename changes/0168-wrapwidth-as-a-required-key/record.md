@@ -108,5 +108,18 @@ Decided in writing the record:
 - 2026-12-13T14:07:01Z [human] approved the record. The status is `approved`
 - 2026-12-13T19:40:18Z [GitHub Copilot CLI, anthropic/claude-sonnet-5] as the implementer, began the work. The status is
   `in-progress`
+- 2026-12-13T19:42:16Z [GitHub Copilot CLI, anthropic/claude-sonnet-5] as the implementer, made `wrapWidth` the last
+  entry of `KEYS` in `scripts/agentrite-settings.mjs`, so every command that reads the whole file refuses a file that
+  lacks it, with a line that gives the sentence to add, "wrapWidth": 120, for this key alone. Removed
+  `DEFAULT_WRAP_WIDTH` and the early return of `parseWrapWidth` that used it, added `NO_SETTINGS_FILE_MESSAGE` so
+  `wrap`'s `widthIn` throws the same message `readSettings` does for a project with no `agentrite.json`, in place of
+  defaulting to 120. Updated `tests/agentrite-settings.test.mjs`, `tests/agentrite-wrap-command.test.mjs` (its
+  `repository` fixture now writes a default `agentrite.json`), `tests/agentrite-refresh.test.mjs` (R23 now expects
+  refusal) and `tests/pre-commit-hook.test.mjs` (two new tests, for a file that lacks the key and for no file at all,
+  each with a commit that has a file to wrap and one that has none). Added "wrapWidth": 120 as the last key of this
+  repository's own `agentrite.json`. Updated `SETUP.md`, `COMMANDS.md` and `AGENTS.md` as the record's task describes,
+  checking `AGENTS.md" against unit 0134's commit `02ea3324`, which wrote the text changed. `npm
+  test` passes, 3218 of 3222, 4 skipped, at `88324070baa3d6b8f61dc8c4ae5c0eecc3fb2474`, and `npm run
+  check-changes` exits 0
 
 ## Amendments
