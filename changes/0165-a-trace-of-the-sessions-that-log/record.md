@@ -219,5 +219,19 @@ timestamp: 2026-12-13T01:30:12Z
   limitation, and the reasoning as a decision. By it the lock of the trace, the rollback of a short write and the check
   for a fragment are to be taken out, which settles what `S1`, `S4` and `C10` of the merged review of `ff77114a` rest
   on. `plan.md` and the code are not changed by this entry. The spec holds 1795 words. The status stays `in-progress`
+- 2026-12-13T14:33:56Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, accepted `S1` of the review of
+  `ff77114a` by the definition of the orchestrator. Fixed in 3577fd73 as the corrected R6 asks: the lock of the trace,
+  the rollback of a short write and the check for a fragment are taken out, with their tests, so no run removes a line.
+  The named pipe and the write-only trace keep their fixes and tests
+- 2026-12-13T14:33:56Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, `S4` of the same review is settled
+  by the correction of R6: the command reads nothing of the trace, so a line appended after part of one stands on the
+  same line, whether or not the trace may be read, which `spec.md` records as a limitation. The test of this, committed
+  first in 52b8579d, failed there and passes
+- 2026-12-13T14:33:56Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, accepted `C10` and `C11` by the
+  definition of the orchestrator. The branch `C10` found untested is gone in 3577fd73, and the import `C11` names is
+  within 120 characters since 52b8579d. Accepted `P4` likewise: the tasks of the plan name their requirements
+- 2026-12-13T14:33:56Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, `npm test` passed with 3118 tests,
+  0 failed and 38 skipped, also with `CLAUDE_CODE_SESSION_ID` and `CODEX_THREAD_ID` set and an empty `HOME`, which was
+  left with no trace. `npm run check-changes` passed. Nothing was run on a Docker host or on macOS
 
 ## Amendments
