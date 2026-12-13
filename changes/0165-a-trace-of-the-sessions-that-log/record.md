@@ -46,5 +46,11 @@ timestamp: 2026-12-13T01:30:12Z
   that `run` continues from another unit or role. `F7`: fixed, the projects that share a log directory are those with
   the same root name and data directory. The spec holds 1,655 words. The status is `draft`
 - 2026-12-13T13:04:54Z [human] approved the spec. The status is `approved`
+- 2026-12-13T13:11:31Z [Claude Code, anthropic/claude-opus-5-5] as the planner, wrote `plan.md` against the tree at
+  `20e749c4`, where `npm test` passes. Found, and left to the human to know before the release: by R9 a home volume that
+  lacks `.local/state/agentrite`, as one in which the orchestrator never ran, is refused at the first start with the
+  recovery of the entrypoint, which removes the volume and Claude Code's login with it, as when a project adds a
+  harness. The plan follows R9 in this. A start on a real Docker cannot be checked in the sandbox and is left to the
+  human. The status stays `approved`
 
 ## Amendments
