@@ -53,5 +53,9 @@ timestamp: 2026-12-13T12:32:22Z
   one is named first, and nothing else differs. F3: R16 has `SETUP.md` say in "Adding a role" that the file of a role
   from a package is installed and not committed. The spec holds 3,248 words. The human has not decided BTR1, BTR3 and
   BTR4. The status is `draft`
+- 2026-12-13T14:24:41Z [Junie, openai/gpt-6.2-sol] as the spec-reviewer, reviewed `spec.md` and `record.md` as a delta
+  from `e395ceef4633b39dab186dbca9d71f98e4ef9d41` at `aca2d786d396959af71280cce821464ebe05f4e7`. Findings: F6, in
+  `.reviews/0166-extensions-of-the-kit/spec-review-2026-12-13T142423Z-openai-gpt-6.2-sol.md`. Checked sandbox settings
+  validation without starting a container.
 
 ## Amendments
