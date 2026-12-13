@@ -51,7 +51,8 @@ test('the index entry is read for the path of stage 0', () => {
   assert.equal(indexEntry(`100644 ${object} 2\ta.md\0`, 'a.md'), undefined);
 });
 
-// A git repository with the files given, none of them staged. `run` runs the command in a directory of it.
+// A git repository with the files given, none of them staged, and an agentrite.json with wrapWidth of 120 unless
+// `files` names one of its own. `run` runs the command in a directory of it.
 function repository(testContext, files = {}) {
   const root = temporaryDirectory(testContext, 'agentrite-wrap-');
   const home = join(root, '.home');
@@ -69,6 +70,7 @@ function repository(testContext, files = {}) {
     writeFileSync(join(root, 'work', path), text);
   };
   const read = (path) => readFileSync(join(root, 'work', path), 'utf-8');
+  if (!Object.hasOwn(files, 'agentrite.json')) write('agentrite.json', '{"wrapWidth": 120}\n');
   for (const [path, text] of Object.entries(files)) write(path, text);
   const run = (directory, ...args) =>
     spawnSync(process.execPath, [agentrite, 'wrap', ...args], {
@@ -199,9 +201,10 @@ test('a file named that is missing ends with 1, naming it, before any other is w
 });
 
 test('an absolute path and a path out of the directory are refused under a symbolic link', (testContext) => {
-  const { run, directory } = repository(testContext, { 'real/a.md': LONG });
+  const { run, directory, write } = repository(testContext, { 'real/a.md': LONG });
   symlinkSync('real', join(directory, 'linked'));
   mkdirSync(join(directory, 'sub'));
+  write('sub/agentrite.json', '{"wrapWidth": 120}\n');
   for (const args of [[join(directory, 'linked', 'a.md')], ['../linked/a.md']]) {
     const result = run(args[0].startsWith('/') ? '.' : 'sub', ...args);
     assert.equal(result.status, 1, args.join(' '));
@@ -228,6 +231,7 @@ test('with no file named, outside a git repository, the command ends with 1 and 
   });
   assert.equal(result.status, 1);
   assert.match(result.stderr, /^agentrite: .*not a git repository/);
+  writeFileSync(join(directory, 'agentrite.json'), '{"wrapWidth": 120}\n');
   writeFileSync(join(directory, 'a.md'), LONG);
   const named = spawnSync(process.execPath, [agentrite, 'wrap', 'a.md'], { cwd: directory, encoding: 'utf-8' });
   assert.equal(named.status, 0, named.stderr);
@@ -242,6 +246,7 @@ test('the width is wrapWidth, from the directory when files are named and from t
   write('a.md', LONG);
   write('agentrite.json', '{"wrapWidth": 400}\n');
   assert.equal(run('.', 'a.md').stdout, '');
+  write('sub/agentrite.json', '{"wrapWidth": 100}\n');
   assert.equal(run('sub', '../a.md').stdout, 'wrapped ../a.md\n');
 
   write('a.md', LONG);
@@ -261,4 +266,34 @@ test('a bad wrapWidth and a file that is not JSON end with 1, naming the file an
   const notJson = run('.', 'a.md');
   assert.equal(notJson.status, 1);
   assert.match(notJson.stderr, /agentrite\.json is not JSON/);
+});
+
+test('with no agentrite.json, wrap refuses with files named and with none, and writes nothing', (testContext) => {
+  const { run, read, directory } = repository(testContext, { 'a.md': LONG });
+  unlinkSync(join(directory, 'agentrite.json'));
+  const message = 'agentrite: the project has no agentrite.json. Run: npx agentrite config, which writes one\n';
+
+  const named = run('.', 'a.md');
+  assert.equal(named.status, 1);
+  assert.equal(named.stdout, '');
+  assert.equal(named.stderr, message);
+  assert.equal(read('a.md'), LONG);
+
+  const noFiles = run('.');
+  assert.equal(noFiles.status, 1);
+  assert.equal(noFiles.stdout, '');
+  assert.equal(noFiles.stderr, message);
+});
+
+test('an agentrite.json that lacks wrapWidth is refused, with the line to add, and writes nothing', (testContext) => {
+  const { run, write, read } = repository(testContext, { 'a.md': LONG });
+  write('agentrite.json', '{}\n');
+
+  const result = run('.', 'a.md');
+
+  assert.equal(result.status, 1);
+  assert.equal(result.stdout, '');
+  assert.match(result.stderr, /agentrite\.json: wrapWidth is missing\. /);
+  assert.match(result.stderr, /Add the line "wrapWidth": 120\./);
+  assert.equal(read('a.md'), LONG);
 });

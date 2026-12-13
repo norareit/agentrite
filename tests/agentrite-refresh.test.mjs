@@ -1794,7 +1794,9 @@ test('refresh of a project of the four other harnesses touches nothing of Antigr
 });
 
 // R23
-test('an agentrite.json without wrapWidth is left as it is by refresh', (testContext) => {
+test('an agentrite.json without wrapWidth is refused by refresh, with the line to add, and writes nothing', (
+  testContext,
+) => {
   const { write, read, run } = project(testContext);
   const text = kitSettingsText({ defaultBranch: 'master', harnesses: ['claude'], sandbox: true }).replace(
     /,\n {2}"wrapWidth": 120/,
@@ -1805,7 +1807,10 @@ test('an agentrite.json without wrapWidth is left as it is by refresh', (testCon
 
   const result = run('refresh');
 
-  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.status, 1);
+  assert.equal(result.stdout, '');
+  assert.match(result.stderr, /^agentrite: agentrite\.json: wrapWidth is missing\. /);
+  assert.match(result.stderr, /Add the line "wrapWidth": 120\.\n$/);
   assert.equal(read('agentrite.json'), text);
 });
 

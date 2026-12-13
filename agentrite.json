@@ -16,5 +16,6 @@
     "spec-reviewer": "roles/spec-reviewer.md",
     "security-reviewer": "extra-roles/security-reviewer.md"
   },
-  "extensions": {}
+  "extensions": {},
+  "wrapWidth": 120
 }

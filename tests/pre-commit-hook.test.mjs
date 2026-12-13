@@ -92,6 +92,50 @@ test('the same commit is made after npx agentrite wrap and git add', (testContex
   assert.notEqual(head(), before);
 });
 
+// Unit 0168
+test('a commit is refused when agentrite.json lacks wrapWidth, with a file to wrap and with none', (testContext) => {
+  const { git, head, root, stage } = repository(testContext);
+  const settings = JSON.parse(readFileSync(join(root, 'agentrite.json'), 'utf-8'));
+  delete settings.wrapWidth;
+  stage('agentrite.json', `${JSON.stringify(settings, null, 2)}\n`);
+  const before = head();
+
+  const withoutFile = git(['commit', '--quiet', '--message', 'Remove wrapWidth']);
+  assert.equal(withoutFile.status, 1);
+  assert.match(`${withoutFile.stdout}${withoutFile.stderr}`, /wrapWidth is missing/);
+  assert.match(`${withoutFile.stdout}${withoutFile.stderr}`, /Add the line "wrapWidth": 120\./);
+
+  stage('notes.md', TOO_LONG);
+  const withFile = git(['commit', '--quiet', '--message', 'Remove wrapWidth and add notes']);
+  assert.equal(withFile.status, 1);
+  assert.match(`${withFile.stdout}${withFile.stderr}`, /wrapWidth is missing/);
+  assert.equal(head(), before);
+});
+
+// Unit 0168
+test('a commit is refused when the project has no agentrite.json, with a file to wrap and with none', (testContext) => {
+  const { git, head, ok, root, stage } = repository(testContext);
+  renameSync(join(root, 'agentrite.json'), join(root, 'agentrite.json.bak'));
+  ok(['add', '--all']);
+  const before = head();
+
+  const withoutFile = git(['commit', '--quiet', '--message', 'Remove agentrite.json']);
+  assert.equal(withoutFile.status, 1);
+  assert.match(
+    `${withoutFile.stdout}${withoutFile.stderr}`,
+    /the project has no agentrite\.json\. Run: npx agentrite config, which writes one/,
+  );
+
+  stage('notes.md', TOO_LONG);
+  const withFile = git(['commit', '--quiet', '--message', 'Remove agentrite.json and add notes']);
+  assert.equal(withFile.status, 1);
+  assert.match(
+    `${withFile.stdout}${withFile.stderr}`,
+    /the project has no agentrite\.json\. Run: npx agentrite config, which writes one/,
+  );
+  assert.equal(head(), before);
+});
+
 // R16
 test('a commit of wrapped Markdown and of files of other kinds is made', (testContext) => {
   const { git, head, stage } = repository(testContext);
