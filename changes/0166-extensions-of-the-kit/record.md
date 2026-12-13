@@ -162,5 +162,11 @@ timestamp: 2026-12-13T12:32:22Z
   changed `agentrite.json` in the working tree for about a minute, until 17:26:19Z, when it was restored, and nothing of
   it was committed. Did not verify the 38 skipped tests, of which 36 need Docker, another operating system, nor the run
   in a scratch project with the tarball of `npm pack`
+- 2026-12-13T17:31:06Z [Claude Code, anthropic/claude-sonnet-5-5] as the review-merger, merged the reviews of the unit
+  at `c2b864df` into one. Returned `P3` and `C8`. Blocking findings: none. The merged review is
+  `.reviews/0166-extensions-of-the-kit/merged-2026-12-13T173106Z-anthropic-claude-sonnet-5-5.md`, of the source reviews
+  `review-2026-12-13T172756Z-google-gemini-4-neon-high.md`, `review-2026-12-13T172706Z-openai-gpt-6.3-astra.md`,
+  `review-2026-12-13T172929Z-openai-gpt-6.2-sol.md` and `review-2026-12-13T172953Z-anthropic-claude-fable-5-2.md`. None
+  is left out
 
 ## Amendments
