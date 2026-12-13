@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: draft
+status: cancelled
 timestamp: 2026-12-13T15:03:12Z
 ---
 
@@ -20,5 +20,7 @@ timestamp: 2026-12-13T15:03:12Z
   `unextend` going by the path of a role line and reading no manifest, so that it works for a package already
   uninstalled, `extend` never removing a line, the orchestrator's definition not read, and the entry of `CONTRACTS.md`
   of 0166 covering the new key. The human has not decided BTR1 to BTR4. The spec holds 2970 words. The status is `draft`
+- 2026-12-13T17:45:27Z [human] cancelled the unit: The convenience of automating extension installation and removal does
+  not justify the added complexity. The status is `cancelled`
 
 ## Amendments
