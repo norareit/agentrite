@@ -156,5 +156,11 @@ timestamp: 2026-12-13T12:32:22Z
   delta review from `970419f6`. Returned `P3` and `C8`. The findings are in
   `.reviews/0166-extensions-of-the-kit/review-2026-12-13T172929Z-openai-gpt-6.2-sol.md`. The full available suite
   passed. Did not verify Docker or another operating system.
+- 2026-12-13T17:30:30Z [Claude Code, anthropic/claude-fable-5-2] as the reviewer, reviewed the unit at `c2b864df` for
+  merging, as a delta review from `970419f6`. Returned no finding. The review is in
+  `.reviews/0166-extensions-of-the-kit/review-2026-12-13T172953Z-anthropic-claude-fable-5-2.md`. A probe of this review
+  changed `agentrite.json` in the working tree for about a minute, until 17:26:19Z, when it was restored, and nothing of
+  it was committed. Did not verify the 38 skipped tests, of which 36 need Docker, another operating system, nor the run
+  in a scratch project with the tarball of `npm pack`
 
 ## Amendments
