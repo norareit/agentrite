@@ -44,5 +44,6 @@ release of the kit, since 9.4.0 is published.
   2.0.2. The message and the README are unchanged. No test was added, the task adding no logic. On `9fad63c4`,
   `npm test`, which holds the end-to-end tests, reported 3115 tests, 3111 passed, 4 skipped and 0 failed. Not done: the
   publishing of the pointer, which is the human's. The status stays `in-progress`
+- 2026-12-13T12:05:14Z [human] reviewed the changes of the task and accepted them
 
 ## Amendments
