@@ -1,6 +1,6 @@
 ---
 kind: task
-status: in-progress
+status: implemented
 timestamp: 2026-12-13T00:07:02Z
 ---
 
@@ -52,5 +52,7 @@ the task.
   `api.individual.githubcopilot.com` answered. Not verified: a login with that token and a turn of `copilot` in a role.
   The status stays `in-progress`
 - 2026-12-13T11:56:41Z [human] reviewed the changes of the task and accepted them
+- 2026-12-13T11:56:43Z [human] set the unit to implemented by force on `master`, without the checks of the review. The
+  status is `implemented`
 
 ## Amendments
