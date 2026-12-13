@@ -88,7 +88,7 @@ commit point of planned tests. What must be true of the text is checked under "V
   R6)
 - [x] `tr '\n' ' ' < roles/reviewer.md | grep -cF "is a note and not a finding, unless it is a blocking case of"` prints
   1 (R1, R5)
-- [ ]
+- [x]
   `tr '\n' ' ' < roles/reviewer.md | grep -cF "written with or after the code it covers is such a note. Report a note when it shows in the diff this review covers"`
   prints 1 (R2, R3)
 - [x] `grep -c 'Every note of a source review is carried into the merged review as a note' roles/review-merger.md`
