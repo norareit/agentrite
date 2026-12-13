@@ -74,5 +74,12 @@ timestamp: 2026-12-13T01:30:12Z
   the file under the project's log directory, and that with a home volume that lacks `.local/state/agentrite` the start
   is refused with the recovery. The box of that task in `plan.md` is ticked for this entry. The status stays
   `in-progress`
+- 2026-12-13T13:29:59Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, corrected the account of the 462
+  failures at `46e4f3e9`, from a second run of `npm test` there in a worktree, with the same counts.
+  `tests/agentrite-sandbox.test.mjs` failed 197, on the `directory` line of the trace that it expects itself and not
+  through the wrapper's fixture. `tests/sandbox-wrapper.test.mjs` failed 201, `tests/sandbox-unit-run.test.mjs` 31 and
+  the four other test files of the sandbox 14. The other 19 are of the unit's other test files, of which those of the
+  run, the session trace, the contracts and the entrypoint's home owner failed as whole files on what they import, so
+  their single tests were not seen to fail
 
 ## Amendments
