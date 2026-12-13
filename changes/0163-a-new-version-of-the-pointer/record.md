@@ -38,5 +38,11 @@ release of the kit, since 9.4.0 is published.
 - 2026-12-13T11:57:20Z [human] approved the record. The status is `approved`
 - 2026-12-13T11:58:02Z [Claude Code, anthropic/claude-fable-5-2] as the implementer, began the work on `master`, and not
   on a branch of the task, as the human asked. BTR1 was not taken and stays out. The status is `in-progress`
+- 2026-12-13T11:59:42Z [Claude Code, anthropic/claude-fable-5-2] as the implementer, made the changes of the task in
+  `9fad63c4`: the `version` of `pointers/agentrite-roles/package.json` is 2.0.3, and the test of the version in
+  `tests/pointers.test.mjs` asks for 2.0.3, in its title as in its assertion, with a comment that names 1.0.0, 2.0.1 and
+  2.0.2. The message and the README are unchanged. No test was added, the task adding no logic. On `9fad63c4`,
+  `npm test`, which holds the end-to-end tests, reported 3115 tests, 3111 passed, 4 skipped and 0 failed. Not done: the
+  publishing of the pointer, which is the human's. The status stays `in-progress`
 
 ## Amendments
