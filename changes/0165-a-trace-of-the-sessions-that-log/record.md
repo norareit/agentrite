@@ -108,5 +108,33 @@ timestamp: 2026-12-13T01:30:12Z
   source reviews `review-2026-12-13T133412Z-openai-gpt-6.3-astra.md`,
   `review-2026-12-13T133607Z-google-gemini-4-neon-high.md`, `review-2026-12-13T133725Z-openai-gpt-6.2-sol.md` and
   `review-2026-12-13T133903Z-anthropic-claude-fable-5-2.md`. None was left out
+- 2026-12-13T13:48:22Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, accepted `S1` of the merged review
+  of `c974dd8a`, by the definition of the orchestrator, and fixed it in `dc78d1ff`: a line written after the fragment of
+  a short write starts a line of its own. The fragment itself stays in the trace, a line that is no JSON, since taking
+  it out could remove the line another run appended meanwhile. Its test, of `f71c5010`, failed there and passes on
+  `ab7bae63`
+- 2026-12-13T13:48:22Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, accepted `S2`, by the definition
+  of the orchestrator, and fixed it in `dc78d1ff`: the trace is opened without waiting, and what is no regular file is
+  left alone. Its test, of `f71c5010`, with a named pipe without a reader, failed there, ended by its time limit, and
+  passes on `ab7bae63`. Both tests are added to `plan.md`
+- 2026-12-13T13:48:22Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, accepted `C1` and `C3`, by the
+  definition of the orchestrator, and fixed them in `dc78d1ff`: each module of a harness names its variable once, the
+  long comments are wrapped, and the example of a trace line in `COMMANDS.md` is shown over several lines and said to be
+  so
+- 2026-12-13T13:48:23Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, accepted `P1`, `P2`, `C2`, `C4`
+  and `C5`, by the definition of the orchestrator, and fixed them in `dc78d1ff`, with the two rows of the command index
+  shortened to its limit of 60 characters in `ab7bae63`. The test of `run` with a fake harness now covers every harness
+  in both modes
+- 2026-12-13T13:48:23Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, proposed to decline `P3`: its
+  assertions can be seen to fail for their own reasons at the tests' commit only if that commit is rewritten, which the
+  repository's rules forbid without the human's request, and the record already states which files failed as a whole
+- 2026-12-13T13:48:23Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, corrected the entry that says the
+  plan's work was added to with two further literals of `tests/sandbox-wrapper.test.mjs`: `plan.md` named both, the
+  written-out run and the listing of a log directory of one harness, and their change was left out of the tests' commit
+  and made with the code in `5046afc7`. Only the three fixtures were not in the plan
+- 2026-12-13T13:48:23Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, after the fixes, on `ab7bae63`,
+  `npm test` passed 3117, failed 0 and skipped 38, also with `CLAUDE_CODE_SESSION_ID` and `CODEX_THREAD_ID` set and an
+  empty `HOME`, in which no `trace.jsonl` was left, and `npm run check-changes` passed. Nothing was run on a Docker
+  host, and the changed comments of `container/` were not built into an image. The status stays `in-progress`
 
 ## Amendments

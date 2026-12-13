@@ -29,8 +29,9 @@ A new module, `scripts/agentrite-session-trace.mjs`, holds what is computed, and
   feed. A role that is `undefined` is written as `null`
 
 The write is in `scripts/agentrite.mjs`, beside `log`, in a function `appendToSessionTrace`. It finds the session first
-and returns when there is none. Then it makes the directory with `mkdirSync` and `recursive`, opens the file with the
-flag `a` and writes the line with one `writeSync` of one buffer, so that two runs that append at once do not mix
+and returns when there is none. Then it makes the directory with `mkdirSync` and `recursive`, opens the file to append,
+without waiting, leaves alone what is no regular file, and writes the line with one `writeSync` of one buffer, so that
+two runs that append at once do not mix, after a line feed where the file does not end with one, as after a short write
 (R6). `log`'s own lock does not serve here: it is one per working tree, and a home has one trace for all of them. All
 of it, `homedir()` among it, is in one `try` whose `catch` is empty but for the comment that says why (R7). A home that
 is not an absolute path, as `homedir()` gives for an empty `HOME`, is a line that cannot be written, and not a path
@@ -148,6 +149,13 @@ The code:
   alone, and in the refusal of `check_log_directory_owners` say that Docker made the directory as root when it mounted a
   directory of the host inside the volume. Name no harness in code, as `tests/sandbox-harness-names.test.mjs` checks
   (R9)
+
+After the review of `c974dd8a`:
+
+- [x] In `tests/agentrite-log.test.mjs`, test that a line after the fragment of a short write stands on a line of its
+  own, and that `log` ends and releases its lock with a named pipe where the trace should be (R6, R7)
+- [x] In `appendToSessionTrace`, open the trace without waiting, skip what is no regular file, and start a line of its
+  own after a fragment (R6, R7)
 
 The documents:
 
