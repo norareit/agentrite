@@ -181,7 +181,7 @@ The documents:
 
 ## Commit Points
 
-- [ ] The change documents, `plan.md` and the entry of `record.md`
+- [x] The change documents, `plan.md` and the entry of `record.md`
 - [ ] The tests of the tasks above, where only those they add or change for this unit may fail
 - [ ] In one commit, the code, the files of `container/` and the section "agentrite log" of `COMMANDS.md`, which the
   test of `C32` reads. The commit of the tests covers them all, and every test passes from here

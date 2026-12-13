@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: approved
+status: in-progress
 timestamp: 2026-12-13T01:30:12Z
 ---
 
@@ -52,5 +52,7 @@ timestamp: 2026-12-13T01:30:12Z
   recovery of the entrypoint, which removes the volume and Claude Code's login with it, as when a project adds a
   harness. The plan follows R9 in this. A start on a real Docker cannot be checked in the sandbox and is left to the
   human. The status stays `approved`
+- 2026-12-13T13:11:54Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, began the work. The status is
+  `in-progress`
 
 ## Amendments
