@@ -183,7 +183,6 @@ The documents:
 
 - [ ] The change documents, `plan.md` and the entry of `record.md`
 - [ ] The tests of the tasks above, where only those they add or change for this unit may fail
-- [ ] The code, the files of `container/` and the section "agentrite log" of `COMMANDS.md`, which the test of `C32`
-  reads,
-  in one commit, since the commit of the tests covers them all and every test passes from here
+- [ ] In one commit, the code, the files of `container/` and the section "agentrite log" of `COMMANDS.md`, which the
+  test of `C32` reads. The commit of the tests covers them all, and every test passes from here
 - [ ] The other documents
