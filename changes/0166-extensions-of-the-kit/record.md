@@ -38,5 +38,7 @@ timestamp: 2026-12-13T12:32:22Z
   extensions, so that a fault shows after a change of the settings. A command that writes an extension's lines into
   `agentrite.json` is to be a unit of its own. The spec holds 3,067 words. The human has not decided BTR1, BTR3 and
   BTR4. The status is `draft`
+- 2026-12-13T14:17:28Z [Claude Code, anthropic/claude-fable-5-2] as the specifier, recorded the human's decision that
+  `refresh` judges the extensions, as R6 has it. The spec did not change. The status is `draft`
 
 ## Amendments
