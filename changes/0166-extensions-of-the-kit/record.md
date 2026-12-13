@@ -1,0 +1,22 @@
+---
+kind: feature
+status: draft
+timestamp: 2026-12-13T12:32:22Z
+---
+
+# 0166 Extensions of the kit
+
+## Log
+
+- 2026-12-13T12:33:31Z [Claude Code, anthropic/claude-fable-5-2] as the specifier, on `master`, on the human's request
+  for extensions of the kit as a general feature, the first of two units, the second being delegation. Read the human's
+  notes on the change of direction, how the kit's command finds a command and reads `agentrite.json` and the role files,
+  what a unit run brings back and what the sandbox defends against, and the entries C14, C23 and C26 of `CONTRACTS.md`.
+  Wrote `spec.md`. The specifier's choices, which the human has not decided: `extensions` as an object from a package's
+  name to an object, the manifest as the file `agentrite-extension.json`, a command as a file run with Node.js, a clash
+  of names as a fault, an extension at fault stopping only the commands that use extensions, the range of the peer
+  dependency left to npm, a role of an extension usable with `run` and in the orchestrator's definition, and a sandbox
+  that does not change. Commands and roles are kept in one unit, and whether the roles become a unit of their own is put
+  to the human. The human has not decided BTR1 to BTR4. The spec holds 2,961 words. The status is `draft`
+
+## Amendments
