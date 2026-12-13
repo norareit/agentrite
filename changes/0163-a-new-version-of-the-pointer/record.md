@@ -1,6 +1,6 @@
 ---
 kind: task
-status: approved
+status: in-progress
 timestamp: 2026-12-12T22:24:16Z
 ---
 
@@ -36,5 +36,7 @@ release of the kit, since 9.4.0 is published.
   registry gives it, with the one in the repository. Made it a task, since it is the one edit of a version and of the
   test that holds it. The human has not decided BTR1. The status is `draft`
 - 2026-12-13T11:57:20Z [human] approved the record. The status is `approved`
+- 2026-12-13T11:58:02Z [Claude Code, anthropic/claude-fable-5-2] as the implementer, began the work on `master`, and not
+  on a branch of the task, as the human asked. BTR1 was not taken and stays out. The status is `in-progress`
 
 ## Amendments
