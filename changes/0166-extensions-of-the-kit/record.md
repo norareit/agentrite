@@ -18,5 +18,10 @@ timestamp: 2026-12-13T12:32:22Z
   dependency left to npm, a role of an extension usable with `run` and in the orchestrator's definition, and a sandbox
   that does not change. Commands and roles are kept in one unit, and whether the roles become a unit of their own is put
   to the human. The human has not decided BTR1 to BTR4. The spec holds 2,961 words. The status is `draft`
+- 2026-12-13T13:32:46Z [Claude Code, anthropic/claude-fable-5-2] as the specifier, revised R1 on the human's decisions:
+  `extensions` is a required key, written as `{}` by `init` and `config`, and a file that lacks it is refused with the
+  line to add. It stays an object and not a list. Recorded among the decisions why it is required, that a project set up
+  before the unit adds the key at the update, and that the release is then a major one. R16 says `SETUP.md` names it as
+  required. The human has not read the rest of the spec yet. The status is `draft`
 
 ## Amendments

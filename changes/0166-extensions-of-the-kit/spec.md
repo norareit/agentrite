@@ -15,11 +15,12 @@ complete.
 
 Naming an extension:
 
-- R1: `agentrite.json` may hold a key `extensions`, an object from the name of an npm package to an object. A project
-  whose file lacks the key has no extension, and `init` and `config` write no such key. A name is of the form
-  `^(@[a-z0-9][a-z0-9._-]*/)?[a-z0-9][a-z0-9._-]*$`. An `extensions` that is no object, a name of another form and a
-  value that is no object are refused by every command that reads the whole file, as it refuses any other key at fault.
-  The kit reads no key of an extension's object and ignores what it holds
+- R1: `agentrite.json` holds a key `extensions`, required as its first nine keys are: an object from the name of an npm
+  package to an object, and the empty object `{}` in a project without an extension. `init` and `config` write it as
+  `{}`. A name is of the form `^(@[a-z0-9][a-z0-9._-]*/)?[a-z0-9][a-z0-9._-]*$`. A file that lacks the key, an
+  `extensions` that is no object, a name of another form and a value that is no object are refused by every command
+  that reads the whole file, as it refuses any other key at fault, and the message for a file that lacks the key gives
+  `"extensions": {}` as what to add. The kit reads no key of an extension's object and ignores what it holds
 - R2: The package of an extension is the directory `node_modules/<name>` of the project root, symbolic links followed,
   and no other. A package that `extensions` does not name is never read for a manifest and nothing of it is ever run,
   whatever its name and whatever it holds
@@ -118,8 +119,8 @@ The documents:
     - `COMMANDS.md` has a row and a section for a command of an extension, with R7 to R10, names it in "Exit statuses"
       among the commands that pass on a program's status, and says of `refresh`, `init`, `roles`, `run` and
       `orchestrate` what R4 to R6 and R11 to R13 change
-    - `SETUP.md` names `extensions` in "The project's settings", with what to run after changing it, and has a short
-      part on installing an extension that points to `EXTENSIONS.md`
+    - `SETUP.md` names `extensions` in "The project's settings" as a required key, with what to run after changing
+      it, and has a short part on installing an extension that points to `EXTENSIONS.md`
     - `ORCHESTRATOR.md` says that a step may name a role of an extension
     - `README.md` names `EXTENSIONS.md` in "The documents" and in "What is here", and `AGENTS.md` has its row in the
       table of the documents, with its reader's question: how do I write an extension, and what may it do?
@@ -146,6 +147,12 @@ The documents:
   dependencies before its command, so a committed extension is there. A command that needs another host is admitted as
   "Reaching more hosts" says. Nothing is added to what a unit run brings back, so an extension's files reach the host
   as commits. `SANDBOX.md` does not change: a developer does nothing new with the sandbox for an extension
+- **`extensions` is required**, on the human's decision, by the rule the settings file was made with: a key with a
+  default when it is missing is an implicit setting, and since a key the kit does not know is ignored, a misspelled
+  key shows only as the missing one. A project set up before the unit is refused by every command that reads the whole
+  file until it adds `"extensions": {}`, which the message gives. That breaks such a project at the update, so the
+  release that ships the unit is a major one. That `wrapWidth` may be left out is an exception this unit does not
+  follow, and making it required is a task of its own
 - **`extensions` is an object and not a list**, so that the second unit can put a grant beside an extension's name
   without changing the form. It costs a pair of braces. A list of names was rejected for that reason
 - **The manifest ignores a key it does not know**, as `agentrite.json` does, so the second unit can add the
