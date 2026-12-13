@@ -762,8 +762,7 @@ keys of their own alone, and are not refused for it. The line, after `roles`:
   "extensions": {},
 ```
 
-Where `wrapWidth` does not follow, `extensions` is the last key: add a comma after the `}` that closes `roles`, and
-leave out the one after `{}`.
+Where no key follows `roles` in the file, add a comma after the `}` that closes it, and leave out the one after `{}`.
 
 A project whose `agentrite.json` lacks `process` adds it before any command that reads the file runs again: until then
 every such command refuses the file. A start of the sandbox that cuts no branch judges `bell`, `modelServer` and

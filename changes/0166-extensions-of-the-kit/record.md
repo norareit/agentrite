@@ -168,5 +168,8 @@ timestamp: 2026-12-13T12:32:22Z
   `review-2026-12-13T172756Z-google-gemini-4-neon-high.md`, `review-2026-12-13T172706Z-openai-gpt-6.3-astra.md`,
   `review-2026-12-13T172929Z-openai-gpt-6.2-sol.md` and `review-2026-12-13T172953Z-anthropic-claude-fable-5-2.md`. None
   is left out
+- 2026-12-13T17:31:26Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, accepted by the definition of the
+  orchestrator the findings `P3` and `C8` of the merged review of `c2b864df`, and fixed them: the first commit point of
+  `plan.md` now says what `e0fcb252` showed, and `SETUP.md` says to leave out the comma where no key follows `roles`
 
 ## Amendments

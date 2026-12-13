@@ -254,8 +254,10 @@ The other documents:
 
 ## Commit Points
 
-- [x] The tests. The failures there are of the tests added or changed for the new behavior alone, and every other test
-  passes
+- [x] The tests. At `e0fcb252` the failures were of tests added or changed for the unit and of the test of
+  `tests/sandbox-git-environment.test.mjs` that runs the tests of `init` and `refresh` again.
+  `tests/agentrite-extensions.test.mjs` failed as a whole at its import, and `record.md` says what the later runs of its
+  tests showed
 - [x] The code with `EXTENSIONS.md`, `CONTRACTS.md`, `COMMANDS.md`, the template, the root's `agentrite.json` and
   `package.json`. The whole suite passes
 - [x] `SETUP.md`, `README.md`, `AGENTS.md` and the line numbers of `CONTRACTS.md`
