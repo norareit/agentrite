@@ -20,12 +20,12 @@ The task:
 * It gives a shorthand for the kit's command:
 
   ```sh
-  alias agentrite='npx --no-install agentrite'
+  alias agr='npx --no-install agentrite'
   ```
 
   and says that it runs the copy of the kit the project installed, at the version the project pinned, and that
   `--no-install` keeps npx from offering to download the kit in a directory that has none, where it ends with an error
-  of npm
+  of npm. `agr units --open` then stands for `npx agentrite units --open`
 * It gives a shorthand for a run of the orchestrator in the sandbox:
 
   ```sh
@@ -42,7 +42,7 @@ The task:
   alias does not exist
 * It says that the shorthands exist only in the developer's interactive shell: agents, git hooks and scripts do not read
   them, so the kit's documents and instructions keep writing `npx agentrite`
-* It says that a global install of the kit, `npm install --global agentrite`, is not the way to a bare `agentrite`: its
+* It says that a global install of the kit, `npm install --global agentrite`, is not the way to a shorter command: its
   one version would run against every project, whatever version the project pinned
 * "npm run kit" of `CONTRIBUTING.md` gets one sentence: in this repository the two shorthands run the working tree's
   `agentrite`, as `npx agentrite` does here, and the installed release's command stays `npm run kit --`
@@ -56,6 +56,8 @@ logs that it is done, or that it is left to the human.
 
 Decided in writing the record:
 
+* The alias is named `agr`, on the human's decision: `agentrite` is too long to type many times a day. A developer who
+  wants another name changes it in their own configuration
 * The function is named `orch`. `orchestrate` saves little typing, and a shorter name as `ao` says nothing to who reads
   it in a history. A developer who wants another name changes it in their own configuration
 * `--skip-permissions` is in the function and not left to the caller. The function always runs in the sandbox, where
@@ -83,5 +85,8 @@ Decided in writing the record:
   directory without the kit and in this repository. Made it a task, since it adds one optional part to `SETUP.md` and a
   sentence to `CONTRIBUTING.md`, and settled the name of the function, `--skip-permissions` in it and the spelling of
   `--no-install` in the record. The human has not decided BTR1 to BTR3. The status is `draft`
+- 2026-12-13T13:15:30Z [Claude Code, anthropic/claude-fable-5-2] as the specifier, named the alias `agr` in the place of
+  `agentrite`, on the human's decision that `agentrite` is too long to type, and worded the line on a global install to
+  fit. Nothing else of the record changed. The status is `draft`
 
 ## Amendments
