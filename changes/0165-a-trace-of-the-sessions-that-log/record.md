@@ -141,5 +141,11 @@ timestamp: 2026-12-13T01:30:12Z
   merging as a delta review from `c974dd8a`. Returned no findings. The findings are in
   `.reviews/0165-a-trace-of-the-sessions-that-log/review-2026-12-13T140615Z-google-gemini-4-neon-high.md`. Did not
   verify the sandbox start or home-volume refusal on a host with Docker
+- 2026-12-13T14:06:54Z [Claude Code, anthropic/claude-fable-5-2] as the reviewer, reviewed the unit at `18fb6153` for
+  merging as a delta review from `c974dd8a`. Returned `C6`, `C7` and `C8`. The findings are in
+  `.reviews/0165-a-trace-of-the-sessions-that-log/review-2026-12-13T140649Z-anthropic-claude-fable-5-2.md`. On that
+  commit `npm test` passed 3117, failed 0 and skipped 38, and `npm run check-changes` passed. The two tests of
+  `f71c5010` failed there. Did not verify a start of the sandbox or the refusal of a home volume on a host with Docker,
+  the session variables of Codex, Junie and Antigravity CLI in a live session, nor the new tests on macOS
 
 ## Amendments
