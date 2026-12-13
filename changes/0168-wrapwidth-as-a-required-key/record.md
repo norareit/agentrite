@@ -125,5 +125,13 @@ Decided in writing the record:
   full review. Returned `S1`, `S2`, `S3`, `C1`, `C2` and `C3`. Blocking findings: `S1`, `S2`, `C1`. The findings are in
   `.reviews/0168-wrapwidth-as-a-required-key/review-2026-12-13T195239Z-anthropic-claude-opus-5-5.md`. Could not verify
   which model implemented the unit
+- 2026-12-13T20:00:12Z [GitHub Copilot CLI, anthropic/claude-sonnet-5] as the implementer, applied S1, S2, S3 and C1 and
+  C2, the findings agreed with, from the review at `910dd333`. Re-added to COMMANDS.md the sentence that refresh refuses
+  a file that lacks wrapWidth, which S1 found missing (S1). Added a run of wrap with no file named to the missing-key
+  test, alongside the one with a file named (S2). Dropped the trailing period from the line wrapWidth's message gives to
+  add, so it is valid JSON copied as is, and updated the four tests that asserted it (S3). Made WRAP_WIDTH_KEY call
+  keyNamed('wrapWidth') in place of repeating its lookup (C1), and checkKey read a key's whenMissing field generically
+  in place of checking the key's name (C2). C3, on the timestamp of the began-the-work entry, needed no change, as the
+  review itself says. npm test passes, 3222 tests, 3218 pass and 4 skipped, and npm run check-changes exits 0
 
 ## Amendments
