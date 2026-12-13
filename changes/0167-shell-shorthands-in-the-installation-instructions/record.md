@@ -1,6 +1,6 @@
 ---
 kind: task
-status: in-progress
+status: implemented
 timestamp: 2026-12-13T12:47:38Z
 ---
 
@@ -136,5 +136,8 @@ Decided in writing the record:
 - 2026-12-13T18:53:49Z [Claude Code, anthropic/claude-opus-5-5] as the implementer, squashed the commits of the branch
   into two at the human's request, so the commits the entries above name are no longer in the history. The files are
   those of `98f0d930`, but for this record
+- 2026-12-13T18:54:28Z [human] set the unit to implemented by force on
+  `task-0167-shell-shorthands-in-the-installation-instructions`, without the checks of the review. The status is
+  `implemented`
 
 ## Amendments
