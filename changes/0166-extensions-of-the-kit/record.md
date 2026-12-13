@@ -59,7 +59,7 @@ timestamp: 2026-12-13T12:32:22Z
   validation without starting a container.
 - 2026-12-13T14:25:37Z [Claude Code, anthropic/claude-fable-5-2] as the specifier, fixed F6 of the delta review on the
   human's decision: the limitation of a missing role file names the commands that read the whole file, and says that
-  `wrap` and a start of `./sandbox.sh` that cuts no branch are not stopped. The spec holds 3.277 words. The human has
+  `wrap` and a start of `./sandbox.sh` that cuts no branch are not stopped. The spec holds 3,277 words. The human has
   not decided BTR1, BTR3 and BTR4. The status is `draft`
 
 ## Amendments
