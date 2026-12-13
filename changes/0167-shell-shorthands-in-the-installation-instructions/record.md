@@ -20,12 +20,12 @@ The task:
 * It gives a shorthand for the kit's command:
 
   ```sh
-  alias agr='npx --no-install agentrite'
+  alias agrt='npx --no-install agentrite'
   ```
 
   and says that it runs the copy of the kit the project installed, at the version the project pinned, and that
   `--no-install` keeps npx from offering to download the kit in a directory that has none, where it ends with an error
-  of npm. `agr units --open` then stands for `npx agentrite units --open`
+  of npm. `agrt units --open` then stands for `npx agentrite units --open`
 * It gives a shorthand for a run of the orchestrator in the sandbox:
 
   ```sh
@@ -56,8 +56,9 @@ logs that it is done, or that it is left to the human.
 
 Decided in writing the record:
 
-* The alias is named `agr`, on the human's decision: `agentrite` is too long to type many times a day. A developer who
-  wants another name changes it in their own configuration
+* The alias is named `agrt`, on the human's decision: `agentrite` is too long to type many times a day, and `agr` is
+  taken by two plugins of Oh My Zsh, `aws`, where it prints the region, and `ubuntu`, where it removes a package. A
+  developer who wants another name changes it in their own configuration
 * The function is named `orch`. `orchestrate` saves little typing, and a shorter name as `ao` says nothing to who reads
   it in a history. A developer who wants another name changes it in their own configuration
 * `--skip-permissions` is in the function and not left to the caller. The function always runs in the sandbox, where
@@ -88,5 +89,8 @@ Decided in writing the record:
 - 2026-12-13T13:15:30Z [Claude Code, anthropic/claude-fable-5-2] as the specifier, named the alias `agr` in the place of
   `agentrite`, on the human's decision that `agentrite` is too long to type, and worded the line on a global install to
   fit. Nothing else of the record changed. The status is `draft`
+- 2026-12-13T13:16:09Z [Claude Code, anthropic/claude-fable-5-2] as the specifier, named the alias `agrt` in the place
+  of `agr`, on the human's decision, since `agr` is a function of the plugin `aws` of Oh My Zsh and an alias of its
+  plugin `ubuntu`. No plugin of Oh My Zsh on this machine defines `agrt`. The status is `draft`
 
 ## Amendments
