@@ -1,6 +1,6 @@
 ---
 kind: task
-status: draft
+status: approved
 timestamp: 2026-12-13T22:29:03Z
 ---
 
@@ -34,5 +34,6 @@ Decided in writing the record:
 - 2026-12-13T22:29:03Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, on the human's request, after a
   comparison of what the reviewers of 0171 used, wrote the record. The reads of `CONTRIBUTING.md` were counted in the
   sessions kept on the host, and the tokens are an estimate from the growth of the context. The status is `draft`
+- 2026-12-13T23:46:52Z [human] approved the record. The status is `approved`
 
 ## Amendments
