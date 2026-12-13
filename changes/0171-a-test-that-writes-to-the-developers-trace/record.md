@@ -1,6 +1,6 @@
 ---
 kind: bug
-status: approved
+status: in-progress
 timestamp: 2026-12-13T21:14:52Z
 ---
 
@@ -34,5 +34,7 @@ timestamp: 2026-12-13T21:14:52Z
   `tests/sandbox-git-environment.test.mjs` does, and it gives the run the session of exactly one harness, also when it
   is itself run inside a session, since `log` writes no line with two and the test would then pass without checking
   anything. The status stays `approved`
+- 2026-12-13T21:25:21Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, began the work. The status is
+  `in-progress`
 
 ## Amendments
