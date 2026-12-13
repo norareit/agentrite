@@ -512,4 +512,8 @@ export const opencode = {
     },
     host: opencodeHost,
   },
+  session: {
+    variables: ['OPENCODE_SESSION_ID'],
+    read: (environment) => environment.OPENCODE_SESSION_ID || undefined,
+  },
 };

@@ -4,7 +4,7 @@
 # in a network namespace that does not exist until the container runs. container/sandbox.sh
 # is a wrapper that adds only the per-run working directory, which for a unit run is a
 # clone of the unit's branch with the host's .reviews and .orchestrator mounted in it,
-# any extra mounts, the directories of the host that hold the harnesses' logs, the bell of
+# any extra mounts, the directories of the host that hold the harnesses' logs and the session trace, the bell of
 # the harnesses when the project's agentrite.json holds "bell": true, the harnesses the
 # image is built with and their versions, the hosts the harnesses need, what each
 # harness is given besides from its module, and the build of the project's own
@@ -37,7 +37,7 @@ services:
         # The harnesses of the project, which container/sandbox.sh works out at each start
         # from their modules and from the project's agentrite.json: their packages at the
         # wanted versions, the record of the harnesses and versions the image holds, and
-        # the directories of their logs. A version is the one the project's compose file
+        # the directories of their logs and of the session trace. A version is the one the project's compose file
         # gives under the harness's own build argument, or else the one the host has, or
         # else the latest published when the image is built. The packages and the
         # installs are each empty for a project that has no harness of that kind, which
@@ -60,7 +60,7 @@ services:
 
     # The root filesystem is read-only. The agent can write only the mounted working
     # directory, its home volume, the directories of the host that container/sandbox.sh
-    # mounts in that home for the harnesses' logs, and the /tmp and /dev/shm scratch
+    # mounts in that home for the harnesses' logs and the session trace, and the /tmp and /dev/shm scratch
     # tmpfs (/dev/shm is sized by shm_size above). /run is a tmpfs too but stays
     # root-owned.
     #
@@ -169,9 +169,9 @@ services:
       # settings, such as Claude Code's, whatever else a harness keeps there and the npm
       # cache, so authentication happens once. One volume rather than one per harness:
       # the read-only root filesystem already requires the home to be a volume. The
-      # directories of the harnesses' logs in it are not of the volume: container/sandbox.sh
-      # mounts each, as the harness's module names it, from the project's log directory on
-      # the host. So the harnesses' sessions are not in the volume, and neither is a login
+      # directories of the harnesses' logs and of the session trace in it are not of the
+      # volume: container/sandbox.sh mounts each, as the harness's module or the kit names
+      # it, from the project's log directory on the host. So the harnesses' sessions are not in the volume, and neither is a login
       # that a harness keeps in such a directory, as OpenCode keeps its own.
       - agent-home:/home/agent
       # The developer's git identity, read-only, so commits from inside carry the same
@@ -179,7 +179,7 @@ services:
       # precedence, so the agent's own ~/.gitconfig stays writable. It is the only
       # host dotfile this file mounts. container/sandbox.sh adds what a harness's module
       # takes from the host, such as Claude Code's status line script when the host has
-      # one, and in every run the log directories named above, read-write.
+      # one, and in every run the directories named above, read-write.
       - ${HOME}/.gitconfig:/etc/gitconfig:ro
 
 volumes:

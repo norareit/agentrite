@@ -1,3 +1,4 @@
+import { posix } from 'node:path';
 import { isRecord, jsonRecord, jsonRecords, stringOrNone, textFollowed } from '../agentrite-headless.mjs';
 import {
   fileProblem,
@@ -417,5 +418,13 @@ export const junie = {
     // Junie has no hook that runs a command when a turn ends, so it rings no bell.
     bell: { environment: [], mounts: [] },
     host: junieHost,
+  },
+  // Junie sets no variable that holds its id. Its temporary directory is named after it.
+  session: {
+    variables: ['JUNIE_TMPDIR'],
+    read(environment) {
+      const last = posix.basename(environment.JUNIE_TMPDIR ?? '');
+      return last.startsWith('junie-session-') ? last.slice('junie-'.length) : undefined;
+    },
   },
 };

@@ -392,4 +392,8 @@ export const agy = {
     },
     host: agyHost,
   },
+  session: {
+    variables: ['ANTIGRAVITY_CONVERSATION_ID'],
+    read: (environment) => environment.ANTIGRAVITY_CONVERSATION_ID || undefined,
+  },
 };

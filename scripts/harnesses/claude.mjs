@@ -365,4 +365,8 @@ export const claude = {
     },
     host: claudeHost,
   },
+  session: {
+    variables: ['CLAUDE_CODE_SESSION_ID'],
+    read: (environment) => environment.CLAUDE_CODE_SESSION_ID || undefined,
+  },
 };

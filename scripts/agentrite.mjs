@@ -23,7 +23,7 @@ import {
   writeSync,
 } from 'node:fs';
 import { homedir } from 'node:os';
-import { basename, dirname, join, posix, resolve } from 'node:path';
+import { basename, dirname, isAbsolute, join, posix, resolve } from 'node:path';
 import { performance } from 'node:perf_hooks';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import {
@@ -75,6 +75,7 @@ import {
 import { logEntries } from './agentrite-log-forms.mjs';
 import { LOG_FORM, logEntry, logMessage, logRefusal, parseLogArgs } from './agentrite-log.mjs';
 import { takeLock } from './agentrite-record-lock.mjs';
+import { sessionOf, sessionTraceFile, sessionTraceLine } from './agentrite-session-trace.mjs';
 import { statusReport, titleSequence, visibleText } from './agentrite-terminal.mjs';
 import { treeDifference, warningFrame, warningOf, warningText } from './agentrite-tree-check.mjs';
 import {
@@ -159,6 +160,7 @@ import {
 import { readRoles } from './agentrite-roles.mjs';
 import { judgeRecord, recordDirectory, recordName, recordText } from './agentrite-run-records.mjs';
 import {
+  environmentOfStart,
   harnessCommand,
   parseRunArgs,
   resolveUnit,
@@ -1729,6 +1731,35 @@ function commitEntryAlone(root, { recordFile, indexPath, entry, message }, worki
 }
 
 /**
+ * Appends the line of an entry to the session trace of the home, when the command runs inside the session of one
+ * harness. The trace only labels usage, so a line that cannot be written changes nothing else of the run and is not
+ * reported: every role runs the command, and a warning would reach the roles and not the developer.
+ *
+ * @param {Omit<Parameters<typeof sessionTraceLine>[0], 'harness' | 'session'>} entry
+ */
+function appendToSessionTrace(entry) {
+  const found = sessionOf(process.env);
+  if (found === undefined) return;
+  try {
+    const home = homedir();
+    // An empty HOME would make a path inside the project.
+    if (!isAbsolute(home)) return;
+    const file = sessionTraceFile(home);
+    mkdirSync(dirname(file), { recursive: true });
+    // One write of the whole line in append mode, so that two runs at once do not mix theirs. The lock of the records
+    // does not serve here: it is one per working tree, and a home has one trace for them all.
+    const descriptor = openSync(file, 'a');
+    try {
+      writeSync(descriptor, Buffer.from(sessionTraceLine({ ...entry, ...found })));
+    } finally {
+      closeSync(descriptor);
+    }
+  } catch {
+    // Not reported, as said above.
+  }
+}
+
+/**
  * Appends one entry to a unit's `record.md`, with its instant and who made it, and with `--message` commits it alone
  * on the branch checked out. The commands that write a record share one lock, so that entries written at the same time
  * are none lost.
@@ -1756,14 +1787,19 @@ function log(root, { unit, author, role, text, message }) {
       console.error(`${commit.refusal}\n${LOG_FORM}`);
       return 2;
     }
-    const entry = logEntry(instantOf(Date.now()), { author, role, variant: variantOf(branch), text }, wrapWidth);
+    const time = instantOf(Date.now());
+    const variant = variantOf(branch);
+    const entry = logEntry(time, { author, role, variant, text }, wrapWidth);
+    const traced = { time, project: resolve(root), unit: directory, variant, role, author };
     if (commit === undefined) {
       writeFileSync(resolve(root, recordFile), appendedEntry(working, entry));
+      appendToSessionTrace(traced);
       console.log(`${recordFile}: logged on ${branch}, not committed`);
       return 0;
     }
     const indexPath = `${repositoryPrefix(root)}${recordFile}`;
     const hash = commitEntryAlone(root, { recordFile, indexPath, entry, message: commit.message }, working);
+    appendToSessionTrace(traced);
     console.log(`${recordFile}: logged on ${branch}, in ${hash} ${commit.message}`);
     return 0;
   });
@@ -2084,7 +2120,8 @@ function run(root, { role, harness, unit, text, ...start }) {
   }
 
   // The arguments go to the harness as they are, with no shell in between to read the prompt.
-  const result = spawnSync(command, args, { cwd: root, stdio: 'inherit', env: { ...process.env, ...environment } });
+  const env = environmentOfStart(harness, { ...process.env, ...environment });
+  const result = spawnSync(command, args, { cwd: root, stdio: 'inherit', env });
   if (result.error !== undefined) {
     const notFound = 'code' in result.error && result.error.code === 'ENOENT';
     throw notFound ? new Error(`the command ${command} was not found on the PATH`) : result.error;

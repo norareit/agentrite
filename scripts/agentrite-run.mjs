@@ -1,5 +1,5 @@
 import { parseArgs } from 'node:util';
-import { HARNESS_NAMES, harnessNamed } from './agentrite-harness.mjs';
+import { HARNESS_NAMES, HARNESSES, harnessNamed } from './agentrite-harness.mjs';
 import { wrapWords } from './agentrite-roles.mjs';
 
 // The longest line the commands print, which is the width the kit wraps its own text at.
@@ -261,6 +261,19 @@ export function harnessCommand(run) {
     environment: configuration ?? {},
     typed: !headless && start.typedPrompt ? opened : undefined,
   };
+}
+
+/**
+ * The environment a harness is started with: a copy without the session variables of every other harness, so that what
+ * it runs is not taken for part of a session this command was started from.
+ *
+ * @param {string} harness
+ * @param {Record<string, string | undefined>} environment
+ * @returns {Record<string, string | undefined>}
+ */
+export function environmentOfStart(harness, environment) {
+  const others = HARNESSES.filter(({ name }) => name !== harness).flatMap(({ session }) => session.variables);
+  return Object.fromEntries(Object.entries(environment).filter(([name]) => !others.includes(name)));
 }
 
 /**

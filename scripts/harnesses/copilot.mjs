@@ -209,4 +209,6 @@ export const copilot = {
     },
     host: copilotHost,
   },
+  // Which variable Copilot CLI sets in a session was not checked, so it has none.
+  session: { variables: [], read: () => undefined },
 };

@@ -162,6 +162,10 @@ import { opencode } from './harnesses/opencode.mjs';
  *     bell: { environment: string[], mounts: Mount[] },
  *     host: (home: string, read: (path: string) => ProjectFile, start: Start) => Given,
  *   },
+ *   session: {
+ *     variables: string[],
+ *     read: (environment: Record<string, string | undefined>) => string | undefined,
+ *   },
  * }} Harness
  */
 
@@ -357,6 +361,16 @@ export const HARNESS_CONTRACT = [
     purpose:
       "what a run gives the harness besides from the host's files, and the lines a start prints of it, from the " +
       "host's home, a reader of them, and the start",
+  },
+  {
+    member: 'session.variables',
+    kind: 'strings',
+    purpose: 'the names of the variables by which a process finds itself inside a session of the harness',
+  },
+  {
+    member: 'session.read',
+    kind: 'function',
+    purpose: 'the id of the session the environment is inside, or none',
   },
 ];
 

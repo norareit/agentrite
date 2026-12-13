@@ -146,6 +146,7 @@ function setUp(
   // container/, and mounts files of the kit's container/harnesses/ and container/bell/.
   mkdirSync(join(container, '..', 'scripts'));
   for (const file of [
+    'agentrite-session-trace.mjs',
     'agentrite-settings.mjs',
     'agentrite-cleanup-period.mjs',
     'agentrite-token-file.mjs',
@@ -1898,6 +1899,7 @@ test('the run of a project of claude and opencode, with everything a run can be 
       '/etc/claude-code/managed-settings.d/agentrite-cleanup-period.json:ro ' +
       `--volume ${logs}/.claude/projects:/home/agent/.claude/projects ` +
       `--volume ${logs}/.local/share/opencode:/home/agent/.local/share/opencode ` +
+      `--volume ${logs}/.local/state/agentrite/.session-trace:/home/agent/.local/state/agentrite/.session-trace ` +
       'sandbox echo hi',
   ]);
   assert.equal(
@@ -1970,7 +1972,7 @@ for (const harness of STANDARD) {
         ? ['.copilot/hooks', '.copilot/hooks/agentrite-bell.json']
         : [];
     assert.deepEqual(readdirSync(homeLogs(root), { recursive: true }).sort(), [
-      ...new Set(sandbox.logDirectories.flatMap((directory) => directory.split('/').map((_, index, parts) =>
+      ...new Set(logDirectoriesOf([name]).flatMap((directory) => directory.split('/').map((_, index, parts) =>
         parts.slice(0, index + 1).join('/')))),
       ...files,
     ].sort());

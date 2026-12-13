@@ -23,7 +23,8 @@
 # agentrite.json holds "modelServer": true.
 #
 # The logs are the directories each harness's module names, such as Claude Code's
-# sessions and OpenCode's data directory. In every run they are in the project's log
+# sessions and OpenCode's data directory. With them goes the directory of the session
+# trace of `agentrite log`, which every project has. In every run they are in the project's log
 # directory on the host, <data>/agentrite/<name>, where <data> is $XDG_DATA_HOME or
 # ~/.local/share and <name> is the name of the project root's directory, and not in the
 # home volume. The agent writes them, so they are one more place of the host that it
@@ -435,7 +436,8 @@ fi
 #                installer, the shape of its versions and the address of the
 #                vendor's list of them, or latest, the shape of its versions and the
 #                address of the vendor's manifest of its latest release
-#   directory    a directory of a harness's logs, relative to the home
+#   directory    a directory of a harness's logs, or that of the session trace, relative
+#                to the home
 #   allow        a host the egress allowlist admits for a harness, and why
 #   env          an entry NAME=value of the command's environment
 #   mount        kit or host, the path of the file, relative to this directory for kit,
@@ -1225,7 +1227,7 @@ done
 # What the base compose file takes from the wrapper for the harnesses and the kit: the
 # npm packages at their versions, the words <name>@<version> of the harnesses their
 # vendor's installer installs, the record of the harnesses and versions the image holds,
-# the directories of their logs, the hosts the allowlist admits for them, each after a
+# the directories of their logs and of the session trace, the hosts the allowlist admits for them, each after a
 # comment that says why, and the kit's version. Assigned whatever the caller's
 # environment holds, so that nothing there is a source. The names are the wrapper's own:
 # a harness may export variables of names of its own into the shells it starts, as
@@ -1278,8 +1280,9 @@ fi
 # is refused until its file is corrected, since an unchanged file builds nothing.
 [ -z "$project_dockerfile_digest" ] || refuse_changed_start
 
-# The harnesses' logs, on the host: the directories each harness's module names, from the
-# project's log directory, which is named after the project root's directory and is the
+# The harnesses' logs and the session trace, on the host: the directories each harness's
+# module names and that of the trace, from the project's log directory, which is named
+# after the project root's directory and is the
 # same whatever is mounted at /work. In it each has the place it has in a home, so a tool
 # on the host reads it as a home that holds nothing else. Made here, as the developer,
 # because Docker creates a mount's missing source as root, and only now, so that a run

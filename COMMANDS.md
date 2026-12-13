@@ -464,7 +464,8 @@ npx agentrite log <unit> --author <author> [--role <role>] --text <text> (--mess
 
 Writes one entry of `## Log` in a unit's `record.md`, from the project root, on the branch checked out. It is the way
 every entry of `## Log` is written, but for those that `approve`, `cancel` and `complete` write. It reads the unit's
-`record.md`, `agentrite.json` and what git gives of the repository, and asks nothing.
+`record.md`, `agentrite.json`, what git gives of the repository and the environment variables of [the session
+trace](#the-session-trace), and asks nothing.
 
 The entry is added directly after the last entry of `## Log`, or directly after the heading when `## Log` holds no
 entry, and nothing else of `record.md` changes, its front matter and `## Amendments` among it. It holds the instant
@@ -551,6 +552,53 @@ of a frozen unit, comes first and exits 1.
 
 Each option that takes a value is also taken as `--name=<value>`. It exits with `0`, `1` when it refuses or fails, and
 `2` for a wrong argument, as [Exit statuses](#exit-statuses) says.
+
+### The session trace
+
+So that harness-telemetry can tell which unit and role a session worked for, each run of `log` that leaves an entry in
+`record.md`, with `--message` or `--no-commit`, appends one line to the trace of the home it runs in, when it finds the
+session of exactly one harness in its environment. The session is found by a variable, and a variable that is not set or
+is empty gives none:
+
+| Harness         | `harness` in the line | `session`                                                              |
+|-----------------|-----------------------|------------------------------------------------------------------------|
+| Claude Code     | `claude`              | the value of `CLAUDE_CODE_SESSION_ID`                                  |
+| OpenCode        | `opencode`            | the value of `OPENCODE_SESSION_ID`                                     |
+| Codex           | `codex`               | the value of `CODEX_THREAD_ID`                                         |
+| Antigravity CLI | `agy`                 | the value of `ANTIGRAVITY_CONVERSATION_ID`                             |
+| Junie           | `junie`               | the last segment of `JUNIE_TMPDIR`, without the `junie-` it opens with |
+
+Junie gives a session only when the last segment of `JUNIE_TMPDIR` opens with `junie-session-`, as
+`/tmp/junie-session-261213-020819-143b` gives `session-261213-020819-143b`. Copilot CLI's sessions are not traced.
+
+No line is written when no session is found, as for a human at a terminal, when the sessions of two or more harnesses
+are found, as when a session of one harness started another, or by a run that leaves no entry, as one that is refused or
+whose commit fails. `approve`, `cancel` and `complete` write none.
+
+A line is one JSON object on one line, ended by a line feed, with these fields in this order:
+
+```json
+{"version":1,"time":"2026-12-13T02:08:11Z","project":"/work","unit":"0123-export-to-csv","variant":null,"role":"reviewer","author":"OpenCode, openai/gpt-6.2","harness":"opencode","session":"ses_d930e9f23ffeyS1NAecHzZDAMJ"}
+```
+
+| Field                | What it holds                                                                                 |
+|----------------------|-----------------------------------------------------------------------------------------------|
+| `version`            | 1                                                                                             |
+| `time`               | The timestamp the command wrote into the entry                                                |
+| `project`            | The absolute path of the project root as the command sees it, as `/work` in a unit run        |
+| `unit`               | The name of the unit's directory, without `changes/`                                          |
+| `variant`            | The variant's name on a variant's branch, and `null` on any other                             |
+| `role`               | The role given with `--role`, and `null` for an entry without one                             |
+| `author`             | What `--author` gave, unchanged                                                               |
+| `harness`, `session` | Those of the table above                                                                      |
+
+The trace is the file `.local/state/agentrite/.session-trace/trace.jsonl` in the home of the user who runs the command,
+on the host and in the sandbox alike, whatever `XDG_STATE_HOME` holds. The command makes the file and its directory when
+they are missing, and only appends to it. In the sandbox the directory is one of the host, as "Where things are kept on
+the host" of [SANDBOX.md](SANDBOX.md#where-things-are-kept-on-the-host) says.
+
+A line that cannot be written changes nothing else of the run: the entry, the commit, what the command prints and its
+exit status are as when the line is written, and nothing reports it. Nothing trims the file.
 
 ## agentrite approve
 

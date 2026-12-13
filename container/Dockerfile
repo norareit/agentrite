@@ -140,7 +140,7 @@ RUN if [ "${AGENT_UID}" = "0" ] || [ "${AGENT_GID}" = "0" ]; then \
     && chown "${AGENT_UID}:${AGENT_GID}" /work /home/agent
 
 # The directories that container/sandbox.sh mounts from the host for the harnesses'
-# logs, the words of HARNESS_DIRECTORIES, each relative to the home, and every directory
+# logs and the session trace, the words of HARNESS_DIRECTORIES, each relative to the home, and every directory
 # above them in the home, as the agent's. Docker fills a new home volume from the image,
 # ownership included, before it mounts anything inside it, so the mount points are found
 # there. A mount point that a volume lacks is made by Docker as root, with every missing

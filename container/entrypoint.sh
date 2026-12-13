@@ -91,7 +91,7 @@ $(home_volume_recovery)"
 check_home_owner "$agent_uid" /home/agent
 
 # container/sandbox.sh mounts directories of the host inside the home, for the
-# harnesses' logs, which the image lists, one to a line relative to the home, in
+# harnesses' logs and the session trace, which the image lists, one to a line relative to the home, in
 # /usr/local/lib/agentrite/log-directories. The image holds every mount point as the
 # agent's, so a home volume filled from it has them. A volume that an earlier image
 # filled has them only when a harness made them, and where one is missing Docker makes
@@ -108,7 +108,7 @@ check_home_owner "$agent_uid" /home/agent
 log_directory_parents() {
   local list="$1" directory parent part seen=$'\n'
   [ -f "$list" ] \
-    || die "$list is not in the image, so the directories of the harnesses' logs are not known.
+    || die "$list is not in the image, so the directories mounted from the host are not known.
 Start the sandbox again with --rebuild, which builds the image anew."
   while IFS= read -r directory; do
     parent=""
@@ -143,7 +143,7 @@ $(home_volume_recovery)"
     [ "$owner" -eq "$agent_uid" ] \
       || die "$directory is owned by uid $owner, but the agent is uid $agent_uid, so the agent cannot write it.
 The home volume was made by an earlier release, in which that directory was never made, so Docker made it as root
-when it mounted the harnesses' logs inside it.
+when it mounted a directory of the host inside the volume.
 $(home_volume_recovery)"
   done
 }

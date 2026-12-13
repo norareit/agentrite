@@ -99,6 +99,7 @@ function setUp(testContext, layout = 'installed') {
     chmodSync(to, 0o755);
   }
   for (const file of [
+    'agentrite-session-trace.mjs',
     'agentrite-settings.mjs',
     'agentrite-cleanup-period.mjs',
     'agentrite-token-file.mjs',

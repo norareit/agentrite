@@ -340,4 +340,8 @@ export const codex = {
     },
     host: () => ({ environment: [], mounts: [], files: [], secrets: [], notes: [] }),
   },
+  session: {
+    variables: ['CODEX_THREAD_ID'],
+    read: (environment) => environment.CODEX_THREAD_ID || undefined,
+  },
 };

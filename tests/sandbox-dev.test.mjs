@@ -56,6 +56,7 @@ function setUp(testContext) {
   // The wrapper reads the start's settings and the harnesses with the kit's helper, in the checkout's scripts/.
   mkdirSync(join(root, 'scripts'));
   for (const file of [
+    'agentrite-session-trace.mjs',
     'agentrite-settings.mjs',
     'agentrite-cleanup-period.mjs',
     'agentrite-token-file.mjs',
