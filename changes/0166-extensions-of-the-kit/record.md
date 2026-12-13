@@ -197,3 +197,7 @@ timestamp: 2026-12-13T12:32:22Z
 - 2026-12-13T18:19:10Z [human] set the unit to implemented, on the review at `03e0c144`. The status is `implemented`
 
 ## Amendments
+
+- 2026-12-13T20:38:08Z [Claude Code, anthropic/claude-opus-5-5] changed the example of a peer dependency in
+  `EXTENSIONS.md` from `^10.0.0` to `^9.5.0`. The human decided that the release that ships the unit is 9.5.0 and not a
+  major one, as the spec has it, and npm would refuse an extension with the old range beside that release

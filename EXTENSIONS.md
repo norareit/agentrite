@@ -64,7 +64,7 @@ extension is not made for. The kit checks that the peer is named, and not that i
 
 ```json
 {
-  "peerDependencies": { "agentrite": "^10.0.0" }
+  "peerDependencies": { "agentrite": "^9.5.0" }
 }
 ```
 
