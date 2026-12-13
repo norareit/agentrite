@@ -5,6 +5,85 @@ The numbers in parentheses are change units. Each is a directory under `changes/
 holds the reasoning and is not in the package. The changelog begins at 2.3.0, and first shipped in the release after
 it.
 
+## 9.5.0
+
+### What changed
+
+* A project can extend the kit with npm packages of its choice. `agentrite.json` has a new required key, `extensions`,
+  an object from the name of an installed package to an object, and `{}` in a project without one. A package named there
+  adds commands that run as `npx agentrite <command>`, which its file `agentrite-extension.json` names, and may ship
+  role files, which a project names in `roles` as it names a role of its own. `npx agentrite refresh` judges the
+  extensions before it writes anything and refuses at one at fault, as one that is not installed or that has a command
+  of the kit's name. A package that `extensions` does not name is never read and nothing of it is run. `EXTENSIONS.md`,
+  new in the package, is for who writes an extension, and "Installing an extension" of `SETUP.md` for who uses one
+  (0166)
+* `wrapWidth` of `agentrite.json` is required, where a missing key stood for 120. A file that lacks it is refused by
+  every command that reads the whole file and by `npx agentrite wrap`, and so by the `pre-commit` hook, with the line to
+  add in the message. `wrap` and the hook also refuse where there is no `agentrite.json`, in the place of wrapping at
+  120 (0168)
+* `npx agentrite log`, run inside a session of Claude Code, OpenCode, Codex, Junie or Antigravity CLI, appends a line to
+  a session trace, `~/.local/state/agentrite/.session-trace/trace.jsonl`, on the host and in the sandbox. The line holds
+  the time, the project's path, the unit, the variant, the role, the author, the harness and the id of the session, so
+  that harness-telemetry can give usage by unit and role. The kit does not read the trace. "The session trace" of
+  `COMMANDS.md` gives its form (0165)
+* `npx agentrite run`, and with it each step of the orchestrator, starts a harness without the variables that name a
+  session of another harness, so that its entries are not traced to the session it was started from (0165)
+* The reviewer reports as a note, and not as a finding, what only a rewrite of a commit could settle, as a status set
+  late or a planned test that could not run at its commit. A note asks nothing of the implementer, so such a case no
+  longer stops a run of the orchestrator for a decision. What breaks a rule of `process.md` or of the standards, or
+  makes a requirement false, stays a finding. The review-merger carries every note into the merged review (0169)
+* `SETUP.md` gives two optional shorthands for the shell, `agrt` for `npx agentrite` and `orch <unit>` for a run of the
+  orchestrator in the sandbox (0167)
+* Not in the package: this repository names Copilot CLI among its own harnesses (0164), and the pointer package
+  `agentrite-roles` has a new version, 2.0.3, whose text names all six harnesses (0163)
+
+### Worth knowing when you update
+
+* A project whose `agentrite.json` lacks `extensions` adds it before anything else of the kit runs,
+  `npx agentrite refresh` among it. Until then every command that reads the whole file refuses it, and so does a start
+  of the sandbox that cuts a branch. The line, after the `}` that closes `roles`:
+
+  ```json
+    "extensions": {},
+  ```
+
+* A project whose `agentrite.json` lacks `wrapWidth` adds it at the same time. Until then every command that reads the
+  whole file refuses it, and the `pre-commit` hook refuses every commit, also one without Markdown. The line, after that
+  of `extensions`, as the last key of the file:
+
+  ```json
+    "wrapWidth": 120
+  ```
+
+* In both, the line before an added one ends with a comma, and the last key of the file has none. Both keys are required
+  in a sandbox-only project too. An older release takes a file that holds them, so they may be added before the update
+* A branch cut before the update holds `agentrite.json` without the keys. With this release installed, the commands and
+  the `pre-commit` hook refuse on that branch too, until it has them, as by merging the default branch into it
+* The sandbox may refuse to start on a home volume made by an earlier release, with `/home/agent/.local/state` or a
+  directory in it owned by uid 0. This holds for a volume that lacks `~/.local/state/agentrite`, as that of a project
+  whose sandbox never ran the orchestrator. The refusal gives the way on, which removes the volume, and with it the
+  logins kept there, such as Claude Code's. Neither this refusal nor a line of the trace written in a sandbox was tested
+  on a host with Docker
+* Every run of the sandbox, whatever harnesses the project names, mounts one more directory of the host, the trace's
+  directory in the project's log directory, `~/.local/share/agentrite/<name>/.local/state/agentrite/.session-trace`. The
+  agent can write it. The host's own trace is mounted into no container
+* The trace cannot be turned off and nothing trims it. It grows by some 200 bytes for each entry, and it may be removed
+  at any time. A line that cannot be written is not reported. Copilot CLI's sessions are not traced, and neither is an
+  entry of `approve`, `cancel` or `complete`
+* A harness that `run` starts from inside a session of Junie is started without `JUNIE_TMPDIR`. That no other harness
+  needs that variable was not tested
+* `npx agentrite wrap <file>` is run from the project's root. From a subdirectory it used to wrap at 120, and it now
+  refuses, with a message that the project has no `agentrite.json`
+* Naming a package in `extensions` is trusting it as the kit itself is trusted: its commands run with the rights of
+  whoever runs them, and the kit confines them in nothing
+* A word that is no command of the kit, as a mistyped one, now has `agentrite.json` read. Where that file is not valid
+  or an extension is at fault, the answer is that fault and the status 1, in the place of the usage and the status 2
+* Extensions were tried with a small one made for it, on Linux, and not in a running sandbox or on macOS. Under `npx`,
+  Ctrl-C ends `npx` by `SIGINT`, whatever status the extension's command gives
+* How well a harness follows the reviewer's new text on notes was not tested. A project whose `roles` names a file of
+  its own for the reviewer or the review-merger keeps working by that file
+* The first start of the sandbox after the update builds the image again, as after every update of the kit
+
 ## 9.4.0
 
 ### What changed
