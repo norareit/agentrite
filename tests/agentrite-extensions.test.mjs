@@ -1,0 +1,509 @@
+import assert from 'node:assert/strict';
+import { spawn, spawnSync } from 'node:child_process';
+import {
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  renameSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs';
+import { dirname, join } from 'node:path';
+import { test } from 'node:test';
+import { MANIFEST_FILE, parseManifest, readExtensions } from '../scripts/agentrite-extensions.mjs';
+import { writeExtension } from './extension-fixture.mjs';
+import { withoutGitEnvironmentConfiguration } from './git-environment.mjs';
+import { installKit, KIT_SETTINGS, kitSettingsText } from './installed-kit.mjs';
+import { temporaryDirectory } from './temporary-directory.mjs';
+
+const script = join(import.meta.dirname, '..', 'scripts', 'agentrite.mjs');
+const checkChanges = join(import.meta.dirname, '..', 'scripts', 'check-changes.mjs');
+const KIT_COMMANDS = ['init', 'refresh', 'units'];
+// A command that does nothing.
+const NOTHING = '';
+
+function directory(testContext) {
+  return temporaryDirectory(testContext, 'agentrite-extensions-');
+}
+
+// 0166 R3: the manifest.
+
+test('parseManifest gives the commands of the example, in the order of the file', () => {
+  assert.deepEqual(parseManifest('{ "commands": { "epic": "commands/epic.mjs" } }'), [
+    { name: 'epic', path: 'commands/epic.mjs' },
+  ]);
+  const two = parseManifest('{ "commands": { "queue": "q.mjs", "epic-list": "a/../e.mjs" } }');
+  assert.deepEqual(two, [
+    { name: 'queue', path: 'q.mjs' },
+    { name: 'epic-list', path: 'a/../e.mjs' },
+  ]);
+});
+
+test('parseManifest takes a manifest without commands, and ignores a key it does not know', () => {
+  assert.deepEqual(parseManifest('{}'), []);
+  assert.deepEqual(parseManifest('{ "roles": { "epic-writer": "r.md" }, "delegations": 5 }'), []);
+});
+
+test('parseManifest throws what is wrong and what must be there', () => {
+  for (const [text, pattern] of [
+    ['not json', /is not JSON: .*must hold a JSON object/i],
+    ['[]', /holds \[\].*JSON object/],
+    ['null', /holds null.*JSON object/],
+    ['{ "commands": [] }', /commands is \[\].*object from the name of a command to the path of a file/],
+    ['{ "commands": null }', /commands is null/],
+    ['{ "commands": "a.mjs" }', /commands is "a.mjs"/],
+    ['{ "commands": { "Epic": "e.mjs" } }', /"Epic".*not the name of a command.*lowercase/],
+    ['{ "commands": { "epic-": "e.mjs" } }', /"epic-".*not the name of a command/],
+    ['{ "commands": { "epic1": "e.mjs" } }', /"epic1".*not the name of a command/],
+    ['{ "commands": { "": "e.mjs" } }', /"".*not the name of a command/],
+    ['{ "commands": { "__proto__": "e.mjs" } }', /"__proto__".*not the name of a command/],
+    ['{ "commands": { "epic": 5 } }', /commands\.epic is 5.*relative to the package/],
+    ['{ "commands": { "epic": "" } }', /commands\.epic is ""/],
+    ['{ "commands": { "epic": "/e.mjs" } }', /commands\.epic is "\/e\.mjs"/],
+    ['{ "commands": { "epic": "../e.mjs" } }', /commands\.epic is "\.\.\/e\.mjs"/],
+    ['{ "commands": { "epic": "a/../../e.mjs" } }', /commands\.epic is/],
+  ]) {
+    assert.throws(() => parseManifest(text), pattern, text);
+  }
+});
+
+// 0166 R2, R4, R5: reading the extensions.
+
+test('readExtensions gives the commands of each extension with the file of each', (testContext) => {
+  const root = directory(testContext);
+  const epics = writeExtension(root, 'epics', { commands: { epic: NOTHING } });
+  const scoped = writeExtension(root, '@scope/queue', { commands: { queue: NOTHING, constructor: NOTHING } });
+
+  assert.deepEqual(readExtensions(root, ['epics', '@scope/queue'], KIT_COMMANDS), [
+    { name: 'epic', extension: 'epics', file: join(epics, 'commands', 'epic.mjs') },
+    { name: 'queue', extension: '@scope/queue', file: join(scoped, 'commands', 'queue.mjs') },
+    { name: 'constructor', extension: '@scope/queue', file: join(scoped, 'commands', 'constructor.mjs') },
+  ]);
+  assert.deepEqual(readExtensions(root, [], KIT_COMMANDS), []);
+});
+
+test('readExtensions follows a package and the file of a command that are symbolic links', (testContext) => {
+  const root = directory(testContext);
+  const elsewhere = directory(testContext);
+  const made = writeExtension(elsewhere, 'epics', { commands: { epic: NOTHING } });
+  renameSync(join(made, 'commands', 'epic.mjs'), join(elsewhere, 'target.mjs'));
+  symlinkSync(join(elsewhere, 'target.mjs'), join(made, 'commands', 'epic.mjs'));
+  mkdirSync(join(root, 'node_modules'));
+  symlinkSync(made, join(root, 'node_modules', 'epics'));
+
+  const [command] = readExtensions(root, ['epics'], KIT_COMMANDS);
+
+  assert.equal(command.name, 'epic');
+});
+
+const PEER = /peerDependencies/;
+const MANIFEST = new RegExp(MANIFEST_FILE);
+
+for (const [fault, extension, patterns] of [
+  ['a package.json that is missing', { packageJson: null }, [/package\.json/, PEER]],
+  ['a package.json that is not JSON', { packageJson: 'not json' }, [/package\.json/, PEER]],
+  ['a package.json that is a list', { packageJson: [] }, [/package\.json/, PEER]],
+  ['no peerDependencies', { packageJson: { name: 'epics' } }, [PEER, /agentrite/]],
+  ['another peer alone', { packageJson: { peerDependencies: { other: '*' } } }, [PEER, /agentrite/]],
+  ['peerDependencies that are no object', { packageJson: { peerDependencies: 'agentrite' } }, [PEER]],
+  ['no manifest', { manifest: null }, [MANIFEST]],
+  ['a manifest that is not JSON', { manifest: 'not json' }, [MANIFEST, /JSON/]],
+  ['a manifest of another form', { manifest: { commands: [] } }, [MANIFEST, /commands is \[\]/]],
+  ['a path that names nothing', { manifest: { commands: { epic: 'gone.mjs' } } }, [MANIFEST, /gone\.mjs/, /file/]],
+  ['a path that names a directory', { manifest: { commands: { epic: 'commands' } } }, [MANIFEST, /"commands"/]],
+  ['a command of the kit', { commands: { units: NOTHING } }, [/units/, /command of the kit/]],
+]) {
+  test(`readExtensions refuses an extension with ${fault}, naming the package`, (testContext) => {
+    const root = directory(testContext);
+    writeExtension(root, 'epics', { commands: { epic: NOTHING }, ...extension });
+
+    assert.throws(
+      () => readExtensions(root, ['epics'], KIT_COMMANDS),
+      (error) => {
+        assert.ok(error.message.startsWith('epics'), error.message);
+        for (const pattern of patterns) assert.match(error.message, pattern);
+        return true;
+      },
+    );
+  });
+}
+
+test('readExtensions gives the npm install for a package that is not installed', (testContext) => {
+  const root = directory(testContext);
+  writeExtension(root, 'epics', {});
+  mkdirSync(join(root, 'node_modules', '@scope'));
+  writeFileSync(join(root, 'node_modules', '@scope', 'file'), 'no directory\n');
+
+  for (const name of ['gone', '@scope/file']) {
+    assert.throws(
+      () => readExtensions(root, [name], KIT_COMMANDS),
+      (error) => {
+        assert.ok(error.message.startsWith(name), error.message);
+        assert.match(error.message, /not installed/);
+        const run = `Run: npm install, or npm install --save-dev ${name} where package.json does not name it`;
+        assert.ok(error.message.endsWith(run), error.message);
+        return true;
+      },
+    );
+  }
+});
+
+test('readExtensions names both packages for a command two extensions have, whichever is first', (testContext) => {
+  const root = directory(testContext);
+  writeExtension(root, 'epics', { commands: { epic: NOTHING } });
+  writeExtension(root, 'sagas', { commands: { epic: NOTHING } });
+
+  for (const names of [
+    ['epics', 'sagas'],
+    ['sagas', 'epics'],
+  ]) {
+    assert.throws(
+      () => readExtensions(root, names, KIT_COMMANDS),
+      (error) => {
+        assert.ok(error.message.startsWith(names[0]), error.message);
+        assert.ok(error.message.includes(names[1]), error.message);
+        assert.match(error.message, /command epic\b/);
+        return true;
+      },
+    );
+  }
+});
+
+test('readExtensions names the first extension at fault in the order given', (testContext) => {
+  const root = directory(testContext);
+  writeExtension(root, 'epics', { commands: { epic: NOTHING } });
+  writeExtension(root, 'sagas', { commands: { epic: NOTHING } });
+
+  assert.throws(() => readExtensions(root, ['one', 'two'], KIT_COMMANDS), /^Error: one\b/);
+  assert.throws(() => readExtensions(root, ['two', 'one'], KIT_COMMANDS), /^Error: two\b/);
+  // The first clashes with the third, so it is at fault before the second, which is not installed.
+  assert.throws(() => readExtensions(root, ['epics', 'gone', 'sagas'], KIT_COMMANDS), /^Error: epics\b.*sagas/);
+});
+
+test('readExtensions sees a command of an extension that is at fault for another reason', (testContext) => {
+  const root = directory(testContext);
+  writeExtension(root, 'epics', { commands: { epic: NOTHING } });
+  writeExtension(root, 'sagas', { commands: { epic: NOTHING }, packageJson: {} });
+
+  assert.throws(() => readExtensions(root, ['epics', 'sagas'], KIT_COMMANDS), /^Error: epics\b.*sagas/);
+});
+
+// The command in a project: R5 to R10, R14.
+
+// A project with the kit installed and its `agentrite.json`, which names `extensions`, and `run`, which runs the
+// kit's command in it.
+function project(testContext, extensions = { epics: {} }, root = directory(testContext)) {
+  installKit(root);
+  const settings = (names) =>
+    kitSettingsText({ defaultBranch: 'master', harnesses: ['claude'], sandbox: false, extensions: names });
+  writeFileSync(join(root, 'agentrite.json'), settings(extensions));
+  const run = (args, options = {}) =>
+    spawnSync(process.execPath, [script, ...args], { cwd: root, encoding: 'utf-8', ...options });
+  return { root, run };
+}
+
+const ECHO = `
+import { readFileSync } from 'node:fs';
+const input = readFileSync(0, 'utf-8');
+console.log(JSON.stringify([process.argv.slice(2), process.cwd(), process.env.EPIC_VARIABLE, input]));
+console.error('on standard error');
+`;
+
+test('the command of an extension gets the arguments, directory, environment and standard input', (testContext) => {
+  const { root, run } = project(testContext);
+  writeExtension(root, 'epics', { commands: { epic: ECHO } });
+  const args = ['--help', '--', '', 'a b', '-x'];
+
+  const result = run(['epic', ...args], { env: { ...process.env, EPIC_VARIABLE: 'set' }, input: 'typed\n' });
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.stdout, `${JSON.stringify([args, root, 'set', 'typed\n'])}\n`);
+  assert.equal(result.stderr, 'on standard error\n');
+});
+
+test('the status of the command of an extension is passed on', (testContext) => {
+  const { root, run } = project(testContext);
+  writeExtension(root, 'epics', {
+    commands: { epic: 'process.exit(Number(process.argv[2]));', constructor: 'console.log("built");' },
+  });
+
+  for (const status of [0, 2, 7]) {
+    const result = run(['epic', String(status)]);
+
+    assert.equal(result.status, status, result.stderr);
+    assert.equal(result.stdout + result.stderr, '');
+  }
+  assert.equal(run(['constructor']).stdout, 'built\n');
+});
+
+const signalLine = (signal) => `agentrite: the command epic was ended by the signal ${signal}\n`;
+
+test('a command that a signal ended gives one line and status 1', (testContext) => {
+  const { root, run } = project(testContext);
+  writeExtension(root, 'epics', { commands: { epic: "process.kill(process.pid, 'SIGTERM');" } });
+
+  const result = run(['epic']);
+
+  assert.equal(result.status, 1);
+  assert.equal(result.stdout, '');
+  assert.equal(result.stderr, signalLine('SIGTERM'));
+});
+
+// Starts the command `epic`, whose source prints a line once it can be signalled, sends the signal then, to the
+// kit's process alone or to its process group, and gives how the kit's command ended. The extension's command holds
+// the pipes too, so `close` also says that it has ended.
+async function signalled(testContext, source, signal, { group = false } = {}) {
+  const { root } = project(testContext);
+  writeExtension(root, 'epics', { commands: { epic: source } });
+  const child = spawn(process.execPath, [script, 'epic'], { cwd: root, detached: true });
+  testContext.after(() => {
+    try {
+      process.kill(-child.pid, 'SIGKILL');
+    } catch {
+      // The group has ended.
+    }
+  });
+  let stderr = '';
+  child.stderr.on('data', (chunk) => (stderr += chunk));
+  child.stdout.once('data', () => process.kill(group ? -child.pid : child.pid, signal));
+  const status = await new Promise((done) => child.on('close', done));
+  return { status, stderr };
+}
+
+const WAITS = "console.log('ready');\nsetInterval(() => {}, 1000);\n";
+const handles = (signal) => `process.on('${signal}', () => process.exit(3));\n${WAITS}`;
+const TIMEOUT = { timeout: 20000 };
+
+test('a command that handles a SIGINT sent to the process group gives its status', TIMEOUT, async (testContext) => {
+  const result = await signalled(testContext, handles('SIGINT'), 'SIGINT', { group: true });
+
+  assert.deepEqual(result, { status: 3, stderr: '' });
+});
+
+for (const signal of ['SIGTERM', 'SIGHUP']) {
+  test(`${signal} sent to the kit's process alone ends the extension's command`, TIMEOUT, async (testContext) => {
+    const result = await signalled(testContext, WAITS, signal);
+
+    assert.deepEqual(result, { status: 1, stderr: signalLine(signal) });
+  });
+
+  test(`${signal} sent to the kit's process reaches a command that handles it`, TIMEOUT, async (testContext) => {
+    const result = await signalled(testContext, handles(signal), signal);
+
+    assert.deepEqual(result, { status: 3, stderr: '' });
+  });
+}
+
+// Writes a marker in the project's directory, so that a test sees whether the command ran.
+const MARKS = "import { writeFileSync } from 'node:fs';\nwriteFileSync('ran', '');\n";
+
+test('a name of a command of the kit runs the command of the kit', (testContext) => {
+  const { root, run } = project(testContext);
+  writeExtension(root, 'epics', { commands: { units: MARKS } });
+
+  const result = run(['units']);
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(existsSync(join(root, 'ran')), false);
+});
+
+test('a word neither the kit nor an extension has gives the usage and status 2', (testContext) => {
+  const empty = directory(testContext);
+  const bare = spawnSync(process.execPath, [script, 'saga'], { cwd: empty, encoding: 'utf-8' });
+  assert.equal(bare.status, 2);
+  assert.match(bare.stderr, /^unknown command: saga\nusage: /);
+
+  for (const extensions of [{}, { epics: {} }]) {
+    const { root, run } = project(testContext, extensions);
+    writeExtension(root, 'epics', { commands: { epic: NOTHING } });
+
+    const result = run(['saga']);
+
+    assert.equal(result.status, 2, result.stderr);
+    assert.equal(result.stdout, '');
+    assert.equal(result.stderr, bare.stderr);
+  }
+});
+
+test('a word not of the form of a name is answered as without the file, whatever it holds', (testContext) => {
+  const { root, run } = project(testContext);
+  writeFileSync(join(root, 'agentrite.json'), 'not json');
+  const empty = directory(testContext);
+
+  for (const args of [['--help'], ['Epic'], []]) {
+    const expected = spawnSync(process.execPath, [script, ...args], { cwd: empty, encoding: 'utf-8' });
+    const result = run(args);
+
+    assert.equal(result.status, 2, args.join(' '));
+    assert.equal(result.stderr, expected.stderr);
+  }
+
+  const read = run(['epic']);
+  assert.equal(read.status, 1);
+  assert.match(read.stderr, /^agentrite: agentrite\.json is not JSON/);
+});
+
+test('a package that extensions does not name is neither read nor run', (testContext) => {
+  const { root, run } = project(testContext);
+  writeExtension(root, 'epics', { commands: { epic: NOTHING } });
+  writeExtension(root, 'sagas', { commands: { saga: MARKS } });
+  writeExtension(root, 'broken', { manifest: 'not json' });
+
+  assert.equal(run(['saga']).status, 2);
+  const result = run(['epic']);
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.stderr, '');
+  assert.equal(existsSync(join(root, 'ran')), false);
+});
+
+test('an extension at fault refuses the command of a sound one, which does not run', (testContext) => {
+  const { root, run } = project(testContext, { epics: {}, gone: {} });
+  writeExtension(root, 'epics', { commands: { epic: MARKS } });
+
+  const result = run(['epic']);
+
+  assert.equal(result.status, 1);
+  assert.equal(result.stdout, '');
+  assert.match(result.stderr, /^agentrite: gone\b/);
+  assert.equal(existsSync(join(root, 'ran')), false);
+});
+
+test('a subdirectory without an agentrite.json has no command of an extension', (testContext) => {
+  const { root } = project(testContext);
+  writeExtension(root, 'epics', { commands: { epic: MARKS } });
+  const below = join(root, 'below');
+  mkdirSync(below);
+
+  const result = spawnSync(process.execPath, [script, 'epic'], { cwd: below, encoding: 'utf-8' });
+
+  assert.equal(result.status, 2);
+  assert.match(result.stderr, /^unknown command: epic\n/);
+});
+
+test('a package installed in a directory above the project alone is not installed', (testContext) => {
+  const above = directory(testContext);
+  writeExtension(above, 'epics', { commands: { epic: MARKS } });
+  const { run } = project(testContext, { epics: {} }, join(above, 'inner'));
+
+  const result = run(['epic']);
+
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /^agentrite: epics\b.*not installed/);
+});
+
+// R6: an extension at fault stops no other command.
+
+const RECORD = [
+  '---',
+  'kind: task',
+  'status: draft',
+  'timestamp: 2026-10-23T10:00:00Z',
+  '---',
+  '',
+  '# 0010 A task',
+  '',
+  '## Log',
+  '',
+  '- 2026-10-23T10:00:00Z [human] began',
+  '',
+].join('\n');
+
+// A git repository with a draft task committed on `master`, whose settings name `extensions`.
+function repository(testContext, extensions) {
+  const base = directory(testContext);
+  const root = join(base, 'project');
+  mkdirSync(join(base, 'home'), { recursive: true });
+  writeFileSync(join(base, 'home', '.gitconfig'), '[user]\n\tname = Ada\n\temail = ada@example.com\n');
+  mkdirSync(join(root, 'changes', '0010-a-task'), { recursive: true });
+  const { run } = project(testContext, extensions, root);
+  writeFileSync(join(root, '.gitignore'), 'node_modules\n');
+  writeFileSync(join(root, 'changes', '0010-a-task', 'record.md'), RECORD);
+  const environment = withoutGitEnvironmentConfiguration({
+    ...process.env,
+    HOME: join(base, 'home'),
+    GIT_CONFIG_NOSYSTEM: '1',
+  });
+  for (const args of [['init', '--quiet', '-b', 'master'], ['add', '-A'], ['commit', '--quiet', '-m', 'Start']]) {
+    const result = spawnSync('git', args, { cwd: root, encoding: 'utf-8', env: environment });
+    assert.equal(result.status, 0, result.stderr);
+  }
+  return { root, run: (args) => run(args, { env: environment }), environment };
+}
+
+// What a run printed and exited with, without what differs from one project to another.
+function outcome(root, { status, stdout, stderr }) {
+  const normalized = (text) => text.replaceAll(dirname(root), '<base>').replace(/\b[0-9a-f]{7,40}\b/g, '<hash>');
+  return { status, stdout: normalized(stdout), stderr: normalized(stderr) };
+}
+
+test('every other command does with an extension at fault what it does without one', (testContext) => {
+  const projects = [{}, { gone: {} }].map((extensions) => repository(testContext, extensions));
+  const commands = [
+    ['config'],
+    ['init'],
+    ['roles'],
+    ['units'],
+    ['runs'],
+    ['wrap', '--check'],
+    ['log', '0010', '--author', 'human', '--text', 'noted', '--no-commit'],
+    ['log', '0010', '--author', 'human', '--text', 'noted again', '--message', 'Note'],
+    ['approve', '0010'],
+    ['run', 'reviewer', 'claude', '0099'],
+    ['orchestrate', '0099'],
+    ['cancel', '0099', '--reason', 'none'],
+    ['complete', '0099'],
+  ];
+
+  for (const args of commands) {
+    const [sound, faulty] = projects.map(({ root, run }) => outcome(root, run(args)));
+
+    assert.deepEqual(faulty, sound, args.join(' '));
+    assert.notEqual(sound.status, 2, `${args.join(' ')}: ${sound.stderr}`);
+  }
+  const [sound, faulty] = projects.map(({ root, environment }) =>
+    outcome(root, spawnSync(process.execPath, [checkChanges], { cwd: root, encoding: 'utf-8', env: environment })),
+  );
+  assert.deepEqual(faulty, sound);
+});
+
+// R11: a role of an extension.
+
+const ROLE = '---\ndescription: Writes epics.\n---\n\n# Epic writer\n';
+const ROLE_PATH = 'node_modules/epics/roles/epic-writer.md';
+
+test('a role file of an extension that roles names is a role of the project', (testContext) => {
+  const { root, run } = project(testContext);
+  writeExtension(root, 'epics', { files: { 'roles/epic-writer.md': ROLE } });
+  const settings = JSON.parse(readFileSync(join(root, 'agentrite.json'), 'utf-8'));
+  settings.roles = { ...KIT_SETTINGS.roles, 'epic-writer': ROLE_PATH };
+  writeFileSync(join(root, 'agentrite.json'), JSON.stringify(settings));
+  mkdirSync(join(root, 'changes', '0010-a-task'), { recursive: true });
+  writeFileSync(join(root, 'changes', '0010-a-task', 'record.md'), RECORD);
+  spawnSync('git', ['init', '--quiet'], { cwd: root });
+
+  const listed = run(['roles', '--json']);
+  assert.equal(listed.status, 0, listed.stderr);
+  assert.match(listed.stdout, /epic-writer/);
+
+  const refreshed = run(['refresh']);
+  assert.equal(refreshed.status, 0, refreshed.stderr);
+  assert.ok(existsSync(join(root, '.claude', 'agents', 'epic-writer.md')));
+  assert.ok(readFileSync(join(root, '.agentrite', 'instructions.md'), 'utf-8').includes(ROLE_PATH));
+
+  const author = 'Claude Code, anthropic/claude';
+  const logged = run(['log', '0010', '--author', author, '--role', 'epic-writer', '--text', 'wrote', '--no-commit']);
+  assert.equal(logged.status, 0, logged.stderr);
+});
+
+test('a manifest adds no role', (testContext) => {
+  const { root, run } = project(testContext);
+  writeExtension(root, 'epics', {
+    manifest: { roles: { 'epic-writer': 'roles/epic-writer.md' } },
+    files: { 'roles/epic-writer.md': ROLE },
+  });
+
+  assert.equal(run(['refresh']).status, 0);
+  assert.doesNotMatch(run(['roles', '--json']).stdout, /epic-writer/);
+  assert.equal(readdirSync(join(root, '.claude', 'agents')).includes('epic-writer.md'), false);
+});

@@ -1416,6 +1416,32 @@ test(
   },
 );
 
+// Unit 0166, R1
+test('init writes "extensions": {} after roles, with and without --sandbox-only', (testContext) => {
+  for (const args of [['claude'], ['--sandbox-only', 'claude']]) {
+    const { run, read } = project(testContext);
+
+    const result = run('init', ...args);
+
+    assert.equal(result.status, 0, result.stderr);
+    assert.match(read('agentrite.json'), /^ {2}},\n {2}"extensions": \{\},\n {2}"wrapWidth"/m, args.join(' '));
+  }
+});
+
+test('init in a project whose agentrite.json lacks extensions refuses, and writes nothing', (testContext) => {
+  const { base, run } = project(testContext);
+  const settings = kitSettingsText({ defaultBranch: 'main', harnesses: ['claude'], sandbox: false });
+  writeFileSync(join(base, 'agentrite.json'), JSON.stringify({ ...JSON.parse(settings), extensions: undefined }));
+  const before = snapshot(base);
+
+  const result = run('init');
+
+  assert.equal(result.status, 1);
+  assert.equal(result.stdout, '');
+  assert.match(result.stderr, /^agentrite: agentrite\.json: extensions is missing\. .* adds "extensions": \{\}\n$/);
+  assert.deepEqual(snapshot(base), before);
+});
+
 // opencode.json and CLAUDE.md, which load process.md and standards.md
 
 const OPENCODE_WITH_COMMENT = `{\n  // ours\n  "instructions": ["${PROCESS}", "${STANDARDS}"]\n}\n`;

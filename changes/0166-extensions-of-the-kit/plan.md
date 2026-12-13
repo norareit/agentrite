@@ -124,61 +124,61 @@ role files, `process.md` and `standards.md` do not change.
 
 The tests, before the code:
 
-- [ ] In `tests/installed-kit.mjs`, add `extensions` to what is taken from the template into `KIT_SETTINGS`, and let
+- [x] In `tests/installed-kit.mjs`, add `extensions` to what is taken from the template into `KIT_SETTINGS`, and let
   `kitSettingsText` take another `extensions` (R1)
-- [ ] Write `tests/extension-fixture.mjs` with one function that writes a package into `node_modules/<name>` of a root:
+- [x] Write `tests/extension-fixture.mjs` with one function that writes a package into `node_modules/<name>` of a root:
   its `package.json` with the peer dependency, its manifest and its files, each of which a test can replace or leave out
   (R17)
-- [ ] In `tests/agentrite-settings.test.mjs`, give `VALID`, `OBJECT_SENTENCE` and the literal texts the key, and correct
+- [x] In `tests/agentrite-settings.test.mjs`, give `VALID`, `OBJECT_SENTENCE` and the literal texts the key, and correct
   the counts in the titles. Test the key when missing, with `"extensions": {}` in the message, and for each JSON type
   that is no object; the names `epics`, `@scope/epics` and `a.b_c-1` as taken; `Epics`, `../epics`, `@scope`, `a/b`,
   `.bin` and the empty string as refused; a value that is no object as refused; and an object with keys in it as taken
   and given as written. Test that `parseStart` and `parseWrapWidth` take a file without the key, and that the module run
   by itself prints the branch of a project that names an extension that is not installed (R1, R6)
-- [ ] In `tests/agentrite-config.test.mjs` and `tests/agentrite-init.test.mjs`, test that `config` and `init`, with and
+- [x] In `tests/agentrite-config.test.mjs` and `tests/agentrite-init.test.mjs`, test that `config` and `init`, with and
   without `--sandbox-only`, write `"extensions": {}` after `roles`, and that `init` in a project whose file lacks the
   key refuses and writes nothing. Correct the literal ending of `roles` in the test of the default file (R1)
-- [ ] In the new `tests/agentrite-extensions.test.mjs`, test `parseManifest`: the example of R3, no `commands`, an
+- [x] In the new `tests/agentrite-extensions.test.mjs`, test `parseManifest`: the example of R3, no `commands`, an
   unknown key ignored, a text that is not JSON, a value and a `commands` that are no object, the names `Epic`, `epic-`,
   `epic1` and the empty one, and a path that is no string, empty, absolute or leads outside as written, with one that
   goes up and back inside taken (R3)
-- [ ] In the same file, test `readExtensions`: a scoped name, a package and a command's file that are symbolic links;
+- [x] In the same file, test `readExtensions`: a scoped name, a package and a command's file that are symbolic links;
   each fault of R4 alone, with the package, what is wrong and what must be there in its message, the `npm install` for a
   package not installed, and a path that names a directory or nothing; a command with the name of a command of the kit;
   a command of two extensions, with both packages named; and the order: of two at fault the first is named, and a first
   one that clashes with a third is named before a second that is not installed (R2, R4, R5)
-- [ ] In the same file, run the command in a project and test that it hands on the arguments as given, `--help`, `--`,
+- [x] In the same file, run the command in a project and test that it hands on the arguments as given, `--help`, `--`,
   an empty one and one with a space among them, its directory, a variable of the environment and its standard input;
   that standard output and standard error hold what the extension printed and nothing else; that a command named
   `constructor` is run; and that the statuses 0, 2 and 7 are passed on (R7, R8)
-- [ ] In the same file, test signals: a command that ends itself by `SIGTERM` gives the one line and status 1; in a
+- [x] In the same file, test signals: a command that ends itself by `SIGTERM` gives the one line and status 1; in a
   process group of its own that is sent `SIGINT`, a command that handles it and exits 3 gives 3 and no line; and
   `SIGTERM` sent to the kit's process alone ends the extension's command too. Wait for a line the extension prints
   before sending (R8)
-- [ ] In the same file, test what runs no extension: the name of a command of the kit runs the kit's, also when an
+- [x] In the same file, test what runs no extension: the name of a command of the kit runs the kit's, also when an
   extension has it; an unknown word gives the usage and status 2 with `extensions` `{}`, with a sound extension and with
   no `agentrite.json`; `--help`, `Epic` and no word give what they give today in a project whose `agentrite.json` is not
   JSON, where `epic` gives status 1; a package in `node_modules` that `extensions` does not name is not run and its
   faulty manifest is not mentioned; and an extension at fault refuses a sound one's command, which then leaves no trace
   of having run (R2, R5, R9, R10)
-- [ ] In the same file, test that the command run in a subdirectory of the project without an `agentrite.json` gives the
+- [x] In the same file, test that the command run in a subdirectory of the project without an `agentrite.json` gives the
   usage and status 2, and that a package installed only in the `node_modules` of a directory above the project is not
   installed (R2, R14)
-- [ ] In the same file, test that with an extension at fault each other command prints and exits as it does with
+- [x] In the same file, test that with an extension at fault each other command prints and exits as it does with
   `extensions` `{}`: `config`, `init`, `roles`, `units`, `runs`, `wrap --check`, `log`, `approve`, and the change check
   in full, and `run`, `orchestrate`, `cancel` and `complete` up to their refusal of a unit that does not exist, which
   follows the reading of the settings. Compare what `log` and `approve` print apart from the commit's hash (R6)
-- [ ] In the same file, test that a role file of an extension that `roles` names by its path under `node_modules/` is
+- [x] In the same file, test that a role file of an extension that `roles` names by its path under `node_modules/` is
   listed by `roles --json`, gets its wrapper and its line of the list from `refresh`, and is taken by `log --role`, and
   that a manifest with a key `roles` adds no role (R11)
-- [ ] In `tests/agentrite-refresh.test.mjs`, test that `refresh` refuses an extension at fault with status 1 and leaves
+- [x] In `tests/agentrite-refresh.test.mjs`, test that `refresh` refuses an extension at fault with status 1 and leaves
   every file of the project as it was, in a project with the process and in a sandbox-only one, and that with a sound
   extension it prints and writes what it does without one (R5, R6)
-- [ ] In `tests/contracts.test.mjs`, add the test of `C33`: `parseManifest` takes the example under "The manifest" of
+- [x] In `tests/contracts.test.mjs`, add the test of `C33`: `parseManifest` takes the example under "The manifest" of
   `EXTENSIONS.md`, and a command of an extension made for the test gets its arguments and its directory, and its status
   is passed on. Import `scripts/agentrite-extensions.mjs` inside the body of the test, so that the tests of the other
   contracts still run at the commit of the tests (R17)
-- [ ] In `tests/package-documents.test.mjs`, add `EXTENSIONS.md` to the documents the package ships and both new files
+- [x] In `tests/package-documents.test.mjs`, add `EXTENSIONS.md` to the documents the package ships and both new files
   to the expected `files`. In `tests/document-links.test.mjs`, add `EXTENSIONS.md` to `DOCUMENTS` (R15)
 
 The code, with the documents its tests read:
@@ -238,7 +238,7 @@ The other documents:
 
 ## Commit Points
 
-- [ ] The tests. The failures there are of the tests added or changed for the new behavior alone, and every other test
+- [x] The tests. The failures there are of the tests added or changed for the new behavior alone, and every other test
   passes
 - [ ] The code with `EXTENSIONS.md`, `CONTRACTS.md`, `COMMANDS.md`, the template, the root's `agentrite.json` and
   `package.json`. The whole suite passes

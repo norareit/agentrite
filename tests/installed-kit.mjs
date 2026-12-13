@@ -9,7 +9,13 @@ const KIT_ROOT = join(import.meta.dirname, '..');
 
 const TEMPLATE = readFileSync(join(KIT_ROOT, 'templates', 'project', 'agentrite.json'), 'utf-8');
 
-const { standards, orchestrator, roles, wrapWidth: defaultWrapWidth } = parseSettings(TEMPLATE);
+const {
+  standards,
+  orchestrator,
+  roles,
+  extensions: defaultExtensions,
+  wrapWidth: defaultWrapWidth,
+} = parseSettings(TEMPLATE);
 
 // The `standards`, `orchestrator` and `roles` of the default file, which name the kit's own files.
 export const KIT_SETTINGS = { standards, orchestrator, roles };
@@ -22,7 +28,8 @@ export const KIT_ROLES = readRoles(KIT_ROOT, ownRoleFiles).map((role) => ({ ...r
 // The text of an `agentrite.json` with the settings given and the kit's own files. The project has the process
 // unless `process` is given as false, the bell rings unless `bell` is given as false, the local model server is not
 // admitted unless `modelServer` is given as true, and the orchestrator is the kit's default unless `orchestrator` is
-// given, as in the default file. The width of `wrap` is the default file's unless `wrapWidth` is given.
+// given, as in the default file. The project names no extension unless `extensions` is given, and the width of `wrap`
+// is the default file's unless `wrapWidth` is given.
 export function kitSettingsText({
   defaultBranch,
   harnesses,
@@ -31,6 +38,7 @@ export function kitSettingsText({
   bell = true,
   modelServer = false,
   orchestrator = KIT_SETTINGS.orchestrator,
+  extensions = defaultExtensions,
   wrapWidth = defaultWrapWidth,
 }) {
   return settingsText({
@@ -42,6 +50,7 @@ export function kitSettingsText({
     modelServer,
     ...KIT_SETTINGS,
     orchestrator,
+    extensions,
     wrapWidth,
   });
 }

@@ -44,7 +44,7 @@ test(
     assert.equal(result.stderr, '');
     assert.deepEqual(readdirSync(base), ['agentrite.json']);
     assert.equal(readFileSync(join(base, 'agentrite.json'), 'utf-8'), TEMPLATE);
-    assert.ok(TEMPLATE.includes('  },\n  "wrapWidth": 120\n}'));
+    assert.ok(TEMPLATE.includes('  },\n  "extensions": {},\n  "wrapWidth": 120\n}'));
     assert.equal(result.stdout, `wrote agentrite.json\n\n${TEMPLATE}\n${CONFIG_NOTICE}`);
   },
 );
@@ -175,4 +175,13 @@ test('config writes "process": true right after "harnesses"', (testContext) => {
 // Unit 0095, R4, R5
 test('the template holds "process": true right after "harnesses"', () => {
   assert.match(TEMPLATE, /^ {2}"harnesses": \[[^\n]*\],\n {2}"process": true,\n {2}"sandbox": /m);
+});
+
+// Unit 0166, R1
+test('config writes "extensions": {} after roles', (testContext) => {
+  const { base, run } = directory(testContext);
+
+  assert.equal(run('config').status, 0);
+
+  assert.match(readFileSync(join(base, 'agentrite.json'), 'utf-8'), /^ {2}},\n {2}"extensions": \{\},\n/m);
 });

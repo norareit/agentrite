@@ -2,8 +2,13 @@
 // instruction file, the form is read from that text, so that a change of the text fails the test as a change of the
 // code does. Every assertion's message opens with the entry's id, which leads to its entry.
 import assert from 'node:assert/strict';
-import { readdirSync, readFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { test } from 'node:test';
+import { writeExtension } from './extension-fixture.mjs';
+import { installKit, kitSettingsText } from './installed-kit.mjs';
+import { temporaryDirectory } from './temporary-directory.mjs';
 import {
   decisionsRefusal,
   filesOutside,
@@ -112,9 +117,12 @@ function recordWith(/** @type {string[]} */ entries = []) {
  * A test body whose failure always names the entry: an error thrown by the code under test, which says nothing of the
  * contract, is rethrown with the entry's id in front.
  */
-const guarded = (/** @type {string} */ id, /** @type {() => void | Promise<void>} */ body) => async () => {
+/** @typedef {(testContext: import('node:test').TestContext) => void | Promise<void>} Body */
+const guarded = (/** @type {string} */ id, /** @type {Body} */ body) => async (
+  /** @type {import('node:test').TestContext} */ testContext,
+) => {
   try {
-    await body();
+    await body(testContext);
   } catch (error) {
     if (!(error instanceof Error) || error.message.includes('of CONTRACTS.md')) throw error;
     throw new Error(because(id, error.message), { cause: error });
@@ -125,7 +133,7 @@ const guarded = (/** @type {string} */ id, /** @type {() => void | Promise<void>
 const contract = (
   /** @type {string} */ ids,
   /** @type {string} */ title,
-  /** @type {() => void | Promise<void>} */ body,
+  /** @type {Body} */ body,
 ) => test(`${ids}: ${title}`, guarded(ids.split(' ')[0], body));
 
 const instant = '2026-11-22T14:02:11Z';
@@ -951,4 +959,30 @@ contract('C32', 'the line of the session trace and its path are as harness-telem
   for (const word of [path, ...HARNESSES.flatMap(({ session }) => session.variables)]) {
     assert.ok(section.includes(word), because('C32', `the section of log holds ${word}`));
   }
+});
+
+contract('C33', 'the manifest of an extension is as EXTENSIONS.md shows it, and its command is started so', async (t) => {
+  const { parseManifest } = await import('../scripts/agentrite-extensions.mjs');
+  const example = fencedBlocks(read('EXTENSIONS.md')).find(
+    ({ heading, info }) => heading === 'The manifest' && info === 'json',
+  );
+  assert.ok(example, because('C33', 'EXTENSIONS.md holds an example under "The manifest"'));
+  assert.deepEqual(
+    parseManifest(example.content),
+    [{ name: 'epic', path: 'commands/epic.mjs' }],
+    because('C33', 'the reader takes the example'),
+  );
+
+  const project = temporaryDirectory(t, 'agentrite-contracts-');
+  installKit(project);
+  const settings = { defaultBranch: 'main', harnesses: ['claude'], sandbox: false, extensions: { epics: {} } };
+  writeFileSync(join(project, 'agentrite.json'), kitSettingsText(settings));
+  const command = 'console.log(JSON.stringify([process.argv.slice(2), process.cwd()])); process.exit(7);';
+  writeExtension(project, 'epics', { commands: { epic: command } });
+  const script = join(import.meta.dirname, '..', 'scripts', 'agentrite.mjs');
+
+  const result = spawnSync(process.execPath, [script, 'epic', '--help', 'a b'], { cwd: project, encoding: 'utf-8' });
+
+  assert.equal(result.status, 7, because('C33', `the status is passed on: ${result.stderr}`));
+  assert.deepEqual(JSON.parse(result.stdout), [['--help', 'a b'], project], because('C33', 'arguments, directory'));
 });

@@ -3,6 +3,7 @@ import { spawnSync } from 'node:child_process';
 import { mkdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
 import { ROLE_NAMES } from '../scripts/agentrite-roles.mjs';
 import { HARNESS_NAMES } from '../scripts/agentrite-harness.mjs';
 import {
@@ -20,7 +21,7 @@ import { temporaryDirectory } from './temporary-directory.mjs';
 const TEMPLATE = readFileSync(new URL('../templates/project/agentrite.json', import.meta.url), 'utf-8');
 const OBJECT_SENTENCE =
   'The file must hold a JSON object with the keys defaultBranch, harnesses, process, sandbox, bell, modelServer, ' +
-  'standards, orchestrator and roles';
+  'standards, orchestrator, roles and extensions';
 const NO_FILE = 'the project has no agentrite.json. Run: npx agentrite config, which writes one';
 
 const VALID = {
@@ -38,6 +39,7 @@ const VALID = {
     implementer: 'rules/implementer.md',
     reviewer: 'rules/reviewer.md',
   },
+  extensions: {},
   wrapWidth: 120,
 };
 
@@ -72,7 +74,7 @@ test('the file is named agentrite.json', () => {
 
 // R1, R3
 
-test('a valid file gives the ten settings', () => {
+test('a valid file gives the eleven settings', () => {
   assert.deepEqual(parseSettings(textOf(VALID)), VALID);
   const both = { ...VALID, defaultBranch: 'master', harnesses: ['claude', 'opencode'], sandbox: true };
   assert.deepEqual(parseSettings(textOf(both)), both);
@@ -106,7 +108,7 @@ test('a harness named more than once is there once, and the list keeps the order
   assert.deepEqual(settings.harnesses, ['opencode', 'claude']);
 });
 
-test('a key the kit does not know is ignored, beside the nine', () => {
+test('a key the kit does not know is ignored, beside the ten', () => {
   assert.deepEqual(parseSettings(textOf({ ...VALID, baseBranch: 'develop', $schema: 5 })), VALID);
 });
 
@@ -161,11 +163,17 @@ const ROLES_OBJECT_MUST =
 const ROLES_MUST_HOLD =
   'It must hold the roles specifier, planner, implementer and reviewer, each with the path of its file, ' +
   "and may hold roles of the project's own besides";
+const EXTENSIONS_MUST =
+  'It must hold an object from the name of the npm package of each extension to an object. ' +
+  'A project without an extension adds "extensions": {}';
+const PACKAGE_NAME_FORM =
+  'It must be of the form name or @scope/name, in lowercase letters, digits, dots, underscores and hyphens, ' +
+  'each part opening with a letter or a digit';
 const NAME_FORM =
   "A role's name is one or more words of the lowercase letters a to z, joined by single hyphens, as security-reviewer";
 const OWN_AGENT_REFUSAL = 'A role cannot have the name of an agent of a harness the kit writes wrappers for';
 
-test('each of the nine keys, when missing, is named as missing, with what it must hold', () => {
+test('each of the ten keys, when missing, is named as missing, with what it must hold', () => {
   for (const [key, must] of [
     ['defaultBranch', BRANCH_MUST],
     ['harnesses', HARNESSES_MUST],
@@ -176,6 +184,7 @@ test('each of the nine keys, when missing, is named as missing, with what it mus
     ['standards', PATH_MUST],
     ['orchestrator', ORCHESTRATOR_MUST],
     ['roles', ROLES_OBJECT_MUST],
+    ['extensions', EXTENSIONS_MUST],
   ]) {
     assert.throws(() => parseSettings(textOf(withKey(key, undefined))), {
       message: `agentrite.json: ${key} is missing. ${must}`,
@@ -455,6 +464,60 @@ test('the roles are judged in the order specifier, planner, implementer, reviewe
   assert.throws(() => parseSettings(textOf(both)), { message: `agentrite.json: roles.planner is "". ${PATH_MUST}` });
 });
 
+// 0166 R1, R6: extensions.
+
+test('an extensions that is no JSON object is named with what it holds', () => {
+  for (const value of [[], ['epics'], 'epics', null, 5, true]) {
+    assert.throws(
+      () => parseSettings(textOf(withKey('extensions', value))),
+      { message: `agentrite.json: extensions is ${JSON.stringify(value)}. ${EXTENSIONS_MUST}` },
+      JSON.stringify(value),
+    );
+  }
+});
+
+test('the names of packages are taken as extensions, with what their objects hold as written', () => {
+  const extensions = { epics: {}, '@scope/epics': { grant: ['a'] }, 'a.b_c-1': { nested: { x: 1 } } };
+  assert.deepEqual(parseSettings(textOf(withKey('extensions', extensions))).extensions, extensions);
+});
+
+test('a name of an extension that is not the name of a package is refused with the form', () => {
+  for (const name of ['Epics', '../epics', '@scope', 'a/b', '.bin', '']) {
+    assert.throws(() => parseSettings(textOf(withKey('extensions', { epics: {}, [name]: {} }))), {
+      message:
+        `agentrite.json: extensions holds ${JSON.stringify(name)}, which is not the name of an npm package. ` +
+        PACKAGE_NAME_FORM,
+    });
+  }
+});
+
+test('a value of an extension that is no object is refused with the name', () => {
+  for (const value of [[], 'yes', null, 5, true]) {
+    assert.throws(() => parseSettings(textOf(withKey('extensions', { '@scope/epics': value }))), {
+      message:
+        `agentrite.json: extensions["@scope/epics"] is ${JSON.stringify(value)}. It must hold an object, as {}`,
+    });
+  }
+});
+
+test('a start and wrap take a file without extensions', () => {
+  const text = textOf(withKey('extensions', undefined));
+  assert.equal(parseStart(text).bell, true);
+  assert.equal(parseWrapWidth(text), 120);
+});
+
+test('the module run by itself prints the branch of a project whose extension is not installed', (testContext) => {
+  const base = temporaryDirectory(testContext, 'agentrite-settings-');
+  writeFileSync(join(base, 'agentrite.json'), settingsText({ ...VALID, extensions: { epics: {} } }));
+  writePathsOf(base, VALID);
+  const script = fileURLToPath(new URL('../scripts/agentrite-settings.mjs', import.meta.url));
+
+  const result = spawnSync(process.execPath, [script, base], { encoding: 'utf-8' });
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.stdout, 'main\n');
+});
+
 // R2, R9
 
 const ROLES_TEXT = [
@@ -464,14 +527,16 @@ const ROLES_TEXT = [
   '    "implementer": "rules/implementer.md",',
   '    "reviewer": "rules/reviewer.md"',
   '  },',
+  '  "extensions": {},',
   '  "wrapWidth": 120',
 ];
 
-test('settingsText writes the ten keys in order, indented by two spaces, the list on one line', () => {
+test('settingsText writes the eleven keys in order, indented by two spaces, the list on one line', () => {
   const { roles, standards } = VALID;
   assert.equal(
     settingsText({
       roles,
+      extensions: {},
       orchestrator: false,
       standards,
       modelServer: true,
@@ -556,6 +621,7 @@ test('the template is the default file, and settingsText of its own values is th
       '    "review-merger": "node_modules/agentrite/roles/review-merger.md",',
       '    "spec-reviewer": "node_modules/agentrite/roles/spec-reviewer.md"',
       '  },',
+      '  "extensions": {},',
       '  "wrapWidth": 120',
       '}',
       '',

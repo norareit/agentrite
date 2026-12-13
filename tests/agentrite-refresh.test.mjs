@@ -31,6 +31,7 @@ import { refreshedWrapper } from '../scripts/agentrite-roles.mjs';
 import { fillTemplate } from '../scripts/agentrite.mjs';
 import { withoutGitEnvironmentConfiguration } from './git-environment.mjs';
 import { installKit, KIT_ROLES, KIT_SETTINGS, kitSettingsText } from './installed-kit.mjs';
+import { writeExtension } from './extension-fixture.mjs';
 import { temporaryDirectory } from './temporary-directory.mjs';
 
 const CLAUDE_READERS = ['Claude Code'];
@@ -1878,3 +1879,49 @@ test('refresh of the five other harnesses writes nothing in .github', (context) 
   assert.equal(result.status, 0, result.stderr);
   assert.equal(exists(join(base, '.github')), false);
 });
+
+// Unit 0166, R5, R6: refresh judges the extensions before it writes anything.
+
+function namingEpics(processToo) {
+  return kitSettingsText({
+    defaultBranch: 'master',
+    harnesses: ['claude'],
+    sandbox: true,
+    process: processToo,
+    orchestrator: false,
+    extensions: { epics: {} },
+  });
+}
+
+for (const processToo of [true, false]) {
+  const kind = processToo ? 'a project with the process' : 'a sandbox-only project';
+
+  test(`refresh refuses an extension at fault in ${kind}, and leaves every file as it was`, (testContext) => {
+    const { base, run, write } = repositoryProject(testContext);
+    write('agentrite.json', namingEpics(processToo));
+    write('sandbox.sh', 'an old shim\n');
+    const before = snapshot(base);
+
+    const result = run('refresh');
+
+    assert.equal(result.status, 1);
+    assert.equal(result.stdout, '');
+    assert.match(result.stderr, /^agentrite: epics\b.*not installed.*npm install --save-dev epics/);
+    assert.deepEqual(snapshot(base), before);
+    assert.equal(exists(join(base, HOOK)), false);
+  });
+
+  test(`refresh prints and writes in ${kind} with a sound extension what it does without one`, (testContext) => {
+    const results = [namingEpics(processToo), namingEpics(processToo).replace('{"epics":{}}', '{}')].map((text) => {
+      const { base, run, write } = repositoryProject(testContext);
+      writeExtension(base, 'epics', { commands: { epic: '' } });
+      write('agentrite.json', text);
+      const { status, stdout, stderr } = run('refresh');
+      return { status, stdout, stderr, files: snapshot(base).filter(([path]) => !path.startsWith('.git')
+        && path !== 'agentrite.json') };
+    });
+
+    assert.equal(results[0].status, 0, results[0].stderr);
+    assert.deepEqual(results[0], results[1]);
+  });
+}

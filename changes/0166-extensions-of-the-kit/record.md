@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: approved
+status: in-progress
 timestamp: 2026-12-13T12:32:22Z
 ---
 
@@ -67,5 +67,7 @@ timestamp: 2026-12-13T12:32:22Z
   for it. One reading of R8 is built: the kit waits for an extension's command through `SIGINT` and passes `SIGTERM` and
   `SIGHUP` on, since its status could not be passed on otherwise. BTR1, BTR3 and BTR4 are not decided and are not in the
   plan. The status stays `approved`
+- 2026-12-13T15:00:04Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, began the work. The status is
+  `in-progress`
 
 ## Amendments

@@ -18,6 +18,7 @@ const DOCUMENTS = [
   'SANDBOX.md',
   'HARNESSES.md',
   'CONTRIBUTING.md',
+  'EXTENSIONS.md',
 ];
 
 test('a heading is anchored as GitHub anchors it', () => {
