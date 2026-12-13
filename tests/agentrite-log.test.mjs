@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, readFileSync, realpathSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { installKit, kitSettingsText } from './installed-kit.mjs';
@@ -655,27 +655,85 @@ for (const [name, prepare, variables] of [
   });
 }
 
-test('a line after a fragment that a short write left stands on a line of its own', (context) => {
+test('a line after a fragment in the trace stands on a line of its own', (context) => {
   const given = fixture(context);
   const home = join(given.base, 'home');
-  // Under a file size limit of 1024 bytes, 100 of which are free, only a part of the line can be written.
-  const filled = `${'x'.repeat(923)}\n`;
-  write(home, TRACE, filled);
-  const env = { ...environment(given.base), ...SESSION };
-  const limited = ['-c', 'ulimit -f 1; exec "$0" "$@"', process.execPath, script, 'log', ...ENTRY_ARGS, '--no-commit'];
-  const short = spawnSync('bash', limited, { cwd: given.project, encoding: 'utf-8', env });
-  assert.equal(short.status, 0, short.stderr);
-  const fragment = traceOf(home).slice(filled.length);
-  assert.equal(fragment.length, 100);
+  write(home, TRACE, '{"version":1,"time":');
 
   const result = logWith(given, SESSION, ...ENTRY_ARGS, '--no-commit');
 
   assert.equal(result.status, 0, result.stderr);
-  const [kept, left, line, end] = traceOf(home).split('\n');
-  assert.equal(`${kept}\n`, filled);
-  assert.equal(left, fragment);
+  const [fragment, line, end] = traceOf(home).split('\n');
+  assert.equal(fragment, '{"version":1,"time":');
   assert.equal(JSON.parse(line).session, 'a1-b2');
   assert.equal(end, '');
+});
+
+// Linux writes up to the limit of a file's size, so the write is cut short. A host that refuses the whole write leaves
+// the trace as it was too.
+test('a line that can be written only in part leaves no part of it in the trace', (context) => {
+  const given = fixture(context);
+  const home = join(given.base, 'home');
+  // Under a file size limit of 1024 bytes, 100 of which are free.
+  const filled = `${'x'.repeat(923)}\n`;
+  write(home, TRACE, filled);
+  const env = { ...environment(given.base), ...SESSION };
+  const limited = ['-c', 'ulimit -f 1; exec "$0" "$@"', process.execPath, script, 'log', ...ENTRY_ARGS, '--no-commit'];
+
+  const result = spawnSync('bash', limited, { cwd: given.project, encoding: 'utf-8', env });
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(traceOf(home), filled);
+});
+
+// What a run holds while it appends, so that no other run appends between what it reads and writes.
+const TRACE_LOCK = `${TRACE}.lock`;
+
+test('log appends no line while another run holds the lock of the trace, and appends it after', async (context) => {
+  const given = fixture(context);
+  const home = join(given.base, 'home');
+  write(home, TRACE_LOCK, 'another run\n');
+  const env = { ...environment(given.base), ...SESSION };
+  const args = [script, 'log', ...ENTRY_ARGS, '--no-commit'];
+  const child = spawn(process.execPath, args, { cwd: given.project, env });
+  const ended = new Promise((done) => child.on('close', done));
+  await new Promise((done) => setTimeout(done, 700));
+  assert.equal(child.exitCode, null);
+  assert.equal(existsSync(join(home, TRACE)), false);
+
+  rmSync(join(home, TRACE_LOCK));
+
+  assert.equal(await ended, 0);
+  assert.equal(traceOf(home).split('\n').length, 2);
+  assert.equal(existsSync(join(home, TRACE_LOCK)), false);
+});
+
+test('log removes a lock of the trace that a run which was killed left', (context) => {
+  const given = fixture(context);
+  const home = join(given.base, 'home');
+  write(home, TRACE_LOCK, 'a run that was killed\n');
+  const anHourAgo = new Date(Date.now() - 3_600_000);
+  utimesSync(join(home, TRACE_LOCK), anHourAgo, anHourAgo);
+
+  const result = logWith(given, SESSION, ...ENTRY_ARGS, '--no-commit');
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(traceOf(home).split('\n').length, 2);
+  assert.equal(existsSync(join(home, TRACE_LOCK)), false);
+});
+
+// Root reads a file whatever its mode says.
+test('log appends to a trace that it may not read', { skip: process.getuid() === 0 }, (context) => {
+  const given = fixture(context);
+  const home = join(given.base, 'home');
+  write(home, TRACE, '');
+  chmodSync(join(home, TRACE), 0o200);
+
+  const result = logWith(given, SESSION, ...ENTRY_ARGS, '--no-commit');
+
+  chmodSync(join(home, TRACE), 0o600);
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(JSON.parse(traceOf(home)).session, 'a1-b2');
 });
 
 test('a named pipe where the trace should be keeps log from neither ending nor releasing its lock', (context) => {
