@@ -1,6 +1,6 @@
 ---
 kind: task
-status: draft
+status: approved
 timestamp: 2026-12-13T12:47:38Z
 ---
 
@@ -92,5 +92,6 @@ Decided in writing the record:
 - 2026-12-13T13:16:09Z [Claude Code, anthropic/claude-fable-5-2] as the specifier, named the alias `agrt` in the place
   of `agr`, on the human's decision, since `agr` is a function of the plugin `aws` of Oh My Zsh and an alias of its
   plugin `ubuntu`. No plugin of Oh My Zsh on this machine defines `agrt`. The status is `draft`
+- 2026-12-13T13:16:28Z [human] approved the record. The status is `approved`
 
 ## Amendments
