@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: draft
+status: approved
 timestamp: 2026-12-13T01:30:12Z
 ---
 
@@ -45,5 +45,6 @@ timestamp: 2026-12-13T01:30:12Z
   review of `24d22739`, by the human's decision to take both findings. `F6`: fixed, the limitation now excepts a session
   that `run` continues from another unit or role. `F7`: fixed, the projects that share a log directory are those with
   the same root name and data directory. The spec holds 1,655 words. The status is `draft`
+- 2026-12-13T13:04:54Z [human] approved the spec. The status is `approved`
 
 ## Amendments
