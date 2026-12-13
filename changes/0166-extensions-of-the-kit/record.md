@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: draft
+status: approved
 timestamp: 2026-12-13T12:32:22Z
 ---
 
@@ -61,5 +61,6 @@ timestamp: 2026-12-13T12:32:22Z
   human's decision: the limitation of a missing role file names the commands that read the whole file, and says that
   `wrap` and a start of `./sandbox.sh` that cuts no branch are not stopped. The spec holds 3,277 words. The human has
   not decided BTR1, BTR3 and BTR4. The status is `draft`
+- 2026-12-13T14:27:21Z [human] approved the spec. The status is `approved`
 
 ## Amendments
