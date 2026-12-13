@@ -1053,7 +1053,7 @@ test('wrapWidth holds the value for a whole number of 100 or more', () => {
 test('wrapWidth is refused when it is missing, naming the file and the key, with the line to add', () => {
   const message =
     'agentrite.json: wrapWidth is missing. It must hold a whole number of 100 or more, the width Markdown is ' +
-    'wrapped at. Add the line "wrapWidth": 120.';
+    'wrapped at. Add the line "wrapWidth": 120';
   assert.throws(() => parseWrapWidth(textOf(withKey('wrapWidth', undefined))), { message });
   assert.throws(() => parseSettings(textOf(withKey('wrapWidth', undefined))), { message });
   assert.throws(() => parseWrapWidth('{}'), { message });

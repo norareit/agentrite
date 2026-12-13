@@ -103,7 +103,7 @@ test('a commit is refused when agentrite.json lacks wrapWidth, with a file to wr
   const withoutFile = git(['commit', '--quiet', '--message', 'Remove wrapWidth']);
   assert.equal(withoutFile.status, 1);
   assert.match(`${withoutFile.stdout}${withoutFile.stderr}`, /wrapWidth is missing/);
-  assert.match(`${withoutFile.stdout}${withoutFile.stderr}`, /Add the line "wrapWidth": 120\./);
+  assert.match(`${withoutFile.stdout}${withoutFile.stderr}`, /Add the line "wrapWidth": 120/);
 
   stage('notes.md', TOO_LONG);
   const withFile = git(['commit', '--quiet', '--message', 'Remove wrapWidth and add notes']);

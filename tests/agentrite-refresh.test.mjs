@@ -1810,7 +1810,7 @@ test('an agentrite.json without wrapWidth is refused by refresh, with the line t
   assert.equal(result.status, 1);
   assert.equal(result.stdout, '');
   assert.match(result.stderr, /^agentrite: agentrite\.json: wrapWidth is missing\. /);
-  assert.match(result.stderr, /Add the line "wrapWidth": 120\.\n$/);
+  assert.match(result.stderr, /Add the line "wrapWidth": 120\n$/);
   assert.equal(read('agentrite.json'), text);
 });
 

@@ -74,9 +74,10 @@ const HARNESS_LIST = joined(QUOTED_HARNESSES);
 
 /**
  * The keys of the file, in the order they are written and judged in, each with whether a value is one it may hold
- * and with what it must hold, as a message says it.
+ * and with what it must hold, as a message says it. A key whose message gives a line to add when it is missing,
+ * for a project set up before it was required, holds `whenMissing`.
  *
- * @type {{ name: keyof Settings, holds: (value: unknown) => boolean, must: string }[]}
+ * @type {{ name: keyof Settings, holds: (value: unknown) => boolean, must: string, whenMissing?: string }[]}
  */
 const KEYS = [
   {
@@ -118,13 +119,9 @@ const KEYS = [
     name: 'wrapWidth',
     holds: (/** @type {unknown} */ value) => Number.isInteger(value) && /** @type {number} */ (value) >= 100,
     must: 'a whole number of 100 or more, the width Markdown is wrapped at',
+    whenMissing: '. Add the line "wrapWidth": 120',
   },
 ];
-
-const WRAP_WIDTH_KEY = /** @type {(typeof KEYS)[number]} */ (KEYS.find((key) => key.name === 'wrapWidth'));
-
-// Only this key's message, for a project set up before it was required, gives the line to add.
-const WRAP_WIDTH_LINE_TO_ADD = '. Add the line "wrapWidth": 120.';
 
 const ROLES_MUST_HOLD =
   `It must hold the roles ${ROLE_LIST}, each with the path of its file, ` +
@@ -197,9 +194,9 @@ export function parseSettings(text) {
 
 /**
  * Throws, naming the key, what it holds or that it is missing, and what it must hold, for a key of `values` that
- * holds no value it may hold. It is the one wording of a key at fault, for the whole file and for a start's keys. For
- * `wrapWidth` missing, which a project set up before it was required meets at the update, the message also gives the
- * line to add.
+ * holds no value it may hold. It is the one wording of a key at fault, for the whole file and for a start's keys. A
+ * key missing whose `whenMissing` is given adds it to the message, as for `wrapWidth`, which a project set up before
+ * it was required meets at the update.
  *
  * @param {Record<string, unknown>} values
  * @param {(typeof KEYS)[number]} key
@@ -208,7 +205,7 @@ function checkKey(values, key) {
   const value = Object.hasOwn(values, key.name) ? values[key.name] : undefined;
   if (key.holds(value)) return;
   const found = value === undefined ? 'missing' : JSON.stringify(value);
-  const line = value === undefined && key.name === 'wrapWidth' ? WRAP_WIDTH_LINE_TO_ADD : '';
+  const line = value === undefined ? (key.whenMissing ?? '') : '';
   throw new Error(`${SETTINGS_FILE}: ${key.name} is ${found}. It must hold ${key.must}${line}`);
 }
 
@@ -225,6 +222,8 @@ const BELL_KEY = keyNamed('bell');
 const MODEL_SERVER_KEY = keyNamed('modelServer');
 
 const HARNESSES_KEY = keyNamed('harnesses');
+
+const WRAP_WIDTH_KEY = keyNamed('wrapWidth');
 
 const BELL_MUST_HOLD = `It must hold ${BELL_KEY.must}`;
 
