@@ -26,5 +26,13 @@ timestamp: 2026-12-13T21:14:52Z
   spec names the test and no longer its file's path. No requirement changed in what it asks. The human has not decided
   BTR1. The spec went from 758 to 857 words. The status stays `draft`
 - 2026-12-13T21:23:35Z [human] approved the spec. The status is `approved`
+- 2026-12-13T21:24:49Z [Claude Code, anthropic/claude-opus-5-5] as the planner, found that the fix needs no plan: it is
+  a regression test of its own file under `tests/`, committed first and failing, and then a home for the one test in
+  `tests/agentrite-extensions.test.mjs`. It changes no document, snapshot or contract. Checked against the tree at
+  `02bfb9f9`, where that file run alone with an empty home wrote the one line of the root cause. The regression test
+  starts `node --test` on that file, so it removes `NODE_TEST_CONTEXT` from the environment, as
+  `tests/sandbox-git-environment.test.mjs` does, and it gives the run the session of exactly one harness, also when it
+  is itself run inside a session, since `log` writes no line with two and the test would then pass without checking
+  anything. The status stays `approved`
 
 ## Amendments
