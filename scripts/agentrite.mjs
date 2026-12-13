@@ -1731,57 +1731,9 @@ function commitEntryAlone(root, { recordFile, indexPath, entry, message }, worki
 }
 
 /**
- * How long a run waits for the lock of the trace. A run holds it only while it appends one line, so a lock that is at
- * least this old was left by a run that was killed.
- */
-const TRACE_LOCK_MILLISECONDS = 2_000;
-
-/**
- * Takes the lock of the trace at `path` and returns the function that gives it back. The lock of the records does not
- * serve here: it is one per working tree, and a home has one trace for them all.
- *
- * @param {string} path
- * @returns {() => void}
- */
-function takeTraceLock(path) {
-  try {
-    return takeLock(path, { waitMilliseconds: TRACE_LOCK_MILLISECONDS });
-  } catch (error) {
-    const held = lstatSync(path, { throwIfNoEntry: false });
-    if (held === undefined || Date.now() - held.mtimeMs < TRACE_LOCK_MILLISECONDS) throw error;
-    rmSync(path, { force: true });
-    return takeLock(path, { waitMilliseconds: TRACE_LOCK_MILLISECONDS });
-  }
-}
-
-/**
- * Whether the file ends in part of a line, as a run that was killed while it wrote leaves it. A file that may only be
- * written to is taken to end in a whole one, since it must still get its line.
- *
- * @param {string} file
- * @param {number} size
- */
-function endsInPartOfLine(file, size) {
-  if (size === 0) return false;
-  let descriptor;
-  try {
-    descriptor = openSync(file, constants.O_RDONLY | constants.O_NONBLOCK);
-  } catch (error) {
-    if (/** @type {NodeJS.ErrnoException} */ (error).code === 'EACCES') return false;
-    throw error;
-  }
-  try {
-    const last = Buffer.alloc(1);
-    return readSync(descriptor, last, 0, 1, size - 1) === 1 && last.toString() !== '\n';
-  } finally {
-    closeSync(descriptor);
-  }
-}
-
-/**
  * Appends the line to the regular file at `file`, and does nothing where something else is there. It is opened without
- * waiting, so that a named pipe there cannot hold the command and its lock. A write cut short, as on a full disk, is
- * taken out again. The caller holds the lock of the trace, without which that could take out another run's line.
+ * waiting, so that a named pipe there cannot hold the command and its lock, and to be written alone, so that a file
+ * that may not be read gets its line.
  *
  * @param {string} file
  * @param {string} line which ends with a line feed
@@ -1789,10 +1741,9 @@ function endsInPartOfLine(file, size) {
 function appendLine(file, line) {
   const descriptor = openSync(file, constants.O_WRONLY | constants.O_APPEND | constants.O_CREAT | constants.O_NONBLOCK);
   try {
-    const stats = fstatSync(descriptor);
-    if (!stats.isFile()) return;
-    const bytes = Buffer.from(endsInPartOfLine(file, stats.size) ? `\n${line}` : line);
-    if (writeSync(descriptor, bytes) < bytes.length) ftruncateSync(descriptor, stats.size);
+    if (!fstatSync(descriptor).isFile()) return;
+    // One write of the whole line in append mode, so that two runs at once do not mix theirs.
+    writeSync(descriptor, Buffer.from(line));
   } finally {
     closeSync(descriptor);
   }
@@ -1814,12 +1765,7 @@ function appendToSessionTrace(entry) {
     if (!isAbsolute(home)) return;
     const file = sessionTraceFile(home);
     mkdirSync(dirname(file), { recursive: true });
-    const release = takeTraceLock(`${file}.lock`);
-    try {
-      appendLine(file, sessionTraceLine({ ...entry, ...found }));
-    } finally {
-      release();
-    }
+    appendLine(file, sessionTraceLine({ ...entry, ...found }));
   } catch {
     // Not reported, as said above.
   }
