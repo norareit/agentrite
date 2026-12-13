@@ -189,6 +189,60 @@ test('readExtensions sees a command of an extension that is at fault for another
   assert.throws(() => readExtensions(root, ['epics', 'sagas'], KIT_COMMANDS), /^Error: epics\b.*sagas/);
 });
 
+test('a path of a manifest that goes on after a file names no file', (testContext) => {
+  const root = directory(testContext);
+  for (const path of ['commands/epic.mjs/', 'commands/epic.mjs/.']) {
+    writeExtension(root, 'epics', { commands: { epic: NOTHING }, manifest: { commands: { epic: path } } });
+
+    assert.throws(() => readExtensions(root, ['epics'], KIT_COMMANDS), /there is no file/, path);
+  }
+});
+
+// A package whose manifest goes up from `link`, a link into `sub/deep`, so that the path leads to `sub` when the link
+// is followed, and to the package's root when `link/..` is taken away from it as written.
+function throughLink(root, files) {
+  const made = writeExtension(root, 'epics', {
+    manifest: { commands: { epic: 'link/../entry.mjs' } },
+    files: { 'sub/deep/keep': '', ...files },
+  });
+  symlinkSync(join('sub', 'deep'), join(made, 'link'));
+  return made;
+}
+
+test('a path of a manifest is followed through its links, to the file that is checked and run', (testContext) => {
+  const { root, run } = project(testContext);
+  const made = throughLink(root, { 'entry.mjs': "console.log('root');", 'sub/entry.mjs': "console.log('sub');" });
+
+  assert.equal(readExtensions(root, ['epics'], KIT_COMMANDS)[0].file, join(made, 'sub', 'entry.mjs'));
+  assert.equal(run(['epic']).stdout, 'sub\n');
+});
+
+test('a path that names a file only when its links are not followed names no file', (testContext) => {
+  const root = directory(testContext);
+  throughLink(root, { 'entry.mjs': NOTHING });
+
+  assert.throws(() => readExtensions(root, ['epics'], KIT_COMMANDS), /there is no file/);
+});
+
+test('a command of an extension with another entry at fault still clashes', (testContext) => {
+  const root = directory(testContext);
+  writeExtension(root, 'epics', { commands: { epic: NOTHING } });
+  for (const commands of [
+    { epic: 'commands/epic.mjs', bad: '../else.mjs' },
+    { bad: '../else.mjs', epic: 'commands/epic.mjs' },
+    { Bad: 'commands/epic.mjs', epic: 'commands/epic.mjs' },
+    { epic: '../epic.mjs' },
+  ]) {
+    writeExtension(root, 'other', { commands: { epic: NOTHING }, manifest: { commands } });
+
+    assert.throws(
+      () => readExtensions(root, ['epics', 'gone', 'other'], KIT_COMMANDS),
+      /^Error: epics\b.*command epic, which other has/,
+      JSON.stringify(commands),
+    );
+  }
+});
+
 // The command in a project: R5 to R10, R14.
 
 // A project with the kit installed and its `agentrite.json`, which names `extensions`, and `run`, which runs the
@@ -253,10 +307,13 @@ test('a command that a signal ended gives one line and status 1', (testContext) 
 // Starts the command `epic`, whose source prints a line once it can be signalled, sends the signal then, to the
 // kit's process alone or to its process group, and gives how the kit's command ended. The extension's command holds
 // the pipes too, so `close` also says that it has ended.
-async function signalled(testContext, source, signal, { group = false } = {}) {
+async function signalled(testContext, source, signal, { group = false, linked = false } = {}) {
   const { root } = project(testContext);
   writeExtension(root, 'epics', { commands: { epic: source } });
-  const child = spawn(process.execPath, [script, 'epic'], { cwd: root, detached: true });
+  // A link to the kit's command, as npm makes the one in `node_modules/.bin`, run without npm.
+  const executable = linked ? join(root, 'node_modules', 'agentrite-bin') : script;
+  if (linked) symlinkSync(script, executable);
+  const child = spawn(process.execPath, [executable, 'epic'], { cwd: root, detached: true });
   testContext.after(() => {
     try {
       process.kill(-child.pid, 'SIGKILL');
@@ -277,6 +334,12 @@ const TIMEOUT = { timeout: 20000 };
 
 test('a command that handles a SIGINT sent to the process group gives its status', TIMEOUT, async (testContext) => {
   const result = await signalled(testContext, handles('SIGINT'), 'SIGINT', { group: true });
+
+  assert.deepEqual(result, { status: 3, stderr: '' });
+});
+
+test("the status passes through a link to the kit's command under SIGINT", TIMEOUT, async (testContext) => {
+  const result = await signalled(testContext, handles('SIGINT'), 'SIGINT', { group: true, linked: true });
 
   assert.deepEqual(result, { status: 3, stderr: '' });
 });
@@ -393,6 +456,32 @@ test('a package installed in a directory above the project alone is not installe
   assert.match(result.stderr, /^agentrite: epics\b.*not installed/);
 });
 
+test('a command of an extension with the name of any command of the kit is refused', (testContext) => {
+  const { root, run } = project(testContext);
+  writeExtension(root, 'epics', { commands: { orchestrate: MARKS, epic: MARKS } });
+
+  for (const word of ['epic', 'refresh']) {
+    const result = run([word]);
+
+    assert.equal(result.status, 1, word);
+    assert.match(result.stderr, /^agentrite: epics\b.*orchestrate, which is a command of the kit/);
+  }
+  assert.equal(existsSync(join(root, 'ran')), false);
+});
+
+test('a command that cannot be started gives the reason and status 1', (testContext) => {
+  const { root, run } = project(testContext);
+  writeExtension(root, 'epics', { commands: { epic: NOTHING } });
+  // The kit starts a command with the Node.js it runs on, which is named as one that is not there.
+  const preload = "data:text/javascript,process.execPath='/nowhere/node'";
+
+  const result = run(['epic'], { env: { ...process.env, NODE_OPTIONS: `--import=${preload}` }, timeout: 20000 });
+
+  assert.equal(result.status, 1, result.stderr);
+  assert.equal(result.stdout, '');
+  assert.equal(result.stderr, 'agentrite: spawn /nowhere/node ENOENT\n');
+});
+
 // R6: an extension at fault stops no other command.
 
 const RECORD = [
@@ -418,6 +507,10 @@ function repository(testContext, extensions) {
   writeFileSync(join(base, 'home', '.gitconfig'), '[user]\n\tname = Ada\n\temail = ada@example.com\n');
   mkdirSync(join(root, 'changes', '0010-a-task'), { recursive: true });
   const { run } = project(testContext, extensions, root);
+  // The harnesses of the kit's default definition, which `orchestrate` asks of the settings.
+  const settings = { defaultBranch: 'master', harnesses: ['claude', 'opencode'], sandbox: false, extensions };
+  writeFileSync(join(root, 'agentrite.json'), kitSettingsText(settings));
+  writeFileSync(join(root, 'package.json'), '{ "name": "my-app", "version": "1.0.0" }\n');
   writeFileSync(join(root, '.gitignore'), 'node_modules\n');
   writeFileSync(join(root, 'changes', '0010-a-task', 'record.md'), RECORD);
   const environment = withoutGitEnvironmentConfiguration({
@@ -440,27 +533,30 @@ function outcome(root, { status, stdout, stderr }) {
 
 test('every other command does with an extension at fault what it does without one', (testContext) => {
   const projects = [{}, { gone: {} }].map((extensions) => repository(testContext, extensions));
+  // Each command with the status it is to end with, in an order that leaves the record committed for `approve`, and
+  // that commits before `init` writes the hooks, which need more of the kit than the fixture installs.
   const commands = [
-    ['config'],
-    ['init'],
-    ['roles'],
-    ['units'],
-    ['runs'],
-    ['wrap', '--check'],
-    ['log', '0010', '--author', 'human', '--text', 'noted', '--no-commit'],
-    ['log', '0010', '--author', 'human', '--text', 'noted again', '--message', 'Note'],
-    ['approve', '0010'],
-    ['run', 'reviewer', 'claude', '0099'],
-    ['orchestrate', '0099'],
-    ['cancel', '0099', '--reason', 'none'],
-    ['complete', '0099'],
+    [0, ['config']],
+    [0, ['roles']],
+    [0, ['units']],
+    [0, ['runs']],
+    [0, ['wrap', '--check']],
+    [0, ['log', '0010', '--author', 'human', '--text', 'noted', '--message', 'Note']],
+    [0, ['approve', '0010']],
+    [0, ['init']],
+    [0, ['log', '0010', '--author', 'human', '--text', 'noted again', '--no-commit']],
+    [1, ['run', 'reviewer', 'claude', '0099']],
+    [1, ['orchestrate', '0099']],
+    [1, ['cancel', '0099', '--reason', 'none']],
+    [1, ['complete', '0099']],
   ];
 
-  for (const args of commands) {
+  for (const [status, args] of commands) {
     const [sound, faulty] = projects.map(({ root, run }) => outcome(root, run(args)));
 
     assert.deepEqual(faulty, sound, args.join(' '));
-    assert.notEqual(sound.status, 2, `${args.join(' ')}: ${sound.stderr}`);
+    assert.equal(sound.status, status, `${args.join(' ')}: ${sound.stderr}`);
+    if (status === 1) assert.match(sound.stderr, /0099/, args.join(' '));
   }
   const [sound, faulty] = projects.map(({ root, environment }) =>
     outcome(root, spawnSync(process.execPath, [checkChanges], { cwd: root, encoding: 'utf-8', env: environment })),
