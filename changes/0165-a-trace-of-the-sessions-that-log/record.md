@@ -213,5 +213,11 @@ timestamp: 2026-12-13T01:30:12Z
   source reviews `review-2026-12-13T142312Z-google-gemini-4-neon-high.md`,
   `review-2026-12-13T142217Z-openai-gpt-6.3-astra.md`, `review-2026-12-13T142432Z-openai-gpt-6.2-sol.md` and
   `review-2026-12-13T142340Z-anthropic-claude-fable-5-2.md`. None was left out
+- 2026-12-13T14:29:05Z [Claude Code, anthropic/claude-fable-5-2] as the specifier, corrected `spec.md` on the human's
+  decision, after the repeat ran out with `S1` open for three rounds. R6 now asks for one append of the whole line, with
+  nothing of the trace read, changed or removed and no lock held for it. A write the host cuts short is recorded as a
+  limitation, and the reasoning as a decision. By it the lock of the trace, the rollback of a short write and the check
+  for a fragment are to be taken out, which settles what `S1`, `S4` and `C10` of the merged review of `ff77114a` rest
+  on. `plan.md` and the code are not changed by this entry. The spec holds 1795 words. The status stays `in-progress`
 
 ## Amendments

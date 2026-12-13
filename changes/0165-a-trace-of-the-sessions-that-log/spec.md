@@ -43,8 +43,8 @@ spec-reviewer's among them. No role file and no prompt changes for it, since eve
     - `role` is the role given with `--role`, and `null` for an entry without one
     - `author` is that of R11
     - `harness` and `session` are those of R2
-- R6: A line is appended whole, also when two runs of the command append at once, and the command changes and removes
-  no line of the trace
+- R6: A line is written by one append of the whole line, so that two runs of the command that append at once do not mix
+  their lines. The command reads nothing of the trace, changes and removes nothing in it, and holds no lock for it
 - R7: A line that cannot be written changes nothing else of the run: the entry, the commit, what the command prints and
   its exit status are as they are when the line is written
 - R8: The trace is the file `.local/state/agentrite/.session-trace/trace.jsonl` in the home of the user who runs the
@@ -94,6 +94,10 @@ spec-reviewer's among them. No role file and no prompt changes for it, since eve
   directory of Junie's was not tested
 - R3 takes Junie's form from the one session checked. A directory of another form gives no line, which is seen as
   Junie's sessions lacking labels and is put right by a change to R3
+- R6 asks for one append and no more, corrected after three rounds of review. As first written it promised a whole line
+  in every case, and each fix of a write the host cuts short, a separator before the next line, then a lock and a
+  rollback, brought a rarer case in which a line was damaged or removed. Rejected: a lock that proves its owner gone,
+  which is much for a file whose reader skips a line that is no JSON
 - A line that cannot be written is not reported (R7): a warning in the output of a command that every role runs would
   be read by the roles and not by the developer. A trace that stays empty is seen in harness-telemetry
 - The sources of R2 were checked on a developer's machine on 2026-12-13, each against the id harness-telemetry stores
@@ -103,6 +107,8 @@ spec-reviewer's among them. No role file and no prompt changes for it, since eve
   it
 - Limitations, accepted for this version:
     - Copilot CLI was not checked, so its sessions have no line
+    - A write the host cuts short, as on a full disk, leaves part of a line, and the line appended after it stands on
+      the same line. The reader skips both, and the kit repairs neither
     - Cost by unit and role is supported for a session that logs for one unit in one role, as a session the orchestrator
       starts, and one `npx agentrite run` starts that continues no session of another unit or role. A session that logs
       for several units or in several roles, as one started by hand may, has a line for each with its time, and how its
