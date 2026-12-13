@@ -233,5 +233,9 @@ timestamp: 2026-12-13T01:30:12Z
 - 2026-12-13T14:33:56Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, `npm test` passed with 3118 tests,
   0 failed and 38 skipped, also with `CLAUDE_CODE_SESSION_ID` and `CODEX_THREAD_ID` set and an empty `HOME`, which was
   left with no trace. `npm run check-changes` passed. Nothing was run on a Docker host or on macOS
+- 2026-12-13T14:37:52Z [Antigravity CLI, google/gemini-4-neon-high] as the reviewer, reviewed the unit at `5490fb77` for
+  merging as a delta review from `ff77114a`. Returned no findings. The findings are in
+  `.reviews/0165-a-trace-of-the-sessions-that-log/review-2026-12-13T143732Z-google-gemini-4-neon-high.md`. Did not
+  verify the sandbox start or home-volume refusal on a host with Docker, nor the tests on macOS
 
 ## Amendments
