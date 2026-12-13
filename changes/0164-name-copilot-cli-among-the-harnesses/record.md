@@ -1,6 +1,6 @@
 ---
 kind: task
-status: draft
+status: approved
 timestamp: 2026-12-13T00:07:02Z
 ---
 
@@ -40,5 +40,6 @@ the task.
   and changed no other tracked file, and `tests/repository-own-files.test.mjs` passed, 10 of 10, once the wrappers were
   committed, since it copies tracked files alone. Not tried: the whole suite, a build of the sandbox with `copilot` and
   a run of it there. The human has not decided BTR1. The status is `draft`
+- 2026-12-13T00:07:15Z [human] approved the record. The status is `approved`
 
 ## Amendments
