@@ -183,5 +183,10 @@ timestamp: 2026-12-13T12:32:22Z
   a delta review from `c2b864df`. Returned no findings. The review is in
   `.reviews/0166-extensions-of-the-kit/review-2026-12-13T173733Z-openai-gpt-6.3-astra.md`. Did not verify the 38 skipped
   tests or another operating system.
+- 2026-12-13T18:03:02Z [Claude Code, anthropic/claude-fable-5-2] as the reviewer, reviewed the unit at `03e0c144` for
+  merging, as a delta review from `c2b864df`. Returned `P4`. The review is in
+  `.reviews/0166-extensions-of-the-kit/review-2026-12-13T180247Z-anthropic-claude-fable-5-2.md`. Did not verify the 38
+  skipped tests, of which 36 need Docker, another operating system, nor the run in a scratch project with the tarball of
+  `npm pack`
 
 ## Amendments
