@@ -100,5 +100,9 @@ timestamp: 2026-12-13T12:32:22Z
   `.reviews/0166-extensions-of-the-kit/review-2026-12-13T152412Z-anthropic-claude-fable-5-2.md`. Did not verify the run
   in a scratch project with the tarball of `npm pack`, the 38 skipped tests, of which 36 need Docker, nor that every
   test outside the eight files the unit changed passes on `e0fcb252`
+- 2026-12-13T16:49:20Z [OpenCode, openai/gpt-6.3-astra] as the reviewer, reviewed the unit at `970419f6` for merging, as
+  a full review. Returned `S1`, `S2`, `P1`, `P2`, `P3`, `C1`, `C2`, `C3`, `C4`, `C5` and `C6`. The findings are in
+  `.reviews/0166-extensions-of-the-kit/review-2026-12-13T164820Z-openai-gpt-6.3-astra.md`. Did not verify the 38 skipped
+  tests, another operating system or the full historical test count at `e0fcb252`.
 
 ## Amendments
