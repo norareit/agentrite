@@ -1,6 +1,6 @@
 ---
 kind: bug
-status: draft
+status: approved
 timestamp: 2026-12-13T21:14:52Z
 ---
 
@@ -25,5 +25,6 @@ timestamp: 2026-12-13T21:14:52Z
   for a home that holds a trace. `F3`: the Context gives the share of the usage as reported and not checked. `F4`: the
   spec names the test and no longer its file's path. No requirement changed in what it asks. The human has not decided
   BTR1. The spec went from 758 to 857 words. The status stays `draft`
+- 2026-12-13T21:23:35Z [human] approved the spec. The status is `approved`
 
 ## Amendments
