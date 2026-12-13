@@ -51,5 +51,6 @@ the task.
   `copilot --version` printed 1.0.125, `COPILOT_GITHUB_TOKEN` was set, and `api.github.com` and
   `api.individual.githubcopilot.com` answered. Not verified: a login with that token and a turn of `copilot` in a role.
   The status stays `in-progress`
+- 2026-12-13T11:56:41Z [human] reviewed the changes of the task and accepted them
 
 ## Amendments
