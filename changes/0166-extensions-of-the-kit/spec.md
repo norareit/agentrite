@@ -113,7 +113,8 @@ The documents:
       among the commands that pass on a program's status, and says of `refresh` what R4 to R6 change
     - `SETUP.md` names `extensions` in "The project's settings" as a required key, with `refresh` as what to run
       after changing it, and has a short part on installing an extension, the lines of `roles` for its roles among it,
-      that points to `EXTENSIONS.md`
+      that points to `EXTENSIONS.md`. "Adding a role" says that the file of a role from a package is installed with
+      the package and not committed
     - `README.md` names `EXTENSIONS.md` in "The documents" and in "What is here", and `AGENTS.md` has its row in the
       table of the documents, with its reader's question: how do I write an extension, and what may it do?
 - R17: `CONTRACTS.md` has one entry, with the next free id, for the manifest and for how the kit starts a command of an
@@ -161,7 +162,8 @@ The documents:
   command runs, and every command that reads the extensions names the clash until the extension renames its own. A
   form `npx agentrite <extension> <command>` was rejected as not what was asked
 - **An extension at fault stops only its commands and `refresh`** (R6). A run of a role, approving a unit or the
-  change check does not wait for a package to be installed. `refresh` judges the extensions because it is what a
+  change check does not wait for an extension to be put right, but for the limitation below. `refresh` judges the
+  extensions because it is what a
   developer runs after a change of the settings, so a fault, a clash with a command of a new release of the kit among
   them, shows there and not first when a command is typed. The form of the key is still judged with the whole file, as
   every key is
@@ -172,9 +174,17 @@ The documents:
 - **A role of an extension is named in `roles`**, on the human's decision, and is taken from no manifest. `roles`
   then holds every role the project has, by the rule the settings file was made with: what is not in the file is an
   implicit setting. Every command that reads roles, `log` with its `--role` among them, works on such a role as it
-  does today, an extension at fault stops no role, and a project that wants a file of its own for an extension's role
+  does today, and a project that wants a file of its own for an extension's role
   points the line at it. The cost is that a developer writes the lines by hand, from the extension's documentation,
   and takes them out when the extension goes. A command of the kit that writes them is a unit of its own
+- **Known limitation: a role line whose file is missing stops every command, as it does today.** A path of `roles`
+  that names no file is refused by every command that reads `agentrite.json`, also one that uses no role. So an
+  extension that is not installed while `roles` names a role file of it stops `approve`, `log`, the change check and
+  the rest, as a checkout without the kit installed does for the kit's own roles, and installing the packages ends it.
+  The settings are judged as before this unit and no path is exempt. What R6 says of an extension at fault holds for
+  every other fault, and for a package that is not installed and has no line in `roles`. The message is then the one
+  for a path that names no file, which names the key and the path, and the message of R5 with the `npm install` is
+  seen only for a package without such a line
 - **In a sandbox-only project** a command of an extension is run, and `refresh` judges the extensions, as in any
   project
 - **Extensions are no component of the README and no way of `WORKFLOWS.md`.** The README changes by its line of the map

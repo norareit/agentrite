@@ -45,5 +45,13 @@ timestamp: 2026-12-13T12:32:22Z
   `.reviews/0166-extensions-of-the-kit/spec-review-2026-12-13T141914Z-openai-gpt-6.2-sol.md`. Checked scope against the
   recorded request and decisions; the original notes were unavailable. Checked sandbox behavior against the wrapper and
   documentation, without running a container.
+- 2026-12-13T14:22:44Z [Claude Code, anthropic/claude-fable-5-2] as the specifier, revised the spec on the human's
+  decisions on the second spec review. F1: recorded as a known limitation among the decisions that a role line whose
+  file is missing stops every command, as it does today, so an extension that is not installed while `roles` names its
+  role files does so too, and the two decisions that said otherwise are reworded. No behavior is added. F2, the order of
+  extensions whose names are whole numbers, is declined on the human's decision: with two extensions at fault another
+  one is named first, and nothing else differs. F3: R16 has `SETUP.md` say in "Adding a role" that the file of a role
+  from a package is installed and not committed. The spec holds 3,224 words. The human has not decided BTR1, BTR3 and
+  BTR4. The status is `draft`
 
 ## Amendments
