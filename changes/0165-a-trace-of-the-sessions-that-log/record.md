@@ -200,5 +200,11 @@ timestamp: 2026-12-13T01:30:12Z
   `.reviews/0165-a-trace-of-the-sessions-that-log/review-2026-12-13T142432Z-openai-gpt-6.2-sol.md`. The full suite
   passed with 3,121 passed and 38 skipped. Did not verify real Docker, macOS or the live session identifiers of all
   supported harnesses.
+- 2026-12-13T14:24:59Z [Claude Code, anthropic/claude-fable-5-2] as the reviewer, reviewed the unit at `ff77114a` for
+  merging, as a delta review from `18fb6153`. Returned `C10` and `C11`. The findings are in
+  `.reviews/0165-a-trace-of-the-sessions-that-log/review-2026-12-13T142340Z-anthropic-claude-fable-5-2.md`. On that
+  commit `npm test` passed 3121, failed 0 and skipped 38, and `npm run check-changes` passed. On a copy of `39fdf787`
+  the four tests it added failed. Did not verify a start of the sandbox on a host with Docker, the session variables of
+  Codex, Junie and Antigravity CLI in a live session, or the tests on macOS
 
 ## Amendments
