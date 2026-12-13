@@ -186,5 +186,6 @@ timestamp: 2026-12-13T01:30:12Z
 - 2026-12-13T14:14:30Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, after the fixes, `npm test` passed
   with 3121 tests, 0 failed and 38 skipped, also with `CLAUDE_CODE_SESSION_ID` and `CODEX_THREAD_ID` set and an empty
   `HOME`, which was left with no trace. `npm run check-changes` passed. Nothing was run on a Docker host or on macOS
+- 2026-12-13T14:19:33Z [human] decided the proposed decline of `C7`: declined
 
 ## Amendments
