@@ -189,6 +189,9 @@ The documents:
   every other fault, and for a package that is not installed and has no line in `roles`. The message is then the one
   for a path that names no file, which names the key and the path, and the message of R5 with the `npm install` is
   seen only for a package without such a line
+- **Known limitation of R8: under `npx`, Ctrl-C ends `npx` by `SIGINT`**, on the human's decision, whatever the
+  extension's command exits with, so `npx` does not give the status R8 says. The kit cannot change that. R8 holds of
+  the kit's command, which run as `node_modules/.bin/agentrite` gives the status
 - **In a sandbox-only project** a command of an extension is run, and `refresh` judges the extensions, as in any
   project
 - **Extensions are no component of the README and no way of `WORKFLOWS.md`.** The README changes by its line of the map

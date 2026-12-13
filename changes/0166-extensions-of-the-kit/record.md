@@ -138,5 +138,11 @@ timestamp: 2026-12-13T12:32:22Z
 - 2026-12-13T16:59:23Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, on `83d0da63`, `npm test` passes
   with 3179 tests passed, none failed and 38 skipped, `npm run check-changes` and `npx agentrite wrap --check` pass, and
   `npm run kit -- refresh` wrote and changed no file. The run in a scratch project was not repeated after the fixes
+- 2026-12-13T17:22:38Z [human] decided the proposed decline of `S3`: declined
+- 2026-12-13T17:22:39Z [human] accepted the limitation of R8 found as `S1`, that under `npx` Ctrl-C ends `npx` by
+  `SIGINT`, and asked for it to be added to the decisions of `spec.md` as a known limitation
+- 2026-12-13T17:22:39Z [human] decided that `BTR1`, `BTR3` and `BTR4` of `spec.md` are left out
+- 2026-12-13T17:22:39Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, added the known limitation of R8
+  to the decisions of `spec.md` on the human's decision above, and changed nothing else of the spec
 
 ## Amendments
