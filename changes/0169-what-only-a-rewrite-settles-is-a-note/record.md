@@ -36,5 +36,12 @@ timestamp: 2026-12-13T14:06:26Z
 - 2026-12-13T20:18:01Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, on the finished work `wc -w`
   prints 2285 for `roles/reviewer.md` and 921 for `roles/review-merger.md`. The added words state the rule for every
   case only a rewrite could settle and its exception for the blocking cases
+- 2026-12-13T20:19:37Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, ran the checks of "Verification"
+  on `724320da`. The diff from `20d0803a` lists the two role files, `plan.md` and `record.md`, with one hunk in each
+  role file. The three text checks printed 1, 1 and 1, and `late planned test` is counted 0 times in
+  `roles/review-merger.md`. `npx agentrite wrap --check` on the four files and `npm run check-changes` exited 0, and no
+  em dash is added. `npm test` passed 3218 of 3222 tests, with none failed and 4 skipped: the two on a pre-commit hook
+  in the image's hooks directory, which need a directory that cannot be written, and two on a pre-release version of
+  junie, which give no reason
 
 ## Amendments

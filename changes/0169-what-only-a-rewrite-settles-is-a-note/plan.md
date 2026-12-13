@@ -77,26 +77,26 @@ commit point of planned tests. What must be true of the text is checked under "V
   what R1 and R6 widen (R3, R4, R6)
 - [x] Log in `record.md` the counts of `wc -w` of the two files on the finished work, and what the added words are for
   (R7)
-- [ ] Run the checks under "Verification" on the committed work, and log in `record.md` the commit and what each
+- [x] Run the checks under "Verification" on the committed work, and log in `record.md` the commit and what each
   reported, naming any test skipped and its reason (R1 to R7)
 
 ## Verification
 
-- [ ] `git diff --name-only 20d0803a` lists `roles/reviewer.md`, `roles/review-merger.md` and files of the unit's
+- [x] `git diff --name-only 20d0803a` lists `roles/reviewer.md`, `roles/review-merger.md` and files of the unit's
   directory, and nothing else (R7)
-- [ ] `git diff -U0 20d0803a -- roles` shows one hunk in each role file, the paragraph and the bullet of "Approach" (R4,
+- [x] `git diff -U0 20d0803a -- roles` shows one hunk in each role file, the paragraph and the bullet of "Approach" (R4,
   R6)
-- [ ] `tr '\n' ' ' < roles/reviewer.md | grep -cF "is a note and not a finding, unless it is a blocking case of"` prints
+- [x] `tr '\n' ' ' < roles/reviewer.md | grep -cF "is a note and not a finding, unless it is a blocking case of"` prints
   1 (R1, R5)
 - [ ]
   `tr '\n' ' ' < roles/reviewer.md | grep -cF "written with or after the code it covers is such a note. Report a note when it shows in the diff this review covers"`
   prints 1 (R2, R3)
-- [ ] `grep -c 'Every note of a source review is carried into the merged review as a note' roles/review-merger.md`
+- [x] `grep -c 'Every note of a source review is carried into the merged review as a note' roles/review-merger.md`
   prints 1, and `grep -c 'late planned test' roles/review-merger.md` prints 0 (R6)
-- [ ] `npx agentrite wrap --check` on the two role files and on `plan.md` and `record.md` of the unit exits 0 (R1, R6)
-- [ ] `git diff 20d0803a | grep '^+' | LC_ALL=C grep -c $'\xe2\x80\x94'` prints 0, the count of em dashes added (R1, R6)
-- [ ] `npm test` passes (R1, R6)
-- [ ] `npm run check-changes` exits 0 on the committed work (R7)
+- [x] `npx agentrite wrap --check` on the two role files and on `plan.md` and `record.md` of the unit exits 0 (R1, R6)
+- [x] `git diff 20d0803a | grep '^+' | LC_ALL=C grep -c $'\xe2\x80\x94'` prints 0, the count of em dashes added (R1, R6)
+- [x] `npm test` passes (R1, R6)
+- [x] `npm run check-changes` exits 0 on the committed work (R7)
 
 ## Commit Points
 
@@ -105,4 +105,4 @@ by the planner, before these.
 
 - [x] `feature-0169 Make what only a rewrite could settle a note`, with the two role files, `plan.md`, and the entries
   of `record.md` on the word counts and on the units and commits checked against
-- [ ] `feature-0169 Record the checks of the finished work`, with `plan.md` and `record.md`
+- [x] `feature-0169 Record the checks of the finished work`, with `plan.md` and `record.md`
