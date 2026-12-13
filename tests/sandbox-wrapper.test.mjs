@@ -989,6 +989,9 @@ const logDirectoryHolds = [
   '.local',
   '.local/share',
   '.local/share/opencode',
+  '.local/state',
+  '.local/state/agentrite',
+  '.local/state/agentrite/.session-trace',
 ];
 
 for (const [form, formArgs] of [
@@ -1877,7 +1880,7 @@ test('the run of a project of claude and opencode, with everything a run can be 
     'AGENTRITE_CONTAINER=node_modules/agentrite/container ' +
       'SANDBOX_HARNESS_PACKAGES=@anthropic-ai/claude-code@99.1.0 @opencode/cli@98.2.0 SANDBOX_HARNESS_INSTALLS= ' +
       'SANDBOX_HARNESS_RECORD=claude@99.1.0 opencode@98.2.0 ' +
-      'SANDBOX_HARNESS_DIRECTORIES=.claude/projects .local/share/opencode ' +
+      'SANDBOX_HARNESS_DIRECTORIES=.claude/projects .local/share/opencode .local/state/agentrite/.session-trace ' +
       `SANDBOX_AGENTRITE_VERSION=${kitVersion} docker compose ` +
       `--project-directory ${root} -f ${container}/compose.yml -f ${root}/sandbox/compose.project.yml ` +
       'run --rm --env TERM=xterm-256color ' +

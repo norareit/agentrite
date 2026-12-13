@@ -106,6 +106,7 @@ function expected(names, bell, given = NOTHING, modelServer = false) {
     lines.push(['harness', name, title, start.command, sandbox.versionArgument, ...how].join('\t'));
   }
   for (const { sandbox } of harnesses) lines.push(...sandbox.logDirectories.map((path) => `directory\t${path}`));
+  lines.push('directory\t.local/state/agentrite/.session-trace');
   for (const { sandbox } of harnesses) {
     lines.push(...sandbox.hosts.map(({ host, reason }) => `allow\t${host}\t${reason}`));
   }

@@ -117,6 +117,8 @@ const KIT_DEFAULT = parseDefinition(readFileSync(new URL('../orchestrator.json',
 // The default definition without its efforts, so that the tests of the lines and the table of steps with no effort
 // keep reading it. The tests of an effort name `KIT_DEFAULT`.
 const withoutEffort = ({ effort, ...step }) => step;
+const script = join(import.meta.dirname, '..', 'scripts', 'agentrite.mjs');
+
 const DEFAULT = {
   steps: KIT_DEFAULT.steps.map((item) =>
     item.repeat === undefined
@@ -6738,4 +6740,28 @@ test('a step of copilot that exits 1 is judged by its exit status, with a result
     assert.notEqual(result.status, 0);
     assert.ok(result.stdout.includes('its harness exited with 1.'), result.stdout + result.stderr);
   }
+});
+
+// 0165 R12: a step is a start of `run`, which takes the sessions of the other harnesses out
+
+test('each step of a run started inside two sessions gets the variable of its own harness alone', (context) => {
+  const { base, state, home, answer, before } = project(context);
+  answerDefault(answer, [{}, {}]);
+  for (const call of [1, 2, 3]) {
+    const seen = `$FAKE_DIR/sessions-${call}`;
+    before(call, `printf '%s,%s' "\${CLAUDE_CODE_SESSION_ID-none}" "\${OPENCODE_SESSION_ID-none}" > "${seen}"\n`);
+  }
+  const env = {
+    PATH: join(base, 'bin'),
+    FAKE_DIR: join(base, 'fakes'),
+    XDG_STATE_HOME: state,
+    HOME: home,
+    CLAUDE_CODE_SESSION_ID: 'a1',
+    OPENCODE_SESSION_ID: 'ses_1',
+  };
+
+  spawnSync(process.execPath, [script, 'orchestrate', '0029'], { cwd: base, env, encoding: 'utf-8' });
+
+  const sessions = [1, 2, 3].map((call) => readFileSync(join(base, 'fakes', `sessions-${call}`), 'utf-8'));
+  assert.deepEqual(sessions, ['a1,none', 'a1,none', 'none,ses_1']);
 });

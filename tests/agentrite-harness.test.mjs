@@ -277,7 +277,7 @@ test('a harness that lacks a member, or has one of another kind, is named with t
 
 // R2
 
-test('the contract holds its thirty-seven members, each with a kind and a purpose', () => {
+test('the contract holds its thirty-nine members, each with a kind and a purpose', () => {
   assert.deepEqual(
     HARNESS_CONTRACT.map(({ member }) => member),
     [
@@ -318,6 +318,8 @@ test('the contract holds its thirty-seven members, each with a kind and a purpos
       'sandbox.bell.environment',
       'sandbox.bell.mounts',
       'sandbox.host',
+      'session.variables',
+      'session.read',
     ],
   );
   for (const { member, kind, purpose, fields } of HARNESS_CONTRACT) {
@@ -1784,4 +1786,36 @@ test('Copilot CLI is admitted its two hosts alone, updates off, its log director
     environment: [],
     mounts: [{ from: 'kit', path: 'bell-hooks.json', target: '/home/agent/.copilot/hooks/agentrite-bell.json' }],
   });
+});
+
+// 0165 R2 and R3: how a process finds the session it is inside
+
+// Copilot CLI's variable was not checked, so it has none.
+const SESSIONS = {
+  claude: ['CLAUDE_CODE_SESSION_ID', 'a1-b2', 'a1-b2'],
+  opencode: ['OPENCODE_SESSION_ID', 'ses_d930', 'ses_d930'],
+  codex: ['CODEX_THREAD_ID', '0199-c', '0199-c'],
+  agy: ['ANTIGRAVITY_CONVERSATION_ID', 'c0ffee', 'c0ffee'],
+  junie: ['JUNIE_TMPDIR', '/tmp/junie-session-261213-020819-143b', 'session-261213-020819-143b'],
+};
+
+for (const harness of HARNESSES.filter(({ name }) => Object.hasOwn(SESSIONS, name))) {
+  const [variable, value, id] = SESSIONS[harness.name];
+  test(`${harness.name} finds its session in ${variable}, and none where it is unset or empty`, () => {
+    assert.deepEqual(harness.session.variables, [variable]);
+    assert.equal(harness.session.read({ [variable]: value }), id);
+    assert.equal(harness.session.read({}), undefined);
+    assert.equal(harness.session.read({ [variable]: '' }), undefined);
+  });
+}
+
+test('junie gives no session for a directory whose last segment does not open with junie-session-', () => {
+  for (const directory of ['/tmp/junie-261213', '/tmp/session-261213', '/tmp/junie-session-1/other', '/tmp']) {
+    assert.equal(junie.session.read({ JUNIE_TMPDIR: directory }), undefined, directory);
+  }
+});
+
+test('copilot has no variable of a session and finds none', () => {
+  assert.deepEqual(copilot.session.variables, []);
+  assert.equal(copilot.session.read({ COPILOT_SESSION_ID: 'x' }), undefined);
 });

@@ -6,6 +6,7 @@ import { test } from 'node:test';
 import { HARNESS_NAMES, harnessNamed, plannedFiles } from '../scripts/agentrite-harness.mjs';
 import { ROLE_NAMES } from '../scripts/agentrite-roles.mjs';
 import {
+  environmentOfStart,
   harnessCommand,
   parseRunArgs,
   resolveUnit,
@@ -1590,3 +1591,42 @@ test(
     }
   },
 );
+
+// 0165 R12: a harness is started without the session variables of the other harnesses
+
+const SESSION_VARIABLES = {
+  claude: 'CLAUDE_CODE_SESSION_ID',
+  opencode: 'OPENCODE_SESSION_ID',
+  codex: 'CODEX_THREAD_ID',
+  agy: 'ANTIGRAVITY_CONVERSATION_ID',
+  junie: 'JUNIE_TMPDIR',
+};
+const SESSION_ENVIRONMENT = Object.fromEntries(Object.values(SESSION_VARIABLES).map((name) => [name, `of-${name}`]));
+
+for (const harness of HARNESS_NAMES) {
+  test(`environmentOfStart for ${harness} keeps its own session variable and lacks the others`, () => {
+    const given = { PATH: '/bin', OTHER_SESSION_ID: 'x', ...SESSION_ENVIRONMENT };
+    const copy = { ...given };
+    const own = SESSION_VARIABLES[harness];
+    assert.deepEqual(environmentOfStart(harness, given), {
+      PATH: '/bin',
+      OTHER_SESSION_ID: 'x',
+      ...(own === undefined ? {} : { [own]: `of-${own}` }),
+    });
+    assert.deepEqual(given, copy);
+  });
+}
+
+test('run starts each harness, in each mode, with its own session variable alone', (testContext) => {
+  const { base, write, agentrite } = project(testContext);
+  const names = Object.values(SESSION_VARIABLES);
+  const script = names.map((name) => `if [ -n "\${${name}+set}" ]; then echo ${name}; fi`).join('\n');
+  for (const harness of HARNESS_NAMES) write(`bin/${harness}`, `#!/bin/sh\n${script}\n`);
+  for (const key of Object.keys(STARTED)) {
+    const result = agentrite(reviewerRun(key), { env: SESSION_ENVIRONMENT, input: '\n' });
+    assert.equal(result.status, 0, `${base} ${key}: ${result.stderr}`);
+    const own = SESSION_VARIABLES[key.split(' ')[0]];
+    const printed = asked(key, UNIT_PROMPT) + (own === undefined ? '' : `${own}\n`);
+    assert.equal(result.stdout, printed, key);
+  }
+});

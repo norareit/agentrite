@@ -27,6 +27,8 @@ import {
   outcomeRequest,
   readOutcome,
 } from '../scripts/agentrite-outcome.mjs';
+import { HARNESSES } from '../scripts/agentrite-harness.mjs';
+import { sessionTraceFile, sessionTraceLine } from '../scripts/agentrite-session-trace.mjs';
 import { orchestrate } from '../scripts/agentrite-orchestrate.mjs';
 import { wrapMarkdown } from '../scripts/agentrite-wrap.mjs';
 import { findingsOfFile, SPEC_REVIEW_KINDS } from '../spec-review-stats.mjs';
@@ -925,4 +927,28 @@ contract('C31', 'the output of harness-usage is read as the contract of harness-
     /version 2/,
     because('C31', 'a version it does not know is refused'),
   );
+});
+
+contract('C32', 'the line of the session trace and its path are as harness-telemetry reads them', () => {
+  const fields = {
+    time: '2026-12-13T02:08:11Z',
+    project: '/work',
+    unit: '0123-export-to-csv',
+    variant: null,
+    role: 'reviewer',
+    author: 'Ada',
+    harness: 'claude',
+    session: 'a1',
+  };
+  const parsed = JSON.parse(sessionTraceLine(fields));
+  assert.deepEqual(Object.entries(parsed), Object.entries({ version: 1, ...fields }), because('C32', 'the fields'));
+  const path = '.local/state/agentrite/.session-trace/trace.jsonl';
+  assert.equal(sessionTraceFile('/home/ada'), `/home/ada/${path}`, because('C32', 'the path'));
+  const commands = read('COMMANDS.md');
+  const start = commands.indexOf('\n## agentrite log\n');
+  assert.notEqual(start, -1, because('C32', 'COMMANDS.md holds the section of log'));
+  const section = commands.slice(start, commands.indexOf('\n## ', start + 1));
+  for (const word of [path, ...HARNESSES.flatMap(({ session }) => session.variables)]) {
+    assert.ok(section.includes(word), because('C32', `the section of log holds ${word}`));
+  }
 });

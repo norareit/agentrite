@@ -85,50 +85,50 @@ describe it. The release notes are written at the release and not here.
 
 The tests, before the code:
 
-- [ ] In `tests/agentrite-harness.test.mjs`, add `session.variables` and `session.read` to the list of the contract's
+- [x] In `tests/agentrite-harness.test.mjs`, add `session.variables` and `session.read` to the list of the contract's
   members and correct the count in that test's title. Test for each harness the variable of R2 and the id it gives,
   `undefined` for one not set and for an empty one, the example of R3 for Junie, `undefined` for a `JUNIE_TMPDIR` whose
   last segment does not open with `junie-session-`, and no variable and no id for Copilot CLI (R2, R3)
-- [ ] In the new `tests/agentrite-session-trace.test.mjs`, test `sessionOf` for each harness alone, for none, and for
+- [x] In the new `tests/agentrite-session-trace.test.mjs`, test `sessionOf` for each harness alone, for none, and for
   two harnesses at once, which gives none. Test `sessionTraceLine` against the line of R5 as a literal string, with
   `variant` and `role` as `null` and as names, and an `author` with a quotation mark and a letter outside ASCII, which
   reads back unchanged. Test `sessionTraceFile` for the path of R8 (R2, R4, R5, R8, R11)
-- [ ] In `tests/agentrite-log.test.mjs`, let `logIn` take variables to add to `environment(base)`, whose `HOME` is
+- [x] In `tests/agentrite-log.test.mjs`, let `logIn` take variables to add to `environment(base)`, whose `HOME` is
   the fixture's own, and test that `log` with `--message` and with `--no-commit` each append one line, whose `time` is
   the timestamp in the entry, `project` the project root, `unit` the directory's name and `author` what `--author` gave,
   and that the file and its directory are made when they are missing (R1, R5, R8, R11)
-- [ ] In the same file, test the line on a variant's branch with a role and on the unit's branch without one, and that
+- [x] In the same file, test the line on a variant's branch with a role and on the unit's branch without one, and that
   with `XDG_STATE_HOME` set the line is in the home all the same and nothing is made at `XDG_STATE_HOME` (R5, R8)
-- [ ] In the same file, test that no trace is made for a run with no session and one with two, for a refused run, as of
+- [x] In the same file, test that no trace is made for a run with no session and one with two, for a refused run, as of
   an `implemented` unit, and for a commit a hook refuses (R1, R4)
-- [ ] In the same file, test that a line already in the trace stays as it was, also one that is no JSON, and that five
+- [x] In the same file, test that a line already in the trace stays as it was, also one that is no JSON, and that five
   runs of `log` started at once, each in a project of its own with one `HOME` for them all, leave five lines that each
   parse. One project would not do, since its lock lets the runs append one after another (R6)
-- [ ] In the same file, test that a trace that cannot be written, once with a file where `.session-trace` should be and
+- [x] In the same file, test that a trace that cannot be written, once with a file where `.session-trace` should be and
   once with an empty `HOME`, leaves the exit status, standard output apart from the commit's hash, standard error and
   the entry as in a run that writes it, and makes nothing in the project. Give git the identity by `GIT_AUTHOR_NAME`
   and its three companions where `HOME` is empty (R7)
-- [ ] In `tests/agentrite-run.test.mjs`, test `environmentOfStart` for each harness: it keeps the harness's own variable
+- [x] In `tests/agentrite-run.test.mjs`, test `environmentOfStart` for each harness: it keeps the harness's own variable
   and every variable that is of no session, lacks those of the other harnesses, and leaves the object it was given as
   it was. Test by a fake harness that prints the variables of R2 that a start of each harness, interactive and
   headless, with all five set, has its own alone, and a start of Copilot CLI none (R12)
-- [ ] In `tests/agentrite-orchestrate.test.mjs`, test that a step of a run started with the variables of two harnesses
+- [x] In `tests/agentrite-orchestrate.test.mjs`, test that a step of a run started with the variables of two harnesses
   set gets that of its own harness and not the other's (R12)
-- [ ] In `tests/agentrite-sandbox.test.mjs`, expect the `directory` line of the trace once, after those of the
+- [x] In `tests/agentrite-sandbox.test.mjs`, expect the `directory` line of the trace once, after those of the
   harnesses, for every subset of the harnesses. In `tests/wrapper-fixture.mjs`, add the directory at the end of what
   `logDirectoriesOf` gives, which carries it into the expected mounts, build arguments and made directories of the
   sandbox's tests, and correct what those state as literals: `logDirectoryHolds`, the call written out for Claude Code
   and OpenCode, and the listing of the log directory of a project of one harness, in `tests/sandbox-wrapper.test.mjs`
   (R9)
-- [ ] In `tests/sandbox-unit-run.test.mjs`, test that with a trace in the host's own home no `--volume` of the run names
+- [x] In `tests/sandbox-unit-run.test.mjs`, test that with a trace in the host's own home no `--volume` of the run names
   that directory or one above it as its source, and that the run mounts the log directory's at
   `/home/agent/.local/state/agentrite/.session-trace` (R9)
-- [ ] In `tests/entrypoint-home-owner.test.mjs`, build `PARENTS` and the list given to `log_directory_parents` from the
+- [x] In `tests/entrypoint-home-owner.test.mjs`, build `PARENTS` and the list given to `log_directory_parents` from the
   directories the image writes, the trace's among them, and test that a home whose `.local/state/agentrite` another uid
   owns is refused, naming it (R9)
-- [ ] In `tests/package-documents.test.mjs`, add `scripts/agentrite-session-trace.mjs` to the files of the package,
+- [x] In `tests/package-documents.test.mjs`, add `scripts/agentrite-session-trace.mjs` to the files of the package,
   after `scripts/agentrite-record-lock.mjs` (R1)
-- [ ] In `tests/contracts.test.mjs`, add the test of `C32`: a line of `sessionTraceLine` parses to the fields of R5 in
+- [x] In `tests/contracts.test.mjs`, add the test of `C32`: a line of `sessionTraceLine` parses to the fields of R5 in
   their order with `version` 1, `sessionTraceFile` gives the path of R8, and the section "agentrite log" of
   `COMMANDS.md` holds that path and every name in `session.variables` of the harnesses (R10)
 
@@ -182,7 +182,7 @@ The documents:
 ## Commit Points
 
 - [x] The change documents, `plan.md` and the entry of `record.md`
-- [ ] The tests of the tasks above, where only those they add or change for this unit may fail
+- [x] The tests of the tasks above, where only those they add or change for this unit may fail
 - [ ] In one commit, the code, the files of `container/` and the section "agentrite log" of `COMMANDS.md`, which the
   test of `C32` reads. The commit of the tests covers them all, and every test passes from here
 - [ ] The other documents

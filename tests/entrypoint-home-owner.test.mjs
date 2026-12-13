@@ -4,6 +4,7 @@ import { mkdirSync, writeFileSync, chmodSync, existsSync, readFileSync } from 'n
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { HARNESSES } from '../scripts/agentrite-harness.mjs';
+import { SESSION_TRACE_DIRECTORY } from '../scripts/agentrite-session-trace.mjs';
 import { entrypointFunctions } from './entrypoint-function.mjs';
 import { skipReason } from './skip-reason.mjs';
 import { temporaryDirectory } from './temporary-directory.mjs';
@@ -55,15 +56,17 @@ const realOwner = () => String(process.getuid());
 
 // Every directory above a log directory of a harness of the list, each once, in the order they are met, which is
 // what log_directory_parents prints for the list the image writes.
+const DIRECTORIES = [
+  ...HARNESSES.flatMap(({ sandbox }) => sandbox.logDirectories),
+  SESSION_TRACE_DIRECTORY,
+];
 const PARENTS = [
   ...new Set(
-    HARNESSES.flatMap(({ sandbox }) =>
-      sandbox.logDirectories.flatMap((directory) =>
-        directory
-          .split('/')
-          .slice(0, -1)
-          .map((_, index, parts) => parts.slice(0, index + 1).join('/')),
-      ),
+    DIRECTORIES.flatMap((directory) =>
+      directory
+        .split('/')
+        .slice(0, -1)
+        .map((_, index, parts) => parts.slice(0, index + 1).join('/')),
     ),
   ),
 ];
@@ -176,7 +179,7 @@ function parentsOf(testContext, list) {
 }
 
 test('the directories above the log directories of the harnesses are each printed once, in order', (context) => {
-  const list = HARNESSES.flatMap(({ sandbox }) => sandbox.logDirectories).map((line) => `${line}\n`).join('');
+  const list = DIRECTORIES.map((line) => `${line}\n`).join('');
   const { status, stdout, stderr } = parentsOf(context, list);
   assert.equal(status, 0, stderr);
   assert.equal(stdout, PARENTS.map((directory) => `${directory}\n`).join(''));
@@ -200,4 +203,24 @@ test('a list that the image lacks is refused, naming the file and saying to buil
   assert.equal(stdout, '');
   assert.ok(stderr.startsWith(`[entrypoint] FATAL: ${file} is not in the image`), stderr);
   assert.match(stderr, /--rebuild/);
+});
+
+// 0165 R9: a home volume without the directories above the trace, which Docker then makes as root
+
+test('a home in which another uid owns .local/state/agentrite is refused, naming it', { skip }, (testContext) => {
+  const stand = (home) => {
+    const bin = join(home, '..', 'bin', 'stat');
+    writeFileSync(bin, `#!/usr/bin/env bash
+case "\${*: -1}" in
+  */.local/state/agentrite) echo 0 ;;
+  *) echo ${realOwner()} ;;
+esac
+`);
+    chmodSync(bin, 0o755);
+  };
+  const { home, status, stderr } = runGuard(testContext, realOwner(), 'check_log_directory_owners', stand);
+  assert.equal(status, 1, stderr);
+  assert.ok(stderr.startsWith(`[entrypoint] FATAL: ${home}/.local/state/agentrite is owned by uid 0`), stderr);
+  assert.match(stderr, /Docker made it as root\nwhen it mounted a directory of the host inside the volume/);
+  assert.match(stderr, RECOVERY);
 });

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { installKit, kitSettingsText } from './installed-kit.mjs';
@@ -202,8 +202,13 @@ function fixture(testContext) {
   return { base, project };
 }
 
-function logIn({ base, project }, ...args) {
-  const env = environment(base);
+function logIn(given, ...args) {
+  return logWith(given, {}, ...args);
+}
+
+// `log` with `variables` added to the environment, whose HOME is the fixture's own.
+function logWith({ base, project }, variables, ...args) {
+  const env = { ...environment(base), ...variables };
   return spawnSync(process.execPath, [script, 'log', ...args], { cwd: project, encoding: 'utf-8', env });
 }
 
@@ -508,3 +513,144 @@ test('--message refuses while a merge waits for its commit, and leaves the merge
   assert.equal(git(base, project, 'status', '--porcelain'), before);
   assert.equal(workingRecord(given), recordText());
 });
+
+// 0165: the trace of the sessions that log
+
+const SESSION = { CLAUDE_CODE_SESSION_ID: 'a1-b2' };
+const TRACE = '.local/state/agentrite/.session-trace/trace.jsonl';
+
+function traceOf(home) {
+  return readFileSync(join(home, TRACE), 'utf-8');
+}
+
+function traced({ base }) {
+  return existsSync(join(base, 'home', '.local'));
+}
+
+function expectedLine(given, fields) {
+  const time = workingRecord(given).match(new RegExp(`- (${INSTANT_FORM.source}) \\[Ada`))[1];
+  const line = { version: 1, time, project: realpathSync(given.project), unit: FEATURE, ...fields };
+  return `${JSON.stringify({ ...line, harness: 'claude', session: 'a1-b2' })}\n`;
+}
+
+for (const [option, args] of [
+  ['--message', ['--message', 'Log']],
+  ['--no-commit', ['--no-commit']],
+]) {
+  test(`log with ${option} appends one line to the trace of its home, which it makes`, (context) => {
+    const given = fixture(context);
+    const result = logWith(given, SESSION, ...ENTRY_ARGS, ...args);
+    assert.equal(result.status, 0, result.stderr);
+    const fields = { variant: null, role: null, author: 'Ada' };
+    assert.equal(traceOf(join(given.base, 'home')), expectedLine(given, fields));
+  });
+}
+
+test('the line holds the variant and the role, in the home whatever XDG_STATE_HOME holds', (context) => {
+  const given = fixture(context);
+  git(given.base, given.project, 'checkout', '--quiet', '-b', `feature-${FEATURE}--opus`);
+  const state = join(given.base, 'state');
+  const variables = { ...SESSION, XDG_STATE_HOME: state };
+  const result = logWith(given, variables, ...ENTRY_ARGS, '--role', 'reviewer', '--message', 'Log');
+  assert.equal(result.status, 0, result.stderr);
+  const fields = { variant: 'opus', role: 'reviewer', author: 'Ada' };
+  assert.equal(traceOf(join(given.base, 'home')), expectedLine(given, fields));
+  assert.equal(existsSync(state), false);
+});
+
+for (const [name, variables] of [
+  ['no session', {}],
+  ['the sessions of two harnesses', { ...SESSION, CODEX_THREAD_ID: 't1' }],
+]) {
+  test(`log with ${name} makes no trace`, (context) => {
+    const given = fixture(context);
+    const result = logWith(given, variables, ...ENTRY_ARGS, '--message', 'Log');
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(traced(given), false);
+  });
+}
+
+test('a refused run of log makes no trace', (context) => {
+  const given = fixture(context);
+  commitRecord(given, FEATURE, () => recordText('implemented'));
+  const result = logWith(given, SESSION, ...ENTRY_ARGS, '--message', 'Log');
+  assert.notEqual(result.status, 0);
+  assert.equal(traced(given), false);
+});
+
+test('a commit that a hook refuses leaves no line', (context) => {
+  const given = fixture(context);
+  installHook(given, 'exit 1');
+  const result = logWith(given, SESSION, ...ENTRY_ARGS, '--message', 'Log');
+  assert.notEqual(result.status, 0);
+  assert.equal(traced(given), false);
+});
+
+test('log leaves the lines of the trace as they were, also one that is no JSON', (context) => {
+  const given = fixture(context);
+  const home = join(given.base, 'home');
+  write(home, TRACE, 'not JSON\n{"version":1}\n');
+  const result = logWith(given, SESSION, ...ENTRY_ARGS, '--no-commit');
+  assert.equal(result.status, 0, result.stderr);
+  const fields = { variant: null, role: null, author: 'Ada' };
+  assert.equal(traceOf(home), `not JSON\n{"version":1}\n${expectedLine(given, fields)}`);
+});
+
+test('five runs of log at once, in five projects with one home, leave five whole lines', async (context) => {
+  const projects = Array.from({ length: 5 }, () => fixture(context));
+  const home = join(projects[0].base, 'home');
+  const statuses = await Promise.all(
+    projects.map(({ base, project }) => {
+      const env = { ...environment(base), ...SESSION, HOME: home };
+      const args = [script, 'log', ...ENTRY_ARGS, '--no-commit'];
+      const child = spawn(process.execPath, args, { cwd: project, env });
+      return new Promise((done) => child.on('close', done));
+    }),
+  );
+  assert.deepEqual(statuses, [0, 0, 0, 0, 0]);
+  const lines = traceOf(home).split('\n');
+  assert.equal(lines.pop(), '');
+  assert.deepEqual(
+    lines.map((line) => JSON.parse(line).project).sort(),
+    projects.map(({ project }) => realpathSync(project)).sort(),
+  );
+});
+
+// Git takes the identity from these where HOME is empty and so gives no configuration.
+const IDENTITY = {
+  GIT_AUTHOR_NAME: 'Ada Lovelace',
+  GIT_AUTHOR_EMAIL: 'ada@example.com',
+  GIT_COMMITTER_NAME: 'Ada Lovelace',
+  GIT_COMMITTER_EMAIL: 'ada@example.com',
+};
+
+// What a run shows of itself, without what differs from run to run: the commit's hash and the entry's instant.
+function shown(given, result) {
+  return {
+    status: result.status,
+    stdout: result.stdout.replace(/, in [0-9a-f]+ /, ', in <hash> '),
+    stderr: result.stderr,
+    record: workingRecord(given).replace(new RegExp(INSTANT_FORM.source, 'g'), '<instant>'),
+    files: git(given.base, given.project, 'status', '--porcelain', '--untracked-files=all'),
+  };
+}
+
+for (const [name, prepare, variables] of [
+  [
+    'a file where .session-trace should be',
+    (home) => write(home, '.local/state/agentrite/.session-trace', ''),
+    {},
+  ],
+  ['an empty HOME', () => {}, { HOME: '', ...IDENTITY }],
+]) {
+  test(`a trace that cannot be written, with ${name}, changes nothing else of the run`, (context) => {
+    const run = (prepared, added) => {
+      const given = fixture(context);
+      prepared(join(given.base, 'home'));
+      return shown(given, logWith(given, { ...SESSION, ...added }, ...ENTRY_ARGS, '--message', 'Log'));
+    };
+    const written = run(() => {}, {});
+    assert.equal(written.status, 0, written.stderr);
+    assert.deepEqual(run(prepare, variables), written);
+  });
+}

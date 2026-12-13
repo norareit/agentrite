@@ -2153,3 +2153,25 @@ test('--connect runs the command alone, though the clone holds a package-lock.js
   assert.equal(result.status, 0, result.stderr);
   assert.deepEqual(host.dockerCalls(), [connectCall('echo hi')]);
 });
+
+// 0165 R9: the trace of a unit run is the log directory's, and the host's own is mounted nowhere
+
+test('a unit run mounts the trace of the log directory, and nothing of the trace of the host home', (testContext) => {
+  const { home, root, logs, run, dockerCalls } = setUp(testContext);
+  const trace = '.local/state/agentrite/.session-trace';
+  mkdirSync(join(home, trace), { recursive: true });
+  writeFileSync(join(home, trace, 'trace.jsonl'), '{}\n');
+
+  const result = run([branch, 'echo', 'hi']);
+
+  assert.equal(result.status, 0, result.stderr);
+  const call = dockerCalls().find((line) => line.includes(' run '));
+  assert.ok(call.includes(`--volume ${logs}/${trace}:/home/agent/${trace} `), call);
+  const sources = [...call.matchAll(/--volume ([^:]+):/g)].map(([, source]) => source);
+  const hostTrace = join(home, trace);
+  assert.deepEqual(
+    sources.filter((source) => hostTrace === source || hostTrace.startsWith(`${source}/`)),
+    [],
+    `${root}: ${call}`,
+  );
+});
