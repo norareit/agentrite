@@ -23,5 +23,9 @@ timestamp: 2026-12-13T12:32:22Z
   line to add. It stays an object and not a list. Recorded among the decisions why it is required, that a project set up
   before the unit adds the key at the update, and that the release is then a major one. R16 says `SETUP.md` names it as
   required. The human has not read the rest of the spec yet. The status is `draft`
+- 2026-12-13T14:06:36Z [Junie, openai/gpt-6.2-sol] as the spec-reviewer, reviewed `spec.md` and `record.md` in full at
+  `b1826c599bd28392db44dc2f7e666d4e43e933f9`. Findings: F1, F2, F3, F4 and F5, in
+  `.reviews/0166-extensions-of-the-kit/spec-review-2026-12-13T140616Z-openai-gpt-6.2-sol.md`. Checked scope against the
+  request as recorded in the unit; the original notes were unavailable.
 
 ## Amendments
