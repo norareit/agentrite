@@ -177,10 +177,14 @@ The documents:
   does today, and a project that wants a file of its own for an extension's role
   points the line at it. The cost is that a developer writes the lines by hand, from the extension's documentation,
   and takes them out when the extension goes. A command of the kit that writes them is a unit of its own
-- **Known limitation: a role line whose file is missing stops every command, as it does today.** A path of `roles`
-  that names no file is refused by every command that reads `agentrite.json`, also one that uses no role. So an
+- **Known limitation: a role line whose file is missing stops every command that reads the whole file, as it
+  does today.** A path of `roles`
+  that names no file is refused by every command that reads the whole of `agentrite.json`, also one that uses no role.
+  So an
   extension that is not installed while `roles` names a role file of it stops `approve`, `log`, the change check and
-  the rest, as a checkout without the kit installed does for the kit's own roles, and installing the packages ends it.
+  every other such command, but not `wrap` or a start of `./sandbox.sh` that cuts no branch, which judge keys of
+  their own alone, as a checkout without the kit installed does for the kit's own roles, and installing the packages
+  ends it.
   The settings are judged as before this unit and no path is exempt. What R6 says of an extension at fault holds for
   every other fault, and for a package that is not installed and has no line in `roles`. The message is then the one
   for a path that names no file, which names the key and the path, and the message of R5 with the `npm install` is

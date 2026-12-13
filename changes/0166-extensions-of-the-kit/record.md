@@ -57,5 +57,9 @@ timestamp: 2026-12-13T12:32:22Z
   from `e395ceef4633b39dab186dbca9d71f98e4ef9d41` at `aca2d786d396959af71280cce821464ebe05f4e7`. Findings: F6, in
   `.reviews/0166-extensions-of-the-kit/spec-review-2026-12-13T142423Z-openai-gpt-6.2-sol.md`. Checked sandbox settings
   validation without starting a container.
+- 2026-12-13T14:25:37Z [Claude Code, anthropic/claude-fable-5-2] as the specifier, fixed F6 of the delta review on the
+  human's decision: the limitation of a missing role file names the commands that read the whole file, and says that
+  `wrap` and a start of `./sandbox.sh` that cuts no branch are not stopped. The spec holds 3.277 words. The human has
+  not decided BTR1, BTR3 and BTR4. The status is `draft`
 
 ## Amendments
