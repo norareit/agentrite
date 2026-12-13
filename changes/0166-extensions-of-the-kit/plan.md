@@ -154,7 +154,8 @@ The tests, before the code:
 - [x] In the same file, test signals: a command that ends itself by `SIGTERM` gives the one line and status 1; in a
   process group of its own that is sent `SIGINT`, a command that handles it and exits 3 gives 3 and no line; and
   `SIGTERM` sent to the kit's process alone ends the extension's command too. Wait for a line the extension prints
-  before sending Do the same for `SIGHUP`, and test that a command that handles a signal passed on gives its status (R8)
+  before sending. Do the same for `SIGHUP`, and test that a command that handles a signal passed on gives its status
+  (R8)
 - [x] In the same file, test what runs no extension: the name of a command of the kit runs the kit's, also when an
   extension has it; an unknown word gives the usage and status 2 with `extensions` `{}`, with a sound extension and with
   no `agentrite.json`; `--help`, `Epic` and no word give what they give today in a project whose `agentrite.json` is not
