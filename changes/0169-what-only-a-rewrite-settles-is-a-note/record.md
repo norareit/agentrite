@@ -16,5 +16,13 @@ timestamp: 2026-12-13T14:06:26Z
   at the blocking cases of `process.md`, and that the review-merger carries every note. The human has not decided BTR1
   and BTR2. The spec holds 1238 words. The status is `draft`
 - 2026-12-13T14:15:36Z [human] approved the spec. The status is `approved`
+- 2026-12-13T20:15:19Z [Claude Code, anthropic/claude-opus-5-5] as the planner, on
+  `feature-0169-what-only-a-rewrite-settles-is-a-note`, cut from `20d0803a`, wrote `plan.md` against that tree, with
+  every task traced to R1 to R7 and every requirement to a task. The role file of the reviewer names the late planned
+  test as the one case of the rule, as R2 asks, and the other cases of R2 fall under the rule itself. The unit adds no
+  logic, so the plan schedules no tests and has no commit point of them. Tried the wording and the text checks of the
+  plan on the tree and restored the role files: `wc -w` went from 2245 to 2285 for `roles/reviewer.md` and from 926 to
+  921 for `roles/review-merger.md`. `npm test` on `20d0803a` passed 3218 of 3222 tests, with 4 skipped and none failed.
+  The status stays `approved`
 
 ## Amendments
