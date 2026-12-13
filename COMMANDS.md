@@ -249,7 +249,8 @@ that is missing. With `sandbox` `false`, `sandbox.sh` is not read or written and
 its path, a symbolic link or a directory included, changes neither what `refresh` prints nor its exit status. After them
 it writes the `commit-msg` and `pre-commit` hooks where there are none, and rewrites one that carries the kit's mark, as
 [Git hooks](SETUP.md#git-hooks) says. Where git's hooks directory is the sandbox image's, which cannot be written, it
-writes no `pre-commit` hook and prints a notice.
+writes no `pre-commit` hook and prints a notice. A file that lacks `wrapWidth` is refused, as `refresh` refuses any
+file that is not valid.
 
 In a sandbox-only project, one whose `agentrite.json` holds `"process": false`, `refresh` writes `sandbox.sh` as the
 shim of a sandbox-only project, which passes `--sandbox-only` to the kit's wrapper, and writes or reads nothing else. It

@@ -288,12 +288,16 @@ test('with no agentrite.json, wrap refuses with files named and with none, and w
 test('an agentrite.json that lacks wrapWidth is refused, with the line to add, and writes nothing', (testContext) => {
   const { run, write, read } = repository(testContext, { 'a.md': LONG });
   write('agentrite.json', '{}\n');
+  const message = /agentrite\.json: wrapWidth is missing\. .*Add the line "wrapWidth": 120\n/s;
 
-  const result = run('.', 'a.md');
-
-  assert.equal(result.status, 1);
-  assert.equal(result.stdout, '');
-  assert.match(result.stderr, /agentrite\.json: wrapWidth is missing\. /);
-  assert.match(result.stderr, /Add the line "wrapWidth": 120\./);
+  const named = run('.', 'a.md');
+  assert.equal(named.status, 1);
+  assert.equal(named.stdout, '');
+  assert.match(named.stderr, message);
   assert.equal(read('a.md'), LONG);
+
+  const noFiles = run('.');
+  assert.equal(noFiles.status, 1);
+  assert.equal(noFiles.stdout, '');
+  assert.match(noFiles.stderr, message);
 });
