@@ -65,17 +65,17 @@ commit point of planned tests. What must be true of the text is checked under "V
 
 ## Tasks
 
-- [ ] Log in `record.md` the counts of `wc -w roles/reviewer.md roles/review-merger.md` on `20d0803a` (R7)
-- [ ] In `roles/reviewer.md`, replace the paragraph as "Approach" gives it, changing no other paragraph of the file (R1,
+- [x] Log in `record.md` the counts of `wc -w roles/reviewer.md roles/review-merger.md` on `20d0803a` (R7)
+- [x] In `roles/reviewer.md`, replace the paragraph as "Approach" gives it, changing no other paragraph of the file (R1,
   R2, R3, R4, R5)
-- [ ] In `roles/review-merger.md`, replace the last bullet of "How you merge" as "Approach" gives it, changing no other
+- [x] In `roles/review-merger.md`, replace the last bullet of "How you merge" as "Approach" gives it, changing no other
   line (R6)
-- [ ] Run `npx agentrite wrap roles/reviewer.md roles/review-merger.md`, and confirm by `git diff` that it changed no
+- [x] Run `npx agentrite wrap roles/reviewer.md roles/review-merger.md`, and confirm by `git diff` that it changed no
   other paragraph (R1, R6)
-- [ ] Check the two replaced texts against R5 and R6 of 0118 and R5 of 0125, and log in
+- [x] Check the two replaced texts against R5 and R6 of 0118 and R5 of 0125, and log in
   `record.md` the units and commits checked against and that their meaning, conditions and strength are kept, but for
   what R1 and R6 widen (R3, R4, R6)
-- [ ] Log in `record.md` the counts of `wc -w` of the two files on the finished work, and what the added words are for
+- [x] Log in `record.md` the counts of `wc -w` of the two files on the finished work, and what the added words are for
   (R7)
 - [ ] Run the checks under "Verification" on the committed work, and log in `record.md` the commit and what each
   reported, naming any test skipped and its reason (R1 to R7)
@@ -103,6 +103,6 @@ commit point of planned tests. What must be true of the text is checked under "V
 The unit schedules no planned tests, as "Approach" says, so it has no commit point of them. The plan itself is committed
 by the planner, before these.
 
-- [ ] `feature-0169 Make what only a rewrite could settle a note`, with the two role files, `plan.md`, and the entries
+- [x] `feature-0169 Make what only a rewrite could settle a note`, with the two role files, `plan.md`, and the entries
   of `record.md` on the word counts and on the units and commits checked against
 - [ ] `feature-0169 Record the checks of the finished work`, with `plan.md` and `record.md`

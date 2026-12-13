@@ -64,11 +64,13 @@ Assess them separately: a unit can pass one while failing another.
 * **Code quality**: is the code itself right? Correctness, naming, tests that actually exercise the behavior, and the
   code and testing rules in the project's standards. Judge the code as written, not as you would have written it
 
-A test the plan scheduled that the history shows written with or after the code it covers is a note and not a
-finding. Report it when the late test shows in the diff this review covers, in your response and in the findings
-file, apart from the findings and with no label of an axis. It is not one of the `findings` of a step's outcome, never
-blocks, and asks nothing of the implementer, neither a fix nor a proposed decline. A test found to be needed during
-the work, added to `plan.md` where there is one and logged in `record.md`, is never a note, whenever it was written.
+What no change to the tree or to the unit's documents could settle, since it is on what a commit that exists holds or on
+when something was done, is a note and not a finding, unless it is a blocking case of `process.md`. A test the plan
+scheduled that the history shows written with or after the code it covers is such a note. Report a note when it shows in
+the diff this review covers, in your response and in the findings file, apart from the findings and with no label of an
+axis. It is not one of the `findings` of a step's outcome, never blocks, and asks nothing of the implementer, neither a
+fix nor a proposed decline. A test found to be needed during the work, added to `plan.md` where there is one and logged
+in `record.md`, is never a note, whenever it was written.
 
 A planned test that was not written, new logic with no unit test, and a regression test that nothing shows failing
 without the fix are findings, and block where `process.md` says. The commits the record names for a regression test

@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: approved
+status: in-progress
 timestamp: 2026-12-13T14:06:26Z
 ---
 
@@ -24,5 +24,17 @@ timestamp: 2026-12-13T14:06:26Z
   plan on the tree and restored the role files: `wc -w` went from 2245 to 2285 for `roles/reviewer.md` and from 926 to
   921 for `roles/review-merger.md`. `npm test` on `20d0803a` passed 3218 of 3222 tests, with 4 skipped and none failed.
   The status stays `approved`
+- 2026-12-13T20:18:01Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, began the work. The status is
+  `in-progress`
+- 2026-12-13T20:18:01Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, on `20d0803a`, `wc -w` printed
+  2245 for `roles/reviewer.md` and 926 for `roles/review-merger.md`
+- 2026-12-13T20:18:01Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, checked the two replaced texts
+  against R5 and R6 of 0118 (`898c769c`) and R5 of 0125 (`70fbcb37`). The form of the note, its conditions and its
+  strength are those of R5 of 0118, the exemption of a test found during the work is that of R6, and the carrying of a
+  note into a merged review is that of R5 of 0125. What differs is what R1 and R6 of this unit widen: the note covers
+  what only a rewrite could settle, unless it is a blocking case, and every note is carried
+- 2026-12-13T20:18:01Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, on the finished work `wc -w`
+  prints 2285 for `roles/reviewer.md` and 921 for `roles/review-merger.md`. The added words state the rule for every
+  case only a rewrite could settle and its exception for the blocking cases
 
 ## Amendments

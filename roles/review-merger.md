@@ -49,7 +49,7 @@ run that are not source reviews, the last review among them, which you need for 
 * Mark each finding of the review before yours as settled, when the human declined it in `record.md`, as corrected,
   when every source review says so and none reports it again, and otherwise as open. Only an open finding is a finding
   of the merged review
-* A note of a late planned test in a source review is carried into the merged review as a note
+* Every note of a source review is carried into the merged review as a note
 
 ## The merged review
 
