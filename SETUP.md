@@ -306,6 +306,18 @@ The kit is a development dependency. An install that leaves those out, as `npm c
 `NODE_ENV=production` do, installs no kit, and `npx agentrite` and `npm run check-changes` do not run there. A job
 that runs the change check therefore installs with a plain `npm ci`.
 
+### Shell shorthands (optional)
+
+To type less, add these two lines to `~/.zshrc` or `~/.bashrc`:
+
+```sh
+alias agrt='npx --no-install agentrite'
+orch() { ./sandbox.sh "$1" npx agentrite orchestrate "$@" --skip-permissions; }
+```
+
+`agrt units --open` then stands for `npx agentrite units --open`. From the project's root, `orch 0029` starts a run of
+the orchestrator in the sandbox and `orch 0029 --resume` resumes it.
+
 ## Git hooks
 
 The kit puts two git hooks in a project:
