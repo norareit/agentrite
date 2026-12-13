@@ -8,6 +8,7 @@ import { environment } from './record-command.mjs';
 import { temporaryDirectory } from './temporary-directory.mjs';
 
 const FILE = join(import.meta.dirname, 'agentrite-extensions.test.mjs');
+
 test('the tests of the extensions leave the trace of the home they are run in as it was', (testContext) => {
   const base = temporaryDirectory(testContext, 'session-trace-isolation-');
   // Nothing of the caller's environment but PATH: any other variable can name a file in the developer's home, which a
