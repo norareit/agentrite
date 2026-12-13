@@ -144,5 +144,9 @@ timestamp: 2026-12-13T12:32:22Z
 - 2026-12-13T17:22:39Z [human] decided that `BTR1`, `BTR3` and `BTR4` of `spec.md` are left out
 - 2026-12-13T17:22:39Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, added the known limitation of R8
   to the decisions of `spec.md` on the human's decision above, and changed nothing else of the spec
+- 2026-12-13T17:28:24Z [Antigravity CLI, google/gemini-4-neon-high] as the reviewer, reviewed the unit at `c2b864df` for
+  merging as a delta review from `970419f6`. Returned no findings. The findings are in
+  `.reviews/0166-extensions-of-the-kit/review-2026-12-13T172756Z-google-gemini-4-neon-high.md`. Did not verify the 38
+  skipped tests that require Docker, nor running `npx agentrite refresh` directly against the live repository root
 
 ## Amendments
