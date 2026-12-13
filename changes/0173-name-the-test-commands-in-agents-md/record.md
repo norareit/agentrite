@@ -1,6 +1,6 @@
 ---
 kind: task
-status: approved
+status: in-progress
 timestamp: 2026-12-13T22:29:03Z
 ---
 
@@ -35,5 +35,14 @@ Decided in writing the record:
   comparison of what the reviewers of 0171 used, wrote the record. The reads of `CONTRIBUTING.md` were counted in the
   sessions kept on the host, and the tokens are an estimate from the growth of the context. The status is `draft`
 - 2026-12-13T23:46:52Z [human] approved the record. The status is `approved`
+- 2026-12-13T23:47:28Z [Antigravity CLI, google/claude-sonnet-5-5] as the implementer, began the work. The status is
+  `in-progress`
+- 2026-12-13T23:50:32Z [Antigravity CLI, google/claude-sonnet-5-5] as the implementer, added the section "The suites" to
+  AGENTS.md, as the record gives it. On the final tree, `npm run check-changes` reported nothing, and `npm test` ended
+  with 2 failures in tests/agentrite-orchestrate-group.test.mjs, both of which check that a process is gone after a
+  signal (`a signal to the command ends both steps of a group`,
+  `a step of a group past its time limit is ended while the other ends on its own`); a rerun of that file alone gave the
+  same 2 failures, 46 of 48 passing. They were not run without the change, and the change is to a Markdown file those
+  tests do not read, so they are most likely the sandbox of this session. The status is `in-progress`
 
 ## Amendments

@@ -80,6 +80,11 @@ release's as `npm run kit -- <command>`, with the arguments `npx agentrite <comm
 
 The rest is in "Commands" of [CONTRIBUTING.md](CONTRIBUTING.md#commands).
 
+## The suites
+
+The full suite is `npm test`, and the change check is `npm run check-changes`. In the sandbox, which has no Docker, the
+tests that need it are skipped. Running them takes nothing more from [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## Exit statuses
 
 Every command of the kit, and every command of this repository's own, follows "Exit statuses" of
