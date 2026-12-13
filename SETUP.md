@@ -391,7 +391,7 @@ not run there. See "Commit messages" in [`SANDBOX.md`](SANDBOX.md).
 
 ## The project's settings
 
-A project's settings are in `agentrite.json` at the project root, a JSON object with ten keys:
+A project's settings are in `agentrite.json` at the project root, a JSON object with eleven keys:
 
 | Key             | What it holds                                         | What reads it                        |
 |-----------------|-------------------------------------------------------|--------------------------------------|
@@ -404,6 +404,7 @@ A project's settings are in `agentrite.json` at the project root, a JSON object 
 | `standards`     | The path of the standards file the project uses       | `init` and `refresh`                 |
 | `orchestrator`  | The path of the orchestrator's definition, or `false` | `orchestrate`                        |
 | `roles`         | Each role's name, with the path of its file in use    | `init`, `refresh`, `roles` and `run` |
+| `extensions`    | The npm packages that extend the kit in the project   | `refresh` and their commands         |
 | `wrapWidth`     | The width `npx agentrite wrap` wraps Markdown at      | `wrap` and the `pre-commit` hook     |
 
 The default file, which `npx agentrite config` writes, and `npx agentrite init claude opencode` too:
@@ -426,6 +427,7 @@ The default file, which `npx agentrite config` writes, and `npx agentrite init c
     "review-merger": "node_modules/agentrite/roles/review-merger.md",
     "spec-reviewer": "node_modules/agentrite/roles/spec-reviewer.md"
   },
+  "extensions": {},
   "wrapWidth": 120
 }
 ```
@@ -433,7 +435,7 @@ The default file, which `npx agentrite config` writes, and `npx agentrite init c
 * `init` writes the file from its arguments in a project that has none, and `config` writes the default file. The
   default branch is `master` unless `--default-branch` or an edit says otherwise
 * The file is committed
-* The first nine keys are required, and `wrapWidth` may be left out. `defaultBranch` is a string that is not empty,
+* The first ten keys are required, and `wrapWidth` may be left out. `defaultBranch` is a string that is not empty,
   `harnesses` is a list of one or more of `claude`, `opencode`, `codex`, `junie`, `agy` and `copilot`, in which a name
   given more than once counts once, and `process`, `sandbox`, `bell` and `modelServer` are each `true` or `false`, not a
   string. A key the kit does not know is ignored
@@ -471,6 +473,9 @@ The default file, which `npx agentrite config` writes, and `npx agentrite init c
   that a project may take either out. It may hold roles of the project's own
   besides, as "Adding a role" says. Two or more roles may name the same file, each role then getting its
   wrappers, with that file's description, and its line in the list
+* `extensions` is an object from the name of an npm package, of the form `name` or `@scope/name`, to an object, whose
+  keys the kit ignores. It is `{}` in a project without an extension, and in the file `config` and `init` write. What
+  an extension is, and what it takes to be one, [EXTENSIONS.md](EXTENSIONS.md) says
 * The name of a role of the project's own is one or more words of the lowercase letters `a` to `z`, joined by single
   hyphens, as `security-reviewer`. A name of another form is refused, naming the name and the form. A name that a
   harness has for an agent of its own is refused too, whichever harnesses `harnesses` names and without regard to case,
@@ -493,7 +498,7 @@ The default file, which `npx agentrite config` writes, and `npx agentrite init c
   symbolic links followed, so a kit linked into `node_modules`, as `npm link` does, is taken
 * The file is read by `refresh`, by `init` in a project that has one, by `agentrite roles`, by `agentrite run`, by
   `agentrite orchestrate`, by `agentrite approve`, by `agentrite cancel`, by `agentrite complete`, by the change
-  check, and by `./sandbox.sh`.
+  check, by a command of an extension, and by `./sandbox.sh`.
   Every form of `./sandbox.sh` but `--connect` reads `bell`, `modelServer` and `harnesses` at each start, and judges
   no other key of the file, unless a unit run, or a run on a branch in a sandbox-only project, cuts a branch, which
   reads the whole file. `--connect` does not read it
@@ -523,6 +528,7 @@ A setting is changed by editing the file by hand. What to run afterwards:
   project's `AGENTS.md` lists are the project's to bring up to date. The next start of the sandbox builds its image
   again with the harness, as "Holding a harness version" in `SANDBOX.md` says
 * `sandbox` set to `true`: `npx agentrite init` writes the files of the sandbox that are missing
+* `extensions` changed: `npx agentrite refresh` judges the extensions, and writes nothing where one is at fault
 * A role of the project's own added to `roles`: `npx agentrite refresh` writes its wrappers and the list
 * A role taken out of `roles`, or renamed: `npx agentrite refresh` removes the wrappers of the old name, as "agentrite
   refresh" in `COMMANDS.md` says, and writes those of the new one
@@ -642,6 +648,8 @@ committed, and then `npx agentrite refresh`, which writes its wrappers for each 
 The spec reviewer of the table is one the kit ships, as the file `node_modules/agentrite/roles/spec-reviewer.md`, which
 `init` and `config` write into `roles`.
 
+The file of a role from a package, as that of an extension, is installed with the package and not committed.
+
 The file of an extra role opens with the front matter of a role file, and then first with an instruction to read
 `process.md` and the project's standards, as "Replacing a role or the standards" says of a role file. It follows the
 entries of [CONTRACTS.md](CONTRACTS.md) that bind every role that writes or relies on a form, for each form it writes
@@ -659,6 +667,21 @@ or relies on, and may point to an entry rather than restate it. It also says:
 
 The kit does not yet run an extra role at its moment, and does not read where the role file says it runs. The human
 dispatches it, in a session of the harness or with `npx agentrite run <name> <harness> <unit>`, at that moment.
+
+## Installing an extension
+
+An extension is an npm package that adds commands under `npx agentrite`, and may ship role files. What it may do is
+in [EXTENSIONS.md](EXTENSIONS.md). Naming one is trusting it as the kit itself is trusted.
+
+1. Install it: `npm install --save-dev <package>`
+2. Name it in `extensions` of `agentrite.json`, as `"<package>": {}`
+3. For the roles it ships, add to `roles` the lines its documentation gives
+4. Run `npx agentrite refresh`, which judges the extensions and writes the wrappers of the roles
+5. Commit `package.json`, `package-lock.json`, `agentrite.json` and what `refresh` wrote
+
+To take one out, remove its name from `extensions` and its lines from `roles`, uninstall the package, run
+`npx agentrite refresh` and commit. A line of `roles` whose file is missing is refused by every command that reads the
+whole file, so a checkout in which the package is not installed is refused until `npm install` is run.
 
 ## Updating a project to a newer kit
 
@@ -729,6 +752,14 @@ refused. The line, after `bell`, with `true` for a project that uses a local mod
 
 ```json
   "modelServer": false,
+```
+
+A project whose `agentrite.json` lacks `extensions` adds it before any command that reads the file runs again: until
+then every such command refuses the file. A start of the sandbox that cuts no branch is not refused for it. The line,
+after `roles`:
+
+```json
+  "extensions": {},
 ```
 
 A project whose `agentrite.json` lacks `process` adds it before any command that reads the file runs again: until then

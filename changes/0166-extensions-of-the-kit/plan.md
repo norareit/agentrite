@@ -209,18 +209,18 @@ The code, with the documents its tests read:
 
 The other documents:
 
-- [ ] In `SETUP.md`, "The project's settings": eleven keys of which the first ten are required, the row of `extensions`,
+- [x] In `SETUP.md`, "The project's settings": eleven keys of which the first ten are required, the row of `extensions`,
   the key in the default file, a point on its form that links to `EXTENSIONS.md`, `refresh` in what to run after
   changing it, and a command of an extension among what reads the file (R16)
-- [ ] In `SETUP.md`, add "Installing an extension" after "Adding a role": `npm install --save-dev <package>`, its name
+- [x] In `SETUP.md`, add "Installing an extension" after "Adding a role": `npm install --save-dev <package>`, its name
   in `extensions`, the lines of `roles` its documentation gives, `npx agentrite refresh`, the commit, and what taking an
   extension out asks, the lines of `roles` among it, with a link to `EXTENSIONS.md`. In "Adding a role" say that the
   file of a role from a package is installed with the package and not committed. In "Updating a project to a newer kit"
   add the paragraph for a file that lacks `extensions`, in the form of the one for `process`, with the line
   `"extensions": {},` after `roles` (R1, R16)
-- [ ] In `README.md`, add `EXTENSIONS.md` to "The documents" and to "What is here". In `AGENTS.md`, add its row to the
+- [x] In `README.md`, add `EXTENSIONS.md` to "The documents" and to "What is here". In `AGENTS.md`, add its row to the
   table of the documents, with the question "How do I write an extension, and what may it do?" (R16)
-- [ ] Bring the line numbers in `CONTRACTS.md` up to date in every entry that cites `SETUP.md` or
+- [x] Bring the line numbers in `CONTRACTS.md` up to date in every entry that cites `SETUP.md` or
   `scripts/agentrite.mjs`, whose lines this unit moves: C3, C14, C21, C22, C23 and C25. Change no other text of them
   (R17)
 
@@ -242,4 +242,4 @@ The other documents:
   passes
 - [x] The code with `EXTENSIONS.md`, `CONTRACTS.md`, `COMMANDS.md`, the template, the root's `agentrite.json` and
   `package.json`. The whole suite passes
-- [ ] `SETUP.md`, `README.md`, `AGENTS.md` and the line numbers of `CONTRACTS.md`
+- [x] `SETUP.md`, `README.md`, `AGENTS.md` and the line numbers of `CONTRACTS.md`

@@ -197,6 +197,7 @@ The writers current workflow:
   configured, given other roles and updated?
 * [`SANDBOX.md`](SANDBOX.md): how is an agent run in the sandbox, and what does the sandbox keep it from?
 * [`HARNESSES.md`](HARNESSES.md): what do I do to use a harness with the kit, and what is particular to it?
+* [`EXTENSIONS.md`](EXTENSIONS.md): how do I write an extension, and what may it do?
 * [`CHANGELOG.md`](CHANGELOG.md): what did a release change, and what is to be done when updating to it?
 * [`CONTRIBUTING.md`](CONTRIBUTING.md): how is the kit itself worked on?
 
@@ -215,6 +216,7 @@ The writers current workflow:
 | `COMMANDS.md`        | Every command a project runs, with every argument and option, and the exit statuses         |
 | `CONTRACTS.md`       | The forms one piece of the kit writes and another relies on, with what binds a role         |
 | `ORCHESTRATOR.md`    | The orchestrator: its definition, how a run ends and what it keeps                          |
+| `EXTENSIONS.md`      | For who writes an extension: its manifest, its commands and what it never does              |
 | `SETUP.md`           | Installing the kit into a project, its settings, its roles and updating it                  |
 | `WORKFLOWS.md`       | The ways to use the kit, what each is for, what is run for it and how they combine          |
 | `package.json`       | The package's name, its version and the commands it installs                                |

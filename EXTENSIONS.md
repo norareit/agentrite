@@ -15,7 +15,7 @@ A project installs the package as a dependency, `npm install --save-dev <package
 ```
 
 It then runs `npx agentrite refresh`, which judges the extensions, and after that the extension's commands, as
-`npx agentrite epic`.
+`npx agentrite epic`. "Installing an extension" in [SETUP.md](SETUP.md#installing-an-extension) gives the steps.
 
 The kit reads the package at `node_modules/<name>` of the project root, and no other. A package that `extensions` does
 not name is never read and nothing of it is run. Naming a package is trusting it as the kit itself is trusted: its
