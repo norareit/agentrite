@@ -206,5 +206,12 @@ timestamp: 2026-12-13T01:30:12Z
   commit `npm test` passed 3121, failed 0 and skipped 38, and `npm run check-changes` passed. On a copy of `39fdf787`
   the four tests it added failed. Did not verify a start of the sandbox on a host with Docker, the session variables of
   Codex, Junie and Antigravity CLI in a live session, or the tests on macOS
+- 2026-12-13T14:25:37Z [Claude Code, anthropic/claude-sonnet-5-5] as the review-merger, merged the reviews of the unit
+  at `ff77114a` into one. Returned `S1`, `S4`, `P4`, `C10` and `C11`. Blocking findings: `S1`, `S4`, `C10`, `C11`. The
+  merged review is
+  `.reviews/0165-a-trace-of-the-sessions-that-log/merged-2026-12-13T142537Z-anthropic-claude-sonnet-5-5.md`, of the
+  source reviews `review-2026-12-13T142312Z-google-gemini-4-neon-high.md`,
+  `review-2026-12-13T142217Z-openai-gpt-6.3-astra.md`, `review-2026-12-13T142432Z-openai-gpt-6.2-sol.md` and
+  `review-2026-12-13T142340Z-anthropic-claude-fable-5-2.md`. None was left out
 
 ## Amendments
