@@ -72,5 +72,6 @@ Decided in writing the record:
   form, the results ending at 0171, the comparison of Sol on three harnesses as a later unit, and no tests for the
   script. Open for the human: whether the results of `agentrite-website` go in, since this repository is public, and
   BTR1. The status is `draft`
+- 2026-12-13T22:26:00Z [human] decided that the results of `agentrite-website` go in by its name
 
 ## Amendments
