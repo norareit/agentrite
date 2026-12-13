@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: draft
+status: approved
 timestamp: 2026-12-13T14:06:26Z
 ---
 
@@ -15,5 +15,6 @@ timestamp: 2026-12-13T14:06:26Z
   commits stays a finding. The specifier's choices, which the human has not decided: the kind `feature`, the line drawn
   at the blocking cases of `process.md`, and that the review-merger carries every note. The human has not decided BTR1
   and BTR2. The spec holds 1238 words. The status is `draft`
+- 2026-12-13T14:15:36Z [human] approved the spec. The status is `approved`
 
 ## Amendments
