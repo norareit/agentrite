@@ -26,5 +26,10 @@ timestamp: 2026-12-13T01:30:12Z
   which the human has not decided: the variable of the harness started is passed on as it is, and `JUNIE_TMPDIR` is
   removed like the others, untested. No item of "Beyond the request" is open. The spec holds 1,546 words. The status is
   `draft`
+- 2026-12-13T12:46:16Z [Junie, openai/gpt-6.2-sol] as the spec-reviewer, Reviewed `spec.md` and `record.md` in full at
+  `af6b036f`. Findings: `F1`, `F2`, `F3`, `F4`, `F5`. Findings file:
+  `.reviews/0165-a-trace-of-the-sessions-that-log/spec-review-2026-12-13T124555Z-openai-gpt-6.2-sol.md`. Could not
+  independently verify the original handover, the reported live session-ID comparisons, subagent inheritance or the
+  runtime effect of removing `JUNIE_TMPDIR` for other harnesses.
 
 ## Amendments
