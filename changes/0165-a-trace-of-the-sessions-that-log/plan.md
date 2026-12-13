@@ -29,13 +29,15 @@ A new module, `scripts/agentrite-session-trace.mjs`, holds what is computed, and
   feed. A role that is `undefined` is written as `null`
 
 The write is in `scripts/agentrite.mjs`, beside `log`, in a function `appendToSessionTrace`. It finds the session first
-and returns when there is none. Then it makes the directory with `mkdirSync` and `recursive`, opens the file to append,
-without waiting, leaves alone what is no regular file, and writes the line with one `writeSync` of one buffer, so that
-two runs that append at once do not mix, after a line feed where the file does not end with one, as after a short write
-(R6). `log`'s own lock does not serve here: it is one per working tree, and a home has one trace for all of them. All
-of it, `homedir()` among it, is in one `try` whose `catch` is empty but for the comment that says why (R7). A home that
-is not an absolute path, as `homedir()` gives for an empty `HOME`, is a line that cannot be written, and not a path
-relative to the project.
+and returns when there is none. Then it makes the directory with `mkdirSync` and `recursive`, takes the lock
+`trace.jsonl.lock` beside the trace with `takeLock`, opens the file to append alone, without waiting, leaves alone what
+is no regular file, and writes the line with one `writeSync` of one buffer. A write that was cut short is truncated
+away, which the lock makes safe: no other run has appended since (R6). The line starts with a line feed where the file
+may be read and does not end with one, as after a run that was killed. The lock is waited for 2 seconds, and one at
+least that old is taken to be left by a killed run and removed. `log`'s own lock does not serve here: it is one per
+working tree, and a home has one trace for all of them. All of it, `homedir()` among it, is in one `try` whose `catch`
+is empty but for the comment that says why (R7). A home that is not an absolute path, as `homedir()` gives for an empty
+`HOME`, is a line that cannot be written, and not a path relative to the project.
 
 `log` calls it at both of its ends, with `--no-commit` after `writeFileSync` and with `--message` after
 `commitEntryAlone` returned, each before its `console.log` and inside the lock. The instant is computed once, before
@@ -156,6 +158,15 @@ After the review of `c974dd8a`:
   own, and that `log` ends and releases its lock with a named pipe where the trace should be (R6, R7)
 - [x] In `appendToSessionTrace`, open the trace without waiting, skip what is no regular file, and start a line of its
   own after a fragment (R6, R7)
+
+After the review of `18fb6153`:
+
+- [x] In `tests/agentrite-log.test.mjs`, test that a line written in part leaves no part of it, that `log` waits for the
+  lock of the trace and removes one a killed run left, that it appends to a trace it may not read, and that a line after
+  a fragment stands on its own, the fragment prepared by the test (R1, R6, R7)
+- [x] In `scripts/agentrite.mjs`, append under the lock of the trace, truncate a write cut short and open the trace to
+  append alone. Say the lock in the section of `log` of `COMMANDS.md` (R1, R6, R10)
+- [x] Give the column "What it does" of the index of `COMMANDS.md` its width back
 
 The documents:
 
