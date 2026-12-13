@@ -8,6 +8,10 @@ import { ROLE_NAMES } from './agentrite-roles.mjs';
 /** The file at a project's root that holds its settings. */
 export const SETTINGS_FILE = 'agentrite.json';
 
+/** What every command that reads the file prints for a project that has none, `wrap` and the hook included. */
+export const NO_SETTINGS_FILE_MESSAGE =
+  `the project has no ${SETTINGS_FILE}. Run: npx agentrite config, which writes one`;
+
 /**
  * @typedef {Record<string, string>} RoleFiles The path of each role's file: the four roles in the order of
  *   `ROLE_NAMES` and then any roles of the project's own, in the order of the file.
@@ -110,17 +114,17 @@ const KEYS = [
       'an object from the name of the npm package of each extension to an object. ' +
       'A project without an extension adds "extensions": {}',
   },
+  {
+    name: 'wrapWidth',
+    holds: (/** @type {unknown} */ value) => Number.isInteger(value) && /** @type {number} */ (value) >= 100,
+    must: 'a whole number of 100 or more, the width Markdown is wrapped at',
+  },
 ];
 
-/** The width `wrap` breaks Markdown at where `wrapWidth` is not set. */
-export const DEFAULT_WRAP_WIDTH = 120;
+const WRAP_WIDTH_KEY = /** @type {(typeof KEYS)[number]} */ (KEYS.find((key) => key.name === 'wrapWidth'));
 
-// Judged only where the file holds it, so a project whose file lacks the key gets the default.
-const WRAP_WIDTH_KEY = {
-  name: 'wrapWidth',
-  holds: (/** @type {unknown} */ value) => Number.isInteger(value) && /** @type {number} */ (value) >= 100,
-  must: 'a whole number of 100 or more, the width Markdown is wrapped at',
-};
+// Only this key's message, for a project set up before it was required, gives the line to add.
+const WRAP_WIDTH_LINE_TO_ADD = '. Add the line "wrapWidth": 120.';
 
 const ROLES_MUST_HOLD =
   `It must hold the roles ${ROLE_LIST}, each with the path of its file, ` +
@@ -169,10 +173,10 @@ export function parseSettings(text) {
 
   const values = /** @type {Record<string, unknown>} */ (parsed);
   for (const key of KEYS) checkKey(values, key);
-  if (Object.hasOwn(values, 'wrapWidth')) checkKey(values, WRAP_WIDTH_KEY);
 
   const settings = /** @type {Settings} */ (parsed);
-  const { defaultBranch, harnesses, process, sandbox, bell, modelServer, standards, orchestrator } = settings;
+  const { defaultBranch, harnesses, process, sandbox, bell, modelServer, standards, orchestrator, wrapWidth } =
+    settings;
   const roles = parseRoles(/** @type {Record<string, unknown>} */ (values.roles));
   const extensions = parseExtensions(/** @type {Record<string, unknown>} */ (values.extensions));
   if (!process && !sandbox) throw new Error(NEITHER_PROCESS_NOR_SANDBOX);
@@ -187,13 +191,15 @@ export function parseSettings(text) {
     orchestrator,
     roles,
     extensions,
-    wrapWidth: settings.wrapWidth ?? DEFAULT_WRAP_WIDTH,
+    wrapWidth,
   };
 }
 
 /**
  * Throws, naming the key, what it holds or that it is missing, and what it must hold, for a key of `values` that
- * holds no value it may hold. It is the one wording of a key at fault, for the whole file and for a start's keys.
+ * holds no value it may hold. It is the one wording of a key at fault, for the whole file and for a start's keys. For
+ * `wrapWidth` missing, which a project set up before it was required meets at the update, the message also gives the
+ * line to add.
  *
  * @param {Record<string, unknown>} values
  * @param {(typeof KEYS)[number]} key
@@ -202,7 +208,8 @@ function checkKey(values, key) {
   const value = Object.hasOwn(values, key.name) ? values[key.name] : undefined;
   if (key.holds(value)) return;
   const found = value === undefined ? 'missing' : JSON.stringify(value);
-  throw new Error(`${SETTINGS_FILE}: ${key.name} is ${found}. It must hold ${key.must}`);
+  const line = value === undefined && key.name === 'wrapWidth' ? WRAP_WIDTH_LINE_TO_ADD : '';
+  throw new Error(`${SETTINGS_FILE}: ${key.name} is ${found}. It must hold ${key.must}${line}`);
 }
 
 /**
@@ -258,8 +265,8 @@ export function parseStart(text) {
 }
 
 /**
- * The value of `wrapWidth` in the text of an `agentrite.json`, the default where the key is absent. No other key is
- * judged. Throws, naming the file, and the key for a value that does not hold.
+ * The value of `wrapWidth` in the text of an `agentrite.json`. No other key is judged. Throws, naming the file and
+ * the key, for a value that does not hold, with the line to add where the key is missing.
  *
  * @param {string} text
  * @returns {number}
@@ -277,7 +284,6 @@ export function parseWrapWidth(text) {
     throw new Error(`${SETTINGS_FILE} holds ${found}, which is no JSON object, so wrapWidth cannot be read. ${must}`);
   }
   const values = /** @type {Record<string, unknown>} */ (parsed);
-  if (!Object.hasOwn(values, 'wrapWidth')) return DEFAULT_WRAP_WIDTH;
   checkKey(values, WRAP_WIDTH_KEY);
   return /** @type {number} */ (values.wrapWidth);
 }
@@ -459,9 +465,7 @@ export function readSettings(root) {
   try {
     text = readFileSync(path, 'utf-8');
   } catch (error) {
-    if (isMissing(path)) {
-      throw new Error(`the project has no ${SETTINGS_FILE}. Run: npx agentrite config, which writes one`);
-    }
+    if (isMissing(path)) throw new Error(NO_SETTINGS_FILE_MESSAGE);
     throw new Error(`cannot read ${SETTINGS_FILE}: ${messageOf(error)}. ${MUST_HOLD_OBJECT}`);
   }
   const settings = parseSettings(text);

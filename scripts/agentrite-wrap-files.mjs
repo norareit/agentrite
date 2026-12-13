@@ -2,7 +2,7 @@ import { spawnSync } from 'node:child_process';
 import { closeSync, constants, fstatSync, lstatSync, openSync, readFileSync, writeSync } from 'node:fs';
 import { isAbsolute, join, parse, relative, resolve } from 'node:path';
 import { indexEntry, wouldChangeLines, wrappedLine } from './agentrite-wrap-command.mjs';
-import { parseWrapWidth, SETTINGS_FILE } from './agentrite-settings.mjs';
+import { NO_SETTINGS_FILE_MESSAGE, parseWrapWidth, SETTINGS_FILE } from './agentrite-settings.mjs';
 import { wrapMarkdown } from './agentrite-wrap.mjs';
 
 /**
@@ -98,14 +98,14 @@ function writeFile(absolute, path, text) {
 }
 
 /**
- * The width from the `agentrite.json` in `directory`, the default where there is none.
+ * The width from the `agentrite.json` in `directory`. Throws, naming `npx agentrite config`, where there is none.
  *
  * @param {string} directory
  * @returns {number}
  */
 function widthIn(directory) {
   const path = join(directory, SETTINGS_FILE);
-  if (!existsWithoutLinks(directory, SETTINGS_FILE)) return parseWrapWidth('{}');
+  if (!existsWithoutLinks(directory, SETTINGS_FILE)) throw new Error(NO_SETTINGS_FILE_MESSAGE);
   return parseWrapWidth(readFile(path, SETTINGS_FILE));
 }
 

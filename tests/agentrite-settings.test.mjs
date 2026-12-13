@@ -7,7 +7,6 @@ import { fileURLToPath } from 'node:url';
 import { ROLE_NAMES } from '../scripts/agentrite-roles.mjs';
 import { HARNESS_NAMES } from '../scripts/agentrite-harness.mjs';
 import {
-  DEFAULT_WRAP_WIDTH,
   parseSettings,
   parseStart,
   parseWrapWidth,
@@ -21,7 +20,7 @@ import { temporaryDirectory } from './temporary-directory.mjs';
 const TEMPLATE = readFileSync(new URL('../templates/project/agentrite.json', import.meta.url), 'utf-8');
 const OBJECT_SENTENCE =
   'The file must hold a JSON object with the keys defaultBranch, harnesses, process, sandbox, bell, modelServer, ' +
-  'standards, orchestrator, roles and extensions';
+  'standards, orchestrator, roles, extensions and wrapWidth';
 const NO_FILE = 'the project has no agentrite.json. Run: npx agentrite config, which writes one';
 
 const VALID = {
@@ -1044,15 +1043,20 @@ test("the names of Copilot CLI's own agents are refused as a role's in a project
 
 // R6, R23
 
-test('wrapWidth is 120 for a file without the key, and the value for a whole number of 100 or more', () => {
-  assert.equal(DEFAULT_WRAP_WIDTH, 120);
-  assert.equal(parseWrapWidth('{}'), 120);
-  assert.equal(parseWrapWidth(textOf(withKey('wrapWidth', undefined))), 120);
-  assert.equal(parseSettings(textOf(withKey('wrapWidth', undefined))).wrapWidth, 120);
-  for (const width of [100, 140]) {
+test('wrapWidth holds the value for a whole number of 100 or more', () => {
+  for (const width of [100, 120, 140]) {
     assert.equal(parseWrapWidth(textOf(withKey('wrapWidth', width))), width);
     assert.equal(parseSettings(textOf(withKey('wrapWidth', width))).wrapWidth, width);
   }
+});
+
+test('wrapWidth is refused when it is missing, naming the file and the key, with the line to add', () => {
+  const message =
+    'agentrite.json: wrapWidth is missing. It must hold a whole number of 100 or more, the width Markdown is ' +
+    'wrapped at. Add the line "wrapWidth": 120.';
+  assert.throws(() => parseWrapWidth(textOf(withKey('wrapWidth', undefined))), { message });
+  assert.throws(() => parseSettings(textOf(withKey('wrapWidth', undefined))), { message });
+  assert.throws(() => parseWrapWidth('{}'), { message });
 });
 
 test('wrapWidth is refused when it is not a whole number of 100 or more, naming the file and the key', () => {
