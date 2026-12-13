@@ -575,6 +575,9 @@ No line is written when no session is found, as for a human at a terminal, when 
 are found, as when a session of one harness started another, or by a run that leaves no entry, as one that is refused or
 whose commit fails. `approve`, `cancel` and `complete` write none.
 
+While it appends, a run holds the lock `trace.jsonl.lock` beside the trace, so that runs at once do not damage each
+other's lines. A lock that a killed run left is removed by a later run after 2 seconds.
+
 A line is one JSON object on one line, ended by a line feed, with these fields in this order, shown here over several
 lines:
 
