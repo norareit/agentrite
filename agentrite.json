@@ -15,5 +15,6 @@
     "review-merger": "node_modules/agentrite/roles/review-merger.md",
     "spec-reviewer": "roles/spec-reviewer.md",
     "security-reviewer": "extra-roles/security-reviewer.md"
-  }
+  },
+  "extensions": {}
 }

@@ -21,18 +21,20 @@ export const SETTINGS_FILE = 'agentrite.json';
  *   standards: string,
  *   orchestrator: string | false,
  *   roles: RoleFiles,
+ *   extensions: Record<string, Record<string, unknown>>,
  *   wrapWidth: number,
  * }} Settings
  */
 
 /**
  * True for a path that a committed file can name in a clone: a string that is not empty, relative to the project
- * root, and that does not lead outside the project. It is judged on the path as written, and touches no file.
+ * root, and that does not lead outside the project. It is judged on the path as written, and touches no file. The
+ * paths of an extension's manifest are judged by it too, relative to the extension's package.
  *
  * @param {unknown} value
  * @returns {value is string}
  */
-function isProjectPath(value) {
+export function isProjectPath(value) {
   if (typeof value !== 'string' || value === '' || isAbsolute(value)) return false;
   const normalized = posix.normalize(value);
   return normalized !== '..' && !normalized.startsWith('../');
@@ -90,6 +92,13 @@ const KEYS = [
       `an object from each of the roles ${ROLE_LIST}, and from any role of the project's own, ` +
       'to the path of its file',
   },
+  {
+    name: 'extensions',
+    holds: (value) => typeof value === 'object' && value !== null && !Array.isArray(value),
+    must:
+      'an object from the name of the npm package of each extension to an object. ' +
+      'A project without an extension adds "extensions": {}',
+  },
 ];
 
 /** The width `wrap` breaks Markdown at where `wrapWidth` is not set. */
@@ -106,7 +115,10 @@ const ROLES_MUST_HOLD =
   `It must hold the roles ${ROLE_LIST}, each with the path of its file, ` +
   "and may hold roles of the project's own besides";
 
-const ROLE_NAME_FORM = /^[a-z]+(-[a-z]+)*$/;
+/** The form of the name of a role of a project's own, and of a command of an extension. */
+export const ROLE_NAME_FORM = /^[a-z]+(-[a-z]+)*$/;
+
+const PACKAGE_NAME_FORM = /^(@[a-z0-9][a-z0-9._-]*\/)?[a-z0-9][a-z0-9._-]*$/;
 
 const MUST_HOLD_OBJECT = `The file must hold a JSON object with the keys ${KEYS.slice(0, -1)
   .map((key) => key.name)
@@ -151,6 +163,7 @@ export function parseSettings(text) {
   const settings = /** @type {Settings} */ (parsed);
   const { defaultBranch, harnesses, process, sandbox, bell, modelServer, standards, orchestrator } = settings;
   const roles = parseRoles(/** @type {Record<string, unknown>} */ (values.roles));
+  const extensions = parseExtensions(/** @type {Record<string, unknown>} */ (values.extensions));
   if (!process && !sandbox) throw new Error(NEITHER_PROCESS_NOR_SANDBOX);
   return {
     defaultBranch,
@@ -162,6 +175,7 @@ export function parseSettings(text) {
     standards,
     orchestrator,
     roles,
+    extensions,
     wrapWidth: settings.wrapWidth ?? DEFAULT_WRAP_WIDTH,
   };
 }
@@ -279,6 +293,32 @@ function parseRoles(roles) {
 }
 
 /**
+ * The object `extensions` of the file, as it holds it, so that what stands beside a name is kept. Throws, as
+ * `parseSettings` does, for the first name that is not the name of an npm package or value that is no object, in the
+ * order of the text.
+ *
+ * @param {Record<string, unknown>} extensions
+ * @returns {Settings['extensions']}
+ */
+function parseExtensions(extensions) {
+  for (const [name, value] of Object.entries(extensions)) {
+    if (!PACKAGE_NAME_FORM.test(name)) {
+      throw new Error(
+        `${SETTINGS_FILE}: extensions holds ${JSON.stringify(name)}, which is not the name of an npm package. ` +
+          'It must be of the form name or @scope/name, in lowercase letters, digits, dots, underscores and hyphens, ' +
+          'each part opening with a letter or a digit',
+      );
+    }
+    if (typeof value === 'object' && value !== null && !Array.isArray(value)) continue;
+    throw new Error(
+      `${SETTINGS_FILE}: extensions[${JSON.stringify(name)}] is ${JSON.stringify(value)}. ` +
+        'It must hold an object, as {}',
+    );
+  }
+  return /** @type {Settings['extensions']} */ (extensions);
+}
+
+/**
  * Throws for a name that is not the name of an extra role: one of the wrong form, or one that a harness has for an
  * agent of its own.
  *
@@ -355,6 +395,7 @@ export function settingsText({
   standards,
   orchestrator,
   roles,
+  extensions,
   wrapWidth,
 }) {
   const list = harnesses.map((harness) => JSON.stringify(harness)).join(', ');
@@ -372,6 +413,7 @@ export function settingsText({
     '  "roles": {',
     roleLines.join(',\n'),
     '  },',
+    `  "extensions": ${JSON.stringify(extensions)},`,
     `  "wrapWidth": ${JSON.stringify(wrapWidth)}`,
     '}',
     '',

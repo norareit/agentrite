@@ -473,3 +473,19 @@ roles it binds, and which test guards it.
 * **Breaks**: harness-telemetry finds no trace, or skips its lines, and the usage of the sessions has no unit and role
 * **Binds**: no role
 * **Guarded by**: `C32` of `tests/contracts.test.mjs`
+
+## C33 The manifest of an extension and the start of its command
+
+* **Form**: the file `agentrite-extension.json` at the root of an extension's package, a JSON object that may hold
+  `commands`, an object from the name of a command, words of lowercase letters joined by single hyphens, to the path of
+  a file of the package, relative to its root and not leading outside it. A key that is not known is ignored. The
+  package's `package.json` names `agentrite` under `peerDependencies`. The file of a command is run with the Node.js the
+  kit runs on, with the arguments after the command's name, in the directory, the environment and on the standard
+  streams of the kit's command, which exits with its status, and with 1 after one line for one that a signal ended
+* **Written by, relied on by**: written by whoever writes an extension and by the kit. Relied on by the kit and by the
+  extension
+* **Stated at**: `EXTENSIONS.md` "The manifest" and "How a command is started", and `scripts/agentrite-extensions.mjs`
+  in the code
+* **Breaks**: the kit refuses the extension or starts its command otherwise than the extension expects
+* **Binds**: no role
+* **Guarded by**: `C33` of `tests/contracts.test.mjs`

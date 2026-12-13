@@ -175,9 +175,11 @@ import {
   isRegularFile,
   parseSettings,
   readSettings,
+  ROLE_NAME_FORM,
   SETTINGS_FILE,
   settingsText,
 } from './agentrite-settings.mjs';
+import { readExtensions } from './agentrite-extensions.mjs';
 import {
   isUnitDirectory,
   parseUnitsArgs,
@@ -1037,6 +1039,7 @@ function settingsToWrite({ harnesses, sandboxOnly, sandbox, orchestrator, defaul
     standards: template.standards,
     orchestrator: orchestrator && !sandboxOnly ? template.orchestrator : false,
     roles: template.roles,
+    extensions: template.extensions,
     wrapWidth: template.wrapWidth,
   };
 }
@@ -1197,13 +1200,16 @@ function instructionNotices(root, harnesses, standards) {
  * is read and never written. With the sandbox setting false the shim is left out, so that nothing is read or
  * printed of it. After the files come the notices of `instructionNotices`, which change neither what is written
  * nor the status. A sandbox-only project gets the shim of its mode alone: no role file is read, and no wrapper,
- * list or hook is written, removed or noticed.
+ * list or hook is written, removed or noticed. The extensions are judged in every project before anything is
+ * written, and nothing of what they hold is used: a fault shows here, where a developer runs after a change of the
+ * settings, and not first when a command is typed.
  *
  * @param {string} root
  * @returns {number}
  */
 function refresh(root) {
-  const { harnesses, process: hasProcess, sandbox, standards, roles: roleFiles } = readSettings(root);
+  const { harnesses, process: hasProcess, sandbox, standards, roles: roleFiles, extensions } = readSettings(root);
+  readExtensions(root, Object.keys(extensions), Object.keys(COMMANDS));
   const templates = readTemplates();
   const roles = hasProcess ? readRoles(root, roleFiles) : [];
   const files = hasProcess
@@ -3946,6 +3952,62 @@ const COMMANDS = {
 };
 
 /**
+ * The command of an extension that `word` names in the project at `root`, or `undefined` for a word the kit answers
+ * by itself: no word, one that is not of the form of a command's name, a command of the kit, a root with no
+ * settings file, and a name no extension has. The settings are read for no other word. Throws what to print for
+ * settings that are not valid and for an extension at fault.
+ *
+ * @param {string} root
+ * @param {string | undefined} word
+ * @returns {import('./agentrite-extensions.mjs').ExtensionCommand | undefined}
+ */
+function extensionCommand(root, word) {
+  if (word === undefined || !ROLE_NAME_FORM.test(word) || Object.hasOwn(COMMANDS, word)) return undefined;
+  if (!exists(resolve(root, SETTINGS_FILE))) return undefined;
+  const { extensions } = readSettings(root);
+  const commands = readExtensions(root, Object.keys(extensions), Object.keys(COMMANDS));
+  return commands.find((command) => command.name === word);
+}
+
+/**
+ * Runs the file of an extension's command with the Node.js the kit runs on, in the directory, the environment and on
+ * the standard streams of this process, and gives its status, or 1 after a line for one that a signal ended. The kit
+ * waits for the child and is not ended first by a signal, so that the child's status can be passed on. A terminal
+ * sends `SIGINT` to the child as well, so it is not passed on, which would give the child two. `SIGTERM` and `SIGHUP`
+ * may be sent to the kit's process alone, so they are, or the child would outlive it.
+ *
+ * @param {import('./agentrite-extensions.mjs').ExtensionCommand} command
+ * @param {string[]} args
+ * @returns {Promise<number>}
+ */
+function runExtensionCommand({ name, file }, args) {
+  return new Promise((done, failed) => {
+    /** @type {import('node:child_process').ChildProcess | undefined} */ let child;
+    const wait = () => {};
+    const passOn = (/** @type {NodeJS.Signals} */ signal) => child?.kill(signal);
+    // Registered before the child is started, so that no signal reaches this process unheard.
+    process.on('SIGINT', wait);
+    process.on('SIGTERM', passOn);
+    process.on('SIGHUP', passOn);
+    const stopListening = () => {
+      process.off('SIGINT', wait);
+      process.off('SIGTERM', passOn);
+      process.off('SIGHUP', passOn);
+    };
+    child = spawn(process.execPath, [file, ...args], { stdio: 'inherit' });
+    child.on('error', (error) => {
+      stopListening();
+      failed(error);
+    });
+    child.on('exit', (status, signal) => {
+      stopListening();
+      if (signal !== null) console.error(`agentrite: the command ${name} was ended by the signal ${signal}`);
+      done(status ?? 1);
+    });
+  });
+}
+
+/**
  * True when this file is the entry point, even when it is executed through a
  * `node_modules/.bin` symlink whose target is this file, so the guard below
  * fires no matter which side node resolved.
@@ -3960,6 +4022,14 @@ function isMain() {
 }
 
 if (isMain()) {
+  const [word, ...rest] = process.argv.slice(2);
+  try {
+    const command = extensionCommand(process.cwd(), word);
+    if (command !== undefined) await exitAfterOutput(await runExtensionCommand(command, rest));
+  } catch (error) {
+    console.error(`agentrite: ${messageOf(error)}`);
+    await exitAfterOutput(1);
+  }
   let parsed;
   try {
     parsed = parseArgs(process.argv.slice(2));

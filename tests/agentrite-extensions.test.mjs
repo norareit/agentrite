@@ -301,6 +301,7 @@ const MARKS = "import { writeFileSync } from 'node:fs';\nwriteFileSync('ran', ''
 test('a name of a command of the kit runs the command of the kit', (testContext) => {
   const { root, run } = project(testContext);
   writeExtension(root, 'epics', { commands: { units: MARKS } });
+  mkdirSync(join(root, 'changes'));
 
   const result = run(['units']);
 

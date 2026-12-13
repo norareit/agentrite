@@ -183,23 +183,23 @@ The tests, before the code:
 
 The code, with the documents its tests read:
 
-- [ ] Add the key to `scripts/agentrite-settings.mjs`, to `settingsToWrite`, to `templates/project/agentrite.json` and
+- [x] Add the key to `scripts/agentrite-settings.mjs`, to `settingsToWrite`, to `templates/project/agentrite.json` and
   to the root's `agentrite.json` (R1)
-- [ ] Write `scripts/agentrite-extensions.mjs` and add it to `files` of `package.json` (R2, R3, R4, R5)
-- [ ] Judge the extensions in `refresh` before anything is written, and say so in its JSDoc (R5, R6)
-- [ ] Write `extensionCommand` and `runExtensionCommand` and call them in the entry point of `scripts/agentrite.mjs`
+- [x] Write `scripts/agentrite-extensions.mjs` and add it to `files` of `package.json` (R2, R3, R4, R5)
+- [x] Judge the extensions in `refresh` before anything is written, and say so in its JSDoc (R5, R6)
+- [x] Write `extensionCommand` and `runExtensionCommand` and call them in the entry point of `scripts/agentrite.mjs`
   (R7, R8, R9, R10, R14)
-- [ ] Write `EXTENSIONS.md` with what R15 lists, under these headings: "Naming an extension", "What an extension may
+- [x] Write `EXTENSIONS.md` with what R15 lists, under these headings: "Naming an extension", "What an extension may
   add", "What an extension never does", "The manifest", "How a command is started", "A role of an extension", "What to
   build on" and "When the kit adds a command". "The manifest" holds the example of R3 and, as a second block, the
   `peerDependencies` of a `package.json`. "How a command is started" says what the approach above does with `SIGINT`,
   `SIGTERM` and `SIGHUP`. Link only to headings that exist at this commit. Add the document to `files` of `package.json`
   (R15)
-- [ ] Add `C33`, "The manifest of an extension and the start of its command", to `CONTRACTS.md` under the headings of
+- [x] Add `C33`, "The manifest of an extension and the start of its command", to `CONTRACTS.md` under the headings of
   every entry. Its form is R3, the peer dependency, and the start and the status of R7 and R8. It is written by whoever
   writes an extension and by the kit, relied on by the kit and by the extension, stated at `EXTENSIONS.md` and
   `scripts/agentrite-extensions.mjs`, and binds no role (R17)
-- [ ] In `COMMANDS.md`, add the section "A command of an extension" after "agentrite runs", with the block
+- [x] In `COMMANDS.md`, add the section "A command of an extension" after "agentrite runs", with the block
   `npx agentrite <command> [<argument>...]` and R7 to R10, and its row at the same place of the table, whose second
   column is 60 characters at most. Add it to the commands of "Exit statuses" that pass on a program's status: the status
   is the extension's once it started, and 1 for one a signal ended. In "agentrite refresh" say what it judges, when, and
@@ -240,6 +240,6 @@ The other documents:
 
 - [x] The tests. The failures there are of the tests added or changed for the new behavior alone, and every other test
   passes
-- [ ] The code with `EXTENSIONS.md`, `CONTRACTS.md`, `COMMANDS.md`, the template, the root's `agentrite.json` and
+- [x] The code with `EXTENSIONS.md`, `CONTRACTS.md`, `COMMANDS.md`, the template, the root's `agentrite.json` and
   `package.json`. The whole suite passes
 - [ ] `SETUP.md`, `README.md`, `AGENTS.md` and the line numbers of `CONTRACTS.md`

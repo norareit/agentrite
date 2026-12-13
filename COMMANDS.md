@@ -19,6 +19,7 @@ takes.
 | `npx agentrite run <role> <harness> <unit> [--prompt <text>] [--model <id>] [--effort <level>] [--headless] [--skip-permissions] [-- <harness arguments...>]` | Starts a harness as a role on a unit, without other sessions   | [agentrite run](#agentrite-run)                 |
 | `npx agentrite orchestrate <unit> [--definition <file>] [--resume [--prompt <text>]] [--rounds <name>=<count>] [--skip-permissions] [--follow]`               | Takes an approved unit through its roles                       | [agentrite orchestrate](#agentrite-orchestrate) |
 | `npx agentrite runs [<number>] [--limit <count>] [--json]`                                                                                                    | Lists the runs of the orchestrator and their state             | [agentrite runs](#agentrite-runs)               |
+| `npx agentrite <command> [<argument>...]`                                                                                                                     | Runs a command that an extension of the project adds           | [A command of an extension](#a-command-of-an-extension) |
 | `npm run check-changes`                                                                                                                                       | Runs the change check, by the project's own command            | [check-changes](#check-changes)                 |
 | `node node_modules/agentrite/scripts/check-changes.mjs [<repository root>]`                                                                                   | Runs the change check, on the repository root given            | [check-changes](#check-changes)                 |
 | `node node_modules/agentrite/container/check-commit-message.mjs <commit message file>`                                                                        | Refuses a commit message with a trailer the standards forbid   | [check-commit-message](#check-commit-message)   |
@@ -60,7 +61,8 @@ In a project with no `agentrite.json`:
   `--no-sandbox` is given and `true` when it is not, with `defaultBranch` as the name given, or `master`, with
   `orchestrator` as `false` when `--no-orchestrator` is given and as the kit's default definition,
   `node_modules/agentrite/orchestrator.json`, when it is not, with `bell` as `true`, `modelServer` as `false` and
-  `wrapWidth` as `120`, and with `standards` and `roles` naming the kit's own files, as the default file does. `roles`
+  `extensions` as `{}`, `wrapWidth` as `120`, and with `standards` and `roles` naming the kit's own files, as the
+  default file does. `roles`
   holds the four roles and, after them, the review-merger and the spec-reviewer, with the paths of the kit's
   `roles/review-merger.md` and `roles/spec-reviewer.md`. No command requires either there, and a project may take either
   out
@@ -204,7 +206,8 @@ npx agentrite config
 
 Writes the default `agentrite.json` into a project that has none, from the project root. It takes no argument: given
 one, it prints its usage, writes nothing and exits 2. The default file holds `"modelServer": false`, so the sandbox
-admits no local model server until the project sets it to `true`, and `"wrapWidth": 120`, the width that [agentrite
+admits no local model server until the project sets it to `true`, `"extensions": {}`, and `"wrapWidth": 120`, the width
+that [agentrite
 wrap](#agentrite-wrap) wraps Markdown at. Its `roles` holds the four roles, the review-merger and the spec-reviewer, the
 last with the path
 `node_modules/agentrite/roles/spec-reviewer.md`, and no command requires the last two.
@@ -231,6 +234,10 @@ Brings the kit's own files in a project up to date with the installed release, f
 each file as written, refreshed or up to date. It takes no argument: the harnesses and the sandbox setting are read
 from `agentrite.json`, which it never writes. Given any argument, it prints its usage and that the two are read from
 `agentrite.json`, writes nothing and exits 2.
+
+Before it writes anything, it judges the extensions that `extensions` of `agentrite.json` names, in a sandbox-only
+project too. For one at fault, as "The manifest" of [EXTENSIONS.md](EXTENSIONS.md#the-manifest) gives, it names the
+first one in the order of `extensions`, what is wrong and what must be there, writes nothing and exits 1.
 
 It refreshes the wrappers of every role `roles` names, the roles of the project's own included, for the harnesses that
 `harnesses` names, a pinned model that survives included. Each role's wrappers are written from the role file that
@@ -1389,6 +1396,33 @@ number of zero or more, and an option the command does not take.
 It exits with `0`, `1` when it refuses or fails, and `2` for a wrong argument, as [Exit statuses](#exit-statuses)
 says.
 
+## A command of an extension
+
+```sh
+npx agentrite <command> [<argument>...]
+```
+
+Runs a command that the kit does not have and that an extension of the project adds, a package that `extensions` of
+`agentrite.json` names. It runs the file the extension's manifest gives for it with the Node.js the kit runs on, with
+the arguments after the command's name as they were given, in the directory, the environment and on the standard input,
+output and error the kit's command was started with. The kit reads none of the arguments, and prints nothing of its own
+but for the line of a signal. The arguments, options and environment variables of the command are the extension's. Run
+it from the project root: only the `agentrite.json` and the `node_modules` of the directory it is run in are read.
+
+It exits with the status the extension's command exited with. For one that a signal ended it prints one line on standard
+error that names the command and the signal, and exits 1. While the command runs, the kit waits through `SIGINT`, which
+a terminal sends to both, and passes `SIGTERM` and `SIGHUP` on to it.
+
+A name that a command of the kit has runs the kit's command. A name that neither the kit nor an extension has is refused
+as an unknown command, with the usage and status 2, also in a project with no `agentrite.json`. `agentrite.json` is read
+for a first word only when the word is of the form of a command's name, lowercase words joined by single hyphens, and is
+no command of the kit: any other word, as `--help`, is answered as ever, whatever the file holds. In a project whose
+`agentrite.json` is not valid, a word that is so read is refused as every command that reads the file refuses, with
+status 1. So is every command of an extension while one of the project's extensions is at fault, with a message that
+names the package, what is wrong and what must be there.
+
+See [EXTENSIONS.md](EXTENSIONS.md).
+
 ## check-changes
 
 ```sh
@@ -1602,6 +1636,7 @@ Every command of the kit exits with a status that means the same in each:
 A command that runs another program and exits with that program's status passes on whatever that program gave, and
 a caller cannot tell it from the command's own. Before that program started, the command's own statuses hold:
 
+* A command of an extension, once it started. One that a signal ended has no status to pass on, and the kit exits `1`
 * `npx agentrite run`, once the harness started. A harness that a signal ended has no status to pass on, and the
   command exits `1`
 * `./sandbox.sh` with a unit, `--in-place` or `--workdir`, once the command, or the shell, in the container started.
