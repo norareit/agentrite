@@ -135,5 +135,8 @@ timestamp: 2026-12-13T12:32:22Z
   terminal's Ctrl-C reaches the extension's command already, so passing on a `SIGINT` would give it two, and the kit
   cannot tell one sent to its process alone from that of a terminal. The behavior is the one `plan.md` gives, and
   `COMMANDS.md` and `EXTENSIONS.md` state it
+- 2026-12-13T16:59:23Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, on `83d0da63`, `npm test` passes
+  with 3179 tests passed, none failed and 38 skipped, `npm run check-changes` and `npx agentrite wrap --check` pass, and
+  `npm run kit -- refresh` wrote and changed no file. The run in a scratch project was not repeated after the fixes
 
 ## Amendments
