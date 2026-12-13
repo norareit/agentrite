@@ -589,7 +589,9 @@ test('a role file of an extension that roles names is a role of the project', (t
   assert.ok(readFileSync(join(root, '.agentrite', 'instructions.md'), 'utf-8').includes(ROLE_PATH));
 
   const author = 'Claude Code, anthropic/claude';
-  const logged = run(['log', '0010', '--author', author, '--role', 'epic-writer', '--text', 'wrote', '--no-commit']);
+  const log = ['log', '0010', '--author', author, '--role', 'epic-writer', '--text', 'wrote', '--no-commit'];
+  // `log` appends to the trace of its home, which without one of its own is the developer's.
+  const logged = run(log, { env: { ...process.env, HOME: directory(testContext) } });
   assert.equal(logged.status, 0, logged.stderr);
 });
 
