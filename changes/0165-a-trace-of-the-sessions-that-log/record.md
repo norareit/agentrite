@@ -36,5 +36,10 @@ timestamp: 2026-12-13T01:30:12Z
   session that logs for one unit in one role, which the human said was known when the reading was specified in
   harness-telemetry. `F2`: recorded as a limitation, the claim narrowed to the projects that share a log directory.
   `F3`, `F4`, `F5`: fixed, each by correcting its sentence. The spec holds 1,636 words. The status is `draft`
+- 2026-12-13T13:03:08Z [Junie, openai/gpt-6.2-sol] as the spec-reviewer, Reviewed the delta in `spec.md` and `record.md`
+  from `af6b036f` at `24d22739`. Findings: `F6`, `F7`. Findings file:
+  `.reviews/0165-a-trace-of-the-sessions-that-log/spec-review-2026-12-13T130220Z-openai-gpt-6.2-sol.md`. Could not
+  independently verify the original handover, the reported live session-ID comparisons, subagent inheritance or the
+  runtime effect of removing `JUNIE_TMPDIR` for other harnesses.
 
 ## Amendments
