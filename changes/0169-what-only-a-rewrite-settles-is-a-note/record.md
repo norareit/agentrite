@@ -43,5 +43,9 @@ timestamp: 2026-12-13T14:06:26Z
   em dash is added. `npm test` passed 3218 of 3222 tests, with none failed and 4 skipped: the two on a pre-commit hook
   in the image's hooks directory, which need a directory that cannot be written, and two on a pre-release version of
   junie, which give no reason
+- 2026-12-13T20:22:34Z [OpenCode, openai/gpt-6.2-sol] as the reviewer, reviewed the unit at `d96fc05c` in full. Returned
+  `C1`. Blocking findings: none. The findings are in
+  `.reviews/0169-what-only-a-rewrite-settles-is-a-note/review-2026-12-13T202216Z-openai-gpt-6.2-sol.md`. The suite
+  skipped two sandbox-hook tests and two Junie pre-release tests.
 
 ## Amendments
