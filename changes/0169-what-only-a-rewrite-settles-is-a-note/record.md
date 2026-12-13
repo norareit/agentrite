@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: in-progress
+status: implemented
 timestamp: 2026-12-13T14:06:26Z
 ---
 
@@ -49,5 +49,6 @@ timestamp: 2026-12-13T14:06:26Z
   skipped two sandbox-hook tests and two Junie pre-release tests.
 - 2026-12-13T20:27:47Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, applied `C1`: the command of
   "Verification" that made a line of 164 characters is in a fenced block over two lines, and printed 1 as written there
+- 2026-12-13T20:29:44Z [human] set the unit to implemented, on the review at `d96fc05c`. The status is `implemented`
 
 ## Amendments
