@@ -62,5 +62,10 @@ timestamp: 2026-12-13T12:32:22Z
   `wrap` and a start of `./sandbox.sh` that cuts no branch are not stopped. The spec holds 3,277 words. The human has
   not decided BTR1, BTR3 and BTR4. The status is `draft`
 - 2026-12-13T14:27:21Z [human] approved the spec. The status is `approved`
+- 2026-12-13T14:59:48Z [Claude Code, anthropic/claude-opus-5-5] as the planner, wrote `plan.md` against `0285dc6b`.
+  Tried the required key in a copy of the tree: only tests of `agentrite-settings` and one of `agentrite-config` fail
+  for it. One reading of R8 is built: the kit waits for an extension's command through `SIGINT` and passes `SIGTERM` and
+  `SIGHUP` on, since its status could not be passed on otherwise. BTR1, BTR3 and BTR4 are not decided and are not in the
+  plan. The status stays `approved`
 
 ## Amendments
