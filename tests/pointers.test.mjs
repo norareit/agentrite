@@ -37,9 +37,9 @@ test('the agentrite-roles pointer is a publishable package that ships one comman
   }
 });
 
-// The registry takes a version once, and holds 1.0.0 and 2.0.1.
-test('the agentrite-roles pointer is version 2.0.2', () => {
-  assert.equal(manifest.version, '2.0.2');
+// The registry takes a version once, and holds 1.0.0, 2.0.1 and 2.0.2.
+test('the agentrite-roles pointer is version 2.0.3', () => {
+  assert.equal(manifest.version, '2.0.3');
 });
 
 test('the agentrite-roles pointer says there is no such command any more and what to run instead', () => {
