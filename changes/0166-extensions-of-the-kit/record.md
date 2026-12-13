@@ -69,5 +69,23 @@ timestamp: 2026-12-13T12:32:22Z
   plan. The status stays `approved`
 - 2026-12-13T15:00:04Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, began the work. The status is
   `in-progress`
+- 2026-12-13T15:14:01Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, added to the signals task of
+  `plan.md` the tests of `SIGHUP` and of a command that handles a signal passed on. `contract` of
+  `tests/contracts.test.mjs` now hands a test its context, which the test of C33 needs for its temporary directory, and
+  the test that a command of the kit wins was given a `changes/` directory after the tests' commit, since `units` needs
+  one
+- 2026-12-13T15:14:01Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, the failures seen without the
+  code: on `e0fcb252`, the commit of the tests, `npm test` reported 32 failures, of tests added or changed for the unit
+  and of the test that runs the `init` and `refresh` tests again. `tests/agentrite-extensions.test.mjs` failed there as
+  a whole, for the module that was missing, so it was run again on that commit with a stub of the module that returns
+  nothing: 34 tests failed and 5 passed, those of an unknown word, of a subdirectory, of the other commands beside an
+  extension at fault and the two of a role of an extension, which hold today
+- 2026-12-13T15:14:01Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, built the plan. On `8c7fdf62`,
+  `npm test` passes with 3172 tests passed, none failed and 38 skipped, and `npm run check-changes` and
+  `npx agentrite wrap --check` pass. `npm run kit -- refresh` and `npx agentrite refresh` printed `up to date` for every
+  file. In a scratch project with the tarball of `npm pack` installed and a small extension linked into it,
+  `npx agentrite epic --help 'a b'` ran the extension's command with both arguments and exited with its status 5. The
+  example of a peer dependency in `EXTENSIONS.md` names `^10.0.0`, the major release the spec says ships the unit. No
+  review finding was given to this step
 
 ## Amendments
