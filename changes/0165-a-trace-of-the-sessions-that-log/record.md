@@ -54,5 +54,25 @@ timestamp: 2026-12-13T01:30:12Z
   human. The status stays `approved`
 - 2026-12-13T13:11:54Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, began the work. The status is
   `in-progress`
+- 2026-12-13T13:28:06Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, added to the plan's work three
+  test fixtures that it did not name, `tests/sandbox-dev.test.mjs`, `tests/sandbox-project-dockerfile.test.mjs` and
+  `tests/sandbox-wrapper.test.mjs`, which copy the scripts from a list and so lacked the new one, and two further
+  literals of `tests/sandbox-wrapper.test.mjs`, the mount of the written-out run and the listing of a log directory of
+  one harness
+- 2026-12-13T13:28:06Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, built the plan, the tests in
+  `46e4f3e9`, the code in `5046afc7` and the other documents in `668d9c50`. At `46e4f3e9` `npm test` passed 2531 and
+  failed 462: the tests of the new behavior failed without the code, and most of the rest through the trace's directory
+  in the wrapper's fixture. The tests that expect no trace, and that a trace that cannot be written changes nothing, pin
+  what held before and were not seen to fail. At `668d9c50` `npm test` passed 3115, failed 0 and skipped 38, and
+  `npm run check-changes` and `npx agentrite wrap --check` on the changed Markdown files passed. `npm test` also passed
+  with `CLAUDE_CODE_SESSION_ID` and `CODEX_THREAD_ID` set, and with the first alone, each with an empty `HOME`, in which
+  no `trace.jsonl` was left. Those two runs were on the same content before it was committed
+- 2026-12-13T13:28:14Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, verified that the role's own
+  `npx agentrite log` in this Claude Code session appends a line with the session's id to
+  `~/.local/state/agentrite/.session-trace/trace.jsonl` of the container. Left to the human, since the sandbox has no
+  Docker: on a host with Docker, that `./sandbox-dev.sh` starts with a new home volume and a `log` in it adds a line to
+  the file under the project's log directory, and that with a home volume that lacks `.local/state/agentrite` the start
+  is refused with the recovery. The box of that task in `plan.md` is ticked for this entry. The status stays
+  `in-progress`
 
 ## Amendments

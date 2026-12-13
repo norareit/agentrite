@@ -75,6 +75,8 @@ describe it. The release notes are written at the release and not here.
 - `container/sandbox.sh`, `container/entrypoint.sh`, `container/Dockerfile`, `container/compose.yml`: the comments on
   the directories mounted from the log directory, and the words of one refusal of the entrypoint
 - `tests/agentrite-session-trace.test.mjs`: new
+- `tests/sandbox-dev.test.mjs`, `tests/sandbox-project-dockerfile.test.mjs`: the new script among those they copy, as
+  `tests/sandbox-wrapper.test.mjs` does too
 - `tests/agentrite-harness.test.mjs`, `tests/agentrite-log.test.mjs`, `tests/agentrite-run.test.mjs`,
   `tests/agentrite-orchestrate.test.mjs`, `tests/agentrite-sandbox.test.mjs`, `tests/wrapper-fixture.mjs`,
   `tests/sandbox-wrapper.test.mjs`, `tests/sandbox-unit-run.test.mjs`, `tests/entrypoint-home-owner.test.mjs`,
@@ -134,14 +136,14 @@ The tests, before the code:
 
 The code:
 
-- [ ] Add `session` to the type `Harness`, its members to `HARNESS_CONTRACT`, and the group to the six modules (R2, R3)
-- [ ] Write `scripts/agentrite-session-trace.mjs` and add it to `files` of `package.json`, after
+- [x] Add `session` to the type `Harness`, its members to `HARNESS_CONTRACT`, and the group to the six modules (R2, R3)
+- [x] Write `scripts/agentrite-session-trace.mjs` and add it to `files` of `package.json`, after
   `scripts/agentrite-record-lock.mjs` (R2, R4, R5, R8, R11)
-- [ ] Write `appendToSessionTrace` in `scripts/agentrite.mjs` and call it at both ends of `log`, with the one instant
+- [x] Write `appendToSessionTrace` in `scripts/agentrite.mjs` and call it at both ends of `log`, with the one instant
   (R1, R6, R7)
-- [ ] Write `environmentOfStart` in `scripts/agentrite-run.mjs` and use it in `run` of `scripts/agentrite.mjs` (R12)
-- [ ] Print the `directory` line of the trace from `startLines` (R9)
-- [ ] Correct the comments of `container/sandbox.sh`, `container/entrypoint.sh`, `container/Dockerfile` and
+- [x] Write `environmentOfStart` in `scripts/agentrite-run.mjs` and use it in `run` of `scripts/agentrite.mjs` (R12)
+- [x] Print the `directory` line of the trace from `startLines` (R9)
+- [x] Correct the comments of `container/sandbox.sh`, `container/entrypoint.sh`, `container/Dockerfile` and
   `container/compose.yml` that say the directories mounted from the log directory are those of the harnesses' logs
   alone, and in the refusal of `check_log_directory_owners` say that Docker made the directory as root when it mounted a
   directory of the host inside the volume. Name no harness in code, as `tests/sandbox-harness-names.test.mjs` checks
@@ -149,33 +151,33 @@ The code:
 
 The documents:
 
-- [ ] In the section "agentrite log" of `COMMANDS.md`, describe the trace: when a line is written and when none, the
+- [x] In the section "agentrite log" of `COMMANDS.md`, describe the trace: when a line is written and when none, the
   table of R2 with its variables and the form Junie's needs, the line with its fields, the path and that it does not
   follow `XDG_STATE_HOME`, that a line that cannot be written is not reported, and that nothing trims the file. Correct
   the sentences there that say what the command reads and writes (R10)
-- [ ] In the section "agentrite run" of `COMMANDS.md`, say that the harness is started without the session variables of
+- [x] In the section "agentrite run" of `COMMANDS.md`, say that the harness is started without the session variables of
   the other harnesses, linking to the table, that its own is passed on as it is, and that this holds for every step of
   the orchestrator (R12)
-- [ ] In "Where things are kept on the host" of `SANDBOX.md`, add the trace's directory to what `<logs>` holds, with
+- [x] In "Where things are kept on the host" of `SANDBOX.md`, add the trace's directory to what `<logs>` holds, with
   where it is mounted and that every project has it whatever harnesses it names. Correct there what is said to be
   mounted in every run, what `rm -rf` of the log directory removes, and, under "The home volume", which directories of
   the home are not of the volume while the orchestrator's records are (R9, R10)
-- [ ] In `CONTRACTS.md`, add `C32`, the line of the session trace and its path, with every field of an entry: written
+- [x] In `CONTRACTS.md`, add `C32`, the line of the session trace and its path, with every field of an entry: written
   by `log`, relied on by harness-telemetry, a `version` that a changed field raises and an added one does not, what
   breaks, that it binds no role, and its test. Correct the line numbers other entries cite in the files this unit
   changed (R10)
-- [ ] In "Adding a harness" of `CONTRIBUTING.md`, say what `session.variables` and `session.read` ask of a new harness,
+- [x] In "Adding a harness" of `CONTRIBUTING.md`, say what `session.variables` and `session.read` ask of a new harness,
   and that one whose variable is not known gives an empty list and no id (R2)
 
 ## Verification
 
-- [ ] `npm test` passes whole, also when run with `CLAUDE_CODE_SESSION_ID` and `CODEX_THREAD_ID` set, and the runs add
+- [x] `npm test` passes whole, also when run with `CLAUDE_CODE_SESSION_ID` and `CODEX_THREAD_ID` set, and the runs add
   no line to the trace of the home they run in
-- [ ] `npm run check-changes` passes, and `npx agentrite wrap --check` on the changed Markdown files
-- [ ] In a session of a harness of R2, the role's own `npx agentrite log` appends a line with that session's id to
+- [x] `npm run check-changes` passes, and `npx agentrite wrap --check` on the changed Markdown files
+- [x] In a session of a harness of R2, the role's own `npx agentrite log` appends a line with that session's id to
   `~/.local/state/agentrite/.session-trace/trace.jsonl`. In a container started before this unit that file is in the
   home volume, where the mount later covers it
-- [ ] Logged in `record.md` as left to the human, since the sandbox has no Docker: on a host with Docker,
+- [x] Logged in `record.md` as left to the human, since the sandbox has no Docker: on a host with Docker,
   `./sandbox-dev.sh` starts with a new home volume, and a `log` in it adds a line to the file under the project's log
   directory. With a home volume that lacks `.local/state/agentrite`, the start is refused with the recovery
 
@@ -183,6 +185,6 @@ The documents:
 
 - [x] The change documents, `plan.md` and the entry of `record.md`
 - [x] The tests of the tasks above, where only those they add or change for this unit may fail
-- [ ] In one commit, the code, the files of `container/` and the section "agentrite log" of `COMMANDS.md`, which the
+- [x] In one commit, the code, the files of `container/` and the section "agentrite log" of `COMMANDS.md`, which the
   test of `C32` reads. The commit of the tests covers them all, and every test passes from here
-- [ ] The other documents
+- [x] The other documents
