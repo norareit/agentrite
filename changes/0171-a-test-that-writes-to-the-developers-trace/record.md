@@ -101,5 +101,11 @@ timestamp: 2026-12-13T21:14:52Z
   of the source reviews `review-2026-12-13T214147Z-openai-gpt-6.3-astra.md`,
   `review-2026-12-13T214247Z-anthropic-claude-fable-5-2.md`, `review-2026-12-13T214251Z-google-gemini-4-neon-high.md`
   and `review-2026-12-13T214326Z-openai-gpt-6.2-sol.md`. None was left out
+- 2026-12-13T21:45:56Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, accepted `C2`, as the definition
+  of the orchestrator accepts from round 2, and fixed it in `c30d96f8`: the regression test makes the home of the nested
+  run before it. On a copy of `c30d96f8`, with the tests of the extensions as in `9cca8514`, it still failed, reporting
+  that a test wrote to the trace. On `c30d96f8` in the sandbox, `npm test` with an empty home and the session of Claude
+  Code reported 3185 passed, 0 failed and 38 skipped, 36 of them for want of Docker, and left that home empty, and
+  `npm run check-changes` reported nothing. The tests that need Docker were not run. The status stays `in-progress`
 
 ## Amendments
