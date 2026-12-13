@@ -1,6 +1,6 @@
 ---
 kind: task
-status: approved
+status: in-progress
 timestamp: 2026-12-13T00:07:02Z
 ---
 
@@ -41,5 +41,7 @@ the task.
   committed, since it copies tracked files alone. Not tried: the whole suite, a build of the sandbox with `copilot` and
   a run of it there. The human has not decided BTR1. The status is `draft`
 - 2026-12-13T00:07:15Z [human] approved the record. The status is `approved`
+- 2026-12-13T00:09:03Z [Claude Code, anthropic/claude-opus-5-5] as the implementer, began the work on `master`, and not
+  on a branch of the task, as the human asked. BTR1 was not taken and stays out. The status is `in-progress`
 
 ## Amendments
