@@ -15,5 +15,10 @@ timestamp: 2026-12-13T01:30:12Z
   whatever `XDG_STATE_HOME` holds, no line when the sessions of two harnesses are found, `junie-session-` as the form of
   Junie's directory, and no report of a line that cannot be written. The human has not decided BTR1 and BTR2. The spec
   holds 1,507 words. The status is `draft`
+- 2026-12-13T12:38:50Z [Claude Code, anthropic/claude-fable-5-2] as the specifier, The human took BTR2: the line holds a
+  field `author`, now R11, placed after `role`. The specifier's choice, which the human has not decided: the reader
+  takes a session's model from the harness's own records where they hold one, since `author` is typed by the agent. The
+  human has not decided BTR1. No spec review of the unit was found on the host, in `.reviews` or in the record, so none
+  was taken into this revision. The spec holds 1,516 words. The status is `draft`
 
 ## Amendments

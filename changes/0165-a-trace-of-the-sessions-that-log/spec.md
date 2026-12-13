@@ -31,7 +31,7 @@ spec-reviewer's among them. No role file and no prompt changes for it, since eve
 - R5: A line is one JSON object on one line, ended by a line feed, with these fields in this order:
 
   ```json
-  {"version":1,"time":"2026-12-13T02:08:11Z","project":"/work","unit":"0123-export-to-csv","variant":null,"role":"reviewer","harness":"opencode","session":"ses_d930e9f23ffeyS1NAecHzZDAMJ"}
+  {"version":1,"time":"2026-12-13T02:08:11Z","project":"/work","unit":"0123-export-to-csv","variant":null,"role":"reviewer","author":"OpenCode, openai/gpt-6.2","harness":"opencode","session":"ses_d930e9f23ffeyS1NAecHzZDAMJ"}
   ```
 
     - `version` is 1
@@ -40,6 +40,7 @@ spec-reviewer's among them. No role file and no prompt changes for it, since eve
     - `unit` is the name of the unit's directory, without `changes/`
     - `variant` is the variant's name on a variant's branch, and `null` on any other
     - `role` is the role given with `--role`, and `null` for an entry without one
+    - `author` is that of R11
     - `harness` and `session` are those of R2
 - R6: A line is appended whole, also when two runs of the command append at once, and the command changes and removes
   no line of the trace
@@ -56,6 +57,7 @@ spec-reviewer's among them. No role file and no prompt changes for it, since eve
 - R10: `COMMANDS.md` describes the trace in the section of `log`, with the variables of R2. `SANDBOX.md` names the
   directory of the trace in "Where things are kept on the host". `CONTRACTS.md` has an entry for the line and its path,
   written by `log` and relied on by harness-telemetry, guarded by a test
+- R11: The field `author` of a line holds what `--author` gave, unchanged (was BTR2)
 
 ## Decisions
 
@@ -65,6 +67,8 @@ spec-reviewer's among them. No role file and no prompt changes for it, since eve
     - It applies a line from a home only to sessions whose usage came from that same home, and ignores the `project` of
       a sandbox's line
     - It reads the file as a regular file inside the home, never through a link, and skips a malformed line
+    - It takes a session's model from the harness's own records where they hold one. `author` is what the agent
+      typed of itself, and may be wrong
 - What the unit defends against: nothing new. A sandbox's trace is written by an agent that may have been misled, as
   everything in the project's log directory is, and may hold any line. By the reading above such an agent mislabels
   only the sandboxed sessions of its own project. The host's trace is written by the developer's own sessions, which
@@ -112,6 +116,4 @@ spec-reviewer's among them. No role file and no prompt changes for it, since eve
    other harnesses. It costs a change to the environment every step is started with, its tests and a paragraph of
    `COMMANDS.md`. Without it, the steps of an orchestrator started from inside a session of another harness on the host
    have no lines, by R4, and those of one started from a terminal or in the sandbox have theirs
-2. Add a field `author` to the line, with what `--author` gave, the harness and the model as the role names them. It
-   costs one field. Without it the reader takes the model from the harness's own records of the session, as it does
-   today
+2. BTR2: taken, now R11
