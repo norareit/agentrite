@@ -107,5 +107,9 @@ timestamp: 2026-12-13T21:14:52Z
   that a test wrote to the trace. On `c30d96f8` in the sandbox, `npm test` with an empty home and the session of Claude
   Code reported 3185 passed, 0 failed and 38 skipped, 36 of them for want of Docker, and left that home empty, and
   `npm run check-changes` reported nothing. The tests that need Docker were not run. The status stays `in-progress`
+- 2026-12-13T21:50:00Z [Claude Code, anthropic/claude-fable-5-2] as the reviewer, reviewed the unit at `6d2be807` for
+  merging as a delta review from `5325c50d`. Returned no findings. The review is in
+  `.reviews/0171-a-test-that-writes-to-the-developers-trace/review-2026-12-13T214951Z-anthropic-claude-fable-5-2.md`.
+  Did not verify the tests that need Docker, which this host skips
 
 ## Amendments
