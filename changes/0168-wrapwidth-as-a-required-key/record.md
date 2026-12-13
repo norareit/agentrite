@@ -118,7 +118,7 @@ Decided in writing the record:
   refusal) and `tests/pre-commit-hook.test.mjs` (two new tests, for a file that lacks the key and for no file at all,
   each with a commit that has a file to wrap and one that has none). Added "wrapWidth": 120 as the last key of this
   repository's own `agentrite.json`. Updated `SETUP.md`, `COMMANDS.md` and `AGENTS.md` as the record's task describes,
-  checking `AGENTS.md" against unit 0134's commit `02ea3324`, which wrote the text changed. `npm
+  checking `AGENTS.md` against unit 0134's commit `02ea3324`, which wrote the text changed. `npm
   test` passes, 3218 of 3222, 4 skipped, at `88324070baa3d6b8f61dc8c4ae5c0eecc3fb2474`, and `npm run
   check-changes` exits 0
 
