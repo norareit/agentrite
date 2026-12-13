@@ -66,5 +66,9 @@ timestamp: 2026-12-13T21:14:52Z
   of the source reviews `review-2026-12-13T213255Z-openai-gpt-6.2-sol.md`,
   `review-2026-12-13T213306Z-openai-gpt-6.3-astra.md`, `review-2026-12-13T213334Z-google-gemini-4-neon-high.md` and
   `review-2026-12-13T213342Z-anthropic-claude-fable-5-2.md`. None was left out
+- 2026-12-13T21:38:49Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, ran the suites on `c80ac9eb`, in
+  the sandbox: `npm test` with an empty home and the session of Claude Code reported 3185 passed, 0 failed and 38
+  skipped, 36 of them for want of Docker, and left that home empty, and `npm run check-changes` reported nothing. The
+  tests that need Docker were not run. The status stays `in-progress`
 
 ## Amendments
