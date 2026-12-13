@@ -163,5 +163,28 @@ timestamp: 2026-12-13T01:30:12Z
   source reviews `review-2026-12-13T140615Z-google-gemini-4-neon-high.md`,
   `review-2026-12-13T140649Z-anthropic-claude-fable-5-2.md`, `review-2026-12-13T140608Z-openai-gpt-6.3-astra.md` and
   `review-2026-12-13T140749Z-openai-gpt-6.2-sol.md`. None was left out
+- 2026-12-13T14:14:29Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, accepted `S1` of the review of
+  `18fb6153` by the definition of the orchestrator. Fixed in 35ddc82e: a run appends under a lock beside the trace and
+  truncates a write cut short. A lock at least 2 seconds old is removed as left by a killed run. Its tests, committed
+  first in 39fdf787, failed there and pass
+- 2026-12-13T14:14:29Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, accepted `S3` by the definition of
+  the orchestrator. Fixed in 35ddc82e: the trace is opened to append alone, and read for its last byte only where that
+  is permitted. The test of a write-only trace failed at 39fdf787 and passes
+- 2026-12-13T14:14:29Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, accepted `C6` by the definition of
+  the orchestrator. Fixed in 28a13ea2: against 20e749c4 the index of `COMMANDS.md` differs in the rows of `log` and
+  `run` alone
+- 2026-12-13T14:14:29Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, accepted `C8` and `C9` by the
+  definition of the orchestrator. Fixed in 39fdf787: the line after a fragment is tested with a prepared trace, and the
+  test of the short write expects the trace unchanged, which holds where the host cuts the write and where it refuses
+  it. Run on Linux alone
+- 2026-12-13T14:14:30Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, proposed to decline `C7`: the two
+  kinds of change in `dc78d1ff` cannot be separated by a new commit, only by rewriting history that later commits stand
+  on, which needs the human's request. The code is the same either way. The commits of this round keep the two apart
+- 2026-12-13T14:14:30Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, noted a limitation of the lock of
+  the trace: two runs that both find a lock left by a killed run at the same instant may each remove it, so that both
+  hold it. It costs a damaged line only if one of their writes is also cut short
+- 2026-12-13T14:14:30Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, after the fixes, `npm test` passed
+  with 3121 tests, 0 failed and 38 skipped, also with `CLAUDE_CODE_SESSION_ID` and `CODEX_THREAD_ID` set and an empty
+  `HOME`, which was left with no trace. `npm run check-changes` passed. Nothing was run on a Docker host or on macOS
 
 ## Amendments
