@@ -1,6 +1,6 @@
 ---
 kind: task
-status: in-progress
+status: implemented
 timestamp: 2026-12-13T13:34:33Z
 ---
 
@@ -137,5 +137,6 @@ Decided in writing the record:
   delta review from `910dd333`. Returned `C3` and `C4`. Blocking findings: none. The findings are in
   `.reviews/0168-wrapwidth-as-a-required-key/review-2026-12-13T200305Z-anthropic-claude-opus-5-5.md`. Could not verify
   which model implemented the unit
+- 2026-12-13T20:09:25Z [human] set the unit to implemented, on the review at `a93d5cad`. The status is `implemented`
 
 ## Amendments
