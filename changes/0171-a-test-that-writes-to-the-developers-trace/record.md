@@ -36,5 +36,12 @@ timestamp: 2026-12-13T21:14:52Z
   anything. The status stays `approved`
 - 2026-12-13T21:25:21Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, began the work. The status is
   `in-progress`
+- 2026-12-13T21:28:54Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, gave the test of the root cause a
+  home of its own in `d78eca21`, after its regression test `tests/session-trace-isolation.test.mjs` in `9cca8514`. On
+  the tree of `9cca8514` that test failed, reporting that a test wrote to the trace, also with `JUNIE_TMPDIR` and
+  `OPENCODE_SESSION_ID` set beside the session of Claude Code. With the fix, it and the tests of the extensions pass, 47
+  of 47. On `d78eca21` in the sandbox, `npm test` with an empty home and the session of Claude Code reported 3185
+  passed, 0 failed and 38 skipped, 36 of them for want of Docker, and left that home empty, and `npm run check-changes`
+  reported nothing. The tests that need Docker were not run. The status stays `in-progress`
 
 ## Amendments
