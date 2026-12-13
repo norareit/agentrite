@@ -243,5 +243,10 @@ timestamp: 2026-12-13T01:30:12Z
   commit `npm test` passed 3118, failed 0 and skipped 38, and `npm run check-changes` passed. On a copy of `52b8579d`
   the test it added failed. Did not verify a start of the sandbox on a host with Docker, the session variables of Codex,
   Junie and Antigravity CLI in a live session, the tests on macOS, or a write that a host cuts short
+- 2026-12-13T14:38:06Z [OpenCode, openai/gpt-6.3-astra] as the reviewer, reviewed the unit at `5490fb77` for merging as
+  a delta review from `ff77114a`. Returned no findings. The review is in
+  `.reviews/0165-a-trace-of-the-sessions-that-log/review-2026-12-13T143740Z-openai-gpt-6.3-astra.md`. `npm test` passed
+  3118, failed 0 and skipped 38. Did not verify Docker or macOS. With both Claude Code and Codex session variables set,
+  ran 21 focused tests, not the full suite.
 
 ## Amendments
