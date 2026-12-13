@@ -51,7 +51,7 @@ timestamp: 2026-12-13T12:32:22Z
   role files does so too, and the two decisions that said otherwise are reworded. No behavior is added. F2, the order of
   extensions whose names are whole numbers, is declined on the human's decision: with two extensions at fault another
   one is named first, and nothing else differs. F3: R16 has `SETUP.md` say in "Adding a role" that the file of a role
-  from a package is installed and not committed. The spec holds 3,224 words. The human has not decided BTR1, BTR3 and
+  from a package is installed and not committed. The spec holds 3,248 words. The human has not decided BTR1, BTR3 and
   BTR4. The status is `draft`
 
 ## Amendments
