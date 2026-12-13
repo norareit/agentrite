@@ -44,5 +44,9 @@ Decided in writing the record:
   `a step of a group past its time limit is ended while the other ends on its own`); a rerun of that file alone gave the
   same 2 failures, 46 of 48 passing. They were not run without the change, and the change is to a Markdown file those
   tests do not read, so they are most likely the sandbox of this session. The status is `in-progress`
+- 2026-12-13T23:54:15Z [OpenCode, openai/gpt-6.2-sol] as the reviewer, reviewed the unit at `284961fa` as a full review.
+  Returned `C1`. Blocking findings: `C1`. The findings are in
+  `.reviews/0173-name-the-test-commands-in-agents-md/review-2026-12-13T235337Z-openai-gpt-6.2-sol.md`. The full suite
+  and change check passed. Did not verify the historical session counts or measure later sessions.
 
 ## Amendments
