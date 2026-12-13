@@ -139,14 +139,14 @@ RUN if [ "${AGENT_UID}" = "0" ] || [ "${AGENT_GID}" = "0" ]; then \
     && mkdir -p /work \
     && chown "${AGENT_UID}:${AGENT_GID}" /work /home/agent
 
-# The directories that container/sandbox.sh mounts from the host for the harnesses'
-# logs and the session trace, the words of HARNESS_DIRECTORIES, each relative to the home, and every directory
-# above them in the home, as the agent's. Docker fills a new home volume from the image,
-# ownership included, before it mounts anything inside it, so the mount points are found
-# there. A mount point that a volume lacks is made by Docker as root, with every missing
-# directory above it, and the agent then cannot write beside it, where a harness may keep
-# its login and its settings, as Claude Code does in ~/.claude. The entrypoint refuses a
-# volume that was made without these, and reads which they are from the list this writes,
+# The directories that container/sandbox.sh mounts from the host for the harnesses' logs and
+# the session trace, the words of HARNESS_DIRECTORIES, each relative to the home, and every
+# directory above them in the home, as the agent's. Docker fills a new home volume from the
+# image, ownership included, before it mounts anything inside it, so the mount points are
+# found there. A mount point that a volume lacks is made by Docker as root, with every
+# missing directory above it, and the agent then cannot write beside it, where a harness may
+# keep its login and its settings, as Claude Code does in ~/.claude. The entrypoint refuses
+# a volume that was made without these, and reads which they are from the list this writes,
 # one to a line: a variable of the compose file would also be in the environment of the
 # command.
 ARG HARNESS_DIRECTORIES

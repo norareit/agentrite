@@ -117,8 +117,6 @@ const KIT_DEFAULT = parseDefinition(readFileSync(new URL('../orchestrator.json',
 // The default definition without its efforts, so that the tests of the lines and the table of steps with no effort
 // keep reading it. The tests of an effort name `KIT_DEFAULT`.
 const withoutEffort = ({ effort, ...step }) => step;
-const script = join(import.meta.dirname, '..', 'scripts', 'agentrite.mjs');
-
 const DEFAULT = {
   steps: KIT_DEFAULT.steps.map((item) =>
     item.repeat === undefined
@@ -126,6 +124,8 @@ const DEFAULT = {
       : { repeat: { ...item.repeat, steps: item.repeat.steps.map(withoutEffort) } },
   ),
 };
+
+const script = join(import.meta.dirname, '..', 'scripts', 'agentrite.mjs');
 
 const HEARTBEAT_FORM = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z\n$/;
 const done = (overrides = {}) => ({ response: responseOf({ ...DONE, ...overrides }) });

@@ -1731,6 +1731,30 @@ function commitEntryAlone(root, { recordFile, indexPath, entry, message }, worki
 }
 
 /**
+ * Appends the line to the regular file at `file`, and does nothing where something else is there. It is opened without
+ * waiting, so that a named pipe there cannot hold the command and its lock. A write cut short, as on a full disk,
+ * leaves a fragment without a line feed, which cannot be taken out without risking the line another run appended, so
+ * the next line starts a line of its own after it.
+ *
+ * @param {string} file
+ * @param {string} line which ends with a line feed
+ */
+function appendLine(file, line) {
+  const descriptor = openSync(file, constants.O_RDWR | constants.O_APPEND | constants.O_CREAT | constants.O_NONBLOCK);
+  try {
+    const stats = fstatSync(descriptor);
+    if (!stats.isFile()) return;
+    const last = Buffer.alloc(1);
+    const cut = stats.size > 0 && readSync(descriptor, last, 0, 1, stats.size - 1) === 1 && last.toString() !== '\n';
+    // One write of the whole line in append mode, so that two runs at once do not mix theirs. The lock of the records
+    // does not serve here: it is one per working tree, and a home has one trace for them all.
+    writeSync(descriptor, Buffer.from(cut ? `\n${line}` : line));
+  } finally {
+    closeSync(descriptor);
+  }
+}
+
+/**
  * Appends the line of an entry to the session trace of the home, when the command runs inside the session of one
  * harness. The trace only labels usage, so a line that cannot be written changes nothing else of the run and is not
  * reported: every role runs the command, and a warning would reach the roles and not the developer.
@@ -1746,14 +1770,7 @@ function appendToSessionTrace(entry) {
     if (!isAbsolute(home)) return;
     const file = sessionTraceFile(home);
     mkdirSync(dirname(file), { recursive: true });
-    // One write of the whole line in append mode, so that two runs at once do not mix theirs. The lock of the records
-    // does not serve here: it is one per working tree, and a home has one trace for them all.
-    const descriptor = openSync(file, 'a');
-    try {
-      writeSync(descriptor, Buffer.from(sessionTraceLine({ ...entry, ...found })));
-    } finally {
-      closeSync(descriptor);
-    }
+    appendLine(file, sessionTraceLine({ ...entry, ...found }));
   } catch {
     // Not reported, as said above.
   }
@@ -2119,8 +2136,8 @@ function run(root, { role, harness, unit, text, ...start }) {
     readLine();
   }
 
-  // The arguments go to the harness as they are, with no shell in between to read the prompt.
   const env = environmentOfStart(harness, { ...process.env, ...environment });
+  // The arguments go to the harness as they are, with no shell in between to read the prompt.
   const result = spawnSync(command, args, { cwd: root, stdio: 'inherit', env });
   if (result.error !== undefined) {
     const notFound = 'code' in result.error && result.error.code === 'ENOENT';

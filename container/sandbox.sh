@@ -22,13 +22,13 @@
 # SANDBOX_MODEL_SERVER_ADMITTED, whether to admit the local model server, true only when
 # agentrite.json holds "modelServer": true.
 #
-# The logs are the directories each harness's module names, such as Claude Code's
-# sessions and OpenCode's data directory. With them goes the directory of the session
-# trace of `agentrite log`, which every project has. In every run they are in the project's log
+# The logs are the directories each harness's module names, such as Claude Code's sessions
+# and OpenCode's data directory. With them goes the directory of the session trace of
+# `agentrite log`, which every project has. In every run they are in the project's log
 # directory on the host, <data>/agentrite/<name>, where <data> is $XDG_DATA_HOME or
-# ~/.local/share and <name> is the name of the project root's directory, and not in the
-# home volume. The agent writes them, so they are one more place of the host that it
-# writes besides /work.
+# ~/.local/share and <name> is the name of the project root's directory, and not in the home
+# volume. The agent writes them, so they are one more place of the host that it writes
+# besides /work.
 #
 # What is mounted at /work has no default, and there are two ways to run, of which the
 # first has a form of its own in a sandbox-only project, a project that uses the sandbox
@@ -1224,13 +1224,13 @@ for ((index = 0; index < ${#harness_names[@]}; index++)); do
   fi
 done
 
-# What the base compose file takes from the wrapper for the harnesses and the kit: the
-# npm packages at their versions, the words <name>@<version> of the harnesses their
-# vendor's installer installs, the record of the harnesses and versions the image holds,
-# the directories of their logs and of the session trace, the hosts the allowlist admits for them, each after a
-# comment that says why, and the kit's version. Assigned whatever the caller's
-# environment holds, so that nothing there is a source. The names are the wrapper's own:
-# a harness may export variables of names of its own into the shells it starts, as
+# What the base compose file takes from the wrapper for the harnesses and the kit: the npm
+# packages at their versions, the words <name>@<version> of the harnesses their vendor's
+# installer installs, the record of the harnesses and versions the image holds, the
+# directories of their logs and of the session trace, the hosts the allowlist admits for
+# them, each after a comment that says why, and the kit's version. Assigned whatever the
+# caller's environment holds, so that nothing there is a source. The names are the wrapper's
+# own: a harness may export variables of names of its own into the shells it starts, as
 # Claude Code does those named CLAUDE_CODE_..., and agents run the wrapper from those.
 harness_packages_wanted=()
 harness_installs_wanted=()
@@ -1281,15 +1281,15 @@ fi
 [ -z "$project_dockerfile_digest" ] || refuse_changed_start
 
 # The harnesses' logs and the session trace, on the host: the directories each harness's
-# module names and that of the trace, from the project's log directory, which is named
-# after the project root's directory and is the
-# same whatever is mounted at /work. In it each has the place it has in a home, so a tool
-# on the host reads it as a home that holds nothing else. Made here, as the developer,
-# because Docker creates a mount's missing source as root, and only now, so that a run
-# that was refused or whose build failed made none. The path is taken through cd and pwd
-# because Docker reads a source that is not absolute as the name of a volume. Nothing
-# above the directories is mounted. A harness that keeps its login in such a directory,
-# as OpenCode does in its data directory, has it as a file of the host too.
+# module names and that of the trace, from the project's log directory, which is named after
+# the project root's directory and is the same whatever is mounted at /work. In it each has
+# the place it has in a home, so a tool on the host reads it as a home that holds nothing
+# else. Made here, as the developer, because Docker creates a mount's missing source as
+# root, and only now, so that a run that was refused or whose build failed made none. The
+# path is taken through cd and pwd because Docker reads a source that is not absolute as the
+# name of a volume. Nothing above the directories is mounted. A harness that keeps its login
+# in such a directory, as OpenCode does in its data directory, has it as a file of the host
+# too.
 mkdir -p "$logs" "${log_directories[@]/#/$logs/}"
 logs="$(cd "$logs" && pwd)"
 

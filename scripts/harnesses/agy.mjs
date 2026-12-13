@@ -15,6 +15,9 @@ import {
   wrapperBody,
 } from '../agentrite-roles.mjs';
 
+/** The variable by which a process finds itself inside a session. */
+const SESSION_VARIABLE = 'ANTIGRAVITY_CONVERSATION_ID';
+
 /**
  * @typedef {import('../agentrite-headless.mjs').Followed} Followed
  * @typedef {import('../agentrite-harness.mjs').Given} Given
@@ -393,7 +396,7 @@ export const agy = {
     host: agyHost,
   },
   session: {
-    variables: ['ANTIGRAVITY_CONVERSATION_ID'],
-    read: (environment) => environment.ANTIGRAVITY_CONVERSATION_ID || undefined,
+    variables: [SESSION_VARIABLE],
+    read: (environment) => environment[SESSION_VARIABLE] || undefined,
   },
 };

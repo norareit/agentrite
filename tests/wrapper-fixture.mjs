@@ -149,9 +149,9 @@ const harnessesNamed = (names) => HARNESSES.filter(({ name }) => names.includes(
 
 const TRACE_DIRECTORY = '.local/state/agentrite/.session-trace';
 
-// The directories the wrapper mounts from the host for the harnesses named `names`, as they lie in a home: theirs, in
-// the order of the list, and then that of the session trace. In the project's log directory they have these places, and in the container the same under
-// /home/agent.
+// The directories the wrapper mounts from the host for the harnesses named `names`, as they lie in a home: theirs,
+// in the order of the list, and then that of the session trace. In the project's log directory they have these
+// places, and in the container the same under /home/agent.
 export function logDirectoriesOf(names = STANDARD_NAMES) {
   return [...harnessesNamed(names).flatMap(({ sandbox }) => sandbox.logDirectories), TRACE_DIRECTORY];
 }

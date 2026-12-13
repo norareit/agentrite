@@ -11,6 +11,9 @@ import {
 import { descriptionBlock, isKitWrapper, refreshedWrapper, wrapperBody } from '../agentrite-roles.mjs';
 import { tokenFileGiven } from '../agentrite-token-file.mjs';
 
+/** The variable by which a process finds itself inside a session. */
+const SESSION_VARIABLE = 'JUNIE_TMPDIR';
+
 /**
  * @typedef {import('../agentrite-headless.mjs').Followed} Followed
  * @typedef {import('../agentrite-harness.mjs').Given} Given
@@ -421,9 +424,9 @@ export const junie = {
   },
   // Junie sets no variable that holds its id. Its temporary directory is named after it.
   session: {
-    variables: ['JUNIE_TMPDIR'],
+    variables: [SESSION_VARIABLE],
     read(environment) {
-      const last = posix.basename(environment.JUNIE_TMPDIR ?? '');
+      const last = posix.basename(environment[SESSION_VARIABLE] ?? '');
       return last.startsWith('junie-session-') ? last.slice('junie-'.length) : undefined;
     },
   },

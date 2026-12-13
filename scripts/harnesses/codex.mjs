@@ -9,6 +9,9 @@ import {
 } from '../agentrite-instructions.mjs';
 import { isWrapperBody, openingWords, wrapperBody, wrapWords } from '../agentrite-roles.mjs';
 
+/** The variable by which a process finds itself inside a session. */
+const SESSION_VARIABLE = 'CODEX_THREAD_ID';
+
 /**
  * @typedef {import('../agentrite-headless.mjs').Followed} Followed
  * @typedef {import('../agentrite-instructions.mjs').ProjectFile} ProjectFile
@@ -341,7 +344,7 @@ export const codex = {
     host: () => ({ environment: [], mounts: [], files: [], secrets: [], notes: [] }),
   },
   session: {
-    variables: ['CODEX_THREAD_ID'],
-    read: (environment) => environment.CODEX_THREAD_ID || undefined,
+    variables: [SESSION_VARIABLE],
+    read: (environment) => environment[SESSION_VARIABLE] || undefined,
   },
 };

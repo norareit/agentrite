@@ -145,12 +145,11 @@ function mountLine(name, { from, path, target }) {
 /**
  * The lines a start of the sandbox prints, each as its fields, for the harnesses `harnesses`: whether the bell
  * rings; whether the local model server is admitted; each harness; the directories of their logs and then that of
- * the session trace; the hosts the
- * allowlist admits for them; the environment, the mounts and the files of a run, those that turn off each
- * harness's updates, then those of the host, then, with `bell`, those of the bell; the secrets the harnesses are
- * given of the host; and the notes of what the harnesses were given of the host. A file a harness is given of the
- * host stands in the place of a mount of the same harness's updates at its target, since Docker takes one mount for
- * each target.
+ * the session trace; the hosts the allowlist admits for them; the environment, the mounts and the files of a run,
+ * those that turn off each harness's updates, then those of the host, then, with `bell`, those of the bell; the
+ * secrets the harnesses are given of the host; and the notes of what the harnesses were given of the host. A file a
+ * harness is given of the host stands in the place of a mount of the same harness's updates at its target, since
+ * Docker takes one mount for each target.
  *
  * @param {boolean} bell
  * @param {boolean} modelServer

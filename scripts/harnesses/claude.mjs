@@ -5,6 +5,9 @@ import { callFollowed, isRecord, jsonRecord, jsonRecords, stringOrNone, textFoll
 import { INSTRUCTIONS_SECTION, instructionPaths, isOwnStandards, STANDARDS_PATH } from '../agentrite-instructions.mjs';
 import { descriptionBlock, isKitWrapper, refreshedWrapper, wrapperBody } from '../agentrite-roles.mjs';
 
+/** The variable by which a process finds itself inside a session. */
+const SESSION_VARIABLE = 'CLAUDE_CODE_SESSION_ID';
+
 /**
  * @typedef {import('../agentrite-headless.mjs').Call} Call
  * @typedef {import('../agentrite-headless.mjs').Followed} Followed
@@ -366,7 +369,7 @@ export const claude = {
     host: claudeHost,
   },
   session: {
-    variables: ['CLAUDE_CODE_SESSION_ID'],
-    read: (environment) => environment.CLAUDE_CODE_SESSION_ID || undefined,
+    variables: [SESSION_VARIABLE],
+    read: (environment) => environment[SESSION_VARIABLE] || undefined,
   },
 };

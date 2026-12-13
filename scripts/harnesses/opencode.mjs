@@ -19,6 +19,9 @@ import {
 } from '../agentrite-opencode-providers.mjs';
 import { descriptionBlock, isKitWrapper, refreshedWrapper, wrapperBody } from '../agentrite-roles.mjs';
 
+/** The variable by which a process finds itself inside a session. */
+const SESSION_VARIABLE = 'OPENCODE_SESSION_ID';
+
 /**
  * @typedef {import('../agentrite-headless.mjs').Call} Call
  * @typedef {import('../agentrite-headless.mjs').Followed} Followed
@@ -513,7 +516,7 @@ export const opencode = {
     host: opencodeHost,
   },
   session: {
-    variables: ['OPENCODE_SESSION_ID'],
-    read: (environment) => environment.OPENCODE_SESSION_ID || undefined,
+    variables: [SESSION_VARIABLE],
+    read: (environment) => environment[SESSION_VARIABLE] || undefined,
   },
 };

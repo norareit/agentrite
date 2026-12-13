@@ -1622,7 +1622,7 @@ test('run starts each harness, in each mode, with its own session variable alone
   const names = Object.values(SESSION_VARIABLES);
   const script = names.map((name) => `if [ -n "\${${name}+set}" ]; then echo ${name}; fi`).join('\n');
   for (const harness of HARNESS_NAMES) write(`bin/${harness}`, `#!/bin/sh\n${script}\n`);
-  for (const key of Object.keys(STARTED)) {
+  for (const key of HARNESS_NAMES.flatMap((harness) => [harness, `${harness} --headless`])) {
     const result = agentrite(reviewerRun(key), { env: SESSION_ENVIRONMENT, input: '\n' });
     assert.equal(result.status, 0, `${base} ${key}: ${result.stderr}`);
     const own = SESSION_VARIABLES[key.split(' ')[0]];

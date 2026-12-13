@@ -90,17 +90,17 @@ $(home_volume_recovery)"
 }
 check_home_owner "$agent_uid" /home/agent
 
-# container/sandbox.sh mounts directories of the host inside the home, for the
-# harnesses' logs and the session trace, which the image lists, one to a line relative to the home, in
+# container/sandbox.sh mounts directories of the host inside the home, for the harnesses'
+# logs and the session trace, which the image lists, one to a line relative to the home, in
 # /usr/local/lib/agentrite/log-directories. The image holds every mount point as the
-# agent's, so a home volume filled from it has them. A volume that an earlier image
-# filled has them only when a harness made them, and where one is missing Docker makes
-# it, and every missing directory above it, as root, before this script runs. The agent
-# then cannot write beside the mount, where a harness may keep its login and its
-# settings, as Claude Code does in .claude. As above, root here cannot change an owner,
-# so the start is refused, at the first such directory. The mount points themselves are
-# not compared: Docker Desktop shows the top of every mounted directory as root's while
-# the agent writes it, so their owner says nothing.
+# agent's, so a home volume filled from it has them. A volume that an earlier image filled
+# has them only when a harness made them, and where one is missing Docker makes it, and
+# every missing directory above it, as root, before this script runs. The agent then cannot
+# write beside the mount, where a harness may keep its login and its settings, as Claude
+# Code does in .claude. As above, root here cannot change an owner, so the start is refused,
+# at the first such directory. The mount points themselves are not compared: Docker Desktop
+# shows the top of every mounted directory as root's while the agent writes it, so their
+# owner says nothing.
 #
 # Prints every directory above each log directory of the list, relative to the home,
 # each once and in the order they are met. The list is the image's, which a home volume
