@@ -804,11 +804,12 @@ back".
 Claude Code, OpenCode, Codex, Junie, Antigravity CLI and Copilot CLI each keep a log of every session on disk: what was
 asked, what was answered and how many tokens it took. In the sandbox those logs are on the host and not in the home
 volume. In every run, whatever is mounted at `/work`, the wrapper mounts a directory of the host over each directory in
-the agent's home that holds the logs of a harness the project names.
+the agent's home that holds the logs of a harness the project names, and over that of the session trace of
+`npx agentrite log`, which every project has.
 
 Every run of one project root uses that directory: a unit run of any branch, `--in-place` and `--workdir` alike.
-The wrapper makes it, with the directories of the project's harnesses in it, as the developer, before the container
-starts.
+The wrapper makes it, with the directories of the project's harnesses and of the session trace in it, as the
+developer, before the container starts.
 
 `<logs>` is the project's log directory, `<data>/agentrite/<name>`:
 
@@ -816,7 +817,12 @@ starts.
 * `<name>` is the name of the project root's directory, so a project at `~/projects/norareit` has
   `~/.local/share/agentrite/norareit/`
 
-It holds, of each harness the project names or named before:
+It holds `<logs>/.local/state/agentrite/.session-trace`, mounted at
+`/home/agent/.local/state/agentrite/.session-trace`, in every project, whatever harnesses it names: the session trace,
+which "The session trace" of [`COMMANDS.md`](COMMANDS.md#the-session-trace) describes. The host's own trace, in the
+developer's home, is mounted into no container.
+
+It holds besides, of each harness the project names or named before:
 
 * `<logs>/.claude/projects`, mounted at `/home/agent/.claude/projects`: Claude Code's sessions. A sandboxed session
   is started in `/work`, so Claude Code's sessions are under `.claude/projects/-work`
@@ -852,8 +858,9 @@ The directories have the places they have in a home, so a tool on the host that 
 given that one path and reads them there. What a harness writes belongs to the developer on the host, who reads it
 like any other file of theirs, without Docker.
 
-With no sandbox of the project running, remove the directory with `rm -rf`. The sessions of the harnesses, the logins
-of OpenCode and Codex, the files of the numbers and the configurations of OpenCode go with it. The next run makes the
+With no sandbox of the project running, remove the directory with `rm -rf`. The sessions of the harnesses, the session
+trace, the logins of OpenCode and Codex, the files of the numbers and the configurations of OpenCode go with it. The
+next run makes the
 directory again, empty.
 
 **How long Claude Code's sessions are kept**
@@ -900,8 +907,9 @@ It holds:
 * the records of the runs of the orchestrator made in a unit run, in `~/.local/state/agentrite/.orchestrator-runs`,
   which a resume of such a run takes, as "What .orchestrator holds" of `ORCHESTRATOR.md` says
 
-The directories of the harnesses' logs in the home are not of the volume: the harnesses' sessions, and with them
-the logins of OpenCode and Codex, are in the project's log directory on the host.
+The directories of the harnesses' logs and of the session trace in the home are not of the volume: the harnesses'
+sessions, and with them the logins of OpenCode and Codex, and the trace are in the project's log directory on the host.
+The rest of `~/.local/state/agentrite` is of the volume.
 
 ```sh
 docker volume ls

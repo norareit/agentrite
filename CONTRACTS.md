@@ -65,7 +65,7 @@ roles it binds, and which test guards it.
   commit reviewed, the blocking labels, and the commit of the history that added the entry, which it finds by the
   opening on one line
 * **Stated at**: `roles/reviewer.md` 165 to 175; `scripts/agentrite-log-forms.mjs` 20, 23 and 105,
-  `scripts/agentrite-complete.mjs` 171 and 205, `scripts/agentrite.mjs` 1827 in the code
+  `scripts/agentrite-complete.mjs` 171 and 205, `scripts/agentrite.mjs` 1863 in the code
 * **Breaks**: an entry that is not of the form is refused by `complete` as not of the form it reads, and a wrapped
   opening is refused for the commit search
 * **Binds**: the reviewer
@@ -307,7 +307,7 @@ roles it binds, and which test guards it.
 * **Written by, relied on by**: written by the reviewer and the review-merger, in a commit that holds the entry alone.
   Read by `complete`, which refuses without `--force` a unit whose last review is not of the work as it stands
 * **Stated at**: `process.md` 115 to 121 and `roles/reviewer.md` 180 to 183; `scripts/agentrite-complete.mjs` 155 and
-  `scripts/agentrite.mjs` 1873 in the code
+  `scripts/agentrite.mjs` 1909 in the code
 * **Breaks**: a review whose commit holds other work is refused by `complete` without `--force`, and the reviewer
   reviews again
 * **Binds**: the reviewer, the review-merger
@@ -320,7 +320,7 @@ roles it binds, and which test guards it.
 * **Written by, relied on by**: written by the specifier and the planner. Read by `units`, `approve`, `complete` and
   `check-changes.mjs`, and by the sandbox, which finds the unit by its number
 * **Stated at**: `process.md` 53 to 76; `scripts/agentrite-units.mjs` 162, `scripts/agentrite-complete.mjs` 124,
-  `scripts/agentrite.mjs` 1417, `scripts/agentrite-run.mjs` 190, `scripts/check-changes.mjs` 222 and
+  `scripts/agentrite.mjs` 1419, `scripts/agentrite-run.mjs` 190, `scripts/check-changes.mjs` 222 and
   `container/unit-clone.sh` 28 in the code
 * **Breaks**: a directory that does not open with four digits is no unit, and a feature without `plan.md` is not
   completed
@@ -359,8 +359,8 @@ roles it binds, and which test guards it.
 * **Written by, relied on by**: written by the orchestrator. Relied on by the reviewer, which makes a source review as
   C4 gives it, by the review-merger, which gives its findings as above, and by a role that says `parallelizable: true`,
   which does what `SETUP.md` says of it
-* **Stated at**: `scripts/agentrite-outcome.mjs` 121, 126 and 130 to 133, appended at `scripts/agentrite.mjs` 2795 to
-  2802, and read at `scripts/agentrite-orchestrate.mjs` 90 to 92; `roles/reviewer.md` 132 to 145 and `SETUP.md` 578 to
+* **Stated at**: `scripts/agentrite-outcome.mjs` 121, 126 and 130 to 133, appended at `scripts/agentrite.mjs` 2832 to
+  2839, and read at `scripts/agentrite-orchestrate.mjs` 90 to 92; `roles/reviewer.md` 132 to 145 and `SETUP.md` 578 to
   583
 * **Breaks**: a reviewer that is not asked for a source review makes a review that the merger does not take, and a role
   in a group that commits breaks the working tree of the group, and a review-merger whose `findings` omit a blocking
@@ -458,3 +458,18 @@ roles it binds, and which test guards it.
   printed. A `version` the command does not know is refused the same way
 * **Binds**: no role
 * **Guarded by**: `C31` of `tests/contracts.test.mjs`
+
+## C32 The line of the session trace and its path
+
+* **Form**: one line of JSON ended by a line feed, with `version` 1, `time`, `project`, `unit`, `variant` or null,
+  `role`
+  or null, `author`, `harness` and `session`, in this order, appended to
+  `.local/state/agentrite/.session-trace/trace.jsonl`
+  in the home. `harness` is `claude`, `opencode`, `codex`, `agy` or `junie`. A changed field raises `version`, and an
+  added one does not
+* **Written by, relied on by**: written by `agentrite log`. Read by harness-telemetry, which labels the usage of a
+  session with its unit and role
+* **Stated at**: `COMMANDS.md` "The session trace", and `scripts/agentrite-session-trace.mjs` in the code
+* **Breaks**: harness-telemetry finds no trace, or skips its lines, and the usage of the sessions has no unit and role
+* **Binds**: no role
+* **Guarded by**: `C32` of `tests/contracts.test.mjs`

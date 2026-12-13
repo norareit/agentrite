@@ -1038,6 +1038,11 @@ What the harness is given, in this order:
    given the prompt at its start, the prompt, to be given to OpenCode as the first message, and that Enter starts it,
    and waits for a line of its standard input or the end of it. What follows that line is OpenCode's
 
+The harness is started without the variables of [the session trace](#the-session-trace) that belong to another harness,
+on the host and in the sandbox alike, so that what it logs is not taken for part of a session the command was started
+from. The variable of the harness started is passed on as it is. This holds for every step of the orchestrator, which
+starts each one through `run`.
+
 The command reads none of the arguments it passes on: it does not look whether one repeats or undoes an argument of
 its own, such as a second `--model`, and what the harness makes of that is the harness's. With no `--`, or with
 nothing after it, the harness gets the role, the prompt and what the options give, and nothing else.

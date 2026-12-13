@@ -426,6 +426,12 @@ the harness contract. Add:
 * Its entry in `INSTRUCTION_FILES` of `startup-context.mjs`, which says whether its instruction file reaches the
   model and where its text comes from. A test ties the table to `HARNESSES`
 
+The module also says how a process finds that it is inside a session of the harness, for the session trace of
+`npx agentrite log`. `session.variables` names the environment variables it does so by, which `agentrite run` removes
+from the start of every other harness, and `session.read` gives the session's id from an environment, or none when the
+variable is not set, is empty or is not of the form it has in a session. A harness whose variable is not known gives an
+empty list and no id.
+
 How a run starts in a role, and the format of the role wrappers, are the module's too. Of a new harness they ask:
 
 * `start.role`: how a run starts in a role, given the role's name and the path of its file. It gives either options,
