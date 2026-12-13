@@ -1,6 +1,6 @@
 ---
 kind: task
-status: draft
+status: approved
 timestamp: 2026-12-12T22:24:16Z
 ---
 
@@ -35,5 +35,6 @@ release of the kit, since 9.4.0 is published.
   of 9.4.0 to bring the pointer up to date in a unit after it, wrote the record. Compared the message of 2.0.2, as the
   registry gives it, with the one in the repository. Made it a task, since it is the one edit of a version and of the
   test that holds it. The human has not decided BTR1. The status is `draft`
+- 2026-12-13T11:57:20Z [human] approved the record. The status is `approved`
 
 ## Amendments
