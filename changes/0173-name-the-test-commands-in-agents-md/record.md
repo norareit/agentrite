@@ -44,5 +44,10 @@ Decided in writing the record:
   `a step of a group past its time limit is ended while the other ends on its own`); a rerun of that file alone gave the
   same 2 failures, 46 of 48 passing. They were not run without the change, and the change is to a Markdown file those
   tests do not read, so they are most likely the sandbox of this session. The status is `in-progress`
+- 2026-12-13T23:56:26Z [Antigravity CLI, google/claude-sonnet-5-5] as the implementer, on review finding `C1`: the
+  implementation was committed on `master` because the human asked for the unit to be implemented straight on `master`
+  and not on a branch, so the exception to the rule of `process.md` on the unit's branch is the human's request. The
+  commit is not rewritten. The review also reports that the 2 orchestrator process-exit tests that failed in the
+  implementer's sandbox pass on `284961fa`, so that failure was of that sandbox. The status is `in-progress`
 
 ## Amendments
