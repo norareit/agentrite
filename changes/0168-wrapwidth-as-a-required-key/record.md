@@ -1,6 +1,6 @@
 ---
 kind: task
-status: draft
+status: approved
 timestamp: 2026-12-13T13:34:33Z
 ---
 
@@ -105,5 +105,6 @@ Decided in writing the record:
   both as the record has them: `wrap` and the hook refuse where there is no `agentrite.json`, and they refuse a file
   that lacks the key also when there is nothing to wrap, so every commit is refused until the key is added. The human
   has not decided BTR1 and BTR2. The status is `draft`
+- 2026-12-13T14:07:01Z [human] approved the record. The status is `approved`
 
 ## Amendments
