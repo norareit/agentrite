@@ -84,6 +84,8 @@ project. A command of an extension and `refresh` then refuse, naming the first o
   line on standard error that names the command and the signal, and exits 1
 * While the file runs, the kit waits through `SIGINT`, which a terminal sends to both processes, and passes `SIGTERM`
   and `SIGHUP` on to it
+* `npx` does not give that status for Ctrl-C: it ends by `SIGINT`, whatever the command exits with. A caller that needs
+  the status runs `node_modules/.bin/agentrite <command>`
 
 The file is run with Node.js, so it needs no executable bit and no line that names an interpreter. It may start any
 program itself.

@@ -754,13 +754,16 @@ refused. The line, after `bell`, with `true` for a project that uses a local mod
   "modelServer": false,
 ```
 
-A project whose `agentrite.json` lacks `extensions` adds it before any command that reads the file runs again: until
-then every such command refuses the file. A start of the sandbox that cuts no branch is not refused for it. The line,
-after `roles`:
+A project whose `agentrite.json` lacks `extensions` adds it before any command that reads the whole file runs again:
+until then every such command refuses the file. `npx agentrite wrap` and a start of the sandbox that cuts no branch read
+keys of their own alone, and are not refused for it. The line, after `roles`:
 
 ```json
   "extensions": {},
 ```
+
+Where `wrapWidth` does not follow, `extensions` is the last key: add a comma after the `}` that closes `roles`, and
+leave out the one after `{}`.
 
 A project whose `agentrite.json` lacks `process` adds it before any command that reads the file runs again: until then
 every such command refuses the file. A start of the sandbox that cuts no branch judges `bell`, `modelServer` and
