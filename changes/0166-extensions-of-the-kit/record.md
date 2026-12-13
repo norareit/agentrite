@@ -91,5 +91,9 @@ timestamp: 2026-12-13T12:32:22Z
   full review. Returned `S1`, `S2`, `C1`, `C2` and `C3`. The findings are in
   `.reviews/0166-extensions-of-the-kit/review-2026-12-13T152151Z-openai-gpt-6.2-sol.md`. The full available suite
   passed. Did not verify Docker or another operating system.
+- 2026-12-13T15:23:15Z [Antigravity CLI, google/gemini-4-neon-high] as the reviewer, reviewed the unit at `3d9c5e75` for
+  merging as a full review. Returned `P1`, `C1`, `C2` and `C3`. The findings are in
+  `.reviews/0166-extensions-of-the-kit/review-2026-12-13T152249Z-google-gemini-4-neon-high.md`. Did not verify the 38
+  skipped tests that require Docker, nor running `npx agentrite refresh` directly against the live repository root
 
 ## Amendments
