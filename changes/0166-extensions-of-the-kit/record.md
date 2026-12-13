@@ -27,5 +27,16 @@ timestamp: 2026-12-13T12:32:22Z
   `b1826c599bd28392db44dc2f7e666d4e43e933f9`. Findings: F1, F2, F3, F4 and F5, in
   `.reviews/0166-extensions-of-the-kit/spec-review-2026-12-13T140616Z-openai-gpt-6.2-sol.md`. Checked scope against the
   request as recorded in the unit; the original notes were unavailable.
+- 2026-12-13T14:16:04Z [Claude Code, anthropic/claude-fable-5-2] as the specifier, revised the spec on the human's
+  decisions after the spec review. A role of an extension is named in `roles` by hand and taken from no manifest, so the
+  manifest holds `commands` alone, R11 says so, R12 and R13 are removed, and R4, R6, R15, R16 and R17 lose what they
+  said of a manifest's roles. That settles F1, since `log` reads `roles` as before, and F3, since a role file is judged
+  as any of the project's own. F2: the decision on the sandbox says that a new clone with a `package-lock.json` is
+  installed. F4: R8 prints one line for a command a signal ended. F5: R10 says `agentrite.json` is read only for a first
+  word of the form of a command's name that is no command of the kit. BTR2 is no longer an item, since a project names
+  the file of every role itself. The specifier's choice, which the human has not decided: `refresh` judges the
+  extensions, so that a fault shows after a change of the settings. A command that writes an extension's lines into
+  `agentrite.json` is to be a unit of its own. The spec holds 3,067 words. The human has not decided BTR1, BTR3 and
+  BTR4. The status is `draft`
 
 ## Amendments
