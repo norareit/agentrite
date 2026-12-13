@@ -18,9 +18,9 @@ import {
 import { dirname, join, relative } from 'node:path';
 import { test } from 'node:test';
 import {
-  agyPrinted,
   APPROVED,
   claudePrinted,
+  codexPrinted,
   DONE,
   FAKE_HARNESS,
   juniePrinted,
@@ -100,14 +100,13 @@ test('the installed release accepts the definition of this repository', () => {
   assert.doesNotMatch(result.stderr, /orchestrator\.project\.json/);
 });
 
-// Commands of sh for a fake reviewer of `round`. It answers by its harness rather than by the number of its call, since
-// the four start in no fixed order, and it fails unless the other three of its round start while it waits.
-const reviewsBesideTheOthers = (round) => `
+// Commands of sh for a fake reviewer, one of the `calls` of its round. It answers by its harness rather than by the
+// number of its call, since the four start in no fixed order, and it fails unless the other three start while it waits.
+const reviewsBesideTheOthers = (calls) => `
+: > "$FAKE_DIR/started-$count"
 count=\${0##*/}
-: > "$FAKE_DIR/started-${round}-$count"
 tries=0
-while [ ! -f "$FAKE_DIR/started-${round}-opencode" ] || [ ! -f "$FAKE_DIR/started-${round}-junie" ] \\
-  || [ ! -f "$FAKE_DIR/started-${round}-claude" ] || [ ! -f "$FAKE_DIR/started-${round}-agy" ]; do
+while ${calls.map((call) => `[ ! -f "$FAKE_DIR/started-${call}" ]`).join(' || ')}; do
   tries=$((tries + 1))
   if [ "$tries" -gt 200 ]; then exit 3; fi
   sleep 0.05
@@ -125,7 +124,7 @@ function projectWithFakeHarnesses(testContext, release) {
   mkdirSync(bin);
   mkdirSync(join(copy, 'changes', '9999-try-the-definition'));
   writeFileSync(join(copy, 'changes', '9999-try-the-definition', 'record.md'), APPROVED);
-  for (const harness of ['claude', 'opencode', 'junie', 'agy']) {
+  for (const harness of ['claude', 'opencode', 'junie', 'codex']) {
     writeFileSync(join(bin, harness), FAKE_HARNESS, { mode: 0o755 });
   }
   for (const command of ['git', 'sleep']) {
@@ -139,25 +138,26 @@ function projectWithFakeHarnesses(testContext, release) {
     7: claudePrinted(responseOf({ ...DONE, findings: [MINOR] })),
     8: claudePrinted(done),
     13: claudePrinted(done),
-    claude: claudePrinted(done),
     opencode: opencodePrinted(done),
     junie: juniePrinted(done),
-    agy: agyPrinted(done),
+    codex: codexPrinted(done),
   };
   for (const [call, printed] of Object.entries(answers)) writeFileSync(join(fakes, `out-${call}`), printed);
-  const reviewerCalls = { 3: 1, 4: 1, 5: 1, 6: 1, 9: 2, 10: 2, 11: 2, 12: 2 };
-  for (const [call, round] of Object.entries(reviewerCalls)) {
-    writeFileSync(join(fakes, `before-${call}`), reviewsBesideTheOthers(round));
+  for (const calls of [[3, 4, 5, 6], [9, 10, 11, 12]]) {
+    for (const call of calls) writeFileSync(join(fakes, `before-${call}`), reviewsBesideTheOthers(calls));
   }
   const env = { PATH: bin, FAKE_DIR: fakes, XDG_STATE_HOME: temporaryDirectory(testContext, 'agentrite-state-') };
   return { copy, fakes, env };
 }
 
-// The harness of a call of the fake and the arguments that give its role, model and effort. Agy is given its prompt
-// joined to `--print=` rather than after `--`.
+// The harness of a call of the fake and the arguments that give its role, model and effort. Codex is given its effort
+// as the value of `-c`.
 function startOf(call) {
-  const [harness, ...args] = call.split('\n--\n')[0].split('\n--print=')[0].split('\n');
-  const given = args.filter((arg, index) => /^--(agent|model|effort)\b/.test(arg) || args[index - 1] === '--agent');
+  const [harness, ...args] = call.split('\n--\n')[0].split('\n');
+  const valued = ['--agent', '-c'];
+  const given = args.filter(
+    (arg, index) => /^--(model|effort)\b/.test(arg) || valued.includes(arg) || valued.includes(args[index - 1]),
+  );
   return [harness, ...given].join(' ');
 }
 
@@ -180,9 +180,9 @@ test('the installed release runs the units of this repository with four reviewer
   const starts = calls.map(startOf);
   const implementer = 'claude --agent implementer --model=claude-sonnet-5-5 --effort=medium';
   const reviewers = [
-    'agy --model=gemini-4-neon-high',
-    'claude --agent reviewer --model=claude-fable-5-2 --effort=high',
+    'codex --model=gpt-6.2-sol -c model_reasoning_effort=high',
     'junie --agent reviewer --model=gpt-6.2-sol --effort=high',
+    'opencode --agent reviewer --model=openai/gpt-6.2-sol#high',
     'opencode --agent reviewer --model=openai/gpt-6.3-astra#high',
   ];
   const merger = 'claude --agent review-merger --model=claude-sonnet-5-5 --effort=medium';
