@@ -1,6 +1,6 @@
 ---
 kind: task
-status: in-progress
+status: implemented
 timestamp: 2026-12-12T22:24:16Z
 ---
 
@@ -45,5 +45,7 @@ release of the kit, since 9.4.0 is published.
   `npm test`, which holds the end-to-end tests, reported 3115 tests, 3111 passed, 4 skipped and 0 failed. Not done: the
   publishing of the pointer, which is the human's. The status stays `in-progress`
 - 2026-12-13T12:05:14Z [human] reviewed the changes of the task and accepted them
+- 2026-12-13T12:05:41Z [human] set the unit to implemented by force on `master`, without the checks of the review. The
+  status is `implemented`
 
 ## Amendments
