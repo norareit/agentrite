@@ -66,6 +66,15 @@ timestamp: 2026-12-13T21:14:52Z
   of the source reviews `review-2026-12-13T213255Z-openai-gpt-6.2-sol.md`,
   `review-2026-12-13T213306Z-openai-gpt-6.3-astra.md`, `review-2026-12-13T213334Z-google-gemini-4-neon-high.md` and
   `review-2026-12-13T213342Z-anthropic-claude-fable-5-2.md`. None was left out
+- 2026-12-13T21:38:49Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, accepted `S1`, as the definition
+  of the orchestrator accepts from round 2, and fixed it in `da728156`: the regression test runs the tests of the
+  extensions with `PATH`, `HOME`, `GIT_CONFIG_NOSYSTEM` and the marker session alone. With `GIT_CONFIG_SYSTEM` naming a
+  file in a stand-in home, which sends the trace of git beside it, the run on `3111c0e4` wrote 42 events there and the
+  run of the fix wrote none. The regression test on a copy of `da728156`, with the tests of the extensions as in
+  `9cca8514`, still failed, reporting that a test wrote to the trace
+- 2026-12-13T21:38:49Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, accepted `C1`, as the definition
+  of the orchestrator accepts from round 2, and fixed it in `3111c0e4`: both tests run test files through
+  `assertTestFilesPass` of `tests/nested-test-run.mjs`
 - 2026-12-13T21:38:49Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, ran the suites on `c80ac9eb`, in
   the sandbox: `npm test` with an empty home and the session of Claude Code reported 3185 passed, 0 failed and 38
   skipped, 36 of them for want of Docker, and left that home empty, and `npm run check-changes` reported nothing. The
