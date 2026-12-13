@@ -3,10 +3,11 @@
 ## Context
 
 The harness-telemetry project records what every harness session cost, by session id. It cannot tell which unit and
-role a session worked for: three of five harnesses record no branch, the work before a unit's approval is on the default
+role a session worked for: Antigravity and Junie record no branch and OpenCode one only at times, the work before a
+unit's approval is on the default
 branch, and several harnesses record no role. `npx agentrite log` knows the unit and the role when a role runs it, and
 it runs inside the session. When it writes down which session ran it, harness-telemetry can give tokens and cost by unit
-and role, for every harness, for sessions started by hand and by the orchestrator alike, the specifier's and the
+and role, for the harnesses of R2, for sessions started by hand and by the orchestrator alike, the specifier's and the
 spec-reviewer's among them. No role file and no prompt changes for it, since every role runs the command already.
 
 ## Requirements
@@ -36,7 +37,7 @@ spec-reviewer's among them. No role file and no prompt changes for it, since eve
 
     - `version` is 1
     - `time` is the timestamp the command wrote into the entry
-    - `project` is the absolute path of the project root as the command sees it, which is `/work` in the sandbox
+    - `project` is the absolute path of the project root as the command sees it, as `/work` in a unit run of the sandbox
     - `unit` is the name of the unit's directory, without `changes/`
     - `variant` is the variant's name on a variant's branch, and `null` on any other
     - `role` is the role given with `--role`, and `null` for an entry without one
@@ -73,8 +74,9 @@ spec-reviewer's among them. No role file and no prompt changes for it, since eve
     - It takes a session's model from the harness's own records where they hold one. `author` is what the agent
       typed of itself, and may be wrong
 - What the unit defends against: nothing new. A sandbox's trace is written by an agent that may have been misled, as
-  everything in the project's log directory is, and may hold any line. By the reading above such an agent mislabels
-  only the sandboxed sessions of its own project. The host's trace is written by the developer's own sessions, which
+  everything in the project's log directory is, and may hold any line. By the reading above such an agent mislabels only
+  the sandboxed sessions of the projects that share its log directory, which are those whose root has the same name. The
+  host's trace is written by the developer's own sessions, which
   the kit trusts as it trusts the developer
 - The version: a change to a field of R5 raises `version`, and a field added does not
 - The path is fixed in the home and does not follow `XDG_STATE_HOME`, unlike the kit's other state, so that a reader
@@ -101,6 +103,10 @@ spec-reviewer's among them. No role file and no prompt changes for it, since eve
   it
 - Limitations, accepted for this version:
     - Copilot CLI was not checked, so its sessions have no line
+    - Cost by unit and role is supported for a session that logs for one unit in one role, as every session the
+      orchestrator or `npx agentrite run` starts. A session that logs for several units or in several roles, as one
+      started by hand may, has a line for each with its time, and how its usage is divided among them is the reader's to
+      decide
     - A role that runs as a subagent of another session most likely sees the main session's id, so its line labels the
       main session. This was not tested. A role started by the orchestrator or by `npx agentrite run` is a main session
     - A session that never runs `log` has no line

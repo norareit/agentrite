@@ -31,5 +31,10 @@ timestamp: 2026-12-13T01:30:12Z
   `.reviews/0165-a-trace-of-the-sessions-that-log/spec-review-2026-12-13T124555Z-openai-gpt-6.2-sol.md`. Could not
   independently verify the original handover, the reported live session-ID comparisons, subagent inheritance or the
   runtime effect of removing `JUNIE_TMPDIR` for other harnesses.
+- 2026-12-13T12:57:53Z [Claude Code, anthropic/claude-fable-5-2] as the specifier, Revised the spec on the spec review
+  of `af6b036f`, by the human's decisions. `F1`: recorded as a limitation, that cost by unit and role is supported for a
+  session that logs for one unit in one role, which the human said was known when the reading was specified in
+  harness-telemetry. `F2`: recorded as a limitation, the claim narrowed to the projects that share a log directory.
+  `F3`, `F4`, `F5`: fixed, each by correcting its sentence. The spec holds 1,636 words. The status is `draft`
 
 ## Amendments
