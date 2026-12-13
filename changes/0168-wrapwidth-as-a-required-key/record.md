@@ -101,5 +101,9 @@ Decided in writing the record:
   human has not decided: `wrap` and the hook refuse where there is no `agentrite.json`, in place of wrapping at 120,
   they refuse also with nothing to wrap, and only the message for this key gives the line to add. No entry of
   `CONTRACTS.md` rests on the default. The human has not decided BTR1 and BTR2. The status is `draft`
+- 2026-12-13T13:40:08Z [Claude Code, anthropic/claude-fable-5-2] as the specifier, recorded two decisions of the human,
+  both as the record has them: `wrap` and the hook refuse where there is no `agentrite.json`, and they refuse a file
+  that lacks the key also when there is nothing to wrap, so every commit is refused until the key is added. The human
+  has not decided BTR1 and BTR2. The status is `draft`
 
 ## Amendments
