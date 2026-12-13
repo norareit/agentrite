@@ -1,5 +1,6 @@
 import { readFileSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { isObject } from './agentrite-json.mjs';
 import { isProjectPath, isRegularFile, ROLE_NAME_FORM } from './agentrite-settings.mjs';
 
 // Finds and judges the extensions of a project, the packages that `extensions` of its `agentrite.json` names. It
@@ -28,14 +29,6 @@ const PATH_MUST = 'It must hold the path of a file, relative to the package, tha
  */
 function messageOf(error) {
   return error instanceof Error ? error.message : String(error);
-}
-
-/**
- * @param {unknown} value
- * @returns {value is Record<string, unknown>}
- */
-function isObject(value) {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
 /**

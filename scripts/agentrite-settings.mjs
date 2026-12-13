@@ -40,6 +40,17 @@ export function isProjectPath(value) {
   return normalized !== '..' && !normalized.startsWith('../');
 }
 
+/**
+ * As `isObject` of `agentrite-json.mjs`, which this module cannot import: the sandbox's wrapper runs it, and it gets no
+ * import for one line.
+ *
+ * @param {unknown} value
+ * @returns {value is Record<string, unknown>}
+ */
+function isObject(value) {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
 const PATH_MUST = 'the path of a file, relative to the project root, that does not lead outside the project';
 
 /**
@@ -87,14 +98,14 @@ const KEYS = [
   },
   {
     name: 'roles',
-    holds: (value) => typeof value === 'object' && value !== null && !Array.isArray(value),
+    holds: isObject,
     must:
       `an object from each of the roles ${ROLE_LIST}, and from any role of the project's own, ` +
       'to the path of its file',
   },
   {
     name: 'extensions',
-    holds: (value) => typeof value === 'object' && value !== null && !Array.isArray(value),
+    holds: isObject,
     must:
       'an object from the name of the npm package of each extension to an object. ' +
       'A project without an extension adds "extensions": {}',
@@ -309,7 +320,7 @@ function parseExtensions(extensions) {
           'each part opening with a letter or a digit',
       );
     }
-    if (typeof value === 'object' && value !== null && !Array.isArray(value)) continue;
+    if (isObject(value)) continue;
     throw new Error(
       `${SETTINGS_FILE}: extensions[${JSON.stringify(name)}] is ${JSON.stringify(value)}. ` +
         'It must hold an object, as {}',

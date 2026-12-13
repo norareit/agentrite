@@ -113,11 +113,12 @@ function recordWith(/** @type {string[]} */ entries = []) {
   return template.replace('## Log\n', `## Log\n\n${entries.join('\n')}${entries.length > 0 ? '\n' : ''}`);
 }
 
+/** @typedef {(testContext: import('node:test').TestContext) => void | Promise<void>} Body */
+
 /**
  * A test body whose failure always names the entry: an error thrown by the code under test, which says nothing of the
  * contract, is rethrown with the entry's id in front.
  */
-/** @typedef {(testContext: import('node:test').TestContext) => void | Promise<void>} Body */
 const guarded = (/** @type {string} */ id, /** @type {Body} */ body) => async (
   /** @type {import('node:test').TestContext} */ testContext,
 ) => {
@@ -961,7 +962,9 @@ contract('C32', 'the line of the session trace and its path are as harness-telem
   }
 });
 
-contract('C33', 'the manifest of an extension is as EXTENSIONS.md shows it, and its command is started so', async (t) => {
+const EXTENSION_TITLE = 'the manifest of an extension is as EXTENSIONS.md shows it, and its command is started so';
+
+contract('C33', EXTENSION_TITLE, async (testContext) => {
   const { parseManifest } = await import('../scripts/agentrite-extensions.mjs');
   const example = fencedBlocks(read('EXTENSIONS.md')).find(
     ({ heading, info }) => heading === 'The manifest' && info === 'json',
@@ -973,7 +976,7 @@ contract('C33', 'the manifest of an extension is as EXTENSIONS.md shows it, and 
     because('C33', 'the reader takes the example'),
   );
 
-  const project = temporaryDirectory(t, 'agentrite-contracts-');
+  const project = temporaryDirectory(testContext, 'agentrite-contracts-');
   installKit(project);
   const settings = { defaultBranch: 'main', harnesses: ['claude'], sandbox: false, extensions: { epics: {} } };
   writeFileSync(join(project, 'agentrite.json'), kitSettingsText(settings));

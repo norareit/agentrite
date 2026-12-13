@@ -29,9 +29,9 @@ const HOOK_MARK = COMMIT_MSG.mark;
 import { plannedFiles } from '../scripts/agentrite-harness.mjs';
 import { refreshedWrapper } from '../scripts/agentrite-roles.mjs';
 import { fillTemplate } from '../scripts/agentrite.mjs';
+import { writeExtension } from './extension-fixture.mjs';
 import { withoutGitEnvironmentConfiguration } from './git-environment.mjs';
 import { installKit, KIT_ROLES, KIT_SETTINGS, kitSettingsText } from './installed-kit.mjs';
-import { writeExtension } from './extension-fixture.mjs';
 import { temporaryDirectory } from './temporary-directory.mjs';
 
 const CLAUDE_READERS = ['Claude Code'];
@@ -1917,8 +1917,11 @@ for (const processToo of [true, false]) {
       writeExtension(base, 'epics', { commands: { epic: '' } });
       write('agentrite.json', text);
       const { status, stdout, stderr } = run('refresh');
-      return { status, stdout, stderr, files: snapshot(base).filter(([path]) => !path.startsWith('.git')
-        && path !== 'agentrite.json') };
+      // What git keeps, and the settings file, which is what differs between the two.
+      const files = snapshot(base).filter(
+        ([path]) => path !== '.git' && !path.startsWith('.git/') && path !== 'agentrite.json',
+      );
+      return { status, stdout, stderr, files };
     });
 
     assert.equal(results[0].status, 0, results[0].stderr);
