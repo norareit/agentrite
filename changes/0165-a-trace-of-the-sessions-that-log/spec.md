@@ -58,6 +58,9 @@ spec-reviewer's among them. No role file and no prompt changes for it, since eve
   directory of the trace in "Where things are kept on the host". `CONTRACTS.md` has an entry for the line and its path,
   written by `log` and relied on by harness-telemetry, guarded by a test
 - R11: The field `author` of a line holds what `--author` gave, unchanged (was BTR2)
+- R12: `npx agentrite run`, and with it every step of the orchestrator, starts a harness with none of the variables of
+  R2 that belong to another harness in its environment, on the host and in the sandbox alike. The variable of the
+  harness it starts is passed on as it is. `COMMANDS.md` says so in the section of `run` (was BTR1)
 
 ## Decisions
 
@@ -81,10 +84,12 @@ spec-reviewer's among them. No role file and no prompt changes for it, since eve
   does not see
 - The trace of a sandbox is a directory of its own under the log directory and not a file in the home volume, so that
   it is on the host with the harness logs it labels
-- Two sessions found give no line (R4). It happens when a session of one harness starts another harness, as when the
-  orchestrator is started from inside a session on the host: the step inherits the variable of the session around it.
-  The command cannot tell which of the two ran it, and a missing label costs less than a wrong one. BTR1 would give
-  these steps their lines
+- Two sessions found give no line (R4). It happens when a session of one harness starts another harness, which inherits
+  the variable of the session around it. The command cannot tell which of the two ran it, and a missing label costs less
+  than a wrong one. R12 keeps it from a harness the kit starts, as when the orchestrator is started from inside a
+  session on the host. It remains for a harness started any other way, which is a limitation
+- R12 removes `JUNIE_TMPDIR` like the other variables, from a harness that is not Junie. That such a harness needs no
+  directory of Junie's was not tested
 - R3 takes Junie's form from the one session checked. A directory of another form gives no line, which is seen as
   Junie's sessions lacking labels and is put right by a change to R3
 - A line that cannot be written is not reported (R7): a warning in the output of a command that every role runs would
@@ -112,8 +117,5 @@ spec-reviewer's among them. No role file and no prompt changes for it, since eve
 
 ## Beyond the request
 
-1. Have `npx agentrite run` and the orchestrator start a harness without the session variables of R2 that belong to
-   other harnesses. It costs a change to the environment every step is started with, its tests and a paragraph of
-   `COMMANDS.md`. Without it, the steps of an orchestrator started from inside a session of another harness on the host
-   have no lines, by R4, and those of one started from a terminal or in the sandbox have theirs
+1. BTR1: taken, now R12
 2. BTR2: taken, now R11

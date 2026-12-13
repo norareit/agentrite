@@ -20,5 +20,11 @@ timestamp: 2026-12-13T01:30:12Z
   takes a session's model from the harness's own records where they hold one, since `author` is typed by the agent. The
   human has not decided BTR1. No spec review of the unit was found on the host, in `.reviews` or in the record, so none
   was taken into this revision. The spec holds 1,516 words. The status is `draft`
+- 2026-12-13T12:43:48Z [Claude Code, anthropic/claude-fable-5-2] as the specifier, The human took BTR1: `run`, and with
+  it every step of the orchestrator, starts a harness without the session variables of the other harnesses, now R12.
+  Read that the orchestrator starts each step through `run`, so that one start covers both. The specifier's choices,
+  which the human has not decided: the variable of the harness started is passed on as it is, and `JUNIE_TMPDIR` is
+  removed like the others, untested. No item of "Beyond the request" is open. The spec holds 1,546 words. The status is
+  `draft`
 
 ## Amendments
