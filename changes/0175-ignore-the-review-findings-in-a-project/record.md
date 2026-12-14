@@ -97,5 +97,11 @@ timestamp: 2026-12-14T11:19:32Z
   delta review from `0c1f4439`. Returned `C2`. The findings are in
   `.reviews/0175-ignore-the-review-findings-in-a-project/review-2026-12-14T125708Z-openai-gpt-6.2-sol.md`. The suite and
   change check passed. Did not verify the documented sandbox recoveries end to end because Docker was unavailable.
+- 2026-12-14T12:57:52Z [Claude Code, anthropic/claude-sonnet-5-5] as the review-merger, merged the reviews of the unit
+  at `25f0d1a0` into one. Returned `C2`, `C4` and `C6`. Blocking findings: `C6`. The merged review is
+  `.reviews/0175-ignore-the-review-findings-in-a-project/merged-2026-12-14T125752Z-anthropic-claude-sonnet-5-5.md`, of
+  the source reviews `review-2026-12-14T125625Z-openai-gpt-6.3-astra.md`, `review-2026-12-14T125656Z-openai-gpt-6.md`,
+  `review-2026-12-14T125630Z-openai-gpt-6-2-sol.md` and `review-2026-12-14T125708Z-openai-gpt-6.2-sol.md`. No source
+  review was left out
 
 ## Amendments
