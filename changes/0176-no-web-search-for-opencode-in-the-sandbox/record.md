@@ -28,5 +28,10 @@ timestamp: 2026-12-14T13:47:35Z
   this with the approval. F2: fixed, the steps to reproduce now say that no provider is chosen. Tried with the stand-in
   for the model on 2.0.28 to 2.0.32, 2.1.4, 2.2.7, 2.3.2, 2.4.0, 2.4.2 and 2.5.1. Below 2.0.28 the stand-in did not
   load, so 2.0.0 rests on the review. The spec holds 1090 words. The status stays `draft`
+- 2026-12-14T14:02:19Z [OpenCode, openai/gpt-6.2-sol] as the spec-reviewer, reviewed `spec.md` and `record.md` at
+  `d91103035c6b4dc2094100152e248e26fad0e860` as a delta from `732420c55d892a877fd5412916756936bffcd4f7`. Findings F1 and
+  F3 are in
+  `.reviews/0176-no-web-search-for-opencode-in-the-sandbox/spec-review-2026-12-14T140203Z-openai-gpt-6-2-sol.md`. Did
+  not verify interactive session behavior
 
 ## Amendments
