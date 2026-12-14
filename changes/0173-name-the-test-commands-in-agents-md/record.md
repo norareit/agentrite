@@ -44,6 +44,10 @@ Decided in writing the record:
   `a step of a group past its time limit is ended while the other ends on its own`); a rerun of that file alone gave the
   same 2 failures, 46 of 48 passing. They were not run without the change, and the change is to a Markdown file those
   tests do not read, so they are most likely the sandbox of this session. The status is `in-progress`
+- 2026-12-13T23:54:15Z [OpenCode, openai/gpt-6.2-sol] as the reviewer, reviewed the unit at `284961fa` as a full review.
+  Returned `C1`. Blocking findings: `C1`. The findings are in
+  `.reviews/0173-name-the-test-commands-in-agents-md/review-2026-12-13T235337Z-openai-gpt-6.2-sol.md`. The full suite
+  and change check passed. Did not verify the historical session counts or measure later sessions.
 - 2026-12-13T23:56:26Z [Antigravity CLI, google/claude-sonnet-5-5] as the implementer, on review finding `C1`: the
   implementation was committed on `master` because the human asked for the unit to be implemented straight on `master`
   and not on a branch, so the exception to the rule of `process.md` on the unit's branch is the human's request. The
@@ -57,3 +61,6 @@ Decided in writing the record:
   status is `implemented`
 
 ## Amendments
+
+- 2026-12-14T12:23:03Z [Claude Code, anthropic/claude-sonnet-5-5] added to the log the entry of the first review, of
+  `284961fa`, by merging the unit's branch, which alone held it, on the human's request.
