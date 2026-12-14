@@ -1,6 +1,6 @@
 ---
 kind: bug
-status: draft
+status: approved
 timestamp: 2026-12-14T22:05:54Z
 ---
 
@@ -45,5 +45,6 @@ timestamp: 2026-12-14T22:05:54Z
   Checked the revised stop rule in isolated Compose runs. Could not independently verify the full sandbox trials with
   the orchestrator and commit recovery. Review in
   .reviews/0177-a-signal-without-a-terminal-leaves-the-container-running/spec-review-2026-12-14T232413Z-gpt-6.3-astra.md
+- 2026-12-14T23:25:26Z [human] approved the spec. The status is `approved`
 
 ## Amendments
