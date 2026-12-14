@@ -46,5 +46,9 @@ timestamp: 2026-12-14T11:19:32Z
   failures, and at `348d75cd` with `scripts/agentrite.mjs` as before it `tests/agentrite-refresh.test.mjs` failed 10
   tests. In a new repository, `init claude` wrote the file, `refresh` found it up to date, and git showed no saved
   review. The three recoveries of the new entry of `SANDBOX.md` follow the plan and were not run
+- 2026-12-14T12:46:47Z [Codex, openai/gpt-6] as the reviewer, reviewed the unit at `0c1f4439` for merging in full.
+  Returned `S1`, `P1`, `C1` and `C2`. The findings are in
+  `.reviews/0175-ignore-the-review-findings-in-a-project/review-2026-12-14T124638Z-openai-gpt-6.md`. Docker was
+  unavailable for a live unit run.
 
 ## Amendments
