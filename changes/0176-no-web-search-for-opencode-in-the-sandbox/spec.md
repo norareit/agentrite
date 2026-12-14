@@ -17,7 +17,8 @@ changes.
 
 ## Expected behavior
 
-OpenCode in the sandbox has no web search, and a headless run of it does not fail over one.
+OpenCode in the sandbox has no web search, but for a release below 2.0.29 with a provider chosen for it, as the
+decisions say, and a headless run of it does not fail over one.
 
 ## Steps to reproduce
 
@@ -40,8 +41,10 @@ sandbox image without a network, with a stand-in for the model that calls `webse
 The kit's configuration of OpenCode in the sandbox holds `"websearch": false`. Tried in the same container with both
 versions: OpenCode did not offer `websearch` to the model, and a model that called it all the same was told there is no
 such tool, went on and answered, and the run ended with 0. The setting also holds against a provider chosen in the
-configuration of the home or of the project from 2.0.29 on, tried with that release and ten later ones. With 2.0.28
-such a provider wins over it, and the spec review saw the same with 2.0.0 for the project's configuration.
+configuration of the home or of the project from 2.0.29 on, tried with that release and ten later ones. With 2.0.28 a
+provider in the project's configuration wins over it, and the spec review saw the same with 2.0.0. One in the home's
+configuration alone won over it with 2.0.28 in every run made for this spec, and not in the run of the spec review. Why
+the two differ was not found.
 
 ## Requirements
 
@@ -53,8 +56,8 @@ such a provider wins over it, and the spec review saw the same with 2.0.0 for th
 - R3: A regression test fails when the configuration that OpenCode is given in the sandbox, with local providers or
   without, does not turn web search off. It fails on the configuration as it was before the fix
 - R4: The documents on OpenCode and on the sandbox say that OpenCode has no web search there and that from OpenCode
-  2.0.29 on a project or a developer cannot turn it on, and name the setting where they name what else the kit's
-  configuration of OpenCode holds
+  2.0.29 on a project or a developer cannot turn it on, while below it a provider chosen in OpenCode's configuration can
+  bring it back, and name the setting where they name what else the kit's configuration of OpenCode holds
 - R5: The document on the harnesses says that a headless run of OpenCode on the host can fail over a web search, and
   that `"websearch": false` in the developer's own configuration of OpenCode prevents it (was BTR1)
 
@@ -75,7 +78,7 @@ such a provider wins over it, and the spec review saw the same with 2.0.0 for th
 - Rejected: the orchestrator overlooking this error. It would have to know the message of one harness, and an exit
   status other than 0 is a sound reason to stop
 - Limitation: in a project that holds OpenCode below 2.0.29, a provider that the project or the developer chooses in
-  OpenCode's configuration brings web search back. It does not bring back the failure, since OpenCode asks for no
+  OpenCode's configuration can bring web search back. It does not bring back the failure, since OpenCode asks for no
   consent once a provider is chosen, and the search reaches only a host the allowlist admits. Rejected: raising the
   lowest version of OpenCode the sandbox takes to 2.0.29, which would refuse to start a project over a search it chose
   itself

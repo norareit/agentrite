@@ -33,5 +33,11 @@ timestamp: 2026-12-14T13:47:35Z
   F3 are in
   `.reviews/0176-no-web-search-for-opencode-in-the-sandbox/spec-review-2026-12-14T140203Z-openai-gpt-6-2-sol.md`. Did
   not verify interactive session behavior
+- 2026-12-14T14:06:08Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, settled the findings of the delta spec
+  review, on the human's request. F1: fixed, the expected behavior and R4 now say what holds below OpenCode 2.0.29. F3:
+  not taken as written, since a provider in the home's configuration alone did bring web search back with 2.0.28 in 19
+  further runs, with other homes, projects and users. The spec now gives both observations, and the limitation says that
+  such a provider can bring it back. What is to be built does not depend on it. The spec holds 1153 words. The status
+  stays `draft`
 
 ## Amendments
