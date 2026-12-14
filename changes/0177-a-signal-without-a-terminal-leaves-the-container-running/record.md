@@ -70,5 +70,11 @@ timestamp: 2026-12-14T22:05:54Z
   `.reviews/0177-a-signal-without-a-terminal-leaves-the-container-running/`, file
   `review-2026-12-14T235033Z-openai-gpt-6.3-astra.md`. Reproduced the 222 failures at `b55b90b2`. Could not repeat the
   external report, the planner’s trial or live Docker and harness trials.
+- 2026-12-14T23:52:13Z [Codex, openai/gpt-6] as the reviewer, reviewed the unit at
+  `cd28360d58181cc8fb3b62c601c11653ee5deaed` for merging in full. Returned `S1`, `S2`, `S3`, `P1`, `C1`, `C2` and `C3`.
+  The findings are in
+  `.reviews/0177-a-signal-without-a-terminal-leaves-the-container-running/review-2026-12-14T235203Z-openai-gpt-6.md`.
+  The full suite reported 3214 passing tests and 38 skips. The change check passed. Did not verify real Docker or macOS
+  behavior
 
 ## Amendments
