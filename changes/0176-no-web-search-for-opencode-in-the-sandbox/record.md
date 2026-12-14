@@ -21,5 +21,12 @@ timestamp: 2026-12-14T13:47:35Z
   `732420c55d892a877fd5412916756936bffcd4f7`. Findings F1 and F2 are in
   `.reviews/0176-no-web-search-for-opencode-in-the-sandbox/spec-review-2026-12-14T135249Z-openai-gpt-6-2-sol.md`. Did
   not verify interactive session behavior
+- 2026-12-14T14:00:12Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, settled the findings of the spec
+  review, on the human's request to process them. F1: confirmed, and settled as a limitation. The setting holds against
+  a provider that the home's or the project's configuration chooses from OpenCode 2.0.29 on and not with 2.0.28, so R1
+  and R4 name that release. Raising the lowest version the sandbox takes is rejected in the spec. The human decides on
+  this with the approval. F2: fixed, the steps to reproduce now say that no provider is chosen. Tried with the stand-in
+  for the model on 2.0.28 to 2.0.32, 2.1.4, 2.2.7, 2.3.2, 2.4.0, 2.4.2 and 2.5.1. Below 2.0.28 the stand-in did not
+  load, so 2.0.0 rests on the review. The spec holds 1090 words. The status stays `draft`
 
 ## Amendments

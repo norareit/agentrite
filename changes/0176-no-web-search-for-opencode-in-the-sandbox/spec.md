@@ -21,8 +21,8 @@ OpenCode in the sandbox has no web search, and a headless run of it does not fai
 
 ## Steps to reproduce
 
-1. In the sandbox, with a home in which OpenCode was never asked about web search, start a headless run of OpenCode with
-   `--auto` and a prompt that makes the model search the web
+1. In the sandbox, with a home in which OpenCode was never asked about web search and no configuration that chooses a
+   provider for it, start a headless run of OpenCode with `--auto` and a prompt that makes the model search the web
 2. The run prints the model's answer and then the error above, and its exit status is 1
 
 ## Root cause
@@ -39,19 +39,22 @@ sandbox image without a network, with a stand-in for the model that calls `webse
 
 The kit's configuration of OpenCode in the sandbox holds `"websearch": false`. Tried in the same container with both
 versions: OpenCode did not offer `websearch` to the model, and a model that called it all the same was told there is no
-such tool, went on and answered, and the run ended with 0. With 2.4.5 the setting also held against a provider chosen in
-the home's and the project's configuration together, and against one chosen in `OPENCODE_CONFIG_CONTENT`.
+such tool, went on and answered, and the run ended with 0. The setting also holds against a provider chosen in the
+configuration of the home or of the project from 2.0.29 on, tried with that release and ten later ones. With 2.0.28
+such a provider wins over it, and the spec review saw the same with 2.0.0 for the project's configuration.
 
 ## Requirements
 
 - R1: OpenCode in the sandbox offers the model no `websearch`, in a headless run and in a session, with and without the
-  local providers of the host, and also when the configuration of the home or of the project chooses a provider for it
+  local providers of the host. From OpenCode 2.0.29 on this holds also when the configuration of the home or of the
+  project chooses a provider for it
 - R2: A headless run of OpenCode in the sandbox whose model calls `websearch` all the same goes on, and ends with 0 when
   nothing else fails
 - R3: A regression test fails when the configuration that OpenCode is given in the sandbox, with local providers or
   without, does not turn web search off. It fails on the configuration as it was before the fix
-- R4: The documents on OpenCode and on the sandbox say that OpenCode has no web search there and that a project or a
-  developer cannot turn it on, and name the setting where they name what else the kit's configuration of OpenCode holds
+- R4: The documents on OpenCode and on the sandbox say that OpenCode has no web search there and that from OpenCode
+  2.0.29 on a project or a developer cannot turn it on, and name the setting where they name what else the kit's
+  configuration of OpenCode holds
 - R5: The document on the harnesses says that a headless run of OpenCode on the host can fail over a web search, and
   that `"websearch": false` in the developer's own configuration of OpenCode prevents it (was BTR1)
 
@@ -71,6 +74,11 @@ the home's and the project's configuration together, and against one chosen in `
   provider's host and send it the queries of its agents
 - Rejected: the orchestrator overlooking this error. It would have to know the message of one harness, and an exit
   status other than 0 is a sound reason to stop
+- Limitation: in a project that holds OpenCode below 2.0.29, a provider that the project or the developer chooses in
+  OpenCode's configuration brings web search back. It does not bring back the failure, since OpenCode asks for no
+  consent once a provider is chosen, and the search reaches only a host the allowlist admits. Rejected: raising the
+  lowest version of OpenCode the sandbox takes to 2.0.29, which would refuse to start a project over a search it chose
+  itself
 - Limitation: a headless run of OpenCode on the host can fail in the same way, since it uses the developer's own
   configuration, which the kit does not write. R5 tells the developer what to set there
 
