@@ -38,7 +38,8 @@ npx agentrite init
 ```
 
 Sets a project up, from its root: writes `agentrite.json`, the wrappers of every role `roles` names, the list of the
-instruction files in use, the project's agent instructions, the sandbox's files and the `commit-msg` and `pre-commit`
+instruction files in use, `.reviews/.gitignore`, the project's agent instructions, the sandbox's files and the
+`commit-msg` and `pre-commit`
 hooks, writes or
 amends `opencode.json` with `opencode`, writes a missing `.codex/config.toml` with `codex`, writes a missing
 `.junie/AGENTS.md` with `junie`, writes a missing `.agents/AGENTS.md` with `agy`, and prints each file it wrote, changed
@@ -85,6 +86,11 @@ In a project with an `agentrite.json`:
 * Given a harness, `--no-sandbox`, `--no-orchestrator` or `--default-branch`, also when the arguments say what the file
   says, it refuses: it writes nothing, exits 1, and says that the settings are read from the file, that a setting is
   changed by editing it, and that `npx agentrite init` with no argument then writes what is missing
+
+`.reviews/.gitignore` holds the two lines `*` and `!.gitignore`, so that git ignores everything in `.reviews/`, where
+the roles save their review findings, but that file. The project commits it, unless its own `.gitignore` ignores
+`.reviews/` already. `init` writes it when nothing is at its path and leaves what is there otherwise, and prints
+`wrote .reviews/.gitignore` or `skipped .reviews/.gitignore, which exists`.
 
 The wrappers, the list `.agentrite/instructions.md`, `CLAUDE.md`, `opencode.json`, `.codex/config.toml` and
 `.junie/AGENTS.md` and `.agents/AGENTS.md` follow `standards` and `roles` in `agentrite.json`. Below, the standards path
@@ -157,8 +163,9 @@ written, outside a git repository, or that no `pre-commit` hook was written, whe
 image's. With `copilot` and without `claude`, the two notices of `CLAUDE.md` come after those of `.agents/AGENTS.md`
 instead.
 
-With `--no-sandbox`, or with `sandbox` `false` in the file, `init` writes the role wrappers, the list, `AGENTS.md`,
-`CLAUDE.md` and the hooks, amends `package.json`, writes or amends `opencode.json` with `opencode`, writes a missing
+With `--no-sandbox`, or with `sandbox` `false` in the file, `init` writes the role wrappers, the list,
+`.reviews/.gitignore`, `AGENTS.md`, `CLAUDE.md` and the hooks, amends `package.json`, writes or amends `opencode.json`
+with `opencode`, writes a missing
 `.codex/config.toml` with `codex`, writes a missing `.junie/AGENTS.md` with `junie`, writes a missing
 `.agents/AGENTS.md` with `agy`, and prints the same lines and
 notices for them. It does not write, change or read `sandbox.sh`, `sandbox/compose.project.yml` or `.dockerignore`,
@@ -186,7 +193,8 @@ In a sandbox-only project, one whose `agentrite.json` holds `"process": false`, 
 `sandbox/compose.project.yml` and `.dockerignore` as for the sandbox, and prints its line for each. The `sandbox.sh`
 it writes passes `--sandbox-only` to the kit's wrapper before the project root, so that the sandbox runs on a branch,
 as the forms of a sandbox-only project in [sandbox.sh](#sandboxsh) say. It does not write, change or read the role
-wrappers, `.agentrite/instructions.md`, `AGENTS.md`, `CLAUDE.md` or `opencode.json`, does not add the `check-changes`
+wrappers, `.agentrite/instructions.md`, `.reviews/.gitignore`, `AGENTS.md`, `CLAUDE.md` or `opencode.json`, does not add
+the `check-changes`
 script to `package.json`, and does not write the `commit-msg` or the `pre-commit` hook. It reads no role file, prints no
 line and no notice
 for any of them, and leaves one that exists as it is. It still checks that each path of `standards`, `orchestrator`
@@ -244,7 +252,11 @@ It refreshes the wrappers of every role `roles` names, the roles of the project'
 `roles` gives: its description, and a body that says to read that file. A role file that does not open with the front
 matter "Replacing a role or the standards" in `SETUP.md` gives is refused: `refresh` names the file and the form the
 front matter must have, writes nothing and exits 1. It then writes the list `.agentrite/instructions.md` from
-`standards` and `roles`, whatever is at its path. With `sandbox` `true` it refreshes `sandbox.sh` too, and writes one
+`standards` and `roles`, whatever is at its path. It writes `.reviews/.gitignore` when it is missing and rewrites it
+when it holds anything else than the two lines [agentrite init](#agentrite-init) gives, with `sandbox` `true` and
+`false`. Something other than a regular file at its path, such as a directory or a symbolic link, it leaves and names on
+standard error, still refreshes the other files and exits 1. With `sandbox` `true` it refreshes `sandbox.sh` too, and
+writes one
 that is missing. With `sandbox` `false`, `sandbox.sh` is not read or written and no line is printed for it: what is at
 its path, a symbolic link or a directory included, changes neither what `refresh` prints nor its exit status. After them
 it writes the `commit-msg` and `pre-commit` hooks where there are none, and rewrites one that carries the kit's mark, as
@@ -254,7 +266,8 @@ file that is not valid.
 
 In a sandbox-only project, one whose `agentrite.json` holds `"process": false`, `refresh` writes `sandbox.sh` as the
 shim of a sandbox-only project, which passes `--sandbox-only` to the kit's wrapper, and writes or reads nothing else. It
-reads no role file, writes no wrapper, no list and no hook, removes no wrapper, and prints no notice of `CLAUDE.md`,
+reads no role file, writes no wrapper, no list, no `.reviews/.gitignore` and no hook, removes no wrapper, and prints no
+notice of `CLAUDE.md`,
 `opencode.json`, `.codex/config.toml`, `.junie/AGENTS.md`, `.agents/AGENTS.md`, `AGENTS.md` or the hook. It prints the
 line of `sandbox.sh` alone. In a project with the process it writes `sandbox.sh` as the shim of a project with the
 process, so that a project that changes `process` runs `refresh` to have the shim of the other.

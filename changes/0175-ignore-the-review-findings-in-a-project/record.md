@@ -38,5 +38,7 @@ timestamp: 2026-12-14T11:19:32Z
   `AGENTS.md` asks for. Whether the wrapper handles it instead is left to the human, as a unit of its own
 - 2026-12-14T12:30:41Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, began the work. The status is
   `in-progress`
+- 2026-12-14T12:38:09Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, added to the plan two tests of
+  `tests/agentrite-refresh.test.mjs` that write out the lines of `refresh`, which failed once the file was added to them
 
 ## Amendments

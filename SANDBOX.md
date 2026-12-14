@@ -1100,6 +1100,23 @@ What to do:
 git merge sandbox/<branch>
 ```
 
+**Around the run that brings `.reviews/.gitignore` to a branch, git shows the file as untracked or as deleted, the
+wrapper keeps the clone for it, or git on the host refuses to overwrite it.**
+
+Why: a unit run mounts the host's `.reviews` over that of the clone, so what the run writes there lands on the host, and
+the host's file is what the run sees, whatever each branch has committed.
+
+What to do, for each:
+
+* In a unit run git shows `.reviews/.gitignore` as untracked or as deleted: only one of the host's checkout and the
+  unit's branch holds the file. Commit neither state in the run. Bring its work back, then on the host merge the default
+  branch that holds the file into the branch that lacks it
+* The wrapper keeps the clone and lists `.reviews/.gitignore` alone: the run committed the file. Make sure that nothing
+  else is listed, then remove the clone with `rm -rf <clone>`
+* Git on the host refuses to overwrite `.reviews/.gitignore`, at a checkout, a merge or the wrapper's fast-forward: the
+  run left it there untracked. Remove that file on the host, then check the branch out, or run the
+  `git merge sandbox/<branch>` the wrapper names, which writes it again
+
 **The wrapper keeps the clone and lists among its files that are not committed files the agent did not change.**
 
 Why: git converts these files when it checks them out, as Git LFS and an end-of-line attribute make it do, so the

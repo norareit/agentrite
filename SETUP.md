@@ -40,6 +40,7 @@ of them:
 | `.agents/agents/*.md`         | For `agy`: the same for Antigravity CLI, as its custom agents                                          | Not written               |
 | `.github/agents/*.agent.md`   | For `copilot`: the same for Copilot CLI, as its custom agents                                          | Not written               |
 | `.agentrite/instructions.md`  | The list of the instruction files in use, which the kit writes from `agentrite.json`                   | Not written               |
+| `.reviews/.gitignore`         | Keeps the review findings in `.reviews/` out of git. Committed, and not edited                         | Not written               |
 | `AGENTS.md`                   | The project's agent instructions, pointing at the list of the files in use                             | Not written               |
 | `CLAUDE.md`                   | Imports the kit's `process.md`, the project's standards and `AGENTS.md`                                | Not written               |
 | `opencode.json`               | For `opencode`: loads `process.md` and the standards. Amended if present                               | Not written               |
@@ -52,8 +53,9 @@ of them:
 | `.git/hooks/pre-commit`       | The hook that refuses a commit while `npx agentrite wrap` would change a Markdown file. See "Git hooks"| Not written               |
 
 * Every generated file is the project's own once written, and the project may edit any of them, but for the list
-  `.agentrite/instructions.md`, which `refresh` writes as `agentrite.json` gives it. The list is committed, as the
-  wrappers are
+  `.agentrite/instructions.md`, which `refresh` writes as `agentrite.json` gives it, and `.reviews/.gitignore`, which
+  `refresh` writes as the release has it. Both are committed, as the wrappers are, and `.reviews/.gitignore` is not
+  committed where the project's own `.gitignore` ignores `.reviews/` already
 * The role files the wrappers point at, and the standards the list and `CLAUDE.md` name, are the kit's, as the default
   `agentrite.json` names them. See "Replacing a role or the standards"
 * A project without the sandbox runs `npx agentrite init --no-sandbox claude opencode`, which leaves out `sandbox.sh`,
@@ -62,6 +64,7 @@ of them:
 * A project that uses the sandbox alone, without the change process in `changes/`, the roles or the orchestrator, is a
   sandbox-only project, and runs `npx agentrite init --sandbox-only claude opencode`. It gets `agentrite.json`,
   `sandbox.sh`, `sandbox/compose.project.yml` and `.dockerignore`, and nothing of the process: no wrapper, no list, no
+  `.reviews/.gitignore`, no
   `AGENTS.md`, `CLAUDE.md`, `opencode.json`, `.codex/config.toml`, `.junie/AGENTS.md` or `.agents/AGENTS.md`, no
   `check-changes` script in `package.json` and no hook. `init` writes `process` as `false`, `sandbox` as `true` and
   `orchestrator` as `false` in `agentrite.json`, and the harnesses as `harnesses`. Its sandbox runs on a branch given by
@@ -101,7 +104,8 @@ The files a project is expected to edit are these:
 * The role wrappers, to pin a model per role
 
 `CLAUDE.md` is best left as written, and what it must keep is in "How the kit's instructions reach an agent".
-`sandbox.sh` and `.agentrite/instructions.md` are not files to edit, and of what a project adds to a role wrapper
+`sandbox.sh`, `.agentrite/instructions.md` and `.reviews/.gitignore` are not files to edit, and of what a project adds
+to a role wrapper
 only a pinned model lasts. See "Updating a project to a newer kit".
 
 A file that already exists:
@@ -829,9 +833,13 @@ npx agentrite refresh
 ```
 
 It rewrites the role wrappers of the harnesses that `agentrite.json` names, the list `.agentrite/instructions.md`,
-`sandbox.sh`, and the `commit-msg` and `pre-commit` hooks when they carry the kit's mark, as the new release writes
+`.reviews/.gitignore`, `sandbox.sh`, and the `commit-msg` and `pre-commit` hooks when they carry the kit's mark, as the
+new release writes
 them, writes any that are missing, and prints each file as written, refreshed or up to date. A hook of the project's own
-is left as it is, with a notice, as [Git hooks](#git-hooks) says. The list is committed with the wrappers. Without it
+is left as it is, with a notice, as [Git hooks](#git-hooks) says. The list and `.reviews/.gitignore` are committed with
+the
+wrappers. In a project whose own `.gitignore` ignores `.reviews/`, and that does not track `.reviews/.gitignore` yet,
+git does not show that file and there is nothing to commit of it. Without it
 those copies stay as an older release wrote them, and nothing says so. In a project whose `agentrite.json` says
 `sandbox` `false`, it leaves `sandbox.sh` out, so that one the project removed on purpose is not written back. In a
 sandbox-only project it writes `sandbox.sh` alone.
@@ -839,7 +847,8 @@ sandbox-only project it writes `sandbox.sh` alone.
 * A model pinned in a wrapper survives: a line in its frontmatter that opens with `model:` is kept, as written, after
   the kit's own keys. In a Codex wrapper, a line before its `developer_instructions` that opens with the key `model` is
   kept, as written, before that line
-* Everything else in a wrapper, and all of the list and of `sandbox.sh`, is replaced, other keys a project added to the
+* Everything else in a wrapper, and all of the list, of `.reviews/.gitignore` and of `sandbox.sh`, is replaced, other
+  keys a project added to the
   frontmatter among them. The wrappers are tracked files, so `git diff` shows what a refresh changed, and git has what
   it replaced
 * `AGENTS.md`, `CLAUDE.md`, `opencode.json`, `.codex/config.toml`, `.junie/AGENTS.md`, `.agents/AGENTS.md`,

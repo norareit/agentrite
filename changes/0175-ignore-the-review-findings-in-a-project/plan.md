@@ -105,23 +105,23 @@ The code:
 
 The documents:
 
-- [ ] In `COMMANDS.md`, section `agentrite init`: name the file where the opening sentence lists what `init` writes. Add
+- [x] In `COMMANDS.md`, section `agentrite init`: name the file where the opening sentence lists what `init` writes. Add
   a paragraph that gives its two lines, what git then does, that it is committed unless the project's own `.gitignore`
   ignores `.reviews/` already, that it is written when nothing is at its path and left otherwise, and the two lines
   `init` prints. Name it in the paragraph of `--no-sandbox` among what is written, and in that of a sandbox-only project
   among what is not written, changed or read (R6)
-- [ ] In `COMMANDS.md`, section `agentrite refresh`: after the list, say that it writes a missing `.reviews/.gitignore`
+- [x] In `COMMANDS.md`, section `agentrite refresh`: after the list, say that it writes a missing `.reviews/.gitignore`
   and rewrites one that holds anything else, with `sandbox` `true` and `false`, and what it does where something other
   than a regular file is at the path. Name it in the paragraph of a sandbox-only project among what is not written (R6)
-- [ ] In `SETUP.md`, "Installing it into a project": add a row to the table after that of the list, "Not written" in a
+- [x] In `SETUP.md`, "Installing it into a project": add a row to the table after that of the list, "Not written" in a
   sandbox-only project. Name the file beside the list in the bullet on what a project may edit, as committed and not
   edited, in the bullet on a sandbox-only project among what it does not get, and in the paragraph that names the files
   not to edit (R7)
-- [ ] In `SETUP.md`, "Updating a project to a newer kit": name the file among those `refresh` rewrites or writes, and
+- [x] In `SETUP.md`, "Updating a project to a newer kit": name the file among those `refresh` rewrites or writes, and
   among those that are replaced whole. Say that it is committed with the wrappers, and that in a project whose own
   `.gitignore` ignores `.reviews/` and that does not track the file yet, git does not show it and there is nothing to
   commit (R7)
-- [ ] In `SANDBOX.md`, "When something goes wrong", add an entry in its form of what is seen, why and what to do, after
+- [x] In `SANDBOX.md`, "When something goes wrong", add an entry in its form of what is seen, why and what to do, after
   the one on a branch that is left as it is. It holds the three cases below, and nothing else of `SANDBOX.md` describes
   them (R1)
     - In a unit run git shows `.reviews/.gitignore` as untracked or as deleted: only one of the host's checkout and the
@@ -150,4 +150,4 @@ The documents:
 - [x] The tests. Only those that are new or changed for the file fail, with `tests/sandbox-git-environment.test.mjs`,
   which runs some of them. The one of `tests/repository-own-files.test.mjs` passes
 - [x] The code, with every test passing
-- [ ] The documents
+- [x] The documents
