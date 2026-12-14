@@ -1,6 +1,6 @@
 ---
 kind: bug
-status: approved
+status: in-progress
 timestamp: 2026-12-14T22:05:54Z
 ---
 
@@ -50,5 +50,7 @@ timestamp: 2026-12-14T22:05:54Z
   copy of the tree at `bbf4f547`, with a stand-in for Docker: the signal cases of R6, and the same for `--workdir`,
   failed before the fix and passed with it, and the whole suite passed with the assertions on the runs in place updated.
   Not tried: a real Docker, which the sandbox lacks. The status stays `approved`
+- 2026-12-14T23:37:30Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, began the work. The status is
+  `in-progress`
 
 ## Amendments

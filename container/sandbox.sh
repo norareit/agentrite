@@ -726,10 +726,10 @@ needs_build() {
   differs_from_image "$harness" "$held" "$wanted" "$origin"
 }
 
-# Whether Docker has a container running under the unit run's name. Fails with 2, and
+# Whether Docker has a container running under the run's name. Fails with 2, and
 # says so, when Docker could not be asked: that says nothing of the container, which
 # may be running.
-unit_container_running() {
+container_running() {
   local found
   if ! found="$(docker ps --quiet --filter "name=^/$container_name\$")"; then
     echo "sandbox.sh: could not ask Docker whether the container $container_name is running." >&2
@@ -938,7 +938,7 @@ if [ "$connect" -eq 1 ]; then
   read_merged_configuration
   container_name="$(unit_container_name "$project" "$branch")"
   running=0
-  unit_container_running || running=$?
+  container_running || running=$?
   if [ "$running" -eq 1 ]; then
     echo "sandbox.sh: no run is under way for '$unit_given': the container $container_name is not running." >&2
     echo "Start one with 'sandbox.sh $unit_given'." >&2
@@ -1006,7 +1006,7 @@ if [ -n "$branch" ]; then
   container_name="$(unit_container_name "$project" "$branch")"
   clone="${XDG_STATE_HOME:-${HOME:?}/.local/state}/agentrite/$project/$branch"
   running=0
-  unit_container_running || running=$?
+  container_running || running=$?
   if [ "$running" -eq 0 ]; then
     echo "sandbox.sh: the container $container_name is running, so a run for $branch is under way." >&2
     echo "Two runs never work on one branch. Wait for it, or stop it with 'docker stop $container_name'." >&2
@@ -1380,6 +1380,26 @@ unexport_secrets() {
   done
 }
 
+# The wrapper sees the container out. An interrupt, a terminate and a hangup reach the
+# container as they did, and the wrapper waits for it and then brings the work back. A
+# trap that does nothing rather than an ignored signal, which the container's own
+# process would inherit.
+# Runs the command given in a container named container_name, with the mounts of
+# work_mounts at and under /work, and sets status to what Compose gave.
+see_container_out() {
+  trap : INT TERM HUP
+  status=0
+  export_secrets
+  "${compose[@]}" run --rm --name "$container_name" \
+    ${terminal_environment[@]+"${terminal_environment[@]}"} \
+    ${harness_environment[@]+"${harness_environment[@]}"} \
+    ${secret_environment[@]+"${secret_environment[@]}"} \
+    "${work_mounts[@]}" \
+    ${mounts[@]+"${mounts[@]}"} \
+    sandbox "$@" || status=$?
+  unexport_secrets
+}
+
 if [ -z "$branch" ]; then
   export_secrets
   exec "${compose[@]}" run --rm \
@@ -1408,38 +1428,23 @@ if [ "$new_clone" -eq 1 ] && [ -f "$clone/package-lock.json" ]; then
   [ $# -gt 0 ] || set -- "$default_command"
   set -- /usr/local/bin/install-dependencies.sh "$@"
 fi
-process_mounts=()
+work_mounts=(--volume "$clone:/work")
 if [ "$sandbox_only" -eq 0 ]; then
   mkdir -p "$root/.reviews" "$clone/.reviews" "$root/.orchestrator" "$clone/.orchestrator"
-  process_mounts=(
+  work_mounts+=(
     --volume "$root/.reviews:/work/.reviews"
     --volume "$root/.orchestrator:/work/.orchestrator"
   )
 fi
 docker rm "$container_name" >/dev/null 2>&1 || true
 
-# The wrapper sees the container out. An interrupt, a terminate and a hangup reach the
-# container as they did, and the wrapper waits for it and then brings the work back. A
-# trap that does nothing rather than an ignored signal, which the container's own
-# process would inherit.
-trap : INT TERM HUP
-status=0
-export_secrets
-"${compose[@]}" run --rm --name "$container_name" \
-  ${terminal_environment[@]+"${terminal_environment[@]}"} \
-  ${harness_environment[@]+"${harness_environment[@]}"} \
-  ${secret_environment[@]+"${secret_environment[@]}"} \
-  --volume "$clone:/work" \
-  ${process_mounts[@]+"${process_mounts[@]}"} \
-  ${mounts[@]+"${mounts[@]}"} \
-  sandbox "$@" || status=$?
-unexport_secrets
+see_container_out "$@"
 
 # A container that outlived its `run`, as one does whose terminal was closed, still
 # writes the clone, so nothing is fetched or removed under it, and neither when Docker
 # cannot say whether it stopped.
 running=0
-unit_container_running || running=$?
+container_running || running=$?
 if [ "$running" -eq 0 ]; then
   echo "sandbox.sh: the container $container_name is still running, so nothing was fetched." >&2
   echo "Its clone is at $clone. Once it has stopped, the same command resumes the clone." >&2

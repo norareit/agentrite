@@ -105,7 +105,7 @@ says that the wrapper made the name up. The limits on connecting stay.
 
 ## Tasks
 
-- [ ] Rename `unit_container_running` to `container_running` and move the `docker compose run` of the unit run into
+- [x] Rename `unit_container_running` to `container_running` and move the `docker compose run` of the unit run into
   `see_container_out` with `work_mounts`, changing no call the wrapper makes (R1, R8)
 - [ ] Extend `fakeHost` with `outlivedRun`, `stop`, `stopScript`, the `<run>` in `dockerCalls` and `dockerCallsAsMade`
   (R6)
@@ -145,7 +145,7 @@ says that the wrapper made the name up. The limits on connecting stay.
 
 ## Commit Points
 
-- [ ] The refactoring of `container/sandbox.sh`, on which the whole suite passes
+- [x] The refactoring of `container/sandbox.sh`, on which the whole suite passes
 - [ ] The fixture and all the tests, before the fix
 - [ ] The fix, with the comments of `container/sandbox.sh`
 - [ ] `SANDBOX.md`
