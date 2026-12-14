@@ -46,5 +46,9 @@ timestamp: 2026-12-14T22:05:54Z
   the orchestrator and commit recovery. Review in
   .reviews/0177-a-signal-without-a-terminal-leaves-the-container-running/spec-review-2026-12-14T232413Z-gpt-6.3-astra.md
 - 2026-12-14T23:25:26Z [human] approved the spec. The status is `approved`
+- 2026-12-14T23:33:45Z [Claude Code, anthropic/claude-opus-5-5] as the planner, wrote `plan.md`. Tried the approach in a
+  copy of the tree at `bbf4f547`, with a stand-in for Docker: the signal cases of R6, and the same for `--workdir`,
+  failed before the fix and passed with it, and the whole suite passed with the assertions on the runs in place updated.
+  Not tried: a real Docker, which the sandbox lacks. The status stays `approved`
 
 ## Amendments
