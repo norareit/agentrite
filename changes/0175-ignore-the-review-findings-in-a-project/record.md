@@ -23,5 +23,8 @@ timestamp: 2026-12-14T11:19:32Z
   at `8a4dada5`, as the human decided on its findings. F1 is recorded as a limitation, on branches cut before the file
   was committed. F2 is recorded as outside the supported usage, a `.gitignore` in `.reviews/` that the project wrote
   itself. F3 is fixed in R1 and R7. The status stays `draft`
+- 2026-12-14T12:05:13Z [OpenCode, openai/gpt-6.2-sol] as the spec-reviewer, reviewed the spec and record at
+  `a03d50ead0281901246f1e2c3e70d5d083b19b5e` as a delta from `8a4dada535f66eb027bfb636785cfe5bccc3e241`. Findings F4 and
+  F5 are in `.reviews/0175-ignore-the-review-findings-in-a-project/spec-review-2026-12-14T120454Z-openai-gpt-6-2-sol.md`
 
 ## Amendments
