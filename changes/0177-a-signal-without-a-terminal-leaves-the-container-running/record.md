@@ -25,5 +25,10 @@ timestamp: 2026-12-14T22:05:54Z
   takes away nothing that worked, and the spec holds it as a limitation. With both ways to run, the name of the
   container, the tests and two sections of `SANDBOX.md`, the fix is now more than a couple of steps and needs a
   `plan.md`, other than the entry above says. The spec holds 1624 words. The status stays `draft`
+- 2026-12-14T23:05:04Z [OpenCode, openai/gpt-6.3-astra] as the spec-reviewer, reviewed `spec.md` and `record.md` in full
+  at `e3d6814d66e2fc1572843de13cf64a41be462046`. Checked signal handling in isolated Compose runs. Could not
+  independently verify the external `agentrite-variants` report or the full sandbox trials with the orchestrator and
+  harness, startup and second-signal timing and commit recovery. Findings F1, F2, F3 and F4 are in
+  .reviews/0177-a-signal-without-a-terminal-leaves-the-container-running/spec-review-2026-12-14T230436Z-gpt-6.3-astra.md
 
 ## Amendments
