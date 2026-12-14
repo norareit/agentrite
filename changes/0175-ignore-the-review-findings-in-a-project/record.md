@@ -31,5 +31,10 @@ timestamp: 2026-12-14T11:19:32Z
   track the file yet. F5 is fixed in the limitation on older branches, which now holds only where no other rule ignores
   `.reviews/`. The status stays `draft`
 - 2026-12-14T12:23:41Z [human] approved the spec. The status is `approved`
+- 2026-12-14T12:30:16Z [Claude Code, anthropic/claude-opus-5-5] as the planner, wrote the plan. It found a consequence
+  for the sandbox that the limitation of the spec does not name: the unit run that commits `.reviews/.gitignore` leaves
+  it untracked on the host, where git refuses to overwrite it, and its clone is kept. No requirement is false by it and
+  nothing is lost, so the plan leaves `container/` as it is and gives the recovery as an entry in `SANDBOX.md`, which
+  `AGENTS.md` asks for. Whether the wrapper handles it instead is left to the human, as a unit of its own
 
 ## Amendments
