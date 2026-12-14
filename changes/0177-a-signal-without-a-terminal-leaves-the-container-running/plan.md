@@ -136,12 +136,12 @@ says that the wrapper made the name up. The limits on connecting stay.
 
 ## Verification
 
-- [ ] `bash -n container/sandbox.sh`
-- [ ] At the commit of the tests, `node --test tests/*.test.mjs` fails only in the regression tests, the two tests of
+- [x] `bash -n container/sandbox.sh`
+- [x] At the commit of the tests, `node --test tests/*.test.mjs` fails only in the regression tests, the two tests of
   R2, the test of the two names and the tests whose assertions got the name
-- [ ] `npm test` passes after the fix, with the tests that need Docker skipped in the sandbox
-- [ ] `grep -n "unit_container_running\|process_mounts" container/sandbox.sh` finds nothing
-- [ ] `npm run check-changes` passes
+- [x] `npm test` passes after the fix, with the tests that need Docker skipped in the sandbox
+- [x] `grep -n "unit_container_running\|process_mounts" container/sandbox.sh` finds nothing
+- [x] `npm run check-changes` passes
 
 ## Commit Points
 

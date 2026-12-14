@@ -52,5 +52,13 @@ timestamp: 2026-12-14T22:05:54Z
   Not tried: a real Docker, which the sandbox lacks. The status stays `approved`
 - 2026-12-14T23:37:30Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, began the work. The status is
   `in-progress`
+- 2026-12-14T23:46:13Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, built the plan. Regression run:
+  with the tests of `b55b90b2` and the wrapper of its parent, which behaves as before the fix, `npm test` reported 222
+  failures: 16 in `tests/sandbox-unit-run.test.mjs`, which are the 12 signal cases of a unit run, `--in-place` and
+  `--workdir`, the three tests of R2 and the test of the two names, and 206 in the three files whose assertions on runs
+  in place got the name. The tests of no stop call and of the exit status 7 passed there, as they pin behavior that
+  stays. On `90931cfe`, `npm test` passes with 3214 tests and 38 skipped, `bash -n container/sandbox.sh` and
+  `npm run check-changes` pass, and `grep` finds neither old name. Not tried: a real Docker, which this sandbox lacks.
+  The status stays `in-progress`
 
 ## Amendments
