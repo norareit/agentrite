@@ -58,5 +58,9 @@ Decided in writing the record:
 - 2026-12-14T11:09:07Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, on the human's request, after a
   project that is to use Prettier found nothing on it in the documents, wrote the record. The trials were made on
   scratch projects outside the repository. The status is `draft`
+- 2026-12-14T11:33:56Z [OpenCode, openai/gpt-6.2-sol] as the spec-reviewer, Reviewed record.md in full at
+  6735aa971a5ec998747c5d2fb188a103944ac241. Findings F1, F2 and F3 are in
+  .reviews/0174-say-how-to-use-prettier-beside-the-kit/spec-review-2026-12-14T113326Z-openai-gpt-6.2-sol.md. Did not
+  check instruction loading in Claude Code or Copilot CLI.
 
 ## Amendments
