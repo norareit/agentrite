@@ -1,0 +1,19 @@
+---
+kind: bug
+status: draft
+timestamp: 2026-12-14T13:47:35Z
+---
+
+# 0176 No web search for OpenCode in the sandbox
+
+## Log
+
+- 2026-12-14T13:47:55Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, wrote `spec.md` on the human's
+  request, from what a session of another project had found. Verified the cause and the fix in a container without a
+  network, with OpenCode 2.4.5 and 2.5.1 and a stand-in for the model, and the three stopped runs in their
+  `.orchestrator` directories. A session of OpenCode was not tried. The request held a second unit, to turn web search
+  on again once OpenCode has a fix. The human leaned to turning it off for good instead, so the spec says that and the
+  second unit is not written, which the approval of the spec settles. The fix is a single step and needs no `plan.md`.
+  The spec holds 982 words. The status is `draft`
+
+## Amendments
