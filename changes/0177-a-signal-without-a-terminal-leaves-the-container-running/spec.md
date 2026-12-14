@@ -14,20 +14,22 @@ A unit run without a terminal gets `SIGINT`, `SIGTERM` or `SIGHUP`, sent to its 
 * The wrapper ends within a tenth of a second, with 130, 130 and 129. It says that the container is still running and
   that nothing was fetched
 * After `SIGTERM` and `SIGHUP` the container ends 0.3 seconds later. Its commits stay in the clone
-* After `SIGINT` the container goes on, with `npx agentrite orchestrate` and its harness in it, and also with a
-  `sh -c` that waits for a command. It was still running after 40 seconds
+* After `SIGINT` the container goes on, with `npx agentrite orchestrate` and its harness in it, and also with a `sh -c`
+  that waits for a command. It was still running after 40 seconds
+
+A run with `--in-place` or `--workdir` that gets such a signal ends as early. Its container goes on after `SIGINT` and
+ends just after the wrapper on the other two. It has no clone, so no work is left behind
 
 ## Expected behavior
 
-The signal ends the command in the container. The wrapper waits until the container has ended and then brings the work
-back, as it does after Ctrl-C typed at a terminal.
+The signal ends the command in the container. The wrapper waits until the container has ended and, for a unit run, then
+brings the work back, as it does after Ctrl-C typed at a terminal.
 
 ## Steps to reproduce
 
 1. In a project with the sandbox and an approved unit 0029, start
    `./sandbox.sh 0029 sh -c 'git commit --allow-empty -m try; echo ready; sleep 120'` in a process group of its own,
-   with
-   its input from `/dev/null` and its output to a file
+   with its input from `/dev/null` and its output to a file
 2. Once the file holds `ready`, send `SIGINT` to the process group
 3. The wrapper ends with 130, `docker ps` still lists the container, and the commit is not on the unit's branch
 
@@ -37,7 +39,8 @@ Two causes, which together give the behavior after `SIGINT`:
 
 * Without a terminal, `docker compose run` ends on the signal without waiting for the container. The wrapper is written
   as if it waited: its trap only keeps the wrapper alive, and it then asks once whether the container runs. The answer
-  is yes, so it fetches nothing
+  is yes, so it fetches nothing. With `--in-place` and `--workdir` the wrapper hands over to `docker compose run` and is
+  gone, so nothing is there to wait
 * The container's init passes a signal to its one child and not to the processes below it, where Ctrl-C at a terminal
   reaches them all. For `npx agentrite orchestrate` that child is npm, which does not end on `SIGINT` and does not pass
   it on. Seen in the container: 3 seconds after `SIGINT` every process was still there, and `SIGINT` sent to the
@@ -50,12 +53,14 @@ Compose 2.39.2 on Linux, in a throwaway project with a stand-in for the harness.
 
 The wrapper remembers that it got a signal. When `docker compose run` has returned and the wrapper got one, it has
 Docker stop the container, which sends `SIGTERM`, waits up to 30 seconds and then kills, before it asks whether the
-container runs.
+container runs. With `--in-place` and `--workdir` the wrapper no longer hands over to `docker compose run`. It stays
+until the container has ended, and stops it after a signal in the same way, by a name it gives the container.
 
 Tried in the same project, with every signal and `npx agentrite orchestrate`: the wrapper ended after 0.3 seconds with
 the same status as before, no container was left and the commit was on the branch. With a command that ignores `SIGINT`
 and `SIGTERM` the same held after 30 seconds. A signal during the start, before the command ran, left no container
-either.
+either. With `--in-place`, each of the three signals left no container after 0.2 seconds, Ctrl-C typed at a terminal
+ended the run as before, and a command that exited with 7 made the wrapper exit with 7.
 
 ## Requirements
 
@@ -67,17 +72,22 @@ either.
 - R4: The wrapper's exit status after a signal is the one `docker compose run` gave, as before the fix
 - R5: A run that gets no signal, and Ctrl-C typed at the terminal of a run, work as before the fix: the wrapper stops no
   container
-- R6: A regression test fails on the wrapper as it was before the fix. It covers each of the three signals, with a
-  container that goes on after `docker compose run` has returned, and needs no Docker
+- R6: A regression test fails on the wrapper as it was before the fix. It covers each of the three signals, for a unit
+  run and for a run with `--in-place`, with a container that goes on after `docker compose run` has returned, and needs
+  no Docker
 - R7: "Getting the work back" in `SANDBOX.md` says what a signal does to a unit run without a terminal, with the 30
-  seconds, and the comment at the trap of the wrapper says what the wrapper does
+  seconds, and "Running on the tree as it is" says the same of `--in-place` and `--workdir`. What the document says of
+  the name of the container of these two is true of the name the wrapper gives. The comments of the wrapper that say how
+  each way to run ends are true of it
+- R8: R1, R3, R4 and R5 hold for a run with `--in-place` and with `--workdir` as well, and any number of these runs go
+  on side by side, as before the fix (was BTR1)
 
 ## Decisions
 
-- The supported usage: a program or a script on the host starts a unit run, or a run on a branch in a sandbox-only
-  project, without a terminal, and ends it by a signal to its process group. R6 checks the wrapper against a stand-in
-  for Docker. What a real Docker and npm do rests on the runs of this spec, and on the trial that `agentrite-variants`
-  repeats with the fix
+- The supported usage: a program or a script on the host starts a run of the sandbox in any form but `--connect`, in a
+  project with or without the change process, without a terminal, and ends it by a signal to its process group. R6
+  checks the wrapper against a stand-in for Docker. What a real Docker and npm do rests on the runs of this spec, and on
+  the trial that `agentrite-variants` repeats with the fix
 - The container is stopped by `SIGTERM` whichever signal came. Rejected: only waiting for the container, which after
   `SIGINT` would wait for as long as the orchestrator runs. Rejected: changing what runs between the init and the
   command so that `SIGINT` arrives. It would not help a command that ignores it, and the wrapper would still not wait
@@ -89,9 +99,12 @@ either.
   reaches the container as a key and the wrapper not at all, so the condition would protect nothing. Without it, a run
   with a terminal that gets `SIGHUP` sent to its process group is fixed too: there the wrapper ended early as well, and
   with the fix it brought the work back
-- Limitation: a second signal while the wrapper waits for the stop makes it end at once with the message that the
-  container is still running. Docker still ends the container within the 30 seconds, and the same command then brings
-  the work back
+- Limitation: a signal sent to the wrapper's process alone, as `kill <pid>` sends it, ends neither the command nor the
+  container. For a unit run this is as before. With `--in-place` and `--workdir` the wrapper ended at once before the
+  fix and left the container running, and with the fix it stays until the command has ended
+- Limitation: a second signal while the wrapper waits for the stop makes it end at once, for a unit run with the message
+  that the container is still running. Docker still ends the container within the 30 seconds, and for a unit run the
+  same command then brings the work back
 - Limitation: `SIGINT` sent by another program to a run that has a terminal does not end `npx agentrite orchestrate`,
   since `docker compose run` then waits for the container and the wrapper does not get to the stop. `SIGTERM` ends it
 - Limitation: what happens when the window of a run's terminal is closed was not established. With a simulated terminal
@@ -104,11 +117,7 @@ either.
 
 ## Beyond the request
 
-1. The same for `--in-place` and `--workdir`. After `SIGINT` without a terminal their container goes on too, and after
-   `SIGTERM` and `SIGHUP` it ends just after the wrapper. It costs a wrapper that stays until the container has ended,
-   where it now hands over to `docker compose run`, and a name for that container. Without it, a program that ends such
-   a run uses `SIGTERM`, or the developer finds the container with `docker ps` and stops it. No work is lost, since it
-   is in the mounted directory
+1. BTR1: taken, now R8
 2. A signal sent to the wrapper's process alone, as `kill <pid>` sends it. The wrapper takes no notice of it until the
    command has ended by itself, with and without the fix. It costs running `docker compose run` in the background of the
    wrapper, which changes how a run gets its input and its terminal. Without it, the sender signals the process group or

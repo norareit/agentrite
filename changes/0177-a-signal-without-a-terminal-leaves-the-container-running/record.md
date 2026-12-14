@@ -16,5 +16,14 @@ timestamp: 2026-12-14T22:05:54Z
   terminal is closed. Not tried: a real model, macOS, and a project with `--sandbox-only`. The fix is a few lines of the
   wrapper with a test and a passage of `SANDBOX.md`, and needs no `plan.md`. Open for the human: the three items of
   "Beyond the request". The spec holds 1412 words. The status is `draft`
+- 2026-12-14T22:58:13Z [human] decided that BTR1, the same fix for `--in-place` and `--workdir`, goes into the unit, and
+  that BTR2 and BTR3 stay out
+- 2026-12-14T22:58:13Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, took BTR1 into the requirements as R8,
+  on the human's decision, and tried the fix with `--in-place` in the real sandbox, for the three signals, Ctrl-C at a
+  terminal and the exit status. `--workdir`, which takes the same path in the wrapper, was not tried apart. A signal to
+  the wrapper's process alone left the container of such a run behind before the fix, so the wrapper that now stays
+  takes away nothing that worked, and the spec holds it as a limitation. With both ways to run, the name of the
+  container, the tests and two sections of `SANDBOX.md`, the fix is now more than a couple of steps and needs a
+  `plan.md`, other than the entry above says. The spec holds 1624 words. The status stays `draft`
 
 ## Amendments
