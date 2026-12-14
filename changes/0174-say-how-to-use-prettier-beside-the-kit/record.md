@@ -92,5 +92,9 @@ Decided in writing the record:
   each. A parent folder outside the project that is opened in VS Code and has a `.prettierignore` of its own is left out
   as too rare to describe. F6 is fixed by saying that the `@` lines can be joined, with the widths in the trials. The
   status stays `draft`
+- 2026-12-14T11:49:36Z [OpenCode, openai/gpt-6.2-sol] as the spec-reviewer, Reviewed record.md at
+  a1ddf96371adde4fe8badbe0f3443da7a73dcfdf as a delta from 54914e7d4828f4f54dc2c0478ccc92c7896b2281. Finding F7 is in
+  .reviews/0174-say-how-to-use-prettier-beside-the-kit/spec-review-2026-12-14T114911Z-openai-gpt-6.2-sol.md. Did not run
+  either IDE or check instruction loading in Claude Code or Copilot CLI.
 
 ## Amendments
