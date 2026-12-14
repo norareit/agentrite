@@ -122,16 +122,17 @@ The documents:
   `.gitignore` ignores `.reviews/` and that does not track the file yet, git does not show it and there is nothing to
   commit (R7)
 - [x] In `SANDBOX.md`, "When something goes wrong", add an entry in its form of what is seen, why and what to do, after
-  the one on a branch that is left as it is. It holds the three cases below, and nothing else of `SANDBOX.md` describes
+  the one on a branch that is left as it is. It holds the four cases below, and nothing else of `SANDBOX.md` describes
   them (R1)
-    - In a unit run git shows `.reviews/.gitignore` as untracked or as deleted: only one of the host's checkout and the
-      unit's branch holds the file. Commit neither state in the run. Bring its work back, then on the host merge the
-      default branch that holds the file into the branch that lacks it
+    - In a unit run git shows `.reviews/.gitignore` as untracked: the host has the file and the unit's branch lacks it.
+      Commit nothing of it. Bring the work back, then on the host merge a branch that holds the file into the unit's
+    - In a unit run git shows it as deleted: the unit's branch holds the file and the host's checkout does not. Commit
+      nothing of it. Bring the work back, then on the host check out a branch that holds it, or merge one
     - The wrapper keeps the clone and lists `.reviews/.gitignore` alone: the run committed the file. Make sure that
       nothing else is listed, then remove the clone with `rm -rf <clone>`
     - Git on the host refuses to overwrite `.reviews/.gitignore`, at a checkout, a merge or the wrapper's fast-forward:
-      the run left it there untracked. Remove that file on the host, then check the branch out, or run the
-      `git merge sandbox/<branch>` the wrapper names, which writes it again
+      the run left it there untracked. Remove that file on the host, then give the checkout or the merge
+      again, or run the `git merge sandbox/<branch>` the wrapper names, which writes it again
 - [x] Check that `git diff` against the default branch names no `process.md`, `standards.md`, `AGENTS.md`, role file,
   template or `CLAUDE.md` (R8)
 

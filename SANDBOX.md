@@ -1108,13 +1108,16 @@ the host's file is what the run sees, whatever each branch has committed.
 
 What to do, for each:
 
-* In a unit run git shows `.reviews/.gitignore` as untracked or as deleted: only one of the host's checkout and the
-  unit's branch holds the file. Commit neither state in the run. Bring its work back, then on the host merge the default
-  branch that holds the file into the branch that lacks it
+* In a unit run git shows `.reviews/.gitignore` as untracked: the host has the file and the unit's branch lacks it.
+  Commit nothing of it in the run. Bring the run's work back, then on the host merge a branch that holds the file, such
+  as the default branch, into the unit's branch
+* In a unit run git shows `.reviews/.gitignore` as deleted: the unit's branch holds the file and the host's checkout
+  does not. Commit nothing of it in the run. Bring the run's work back, then on the host check out a branch that holds
+  the file, such as the unit's branch, or merge it into the branch that is checked out
 * The wrapper keeps the clone and lists `.reviews/.gitignore` alone: the run committed the file. Make sure that nothing
   else is listed, then remove the clone with `rm -rf <clone>`
 * Git on the host refuses to overwrite `.reviews/.gitignore`, at a checkout, a merge or the wrapper's fast-forward: the
-  run left it there untracked. Remove that file on the host, then check the branch out, or run the
+  run left it there untracked. Remove that file on the host, then give the checkout or the merge again, or run the
   `git merge sandbox/<branch>` the wrapper names, which writes it again
 
 **The wrapper keeps the clone and lists among its files that are not committed files the agent did not change.**
