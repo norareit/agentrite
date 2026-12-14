@@ -52,6 +52,8 @@ the home's and the project's configuration together, and against one chosen in `
   without, does not turn web search off. It fails on the configuration as it was before the fix
 - R4: The documents on OpenCode and on the sandbox say that OpenCode has no web search there and that a project or a
   developer cannot turn it on, and name the setting where they name what else the kit's configuration of OpenCode holds
+- R5: The document on the harnesses says that a headless run of OpenCode on the host can fail over a web search, and
+  that `"websearch": false` in the developer's own configuration of OpenCode prevents it (was BTR1)
 
 ## Decisions
 
@@ -70,7 +72,7 @@ the home's and the project's configuration together, and against one chosen in `
 - Rejected: the orchestrator overlooking this error. It would have to know the message of one harness, and an exit
   status other than 0 is a sound reason to stop
 - Limitation: a headless run of OpenCode on the host can fail in the same way, since it uses the developer's own
-  configuration, which the kit does not write. A developer who meets it can set `"websearch": false` there
+  configuration, which the kit does not write. R5 tells the developer what to set there
 
 ## Non-goals
 
@@ -79,6 +81,4 @@ the home's and the project's configuration together, and against one chosen in `
 
 ## Beyond the request
 
-1. A line in the document on the harnesses that says a headless run of OpenCode on the host can fail over a web search,
-   and which setting prevents it. It costs one line. Without it, a developer who meets the failure sees OpenCode's
-   error, which names web search, and has to find the setting themselves
+1. BTR1: taken, now R5

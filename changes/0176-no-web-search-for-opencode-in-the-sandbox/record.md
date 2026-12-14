@@ -15,5 +15,7 @@ timestamp: 2026-12-14T13:47:35Z
   on again once OpenCode has a fix. The human leaned to turning it off for good instead, so the spec says that and the
   second unit is not written, which the approval of the spec settles. The fix is a single step and needs no `plan.md`.
   The spec holds 982 words. The status is `draft`
+- 2026-12-14T13:49:10Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, took BTR1 into the requirements as R5,
+  on the human's decision. The spec holds 967 words. The status stays `draft`
 
 ## Amendments
