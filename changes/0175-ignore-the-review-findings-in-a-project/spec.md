@@ -3,9 +3,10 @@
 ## Context
 
 `process.md` calls `.reviews/` ignored, and the role files that save a review there rely on it. Nothing of the kit makes
-it so: `init` and `refresh` do not read or write a `.gitignore`, and `SETUP.md` does not say that the project adds the
-line. This repository has the line in its own `.gitignore`, so the gap does not show here. `.orchestrator` has no such
-gap, since a run of the orchestrator writes a `.gitignore` inside it.
+it so. The directory is made by the role that saves the first findings, or by a unit run of the sandbox, which mounts
+it, and neither `init` nor `refresh` writes anything for it. `SETUP.md` does not say that the project has to ignore it.
+This repository has the line in its own `.gitignore`, so the gap does not show here. `.orchestrator` has no such gap,
+since a run of the orchestrator writes a `.gitignore` inside it.
 
 In a project without the line, the findings show as untracked files after the first review, and a `git add .` commits
 them. Once pushed, they are as public as the repository is. This was found in a project set up with release 9.5.0, after
@@ -13,62 +14,60 @@ its first spec review.
 
 ## Requirements
 
-What the two commands make true:
+The file:
 
-- R1: After `npx agentrite init` and after `npx agentrite refresh`, in a project that has the process, the `.gitignore`
-  at the project root holds a line that ignores `.reviews/`
-- R2: A line counts when it is `.reviews/`, `.reviews`, `/.reviews/` or `/.reviews`, trailing spaces and the line ending
-  aside. When the file holds one, neither command writes it
-- R3: When the file holds none, the line `.reviews/` is added at its end. What the file held stays as it was, but that a
-  last line without a line break gets one first
-- R4: When nothing is at the path, the file is written with the line `.reviews/` alone
-- R5: When what is at the path is not a regular file, as a symbolic link or a directory, or cannot be read, it is left
-  as it is. The command prints a notice that says why, and that the project is to ignore `.reviews/` itself. The notice
-  changes neither what else the command writes nor its exit status
-- R6: A command that refuses, writing nothing, does not write `.gitignore` either
-- R7: In a sandbox-only project neither command reads or writes `.gitignore`, and neither prints anything of it
-
-What they print:
-
-- R8: `init` prints `wrote .gitignore`, `changed .gitignore` or `skipped .gitignore, which ignores .reviews/`. `refresh`
-  prints `wrote .gitignore`, `changed .gitignore` or `up to date .gitignore`. Run a second time with nothing changed,
-  each prints the last of its three
+- R1: The kit has one more file of its own in a project that has the process, `.reviews/.gitignore`. It holds the two
+  lines `*` and `!.gitignore`, so that git ignores everything in `.reviews/` but that file, which the project commits
+- R2: `npx agentrite init` writes it when nothing is at its path, with the sandbox and without it, and otherwise leaves
+  what is there. It prints `wrote .reviews/.gitignore` or `skipped .reviews/.gitignore, which exists`
+- R3: `npx agentrite refresh` writes it when it is missing and rewrites it when it holds anything else, with the sandbox
+  and without it. It prints `wrote`, `refreshed` or `up to date` before the path, as for the kit's other files. Where
+  something other than a regular file is at the path, it does what it does for those: it leaves it, names it on standard
+  error, still refreshes the other files and exits 1
+- R4: In a sandbox-only project neither command reads or writes it, makes `.reviews/` or prints anything of it
+- R5: Neither command reads or writes the project's own `.gitignore`
 
 The documents:
 
-- R9: `COMMANDS.md` says R1 to R8 in its sections of `init` and `refresh`, the place of the notice among the others
-  included
-- R10: `SETUP.md` has `.gitignore` in its table of the files `init` writes, and says in "Updating a project to a newer
-  kit" that `refresh` adds the line. Where it lists the files of the project that `refresh` never writes, it stays true
-- R11: No other document and no instruction file changes. `process.md` and the role files already call `.reviews/`
-  ignored
+- R6: `COMMANDS.md` says R1 to R4 in its sections of `init` and `refresh`
+- R7: `SETUP.md` names the file among those `init` writes, as one that is committed and not edited. "Updating a project
+  to a newer kit" names it among those `refresh` writes, and says that it is committed with the wrappers
+- R8: No instruction file changes. `process.md` and the role files already call `.reviews/` ignored
 
 ## Decisions
 
 - **Supported usage.** A developer runs `init` or `refresh` at the root of a project that uses the process, on the host
-  or in the sandbox, whether or not the project is the root of its git repository. The unit keeps findings from being
-  committed by accident. It does not keep them from someone who adds them with `git add --force`, or whose `.gitignore`
-  lets `.reviews/` in again by a later line
-- **The line is in the project's `.gitignore`.** The human chose it over a `.gitignore` inside `.reviews`, as
-  `.orchestrator` has. A run of the orchestrator makes `.orchestrator` itself, so it can always write that file.
-  `.reviews` is also made by a role that saves its findings, outside any command of the kit, so a file inside it would
-  be missing in just that case. The line in the project's file is also there in every clone before the first review
-- **`refresh` writes a file of the project, as an exception.** It leaves the other files that belong to the project
-  alone, and at most prints a notice. That rule protects text a project wrote itself, which adding one line at the end
-  does not touch, and `git diff` shows the line. A notice alone was the alternative: it keeps the rule whole, but leaves
-  the findings open to a commit in every existing project until someone acts on it
-- **The text of the file is judged, and git is not asked.** `git check-ignore` also counts the rules of the one machine,
-  as a global ignore file, so it could call the directory ignored where another clone does not ignore it. The price is
-  that a wider pattern, as `.*`, is not recognised and the line is added beside it, which does no harm
+  or in the sandbox, whether or not the project is the root of its git repository, and commits what the command wrote.
+  `.reviews` is missing or a directory there. The unit keeps findings from being committed by accident. It does not keep
+  them from someone who adds them with `git add --force` or who changes the file
+- **The kit writes a file of its own inside `.reviews/`.** The human chose this, in place of a line in the project's
+  `.gitignore`, which they had chosen first. `init` is what sets a project up, and `refresh` already writes the kit's
+  own files, so neither needs a new rule. It also keeps to the decision of unit 0065 that the kit writes no `.gitignore`
+  of a project
+- **The file is committed, unlike the one in `.orchestrator`.** That one holds `*` alone and so ignores itself, which
+  works because each run of the orchestrator writes it. A role can save findings in a session where none of the kit's
+  code ran before, so
+  the file has to be in every clone already, and `!.gitignore` lets git track it
+- **Rejected: a line in the project's `.gitignore`.** It needs an exception to the rule that `refresh` leaves the
+  project's files alone, and rules on which spellings of the line count and on a file that cannot be amended
+- **Rejected: `npx agentrite log` writes the file.** It runs after each review that has an entry, but the file has
+  nothing to do with logging, and a security audit logs nothing
+- **Rejected: the role that saves the findings writes the file.** It adds words to what every session loads and
+  exceptions to the role files that forbid any other new file, and it holds only as long as each agent follows it
+- **Limitation: the sandbox while only one side has the file.** A unit run mounts the host's `.reviews` over that of the
+  clone. When the host's checkout has the file and the unit's branch was cut before it was committed, git in the sandbox
+  shows it as untracked. The other way around it shows it as deleted. Both end once both branches hold the file
+- **A project that ignores `.reviews/` in its own `.gitignore` stays as it is.** Git then ignores the new file too, and
+  the project's line goes on doing the work. Taking the line out and committing the file is the project's choice
 - **A project cannot choose to commit its findings.** The process says they are ignored, so there is no setting for it,
-  and `refresh` puts back a line that was taken out
-- **No line for `.orchestrator/`.** It ignores itself already
+  and `refresh` puts back a file that was changed or removed
 
 ## Non-goals
 
 - Taking findings out of git that a project committed before. Ignoring a directory does not untrack the files in it
-- Lines for anything else, as `node_modules/`
-- A `.gitignore` in a project that uses the sandbox alone, which has no reviews
+- A change of this repository's own `.gitignore`
+- A change of how `.orchestrator` ignores itself
+- The file in a project that uses the sandbox alone, which has no reviews
 
 ## Beyond the request
 
