@@ -62,7 +62,7 @@ No instruction file, no file of `container/` and neither `.gitignore` nor `.revi
 
 The shared list, with no change of behavior:
 
-- [ ] Add `processOwnedFiles(harnesses, standards, roles)` to `scripts/agentrite.mjs`, which gives the wrappers and the
+- [x] Add `processOwnedFiles(harnesses, standards, roles)` to `scripts/agentrite.mjs`, which gives the wrappers and the
   list, and call it in `processFiles` and `kitOwnedFiles`. The suite passes with no test changed (R2, R3)
 
 The tests:
@@ -144,7 +144,7 @@ The documents:
 
 ## Commit Points
 
-- [ ] `processOwnedFiles`, with every test passing
+- [x] `processOwnedFiles`, with every test passing
 - [ ] The tests. Only those that are new or changed for the file fail, with `tests/sandbox-git-environment.test.mjs`,
   which runs some of them. The one of `tests/repository-own-files.test.mjs` passes
 - [ ] The code, with every test passing

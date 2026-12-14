@@ -445,6 +445,19 @@ function listFile(standards, roles) {
   return { path: INSTRUCTIONS_LIST, content: instructionsList({ standards, roles: files }) };
 }
 
+/**
+ * The files of the process that hold nothing but what the kit put there, with which the lists of init and of refresh
+ * both open: the role wrappers and the list of the instruction files in use.
+ *
+ * @param {string[]} harnesses
+ * @param {string} standards
+ * @param {import('./agentrite-roles.mjs').Role[]} roles
+ * @returns {{ path: string, content: string, refreshed?: (existing: string, rendered: string) => string }[]}
+ */
+function processOwnedFiles(harnesses, standards, roles) {
+  return [...plannedFiles(harnesses, roles), listFile(standards, roles)];
+}
+
 // What the shim passes the kit's wrapper before the project root, with the comment that says what it is for: nothing
 // in a project with the process, which keeps the shim every release before the mode wrote, and the mode in a
 // sandbox-only project.
@@ -491,7 +504,7 @@ function shimFile(templates, sandboxOnly) {
  * }[]}
  */
 function kitOwnedFiles({ templates, harnesses, sandbox, standards, roles }) {
-  const files = [...plannedFiles(harnesses, roles), listFile(standards, roles)];
+  const files = processOwnedFiles(harnesses, standards, roles);
   return sandbox ? [...files, shimFile(templates, false)] : files;
 }
 
@@ -532,8 +545,7 @@ function playwrightBuildBlock(version) {
  */
 export function processFiles({ templates, harnesses, standards, roles }) {
   return [
-    ...plannedFiles(harnesses, roles),
-    listFile(standards, roles),
+    ...processOwnedFiles(harnesses, standards, roles),
     {
       path: 'AGENTS.md',
       content: fillTemplate(templates['AGENTS.md'], { role_wrapper_directories: roleWrapperDirectories(harnesses) }),
