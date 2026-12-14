@@ -60,5 +60,10 @@ timestamp: 2026-12-14T22:05:54Z
   stays. On `90931cfe`, `npm test` passes with 3214 tests and 38 skipped, `bash -n container/sandbox.sh` and
   `npm run check-changes` pass, and `grep` finds neither old name. Not tried: a real Docker, which this sandbox lacks.
   The status stays `in-progress`
+- 2026-12-14T23:51:24Z [OpenCode, openai/gpt-6.2-sol] as the reviewer, reviewed the unit at
+  `cd28360d58181cc8fb3b62c601c11653ee5deaed` for merging as a full review. Returned `S1`, `S2`, `S3`, `C1`, `C2` and
+  `C3`. The findings are in
+  `.reviews/0177-a-signal-without-a-terminal-leaves-the-container-running/review-2026-12-14T235024Z-openai-gpt-6.2-sol.md`.
+  Did not verify real Docker shutdown, terminal behavior or the forced-stop timeout.
 
 ## Amendments
