@@ -40,5 +40,11 @@ timestamp: 2026-12-14T13:47:35Z
   such a provider can bring it back. What is to be built does not depend on it. The spec holds 1153 words. The status
   stays `draft`
 - 2026-12-14T14:06:23Z [human] approved the spec. The status is `approved`
+- 2026-12-14T14:13:52Z [Claude Code, anthropic/claude-opus-5-5] as the planner, wrote `plan.md`. The specifier had taken
+  the fix for a single step that needs no plan. With the regression test, the assertions that change, the two documents
+  and the check with a stand-in for the model it is several, so it has one. Tried on the branch with OpenCode 2.4.5 in
+  the sandbox, with a stand-in for the model: without the setting a headless run ends with 1 and the error of the spec,
+  and with it ends with 0, and `websearch` is offered neither in the headless run nor in a session. The status stays
+  `approved`
 
 ## Amendments
