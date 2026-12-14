@@ -57,7 +57,8 @@
 #   changes/ is read, there is no --variant, and neither .reviews nor .orchestrator is
 #   mounted or made. The clone is made, named, brought back and resumed as a unit run's.
 # * In place, with --in-place or --workdir. The directory is mounted as it is, nothing
-#   is cloned, fetched or removed, and the wrapper ends in `docker compose run`.
+#   is cloned, fetched or removed, and the wrapper ends once the container has, with the
+#   status of `docker compose run`.
 #
 # Besides the two, --connect runs a command in the container of a unit run that is
 # under way, or in a sandbox-only project of a run on a branch, beside what runs there.
@@ -1381,9 +1382,13 @@ unexport_secrets() {
 }
 
 # The wrapper sees the container out. An interrupt, a terminate and a hangup reach the
-# container as they did, and the wrapper waits for it and then brings the work back. A
-# trap that does nothing rather than an ignored signal, which the container's own
-# process would inherit.
+# container as they did, and the wrapper waits for it to end. A trap that does nothing
+# rather than an ignored signal, which the container's own process would inherit.
+# Without a terminal, `docker compose run` ends on such a signal at once and can leave the
+# container running, so the wrapper then has Docker stop it, and waits for that. It goes
+# by the status of `docker compose run` and not by having noticed the signal: bash cannot
+# trap one that was ignored when it started, as SIGINT is for a command that a script
+# started in the background. A status of 0, as after Docker's detach keys, stops nothing.
 # Runs the command given in a container named container_name, with the mounts of
 # work_mounts at and under /work, and sets status to what Compose gave.
 see_container_out() {
@@ -1398,17 +1403,18 @@ see_container_out() {
     ${mounts[@]+"${mounts[@]}"} \
     sandbox "$@" || status=$?
   unexport_secrets
+  case "$status" in
+    129 | 130 | 143) ! container_running || docker stop -t 30 "$container_name" >/dev/null || true ;;
+  esac
 }
 
 if [ -z "$branch" ]; then
-  export_secrets
-  exec "${compose[@]}" run --rm \
-    ${terminal_environment[@]+"${terminal_environment[@]}"} \
-    ${harness_environment[@]+"${harness_environment[@]}"} \
-    ${secret_environment[@]+"${secret_environment[@]}"} \
-    --volume "$workdir:/work" \
-    ${mounts[@]+"${mounts[@]}"} \
-    sandbox "$@"
+  # A name of its own for each run, to stop it by: the process id keeps apart runs that go
+  # on at once, and the random number a container that a crash left behind.
+  container_name="$project-run-$$-$RANDOM"
+  work_mounts=(--volume "$workdir:/work")
+  see_container_out "$@"
+  exit "$status"
 fi
 
 # The clone is made only now, so that a build that failed left none behind. The
@@ -1440,8 +1446,8 @@ docker rm "$container_name" >/dev/null 2>&1 || true
 
 see_container_out "$@"
 
-# A container that outlived its `run`, as one does whose terminal was closed, still
-# writes the clone, so nothing is fetched or removed under it, and neither when Docker
+# A container that outlived its `run`, as one does that the developer detached from or
+# whose stop was cut short, still writes the clone, so nothing is fetched or removed under it, and neither when Docker
 # cannot say whether it stopped.
 running=0
 container_running || running=$?

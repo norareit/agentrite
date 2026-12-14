@@ -126,11 +126,11 @@ says that the wrapper made the name up. The limits on connecting stay.
   from `dockerCallsAsMade` (R8)
 - [x] Put `--name project-sandbox-run-<run>` into the exact assertions on runs in place in
   `tests/sandbox-wrapper.test.mjs`, `tests/sandbox-only.test.mjs` and `tests/sandbox-dev.test.mjs` (R7, R8)
-- [ ] Add the stop to `see_container_out`, for the statuses 129, 130 and 143 of a container that still runs (R1, R2, R3,
+- [x] Add the stop to `see_container_out`, for the statuses 129, 130 and 143 of a container that still runs (R1, R2, R3,
   R4, R5)
-- [ ] Run `--in-place` and `--workdir` through `see_container_out`, with the container named
+- [x] Run `--in-place` and `--workdir` through `see_container_out`, with the container named
   `<Compose project>-run-<process id>-<random number>`, in place of the `exec` (R1, R3, R4, R5, R8)
-- [ ] Correct the comments of `container/sandbox.sh` as the approach lists them (R7)
+- [x] Correct the comments of `container/sandbox.sh` as the approach lists them (R7)
 - [ ] Write the passages of `SANDBOX.md` in "Getting the work back" and "Running on the tree as it is", and correct the
   sentence on the name of the container in "Two agents on one unit" (R7)
 
@@ -147,5 +147,5 @@ says that the wrapper made the name up. The limits on connecting stay.
 
 - [x] The refactoring of `container/sandbox.sh`, on which the whole suite passes
 - [x] The fixture and all the tests, before the fix
-- [ ] The fix, with the comments of `container/sandbox.sh`
+- [x] The fix, with the comments of `container/sandbox.sh`
 - [ ] `SANDBOX.md`
