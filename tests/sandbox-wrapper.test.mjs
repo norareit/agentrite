@@ -1372,6 +1372,7 @@ for (const [form, formArgs] of startForms) {
     assert.deepEqual(JSON.parse(file.content), {
       $schema: 'https://opencode.ai/config.json',
       update: 'disable',
+      websearch: false,
       provider: {
         ollama: {
           npm: '@ai-sdk/openai-compatible',
