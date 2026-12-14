@@ -131,7 +131,7 @@ says that the wrapper made the name up. The limits on connecting stay.
 - [x] Run `--in-place` and `--workdir` through `see_container_out`, with the container named
   `<Compose project>-run-<process id>-<random number>`, in place of the `exec` (R1, R3, R4, R5, R8)
 - [x] Correct the comments of `container/sandbox.sh` as the approach lists them (R7)
-- [ ] Write the passages of `SANDBOX.md` in "Getting the work back" and "Running on the tree as it is", and correct the
+- [x] Write the passages of `SANDBOX.md` in "Getting the work back" and "Running on the tree as it is", and correct the
   sentence on the name of the container in "Two agents on one unit" (R7)
 
 ## Verification
@@ -148,4 +148,4 @@ says that the wrapper made the name up. The limits on connecting stay.
 - [x] The refactoring of `container/sandbox.sh`, on which the whole suite passes
 - [x] The fixture and all the tests, before the fix
 - [x] The fix, with the comments of `container/sandbox.sh`
-- [ ] `SANDBOX.md`
+- [x] `SANDBOX.md`

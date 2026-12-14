@@ -207,6 +207,11 @@ When the container exits, whatever its exit code, the wrapper brings the work ba
    from ignored files, or a commit on another branch or in a stash, is kept, and the wrapper says where it is and
    what it holds
 
+A unit run without a terminal, as a script or another program starts it, is ended by `SIGINT`, `SIGTERM` or `SIGHUP`
+sent to the process group of the wrapper. The command in the container gets `SIGTERM`, and is killed when it has not
+ended after 30 seconds. The wrapper waits until the container has ended and then brings the work back as above. A signal
+sent to the wrapper's process alone, as `kill <pid>` sends it, ends neither the command nor the container.
+
 A clone that was kept is resumed by the same command, as it is: it is not updated from the host's branch. How a
 clone is discarded is in "Where things are kept on the host".
 
@@ -264,7 +269,7 @@ The first command owns the container, so end the first shell last:
   is not: whatever was committed in the clone is brought back, and a file that was not committed keeps the clone
 * A connected command that ends changes nothing for the first command or for another connected command
 
-Only a unit run can be connected to. A run with `--in-place` or `--workdir` has a container whose name Compose made
+Only a unit run can be connected to. A run with `--in-place` or `--workdir` has a container whose name the wrapper made
 up, and no unit to give.
 
 For a `--connect` that runs nothing, see "When something goes wrong".
@@ -351,6 +356,11 @@ its directory when one was kept, as "Where things are kept on the host" says.
 In a run with `--in-place` or `--workdir`, the host and the sandbox share one `node_modules`: an install on either
 side writes into the same directory. A unit run has a clone with a `node_modules` of its own, which the host never
 installs into. For what an install on the other side changes, see "When something goes wrong".
+
+A run with `--in-place` or `--workdir` without a terminal is ended by `SIGINT`, `SIGTERM` or `SIGHUP` sent to the
+process group of the wrapper, as a unit run is: the command gets `SIGTERM`, is killed when it has not ended after 30
+seconds, and the wrapper ends once the container has. There is no work to bring back. A signal sent to the wrapper's
+process alone ends neither the command nor the container.
 
 ## Commit messages
 
