@@ -40,5 +40,10 @@ timestamp: 2026-12-14T22:05:54Z
   is the same. F2: fixed, R3 no longer names R2. F3: the limitation now says that BTR2 speaks of a unit run. The item
   itself stays as it was written. F4: fixed, R2 names `sandbox/<branch>`. No finding needs a decision of the human
   beyond the approval. The spec holds 1797 words. The status stays `draft`
+- 2026-12-14T23:24:33Z [OpenCode, openai/gpt-6.3-astra] as the spec-reviewer, reviewed `spec.md` and `record.md` at
+  `073a163c3ff917c11bfa1792287b4ee08e249a28` as a delta from `e3d6814d66e2fc1572843de13cf64a41be462046`. No findings.
+  Checked the revised stop rule in isolated Compose runs. Could not independently verify the full sandbox trials with
+  the orchestrator and commit recovery. Review in
+  .reviews/0177-a-signal-without-a-terminal-leaves-the-container-running/spec-review-2026-12-14T232413Z-gpt-6.3-astra.md
 
 ## Amendments
