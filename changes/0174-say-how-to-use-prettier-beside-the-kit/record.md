@@ -1,6 +1,6 @@
 ---
 kind: task
-status: draft
+status: approved
 timestamp: 2026-12-14T11:09:07Z
 ---
 
@@ -99,5 +99,6 @@ Decided in writing the record:
 - 2026-12-14T11:52:06Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, revised the record on the human's
   decision on the second delta spec review at a1ddf963. F7 is fixed: the section says that Prettier uses one
   `.prettierignore` at a time by default, since `--ignore-path` can name several. The status stays `draft`
+- 2026-12-14T11:52:13Z [human] approved the record. The status is `approved`
 
 ## Amendments
