@@ -51,30 +51,34 @@ Compose 2.39.2 on Linux, in a throwaway project with a stand-in for the harness.
 
 ## Fix
 
-The wrapper remembers that it got a signal. When `docker compose run` has returned and the wrapper got one, it has
-Docker stop the container, which sends `SIGTERM`, waits up to 30 seconds and then kills, before it asks whether the
-container runs. With `--in-place` and `--workdir` the wrapper no longer hands over to `docker compose run`. It stays
-until the container has ended, and stops it after a signal in the same way, by a name it gives the container.
+When `docker compose run` has returned with the status of one of the three signals and the container still runs, the
+wrapper has Docker stop it, which sends `SIGTERM`, waits up to 30 seconds and then kills. Only then does the wrapper go
+on to bring the work back. With `--in-place` and `--workdir` the wrapper no longer hands over to `docker compose run`.
+It stays until the container has ended, and stops it after a signal in the same way, by a name it gives the container.
 
 Tried in the same project, with every signal and `npx agentrite orchestrate`: the wrapper ended after 0.3 seconds with
 the same status as before, no container was left and the commit was on the branch. With a command that ignores `SIGINT`
 and `SIGTERM` the same held after 30 seconds. A signal during the start, before the command ran, left no container
 either. With `--in-place`, each of the three signals left no container after 0.2 seconds, Ctrl-C typed at a terminal
-ended the run as before, and a command that exited with 7 made the wrapper exit with 7.
+ended the run as before, and a command that exited with 7 made the wrapper exit with 7. The same came out when a script
+had started the run in the background, where the wrapper cannot notice `SIGINT`.
 
 ## Requirements
 
 - R1: When a unit run without a terminal gets `SIGINT`, `SIGTERM` or `SIGHUP`, sent to its process group, the command in
-  the container ends, and the wrapper ends only after the container has
+  the container ends, and the wrapper ends only after the container has. This holds too when a script started the run in
+  the background, as with `setsid ./sandbox.sh ... &`, which makes the wrapper ignore `SIGINT`
 - R2: The wrapper then brings the work back as after any other end of the container: the commits are on the host's
-  branch, and a clone that holds what the host lacks is kept and named
-- R3: A command that does not end on `SIGTERM` is killed after 30 seconds, and R1 and R2 hold for it too
+  branch, or at `sandbox/<branch>` when that branch cannot be fast-forwarded, and a clone that holds what the host lacks
+  is kept and named
+- R3: A command that does not end on `SIGTERM` is killed after 30 seconds, and the wrapper then goes on as after one
+  that ended
 - R4: The wrapper's exit status after a signal is the one `docker compose run` gave, as before the fix
 - R5: A run that gets no signal, and Ctrl-C typed at the terminal of a run, work as before the fix: the wrapper stops no
-  container
+  container, also not that of a run the developer detached from with Docker's own keys, Ctrl-P and Ctrl-Q
 - R6: A regression test fails on the wrapper as it was before the fix. It covers each of the three signals, for a unit
-  run and for a run with `--in-place`, with a container that goes on after `docker compose run` has returned, and needs
-  no Docker
+  run and for a run with `--in-place`, and `SIGINT` also for a wrapper that was started with that signal ignored, with a
+  container that goes on after `docker compose run` has returned, and needs no Docker
 - R7: "Getting the work back" in `SANDBOX.md` says what a signal does to a unit run without a terminal, with the 30
   seconds, and "Running on the tree as it is" says the same of `--in-place` and `--workdir`. What the document says of
   the name of the container of these two is true of the name the wrapper gives. The comments of the wrapper that say how
@@ -91,6 +95,10 @@ ended the run as before, and a command that exited with 7 made the wrapper exit 
 - The container is stopped by `SIGTERM` whichever signal came. Rejected: only waiting for the container, which after
   `SIGINT` would wait for as long as the orchestrator runs. Rejected: changing what runs between the init and the
   command so that `SIGINT` arrives. It would not help a command that ignores it, and the wrapper would still not wait
+- The wrapper goes by the status of `docker compose run`, and not by having noticed the signal itself. Rejected: a trap
+  that remembers the signal, as the reported fix has. Bash cannot trap a signal that was ignored when it started, and a
+  script starts a background command with `SIGINT` ignored, so the container went on there. Rejected: stopping every
+  container that still runs at that point, which would end a run the developer detached from
 - A command that ends cleanly on `SIGINT` gets `SIGTERM` right after it. Giving it time first would make every
   orchestrator run wait for nothing, since npm holds its `SIGINT`
 - 30 seconds, where Docker's default is 10, leaves a command time to finish a commit. What is killed has its files in
@@ -100,8 +108,8 @@ ended the run as before, and a command that exited with 7 made the wrapper exit 
   with a terminal that gets `SIGHUP` sent to its process group is fixed too: there the wrapper ended early as well, and
   with the fix it brought the work back
 - Limitation: a signal sent to the wrapper's process alone, as `kill <pid>` sends it, ends neither the command nor the
-  container. For a unit run this is as before. With `--in-place` and `--workdir` the wrapper ended at once before the
-  fix and left the container running, and with the fix it stays until the command has ended
+  container. For a unit run, of which BTR2 speaks, this is as before. With `--in-place` and `--workdir` the wrapper
+  ended at once before the fix and left the container running, and with the fix it stays until the command has ended
 - Limitation: a second signal while the wrapper waits for the stop makes it end at once, for a unit run with the message
   that the container is still running. Docker still ends the container within the 30 seconds, and for a unit run the
   same command then brings the work back

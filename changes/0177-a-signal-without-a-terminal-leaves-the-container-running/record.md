@@ -30,5 +30,15 @@ timestamp: 2026-12-14T22:05:54Z
   independently verify the external `agentrite-variants` report or the full sandbox trials with the orchestrator and
   harness, startup and second-signal timing and commit recovery. Findings F1, F2, F3 and F4 are in
   .reviews/0177-a-signal-without-a-terminal-leaves-the-container-running/spec-review-2026-12-14T230436Z-gpt-6.3-astra.md
+- 2026-12-14T23:11:21Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, settled the findings of the spec
+  review, on the human's request to process them. F1: confirmed in the real sandbox and fixed. A run that a script
+  started in the background left its container running after `SIGINT` with the fix as it was. The fix now goes by the
+  status of `docker compose run`, and R1 and R6 name such a start. Tried in the real sandbox with the orchestrator, for
+  the three signals, started directly and in the background, with `--in-place`, with `nohup`, and for Ctrl-C, `SIGHUP`
+  and Docker's detach keys at a terminal. The trials with a command that ignores `SIGTERM` and with a signal during the
+  start were made with the earlier form of the fix and not repeated: `docker compose run` gave 130 in them, so the stop
+  is the same. F2: fixed, R3 no longer names R2. F3: the limitation now says that BTR2 speaks of a unit run. The item
+  itself stays as it was written. F4: fixed, R2 names `sandbox/<branch>`. No finding needs a decision of the human
+  beyond the approval. The spec holds 1797 words. The status stays `draft`
 
 ## Amendments
