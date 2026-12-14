@@ -125,5 +125,9 @@ timestamp: 2026-12-14T11:19:32Z
   a delta review from `25f0d1a0`. Returned no findings. The review is in
   `.reviews/0175-ignore-the-review-findings-in-a-project/review-2026-12-14T131541Z-openai-gpt-6.3-astra.md`. Did not
   verify the 38 skipped tests.
+- 2026-12-14T13:16:06Z [Codex, openai/gpt-6] as the reviewer, reviewed the unit at `994b7081` for merging as a delta
+  review from `25f0d1a0`. Returned no findings. The review is in
+  `.reviews/0175-ignore-the-review-findings-in-a-project/review-2026-12-14T131601Z-openai-gpt-6.md`. Docker was
+  unavailable for a live unit run.
 
 ## Amendments
