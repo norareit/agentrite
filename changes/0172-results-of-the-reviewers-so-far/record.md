@@ -78,5 +78,24 @@ Decided in writing the record:
 - 2026-12-14T00:32:53Z [human] approved the record. The status is `approved`
 - 2026-12-14T00:33:33Z [Claude Code, anthropic/claude-opus-5-5] as the implementer, began the work in a session on the
   host. The status is `in-progress`
+- 2026-12-14T00:40:17Z [Claude Code, anthropic/claude-opus-5-5] as the implementer, added `results.md`, `results.json`
+  and `score-reviewers.mjs` in `a4c4bb96`: 31 units, 89 rounds and 297 findings. The script started from
+  `.reviews/score-reviewers.mjs`, and differs from it in three ways. It takes whether a finding blocks from the merger's
+  entry in the record, since the earlier script missed the forms some merged reviews use. It ties each review to its own
+  step by the time it was saved, which also gives the times and tokens of the runs before 0142, whose steps `runs` does
+  not list. It shows no price for Astra on Codex, to which the telemetry gives a cost of zero
+- 2026-12-14T00:40:17Z [Claude Code, anthropic/claude-opus-5-5] as the implementer, left out unit 0014 of
+  `agentrite-website` and unit 0008 of `harness-telemetry`: their reviews were merged, but they have no run of the
+  orchestrator. The release of a round is read from `package-lock.json` at the commit reviewed, as a run records none
+- 2026-12-14T00:40:17Z [Claude Code, anthropic/claude-opus-5-5] as the implementer, checked on `a4c4bb96`: the costs of
+  0171 are $4.74, $2.62, $2.46 and $0.70, as the record gives them; every finding has the severity, the outcome and the
+  reviewers that the earlier script gives once it reads the record for the severity; the tokens of 275 of the 295
+  reviews equal those of the match made while the record was written, and the other 20 are of the runs that match did
+  not cover; and `tables` makes `results.md` again from `results.json` without a difference. `npm test`, run before the
+  last two lines of the script were rewrapped, reported 3223 tests, none failing and 4 skipped, and
+  `npm run check-changes` passes
+- 2026-12-14T00:40:17Z [Claude Code, anthropic/claude-opus-5-5] as the implementer, noted a limit for a later use of the
+  script: it ties a review to a step by harness and time, so it cannot tell apart two reviewers of one harness in the
+  same round, which no round up to 0171 has
 
 ## Amendments
