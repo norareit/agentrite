@@ -1,6 +1,6 @@
 ---
 kind: bug
-status: draft
+status: approved
 timestamp: 2026-12-14T13:47:35Z
 ---
 
@@ -39,5 +39,6 @@ timestamp: 2026-12-14T13:47:35Z
   further runs, with other homes, projects and users. The spec now gives both observations, and the limitation says that
   such a provider can bring it back. What is to be built does not depend on it. The spec holds 1153 words. The status
   stays `draft`
+- 2026-12-14T14:06:23Z [human] approved the spec. The status is `approved`
 
 ## Amendments
