@@ -1,6 +1,6 @@
 ---
 kind: task
-status: approved
+status: in-progress
 timestamp: 2026-12-13T22:20:37Z
 ---
 
@@ -76,5 +76,7 @@ Decided in writing the record:
 - 2026-12-14T00:32:52Z [human] decided that BTR1, the script as a command of this repository with tests, stays out of
   this unit
 - 2026-12-14T00:32:53Z [human] approved the record. The status is `approved`
+- 2026-12-14T00:33:33Z [Claude Code, anthropic/claude-opus-5-5] as the implementer, began the work in a session on the
+  host. The status is `in-progress`
 
 ## Amendments
