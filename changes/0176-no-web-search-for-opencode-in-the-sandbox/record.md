@@ -1,6 +1,6 @@
 ---
 kind: bug
-status: approved
+status: in-progress
 timestamp: 2026-12-14T13:47:35Z
 ---
 
@@ -46,5 +46,20 @@ timestamp: 2026-12-14T13:47:35Z
   the sandbox, with a stand-in for the model: without the setting a headless run ends with 1 and the error of the spec,
   and with it ends with 0, and `websearch` is offered neither in the headless run nor in a session. The status stays
   `approved`
+- 2026-12-14T14:19:09Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, began the work. The status is
+  `in-progress`
+- 2026-12-14T14:19:09Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, tests first, at `360aac02`: the
+  new `tests/opencode-configuration.test.mjs` and the three cases with `websearch: false` in the expected configuration
+  failed on the configuration as it was, in those five tests and nowhere else of
+  `tests/opencode-configuration.test.mjs`, `tests/sandbox-wrapper.test.mjs` and `tests/agentrite-sandbox.test.mjs`
+  (OpenCode-named tests). The key and the comment are in `a399bb1b`, the documents in `a01266f1`. `npm test` on the tree
+  with the key and before the documents: 3193 passed, 0 failed, 38 skipped
+- 2026-12-14T14:19:09Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, checked in this sandbox with
+  OpenCode 2.4.5 and a stand-in for the model, `OPENCODE_CONFIG` giving the kit's file with the local-provider shape of
+  `opencodeConfiguration`. Headless: with the key taken out, `websearch` is offered, the run prints the answer and ends
+  with 1 and `Cancelled a request for input this run cannot answer: Web Search`. With the key, no request offers
+  `websearch`, the model is told there is no such tool, the answer is printed and the run ends with 0. Session under
+  `script` with the key: no request offers `websearch`. Not verified: the setting above a provider that a project
+  chooses, which rests on the runs of the spec, and OpenCode below 2.0.29
 
 ## Amendments

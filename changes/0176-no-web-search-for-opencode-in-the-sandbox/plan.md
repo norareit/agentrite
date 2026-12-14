@@ -87,30 +87,30 @@ that a project chooses: that rests on the runs the spec records under "Fix", sin
 
 ## Tasks
 
-- [ ] Write `tests/opencode-configuration.test.mjs` with the two tests of "Approach", and see both fail on the
+- [x] Write `tests/opencode-configuration.test.mjs` with the two tests of "Approach", and see both fail on the
   configuration as it is (R3)
-- [ ] Add `websearch: false` to the expected configuration in `tests/sandbox-wrapper.test.mjs` and
+- [x] Add `websearch: false` to the expected configuration in `tests/sandbox-wrapper.test.mjs` and
   `tests/agentrite-sandbox.test.mjs`, and see the three cases fail (R3)
-- [ ] Add `"websearch": false` after `"update": "disable"` in `container/harnesses/opencode/opencode.json` (R1, R2)
-- [ ] Say in the comment of `KIT_CONFIGURATION` in `scripts/harnesses/opencode.mjs` why the file turns web search off,
+- [x] Add `"websearch": false` after `"update": "disable"` in `container/harnesses/opencode/opencode.json` (R1, R2)
+- [x] Say in the comment of `KIT_CONFIGURATION` in `scripts/harnesses/opencode.mjs` why the file turns web search off,
   which the JSON cannot hold: OpenCode asks for consent at the first search, and a headless run, which cannot answer,
   fails (R1)
-- [ ] Put the two texts of "Approach" into `SANDBOX.md` (R4)
-- [ ] Put the two bullets of "Approach" into `HARNESSES.md` (R4, R5)
+- [x] Put the two texts of "Approach" into `SANDBOX.md` (R4)
+- [x] Put the two bullets of "Approach" into `HARNESSES.md` (R4, R5)
 
 ## Verification
 
-- [ ] `npm test` passes (R3)
-- [ ] The headless run of "The check in the sandbox" with the changed configuration: no request offers `websearch`, the
+- [x] `npm test` passes (R3)
+- [x] The headless run of "The check in the sandbox" with the changed configuration: no request offers `websearch`, the
   model is told there is no such tool, and the run prints the answer and ends with 0. With the key taken out it ends
   with 1 and the error of the spec (R1, R2)
-- [ ] The session of "The check in the sandbox" with the changed configuration: no request offers `websearch` (R1)
-- [ ] The outcome of both, with the version of OpenCode, is logged in `record.md` (R1, R2)
-- [ ] `npm run check-changes` passes once the work is committed
+- [x] The session of "The check in the sandbox" with the changed configuration: no request offers `websearch` (R1)
+- [x] The outcome of both, with the version of OpenCode, is logged in `record.md` (R1, R2)
+- [x] `npm run check-changes` passes once the work is committed
 
 ## Commit Points
 
-- [ ] The new test file and the updated assertions, which fail at this commit: the two new tests and the three cases,
+- [x] The new test file and the updated assertions, which fail at this commit: the two new tests and the three cases,
   and nothing else
-- [ ] The key in `container/harnesses/opencode/opencode.json` and the comment, with which `npm test` passes
-- [ ] `SANDBOX.md` and `HARNESSES.md`
+- [x] The key in `container/harnesses/opencode/opencode.json` and the comment, with which `npm test` passes
+- [x] `SANDBOX.md` and `HARNESSES.md`
