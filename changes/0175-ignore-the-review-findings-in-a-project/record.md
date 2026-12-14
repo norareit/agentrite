@@ -50,5 +50,10 @@ timestamp: 2026-12-14T11:19:32Z
   Returned `S1`, `P1`, `C1` and `C2`. The findings are in
   `.reviews/0175-ignore-the-review-findings-in-a-project/review-2026-12-14T124638Z-openai-gpt-6.md`. Docker was
   unavailable for a live unit run.
+- 2026-12-14T12:46:48Z [OpenCode, openai/gpt-6.2-sol] as the reviewer, reviewed the unit at
+  `0c1f443912cfaf0ed05b5c29a58589ff50e37890` for merging as a full review. Returned `P1`, `C1`, `C2` and `C3`. The
+  findings are in
+  `.reviews/0175-ignore-the-review-findings-in-a-project/review-2026-12-14T124617Z-openai-gpt-6-2-sol.md`. Did not
+  verify the actual Docker run.
 
 ## Amendments
