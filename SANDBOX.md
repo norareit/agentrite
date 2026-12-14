@@ -438,6 +438,11 @@ tests reach. A provider's login may need further hosts. See "When something goes
 * Allowlist entries are hostnames, matched exactly. A subdomain needs its own entry
 * Plain HTTP is refused, also to an allowlisted host, and so is TLS on any port but 443
 
+OpenCode has no web search in the sandbox, in a headless run and in a session: the kit's configuration of OpenCode holds
+`"websearch": false`. From OpenCode 2.0.29 on, neither a project nor a developer can turn it on, whatever the allowlist
+admits. Below 2.0.29, a provider chosen for it in OpenCode's configuration, the project's or the home volume's, can
+bring it back, and the search then reaches only a host the allowlist admits.
+
 For a connection that is refused, and for a sandbox that the entrypoint refuses to start, see "When something goes
 wrong".
 
@@ -739,11 +744,12 @@ is not mounted, so an API key the file holds stays on the host. A secret written
 model's `options`, crosses as written, and the agent can read it.
 
 The local providers are in the kit's configuration of OpenCode, `/etc/opencode/opencode.json`, beside
-`"update": "disable"`. It is the file of OpenCode's configuration that stands above every other, and the agent cannot
-write it. What else of OpenCode a developer wants in the sandbox, an API key or a default model among it, they set in
-the home volume's `~/.config/opencode/opencode.json`, where it stays for the project. A provider of the same name
-there loses to the kit's configuration the settings both of them set, and keeps the rest. A developer who wants
-another provider of a local server gives it another name.
+`"update": "disable"` and `"websearch": false`, for which see "Reaching more hosts". It is the file of OpenCode's
+configuration that stands above every other, and the agent cannot write it. What else of OpenCode a developer wants in
+the sandbox, an API key or a default model among it, they set in the home volume's `~/.config/opencode/opencode.json`,
+where it stays for the project. A provider of the same name there
+loses to the kit's configuration the settings both of them set, and keeps the rest. A developer who wants another
+provider of a local server gives it another name.
 
 Before the container starts, the start prints one line of what it gave OpenCode:
 

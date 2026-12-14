@@ -145,6 +145,12 @@ See [`agentrite run`](COMMANDS.md#agentrite-run) of `COMMANDS.md`.
 * A command of OpenCode that you connect to a run yourself is not given `--standalone`. See
   ["Two agents on one unit"](SANDBOX.md#two-agents-on-one-unit) of `SANDBOX.md`
 * It has no status line of yours in the sandbox
+* It has no web search in the sandbox, where the kit's configuration of it holds `"websearch": false`. From OpenCode
+  2.0.29 on, neither a project nor a developer can turn it on. Below 2.0.29, a provider chosen for it in OpenCode's
+  configuration can bring it back. See ["Reaching more hosts"](SANDBOX.md#reaching-more-hosts) of `SANDBOX.md`
+* On the host, a headless run can fail over a web search. OpenCode asks for consent at the first one, which nobody can
+  answer there, and the run ends with 1, also when the model gave its answer. `"websearch": false` in your own
+  configuration of OpenCode, `~/.config/opencode/opencode.json`, prevents it
 
 ## Codex
 
