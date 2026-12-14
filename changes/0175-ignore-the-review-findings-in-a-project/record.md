@@ -80,5 +80,9 @@ timestamp: 2026-12-14T11:19:32Z
   with them set to this repository's `.gitignore`. `C5`: the two descriptions give no count. On `dd0337a1`, `npm test`
   reports 3229 tests, 3191 passed, 0 failed and 38 skipped, and `npm run check-changes` exits 0. The recoveries of
   `SANDBOX.md` were not run
+- 2026-12-14T12:56:48Z [OpenCode, openai/gpt-6.3-astra] as the reviewer, reviewed the unit at `25f0d1a0` for merging as
+  a delta review from `0c1f4439`. Returned no findings. The review is in
+  `.reviews/0175-ignore-the-review-findings-in-a-project/review-2026-12-14T125625Z-openai-gpt-6.3-astra.md`. Did not run
+  the sandbox recoveries in Docker or verify the 38 skipped tests.
 
 ## Amendments
