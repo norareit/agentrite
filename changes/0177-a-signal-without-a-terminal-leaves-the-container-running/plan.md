@@ -69,13 +69,19 @@ container stays.
 **The documents.** In `SANDBOX.md`, after the numbered list of "Getting the work back":
 
 ```markdown
-A unit run without a terminal, as a script or another program starts it, is ended by `SIGINT`, `SIGTERM` or `SIGHUP` sent to the process group of the wrapper. The command in the container gets `SIGTERM`, and is killed when it has not ended after 30 seconds. The wrapper waits until the container has ended and then brings the work back as above. A signal sent to the wrapper's process alone, as `kill <pid>` sends it, ends neither the command nor the container.
+A unit run without a terminal, as a script or another program starts it, is ended by `SIGINT`, `SIGTERM` or `SIGHUP`
+sent to the process group of the wrapper. The command in the container gets `SIGTERM`, and is killed when it has not
+ended after 30 seconds. The wrapper waits until the container has ended and then brings the work back as above. A signal
+sent to the wrapper's process alone, as `kill <pid>` sends it, ends neither the command nor the container.
 ```
 
 At the end of "Running on the tree as it is":
 
 ```markdown
-A run with `--in-place` or `--workdir` without a terminal is ended by `SIGINT`, `SIGTERM` or `SIGHUP` sent to the process group of the wrapper, as a unit run is: the command gets `SIGTERM`, is killed when it has not ended after 30 seconds, and the wrapper ends once the container has. There is no work to bring back. A signal sent to the wrapper's process alone ends neither the command nor the container.
+A run with `--in-place` or `--workdir` without a terminal is ended by `SIGINT`, `SIGTERM` or `SIGHUP` sent to the
+process group of the wrapper, as a unit run is: the command gets `SIGTERM`, is killed when it has not ended after 30
+seconds, and the wrapper ends once the container has. There is no work to bring back. A signal sent to the wrapper's
+process alone ends neither the command nor the container.
 ```
 
 In "Two agents on one unit", the sentence on the container of `--in-place` and `--workdir`, whose name Compose made up,
