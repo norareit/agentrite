@@ -1,6 +1,6 @@
 ---
 kind: bug
-status: in-progress
+status: implemented
 timestamp: 2026-12-14T13:47:35Z
 ---
 
@@ -76,5 +76,7 @@ timestamp: 2026-12-14T13:47:35Z
   `.reviews/0176-no-web-search-for-opencode-in-the-sandbox/review-2026-12-14T142556Z-openai-gpt-6-2-sol.md`. `npm test`
   passed with 3193 passed, 0 failed and 38 skipped. Did not rerun the standalone OpenCode checks because no behavior
   changed.
+- 2026-12-14T15:35:28Z [human] set the unit to implemented, on the review at `24d781dabe4c3ed9f2ae48d7da5a775eb95ada70`.
+  The status is `implemented`
 
 ## Amendments
