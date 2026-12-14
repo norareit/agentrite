@@ -38,9 +38,9 @@ A project that uses Prettier keeps it off Markdown, with this line in the `.pret
 *.md
 ```
 
-Prettier uses one `.prettierignore` at a time: the `prettier` command takes the one in the directory it runs in, and the
-plugins of IntelliJ and VS Code search for one. Run the command at the root, or pass the file with `--ignore-path`. A
-project with more than one such file puts the line in each.
+By default, Prettier uses one `.prettierignore` at a time: the `prettier` command takes the one in the directory it runs
+in, and the plugins of IntelliJ and VS Code search for one. Run the command at the root, or pass the file with
+`--ignore-path`. A project with more than one such file puts the line in each.
 
 `npx agentrite wrap` wraps the Markdown of the project, and the `pre-commit` hook checks it. Without the line:
 
@@ -96,5 +96,8 @@ Decided in writing the record:
   a1ddf96371adde4fe8badbe0f3443da7a73dcfdf as a delta from 54914e7d4828f4f54dc2c0478ccc92c7896b2281. Finding F7 is in
   .reviews/0174-say-how-to-use-prettier-beside-the-kit/spec-review-2026-12-14T114911Z-openai-gpt-6.2-sol.md. Did not run
   either IDE or check instruction loading in Claude Code or Copilot CLI.
+- 2026-12-14T11:52:06Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, revised the record on the human's
+  decision on the second delta spec review at a1ddf963. F7 is fixed: the section says that Prettier uses one
+  `.prettierignore` at a time by default, since `--ignore-path` can name several. The status stays `draft`
 
 ## Amendments
