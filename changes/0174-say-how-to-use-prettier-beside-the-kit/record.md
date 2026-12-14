@@ -1,6 +1,6 @@
 ---
 kind: task
-status: in-progress
+status: implemented
 timestamp: 2026-12-14T11:09:07Z
 ---
 
@@ -115,5 +115,7 @@ Decided in writing the record:
   from `05e0a453`. Returned no new findings. Blocking findings: none. The findings are in
   `.reviews/0174-say-how-to-use-prettier-beside-the-kit/review-2026-12-14T121337Z-openai-gpt-6.2-sol.md`. The full suite
   and change check passed.
+- 2026-12-14T12:20:03Z [human] set the unit to implemented by force on `master`, without the checks of the review. The
+  status is `implemented`
 
 ## Amendments
