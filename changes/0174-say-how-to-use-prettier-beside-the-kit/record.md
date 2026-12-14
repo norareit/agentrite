@@ -79,5 +79,10 @@ Decided in writing the record:
   checked. F2 is fixed by narrowing the sentence on the kit's other files to Prettier without plugins, and F3 by a
   sentence on sandbox-only projects. Two errors the specifier found are corrected: which `@` lines are joined, and that
   `proseWrap` set to `never` too writes lines the hook refuses. The status stays `draft`
+- 2026-12-14T11:43:14Z [OpenCode, openai/gpt-6.2-sol] as the spec-reviewer, Reviewed record.md at
+  54914e7d4828f4f54dc2c0478ccc92c7896b2281 as a delta from 6735aa971a5ec998747c5d2fb188a103944ac241. Findings F4, F5 and
+  F6 are in .reviews/0174-say-how-to-use-prettier-beside-the-kit/spec-review-2026-12-14T114238Z-openai-gpt-6.2-sol.md.
+  Checked IDE sources and documentation, without running either IDE. Did not check instruction loading in Claude Code or
+  Copilot CLI.
 
 ## Amendments
