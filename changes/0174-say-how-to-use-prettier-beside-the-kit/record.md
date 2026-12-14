@@ -107,5 +107,9 @@ Decided in writing the record:
   committed on master because the human explicitly asked for unit 0174 to be implemented straight on master and not on a
   branch, so this is an exception to the post-approval branch rule of process.md. The implementation commit is not
   rewritten. The status is in-progress
+- 2026-12-14T12:15:08Z [OpenCode, openai/gpt-6.2-sol] as the reviewer, reviewed the unit at `0f26281c` as a delta review
+  from `05e0a453`. Returned no new findings. Blocking findings: none. The findings are in
+  `.reviews/0174-say-how-to-use-prettier-beside-the-kit/review-2026-12-14T121337Z-openai-gpt-6.2-sol.md`. The full suite
+  and change check passed.
 
 ## Amendments
