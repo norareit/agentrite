@@ -103,5 +103,9 @@ Decided in writing the record:
 - 2026-12-14T11:53:34Z [Copilot, github/gpt-5.6-luna] as the implementer, began implementation on master
 - 2026-12-14T11:55:22Z [Copilot, github/gpt-5.6-luna] as the implementer, added the Prettier guidance to SETUP.md; npx
   agentrite wrap SETUP.md --check, npm test (3219 passed, 4 skipped, 0 failed), and npm run check-changes pass
+- 2026-12-14T12:08:14Z [OpenCode, openai/gpt-6.2-sol] as the reviewer, reviewed the unit at `05e0a453` in full. Returned
+  `C1`. Blocking findings: `C1`. The findings are in
+  `.reviews/0174-say-how-to-use-prettier-beside-the-kit/review-2026-12-14T120754Z-openai-gpt-6.2-sol.md`. Did not verify
+  runtime behavior in IntelliJ, VS Code, Claude Code, or Copilot CLI.
 
 ## Amendments
