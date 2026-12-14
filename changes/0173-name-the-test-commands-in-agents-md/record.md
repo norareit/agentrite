@@ -1,6 +1,6 @@
 ---
 kind: task
-status: in-progress
+status: implemented
 timestamp: 2026-12-13T22:29:03Z
 ---
 
@@ -53,5 +53,7 @@ Decided in writing the record:
   from `284961fa`. Returned no new findings. Blocking findings: none. The findings are in
   `.reviews/0173-name-the-test-commands-in-agents-md/review-2026-12-14T000505Z-openai-gpt-6.2-sol.md`. The full suite
   and change check passed. Did not verify the cause of the earlier test failures.
+- 2026-12-14T00:06:53Z [human] set the unit to implemented by force on `master`, without the checks of the review. The
+  status is `implemented`
 
 ## Amendments
