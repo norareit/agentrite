@@ -36,5 +36,7 @@ timestamp: 2026-12-14T11:19:32Z
   it untracked on the host, where git refuses to overwrite it, and its clone is kept. No requirement is false by it and
   nothing is lost, so the plan leaves `container/` as it is and gives the recovery as an entry in `SANDBOX.md`, which
   `AGENTS.md` asks for. Whether the wrapper handles it instead is left to the human, as a unit of its own
+- 2026-12-14T12:30:41Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, began the work. The status is
+  `in-progress`
 
 ## Amendments
