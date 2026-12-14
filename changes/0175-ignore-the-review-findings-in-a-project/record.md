@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: draft
+status: approved
 timestamp: 2026-12-14T11:19:32Z
 ---
 
@@ -30,5 +30,6 @@ timestamp: 2026-12-14T11:19:32Z
   spec review at `a03d50ea`, on the human's request. F4 is fixed in R7, which now speaks only of a project that does not
   track the file yet. F5 is fixed in the limitation on older branches, which now holds only where no other rule ignores
   `.reviews/`. The status stays `draft`
+- 2026-12-14T12:23:41Z [human] approved the spec. The status is `approved`
 
 ## Amendments
