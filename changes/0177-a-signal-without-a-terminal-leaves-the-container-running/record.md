@@ -76,5 +76,10 @@ timestamp: 2026-12-14T22:05:54Z
   `.reviews/0177-a-signal-without-a-terminal-leaves-the-container-running/review-2026-12-14T235203Z-openai-gpt-6.md`.
   The full suite reported 3214 passing tests and 38 skips. The change check passed. Did not verify real Docker or macOS
   behavior
+- 2026-12-14T23:52:53Z [Junie, openai/gpt-6.2-sol] as the reviewer, reviewed the unit at
+  `cd28360d58181cc8fb3b62c601c11653ee5deaed` for merging in full. Returned `S1`, `S2`, `P1` and `C1`. The findings are
+  in
+  `.reviews/0177-a-signal-without-a-terminal-leaves-the-container-running/review-2026-12-14T235223Z-openai-gpt-6.2-sol.md`.
+  Could not independently verify real Docker signal delivery, terminal behavior or the 30-second kill.
 
 ## Amendments
