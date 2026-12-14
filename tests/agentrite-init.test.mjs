@@ -1731,13 +1731,14 @@ test(
       const top = prefix === '' ? base : temporaryDirectory(testContext, 'agentrite-init-repository-');
       const root = join(top, prefix);
       if (prefix !== '') cpSync(base, root, { recursive: true });
-      git(top, 'init', '-q');
+      git(top, 'init', '-q', '--template=');
       const result = prefix === '' ? run('init', 'claude') : runIn(root, 'init', 'claude');
       assert.equal(result.status, 0, result.stderr);
       mkdirSync(join(root, '.reviews', '0001-a-unit'));
       writeFileSync(join(root, '.reviews', '0001-a-unit', 'review.md'), 'a finding\n');
 
-      // Without the developer's own excludes, which may ignore .reviews/ and hide what the file does.
+      // Without the developer's own excludes, those of the git template above among them, which may ignore .reviews/
+      // and hide what the file does.
       const unexcluded = ['-c', 'core.excludesFile=/dev/null'];
       const status = git(top, ...unexcluded, 'status', '--porcelain', '--untracked-files=all').split('\n');
       assert.deepEqual(
