@@ -12,19 +12,20 @@ refuses.
 
 What happens was tried with Prettier 3.10.3 on a project freshly set up with the kit's release 9.5.0:
 
-* With `proseWrap` set to `always` or `never`, Prettier joins two or all three of the `@` lines of `CLAUDE.md`,
-  by its `printWidth`. `refresh` then says that `CLAUDE.md` does not load the kit's instructions, and does not repair it
+* With `proseWrap` set to `never`, Prettier joins the three `@` lines of `CLAUDE.md`. Set to `always`, it joins none at
+  a `printWidth` of 40, two at 60 and at its default of 80, and all three at 83. `refresh` then says that `CLAUDE.md`
+  does not load the kit's instructions, and does not repair it
 * With its default settings, Prettier changes `.agentrite/instructions.md`, `AGENTS.md` and `CLAUDE.md`, the last two in
   their list markers only. `refresh` writes the first back each time. The wrapping is not affected
 * With `proseWrap` set to `never`, or to `always` with a `printWidth` of 140, above `wrapWidth`,
   `npx agentrite wrap --check` refuses what Prettier wrote
 * With `*.md` in the `.prettierignore` at the root, none of this happens, unless Prettier is run from a subdirectory
-  without `--ignore-path`
+  without `--ignore-path`, as by the npm script of a workspace package
 * Without plugins, no file of another kind was changed back by `refresh`. With one for shell or TOML and `endOfLine` set
   to `crlf`, `sandbox.sh` or the Codex wrappers were
 
 IntelliJ and VS Code were not tried. The sources of their Prettier plugins, read on 2026-12-14, look for
-`.prettierignore` from the file or the workspace folder, and not from a working directory.
+`.prettierignore` from the file or the workspace folder, and not from a working directory. Each uses the first it finds.
 
 The task adds this section to `SETUP.md`, directly after "Git hooks", and changes nothing else:
 
@@ -37,14 +38,15 @@ A project that uses Prettier keeps it off Markdown, with this line in the `.pret
 *.md
 ```
 
-The `prettier` command reads that file only from the directory it runs in, so run it at the root, as an npm script does,
-or pass the file with `--ignore-path`. The Prettier plugins of IntelliJ and VS Code find the file at the root
-themselves.
+Prettier uses one `.prettierignore` at a time: the `prettier` command takes the one in the directory it runs in, and the
+plugins of IntelliJ and VS Code search for one. Run the command at the root, or pass the file with `--ignore-path`. A
+project with more than one such file puts the line in each.
 
 `npx agentrite wrap` wraps the Markdown of the project, and the `pre-commit` hook checks it. Without the line:
 
-* Prettier with `proseWrap` set to `always` or `never` joins `@` lines of `CLAUDE.md`, which have to stand on a line
-  each. `refresh` then says that `CLAUDE.md` does not load the kit's instructions, and the lines are put back by hand
+* Prettier with `proseWrap` set to `always` or `never` can join `@` lines of `CLAUDE.md`, which have to stand on a
+  line each. `refresh` then says that `CLAUDE.md` does not load the kit's instructions, and the lines are put back by
+  hand
 * Prettier changes `.agentrite/instructions.md`, and with some settings the role wrappers too, and `refresh` writes them
   back
 * Prettier with `proseWrap` set to `never`, or to `always` with a `printWidth` above `wrapWidth`, writes lines that the
@@ -84,5 +86,11 @@ Decided in writing the record:
   F6 are in .reviews/0174-say-how-to-use-prettier-beside-the-kit/spec-review-2026-12-14T114238Z-openai-gpt-6.2-sol.md.
   Checked IDE sources and documentation, without running either IDE. Did not check instruction loading in Claude Code or
   Copilot CLI.
+- 2026-12-14T11:45:22Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, revised the record on the human's
+  decisions on the delta spec review at 54914e7d. F4 and F5 are fixed by one claim in place of those on npm
+  scripts and the root: Prettier uses one `.prettierignore` at a time, and a project with more than one puts the line in
+  each. A parent folder outside the project that is opened in VS Code and has a `.prettierignore` of its own is left out
+  as too rare to describe. F6 is fixed by saying that the `@` lines can be joined, with the widths in the trials. The
+  status stays `draft`
 
 ## Amendments
