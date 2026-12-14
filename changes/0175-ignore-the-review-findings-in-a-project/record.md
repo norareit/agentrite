@@ -15,5 +15,9 @@ timestamp: 2026-12-14T11:19:32Z
   reconsidered the approach. The human now chose a committed `.gitignore` inside `.reviews/`, written by `init` and
   `refresh` as a file of the kit, over the line in the project's `.gitignore` they had chosen first. The spec records
   that line, `npx agentrite log` writing the file and the role writing it as rejected. The status stays `draft`
+- 2026-12-14T11:54:36Z [OpenCode, openai/gpt-6.2-sol] as the spec-reviewer, Reviewed the spec and record fully at
+  `8a4dada535f66eb027bfb636785cfe5bccc3e241`. Findings F1 to F3 are in
+  `.reviews/0175-ignore-the-review-findings-in-a-project/spec-review-2026-12-14T115349Z-openai-gpt-6-2-sol.md`. Did not
+  independently verify the report against the project where it was observed.
 
 ## Amendments
