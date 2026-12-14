@@ -23,7 +23,7 @@ The fix then adds the stop at the end of the function, after `unexport_secrets`:
 
 ```sh
 case "$status" in
-  129 | 130 | 143) ! container_running || docker stop -t 30 "$container_name" >/dev/null || true ;;
+  129 | 130 | 143) ! container_running || docker stop --signal SIGTERM -t 30 "$container_name" >/dev/null || true ;;
 esac
 ```
 
@@ -110,14 +110,17 @@ says that the wrapper made the name up. The limits on connecting stay.
 - [x] Extend `fakeHost` with `outlivedRun`, `stop`, `stopScript`, the `<run>` in `dockerCalls` and `dockerCallsAsMade`
   (R6)
 - [x] Add the regression test, for a unit run, `--in-place` and `--workdir`, each with `SIGINT`, `SIGTERM`, `SIGHUP`,
-  and `SIGINT` to a wrapper started with it ignored, as by `bash -c "trap '' INT; exec ..."`. Start the wrapper in a
-  process group of its own with `spawn` and `detached: true`, wait for `runningContainer`, signal the group, and assert
-  the exit status 130, or 129 for `SIGHUP`, that `runningContainer` is gone when the wrapper has ended, and that the
-  last call is `docker stop -t 30` with the name of the `run` call. For the unit run, the `stopScript` commits in the
-  clone, and the test asserts that this commit is on the host's branch and the clone is gone, which shows that the
-  wrapper waited for the stop (R1, R2, R3, R4, R6, R8)
-- [x] Add a test that the work of a signalled unit run waits at `sandbox/<branch>` when the host's branch moved
-  meanwhile, and one that a `stopScript` which leaves a file that is not committed has the clone kept and named (R2)
+  `SIGINT` to a wrapper started with it ignored, as by `bash -c "trap '' INT; exec ..."`, and `SIGTERM` with a Compose
+  that gives 143. Start the wrapper in a process group of its own with `spawn` and `detached: true`, wait for
+  `runningContainer` with a deadline, signal the group, and assert the exit status 130, 129 for `SIGHUP` or 143, that
+  `runningContainer` is gone when the wrapper's process exits, and that the last call is
+  `docker stop --signal SIGTERM -t 30` with the name of the `run` call (R1, R3, R4, R6, R8)
+- [x] Add three tests of a signalled unit run: that a commit its `stopScript` makes in the clone is on the host's branch
+  and the clone is gone, which shows that the wrapper waited for the stop, that the work waits at `sandbox/<branch>`
+  when the host's branch moved meanwhile, and that a `stopScript` which leaves a file that is not committed has the
+  clone kept and named (R2)
+- [x] Add a test, for the three ways to run and `SIGINT`, `SIGTERM` and `SIGHUP`, that a signal which reaches the wrapper
+  before the run, sent by a `DEBUG` trap that `BASH_ENV` sets, ends it and starts no run (R1, R8)
 - [x] Add tests for a unit run and for `--in-place` that pass before and after the fix: a run whose container goes on
   after `docker compose run` gave 0, as after a detach, makes no `stop` call and exits with 0, a command that exits with
   130 and leaves no container makes no `stop` call and exits with 130, and a command of `--in-place` that exits with 7
@@ -137,7 +140,7 @@ says that the wrapper made the name up. The limits on connecting stay.
 ## Verification
 
 - [x] `bash -n container/sandbox.sh`
-- [x] At the commit of the tests, `node --test tests/*.test.mjs` fails only in the regression tests, the two tests of
+- [x] At the commit of the tests, `node --test tests/*.test.mjs` fails only in the regression tests, the tests of
   R2, the test of the two names and the tests whose assertions got the name
 - [x] `npm test` passes after the fix, with the tests that need Docker skipped in the sandbox
 - [x] `grep -n "unit_container_running\|process_mounts" container/sandbox.sh` finds nothing

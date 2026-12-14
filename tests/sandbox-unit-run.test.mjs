@@ -1234,10 +1234,12 @@ test('the wrapper sees the container out and lands its work when it is interrupt
 // A run without a terminal is ended by a signal to the process group of the wrapper. `docker compose run` then ends at
 // once and leaves the container running, which the stand-in does with `outlivedRun`. The wrapper is started in a group
 // of its own, with `trap` in front of it when `ignoringInt` is true, as a script starts a command in the background,
-// and the group gets `signal` once the run is under way. Resolves to the wrapper's status and what it printed to
-// standard error.
-async function signalled(testContext, host, args, signal, ignoringInt = false) {
-  writeFileSync(host.outlivedRun, '');
+// and the group gets `signal` once the run is under way. `onTerm` is the status Compose gives for SIGTERM, when it is
+// not 130. Resolves to the wrapper's status, what it printed to standard error, and whether the container was still
+// running when the wrapper's process exited, which is asked then and not once its output has closed, since a process
+// the wrapper leaves behind holds that open.
+async function signalled(testContext, host, args, signal, { ignoringInt = false, onTerm = '' } = {}) {
+  writeFileSync(host.outlivedRun, `${onTerm}`);
   const wrapper = [join(host.container, 'sandbox.sh'), host.root, ...args];
   const ignoring = ['bash', '-c', `trap '' INT; exec "$@"`, 'bash'];
   const [command, ...commandArguments] = ignoringInt ? [...ignoring, ...wrapper] : wrapper;
@@ -1248,12 +1250,17 @@ async function signalled(testContext, host, args, signal, ignoringInt = false) {
   });
   let stderr = '';
   child.stderr.setEncoding('utf-8').on('data', (chunk) => (stderr += chunk));
-  const closed = new Promise((resolve) => child.on('close', (status) => resolve({ status, stderr })));
+  let runningAtExit;
+  child.on('exit', () => (runningAtExit = existsSync(host.runningContainer)));
+  const closed = new Promise((resolve) => child.on('close', (status) => resolve({ status, stderr, runningAtExit })));
   testContext.after(() => {
     if (child.exitCode === null && child.signalCode === null) process.kill(-child.pid, 'SIGKILL');
   });
+  const deadline = Date.now() + 30000;
   while (!existsSync(host.runningContainer)) {
-    assert.equal(child.exitCode, null, `the wrapper ended before the run was under way: ${stderr}`);
+    const ended = child.exitCode ?? child.signalCode;
+    assert.equal(ended, null, `the wrapper ended with ${ended} before the run was under way: ${stderr}`);
+    assert.ok(Date.now() < deadline, `the run did not get under way: ${stderr}`);
     await setTimeout(20);
   }
   process.kill(-child.pid, signal);
@@ -1271,24 +1278,50 @@ const waysToRun = [
   ['a run with --workdir', ({ base }) => ['--workdir', base, 'echo', 'hi']],
 ];
 const signals = [
-  ['SIGINT', 130, false],
-  ['SIGTERM', 130, false],
-  ['SIGHUP', 129, false],
-  ['SIGINT', 130, true],
+  ['SIGINT', 130, {}, ''],
+  ['SIGTERM', 130, {}, ''],
+  ['SIGHUP', 129, {}, ''],
+  ['SIGINT', 130, { ignoringInt: true }, ', started with it ignored,'],
+  ['SIGTERM', 143, { onTerm: 143 }, ', of a Compose that gives 143,'],
 ];
 
 for (const [way, argumentsOf] of waysToRun) {
-  for (const [signal, status, ignoringInt] of signals) {
-    const started = ignoringInt ? ', started with it ignored,' : '';
-    test(`the wrapper of ${way}${started} stops the container that ${signal} left running`, async (testContext) => {
+  for (const [signal, status, options, of] of signals) {
+    test(`the wrapper of ${way}${of} stops the container that ${signal} left running`, async (testContext) => {
       const host = setUp(testContext);
+      // A stop that takes a moment, so that a wrapper that does not wait for it is gone while the container runs.
+      writeFileSync(host.stopScript, `node -e 'setTimeout(() => {}, 300)'\n`);
 
-      const result = await signalled(testContext, host, argumentsOf(host), signal, ignoringInt);
+      const result = await signalled(testContext, host, argumentsOf(host), signal, options);
 
       assert.equal(result.status, status, result.stderr);
-      assert.equal(existsSync(host.runningContainer), false, result.stderr);
-      assert.ok(host.dockerCalls().at(-1).includes(' docker stop -t 30 '), host.dockerCalls().join('\n'));
-      assert.ok(host.dockerCallsAsMade().at(-1).endsWith(` docker stop -t 30 ${runName(host)}`));
+      assert.equal(result.runningAtExit, false, result.stderr);
+      const stop = ` docker stop --signal SIGTERM -t 30 ${runName(host)}`;
+      assert.ok(host.dockerCallsAsMade().at(-1).endsWith(stop), host.dockerCallsAsMade().join('\n'));
+    });
+  }
+}
+
+// A signal that arrives before `docker compose run` is there to get it. A DEBUG trap of bash, set in the wrapper alone,
+// sends it as the wrapper comes to export the secrets, the last thing it does before it sets its own trap.
+for (const [way, argumentsOf] of waysToRun) {
+  for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) {
+    test(`the wrapper of ${way} starts nothing after a ${signal} that reaches it before the run`, (testContext) => {
+      const host = setUp(testContext);
+      const environmentFile = join(host.base, 'signal-before-run');
+      writeFileSync(
+        environmentFile,
+        'if [[ "$0" == */sandbox.sh ]]; then\n' +
+          `  set -T\n  trap '[ "$BASH_COMMAND" != export_secrets ] || kill -${signal.slice(3)} $$' DEBUG\nfi\n`,
+      );
+
+      const result = host.run(argumentsOf(host), { BASH_ENV: environmentFile });
+
+      assert.equal(result.signal, signal, result.stderr);
+      assert.deepEqual(
+        host.dockerCalls().filter((call) => call.includes(' run --rm ')),
+        [],
+      );
     });
   }
 }
@@ -1324,11 +1357,11 @@ test("the wrapper keeps sandbox/<branch> of a signalled unit run when the host's
   assert.ok(result.stderr.includes(`git merge sandbox/${branch}`), result.stderr);
 });
 
-test('the wrapper keeps and names the clone of a signalled unit run that holds what the host lacks', async (t) => {
-  const host = setUp(t);
+test('the wrapper keeps and names the clone of a signalled unit run with work the host lacks', async (testContext) => {
+  const host = setUp(testContext);
   atStop(host, 'echo new > new.txt');
 
-  const result = await signalled(t, host, [branch, 'echo', 'hi'], 'SIGHUP');
+  const result = await signalled(testContext, host, [branch, 'echo', 'hi'], 'SIGHUP');
 
   assert.equal(result.status, 129, result.stderr);
   assert.equal(existsSync(join(host.clone, 'new.txt')), true);
@@ -1379,7 +1412,8 @@ test('two runs with --in-place that go on at the same time name their containers
   host.agent(
     `: > "${started}/$$"\n` +
       `for attempt in {1..200}; do\n` +
-      `  runs=("${started}"/*)\n  [ "\${#runs[@]}" -lt 2 ] || exit 0\n  read -r -t 0.05 <> <(:) || true\ndone\nexit 1`,
+      `  runs=("${started}"/*)\n  [ "\${#runs[@]}" -lt 2 ] || exit 0\n` +
+      `  node -e 'setTimeout(() => {}, 50)'\ndone\nexit 1`,
   );
   const inPlace = () =>
     new Promise((resolve) =>

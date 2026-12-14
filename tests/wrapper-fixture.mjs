@@ -456,9 +456,11 @@ esac`,
 // The `docker compose run` of a run without a terminal, under way: its container is running under the name written into
 // the file it is given, and on a signal it ends at once with the status Compose gives and leaves the container there.
 // Node and not bash, because it has to notice a SIGINT that was ignored when it started, as Compose does. It ends by
-// itself after a while, so that a test that fails leaves no process.
+// itself after a while, so that a test that fails leaves no process. The second file it is given holds the status for
+// SIGTERM of a Compose that does not give 130, or nothing.
 const outlivedRunScript = `
-for (const [signal, status] of [['SIGINT', 130], ['SIGTERM', 130], ['SIGHUP', 129]]) {
+const onTerm = Number(require('fs').readFileSync(process.argv[3], 'utf-8')) || 130;
+for (const [signal, status] of [['SIGINT', 130], ['SIGTERM', onTerm], ['SIGHUP', 129]]) {
   process.on(signal, () => process.exit(status));
 }
 require('fs').writeFileSync(process.argv[2], '0123456789ab\\n');
@@ -492,8 +494,9 @@ setTimeout(() => process.exit(0), 20000);
 //   the status of the command Docker ran in the container. A `run` is recorded and then plays the agent when the file
 //   `agentScript` is there: it runs that file with `bash` in the directory the call mounts at `/work`, and exits with
 //   its status. When the file `outlivedRun` is there, the `run` then stays, as `outlivedRunScript` says, for a signal
-//   that ends it and leaves its container running. A `stop` is recorded, runs the file `stopScript` with `bash` when
-//   that is there, which stands for what the command does before it ends, and then removes `runningContainer`
+//   that ends it and leaves its container running, a `SIGTERM` with the status the file holds when it holds one. A
+//   `stop` is recorded, runs the file `stopScript` with `bash` when that is there, which stands for what the command
+//   does before it ends, and then removes `runningContainer`
 //
 //   `dockerCalls` gives `<run>` in place of what sets apart the name of one run in place from that of another, and
 //   `dockerCallsAsMade` gives the calls as they were made
@@ -567,7 +570,7 @@ if [[ " $* " == *" run "* ]]; then
     [ -f "${outlivedRun}" ] || exec bash "${agentScript}"
     bash "${agentScript}" || exit
   fi
-  [ ! -f "${outlivedRun}" ] || exec node "${outlivedRunProgram}" "${runningContainer}"
+  [ ! -f "${outlivedRun}" ] || exec node "${outlivedRunProgram}" "${runningContainer}" "${outlivedRun}"
 fi`,
   );
 
