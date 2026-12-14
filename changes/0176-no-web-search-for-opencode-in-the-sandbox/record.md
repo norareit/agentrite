@@ -66,5 +66,9 @@ timestamp: 2026-12-14T13:47:35Z
   in `.reviews/0176-no-web-search-for-opencode-in-the-sandbox/review-2026-12-14T142316Z-openai-gpt-6-2-sol.md`.
   `npm test` passed with 3193 passed, 0 failed and 38 skipped. Did not verify older OpenCode releases or a fresh Docker
   sandbox.
+- 2026-12-14T14:24:08Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, accepted `C1` by the definition of
+  the orchestrator, and fixed it: the comment of `tests/opencode-configuration.test.mjs` now says the key keeps web
+  search off from OpenCode 2.0.29 on and that the test guards the key alone. The new test file passes, 2 of 2, on the
+  commit that fixes it. The full suite was not rerun, since only a comment changed
 
 ## Amendments
