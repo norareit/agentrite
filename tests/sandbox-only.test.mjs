@@ -447,8 +447,10 @@ test('--in-place and --workdir run as they do in a project with the process', (t
   assert.equal(host.run(['--workdir', other, 'echo', 'hi']).status, 0);
 
   assert.deepEqual(host.dockerCalls(), [
-    `${host.compose} run --rm ${host.harnessFlags}--volume ${host.root}:/work ${host.runMounts}sandbox echo hi`,
-    `${host.compose} run --rm ${host.harnessFlags}--volume ${other}:/work ${host.runMounts}sandbox echo hi`,
+    `${host.compose} run --rm --name project-sandbox-run-<run> ` +
+      `${host.harnessFlags}--volume ${host.root}:/work ${host.runMounts}sandbox echo hi`,
+    `${host.compose} run --rm --name project-sandbox-run-<run> ` +
+      `${host.harnessFlags}--volume ${other}:/work ${host.runMounts}sandbox echo hi`,
   ]);
 });
 

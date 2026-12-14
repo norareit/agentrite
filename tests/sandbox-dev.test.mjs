@@ -95,7 +95,7 @@ test("the shim runs the checkout's own wrapper, and builds before it runs althou
   assert.equal(result.status, 0, result.stderr);
   assert.deepEqual(dockerCalls(), [
     `${prefix} build`,
-    `${prefix} run --rm ${updateEnvironment()}--volume ${root}:/work ${logs}sandbox`,
+    `${prefix} run --rm --name project-sandbox-run-<run> ${updateEnvironment()}--volume ${root}:/work ${logs}sandbox`,
   ]);
 });
 
@@ -106,7 +106,7 @@ test('the shim sets the dev name over one the caller had set', (testContext) => 
   assert.equal(result.status, 0, result.stderr);
   assert.deepEqual(dockerCalls(), [
     `${prefix} build`,
-    `${prefix} run --rm ${updateEnvironment()}--volume ${root}:/work ${logs}sandbox`,
+    `${prefix} run --rm --name project-sandbox-run-<run> ${updateEnvironment()}--volume ${root}:/work ${logs}sandbox`,
   ]);
 });
 
@@ -120,7 +120,8 @@ test("the shim passes the wrapper's options and the command on", (testContext) =
   assert.equal(result.status, 0, result.stderr);
   assert.deepEqual(dockerCalls(), [
     `${prefix} build`,
-    `${prefix} run --rm ${updateEnvironment()}--volume ${workdir}:/work --volume ${mounted}:/mnt/mounted:ro ` +
+    `${prefix} run --rm --name project-sandbox-run-<run> ` +
+      `${updateEnvironment()}--volume ${workdir}:/work --volume ${mounted}:/mnt/mounted:ro ` +
       `${logs}sandbox echo hi`,
   ]);
 });
@@ -135,7 +136,8 @@ test("the shim with \"bell\": true has the checkout's wrapper mount the bell and
   const [updates, logMountsOnly] = [updateMounts(container), logs.slice(updateMounts(container).length)];
   assert.deepEqual(dockerCalls(), [
     `${prefix} build`,
-    `${prefix} run --rm ${updateEnvironment()}${bellEnvironment()}--volume ${root}:/work ` +
+    `${prefix} run --rm --name project-sandbox-run-<run> ` +
+      `${updateEnvironment()}${bellEnvironment()}--volume ${root}:/work ` +
       `${updates}${bellMounts(container)}${logMountsOnly}sandbox`,
   ]);
 });
@@ -204,7 +206,8 @@ for (const [what, args, command] of [
     assert.equal(result.status, 0, result.stderr);
     assert.deepEqual(dockerCalls(), [
       `${prefix} build`,
-      `${prefix} run --rm ${updateEnvironment()}--volume ${root}:/work ${logs}sandbox ${command}`,
+      `${prefix} run --rm --name project-sandbox-run-<run> ` +
+        `${updateEnvironment()}--volume ${root}:/work ${logs}sandbox ${command}`,
     ]);
   });
 }

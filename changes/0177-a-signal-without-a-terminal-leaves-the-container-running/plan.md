@@ -107,24 +107,24 @@ says that the wrapper made the name up. The limits on connecting stay.
 
 - [x] Rename `unit_container_running` to `container_running` and move the `docker compose run` of the unit run into
   `see_container_out` with `work_mounts`, changing no call the wrapper makes (R1, R8)
-- [ ] Extend `fakeHost` with `outlivedRun`, `stop`, `stopScript`, the `<run>` in `dockerCalls` and `dockerCallsAsMade`
+- [x] Extend `fakeHost` with `outlivedRun`, `stop`, `stopScript`, the `<run>` in `dockerCalls` and `dockerCallsAsMade`
   (R6)
-- [ ] Add the regression test, for a unit run, `--in-place` and `--workdir`, each with `SIGINT`, `SIGTERM`, `SIGHUP`,
+- [x] Add the regression test, for a unit run, `--in-place` and `--workdir`, each with `SIGINT`, `SIGTERM`, `SIGHUP`,
   and `SIGINT` to a wrapper started with it ignored, as by `bash -c "trap '' INT; exec ..."`. Start the wrapper in a
   process group of its own with `spawn` and `detached: true`, wait for `runningContainer`, signal the group, and assert
   the exit status 130, or 129 for `SIGHUP`, that `runningContainer` is gone when the wrapper has ended, and that the
   last call is `docker stop -t 30` with the name of the `run` call. For the unit run, the `stopScript` commits in the
   clone, and the test asserts that this commit is on the host's branch and the clone is gone, which shows that the
   wrapper waited for the stop (R1, R2, R3, R4, R6, R8)
-- [ ] Add a test that the work of a signalled unit run waits at `sandbox/<branch>` when the host's branch moved
+- [x] Add a test that the work of a signalled unit run waits at `sandbox/<branch>` when the host's branch moved
   meanwhile, and one that a `stopScript` which leaves a file that is not committed has the clone kept and named (R2)
-- [ ] Add tests for a unit run and for `--in-place` that pass before and after the fix: a run whose container goes on
+- [x] Add tests for a unit run and for `--in-place` that pass before and after the fix: a run whose container goes on
   after `docker compose run` gave 0, as after a detach, makes no `stop` call and exits with 0, a command that exits with
   130 and leaves no container makes no `stop` call and exits with 130, and a command of `--in-place` that exits with 7
   makes the wrapper exit with 7 (R5, R8)
-- [ ] Add a test that two runs with `--in-place` that go on at the same time give their containers different names, read
+- [x] Add a test that two runs with `--in-place` that go on at the same time give their containers different names, read
   from `dockerCallsAsMade` (R8)
-- [ ] Put `--name project-sandbox-run-<run>` into the exact assertions on runs in place in
+- [x] Put `--name project-sandbox-run-<run>` into the exact assertions on runs in place in
   `tests/sandbox-wrapper.test.mjs`, `tests/sandbox-only.test.mjs` and `tests/sandbox-dev.test.mjs` (R7, R8)
 - [ ] Add the stop to `see_container_out`, for the statuses 129, 130 and 143 of a container that still runs (R1, R2, R3,
   R4, R5)
@@ -146,6 +146,6 @@ says that the wrapper made the name up. The limits on connecting stay.
 ## Commit Points
 
 - [x] The refactoring of `container/sandbox.sh`, on which the whole suite passes
-- [ ] The fixture and all the tests, before the fix
+- [x] The fixture and all the tests, before the fix
 - [ ] The fix, with the comments of `container/sandbox.sh`
 - [ ] `SANDBOX.md`

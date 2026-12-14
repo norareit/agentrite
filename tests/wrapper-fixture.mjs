@@ -453,6 +453,18 @@ esac`,
   };
 }
 
+// The `docker compose run` of a run without a terminal, under way: its container is running under the name written into
+// the file it is given, and on a signal it ends at once with the status Compose gives and leaves the container there.
+// Node and not bash, because it has to notice a SIGINT that was ignored when it started, as Compose does. It ends by
+// itself after a while, so that a test that fails leaves no process.
+const outlivedRunScript = `
+for (const [signal, status] of [['SIGINT', 130], ['SIGTERM', 130], ['SIGHUP', 129]]) {
+  process.on(signal, () => process.exit(status));
+}
+require('fs').writeFileSync(process.argv[2], '0123456789ab\\n');
+setTimeout(() => process.exit(0), 20000);
+`;
+
 // Creates `bin` under `base` and returns what a test needs of it:
 //
 // * the command of each harness of the list, which prints its version of `hostVersions`. A test that wants a harness
@@ -479,7 +491,12 @@ esac`,
 //   recorded, runs nothing, and exits with the status the file `execStatus` holds when that is there, which stands for
 //   the status of the command Docker ran in the container. A `run` is recorded and then plays the agent when the file
 //   `agentScript` is there: it runs that file with `bash` in the directory the call mounts at `/work`, and exits with
-//   its status
+//   its status. When the file `outlivedRun` is there, the `run` then stays, as `outlivedRunScript` says, for a signal
+//   that ends it and leaves its container running. A `stop` is recorded, runs the file `stopScript` with `bash` when
+//   that is there, which stands for what the command does before it ends, and then removes `runningContainer`
+//
+//   `dockerCalls` gives `<run>` in place of what sets apart the name of one run in place from that of another, and
+//   `dockerCallsAsMade` gives the calls as they were made
 // * an `npm` that records each call, which `npmCalls` reads, and answers `view <package> version` for the package of
 //   each harness of npm among the list with the harness's version of `latestVersions`. It prints the content of the
 //   file `npmPrints` instead when that is there, and fails, as the real one does with no registry to reach, when the
@@ -502,6 +519,10 @@ export function fakeHost(base, recorded) {
   const agentScript = join(base, 'agent-script');
   const psFails = join(base, 'ps-fails');
   const execStatus = join(base, 'exec-status');
+  const outlivedRun = join(base, 'outlived-run');
+  const outlivedRunProgram = join(base, 'outlived-run.cjs');
+  const stopScript = join(base, 'stop-script');
+  writeFileSync(outlivedRunProgram, outlivedRunScript);
   const harnessAllowlist = join(base, 'harness-allowlist');
   const modelServerAdmitted = join(base, 'model-server-admitted');
   writeFileSync(projectBuildArgs, '{}');
@@ -531,15 +552,27 @@ if [ "$1" = "exec" ]; then
   exit 0
 fi
 if [[ " $* " == *" build "* ]] && [ -f "${buildFails}" ]; then echo "failed to solve: no network" >&2; exit 17; fi
-if [[ " $* " == *" run "* ]] && [ -f "${agentScript}" ]; then
-  for argument in "$@"; do
-    case "$argument" in *:/work) work="\${argument%:/work}" ;; esac
-  done
-  cd "$work" && exec bash "${agentScript}"
+if [ "$1" = "stop" ]; then
+  [ ! -f "${stopScript}" ] || bash "${stopScript}"
+  rm -f "${runningContainer}"
+  exit 0
+fi
+if [[ " $* " == *" run "* ]]; then
+  if [ -f "${agentScript}" ]; then
+    for argument in "$@"; do
+      case "$argument" in *:/work) work="\${argument%:/work}" ;; esac
+    done
+    cd "$work"
+    # The agent takes the place of this process, so that its parent is the wrapper, unless the run stays after it.
+    [ -f "${outlivedRun}" ] || exec bash "${agentScript}"
+    bash "${agentScript}" || exit
+  fi
+  [ ! -f "${outlivedRun}" ] || exec node "${outlivedRunProgram}" "${runningContainer}"
 fi`,
   );
 
-  const dockerCalls = linesOf(calls);
+  const dockerCallsAsMade = linesOf(calls);
+  const dockerCalls = () => dockerCallsAsMade().map((call) => call.replace(/(--name \S+-run-)\d+-\d+/, '$1<run>'));
   return {
     ...host,
     projectBuildArgs,
@@ -551,9 +584,12 @@ fi`,
     agentScript,
     psFails,
     execStatus,
+    outlivedRun,
+    stopScript,
     harnessAllowlist: () => readFileSync(harnessAllowlist, 'utf-8'),
     modelServerAdmitted: linesOf(modelServerAdmitted),
     dockerCalls,
+    dockerCallsAsMade,
   };
 }
 

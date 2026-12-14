@@ -112,7 +112,8 @@ const runCommand = (
   environment = '',
   names = STANDARD_NAMES,
 ) =>
-  `run --rm ${terminal}${updateEnvironment(names)}${environment}${secretEnvironment(names)}--volume ${mounted}:/work ` +
+  `run --rm --name project-sandbox-run-<run> ${terminal}${updateEnvironment(names)}${environment}` +
+  `${secretEnvironment(names)}--volume ${mounted}:/work ` +
   `${updateMounts(containerOf(root), names)}${mounts}${logMounts(logs, names)}sandbox echo hi`;
 
 // A project with the kit's wrapper installed at `kitPath` under `root`, the kit's readers of agentrite.json and of the
@@ -1334,7 +1335,8 @@ function writeHostOpencode(home, name, text) {
 function opencodeRun(root, container, form, workdir, file, bellMounting = '', bellEnvironmentFlags = '') {
   const mounted = form === '--in-place' ? root : workdir;
   const run =
-    `run --rm ${updateEnvironment()}${bellEnvironmentFlags}${secretEnvironment()}--volume ${mounted}:/work ` +
+    `run --rm --name project-sandbox-run-<run> ${updateEnvironment()}${bellEnvironmentFlags}` +
+    `${secretEnvironment()}--volume ${mounted}:/work ` +
     `${updateMounts(container, ['claude', 'codex'])}${bellMounting}--volume ${file}:${OPENCODE_TARGET}:ro ` +
     `${logMounts(homeLogs(root))}sandbox echo hi`;
   return composeCalls(root, container, hostVersions, run);
@@ -1885,7 +1887,7 @@ test('the run of a project of claude and opencode, with everything a run can be 
       'SANDBOX_HARNESS_DIRECTORIES=.claude/projects .local/share/opencode .local/state/agentrite/.session-trace ' +
       `SANDBOX_AGENTRITE_VERSION=${kitVersion} docker compose ` +
       `--project-directory ${root} -f ${container}/compose.yml -f ${root}/sandbox/compose.project.yml ` +
-      'run --rm --env TERM=xterm-256color ' +
+      'run --rm --name project-sandbox-run-<run> --env TERM=xterm-256color ' +
       '--env DISABLE_AUTOUPDATER=1 --env DISABLE_UPDATES=1 --env OPENCODE_CONFIG=/etc/opencode/opencode.json ' +
       '--env OPENCODE_CONFIG_CONTENT={"plugins":["/etc/agentrite/bell/opencode-plugin"]} ' +
       `--volume ${root}:/work ` +
