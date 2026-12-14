@@ -17,7 +17,8 @@ its first spec review.
 The file:
 
 - R1: The kit has one more file of its own in a project that has the process, `.reviews/.gitignore`. It holds the two
-  lines `*` and `!.gitignore`, so that git ignores everything in `.reviews/` but that file, which the project commits
+  lines `*` and `!.gitignore`, so that git ignores everything in `.reviews/` but that file. The project commits it,
+  unless its own `.gitignore` ignores `.reviews/` already
 - R2: `npx agentrite init` writes it when nothing is at its path, with the sandbox and without it, and otherwise leaves
   what is there. It prints `wrote .reviews/.gitignore` or `skipped .reviews/.gitignore, which exists`
 - R3: `npx agentrite refresh` writes it when it is missing and rewrites it when it holds anything else, with the sandbox
@@ -31,14 +32,17 @@ The documents:
 
 - R6: `COMMANDS.md` says R1 to R4 in its sections of `init` and `refresh`
 - R7: `SETUP.md` names the file among those `init` writes, as one that is committed and not edited. "Updating a project
-  to a newer kit" names it among those `refresh` writes, and says that it is committed with the wrappers
+  to a newer kit" names it among those `refresh` writes, and says that it is committed with the wrappers, and that in a
+  project whose own `.gitignore` ignores `.reviews/` git does not show it and there is nothing to commit
 - R8: No instruction file changes. `process.md` and the role files already call `.reviews/` ignored
 
 ## Decisions
 
 - **Supported usage.** A developer runs `init` or `refresh` at the root of a project that uses the process, on the host
   or in the sandbox, whether or not the project is the root of its git repository, and commits what the command wrote.
-  `.reviews` is missing or a directory there. The unit keeps findings from being committed by accident. It does not keep
+  `.reviews` is missing or a directory there, and holds no `.gitignore` that the project wrote itself: `init` leaves
+  such a file as it is, whatever its rules, and `refresh` is what replaces it with the kit's. The unit keeps findings
+  from being committed by accident. It does not keep
   them from someone who adds them with `git add --force` or who changes the file
 - **The kit writes a file of its own inside `.reviews/`.** The human chose this, in place of a line in the project's
   `.gitignore`, which they had chosen first. `init` is what sets a project up, and `refresh` already writes the kit's
@@ -46,14 +50,16 @@ The documents:
   of a project
 - **The file is committed, unlike the one in `.orchestrator`.** That one holds `*` alone and so ignores itself, which
   works because each run of the orchestrator writes it. A role can save findings in a session where none of the kit's
-  code ran before, so
-  the file has to be in every clone already, and `!.gitignore` lets git track it
+  code ran before, so the file has to be in every clone already, and `!.gitignore` lets git track it
 - **Rejected: a line in the project's `.gitignore`.** It needs an exception to the rule that `refresh` leaves the
   project's files alone, and rules on which spellings of the line count and on a file that cannot be amended
 - **Rejected: `npx agentrite log` writes the file.** It runs after each review that has an entry, but the file has
   nothing to do with logging, and a security audit logs nothing
 - **Rejected: the role that saves the findings writes the file.** It adds words to what every session loads and
   exceptions to the role files that forbid any other new file, and it holds only as long as each agent follows it
+- **Limitation: a branch cut before the file was committed does not have it.** On such a branch git shows the findings
+  that are in the working tree as untracked, and a `git add -A` stages them. Merging the default branch into it, or
+  running `refresh` on it, gives it the file. A line in the project's `.gitignore` would have the same gap
 - **Limitation: the sandbox while only one side has the file.** A unit run mounts the host's `.reviews` over that of the
   clone. When the host's checkout has the file and the unit's branch was cut before it was committed, git in the sandbox
   shows it as untracked. The other way around it shows it as deleted. Both end once both branches hold the file

@@ -19,5 +19,9 @@ timestamp: 2026-12-14T11:19:32Z
   `8a4dada535f66eb027bfb636785cfe5bccc3e241`. Findings F1 to F3 are in
   `.reviews/0175-ignore-the-review-findings-in-a-project/spec-review-2026-12-14T115349Z-openai-gpt-6-2-sol.md`. Did not
   independently verify the report against the project where it was observed.
+- 2026-12-14T12:03:34Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, revised the spec after the spec review
+  at `8a4dada5`, as the human decided on its findings. F1 is recorded as a limitation, on branches cut before the file
+  was committed. F2 is recorded as outside the supported usage, a `.gitignore` in `.reviews/` that the project wrote
+  itself. F3 is fixed in R1 and R7. The status stays `draft`
 
 ## Amendments
