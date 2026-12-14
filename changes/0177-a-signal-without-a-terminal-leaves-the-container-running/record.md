@@ -65,5 +65,10 @@ timestamp: 2026-12-14T22:05:54Z
   `C3`. The findings are in
   `.reviews/0177-a-signal-without-a-terminal-leaves-the-container-running/review-2026-12-14T235024Z-openai-gpt-6.2-sol.md`.
   Did not verify real Docker shutdown, terminal behavior or the forced-stop timeout.
+- 2026-12-14T23:51:31Z [OpenCode, openai/gpt-6.3-astra] as the reviewer, reviewed the unit at `cd28360d` for merging as
+  a full review. Returned `S1`, `S2`, `C1`, `C2` and `C3`. The findings are in
+  `.reviews/0177-a-signal-without-a-terminal-leaves-the-container-running/`, file
+  `review-2026-12-14T235033Z-openai-gpt-6.3-astra.md`. Reproduced the 222 failures at `b55b90b2`. Could not repeat the
+  external report, the planner’s trial or live Docker and harness trials.
 
 ## Amendments
