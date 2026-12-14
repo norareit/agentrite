@@ -132,15 +132,15 @@ The documents:
     - Git on the host refuses to overwrite `.reviews/.gitignore`, at a checkout, a merge or the wrapper's fast-forward:
       the run left it there untracked. Remove that file on the host, then check the branch out, or run the
       `git merge sandbox/<branch>` the wrapper names, which writes it again
-- [ ] Check that `git diff` against the default branch names no `process.md`, `standards.md`, `AGENTS.md`, role file,
+- [x] Check that `git diff` against the default branch names no `process.md`, `standards.md`, `AGENTS.md`, role file,
   template or `CLAUDE.md` (R8)
 
 ## Verification
 
-- [ ] `npm test` passes
-- [ ] `npm run check-changes` exits 0
-- [ ] `npx agentrite wrap --check` finds nothing in the Markdown files the unit changes
-- [ ] In a new git repository with a `package.json` and the working tree linked at `node_modules/agentrite`,
+- [x] `npm test` passes
+- [x] `npm run check-changes` exits 0
+- [x] `npx agentrite wrap --check` finds nothing in the Markdown files the unit changes
+- [x] In a new git repository with a `package.json` and the working tree linked at `node_modules/agentrite`,
   `init claude` and then `refresh` print `wrote .reviews/.gitignore` and `up to date .reviews/.gitignore`, and a file
   saved under `.reviews/` is not in `git status`
 
