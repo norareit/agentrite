@@ -40,5 +40,11 @@ timestamp: 2026-12-14T11:19:32Z
   `in-progress`
 - 2026-12-14T12:38:09Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, added to the plan two tests of
   `tests/agentrite-refresh.test.mjs` that write out the lines of `refresh`, which failed once the file was added to them
+- 2026-12-14T12:42:10Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, finished the plan. On `d77a923c`,
+  `npm test` reports 3229 tests, 3191 passed, 0 failed and 38 skipped, `npm run check-changes` exits 0, and `git diff`
+  from `5124a546` names no instruction file. Before the code, the new and changed tests failed at `7a71bd1a` with 17
+  failures, and at `348d75cd` with `scripts/agentrite.mjs` as before it `tests/agentrite-refresh.test.mjs` failed 10
+  tests. In a new repository, `init claude` wrote the file, `refresh` found it up to date, and git showed no saved
+  review. The three recoveries of the new entry of `SANDBOX.md` follow the plan and were not run
 
 ## Amendments
