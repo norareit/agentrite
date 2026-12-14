@@ -187,7 +187,9 @@ test('refreshing what a refresh returned changes nothing', () => {
 const script = join(import.meta.dirname, '..', 'scripts', 'agentrite.mjs');
 const WRAPPERS = plannedFiles(['claude', 'opencode'], KIT_ROLES);
 const LIST = '.agentrite/instructions.md';
-const KIT_OWNED = [...WRAPPERS.map((file) => file.path), LIST, 'sandbox.sh'];
+const REVIEWS_IGNORE = '.reviews/.gitignore';
+const REVIEWS_IGNORE_CONTENT = '*\n!.gitignore\n';
+const KIT_OWNED = [...WRAPPERS.map((file) => file.path), LIST, REVIEWS_IGNORE, 'sandbox.sh'];
 // An AGENTS.md that names the list, of which refresh says nothing.
 const AGENTS_NAMING_LIST = `# Development Guidelines\n\nRead the files ${LIST} names.\n`;
 // The files init writes or amends that refresh must never touch.
@@ -198,6 +200,7 @@ const PROJECT_OWNED = {
   'package.json': '{\n  "name": "my-app"\n}\n',
   '.dockerignore': 'node_modules\n',
   'opencode.json': '{}\n',
+  '.gitignore': 'node_modules\n',
 };
 
 function project(testContext) {
@@ -252,7 +255,7 @@ function withNoRepository(notices) {
   return `${notices === '' ? '' : `${notices}\n`}${NO_REPOSITORY}\n`;
 }
 
-// A project whose ten files are all out of date: the wrappers name the old package, one pins a model, the shim is
+// A project whose eleven files are all out of date: the wrappers name the old package, one pins a model, the shim is
 // another script that is not executable, and the list is another text.
 function staleProject(testContext) {
   const made = project(testContext);
@@ -264,6 +267,7 @@ function staleProject(testContext) {
   made.write('sandbox.sh', '#!/usr/bin/env bash\nexec something-else "$@"\n');
   chmodSync(join(made.base, 'sandbox.sh'), 0o644);
   made.write(LIST, '# An old list\n');
+  made.write(REVIEWS_IGNORE, '*\n');
   return { ...made, pinnedPath };
 }
 
@@ -323,7 +327,7 @@ test('a second run reports every file as up to date and writes none', (testConte
   assert.doesNotMatch(result.stdout, /^(wrote|refreshed) /m);
 });
 
-test('a project with none of the files gets all ten, listed as written', (testContext) => {
+test('a project with none of the files gets all eleven, listed as written', (testContext) => {
   const { base, refresh, read } = project(testContext);
 
   const result = refresh(['claude', 'opencode']);
@@ -400,6 +404,7 @@ test(
       'wrote .opencode/agents/review-merger.md',
       'wrote .opencode/agents/spec-reviewer.md',
       `wrote ${LIST}`,
+      `wrote ${REVIEWS_IGNORE}`,
       'up to date sandbox.sh',
     ]);
     for (const file of WRAPPERS) {
@@ -682,7 +687,7 @@ test(
       assert.equal(read(file.path), expected, file.path);
       assert.match(result.stdout, line('refreshed', file.path));
     }
-    assert.deepEqual(linesOf(result), [...WRAPPER_PATHS, LIST].map((path) => `refreshed ${path}`));
+    assert.deepEqual(linesOf(result), [...WRAPPER_PATHS, LIST, REVIEWS_IGNORE].map((path) => `refreshed ${path}`));
     assert.doesNotMatch(result.stdout, /sandbox\.sh/);
     assert.equal(read('sandbox.sh'), shimBefore);
   },
@@ -961,26 +966,56 @@ test('refresh writes the list, refreshes one that differs, and finds one that is
   assert.equal(read(LIST), instructionsList(KIT_SETTINGS));
 });
 
-test('a directory or a link at the path of the list is left, named, and the other files are written', (testContext) => {
-  for (const make of [
-    (base) => mkdirSync(join(base, LIST), { recursive: true }),
-    (base) => {
-      mkdirSync(join(base, '.agentrite'));
-      symlinkSync('/no/such/target', join(base, LIST));
-    },
-  ]) {
-    const { base, refresh } = project(testContext);
-    make(base);
+test(
+  'a directory or a link at the path of the list or of .reviews/.gitignore is left, named, and the rest is written',
+  (testContext) => {
+    for (const left of [LIST, REVIEWS_IGNORE]) {
+      for (const make of [(path) => mkdirSync(path), (path) => symlinkSync('/no/such/target', path)]) {
+        const { base, refresh } = project(testContext);
+        mkdirSync(dirname(join(base, left)));
+        make(join(base, left));
 
-    const result = refresh(['claude', 'opencode']);
+        const result = refresh(['claude', 'opencode']);
 
-    assert.equal(result.status, 1);
-    assert.equal(result.stderr, `agentrite: left ${LIST}, which is not a regular file\n`);
-    assert.deepEqual(
-      linesOf(result),
-      KIT_OWNED.filter((path) => path !== LIST).map((path) => `wrote ${path}`),
-    );
+        assert.equal(result.status, 1);
+        assert.equal(result.stderr, `agentrite: left ${left}, which is not a regular file\n`);
+        assert.deepEqual(
+          linesOf(result),
+          KIT_OWNED.filter((path) => path !== left).map((path) => `wrote ${path}`),
+        );
+      }
+    }
+  },
+);
+
+// Unit 0175
+test('refresh writes .reviews/.gitignore and rewrites a changed one, with the sandbox and without it', (testContext) => {
+  for (const sandbox of [true, false]) {
+    const { refresh, read, write } = project(testContext);
+    const run = (word) => {
+      const result = refresh(['claude'], sandbox);
+      assert.equal(result.status, 0, result.stderr);
+      assert.match(result.stdout, line(word, REVIEWS_IGNORE), `sandbox ${sandbox}`);
+      assert.equal(read(REVIEWS_IGNORE), REVIEWS_IGNORE_CONTENT, `${word}, sandbox ${sandbox}`);
+    };
+
+    run('wrote');
+    run('up to date');
+    write(REVIEWS_IGNORE, '*\n');
+    run('refreshed');
   }
+});
+
+test('refresh neither reads nor writes a directory at the path of the project .gitignore', (testContext) => {
+  const expected = project(testContext).refresh(['claude']);
+
+  const made = project(testContext);
+  mkdirSync(join(made.base, '.gitignore'));
+  const result = made.refresh(['claude']);
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.stderr, '');
+  assert.equal(result.stdout, expected.stdout);
 });
 
 // R9, R13
@@ -1541,6 +1576,7 @@ test('refresh in a sandbox-only project writes the sandbox-only shim alone, and 
   assert.notEqual(statSync(join(base, 'sandbox.sh')).mode & 0o100, 0);
   assert.equal(exists(join(base, HOOK)), false);
   assert.equal(exists(join(base, LIST)), false);
+  assert.equal(exists(join(base, '.reviews')), false);
   assert.equal(exists(join(base, '.claude')), false);
   assert.equal(exists(join(base, '.opencode')), false);
 
@@ -1559,6 +1595,7 @@ test(
     for (const file of WRAPPERS) write(file.path, 'an old wrapper\n');
     write('.claude/agents/gone.md', rendered('claude', 'planner'));
     write(LIST, '# An old list\n');
+    write(REVIEWS_IGNORE, 'ours\n');
     write(HOOK, `#!/bin/sh\n# ${HOOK_MARK}\necho old\n`);
     // Role files that hold no description, which readRoles refuses, so that a role that is read shows.
     for (const name of ['specifier', 'planner', 'implementer', 'reviewer']) {

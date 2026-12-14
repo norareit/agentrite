@@ -138,6 +138,7 @@ test('a project with the wrappers, the sandbox and no agentrite.json gets one in
   assert.deepEqual(linesOf(refreshed), [
     ...wrappers,
     `wrote ${LIST}`,
+    'wrote .reviews/.gitignore',
     'up to date sandbox.sh',
     'wrote .git/hooks/commit-msg',
     'wrote .git/hooks/pre-commit',
@@ -183,7 +184,11 @@ test(
     assert.equal(refreshed.status, 0, refreshed.stderr);
     const wrappers = plannedFiles(['opencode'], KIT_ROLES).map((file) => file.path);
     assert.equal(wrappers.length, 6);
-    assert.deepEqual(linesOf(refreshed), [...wrappers.map((path) => `up to date ${path}`), `wrote ${LIST}`]);
+    assert.deepEqual(linesOf(refreshed), [
+      ...wrappers.map((path) => `up to date ${path}`),
+      `wrote ${LIST}`,
+      'wrote .reviews/.gitignore',
+    ]);
     assert.equal(existsSync(join(root, 'sandbox.sh')), false);
     assert.equal(existsSync(join(root, '.claude')), false);
   },

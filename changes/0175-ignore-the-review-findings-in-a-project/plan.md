@@ -67,32 +67,32 @@ The shared list, with no change of behavior:
 
 The tests:
 
-- [ ] In `tests/agentrite-init.test.mjs`, test that `init` writes `.reviews/.gitignore` with exactly `*\n!.gitignore\n`
+- [x] In `tests/agentrite-init.test.mjs`, test that `init` writes `.reviews/.gitignore` with exactly `*\n!.gitignore\n`
   and prints `wrote .reviews/.gitignore`, with the sandbox and with `--no-sandbox` (R1, R2)
-- [ ] There, test that `init` leaves a file, a directory and a dangling link at the path as they are, prints
+- [x] There, test that `init` leaves a file, a directory and a dangling link at the path as they are, prints
   `skipped .reviews/.gitignore, which exists` and exits 0 (R2)
-- [ ] There, test what git does with it: after `init`, with a file saved at `.reviews/0001-a-unit/review.md`,
+- [x] There, test what git does with it: after `init`, with a file saved at `.reviews/0001-a-unit/review.md`,
   `git status --porcelain --untracked-files=all` names `.reviews/.gitignore` and nothing else under `.reviews/`, and
   `git add .` stages only that file there. Do so for a project at the root of its repository and for one in a
   subdirectory (R1)
-- [ ] There, add `.reviews` to the paths and the output that `assertNoProcessFiles` refuses, so that the tests of a
+- [x] There, add `.reviews` to the paths and the output that `assertNoProcessFiles` refuses, so that the tests of a
   sandbox-only `init` cover it (R4)
-- [ ] In `tests/agentrite-refresh.test.mjs`, test that `refresh` prints `wrote`, then `up to date`, then `refreshed`
+- [x] In `tests/agentrite-refresh.test.mjs`, test that `refresh` prints `wrote`, then `up to date`, then `refreshed`
   after the content was changed, and leaves the kit's content each time, with the sandbox and without it (R3)
-- [ ] There, test that a directory and a dangling link at the path are left and named on standard error as
+- [x] There, test that a directory and a dangling link at the path are left and named on standard error as
   `agentrite: left .reviews/.gitignore, which is not a regular file`, that the other files are written and that the exit
   status is 1. Extend the test that does this for the list to both paths rather than copying it (R3)
-- [ ] There, in the tests of a sandbox-only `refresh`, assert that no `.reviews` is made, and that a
+- [x] There, in the tests of a sandbox-only `refresh`, assert that no `.reviews` is made, and that a
   `.reviews/.gitignore` of another content is left and not named (R4)
-- [ ] In both files, test that the project's own `.gitignore` is neither read nor written: one with content is byte for
+- [x] In both files, test that the project's own `.gitignore` is neither read nor written: one with content is byte for
   byte the same after the command, by an entry in `PROJECT_OWNED` for `refresh`, none is made where there was none, and
   with a directory at its path the command exits 0 and prints the same lines (R5)
-- [ ] Add the file to what the existing tests pin: `KIT_OWNED` and `staleProject` in `tests/agentrite-refresh.test.mjs`,
+- [x] Add the file to what the existing tests pin: `KIT_OWNED` and `staleProject` in `tests/agentrite-refresh.test.mjs`,
   with the lists its tests write out, the two tests of the order of the list in `tests/agentrite-init.test.mjs`, the
   paths and their count, now 15, in `tests/agentrite-config.test.mjs`, and the lines of both tests in
   `tests/settings-update.test.mjs`. The first of those has `.reviews` in its `.gitignore`, and its `git status` stays as
   it is (R2, R3)
-- [ ] In `tests/repository-own-files.test.mjs`, write `.reviews/.gitignore` with the kit's content into the copy before
+- [x] In `tests/repository-own-files.test.mjs`, write `.reviews/.gitignore` with the kit's content into the copy before
   the test of the installed release's `refresh`, with a comment that the root's `.gitignore` keeps it out of git. Assert
   that its content and its time of modification stay, and expect it among the paths of the copy (R3)
 
@@ -145,7 +145,7 @@ The documents:
 ## Commit Points
 
 - [x] `processOwnedFiles`, with every test passing
-- [ ] The tests. Only those that are new or changed for the file fail, with `tests/sandbox-git-environment.test.mjs`,
+- [x] The tests. Only those that are new or changed for the file fail, with `tests/sandbox-git-environment.test.mjs`,
   which runs some of them. The one of `tests/repository-own-files.test.mjs` passes
 - [ ] The code, with every test passing
 - [ ] The documents

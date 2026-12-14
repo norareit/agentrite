@@ -4,6 +4,7 @@ import {
   accessSync,
   chmodSync,
   constants,
+  cpSync,
   lstatSync,
   mkdirSync,
   readdirSync,
@@ -58,6 +59,8 @@ const KIT_CONTAINER = 'node_modules/agentrite/container';
 const PROCESS = 'node_modules/agentrite/process.md';
 const STANDARDS = 'node_modules/agentrite/standards.md';
 const LIST = '.agentrite/instructions.md';
+const REVIEWS_IGNORE = '.reviews/.gitignore';
+const REVIEWS_IGNORE_CONTENT = '*\n!.gitignore\n';
 // The notice of init for a CLAUDE.md that holds none of the lines.
 const CLAUDE_NOTICE = claudeInitNotice([`@${PROCESS}`, `@${STANDARDS}`, '@AGENTS.md'], CLAUDE_READERS);
 // The opencode.json of R3 of unit 0048, R18 of unit 0052 and task 0063, byte for byte.
@@ -370,7 +373,13 @@ test('the list is planned after the wrappers and before AGENTS.md, with what the
     const planned = files(harnesses);
     const paths = planned.map((file) => file.path);
     const wrappers = plannedFiles(harnesses, KIT_ROLES).map((file) => file.path);
-    assert.deepEqual(paths.slice(0, wrappers.length + 3), [...wrappers, LIST, 'AGENTS.md', 'CLAUDE.md']);
+    assert.deepEqual(paths.slice(0, wrappers.length + 4), [
+      ...wrappers,
+      LIST,
+      REVIEWS_IGNORE,
+      'AGENTS.md',
+      'CLAUDE.md',
+    ]);
     assert.equal(fileAt(planned, LIST).content, instructionsList({ standards: STANDARDS, roles: KIT_SETTINGS.roles }));
   }
   const own = files(['claude'], { standards: 'rules/house.md' });
@@ -1660,10 +1669,11 @@ test(
 
     assert.equal(result.status, 0, result.stderr);
     const wrappers = plannedFiles(['claude', 'opencode'], KIT_ROLES).map((file) => `wrote ${file.path}`);
-    assert.deepEqual(linesOf(result).slice(0, wrappers.length + 4), [
+    assert.deepEqual(linesOf(result).slice(0, wrappers.length + 5), [
       'wrote agentrite.json',
       ...wrappers,
       `wrote ${LIST}`,
+      `wrote ${REVIEWS_IGNORE}`,
       'wrote AGENTS.md',
       'wrote CLAUDE.md',
     ]);
@@ -1681,6 +1691,88 @@ test('init skips a list that exists, and leaves it as it is', (testContext) => {
   assert.equal(result.status, 0, result.stderr);
   assert.equal(read(LIST), 'ours\n');
   assert.ok(linesOf(result).includes(`skipped ${LIST}, which exists`), result.stdout);
+});
+
+// Unit 0175: the file that keeps the review findings out of git.
+
+test('init writes .reviews/.gitignore with its two lines, with the sandbox and without it', (testContext) => {
+  for (const args of [['claude'], [OPTION, 'claude']]) {
+    const { run, read } = project(testContext);
+
+    const result = run('init', ...args);
+
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(read(REVIEWS_IGNORE), REVIEWS_IGNORE_CONTENT, args.join(' '));
+    assert.ok(linesOf(result).includes(`wrote ${REVIEWS_IGNORE}`), result.stdout);
+  }
+});
+
+test('init leaves what is at the path of .reviews/.gitignore, and says it skipped it', (testContext) => {
+  for (const [kind, make] of [
+    ['file', (path) => writeFileSync(path, 'ours\n')],
+    ['directory', (path) => mkdirSync(path)],
+    ['dangling link', (path) => symlinkSync('no-such-target', path)],
+  ]) {
+    const { base, run } = project(testContext);
+    mkdirSync(join(base, '.reviews'));
+    make(join(base, REVIEWS_IGNORE));
+    const before = snapshot(join(base, '.reviews'));
+    const typeBefore = lstatSync(join(base, REVIEWS_IGNORE)).mode;
+
+    const result = run('init', 'claude');
+
+    assert.equal(result.status, 0, `${kind}: ${result.stderr}`);
+    assert.ok(linesOf(result).includes(`skipped ${REVIEWS_IGNORE}, which exists`), result.stdout);
+    assert.deepEqual(snapshot(join(base, '.reviews')), before, kind);
+    assert.equal(lstatSync(join(base, REVIEWS_IGNORE)).mode, typeBefore, kind);
+  }
+});
+
+test(
+  'after init git ignores everything in .reviews but the .gitignore, at the root of a repository and below it',
+  (testContext) => {
+    for (const prefix of ['', 'app/']) {
+      const { base, run } = project(testContext);
+      const top = prefix === '' ? base : temporaryDirectory(testContext, 'agentrite-init-repository-');
+      const root = join(top, prefix);
+      if (prefix !== '') cpSync(base, root, { recursive: true });
+      git(top, 'init', '-q');
+      const result = prefix === '' ? run('init', 'claude') : runIn(root, 'init', 'claude');
+      assert.equal(result.status, 0, result.stderr);
+      mkdirSync(join(root, '.reviews', '0001-a-unit'));
+      writeFileSync(join(root, '.reviews', '0001-a-unit', 'review.md'), 'a finding\n');
+
+      const status = git(top, 'status', '--porcelain', '--untracked-files=all').split('\n');
+      assert.deepEqual(
+        status.filter((entry) => entry.includes('.reviews')),
+        [`?? ${prefix}${REVIEWS_IGNORE}`],
+      );
+      git(root, 'add', '.');
+      const staged = git(top, 'diff', '--cached', '--name-only').split('\n');
+      assert.deepEqual(
+        staged.filter((entry) => entry.includes('.reviews')),
+        [`${prefix}${REVIEWS_IGNORE}`],
+      );
+    }
+  },
+);
+
+test('init neither reads nor writes the .gitignore of the project', (testContext) => {
+  const plain = project(testContext);
+  const expected = plain.run('init', 'claude');
+  assert.equal(expected.status, 0, expected.stderr);
+  assert.equal(exists(join(plain.base, '.gitignore')), false);
+
+  const own = project(testContext);
+  writeFileSync(join(own.base, '.gitignore'), 'node_modules\n');
+  assert.equal(own.run('init', 'claude').status, 0);
+  assert.equal(own.read('.gitignore'), 'node_modules\n');
+
+  const directory = project(testContext);
+  mkdirSync(join(directory.base, '.gitignore'));
+  const result = directory.run('init', 'claude');
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.stdout, expected.stdout);
 });
 
 // Unit 0056, R6: init removes nothing
@@ -2005,6 +2097,15 @@ function git(base, ...args) {
   return result.stdout;
 }
 
+// Runs the command in `cwd`, for a project that is not where `project` made it.
+function runIn(cwd, ...args) {
+  return spawnSync(process.execPath, [script, ...args], {
+    cwd,
+    encoding: 'utf-8',
+    env: withoutGitEnvironmentConfiguration(process.env),
+  });
+}
+
 // A project of `project` that is a git repository.
 function repositoryProject(testContext) {
   const made = project(testContext);
@@ -2197,13 +2298,13 @@ const SANDBOX_ONLY_LINES = [
 
 // Asserts that nothing of the process is in the project at `base`, and that `stdout` names none of it.
 function assertNoProcessFiles(base, stdout) {
-  for (const path of ['.claude', '.opencode', LIST, 'AGENTS.md', 'CLAUDE.md', 'opencode.json']) {
+  for (const path of ['.claude', '.opencode', '.reviews', LIST, 'AGENTS.md', 'CLAUDE.md', 'opencode.json']) {
     assert.equal(exists(join(base, path)), false, path);
   }
   assert.equal(JSON.parse(readFileSync(join(base, 'package.json'), 'utf-8')).scripts['check-changes'], undefined);
   assert.doesNotMatch(
     stdout,
-    /agents\/|instructions\.md|AGENTS\.md|CLAUDE\.md|opencode\.json|package\.json|commit-msg/,
+    /agents\/|\.reviews|instructions\.md|AGENTS\.md|CLAUDE\.md|opencode\.json|package\.json|commit-msg/,
   );
   assert.ok(!stdout.includes(NO_REPOSITORY), stdout);
 }

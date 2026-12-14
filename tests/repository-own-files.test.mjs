@@ -245,8 +245,15 @@ test(
   'the refresh of the installed release finds every file it writes at the root up to date, changing none',
   (testContext) => {
     const release = installedRelease();
-    const { copy, files } = copyOfRepository(testContext, release);
+    const { copy, files: tracked } = copyOfRepository(testContext, release);
+    // The root's .gitignore keeps this file of the kit out of git, so the copy of the tracked files lacks it.
+    const reviewsIgnore = '.reviews/.gitignore';
+    const reviewsIgnoreContent = '*\n!.gitignore\n';
+    mkdirSync(join(copy, '.reviews'));
+    writeFileSync(join(copy, reviewsIgnore), reviewsIgnoreContent);
+    const files = tracked.filter((path) => path !== reviewsIgnore);
     const longAgo = new Date('2020-01-01T00:00:00Z');
+    utimesSync(join(copy, reviewsIgnore), longAgo, longAgo);
     for (const path of files) utimesSync(join(copy, path), longAgo, longAgo);
 
     const result = spawnSync(process.execPath, [join(release, 'scripts', 'agentrite.mjs'), 'refresh'], {
@@ -261,6 +268,8 @@ test(
       assert.equal(readFileSync(join(copy, path), 'utf-8'), readFileSync(join(root, path), 'utf-8'), path);
       assert.equal(statSync(join(copy, path)).mtimeMs, longAgo.getTime(), path);
     }
-    assert.deepEqual(pathsUnder(copy).sort(), [...files].sort());
+    assert.equal(readFileSync(join(copy, reviewsIgnore), 'utf-8'), reviewsIgnoreContent);
+    assert.equal(statSync(join(copy, reviewsIgnore)).mtimeMs, longAgo.getTime());
+    assert.deepEqual(pathsUnder(copy).sort(), [...files, reviewsIgnore].sort());
   },
 );
