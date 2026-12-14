@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: in-progress
+status: implemented
 timestamp: 2026-12-14T11:19:32Z
 ---
 
@@ -139,5 +139,6 @@ timestamp: 2026-12-14T11:19:32Z
   the source reviews `review-2026-12-14T131542Z-openai-gpt-6-2-sol.md`,
   `review-2026-12-14T131541Z-openai-gpt-6.3-astra.md`, `review-2026-12-14T131601Z-openai-gpt-6.md` and
   `review-2026-12-14T131611Z-openai-gpt-6.2-sol.md`. No source review was left out
+- 2026-12-14T13:20:18Z [human] set the unit to implemented, on the review at `994b7081`. The status is `implemented`
 
 ## Amendments
