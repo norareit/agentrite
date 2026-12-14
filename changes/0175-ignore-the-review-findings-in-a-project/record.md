@@ -70,5 +70,15 @@ timestamp: 2026-12-14T11:19:32Z
   the source reviews `review-2026-12-14T124638Z-openai-gpt-6.md`, `review-2026-12-14T124617Z-openai-gpt-6-2-sol.md`,
   `review-2026-12-14T124630Z-openai-gpt-6.3-astra.md` and `review-2026-12-14T124714Z-openai-gpt-6.2-sol.md`. No source
   review was left out
+- 2026-12-14T12:52:47Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, accepted by the definition of the
+  orchestrator, and applied, the findings of the merged review of `0c1f4439`. `S1`: the section of `refresh` in
+  `COMMANDS.md` gives the line it prints for each file. `P1`: the test of a refused path asserts that the directory is
+  still one and the link keeps its target. `C1`: `run` of `tests/agentrite-init.test.mjs` delegates to `runIn`. `C2`:
+  the rows of `init` and `refresh` in the table of commands say that reviews are ignored, within the 60 characters a
+  test allows. `C3`: the entry of `SANDBOX.md` and the plan give the untracked and the deleted file a recovery each, and
+  say to give a refused checkout or merge again. `C4`: the git test runs without the developer's excludes, and passed
+  with them set to this repository's `.gitignore`. `C5`: the two descriptions give no count. On `dd0337a1`, `npm test`
+  reports 3229 tests, 3191 passed, 0 failed and 38 skipped, and `npm run check-changes` exits 0. The recoveries of
+  `SANDBOX.md` were not run
 
 ## Amendments
