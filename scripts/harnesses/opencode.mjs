@@ -358,7 +358,8 @@ function kitStandardsNotices(read, standards) {
 
 /**
  * The kit's configuration of OpenCode, in its own directory, and where it is in the container: the file of OpenCode's
- * that stands above every other.
+ * that stands above every other. It turns web search off, since OpenCode asks for consent at the first search and a
+ * headless run, which cannot answer, fails with status 1.
  */
 const KIT_CONFIGURATION = { path: 'opencode.json', target: '/etc/opencode/opencode.json' };
 
