@@ -401,6 +401,33 @@ process, which such a project has not taken on, and the sandbox runs no `commit-
 `cherry-pick`, `revert` and `rebase` do, is not checked. The hook in the sandbox is the image's, and the clone's is
 not run there. See "Commit messages" in [`SANDBOX.md`](SANDBOX.md).
 
+## Using Prettier or another formatter
+
+A project that uses Prettier keeps it off Markdown, with this line in the `.prettierignore` at its root:
+
+```
+*.md
+```
+
+By default, Prettier uses one `.prettierignore` at a time: the `prettier` command takes the one in the directory it runs
+in, and the plugins of IntelliJ and VS Code search for one. Run the command at the root, or pass the file with
+`--ignore-path`. A project with more than one such file puts the line in each.
+
+`npx agentrite wrap` wraps the Markdown of the project, and the `pre-commit` hook checks it. Without the line:
+
+* Prettier with `proseWrap` set to `always` or `never` can join `@` lines of `CLAUDE.md`, which have to stand on a
+  line each. `refresh` then says that `CLAUDE.md` does not load the kit's instructions, and the lines are put back by
+  hand
+* Prettier changes `.agentrite/instructions.md`, and with some settings the role wrappers too, and `refresh` writes them
+  back
+* Prettier with `proseWrap` set to `never`, or to `always` with a `printWidth` above `wrapWidth`, writes lines that the
+  `pre-commit` hook refuses
+
+Another formatter that changes Markdown is kept off it in the same way, by its own settings. Without plugins, Prettier
+changes no other file that `refresh` writes back.
+
+A sandbox-only project does not need the line: the kit writes no Markdown there and checks none.
+
 ## The project's settings
 
 A project's settings are in `agentrite.json` at the project root, a JSON object with eleven keys:

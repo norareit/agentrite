@@ -100,5 +100,8 @@ Decided in writing the record:
   decision on the second delta spec review at a1ddf963. F7 is fixed: the section says that Prettier uses one
   `.prettierignore` at a time by default, since `--ignore-path` can name several. The status stays `draft`
 - 2026-12-14T11:52:13Z [human] approved the record. The status is `approved`
+- 2026-12-14T11:53:34Z [Copilot, github/gpt-5.6-luna] as the implementer, began implementation on master
+- 2026-12-14T11:55:22Z [Copilot, github/gpt-5.6-luna] as the implementer, added the Prettier guidance to SETUP.md; npx
+  agentrite wrap SETUP.md --check, npm test (3219 passed, 4 skipped, 0 failed), and npm run check-changes pass
 
 ## Amendments
