@@ -636,7 +636,7 @@ test(
 
         assert.equal(result.status, 0, result.stderr);
         const expected = plannedFiles(harnesses, KIT_ROLES).map((file) => `wrote ${file.path}`);
-        expected.push(`wrote ${LIST}`);
+        expected.push(`wrote ${LIST}`, `wrote ${REVIEWS_IGNORE}`);
         if (sandbox) expected.push('wrote sandbox.sh');
         assert.deepEqual(linesOf(result), expected);
         assert.equal(exists(join(base, 'sandbox.sh')), sandbox);
@@ -1712,7 +1712,7 @@ test('refresh of a project of claude and opencode touches nothing of Codex', (te
   assert.doesNotMatch(result.stdout, /codex/);
   assert.deepEqual(
     linesOf(result).filter((printed) => printed.startsWith('wrote ')),
-    [...WRAPPERS.map((file) => `wrote ${file.path}`), `wrote ${LIST}`, 'wrote sandbox.sh'],
+    [...WRAPPERS, { path: LIST }, { path: REVIEWS_IGNORE }, { path: 'sandbox.sh' }].map((file) => `wrote ${file.path}`),
   );
 });
 

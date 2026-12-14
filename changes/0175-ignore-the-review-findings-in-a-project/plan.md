@@ -92,6 +92,8 @@ The tests:
   paths and their count, now 15, in `tests/agentrite-config.test.mjs`, and the lines of both tests in
   `tests/settings-update.test.mjs`. The first of those has `.reviews` in its `.gitignore`, and its `git status` stays as
   it is (R2, R3)
+- [x] Add the file to the lines that two more tests of `tests/agentrite-refresh.test.mjs` write out: the one on each
+  value of the two settings and the one that a `refresh` of claude and opencode touches nothing of Codex (R3)
 - [x] In `tests/repository-own-files.test.mjs`, write `.reviews/.gitignore` with the kit's content into the copy before
   the test of the installed release's `refresh`, with a comment that the root's `.gitignore` keeps it out of git. Assert
   that its content and its time of modification stay, and expect it among the paths of the copy (R3)
