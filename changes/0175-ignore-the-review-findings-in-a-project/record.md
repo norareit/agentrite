@@ -26,5 +26,9 @@ timestamp: 2026-12-14T11:19:32Z
 - 2026-12-14T12:05:13Z [OpenCode, openai/gpt-6.2-sol] as the spec-reviewer, reviewed the spec and record at
   `a03d50ead0281901246f1e2c3e70d5d083b19b5e` as a delta from `8a4dada535f66eb027bfb636785cfe5bccc3e241`. Findings F4 and
   F5 are in `.reviews/0175-ignore-the-review-findings-in-a-project/spec-review-2026-12-14T120454Z-openai-gpt-6-2-sol.md`
+- 2026-12-14T12:12:28Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, corrected the spec after the delta
+  spec review at `a03d50ea`, on the human's request. F4 is fixed in R7, which now speaks only of a project that does not
+  track the file yet. F5 is fixed in the limitation on older branches, which now holds only where no other rule ignores
+  `.reviews/`. The status stays `draft`
 
 ## Amendments
