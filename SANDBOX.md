@@ -208,9 +208,10 @@ When the container exits, whatever its exit code, the wrapper brings the work ba
    what it holds
 
 A unit run without a terminal, as a script or another program starts it, is ended by `SIGINT`, `SIGTERM` or `SIGHUP`
-sent to the process group of the wrapper. The command in the container gets `SIGTERM`, and is killed when it has not
-ended after 30 seconds. The wrapper waits until the container has ended and then brings the work back as above. A signal
-sent to the wrapper's process alone, as `kill <pid>` sends it, ends neither the command nor the container.
+sent to the process group of the wrapper. When the container still runs after the signal, the wrapper stops it: the
+command gets `SIGTERM`, and is killed when it has not ended after 30 seconds. The wrapper waits until the container has
+ended and then brings the work back as above. A signal sent to the wrapper's process alone, as `kill <pid>` sends it,
+ends neither the command nor the container.
 
 A clone that was kept is resumed by the same command, as it is: it is not updated from the host's branch. How a
 clone is discarded is in "Where things are kept on the host".
@@ -358,9 +359,9 @@ side writes into the same directory. A unit run has a clone with a `node_modules
 installs into. For what an install on the other side changes, see "When something goes wrong".
 
 A run with `--in-place` or `--workdir` without a terminal is ended by `SIGINT`, `SIGTERM` or `SIGHUP` sent to the
-process group of the wrapper, as a unit run is: the command gets `SIGTERM`, is killed when it has not ended after 30
-seconds, and the wrapper ends once the container has. There is no work to bring back. A signal sent to the wrapper's
-process alone ends neither the command nor the container.
+process group of the wrapper, as a unit run is: when the container still runs after the signal, the command gets
+`SIGTERM` and is killed when it has not ended after 30 seconds, and the wrapper ends once the container has. There is no
+work to bring back. A signal sent to the wrapper's process alone ends neither the command nor the container.
 
 ## Commit messages
 

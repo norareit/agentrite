@@ -57,8 +57,9 @@
 #   changes/ is read, there is no --variant, and neither .reviews nor .orchestrator is
 #   mounted or made. The clone is made, named, brought back and resumed as a unit run's.
 # * In place, with --in-place or --workdir. The directory is mounted as it is, nothing
-#   is cloned, fetched or removed, and the wrapper ends once the container has, with the
-#   status of `docker compose run`.
+#   is cloned, fetched or removed. The wrapper stays until `docker compose run` returns,
+#   and after a signal until the container has ended, and exits with its status. A run
+#   the developer detached from goes on without the wrapper.
 #
 # Besides the two, --connect runs a command in the container of a unit run that is
 # under way, or in a sandbox-only project of a run on a branch, beside what runs there.
@@ -1382,7 +1383,9 @@ unexport_secrets() {
 }
 
 # The wrapper sees the container out. An interrupt, a terminate and a hangup reach the
-# container as they did, and the wrapper waits for it to end. A trap that does nothing
+# container as they did, and the wrapper waits for it to end. Until the wrapper traps
+# them, they end it, so that nothing is started after one; the trap is therefore set
+# right before `docker compose run`. A trap that does nothing
 # rather than an ignored signal, which the container's own process would inherit.
 # Without a terminal, `docker compose run` ends on such a signal at once and can leave the
 # container running, so the wrapper then has Docker stop it, and waits for that. It goes
@@ -1392,9 +1395,9 @@ unexport_secrets() {
 # Runs the command given in a container named container_name, with the mounts of
 # work_mounts at and under /work, and sets status to what Compose gave.
 see_container_out() {
+  export_secrets
   trap : INT TERM HUP
   status=0
-  export_secrets
   "${compose[@]}" run --rm --name "$container_name" \
     ${terminal_environment[@]+"${terminal_environment[@]}"} \
     ${harness_environment[@]+"${harness_environment[@]}"} \
@@ -1404,7 +1407,7 @@ see_container_out() {
     sandbox "$@" || status=$?
   unexport_secrets
   case "$status" in
-    129 | 130 | 143) ! container_running || docker stop -t 30 "$container_name" >/dev/null || true ;;
+    129 | 130 | 143) ! container_running || docker stop --signal SIGTERM -t 30 "$container_name" >/dev/null || true ;;
   esac
 }
 

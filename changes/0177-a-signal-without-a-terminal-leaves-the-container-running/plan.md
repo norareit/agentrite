@@ -15,6 +15,8 @@ the spec.
 * The `docker compose run` of the unit run, with the `trap`, `status=0`, `export_secrets` and `unexport_secrets` around
   it, moves into a function `see_container_out`, defined after `unexport_secrets` and above `if [ -z "$branch" ]`. It
   reads `container_name` and the array `work_mounts`, takes the command as its arguments, and sets `status`.
+  `export_secrets` comes before the
+  `trap`, so that the trap is set right before the call and a signal before it ends the wrapper.
   `work_mounts` takes the place of `process_mounts` and opens with `--volume "$clone:/work"`, followed, outside a
   sandbox-only project, by the two mounts of `.reviews` and `.orchestrator`. The order of the arguments of the call
   stays
@@ -40,6 +42,7 @@ fi
 
 * 129, 130 and 143 are the statuses of `SIGHUP`, `SIGINT` and `SIGTERM`. Compose 2.39.2 gives 130 for `SIGTERM`, and 143
   is there for a Compose that gives the signal's own
+* `--signal SIGTERM` keeps a `STOPSIGNAL` or `stop_signal` of the project from choosing another signal
 * `-t` is the short option that Docker has had under both of its long names, `--time` and `--timeout`
 * The stop leaves `status` as it is, also when it fails. Docker's error then goes to standard error. The check that a
   unit run makes after it, whether the container still runs, stays and says that nothing was fetched
@@ -47,7 +50,8 @@ fi
   from that of a container that a crash left behind
 
 The comments that change, as R7 asks: the bullet "In place" of the header, which says that the wrapper ends in
-`docker compose run`; the comment above the `trap`, which moves to the function and says why the container is stopped,
+`docker compose run` and becomes what it waits for, also for a run detached from; the comment above the `trap`, which
+moves to the function and says why the container is stopped,
 that the status is read because bash cannot trap a signal that was ignored when it started, and that a status of 0, as
 after Docker's detach keys, stops nothing; and the comment "A container that outlived its `run`", whose example becomes
 a run the developer detached from or a stop that was cut short. The header's sentence on the name of a unit run's
@@ -58,7 +62,8 @@ container stays.
 * a file `outlivedRun`: when it is there, a `run`, after it played the agent, hands over to a Node script that the
   fixture writes. The script takes handlers for the three signals, writes `runningContainer` as the sign that the run is
   under way, and on a signal exits at once with what Compose gives, 130 for `SIGINT` and `SIGTERM` and 129 for `SIGHUP`,
-  leaving `runningContainer` there. It ends by itself after some seconds, so that a failing test leaves no process. It
+  or for `SIGTERM` the status that `outlivedRun` holds, leaving `runningContainer` there. It ends by itself after some
+  seconds, so that a failing test leaves no process. It
   is Node and not bash because it has to notice a `SIGINT` that was ignored when it started, as Compose does
 * a `stop`, recorded as every other call, which runs the file `stopScript` with `bash` when that is there, and then
   removes `runningContainer`. The script stands for what the command does before it ends
@@ -70,18 +75,19 @@ container stays.
 
 ```markdown
 A unit run without a terminal, as a script or another program starts it, is ended by `SIGINT`, `SIGTERM` or `SIGHUP`
-sent to the process group of the wrapper. The command in the container gets `SIGTERM`, and is killed when it has not
-ended after 30 seconds. The wrapper waits until the container has ended and then brings the work back as above. A signal
-sent to the wrapper's process alone, as `kill <pid>` sends it, ends neither the command nor the container.
+sent to the process group of the wrapper. When the container still runs after the signal, the wrapper stops it: the
+command gets `SIGTERM`, and is killed when it has not ended after 30 seconds. The wrapper waits until the container has
+ended and then brings the work back as above. A signal sent to the wrapper's process alone, as `kill <pid>` sends it,
+ends neither the command nor the container.
 ```
 
 At the end of "Running on the tree as it is":
 
 ```markdown
 A run with `--in-place` or `--workdir` without a terminal is ended by `SIGINT`, `SIGTERM` or `SIGHUP` sent to the
-process group of the wrapper, as a unit run is: the command gets `SIGTERM`, is killed when it has not ended after 30
-seconds, and the wrapper ends once the container has. There is no work to bring back. A signal sent to the wrapper's
-process alone ends neither the command nor the container.
+process group of the wrapper, as a unit run is: when the container still runs after the signal, the command gets
+`SIGTERM` and is killed when it has not ended after 30 seconds, and the wrapper ends once the container has. There is no
+work to bring back. A signal sent to the wrapper's process alone ends neither the command nor the container.
 ```
 
 In "Two agents on one unit", the sentence on the container of `--in-place` and `--workdir`, whose name Compose made up,
@@ -119,7 +125,8 @@ says that the wrapper made the name up. The limits on connecting stay.
   and the clone is gone, which shows that the wrapper waited for the stop, that the work waits at `sandbox/<branch>`
   when the host's branch moved meanwhile, and that a `stopScript` which leaves a file that is not committed has the
   clone kept and named (R2)
-- [x] Add a test, for the three ways to run and `SIGINT`, `SIGTERM` and `SIGHUP`, that a signal which reaches the wrapper
+- [x] Add a test, for the three ways to run and `SIGINT`, `SIGTERM` and `SIGHUP`, that a signal which reaches the
+  wrapper
   before the run, sent by a `DEBUG` trap that `BASH_ENV` sets, ends it and starts no run (R1, R8)
 - [x] Add tests for a unit run and for `--in-place` that pass before and after the fix: a run whose container goes on
   after `docker compose run` gave 0, as after a detach, makes no `stop` call and exits with 0, a command that exits with
