@@ -100,7 +100,7 @@ The tests:
 
 The code:
 
-- [ ] Add `REVIEWS_IGNORE` to `scripts/agentrite.mjs`, give it after the list in `processOwnedFiles`, and name it in the
+- [x] Add `REVIEWS_IGNORE` to `scripts/agentrite.mjs`, give it after the list in `processOwnedFiles`, and name it in the
   JSDoc of `processFiles` and `kitOwnedFiles`. Every test passes (R1, R2, R3, R4, R5)
 
 The documents:
@@ -149,5 +149,5 @@ The documents:
 - [x] `processOwnedFiles`, with every test passing
 - [x] The tests. Only those that are new or changed for the file fail, with `tests/sandbox-git-environment.test.mjs`,
   which runs some of them. The one of `tests/repository-own-files.test.mjs` passes
-- [ ] The code, with every test passing
+- [x] The code, with every test passing
 - [ ] The documents

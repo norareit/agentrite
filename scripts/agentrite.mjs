@@ -205,6 +205,10 @@ const DOCKERIGNORE =
   '# directory, from which the image build copies the entrypoint and the egress proxy.\n' +
   `node_modules\n${KIT_CONTAINER_EXCEPTION}\n`;
 
+// Keeps the review findings out of git. `!.gitignore` lets the project commit the file, so that it is in every clone
+// before a role saves findings.
+const REVIEWS_IGNORE = { path: '.reviews/.gitignore', content: '*\n!.gitignore\n' };
+
 /** The headings of the sections of `AGENTS.md` that make the kit's instructions reach an agent. */
 export const AGENTS_SECTIONS = ['# Development Guidelines', '## Roles', '## Changes in this project'];
 
@@ -447,7 +451,8 @@ function listFile(standards, roles) {
 
 /**
  * The files of the process that hold nothing but what the kit put there, with which the lists of init and of refresh
- * both open: the role wrappers and the list of the instruction files in use.
+ * both open: the role wrappers, the list of the instruction files in use and the file that ignores the review
+ * findings.
  *
  * @param {string[]} harnesses
  * @param {string} standards
@@ -455,7 +460,7 @@ function listFile(standards, roles) {
  * @returns {{ path: string, content: string, refreshed?: (existing: string, rendered: string) => string }[]}
  */
 function processOwnedFiles(harnesses, standards, roles) {
-  return [...plannedFiles(harnesses, roles), listFile(standards, roles)];
+  return [...plannedFiles(harnesses, roles), listFile(standards, roles), REVIEWS_IGNORE];
 }
 
 // What the shim passes the kit's wrapper before the project root, with the comment that says what it is for: nothing
@@ -487,7 +492,8 @@ function shimFile(templates, sandboxOnly) {
 /**
  * The generated files of a project with the process that hold nothing but what the kit put there, which refresh
  * keeps as the release writes them: the role wrappers, in which a project may have pinned a model, the list of the
- * instruction files in use, and the shim of a project with the process when the project has the sandbox.
+ * instruction files in use, `.reviews/.gitignore`, and the shim of a project with the process when the project has
+ * the sandbox.
  *
  * @param {{
  *   templates: Record<string, string>,
@@ -538,7 +544,7 @@ function playwrightBuildBlock(version) {
 
 /**
  * The files init creates that carry the process: the role wrappers, the list of the instruction files in use,
- * `AGENTS.md` and `CLAUDE.md`.
+ * `.reviews/.gitignore`, `AGENTS.md` and `CLAUDE.md`.
  *
  * @param {ProcessProject} project
  * @returns {{ path: string, content: string }[]}
