@@ -6,7 +6,8 @@ import { opencode } from '../scripts/harnesses/opencode.mjs';
 const kitDirectory = new URL('../container/harnesses/opencode/', import.meta.url);
 
 // OpenCode asks for consent at its first web search, which a headless run cannot answer, and then fails the run. The
-// kit's file stands above every other configuration, so the key turns the tool off for every project.
+// kit's file stands above every other configuration, so the key keeps the tool off in every project, from OpenCode
+// 2.0.29 on. This test guards the key in the kit's file and nothing of how a given release treats it.
 test("the kit's configuration of OpenCode turns web search off", () => {
   const configuration = JSON.parse(readFileSync(new URL('opencode.json', kitDirectory), 'utf-8'));
   assert.equal(configuration.websearch, false);
