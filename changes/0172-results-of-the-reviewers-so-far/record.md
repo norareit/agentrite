@@ -73,5 +73,7 @@ Decided in writing the record:
   script. Open for the human: whether the results of `agentrite-website` go in, since this repository is public, and
   BTR1. The status is `draft`
 - 2026-12-13T22:26:00Z [human] decided that the results of `agentrite-website` go in by its name
+- 2026-12-14T00:32:52Z [human] decided that BTR1, the script as a command of this repository with tests, stays out of
+  this unit
 
 ## Amendments
