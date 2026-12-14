@@ -989,7 +989,7 @@ test(
 );
 
 // Unit 0175
-test('refresh writes .reviews/.gitignore and rewrites a changed one, with the sandbox and without it', (testContext) => {
+test('refresh writes .reviews/.gitignore and rewrites a changed one, with and without the sandbox', (testContext) => {
   for (const sandbox of [true, false]) {
     const { refresh, read, write } = project(testContext);
     const run = (word) => {
