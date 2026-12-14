@@ -49,5 +49,9 @@ Decided in writing the record:
   and not on a branch, so the exception to the rule of `process.md` on the unit's branch is the human's request. The
   commit is not rewritten. The review also reports that the 2 orchestrator process-exit tests that failed in the
   implementer's sandbox pass on `284961fa`, so that failure was of that sandbox. The status is `in-progress`
+- 2026-12-14T00:06:03Z [OpenCode, openai/gpt-6.2-sol] as the reviewer, reviewed the unit at `8079732e` as a delta review
+  from `284961fa`. Returned no new findings. Blocking findings: none. The findings are in
+  `.reviews/0173-name-the-test-commands-in-agents-md/review-2026-12-14T000505Z-openai-gpt-6.2-sol.md`. The full suite
+  and change check passed. Did not verify the cause of the earlier test failures.
 
 ## Amendments
