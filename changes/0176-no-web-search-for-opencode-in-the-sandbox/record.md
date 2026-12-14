@@ -61,5 +61,10 @@ timestamp: 2026-12-14T13:47:35Z
   `websearch`, the model is told there is no such tool, the answer is printed and the run ends with 0. Session under
   `script` with the key: no request offers `websearch`. Not verified: the setting above a provider that a project
   chooses, which rests on the runs of the spec, and OpenCode below 2.0.29
+- 2026-12-14T14:23:46Z [OpenCode, openai/gpt-6.2-sol] as the reviewer, reviewed the unit at
+  `bba55249151b649dae1e92b0f230a3a88b0bf0b2` as a full review. Returned `C1`. Blocking findings: none. The findings are
+  in `.reviews/0176-no-web-search-for-opencode-in-the-sandbox/review-2026-12-14T142316Z-openai-gpt-6-2-sol.md`.
+  `npm test` passed with 3193 passed, 0 failed and 38 skipped. Did not verify older OpenCode releases or a fresh Docker
+  sandbox.
 
 ## Amendments
