@@ -103,6 +103,13 @@ timestamp: 2026-12-14T11:19:32Z
   the source reviews `review-2026-12-14T125625Z-openai-gpt-6.3-astra.md`, `review-2026-12-14T125656Z-openai-gpt-6.md`,
   `review-2026-12-14T125630Z-openai-gpt-6-2-sol.md` and `review-2026-12-14T125708Z-openai-gpt-6.2-sol.md`. No source
   review was left out
+- 2026-12-14T13:00:03Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, accepted by the definition of the
+  orchestrator, and applied, `C4` and `C6` of the merged review of `25f0d1a0`. `C6`: the row of the argument form of
+  `init` in the table of commands says again that it writes `agentrite.json` from its arguments, and the three rows that
+  `C2` of the review before had changed are as at `5124a546`, without the claim on ignored reviews. `C4`: the git test
+  makes its repositories with `git init --template=`. With a git template that excludes `.reviews/` it passes, and it
+  failed with the change stashed. On `e3d1b419`, `npm test` reports 3229 tests, 3191 passed, 0 failed and 38 skipped,
+  and `npm run check-changes` exits 0
 - 2026-12-14T13:00:03Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, proposed to decline `C2`: the rows
   of the table of commands stay true without naming the ignore file, since it is one of the kit's files and they say
   that `init` sets a project up and `refresh` brings the kit's files up to date. A summary may hold 60 characters, and
