@@ -8,6 +8,7 @@ import {
   mkdirSync,
   readdirSync,
   readFileSync,
+  readlinkSync,
   rmSync,
   statSync,
   symlinkSync,
@@ -255,7 +256,7 @@ function withNoRepository(notices) {
   return `${notices === '' ? '' : `${notices}\n`}${NO_REPOSITORY}\n`;
 }
 
-// A project whose eleven files are all out of date: the wrappers name the old package, one pins a model, the shim is
+// A project whose files are all out of date: the wrappers name the old package, one pins a model, the shim is
 // another script that is not executable, and the list is another text.
 function staleProject(testContext) {
   const made = project(testContext);
@@ -327,7 +328,7 @@ test('a second run reports every file as up to date and writes none', (testConte
   assert.doesNotMatch(result.stdout, /^(wrote|refreshed) /m);
 });
 
-test('a project with none of the files gets all eleven, listed as written', (testContext) => {
+test('a project with none of the files gets all of them, listed as written', (testContext) => {
   const { base, refresh, read } = project(testContext);
 
   const result = refresh(['claude', 'opencode']);
@@ -970,7 +971,13 @@ test(
   'a directory or a link at the path of the list or of .reviews/.gitignore is left, named, and the rest is written',
   (testContext) => {
     for (const left of [LIST, REVIEWS_IGNORE]) {
-      for (const make of [(path) => mkdirSync(path), (path) => symlinkSync('/no/such/target', path)]) {
+      for (const [make, assertKept] of [
+        [(path) => mkdirSync(path), (path) => assert.ok(lstatSync(path).isDirectory(), path)],
+        [
+          (path) => symlinkSync('/no/such/target', path),
+          (path) => assert.equal(readlinkSync(path), '/no/such/target', path),
+        ],
+      ]) {
         const { base, refresh } = project(testContext);
         mkdirSync(dirname(join(base, left)));
         make(join(base, left));
@@ -983,6 +990,7 @@ test(
           linesOf(result),
           KIT_OWNED.filter((path) => path !== left).map((path) => `wrote ${path}`),
         );
+        assertKept(join(base, left));
       }
     }
   },

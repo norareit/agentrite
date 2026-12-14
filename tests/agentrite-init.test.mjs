@@ -637,12 +637,7 @@ function project(testContext, { lockfile = LOCKFILE } = {}) {
   );
   if (lockfile !== null) writeFileSync(join(base, 'package-lock.json'), lockfile);
   installKit(base);
-  const run = (...args) =>
-    spawnSync(process.execPath, [script, ...args], {
-      cwd: base,
-      encoding: 'utf-8',
-      env: withoutGitEnvironmentConfiguration(process.env),
-    });
+  const run = (...args) => runIn(base, ...args);
   const read = (path) => readFileSync(join(base, path), 'utf-8');
   return { base, run, read };
 }
@@ -1742,12 +1737,14 @@ test(
       mkdirSync(join(root, '.reviews', '0001-a-unit'));
       writeFileSync(join(root, '.reviews', '0001-a-unit', 'review.md'), 'a finding\n');
 
-      const status = git(top, 'status', '--porcelain', '--untracked-files=all').split('\n');
+      // Without the developer's own excludes, which may ignore .reviews/ and hide what the file does.
+      const unexcluded = ['-c', 'core.excludesFile=/dev/null'];
+      const status = git(top, ...unexcluded, 'status', '--porcelain', '--untracked-files=all').split('\n');
       assert.deepEqual(
         status.filter((entry) => entry.includes('.reviews')),
         [`?? ${prefix}${REVIEWS_IGNORE}`],
       );
-      git(root, 'add', '.');
+      git(root, ...unexcluded, 'add', '.');
       const staged = git(top, 'diff', '--cached', '--name-only').split('\n');
       assert.deepEqual(
         staged.filter((entry) => entry.includes('.reviews')),
