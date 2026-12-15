@@ -4,8 +4,10 @@
 
 Every run of a project in the sandbox shares two places with every other run of it: the project's log directory,
 `<data>/agentrite/<project>/`, which the wrapper mounts over the directory of each harness's sessions in the agent's
-home, and the home volume, `<project>_agent-home`, which is the rest of that home. The log directory was made to keep
-the harnesses' logins, so that a harness is logged in once per project, and the sessions came into it with them.
+home, and the home volume, `<project>_agent-home`, which is the rest of that home. Unit 0035 made the log directory so
+that a tool on the host can read the harnesses' sessions, which a named volume hides from it. The logins of OpenCode,
+Codex and Antigravity CLI came into it with them, since each keeps its login beside its sessions, so such a harness is
+logged in once per project.
 
 So a run can read the full sessions of every earlier run of its project, the reasoning of a model included. Every clone
 is mounted at `/work`, so every unit run's sessions of Claude Code are in the one directory `~/.claude/projects/-work`.
@@ -27,31 +29,37 @@ What is there, seen on 2026-12-15 in the log directory and the home volume of `a
 ## Requirements
 
 - R1: A run on a branch, a unit's, a variant's or one of a sandbox-only project, has a directory of its own,
-  `<data>/agentrite/<project>/logs/<branch>/`, with the branch's name. A run with `--in-place` or `--workdir` has
-  `<data>/agentrite/<project>/logs/working-tree/`, which those runs share. The wrapper mounts the directories of each
+  `<data>/agentrite/<name>/logs/branches/<branch>/`, with the branch's name, where `<data>/agentrite/<name>/` is the
+  project's log directory, named after the project root's directory as before the change. Runs with `--in-place` or
+  `--workdir` share `<data>/agentrite/<name>/logs/working-tree/`, which is the directory of no branch. The wrapper
+  mounts the directories of each
   harness's sessions and of the session trace from the run's directory, in the layout they have in a home, as it
   mounts them from the log directory before the change
 - R2: Of what a run writes in the agent's home, a run on another branch can read only what is shared: the logins of
   the harnesses, the settings of the harnesses that are not of one session, caches of downloaded content such as
   npm's, and the files the kit writes for the harnesses, such as `claude-cleanup-period-<n>.json`. Everything else,
   sessions, prompt history, backups of edited files, memories, snapshots, shell history and the records of the
-  orchestrator's runs among it, is the run's own, in its directory of R1 or in another place of its own
+  orchestrator's runs among it, is the run's own, in its directory of R1
 - R3: A harness logged in once in a project is logged in in every run of the project, also a run on a branch that has
   had no run before, as before the change. A login made in one run, and the refresh of a login, hold for every later
   run of the project
-- R4: A run that resumes the clone of a branch finds the sessions of the earlier runs of that branch, so a harness that
-  resumes a session, as Claude Code and Codex do, resumes it in a later container of the same branch
+- R4: A later run of a branch finds what the earlier runs of that branch kept in its directory, whether it resumes their
+  clone or makes a new one because the clone was removed. A harness resumes a session there, as Claude Code and Codex
+  do, and `npx agentrite orchestrate --resume` resumes a run of the orchestrator
 - R5: `--connect` sees what the run it joins sees
-- R6: The planner's first task establishes, for each harness the kit has, which of its files are of R2's shared kinds
-  and which are a run's own, and whether its login can be shared without its sessions. Where a harness's login cannot
-  be shared without its sessions, as OpenCode's database holds both, the planner stops before any other task and puts
-  the choice to the human: a login of that harness per run, or its sessions left shared, with a warning at each start
-  that names it. The choice is recorded in `spec.md` as a decision before the work goes on
+- R6: Before a harness's part is built, `record.md` holds, for that harness, which of its files are of R2's shared kinds
+  and which are a run's own, and whether its login can be shared without its sessions. Where it cannot, as OpenCode's
+  database holds both, the human has chosen between a login of that harness per run and its sessions left shared with a
+  warning at each start that names it, and the choice is a decision in `spec.md`
 - R7: `SANDBOX.md` says where a run's sessions are, what every run shares and how each is removed, in "Where things are
   kept on the host", and `HARNESSES.md` says how often each harness is logged in
 - R8: An end-to-end test starts two variants of one unit, each with a stand-in that writes a file at each place R2
   makes a run's own, and shows that the second does not see the first's files, sees the shared files, and finds its
-  own files again when its clone is resumed
+  own files again in a later run of its branch, once after its clone was kept and once after it was removed
+- R9: The shared settings a project has when the kit is updated to this change are the shared settings of its runs
+  after it, so that what the developer set, as OpenCode's default model in `~/.config/opencode/opencode.json` of the
+  home
+  volume, holds without being set again
 
 ## Decisions
 
@@ -60,14 +68,24 @@ What is there, seen on 2026-12-15 in the log directory and the home volume of `a
   above all the sessions of a model. It does not defend against what a run reads outside the home, which units 0179 and
   0180 cover for git, `.reviews` and `.orchestrator`, nor against a harness's own service, which may keep a model's
   sessions in an account that every run logs in to, nor against two runs of one branch, which share its directory
-- Only what every run needs is shared: the logins, which are why the log directory was made, the settings, which the
-  developer sets once per project, and caches that hold nothing of a run. Everything else is a run's own. Rejected:
+- Only what every run needs is shared: the logins, the settings, which the developer sets once per project, and caches
+  that hold nothing of a run. Everything else is a run's own. Rejected:
   sharing everything but the sessions, which leaves each new kind of file a harness writes shared until someone notices
 - The directory is named after the branch, as the clone is, and not after the unit's directory as in unit 0180. It
   keeps a variant's sessions apart in the same way, and also names the runs of a sandbox-only project and of a branch
-  that names no unit, which have a log directory but no `.reviews`
-- Runs with `--in-place` and `--workdir` share one directory, since they work on one tree, the developer's, and have no
-  branch of their own to tell them apart by
+  that names no unit, which have a log directory but no `.reviews`. It is under `branches/`, so that no branch's name
+  can be that of the directory of `--in-place` and `--workdir`
+- Runs with `--in-place` and `--workdir` share one directory, since they have no branch to tell them apart by, and
+  `--workdir` takes any directory. Limitation: two such runs read each other's sessions, also on two different
+  directories. A variant is never such a run, since it runs on a clone
+- The log directory keeps the name unit 0035 gave it, after the project root's directory, and the home volume keeps
+  that of the Compose project. Limitation: two Compose projects of one root, as this repository's `sandbox.sh` and
+  `sandbox-dev.sh`, share the directory of a branch, though each has a clone of its own
+- A branch's directory stays when its clone is removed and when the branch is deleted. Limitation: a new branch of the
+  same name, as a variant made again, finds the earlier one's sessions, unless the developer removes the directory with
+  `rm -rf`, as a clone is removed
+- A tool on the host that reads the harnesses' sessions, which unit 0035 made the log directory for, reads them in the
+  directory of each run under `logs/`, each in the layout of a home, rather than in one place
 - Which file of a harness is of which kind is established by the planner and not in this spec, since it is found by
   running each harness, and its layout changes between versions. R2 is the rule it is judged by
 - A harness whose login and sessions are in one file, as OpenCode's are in its database, cannot meet both R2 and R3 by
