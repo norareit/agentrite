@@ -224,7 +224,8 @@ export function writeStartSettings(root, { bell = false, modelServer = false, ha
 
 // Writes into `root` an agentrite.json that is valid whole, with the default branch `master`, every harness of the list
 // and no bell, and the kit's instruction files it names under `node_modules/agentrite`. A unit run that makes a new
-// clone reads `defaultBranch` of a file that is valid whole, where a start reads the three keys of `writeStartSettings`.
+// clone reads `defaultBranch` of a file that is valid whole, where a start reads the three keys of
+// `writeStartSettings`.
 export function writeUnitRunSettings(root) {
   copyKitInstructions(join(root, 'node_modules', 'agentrite'));
   writeFileSync(
