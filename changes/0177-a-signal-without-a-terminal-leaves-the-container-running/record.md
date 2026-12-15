@@ -167,5 +167,10 @@ timestamp: 2026-12-14T22:05:54Z
   alone. On `6e52b689`, `npm test` passes with 3227 tests and 38 skipped, and `bash -n container/sandbox.sh` and
   `npm run check-changes` pass. No review has seen the changes made for `S5`, `P2`, `C6` and the comment of `S1`. The
   status stays `in-progress`
+- 2026-12-15T00:14:48Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, corrects the entry above on the
+  regression run of `S5`: `npm test` did not pass on `6e52b689`, which lacked the changed expectation of the stop's
+  options in `tests/sandbox-unit-run.test.mjs`; the run it reports was of the working tree, which held that change. The
+  change is committed in `44978348`, and on that commit, with a clean tree, `npm test` passes with 3227 tests and 38
+  skipped, and `bash -n container/sandbox.sh` and `npm run check-changes` pass
 
 ## Amendments
