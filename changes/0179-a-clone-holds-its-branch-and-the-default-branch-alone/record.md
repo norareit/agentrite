@@ -241,5 +241,10 @@ timestamp: 2026-12-15T17:17:49Z
   `101518a9dbae6d6aef112406320cac56e6f5b83f`. Returned `C11`. The findings are in
   .reviews/0179-a-clone-holds-its-branch-and-the-default-branch-alone/review-2026-12-15T191624Z-openai-gpt-6.3-astra.md.
   Could not verify the Docker cases, run ShellCheck or test Git versions other than 2.47.3.
+- 2026-12-15T19:24:48Z [Claude Code, anthropic/claude-fable-5-2] as the reviewer, reviewed the unit at
+  `a9bd981a493557e0acdaafc909208e268b925c48` for merging as a delta review from
+  `101518a9dbae6d6aef112406320cac56e6f5b83f`. Returned `P7`. Not verified: the 38 tests that need Docker, which the
+  sandbox skips, `shellcheck`, which is not installed in the sandbox, and any git but 2.47.3. The findings are in
+  `.reviews/0179-a-clone-holds-its-branch-and-the-default-branch-alone/review-2026-12-15T192432Z-anthropic-claude-fable-5-2.md`
 
 ## Amendments
