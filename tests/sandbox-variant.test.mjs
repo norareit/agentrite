@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { temporaryDirectory } from './temporary-directory.mjs';
 import { containerProject, containerUnitBranch as unitBranch, writeCommand } from './wrapper-fixture.mjs';
@@ -76,8 +76,8 @@ function setUp(testContext) {
     const gate = join(base, 'gate');
     mkdirSync(gate);
     const running = [];
-    const start = (args, label) => {
-        const child = spawn(wrapper, [root, '--mount', gate, ...args, 'sh', '-c', runScript, 'sh', label], {
+    const start = (args, label, script = runScript) => {
+        const child = spawn(wrapper, [root, '--mount', gate, ...args, 'sh', '-c', script, 'sh', label], {
             env: environment,
             stdio: ['ignore', 'ignore', 'pipe'],
         });
@@ -238,6 +238,67 @@ test("--connect with --variant runs its command in the variant's container alone
     await variant;
     await unitRun;
 });
+
+// Unit 0180, R4, R8. What a run does in its container: writes down what it lists and reads of .reviews and
+// .orchestrator, then writes a file in each of its own two directories, whose name it takes from its label, says so in
+// the directory mounted from the test, and waits for its release.
+const listScript = `
+case "$1" in unit) own=0026-doc ;; *) own="0026-doc--$1" ;; esac
+cd /work
+find .reviews .orchestrator -mindepth 1 | LC_ALL=C sort > "/mnt/gate/listed-$1"
+find .reviews .orchestrator -type f -exec cat {} + | LC_ALL=C sort > "/mnt/gate/read-$1"
+echo "written by $1" > ".reviews/$own/written"
+echo "written by $1" > ".orchestrator/$own/written"
+touch "/mnt/gate/ready-$1"
+while [ ! -e "/mnt/gate/release-$1" ]; do sleep 0.1; done
+`;
+
+test(
+    'each run of a unit lists and reads its own directories alone, and what it writes is on the host at once',
+    { skip },
+    async (testContext) => {
+        const host = setUp(testContext);
+        const owns = { unit: '0026-doc', opus: '0026-doc--opus', 'gpt-6-1': '0026-doc--gpt-6-1' };
+        const seed = (path, text) => {
+            mkdirSync(dirname(join(host.root, path)), { recursive: true });
+            writeFileSync(join(host.root, path), `${text}\n`);
+        };
+        for (const own of [...Object.values(owns), '0099-other']) {
+            seed(`.reviews/${own}/review.md`, `review of ${own}`);
+            seed(`.orchestrator/${own}/state`, `state of ${own}`);
+        }
+        seed('.reviews/security-accepted.md', 'accepted');
+
+        const ended = {
+            unit: host.start([unitBranch], 'unit', listScript),
+            opus: host.start([unitBranch, '--variant', 'opus'], 'opus', listScript),
+            'gpt-6-1': host.start([unitBranch, '--variant', 'gpt-6-1'], 'gpt-6-1', listScript),
+        };
+        for (const label of Object.keys(ended)) await host.wait(label);
+
+        const seen = (file) => readFileSync(join(host.gate, file), 'utf-8').trim().split('\n');
+        for (const [label, own] of Object.entries(owns)) {
+            assert.deepEqual(seen(`listed-${label}`), [
+                `.orchestrator/${own}`,
+                `.orchestrator/${own}/state`,
+                `.reviews/${own}`,
+                `.reviews/${own}/review.md`,
+                '.reviews/security-accepted.md',
+            ]);
+            assert.deepEqual(seen(`read-${label}`), ['accepted', `review of ${own}`, `state of ${own}`]);
+            for (const name of ['.reviews', '.orchestrator']) {
+                const written = readFileSync(join(host.root, name, own, 'written'), 'utf-8');
+                assert.equal(written, `written by ${label}\n`, `${name}/${own}`);
+            }
+        }
+
+        for (const label of Object.keys(ended)) {
+            host.release(label);
+            const result = await ended[label];
+            assert.equal(result.status, 0, result.stderr);
+        }
+    },
+);
 
 // A `docker` that answers `ps` with `other-container` alone on its first `leftOut` calls, and with `run-container` as
 // well from then on, or never when `leftOut` is huge. It counts its calls in `calls`, beside it.

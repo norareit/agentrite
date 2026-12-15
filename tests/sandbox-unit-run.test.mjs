@@ -13,7 +13,7 @@ import {
   symlinkSync,
   writeFileSync,
 } from 'node:fs';
-import { join } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { setTimeout } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
@@ -56,6 +56,14 @@ function settingsFor(defaultBranch) {
 }
 
 const branch = 'task-0026-doc';
+// The name of the directory of a run of `branch` in .reviews and .orchestrator.
+const own = '0026-doc';
+
+// The mounts of a unit run's own directories of .reviews and .orchestrator of the project at `root`.
+const ownMounts = (root, directory) =>
+  ['.reviews', '.orchestrator']
+    .map((name) => `--volume ${root}/${name}/${directory}:/work/${name}/${directory} `)
+    .join('');
 const containerName = `project-sandbox-${branch}`;
 const sandboxRef = `refs/remotes/sandbox/${branch}`;
 
@@ -123,12 +131,12 @@ function setUp(testContext, { imageExists = true, recorded = ['AGENTRITE_CONTAIN
   // The calls of a unit run that mounts `mounted` at /work, with the flags of the host's terminal in `terminal`
   // and then the environment of the project's harnesses and `environment` before the mounts, the files that turn
   // off the harnesses' updates and `mounts` after the three of the unit run, and the directories of `logDirectory`
-  // last.
+  // last. The run's own directories are named after the branch, which names the clone.
   const unitRun = (mounted, mounts = '', logDirectory = logs, terminal = '', environment = '') => [
     `AGENTRITE_CONTAINER=${kitPath} docker rm ${containerName}`,
     `${compose} run --rm --name ${containerName} ${terminal}${updateEnvironment(PROJECT_HARNESSES)}${environment}` +
       `--volume ${mounted}:/work ` +
-      `--volume ${root}/.reviews:/work/.reviews --volume ${root}/.orchestrator:/work/.orchestrator ` +
+      `${ownMounts(root, basename(mounted).replace(/^[a-z]+-/, ''))}` +
       `${updateMounts(container, PROJECT_HARNESSES)}${mounts}${logMounts(logDirectory, PROJECT_HARNESSES)}` +
       'sandbox echo hi',
   ];
@@ -272,8 +280,7 @@ test(
     const clone = join(host.state, 'agentrite', 'project-sandbox', cut);
     assert.ok(
       calls.at(-1).includes(
-        `--volume ${clone}:/work --volume ${host.root}/.reviews:/work/.reviews ` +
-          `--volume ${host.root}/.orchestrator:/work/.orchestrator `,
+        `--volume ${clone}:/work ${ownMounts(host.root, cutDirectory)}`,
       ),
       calls.at(-1),
     );
@@ -964,28 +971,192 @@ test('the wrapper takes --rebuild and --mount before the unit as its options', (
   assert.deepEqual(dockerCalls(), [`${compose} build`, ...unitRun(clone, `--volume ${mounted}:/mnt/mounted:ro `)]);
 });
 
-// The stand-in mounts nothing, so that a file written at /work/.reviews or /work/.orchestrator reaches the host is
-// left to the checks on a host with Docker.
+// The stand-in mounts nothing, so that a file written in a run's own directories reaches the host is left to the
+// checks on a host with Docker.
 test(
-  "the wrapper mounts the host's .reviews and .orchestrator in the clone, and makes the directories itself",
+  "the wrapper mounts the run's own directories of .reviews and .orchestrator, and makes them itself",
   (testContext) => {
     const { base, root, clone, run, agent } = setUp(testContext);
     const seen = join(base, 'seen');
     agent(
-      `[ -d .reviews ] && [ -d "${root}/.reviews" ] && [ -d .orchestrator ] && [ -d "${root}/.orchestrator" ] && ` +
-        `echo all > "${seen}"\necho kept > kept.txt`,
+      `[ -d .reviews/${own} ] && [ -d "${root}/.reviews/${own}" ] && [ -d .orchestrator/${own} ] && ` +
+        `[ -d "${root}/.orchestrator/${own}" ] && echo all > "${seen}"\necho kept > kept.txt`,
     );
     const result = run([branch, 'echo', 'hi']);
     assert.equal(result.status, 0, result.stderr);
     assert.equal(readFileSync(seen, 'utf-8'), 'all\n');
     for (const name of ['.reviews', '.orchestrator']) {
-      for (const directory of [join(root, name), join(clone, name)]) {
+      for (const directory of [join(root, name, own), join(clone, name, own)]) {
         assert.equal(statSync(directory).uid, process.getuid(), directory);
         assert.deepEqual(readdirSync(directory), [], directory);
       }
     }
   },
 );
+
+// Unit 0180: a run sees its own reviews and runs alone.
+
+test('a run of a variant mounts the two directories of the variant alone', (testContext) => {
+  const { root, run, dockerCalls } = setUp(testContext);
+
+  const result = run([branch, '--variant', 'opus', 'echo', 'hi']);
+
+  assert.equal(result.status, 0, result.stderr);
+  const call = dockerCalls().at(-1);
+  assert.ok(call.includes(ownMounts(root, `${own}--opus`)), call);
+  assert.equal(call.match(/:\/work\/\.(reviews|orchestrator)/g).length, 2, call);
+});
+
+test('a run on a branch that names no unit mounts neither directory, and says so before it starts', (testContext) => {
+  const { root, base, run, git, dockerCalls, agent } = setUp(testContext);
+  git('branch', 'topic');
+  const seen = join(base, 'seen');
+  agent(`echo CALLED >&2\n[ -e .reviews ] || [ -e .orchestrator ] || echo neither > "${seen}"`);
+
+  const result = run(['topic', 'echo', 'hi']);
+
+  assert.equal(result.status, 0, result.stderr);
+  const said =
+    "sandbox.sh: the branch topic is not named as a unit's branch is, <kind>-<unit directory> with --<variant> for " +
+    'a variant, so neither .reviews nor .orchestrator is mounted.\n' +
+    'What the run writes there stays in its clone, and is lost when the clone is removed.\n';
+  assert.ok(result.stderr.startsWith(`${said}CALLED\n`), result.stderr);
+  assert.doesNotMatch(dockerCalls().at(-1), /\/work\/\.(reviews|orchestrator)/);
+  assert.equal(readFileSync(seen, 'utf-8'), 'neither\n');
+  assert.equal(existsSync(join(root, '.reviews')), false);
+  assert.equal(existsSync(join(root, '.orchestrator')), false);
+});
+
+const LIST = '.reviews/security-accepted.md';
+
+// Writes the host's list of accepted risks.
+function writeList(root) {
+  mkdirSync(join(root, '.reviews'), { recursive: true });
+  writeFileSync(join(root, LIST), '## A risk\n');
+}
+
+test("a run mounts the host's list of accepted risks read-only, and only when there is one", (testContext) => {
+  const { base, root, clone, run, agent, dockerCalls } = setUp(testContext);
+  assert.equal(run([branch, 'echo', 'hi']).status, 0);
+  assert.doesNotMatch(dockerCalls().at(-1), /security-accepted/);
+
+  writeList(root);
+  const seen = join(base, 'owner');
+  agent(`[ -f ${LIST} ] && [ ! -s ${LIST} ] && [ -O ${LIST} ] && echo made > "${seen}"`);
+  const result = run([branch, 'echo', 'hi']);
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.ok(dockerCalls().at(-1).includes(`--volume ${root}/${LIST}:/work/${LIST}:ro `), dockerCalls().at(-1));
+  assert.equal(readFileSync(seen, 'utf-8'), 'made\n');
+  assert.equal(existsSync(clone), false);
+});
+
+// Commits on the unit's branch a .gitignore that does not ignore .reviews, and `files`.
+function commitWithoutIgnore({ root, git }, files = {}) {
+  git('checkout', '--quiet', branch);
+  writeFileSync(join(root, '.gitignore'), 'node_modules\n.env\n');
+  git('add', '.gitignore');
+  for (const [path, content] of Object.entries(files)) {
+    mkdirSync(join(root, '.reviews'), { recursive: true });
+    writeFileSync(join(root, path), content);
+    git('add', '--force', path);
+  }
+  git('commit', '--quiet', '--message', 'do not ignore .reviews');
+  git('checkout', '--quiet', 'master');
+}
+
+for (const [what, files] of [
+  ['the empty mount point of the list taken out', {}],
+  ['a list the branch commits left as it is', { [LIST]: '## The branch own risk\n' }],
+]) {
+  test(`the clone of a branch that does not ignore .reviews is removed, ${what}`, (testContext) => {
+    const host = setUp(testContext);
+    commitWithoutIgnore(host, files);
+    writeList(host.root);
+
+    const result = host.run([branch, 'echo', 'hi']);
+
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(result.stderr, '');
+    assert.equal(existsSync(host.clone), false);
+  });
+}
+
+const refusedAt = (path, kind, what) =>
+  `sandbox.sh: ${path} is a symbolic link or not a ${kind}, and the sandbox ${what} there.\n` +
+  'Remove it and start again.\n';
+
+for (const [path, kind, what] of [
+  ['.reviews', 'directory', "mounts a directory of the run's"],
+  [`.reviews/${own}`, 'directory', "mounts a directory of the run's"],
+  [`.orchestrator/${own}`, 'directory', "mounts a directory of the run's"],
+  ['.orchestrator/.gitignore', 'file', 'writes a file'],
+  [LIST, 'file', 'mounts the list of accepted risks'],
+]) {
+  test(`a link at the host's ${path} refuses the start`, (testContext) => {
+    const { base, root, clone, run, dockerCalls } = setUp(testContext);
+    mkdirSync(dirname(join(root, path)), { recursive: true });
+    symlinkSync(join(base, 'elsewhere'), join(root, path));
+
+    const result = run([branch, 'echo', 'hi']);
+
+    assert.equal(result.status, 1, result.stderr);
+    assert.equal(result.stderr, refusedAt(join(root, path), kind, what));
+    assert.equal(dockerCalls().some((call) => call.includes(' run ')), false);
+    assert.equal(existsSync(join(base, 'elsewhere')), false);
+    // Refused before the clone is made, so that the next start makes it and installs its dependencies.
+    assert.equal(existsSync(clone), false);
+  });
+}
+
+test("a link at a resumed clone's .reviews refuses the start", (testContext) => {
+  const { base, clone, run, agent, dockerCalls } = setUp(testContext);
+  agent('echo kept > kept.txt');
+  assert.equal(run([branch, 'echo', 'hi']).status, 0);
+  rmSync(join(clone, '.reviews'), { recursive: true });
+  symlinkSync(join(base, 'elsewhere'), join(clone, '.reviews'));
+  const before = dockerCalls().length;
+
+  const result = run([branch, 'echo', 'hi']);
+
+  assert.equal(result.status, 1, result.stderr);
+  assert.ok(
+    result.stderr.endsWith(refusedAt(join(clone, '.reviews'), 'directory', "mounts a directory of the run's")),
+    result.stderr,
+  );
+  assert.equal(dockerCalls().slice(before).some((call) => call.includes(' run ')), false);
+  assert.equal(existsSync(join(base, 'elsewhere')), false);
+});
+
+for (const [what, held] of [
+  ['no .orchestrator', undefined],
+  ['a .gitignore of another line', '*\n!x\n'],
+]) {
+  test(`the host's .orchestrator/.gitignore holds * alone after a unit run that found ${what}`, (testContext) => {
+    const { root, run } = setUp(testContext);
+    const ignore = join(root, '.orchestrator', '.gitignore');
+    if (held !== undefined) {
+      mkdirSync(dirname(ignore));
+      writeFileSync(ignore, held);
+    }
+
+    const result = run([branch, 'echo', 'hi']);
+
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(readFileSync(ignore, 'utf-8'), '*\n');
+  });
+}
+
+// The orchestrator of a unit run writes its .gitignore in the clone's .orchestrator, which is the clone's own.
+test("the clone's own .orchestrator/.gitignore does not keep the clone", (testContext) => {
+  const { clone, run, agent } = setUp(testContext);
+  agent(`echo '*' > .orchestrator/.gitignore\nmkdir .orchestrator/${own}/run\necho x > .orchestrator/${own}/run/state`);
+
+  const result = run([branch, 'echo', 'hi']);
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(existsSync(clone), false);
+});
 
 // Unit 0065, R25: the wrapper reads nothing of orchestrator.
 test(
@@ -1014,7 +1185,7 @@ test(
       dockerCalls(),
       calls.map((call) => call.replaceAll(containerName, `project-sandbox-${cut}`)),
     );
-    assert.ok(dockerCalls()[1].includes(`--volume ${root}/.orchestrator:/work/.orchestrator `));
+    assert.ok(dockerCalls()[1].includes(ownMounts(root, cutDirectory)));
   },
 );
 

@@ -13,8 +13,8 @@ const skip = dockerLacking
 // Named after the process, because Docker's container names are shared by every suite that runs on the host.
 const project = `project-orchestrator-${process.pid}`;
 
-// Unit 0065, R25, R31: what the agent writes at /work/.orchestrator in a unit run reaches the host's .orchestrator,
-// which the wrapper made as the developer, and not Docker as root.
+// Unit 0065, R25, R31, and unit 0180, R4: what the agent writes in its own directory of /work/.orchestrator in a unit
+// run reaches the host's, which the wrapper made as the developer, and not Docker as root.
 test("a unit run mounts the host's .orchestrator, made as the developer", { skip }, (testContext) => {
   const { root, wrapper, environment } = containerProject(testContext, 'sandbox-orchestrator-mount-', project);
   testContext.after(() => spawnSync('docker', ['rm', '-f', `${project}-${containerUnitBranch}`], { stdio: 'ignore' }));
@@ -22,11 +22,11 @@ test("a unit run mounts the host's .orchestrator, made as the developer", { skip
 
   const result = spawnSync(
     wrapper,
-    [root, containerUnitBranch, 'sh', '-c', 'echo seen > /work/.orchestrator/seen'],
+    [root, containerUnitBranch, 'sh', '-c', 'echo seen > /work/.orchestrator/0026-doc/seen'],
     { encoding: 'utf-8', env: environment },
   );
 
   assert.equal(result.status, 0, result.stderr);
-  assert.equal(readFileSync(join(root, '.orchestrator', 'seen'), 'utf-8'), 'seen\n');
-  assert.equal(statSync(join(root, '.orchestrator')).uid, process.getuid());
+  assert.equal(readFileSync(join(root, '.orchestrator', '0026-doc', 'seen'), 'utf-8'), 'seen\n');
+  assert.equal(statSync(join(root, '.orchestrator', '0026-doc')).uid, process.getuid());
 });

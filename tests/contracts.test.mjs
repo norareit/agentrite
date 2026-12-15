@@ -6,6 +6,7 @@ import { spawnSync } from 'node:child_process';
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
 import { writeExtension } from './extension-fixture.mjs';
 import { installKit, kitSettingsText } from './installed-kit.mjs';
 import { temporaryDirectory } from './temporary-directory.mjs';
@@ -34,7 +35,7 @@ import {
 } from '../scripts/agentrite-outcome.mjs';
 import { HARNESSES } from '../scripts/agentrite-harness.mjs';
 import { sessionTraceFile, sessionTraceLine } from '../scripts/agentrite-session-trace.mjs';
-import { orchestrate } from '../scripts/agentrite-orchestrate.mjs';
+import { orchestrate, ownDirectoryName } from '../scripts/agentrite-orchestrate.mjs';
 import { wrapMarkdown } from '../scripts/agentrite-wrap.mjs';
 import { findingsOfFile, SPEC_REVIEW_KINDS } from '../spec-review-stats.mjs';
 import { observedRuns } from '../startup-context.mjs';
@@ -563,6 +564,31 @@ contract('C11', 'the request and process.md both name the line of what the human
     /ends with a numbered list[^]*?Nothing of the\s+message comes after the list/,
     because('C11', 'process.md puts nothing after the list'),
   );
+});
+
+contract('C12', 'process.md, the wrapper and the orchestrator name the directory of a run alike', () => {
+  assert.match(
+    read('process.md'),
+    /`\.reviews\/<unit-directory>--<name>\/`/,
+    because('C12', 'process.md names the directory of a variant'),
+  );
+  const helper = fileURLToPath(new URL('../container/unit-clone.sh', import.meta.url));
+  const ofBranch = (/** @type {string} */ branch) =>
+    spawnSync('bash', ['-c', '. "$1" && own_directory_of_branch "$2"', 'bash', helper, branch], { encoding: 'utf-8' });
+  const unit = '0012-export-to-csv';
+  for (const [branch, variant] of [
+    [`feature-${unit}--opus`, 'opus'],
+    [`feature-${unit}`, null],
+    [`bugfix-${unit}`, null],
+    [`task-${unit}`, null],
+  ]) {
+    const own = ownDirectoryName(unit, /** @type {string | null} */ (variant));
+    assert.equal(ofBranch(/** @type {string} */ (branch)).stdout, `${own}\n`, because('C12', `the branch ${branch}`));
+  }
+  for (const branch of ['topic', unit, `feature-${unit}/x`, 'feature-0012-..', `feature-${unit}--Opus`]) {
+    const result = ofBranch(branch);
+    assert.deepEqual([result.status, result.stdout], [1, ''], because('C12', `the branch ${branch} names no unit`));
+  }
 });
 
 contract('C14', 'every role file, and every example of front matter in SETUP.md, parses', () => {

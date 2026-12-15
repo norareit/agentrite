@@ -141,7 +141,7 @@ since a spec review stays there.
   as the approach says, and in `scripts/agentrite-runs.mjs` make `isRunDirectory` take an instant alone, remove
   `variantOfRun`, and make `parseRun`, `runFrom`, `faultyRun` and `namedBy` take the own directory's name, with their
   comments saying so (R2, R3)
-- [ ] In `tests/sandbox-unit-run.test.mjs`, with the stand-in Docker: change `unitRun` and the tests that name
+- [x] In `tests/sandbox-unit-run.test.mjs`, with the stand-in Docker: change `unitRun` and the tests that name
   `--volume ${root}/.reviews:/work/.reviews` or `.orchestrator:/work/.orchestrator` so that a run of `task-0026-doc`
   mounts `${root}/.reviews/0026-doc:/work/.reviews/0026-doc` and
   `${root}/.orchestrator/0026-doc:/work/.orchestrator/0026-doc`
@@ -158,11 +158,11 @@ since a spec review stays there.
   wrote `.orchestrator/.gitignore` holding `*` and a run directory below `.orchestrator/0026-doc` mount point is still
   removed after the run (R11). Check that the existing tests of `--in-place`, `--workdir`, `--connect` and a
   sandbox-only project pass unchanged (R6)
-- [ ] In `tests/contracts.test.mjs`, add a test of C12: `process.md` names `.reviews/<unit-directory>--<name>/`,
+- [x] In `tests/contracts.test.mjs`, add a test of C12: `process.md` names `.reviews/<unit-directory>--<name>/`,
   `own_directory_of_branch` of `container/unit-clone.sh`, run by bash, prints `0012-export-to-csv--opus` for
   `feature-0012-export-to-csv--opus` and `0012-export-to-csv` for the branch of each kind, and `ownDirectoryName` gives
   the same names (R1, R4)
-- [ ] In `tests/sandbox-variant.test.mjs`, add the end-to-end test of R8 with real containers: the host's `.reviews`
+- [x] In `tests/sandbox-variant.test.mjs`, add the end-to-end test of R8 with real containers: the host's `.reviews`
   and `.orchestrator` hold a file in the directories of the unit's branch, of each of the two variants and of another
   unit, `0099-other`, and `.reviews/security-accepted.md`. The run on `task-0026-doc` and on each variant, all three
   under way at once, each writes into the gate the recursive listing of `/work/.reviews` and of `/work/.orchestrator`
@@ -230,7 +230,7 @@ Before each commit, `npx agentrite wrap` is run on the Markdown files it holds.
   and `tests/agentrite-runs.test.mjs`, of which those of the new behavior fail
 - [x] `feature-0180 Keep a variant's runs in a directory of its own`, the orchestrator and `runs`, with `npm test`
   passing
-- [ ] `feature-0180 Test that a unit run mounts only its own directories`, the tests of the wrapper, of C12 and of R8,
+- [x] `feature-0180 Test that a unit run mounts only its own directories`, the tests of the wrapper, of C12 and of R8,
   of
   which those of the new behavior fail
 - [ ] `feature-0180 Mount only a run's own directories of .reviews and .orchestrator`, the wrapper, with `npm test`
