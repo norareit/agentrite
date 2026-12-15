@@ -5,6 +5,54 @@ The numbers in parentheses are change units. Each is a directory under `changes/
 holds the reasoning and is not in the package. The changelog begins at 2.3.0, and first shipped in the release after
 it.
 
+## 9.5.1
+
+### What changed
+
+* `npx agentrite init` and `npx agentrite refresh` write a new file of the kit's own, `.reviews/.gitignore`, which holds
+  `*` and `!.gitignore`, so that git ignores the review findings the roles save in `.reviews/` and tracks that file
+  alone. `init` writes it where nothing is at its path. `refresh` writes it when it is missing and rewrites it when it
+  holds anything else, and exits 1, naming it, where a directory or a symbolic link is at its path. Neither command
+  writes it in a sandbox-only project, or reads or writes the project's own `.gitignore`. The project commits it, unless
+  its own `.gitignore` ignores `.reviews/` already (0175)
+* OpenCode has no web search in the sandbox: the kit's configuration of OpenCode holds `"websearch": false`. A headless
+  run of OpenCode, as a step of the orchestrator is, no longer ends with 1 after a web search that asked for a consent
+  nobody could give, which stopped the run. From OpenCode 2.0.29 on, neither a project nor a developer can turn it on in
+  the sandbox. Below 2.0.29, a provider chosen in OpenCode's configuration can bring it back. `HARNESSES.md` says that a
+  headless run of OpenCode on the host can fail in the same way, and that `"websearch": false` in the developer's own
+  configuration of OpenCode prevents it (0176)
+* A run of the sandbox without a terminal, as a script or another program starts it, is ended properly by `SIGINT`,
+  `SIGTERM` or `SIGHUP` sent to the wrapper's process group. When the container still runs after the signal, the
+  wrapper stops it: the command gets `SIGTERM`, and is killed when it has not ended after 30 seconds. The wrapper waits
+  until the container has ended, and for a unit run then brings the work back as after any other end. Before, it ended
+  at once and left the work in the clone, and after `SIGINT` the container went on running. A run with `--in-place` or
+  `--workdir` now keeps its wrapper until the container has ended, and its container has a name the wrapper gives it,
+  `<project>-run-<pid>-<number>`, in the place of one Compose made up. A run that gets no signal, Ctrl-C typed at a
+  terminal and a run the developer detached from work as before (0177)
+* `SETUP.md` says how to use Prettier beside the kit: with `*.md` in the `.prettierignore` at the root, and what goes
+  wrong without it (0174)
+* Not in the package: a test of this repository no longer writes to the session trace of the developer who runs it
+  (0171), and this repository's `AGENTS.md` names its test commands (0173)
+
+### Worth knowing when you update
+
+* `npx agentrite refresh` writes `.reviews/.gitignore` in a project with the process. Commit it with the wrappers. In a
+  project whose own `.gitignore` ignores `.reviews/`, git does not show it and there is nothing to commit
+* A branch cut before that commit does not have the file. On it, git shows the findings in `.reviews/` as untracked
+  when nothing else ignores them. Merging the default branch into it, or running `npx agentrite refresh` on it, gives it
+  the file. While the host's checkout and a unit's branch differ in having it, a unit run shows it in the sandbox as
+  untracked or as deleted, and git on the host may refuse to overwrite it. "When something goes wrong" of `SANDBOX.md`
+  says what to do in each case. Those recoveries were not tried
+* The stop after a signal needs Docker 23.0 or later on the host, which `SANDBOX.md` now names as the least version.
+  With an older Docker, a run without a terminal that gets a signal prints Docker's error on `--signal` and the
+  container goes on, as before this release. The stop was not tried with a Docker before 23.0, nor on macOS, nor in a
+  sandbox-only project, and what happens when the window of a run's terminal is closed was not established
+* A script that looked for the container of a run with `--in-place` or `--workdir` by the name Compose gave it finds it
+  under the wrapper's name now
+* A project that holds OpenCode below 2.0.29 and chooses a provider of web search in OpenCode's configuration keeps web
+  search in the sandbox. That was not tried with the kit's configuration. The kit's configuration of OpenCode is
+  mounted at each start, so no rebuild of the image is needed for it
+
 ## 9.5.0
 
 ### What changed
