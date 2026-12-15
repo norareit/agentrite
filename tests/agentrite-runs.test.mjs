@@ -24,6 +24,7 @@ import {
   runStateOf,
   selectRuns,
 } from '../scripts/agentrite-runs.mjs';
+import { runOfDirectory } from '../scripts/agentrite-orchestrate.mjs';
 import { readRuns } from '../scripts/agentrite.mjs';
 import { outputInFileAndThroughSlowPipe } from './slow-pipe.mjs';
 import { temporaryDirectory } from './temporary-directory.mjs';
@@ -40,6 +41,8 @@ const DEFAULT = JSON.stringify({
   ),
 });
 const INSTANT = '2026-10-21T10:00:00Z';
+// The unit and the variant of the runs in the directory of `.orchestrator` named `own`.
+const identityOf = (own) => runOfDirectory(own);
 const NOW = Date.parse('2026-10-21T12:00:00Z');
 
 // R6, R19: the arguments
@@ -126,7 +129,7 @@ const ONE_HUNDRED_AND_ONE = JSON.stringify({
 
 function read(overrides = {}, { own = '0029-x', definition = DEFAULT, ...given } = {}) {
   const heartbeat = 'heartbeat' in given ? given.heartbeat : '2026-10-21T10:00:30Z\n';
-  return runFrom(own, INSTANT, { state: stateText(overrides), definition, heartbeat });
+  return runFrom(identityOf(own), INSTANT, { state: stateText(overrides), definition, heartbeat });
 }
 
 test('a run at a step in a repeat gives its step, its head and the name of its followed file', () => {
@@ -241,7 +244,7 @@ const STATE_FILE = `.orchestrator/0029-x/${INSTANT}/state.json`;
 const DEFINITION_FILE = `.orchestrator/0029-x/${INSTANT}/definition.json`;
 
 function refusesRun(texts, message) {
-  assert.throws(() => runFrom('0029-x', INSTANT, texts), { message });
+  assert.throws(() => runFrom(identityOf('0029-x'), INSTANT, texts), { message });
 }
 
 test('a state.json that is not of the form the orchestrator writes is refused, naming the file and the fault', () => {
@@ -249,7 +252,7 @@ test('a state.json that is not of the form the orchestrator writes is refused, n
   const refuses = (state, message) => refusesRun({ state, definition, heartbeat: undefined }, message);
   const withKey = (key, value) => JSON.parse(stateText({ [key]: value }));
 
-  assert.throws(() => runFrom('0029-x', INSTANT, { state: 'x', definition, heartbeat: undefined }), {
+  assert.throws(() => runFrom(identityOf('0029-x'), INSTANT, { state: 'x', definition, heartbeat: undefined }), {
     message: new RegExp(`^${STATE_FILE.replaceAll('.', '\\.')} is not JSON: `),
   });
   refuses('[]', `${STATE_FILE} holds [], which is no JSON object`);
@@ -408,7 +411,7 @@ test('the JSON of a run holds the error of its end, null for an end with none an
 test('resumes is accepted as the name of a run directory, as null and missing, and refused otherwise', () => {
   const texts = (overrides) => ({ state: stateText(overrides), definition: DEFAULT, heartbeat: undefined });
   for (const resumes of [INSTANT, null, undefined]) {
-    assert.equal(parseRun('0029-x', INSTANT, texts({ resumes })).state.resumes, resumes, String(resumes));
+    assert.equal(parseRun(identityOf('0029-x'), INSTANT, texts({ resumes })).state.resumes, resumes, String(resumes));
   }
   for (const resumes of ['', 'latest', `../${INSTANT}`, `${INSTANT}--opus`, 1, false]) {
     refusesRun(
@@ -434,7 +437,7 @@ const ENTRY = {
 test('steps is accepted as an empty list, as entries of the form and as missing in a run from before it', () => {
   const inRepeat = { ...ENTRY, number: 1, round: 3, rounds: 3, effort: 'high', asked: true };
   for (const steps of [[], [ENTRY, inRepeat], undefined]) {
-    const { state } = parseRun('0029-x', INSTANT, { state: stateText({ steps }), definition: DEFAULT });
+    const { state } = parseRun(identityOf('0029-x'), INSTANT, { state: stateText({ steps }), definition: DEFAULT });
     assert.deepEqual(state.steps, steps);
   }
 });
@@ -545,7 +548,7 @@ test('listedSteps throws the fault of an outcome file in the words of the check 
 });
 
 test('faultyRun gives what the directory name gives, faulty, its fault on one line and every other key null', () => {
-  assert.deepEqual(faultyRun('0029-x--opus', INSTANT, 'a\nb\r\nc'), {
+  assert.deepEqual(faultyRun(identityOf('0029-x--opus'), INSTANT, 'a\nb\r\nc'), {
     number: '0029',
     unit: '0029-x',
     variant: 'opus',
@@ -564,7 +567,8 @@ test('faultyRun gives what the directory name gives, faulty, its fault on one li
 });
 
 test('a faulty run has its instant, unit, state and fault on its line, the columns lined up', () => {
-  const runs = [listed('0029-x', INSTANT, { at: null }), faultyRun('0030-y--opus', INSTANT, 'x is not JSON: y')];
+  const faulty = faultyRun(identityOf('0030-y--opus'), INSTANT, 'x is not JSON: y');
+  const runs = [listed('0029-x', INSTANT, { at: null }), faulty];
 
   assert.equal(
     runsListing({ runs, total: 2 }, undefined),
@@ -576,7 +580,7 @@ test('a faulty run has its instant, unit, state and fault on its line, the colum
 test('asked of at is accepted as true, false and missing, and refused otherwise', () => {
   const texts = (at) => ({ state: stateText({ at }), definition: DEFAULT, heartbeat: undefined });
   for (const asked of [true, false, undefined]) {
-    assert.equal(runFrom('0029-x', INSTANT, texts({ ...STEP_AT, asked })).step?.number, 2, String(asked));
+    assert.equal(runFrom(identityOf('0029-x'), INSTANT, texts({ ...STEP_AT, asked })).step?.number, 2, String(asked));
   }
   for (const [asked, shown] of [
     ['yes', '"yes"'],
@@ -593,13 +597,14 @@ test('asked of at is accepted as true, false and missing, and refused otherwise'
 
 test('parseRun gives the state, the definition and the step at names, or null before the first step', () => {
   const state = stateText({ resumes: INSTANT, at: { ...STEP_AT, asked: true } });
-  const parsed = parseRun('0029-x', INSTANT, { state, definition: DEFAULT });
+  const parsed = parseRun(identityOf('0029-x'), INSTANT, { state, definition: DEFAULT });
   assert.deepEqual(parsed.state, JSON.parse(state));
   assert.deepEqual(parsed.definition.steps.length, 2);
   assert.equal(parsed.step?.role, 'reviewer');
-  assert.equal(parseRun('0029-x', INSTANT, { state: stateText({ at: null }), definition: DEFAULT }).step, null);
+  const unstarted = { state: stateText({ at: null }), definition: DEFAULT };
+  assert.equal(parseRun(identityOf('0029-x'), INSTANT, unstarted).step, null);
   const elsewhere = stateText({ at: { ...STEP_AT, item: 2 } });
-  assert.throws(() => parseRun('0029-x', INSTANT, { state: elsewhere, definition: DEFAULT }), {
+  assert.throws(() => parseRun(identityOf('0029-x'), INSTANT, { state: elsewhere, definition: DEFAULT }), {
     message: `${STATE_FILE}: at names a step that ${DEFINITION_FILE} does not have`,
   });
 });
@@ -613,7 +618,7 @@ test('parseRun finds a step of a group by the place in at, and refuses a place t
   const definition = JSON.stringify({ steps: [{ parallel: { steps } }, merger] });
   const at = { number: 1, item: 0, round: null, index: null, asked: false };
   const parsedAt = (position) =>
-    parseRun('0029-x', INSTANT, { state: stateText({ at: { ...at, ...position } }), definition });
+    parseRun(identityOf('0029-x'), INSTANT, { state: stateText({ at: { ...at, ...position } }), definition });
   const stepAt = (place) => parsedAt({ place });
   assert.equal(stepAt(1).step?.model, 'b');
   assert.equal(stepAt(0).step?.model, 'a');
@@ -644,10 +649,10 @@ test('isAskAgain takes asked as it is, and without it reads the files of the ste
 
 test('a definition.json that is not of the form is refused, naming the file', () => {
   const state = stateText();
-  assert.throws(() => runFrom('0029-x', INSTANT, { state, definition: 'x', heartbeat: undefined }), {
+  assert.throws(() => runFrom(identityOf('0029-x'), INSTANT, { state, definition: 'x', heartbeat: undefined }), {
     message: new RegExp(`^${DEFINITION_FILE.replaceAll('.', '\\.')} is not JSON: `),
   });
-  assert.throws(() => runFrom('0029-x', INSTANT, { state, definition: '{}', heartbeat: undefined }), {
+  assert.throws(() => runFrom(identityOf('0029-x'), INSTANT, { state, definition: '{}', heartbeat: undefined }), {
     message:
       `${DEFINITION_FILE}: steps is missing. ` +
       'It must hold a list of one or more items, each a step, a group or a repeat',
@@ -671,7 +676,7 @@ test('an at that names a step the definition does not have is refused', () => {
 // R9, R15
 
 function listed(unit, name, overrides = {}) {
-  const run = runFrom(unit, name, {
+  const run = runFrom(identityOf(unit), name, {
     state: stateText({ unit, ...overrides }),
     definition: DEFAULT,
     heartbeat: '2026-10-21T11:59:30Z\n',
@@ -728,7 +733,7 @@ test('each state gives its line, the columns lined up, with and without a varian
     listed('0030-y', '2026-10-21T09:00:00Z', { heartbeat: undefined }),
     listed('0031-z', '2026-10-21T08:00:00Z', { ended: ENDED }),
   ];
-  const stale = runFrom('0030-y', '2026-10-21T09:00:00Z', {
+  const stale = runFrom(identityOf('0030-y'), '2026-10-21T09:00:00Z', {
     state: stateText({ unit: '0030-y' }),
     definition: DEFAULT,
     heartbeat: '2026-10-21T09:00:30Z\n',
@@ -747,7 +752,7 @@ test('each state gives its line, the columns lined up, with and without a varian
 test('a run before its first step, running and stale with no heartbeat, says so', () => {
   const running = listed('0029-x', INSTANT, { at: null });
   const state = stateText({ at: null });
-  const bare = runFrom('0029-x', INSTANT, { state, definition: DEFAULT, heartbeat: undefined });
+  const bare = runFrom(identityOf('0029-x'), INSTANT, { state, definition: DEFAULT, heartbeat: undefined });
   const stale = { ...bare, state: runStateOf(bare, NOW), followed: null };
 
   assert.equal(
@@ -761,7 +766,8 @@ test('a run before its first step, running and stale with no heartbeat, says so'
 });
 
 test('a run with no heartbeat at a step says no sign of life, then where it was', () => {
-  const bare = runFrom('0029-x', INSTANT, { state: stateText(), definition: DEFAULT, heartbeat: undefined });
+  const texts = { state: stateText(), definition: DEFAULT, heartbeat: undefined };
+  const bare = runFrom(identityOf('0029-x'), INSTANT, texts);
   const stale = { ...bare, state: runStateOf(bare, NOW), followed: null };
 
   assert.equal(
@@ -1488,9 +1494,10 @@ test('rounds of state.json is read as given, and as no limit when it is missing'
   assert.equal(read({ rounds: { review: 5 }, at }).step?.rounds, 5);
   assert.equal(read({ rounds: {} }).step?.rounds, 3);
   assert.equal(read({ rounds: undefined }).step?.rounds, 3);
-  const raised = parseRun('0029-x', INSTANT, { state: stateText({ rounds: { review: 5 }, at }), definition: DEFAULT });
+  const state = stateText({ rounds: { review: 5 }, at });
+  const raised = parseRun(identityOf('0029-x'), INSTANT, { state, definition: DEFAULT });
   assert.deepEqual(raised.rounds, { review: 5 });
-  assert.deepEqual(parseRun('0029-x', INSTANT, { state: stateText(), definition: DEFAULT }).rounds, {});
+  assert.deepEqual(parseRun(identityOf('0029-x'), INSTANT, { state: stateText(), definition: DEFAULT }).rounds, {});
 });
 
 test('rounds that are not of the form are refused at their place', () => {

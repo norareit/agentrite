@@ -4,8 +4,8 @@ import { isObject, jsonFault, jsonKeyFault, jsonPath, shownValue } from './agent
 import {
   INSTANT_PATTERN,
   oneLine,
+  ownDirectoryName,
   roundLimit,
-  runOfDirectory,
   stepFileName,
   stepHead,
   stepKeys,
@@ -15,6 +15,7 @@ import { optionError } from './agentrite-run.mjs';
 import { DEFAULT_LIMIT, limitError, numberError } from './agentrite-units.mjs';
 
 /** @typedef {import('./agentrite-orchestrate.mjs').Rounds} Rounds */
+/** @typedef {{ unit: string, variant: string | null }} RunIdentity The unit of a run and its variant */
 
 /** How `runs` is run, on one line. */
 export const RUNS_FORM = 'usage: agentrite runs [<number>] [--limit <count>] [--json]';
@@ -602,7 +603,7 @@ function parseRunDefinition(text, options) {
  * before its first step. Throws a `RunFault`, naming the file by its path from the project root, when a file is not of
  * the form the orchestrator writes, or `at` names a step the definition does not have.
  *
- * @param {string} own
+ * @param {RunIdentity} identity
  * @param {string} name
  * @param {{ state: string, definition: string }} texts
  * @param {import('./agentrite-definition.mjs').Names} [names] the project's roles and harnesses, which a step of
@@ -614,8 +615,8 @@ function parseRunDefinition(text, options) {
  *   step: import('./agentrite-definition.mjs').Step | null,
  * }}
  */
-export function parseRun(own, name, texts, names = {}) {
-  const directory = `.orchestrator/${own}/${name}`;
+export function parseRun(identity, name, texts, names = {}) {
+  const directory = runDirectory(identity, name);
   const [stateFile, definitionFile] = [`${directory}/state.json`, `${directory}/definition.json`];
   const state = /** @type {RunState} */ (parseState(texts.state, stateFile));
   const definition = parseRunDefinition(texts.definition, { path: definitionFile, kept: true, ...names });
@@ -649,24 +650,24 @@ export function isAskAgain(definition, rounds, { number, asked }, role, names) {
 }
 
 /**
- * The run that the directory `name` of the run's own directory `own` holds, from the text of its `state.json`, of its
+ * The run that the directory `name` of the unit and variant holds, from the text of its `state.json`, of its
  * `definition.json` and of its `heartbeat`, which is `undefined` when it is missing. Throws a `RunFault`, naming the
  * file by its path from the directory `runs` runs in, when a file is not of the form the orchestrator writes.
  *
- * @param {string} own
+ * @param {RunIdentity} identity
  * @param {string} name
  * @param {{ state: string, definition: string, heartbeat: string | undefined }} texts
  * @returns {Run}
  */
-export function runFrom(own, name, texts) {
-  const { state, definition, rounds, step: found } = parseRun(own, name, texts);
+export function runFrom(identity, name, texts) {
+  const { state, definition, rounds, step: found } = parseRun(identity, name, texts);
   const { at } = state;
   const planned =
     at === null || found === null ? null : { number: at.number, round: at.round ?? undefined, step: found };
   const step = planned === null ? null : stepKeys(planned);
 
   return {
-    ...namedBy(own, name),
+    ...namedBy(identity, name),
     branch: state.branch ?? null,
     heartbeat: heartbeatInstant(texts.heartbeat),
     step,
@@ -676,7 +677,7 @@ export function runFrom(own, name, texts) {
       state.ended === null
         ? null
         : { status: state.ended.status, line: state.ended.line, error: state.ended.error ?? null },
-    resumes: state.resumes ? `.orchestrator/${own}/${state.resumes}` : null,
+    resumes: state.resumes ? runDirectory(identity, state.resumes) : null,
     steps: state.steps?.map((entry) => ({ ...entry, names: stepNames(definition, rounds, entry) })) ?? null,
   };
 }
@@ -739,16 +740,16 @@ export function listedSteps(directory, steps, found) {
 }
 
 /**
- * The run of the directory `name` of the run's own directory `own` whose files have the fault `message`.
+ * The run of the directory `name` of the unit and variant whose files have the fault `message`.
  *
- * @param {string} own
+ * @param {RunIdentity} identity
  * @param {string} name
  * @param {string} message
  * @returns {Faulty}
  */
-export function faultyRun(own, name, message) {
+export function faultyRun(identity, name, message) {
   return {
-    ...namedBy(own, name),
+    ...namedBy(identity, name),
     state: 'faulty',
     fault: oneLine(message),
     branch: null,
@@ -762,21 +763,26 @@ export function faultyRun(own, name, message) {
 }
 
 /**
- * What the names of the directories of a run give of it, where `own` is one that `runOfDirectory` takes.
+ * The directory of the run `name` of the unit and variant, from the project root.
  *
- * @param {string} own
+ * @param {RunIdentity} identity
+ * @param {string} name
+ * @returns {string}
+ */
+function runDirectory({ unit, variant }, name) {
+  return `.orchestrator/${ownDirectoryName(unit, variant)}/${name}`;
+}
+
+/**
+ * What the unit, the variant and the name of a run's directory give of the run.
+ *
+ * @param {RunIdentity} identity
  * @param {string} name
  * @returns {Pick<Run, 'number' | 'unit' | 'variant' | 'run' | 'directory'>}
  */
-function namedBy(own, name) {
-  const { unit, variant } = /** @type {{ unit: string, variant: string | null }} */ (runOfDirectory(own));
-  return {
-    number: unit.slice(0, 4),
-    unit,
-    variant,
-    run: name,
-    directory: `.orchestrator/${own}/${name}`,
-  };
+function namedBy(identity, name) {
+  const { unit, variant } = identity;
+  return { number: unit.slice(0, 4), unit, variant, run: name, directory: runDirectory(identity, name) };
 }
 
 /**
