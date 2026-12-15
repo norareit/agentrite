@@ -196,5 +196,10 @@ timestamp: 2026-12-14T22:05:54Z
   `ee8888000e4ecc995c3b6ebc9f0d3077ddc1cbad`. Returned `S5` and `S6`. The findings are in
   `.reviews/0177-a-signal-without-a-terminal-leaves-the-container-running/review-2026-12-15T002651Z-openai-gpt-6.2-sol.md`.
   Did not verify live Docker signal delivery, actual pre-23 behavior, terminal behavior or the forced-stop timeout.
+- 2026-12-15T00:29:52Z [Junie, openai/gpt-6.2-sol] as the reviewer, reviewed the unit at
+  `0b9175caab558cc5e4a5676eaf789183256da760` for merging as a delta review from
+  `ee8888000e4ecc995c3b6ebc9f0d3077ddc1cbad`. Returned `S5` and `S6`. The findings are in
+  `.reviews/0177-a-signal-without-a-terminal-leaves-the-container-running/review-2026-12-15T002931Z-openai-gpt-6.2-sol.md`.
+  Did not verify live Docker shutdown, terminal behavior, the 30-second kill, legacy Docker behavior or macOS Bash 3.2.
 
 ## Amendments
