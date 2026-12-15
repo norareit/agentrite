@@ -27,5 +27,9 @@ timestamp: 2026-12-15T17:17:49Z
   `origin/<default branch>` by a failed fetch. F3 fixed: R5 holds when the host has a local default branch. F4 fixed:
   the limitation on differing default branches names both outcomes of the change check. F5 fixed: the steps to reproduce
   use `./sandbox.sh` and name no file. The human left BTR2 out. The spec grew by about a hundred words
+- 2026-12-15T17:46:50Z [OpenCode, openai/gpt-6.3-astra] as the spec-reviewer, reviewed `spec.md` and `record.md` at
+  `41e4014e31fd2d3e120681927322cb375c5909f2` as a delta from `1c0e96d8fcf14e80e0cda7d1d51a226cc5c87ceb`. Findings F6 and
+  F7 are in
+  .reviews/0179-a-clone-holds-its-branch-and-the-default-branch-alone/spec-review-2026-12-15T174614Z-gpt-6.3-astra.md
 
 ## Amendments
