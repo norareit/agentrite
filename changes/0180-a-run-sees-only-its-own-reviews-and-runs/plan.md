@@ -226,6 +226,15 @@ Review round 1, the merged review of a9428058:
   (S2), the security reviewer's sentence on the mounted list (S3), the lines `CONTRACTS.md` cites (P1) and the list of
   files of this plan (P2)
 
+Review round 2, the merged review of 62386f7a:
+
+- [ ] Write the test of what C9 changes: an empty file at the list's path that the command of a run with no list
+  mounted left stays, and keeps the clone
+- [ ] Take the list's empty mount point out only after a run that mounted the list (C9)
+- [ ] Expect the clone's `.orchestrator/.gitignore` among what a run lists and reads in the test of R8 (S5)
+- [ ] Say in `ORCHESTRATOR.md` and `SANDBOX.md` which directories a unit run mounts, and claim nothing of what stands
+  in them (S1)
+
 ## Verification
 
 - [x] `npm test` passes in the sandbox, with the tests that need Docker skipped
