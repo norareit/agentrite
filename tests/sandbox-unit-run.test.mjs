@@ -1068,6 +1068,7 @@ function commitWithoutIgnore({ root, git }, files = {}) {
 for (const [what, files] of [
   ['the empty mount point of the list taken out', {}],
   ['a list the branch commits left as it is', { [LIST]: '## The branch own risk\n' }],
+  ['an empty list the branch commits left as it is', { [LIST]: '' }],
 ]) {
   test(`the clone of a branch that does not ignore .reviews is removed, ${what}`, (testContext) => {
     const host = setUp(testContext);
@@ -1081,6 +1082,23 @@ for (const [what, files] of [
     assert.equal(existsSync(host.clone), false);
   });
 }
+
+// A run that the developer detached from, or whose wrapper was killed, leaves the mount point in the clone.
+test("a run takes the list's empty mount point out of the clone, also when an earlier run made it", (testContext) => {
+  const host = setUp(testContext);
+  const { clone, run, agent } = host;
+  commitWithoutIgnore(host);
+  writeList(host.root);
+  agent('echo kept > kept.txt');
+  assert.equal(run([branch, 'echo', 'hi']).status, 0);
+  writeFileSync(join(clone, LIST), '');
+  agent('rm kept.txt');
+
+  const result = run([branch, 'echo', 'hi']);
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(existsSync(clone), false, result.stderr);
+});
 
 const refusedAt = (path, kind, what) =>
   `sandbox.sh: ${path} is a symbolic link or not a ${kind}, and the sandbox ${what} there.\n` +
@@ -1146,6 +1164,37 @@ for (const [what, held] of [
     assert.equal(readFileSync(ignore, 'utf-8'), '*\n');
   });
 }
+
+// The host's .gitignore is not in the run's own directory, so git in the container needs one in the clone.
+test("a unit run makes the clone's .orchestrator/.gitignore hold * before the command starts", (testContext) => {
+  const { base, clone, run, agent } = setUp(testContext);
+  const seen = join(base, 'seen');
+  agent(
+    `IFS= read -r held < .orchestrator/.gitignore && echo "$held" > "${seen}"\n` +
+      `echo x > .orchestrator/${own}/state`,
+  );
+
+  const result = run([branch, 'echo', 'hi']);
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(readFileSync(seen, 'utf-8'), '*\n');
+  assert.equal(existsSync(clone), false, result.stderr);
+});
+
+test("a link at a resumed clone's .orchestrator/.gitignore refuses the start", (testContext) => {
+  const { base, clone, run, agent } = setUp(testContext);
+  agent('echo kept > kept.txt');
+  assert.equal(run([branch, 'echo', 'hi']).status, 0);
+  const ignore = join(clone, '.orchestrator', '.gitignore');
+  rmSync(ignore, { force: true });
+  symlinkSync(join(base, 'elsewhere'), ignore);
+
+  const result = run([branch, 'echo', 'hi']);
+
+  assert.equal(result.status, 1, result.stderr);
+  assert.ok(result.stderr.endsWith(refusedAt(ignore, 'file', 'writes a file')), result.stderr);
+  assert.equal(existsSync(join(base, 'elsewhere')), false);
+});
 
 // The orchestrator of a unit run writes its .gitignore in the clone's .orchestrator, which is the clone's own.
 test("the clone's own .orchestrator/.gitignore does not keep the clone", (testContext) => {

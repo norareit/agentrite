@@ -4818,6 +4818,18 @@ test('a resume takes a variant whose runs are only of the form of before the cha
   assert.equal(result.stderr, `agentrite: the unit ${UNIT} has no run on the variant opus\n`);
 });
 
+// A directory of changes/ that opens with no number is resolved by its name, and names no unit's number.
+test('a resume of a directory that is not named as a unit is, with no run, says that it has none', (testContext) => {
+  const { write, agentrite } = project(testContext);
+  const directory = 'history-0030-role-instructions';
+  write(`changes/${directory}/record.md`, '---\nkind: task\nstatus: approved\n---\n\n# History\n');
+
+  const result = agentrite('orchestrate', directory, '--resume');
+
+  assert.equal(result.status, 1, `${result.stdout}${result.stderr}`);
+  assert.equal(result.stderr, `agentrite: the unit ${directory} has no run without a variant\n`);
+});
+
 test('a run on a variant refuses a link at its own directory of .orchestrator, naming it', (testContext) => {
   const { base, write, agentrite } = project(testContext);
   write('one.json', JSON.stringify(ONE_STEP));
