@@ -2514,7 +2514,8 @@ test(
     const result = host.run([branch, 'echo', 'hi']);
 
     assert.equal(result.status, 0, result.stderr);
-    assertCloneHolds(host, seen, branch, ['HEAD/stable']);  },
+    assertCloneHolds(host, seen, branch, ['HEAD/stable']);
+  },
 );
 
 test(
@@ -2537,3 +2538,21 @@ test(
     assert.equal(existsSync(host.clone), true);
   },
 );
+
+test('a branch under HEAD/ is cloned, whether it is a default branch or not', (testContext) => {
+  const host = setUp(testContext);
+  host.git('branch', 'HEAD/work', 'master');
+  host.git('checkout', '--quiet', 'HEAD/work');
+  const seen = reportClone(host);
+
+  const result = host.run(['HEAD/work', 'echo', 'hi']);
+
+  assert.equal(result.status, 0, result.stderr);
+  assertCloneHolds(host, seen, 'HEAD/work', ['master']);
+
+  writeFileSync(join(host.root, 'agentrite.json'), settingsFor('HEAD/work'));
+  const own = reportClone(host);
+  const again = host.run(['HEAD/work', 'echo', 'hi']);
+  assert.equal(again.status, 0, again.stderr);
+  assertCloneHolds(host, own, 'HEAD/work', []);
+});

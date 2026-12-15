@@ -798,7 +798,8 @@ refused. The line, after `bell`, with `true` for a project that uses a local mod
 ```
 
 A project whose `agentrite.json` lacks `extensions` adds it before any command that reads the whole file runs again:
-until then every such command refuses the file. `npx agentrite wrap` and a start of the sandbox that cuts no branch read
+until then every such command refuses the file. `npx agentrite wrap` and a start of the sandbox that cuts no branch and
+makes no new clone read
 keys of their own alone, and are not refused for it. The line, after `roles`:
 
 ```json

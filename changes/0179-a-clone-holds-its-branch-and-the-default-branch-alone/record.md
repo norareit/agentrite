@@ -118,5 +118,17 @@ timestamp: 2026-12-15T17:17:49Z
   of the source reviews `review-2026-12-15T182219Z-openai-gpt-6.2-sol.md`,
   `review-2026-12-15T182148Z-openai-gpt-6.3-astra.md` and `review-2026-12-15T183011Z-anthropic-claude-fable-5-2.md`.
   None were left out
+- 2026-12-15T18:36:25Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, accepted by the definition of the
+  orchestrator, and not as a decision of the human, `S2`: `git clone` creates `origin/HEAD` before it can be deleted, so
+  `prepare_clone` now makes the clone by `git init`, `remote add --no-tags -t <branch> origin`, a fetch of the branch
+  and `checkout --track -b`, and removes the clone when one of these fails. The failed fetch of the default branch
+  leaves the clone, as the spec's limitation says. A test of a run on a branch under `HEAD/`, with and without it as the
+  default branch, is added
+- 2026-12-15T18:36:25Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, accepted by the definition of the
+  orchestrator, and not as a decision of the human, `C2`: `assertCloneHolds` allows an `origin/HEAD` whose symref is one
+  of the two remote-tracking branches, by `%(symref)`, and rejects any other. Accepted `C4` (`SETUP.md`), `C6` (the
+  closing of the test) and `P1` and `P3` by correcting `plan.md` and the comment of `container/unit-clone.sh`
+- 2026-12-15T18:36:25Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, on the final tree, `npm test`
+  reported 3236 passed and 0 failed. `shellcheck` is not installed here
 
 ## Amendments

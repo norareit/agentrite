@@ -823,12 +823,14 @@ export function containerProject(testContext, prefix, name) {
 // Unit 0179: what a new clone holds. Makes the agent report, from inside the clone, its refs, its tags and every object
 // it holds, to files beside the clone, and gives their reader.
 export function reportClone(host) {
+  // Absolute, since a branch named with a slash has its clone a directory deeper.
+  const directory = join(host.state, 'agentrite', 'project-sandbox');
   host.agent(
-    "git for-each-ref --format='%(refname) %(objectname)' > ../refs-seen\n" +
-      'git tag > ../tags-seen\n' +
-      "git cat-file --batch-all-objects --batch-check='%(objectname)' > ../objects-seen",
+    `git for-each-ref --format='%(refname) %(objectname) %(symref)' > "${directory}/refs-seen"\n` +
+      `git tag > "${directory}/tags-seen"\n` +
+      `git cat-file --batch-all-objects --batch-check='%(objectname)' > "${directory}/objects-seen"`,
   );
-  const seen = (file) => readFileSync(join(host.state, 'agentrite', 'project-sandbox', file), 'utf-8').trim();
+  const seen = (file) => readFileSync(join(directory, file), 'utf-8').trim();
   return {
     refs: () => seen('refs-seen').split('\n').filter(Boolean).sort(),
     tags: () => seen('tags-seen'),
@@ -837,12 +839,19 @@ export function reportClone(host) {
 }
 
 // Asserts that the clone `seen` of the branch `own` holds that branch, as its own and as origin/<own>, and each of
-// `defaults` as origin/<name>, at the commits the host has them at, and no other ref, so no origin/HEAD, and no tag. It
-// holds the objects that `own` and `defaults` reach and no other, so that the commits of the branches in `absent`,
-// which the host has, are not in it.
+// `defaults` as origin/<name>, at the commits the host has them at, and no other ref but an origin/HEAD that points to
+// one of those, and no tag. It holds the objects that `own` and `defaults` reach and no other, so that the commits of
+// the branches in `absent`, which the host has, are not in it.
 export function assertCloneHolds(host, seen, own, defaults, absent = []) {
+  // R1 allows an origin/HEAD that points to one of the two remote-tracking branches, and no other ref of that name.
+  const aliasTargets = [own, ...defaults].map((name) => `refs/remotes/origin/${name}`);
+  const refs = seen
+    .refs()
+    .map((line) => line.split(' '))
+    .filter(([ref, , target]) => !(ref === 'refs/remotes/origin/HEAD' && aliasTargets.includes(target)))
+    .map(([ref, object]) => `${ref} ${object}`);
   assert.deepEqual(
-    seen.refs(),
+    refs,
     [
       `refs/heads/${own} ${host.git('rev-parse', own)}`,
       `refs/remotes/origin/${own} ${host.git('rev-parse', own)}`,

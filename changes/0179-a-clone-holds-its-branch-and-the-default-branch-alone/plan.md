@@ -2,14 +2,15 @@
 
 ## Approach
 
-`prepare_clone` in `container/unit-clone.sh` makes a new clone in two git calls, both before any container has
-written the clone:
+`prepare_clone` in `container/unit-clone.sh` makes a new clone with git calls that all run before any container has
+written the clone. As built, the clone of the branch is made by hand and not by `git clone`, because `git clone` creates
+`origin/HEAD`, which fails for a branch under `HEAD/` before it can be deleted:
 
-1. `git clone --quiet --no-local --single-branch --no-tags --branch "$branch" -- "$root" "$clone"`. `--no-local` makes
-   git use the pack protocol instead of copying the host's object store, so the pack holds only what the branch
-   reaches. `--single-branch` takes `origin/<branch>` alone, and `--no-tags` takes no tag and sets
-   `remote.origin.tagOpt` to `--no-tags`. `--no-hardlinks` is dropped: with `--no-local` there is no object store to
-   link, and the existing test that the clone shares no inode with the host still guards it
+1. `git init`, `git remote add --no-tags -t <branch> origin <root>`, a `git fetch --no-tags` of the branch into
+   `origin/<branch>` and `git checkout --track -b <branch> origin/<branch>`. A fetch from a path uses the pack
+   protocol instead of copying the host's object store, so the pack holds only what the branch reaches, and
+   `--no-tags` takes no tag and sets `remote.origin.tagOpt` to `--no-tags`. No hard link is made, and the existing test
+   that the clone shares no inode with the host still guards it. A step that fails removes the clone
 2. When the host has a local branch `refs/heads/<default branch>` and the default branch is not the run's branch,
    `git -C "$clone" fetch --quiet --no-tags origin "+refs/heads/<default>:refs/remotes/origin/<default>"`. The fetch
    goes over the same protocol, so it brings only what the default branch reaches. When the host has no such branch,
@@ -24,7 +25,8 @@ no `origin/HEAD`, and only the objects `git rev-list --objects` reaches from the
 `git clone --single-branch` by `--config remote.origin.fetch=...` fails with "couldn't find remote ref", so the two
 calls stay apart.
 
-The fetch is the one git command that `unit-clone.sh` runs inside the clone. It is run before any container has
+The calls that make the clone and the fetch are the git commands that `unit-clone.sh` runs inside the clone. It is run
+before any container has
 written the clone, so the clone's configuration and hooks are those `git clone` wrote, and the comment at the head of
 the file says so in place of saying that nothing runs git in the clone.
 
@@ -32,7 +34,9 @@ The wrapper, `container/sandbox.sh`, reads the default branch for a new clone in
 second run and an unlanded `sandbox/<branch>` before the build (around the `refuse_unlanded` call). When
 `clone_is_new "$clone"`, it runs the kit's reader, `node "$settings_reader" "$root"`, as `resolve_unit_branch` and
 `resolve_branch` run it. When the reader refuses the file, its message is on standard error, and the wrapper adds
-`sandbox.sh: so no clone is made for '<unit as given>'.` and exits 1, before a build and with no Docker call (R4).
+`sandbox.sh: so no clone is made for '<unit as given>'.` and exits 1, before a build and before any container starts
+(R4). As built, the wrapper has by then read the Compose
+configuration and asked whether a container runs, which R4 allows.
 The path of the reader, now given in two places as `"$here/../scripts/agentrite-settings.mjs"`, is set once as
 `settings_reader` beside the sourcing of `unit-clone.sh` and used in all three places. A resumed clone reads nothing,
 and `--in-place`, `--workdir` and `--connect` never reach the block. A run that cuts a branch keeps reading the file
@@ -46,7 +50,7 @@ they are (R6). The existing landing tests cover R6 and run unchanged.
 
 - `container/unit-clone.sh`: `prepare_clone` takes the default branch, clones by the pack protocol with its branch
   alone and no tags, and fetches the default branch; the comments at the head of the file and over `prepare_clone`
-  say what the clone holds and that the fetch is the one git command run in the clone, before any container
+  say what the clone holds and that the git commands run in the clone run before any container
 - `container/sandbox.sh`: `settings_reader` set once; the reading of `defaultBranch` for a new clone before the build;
   `default_branch` passed to `prepare_clone`; the comments at the head of the file (the unit run) and over the
   branch's resolution, which say the file is read only when a branch is cut, updated to say a new clone reads it too
