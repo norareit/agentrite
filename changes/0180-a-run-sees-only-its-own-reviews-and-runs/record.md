@@ -38,5 +38,9 @@ timestamp: 2026-12-15T17:28:38Z
   review is recorded as a limitation: a series of variants under way is finished before the kit is updated, and the
   release notes say so. With that, the human dropped R9 and R10, which served only such a series, and BTR1 is left out
   again, as it was first written. R11 keeps its number. The spec is at 1497 words
+- 2026-12-15T18:08:18Z [OpenCode, openai/gpt-6.3-astra] as the spec-reviewer, reviewed `spec.md` and `record.md` at
+  `b7c99447f1c5faa39e76aa61440f51fd747d9465` as a delta from `79d9304d1a469d6479d6f1de90c9f796b1d94c1e`. Finding F5 is
+  in `.reviews/0180-a-run-sees-only-its-own-reviews-and-runs/spec-review-2026-12-15T180754Z-openai-gpt-6.3-astra.md`.
+  Could not independently verify the project count or the timing of the series in the upgrade limitation
 
 ## Amendments
