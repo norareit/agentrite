@@ -281,5 +281,10 @@ timestamp: 2026-12-15T17:17:49Z
   `writeUnitRunSettings` in `tests/wrapper-fixture.mjs` had a line of 121 characters. That comment is wrapped again,
   with no line over 120. On the host with Docker, `tests/sandbox-dev.test.mjs` passed 14 of 14 and
   `tests/sandbox-project-dockerfile.test.mjs` 22 of 22; the change is to a comment alone
+- 2026-12-15T20:46:16Z [OpenCode, openai/gpt-6.3-astra] as the reviewer, reviewed the unit at
+  `bcca3df87fc9ffdd39445a9d20c9050282813dca` as a delta review from `3319d6cc9168f1f83262c96dff633b3e65758fb0`. Returned
+  no findings. Blocking findings: none. The review is in
+  .reviews/0179-a-clone-holds-its-branch-and-the-default-branch-alone/review-2026-12-15T204559Z-openai-gpt-6.3-astra.md.
+  Could not verify the Docker cases, Git 2.53.0 or ShellCheck.
 
 ## Amendments
