@@ -16,5 +16,12 @@ timestamp: 2026-12-15T17:28:38Z
 - 2026-12-15T17:40:18Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, the human decided that BTR2, a log
   directory and a home of its own for each run, is specified as unit 0181 and not in this unit. The decision and the
   non-goal on them now name 0181, and BTR2 stays as written, left out
+- 2026-12-15T17:55:02Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, the human took BTR1, now R9: `runs`
+  and `--resume` also take a variant's run in its directory of before the change. Added R10 as the only reading of it
+  that works in the sandbox: a variant's container also mounts, read-only at their own paths, its own review files and
+  run directories of before the change, since without them its resume finds a run it cannot reach and its implementer
+  cannot read the findings its record names. Replaced the limitation that a series under way must end before the update
+  by a decision, and recorded that a run on the unit's branch still sees its variants' files of before the change. The
+  spec grew from 1240 to 1403 words
 
 ## Amendments

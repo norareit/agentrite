@@ -37,6 +37,14 @@ the directory gets all of them. This unit gives each run a directory of its own 
 - R8: An end-to-end test runs two variants of one unit and a run on its branch, and shows that each container lists
   and reads only its own directory of `.reviews` and of `.orchestrator`, and that a file written in it is on the host
   while the container runs
+- R9: `npx agentrite runs` and `npx agentrite orchestrate <unit> --resume` also take a variant's run in its directory
+  of before the change, `.orchestrator/<unit-directory>/<instant>--<name>/`, as a run of that variant. Of the runs of a
+  variant in both places, the latest is the one resumed (was BTR1)
+- R10: A unit run on a variant's branch also mounts, read-only and at their own paths, the files of its variant from
+  before the change: each file of `.reviews/<unit-directory>/` whose name ends in `--<name>.md`, and each directory
+  `.orchestrator/<unit-directory>/<instant>--<name>/`. It mounts none of another variant's or of the unit's branch. An
+  end-to-end test shows that such a run reads its own files of before the change, at the paths its record names, and
+  not another variant's
 
 ## Decisions
 
@@ -61,10 +69,16 @@ the directory gets all of them. This unit gives each run a directory of its own 
 - A run on a branch that names no unit gets neither directory rather than a refusal. Before the change it got both
   whole, and a role that writes a review there writes it into the clone, where it is lost when the clone is removed.
   Such a run is outside the supported usage
-- Limitation: reviews and orchestrator runs of variants written before the change stay where they are, and the kit
-  does not read them in the new places. A variant run of the orchestrator from before the change is neither listed
-  under its variant nor resumed. A series of variants under way is finished before the kit is updated, or its
-  directories are moved by hand. The release notes say so. See BTR1
+- A unit whose variants are under way when the kit is updated goes on after the update, by R9 and R10. Its files of
+  before the change stay where they are and are read there, since the records of the units name their paths and the
+  orchestrator keeps the record of a run by the path of its directory, which a move would break. R10 is part of taking
+  BTR1: without it, `--resume`
+  in the sandbox finds the variant's run of before the change but its container cannot reach it, and an implementer
+  cannot read the findings its record names. The files are mounted read-only, since a role writes a new review rather
+  than change one, and a resume of the orchestrator makes a directory of its own
+- Limitation: a run on the unit's branch still sees the reviews and orchestrator runs of its variants from before the
+  change, since they are in its own directories of `.reviews` and `.orchestrator`. They were there before the change
+  too, and no variant writes there after it
 
 ## Non-goals
 
@@ -75,10 +89,7 @@ the directory gets all of them. This unit gives each run a directory of its own 
 
 ## Beyond the request
 
-1. `npx agentrite runs` and `--resume` also read a variant's run in the directory of before the change, as
-   `.orchestrator/<unit-directory>/<instant>--<name>/`. Cost: a second form of name to recognise, and its tests.
-   Without it, a series under way when the kit is updated cannot resume its variants' runs, and is recovered by moving
-   the directories by hand or starting the runs again
+1. BTR1: taken, now R9
 2. Each run gets a log directory and a home of its own, or a variant's run one per variant. Cost: large, likely a unit
    of its own, since the log directory also holds the logins of OpenCode, Codex and Antigravity CLI, which every run
    then needs. Without it, a later variant can read the full sessions of the earlier ones, their reasoning included,
