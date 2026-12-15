@@ -168,5 +168,10 @@ timestamp: 2026-12-15T17:28:38Z
   Docker, so the tests that need it, those of `tests/sandbox-variant.test.mjs` and
   `tests/sandbox-orchestrator-mount.test.mjs` among them, are unverified. A correction of the earlier entries:
   `tests/sandbox-unit-run.test.mjs` holds no test that needs Docker, so its tests did run here
+- 2026-12-15T23:14:47Z [OpenCode, openai/gpt-6.2-sol] as the reviewer, reviewed the unit at
+  `6bb04dc426f45a7a45800493261035ff15a72b3f` for merging as a delta review from
+  `62386f7a1a688ae663adcc16b9087651ff58bdd3`. Returned `C9`. The findings are in
+  `.reviews/0180-a-run-sees-only-its-own-reviews-and-runs/review-2026-12-15T231253Z-openai-gpt-6.2-sol.md`. Did not
+  verify the Docker-only tests, including the end-to-end test of R8.
 
 ## Amendments
