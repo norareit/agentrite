@@ -201,5 +201,11 @@ timestamp: 2026-12-14T22:05:54Z
   `ee8888000e4ecc995c3b6ebc9f0d3077ddc1cbad`. Returned `S5` and `S6`. The findings are in
   `.reviews/0177-a-signal-without-a-terminal-leaves-the-container-running/review-2026-12-15T002931Z-openai-gpt-6.2-sol.md`.
   Did not verify live Docker shutdown, terminal behavior, the 30-second kill, legacy Docker behavior or macOS Bash 3.2.
+- 2026-12-15T00:30:24Z [Claude Code, anthropic/claude-sonnet-5-5] as the review-merger, merged the reviews of the unit
+  at `0b9175ca` into one. Returned `S5`, `S6`, `S7` and `P3`. Blocking findings: `S5`, `S6`. The merged review is
+  `.reviews/0177-a-signal-without-a-terminal-leaves-the-container-running/merged-2026-12-15T003024Z-anthropic-claude-sonnet-5-5.md`,
+  of the source reviews `review-2026-12-15T002651Z-openai-gpt-6.2-sol.md`,
+  `review-2026-12-15T002729Z-openai-gpt-6.3-astra.md`, `review-2026-12-15T002905Z-openai-gpt-6.md` and
+  `review-2026-12-15T002931Z-openai-gpt-6.2-sol.md`. None was left out
 
 ## Amendments
