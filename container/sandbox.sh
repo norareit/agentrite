@@ -728,6 +728,15 @@ needs_build() {
   differs_from_image "$harness" "$held" "$wanted" "$origin"
 }
 
+# Has Docker stop the run's container with SIGTERM, and kill it after 30 seconds. The stop
+# of a Docker before 23.0 takes no signal, and sends the one the image or the project's
+# compose file names, which is SIGTERM when they name none.
+stop_container() {
+  local options=(-t 30)
+  [[ "$(docker stop --help 2>/dev/null)" != *--signal* ]] || options+=(--signal SIGTERM)
+  docker stop "${options[@]}" "$container_name" >/dev/null
+}
+
 # Whether Docker has a container running under the run's name. Fails with 2, and
 # says so, when Docker could not be asked: that says nothing of the container, which
 # may be running.
@@ -1384,8 +1393,10 @@ unexport_secrets() {
 
 # The wrapper sees the container out. An interrupt, a terminate and a hangup reach the
 # container as they did, and the wrapper waits for it to end. Until the wrapper traps
-# them, they end it, so that nothing is started after one; the trap is therefore set
-# right before `docker compose run`. A trap that does nothing
+# them, they end it and nothing is started, so the trap is set right before
+# `docker compose run`. A signal between the two is still lost, which bash cannot
+# prevent, and so is a SIGINT that was ignored when the wrapper started and arrives
+# before Compose takes it. A trap that does nothing
 # rather than an ignored signal, which the container's own process would inherit.
 # Without a terminal, `docker compose run` ends on such a signal at once and can leave the
 # container running, so the wrapper then has Docker stop it, and waits for that. It goes
@@ -1407,7 +1418,7 @@ see_container_out() {
     sandbox "$@" || status=$?
   unexport_secrets
   case "$status" in
-    129 | 130 | 143) ! container_running || docker stop --signal SIGTERM -t 30 "$container_name" >/dev/null || true ;;
+    129 | 130 | 143) ! container_running || stop_container || true ;;
   esac
 }
 
