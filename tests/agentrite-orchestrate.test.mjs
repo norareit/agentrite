@@ -1920,8 +1920,8 @@ test('the opening line names the run resumed and the step rerun, by its head', (
       'claude-sonnet-5-5',
   );
   assert.equal(
-    openingLine('.orchestrator/0029-x/2026-10-21T10:00:00Z--opus', { number: 0, round: undefined, step }),
-    'Resuming the run .orchestrator/0029-x/2026-10-21T10:00:00Z--opus/ at step 0, implementer, claude, ' +
+    openingLine('.orchestrator/0029-x--opus/2026-10-21T10:00:00Z', { number: 0, round: undefined, step }),
+    'Resuming the run .orchestrator/0029-x--opus/2026-10-21T10:00:00Z/ at step 0, implementer, claude, ' +
       'claude-sonnet-5-5',
   );
 });
@@ -4806,8 +4806,8 @@ test('a resume resumes the latest run of the unit on the variant of the branch c
   }
 });
 
-test('a resume takes a variant whose runs are only of the form of before the change as one with no run', (t) => {
-  const context = stoppedRun(t, NO_OUTCOME(), { branch: VARIANT_BRANCH });
+test('a resume takes a variant whose runs are only of the form of before the change as one with no run', (testContext) => {
+  const context = stoppedRun(testContext, NO_OUTCOME(), { branch: VARIANT_BRANCH });
   const { base, stopped } = context;
   mkdirSync(join(base, '.orchestrator', UNIT));
   renameSync(join(base, stopped.directory), join(base, '.orchestrator', UNIT, `${stopped.name}--opus`));

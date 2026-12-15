@@ -679,7 +679,7 @@ function listed(unit, name, overrides = {}) {
   return { ...run, state: runStateOf(run, NOW), followed: null, steps: null, fault: null };
 }
 
-test('runs come the latest first, runs of one instant by their unit, and a unit by its directory names', () => {
+test('runs come the latest first, runs of one instant by their unit, and a unit by its variant', () => {
   const runs = [
     listed('0030-y', '2026-10-21T09:00:00Z'),
     listed('0029-x--opus', INSTANT),
