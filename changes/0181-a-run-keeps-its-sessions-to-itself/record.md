@@ -44,5 +44,9 @@ timestamp: 2026-12-15T17:39:33Z
   review. F9 fixed: R1 writes each `/` of a branch's name as `~`, which git takes in no branch's name, so no branch's
   directory is inside another's and removing one removes no other. F10 fixed: R4 gives the command as
   `npx agentrite orchestrate <unit> --resume`
+- 2026-12-15T18:42:18Z [OpenCode, openai/gpt-6.3-astra] as the spec-reviewer, reviewed `spec.md` and `record.md` at
+  `e6116ec73dc300f6214d361f2ce87d489d923e30` as a delta from `f6e5d21b38c76ba8b3a320efb5f8050e3e60f3cf`, with no
+  findings. Saved the review in
+  `.reviews/0181-a-run-keeps-its-sessions-to-itself/spec-review-2026-12-15T184149Z-openai-gpt-6.3-astra.md`.
 
 ## Amendments
