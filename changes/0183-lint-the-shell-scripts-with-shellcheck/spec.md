@@ -1,0 +1,65 @@
+# 0183 Lint the shell scripts with ShellCheck
+
+## Context
+
+About 2900 lines of the kit are shell: the sandbox's wrapper and its git functions, the container's entrypoint, the
+install scripts of harnesses, the shims and the git hooks. They are checked by `bash -n` and by what the suite happens
+to run. The scripts already carry `# shellcheck` directives, and planners keep scheduling a ShellCheck run, but
+ShellCheck is installed neither on the developer's host nor in the sandbox: the records of 0034, 0045, 0097 and 0179
+each note that it could not be run, and 0179 removed the task from its plan for that reason. The human asked for a
+unit of its own that makes ShellCheck part of how this repository is checked.
+
+## Requirements
+
+- R1: `npm test` holds a test that runs ShellCheck on every shell script the repository tracks: each file whose name
+  ends in `.sh`, and each file without an extension whose first line is a `#!` line of `sh` or `bash`, as the git
+  hooks. A script that gains or loses such a name or first line is in or out of the test without a change to it
+- R2: The test fails when ShellCheck reports a finding of severity `info` or above, and its message holds what
+  ShellCheck reported: the file, the line, the code and the text of each finding
+- R3: When `shellcheck` is not on the `PATH`, the test is skipped, and the reason of the skip says that ShellCheck is
+  not installed and names where `CONTRIBUTING.md` says how to install it
+- R4: The sandbox of this repository has ShellCheck, from the Debian package of the image, so that `npm test` in a unit
+  run of this repository runs the test of R1
+- R5: The scripts pass the test once the unit is done. A finding is fixed in the script, or, where the script is right
+  as it is, silenced by a directive on the line before it with a comment that says why. What the scripts do does not
+  change, which the suite shows as it passed before
+- R6: `CONTRIBUTING.md` says that `npm test` runs ShellCheck, how a developer installs it on the host, and that the
+  test is skipped without it. "What the repository holds besides the package" names this repository's
+  `sandbox/Dockerfile`
+
+## Decisions
+
+- The supported usage is a developer or an agent working on the kit itself, in this repository, on the host or in its
+  sandbox. ShellCheck reads the scripts and runs none of them, so the unit claims nothing on safety
+- ShellCheck runs as a test of `npm test`, not as a command of its own. The suite is what every role runs already, the
+  implementer before handing over and the reviewer on what it reviews, so the scripts are checked each time with no new
+  instruction. Rejected: an `npm run shellcheck` beside the suite, which a role runs only when an instruction file tells
+  it to, and those words are paid for at every reading
+- Without ShellCheck the test is skipped and not failed, as the tests that need Docker are, so that a contributor who
+  has not installed it still runs the suite. The sandbox always has it, so a unit run and a review there never skip it
+- The sandbox gets ShellCheck from a `sandbox/Dockerfile` of this repository, the way the kit offers any project to add
+  software, and not from the kit's image, which every project on the kit builds and which needs no ShellCheck for them.
+  Rejected: an npm package, since the npm wrappers of ShellCheck fetch its program from GitHub, which the sandbox's
+  allowlist does not admit
+- The severity is `info` and above, which ShellCheck calls `info`, `warning` and `error`. `info` holds SC2086, the
+  unquoted expansion that splits a path on its spaces, which is the mistake most worth catching in these scripts.
+  `style` is left out: its findings are on how a line is written and not on what it does. See BTR2
+- Limitation: the host's ShellCheck and the sandbox's may be different versions, which report differently. The test in
+  the sandbox is the one a review runs, so a finding only the host's version reports is fixed or silenced when it is
+  met, as any other
+- The findings of the first run are not counted here: ShellCheck could not be run when this spec was written. The plan
+  counts them, and R5 holds whatever their number
+
+## Non-goals
+
+- ShellCheck for the projects on the kit, in the kit's image or in what `init` writes
+- Shell inside other files: the `RUN` lines of the Dockerfiles, the scripts the tests write, and the examples in the
+  documents
+- How the scripts are formatted, which a formatter as `shfmt` would decide
+
+## Beyond the request
+
+1. A pre-commit hook of this repository that runs ShellCheck on the scripts a commit changes. Cost: a hook and its
+   test. Without it, a finding is seen at the next `npm test`, before the work is handed over
+2. The severity `style` too. Cost: more findings to fix or silence in the first run, and a directive on each line
+   whose style is kept on purpose. Without it, such lines are as they are now
