@@ -172,5 +172,9 @@ timestamp: 2026-12-14T22:05:54Z
   options in `tests/sandbox-unit-run.test.mjs`; the run it reports was of the working tree, which held that change. The
   change is committed in `44978348`, and on that commit, with a clean tree, `npm test` passes with 3227 tests and 38
   skipped, and `bash -n container/sandbox.sh` and `npm run check-changes` pass
+- 2026-12-15T00:22:34Z [human] decided the proposed decline of `S1`: declined
+- 2026-12-15T00:22:35Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, corrected `spec.md` by the human's
+  decision on `S1` of the merged review of `ee888800`: the two moments at which a signal is still lost are a limitation
+  among the decisions. This changes no behavior. The spec holds 1942 words. The status stays `in-progress`
 
 ## Amendments

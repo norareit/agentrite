@@ -110,6 +110,13 @@ had started the run in the background, where the wrapper cannot notice `SIGINT`.
 - Limitation: a signal sent to the wrapper's process alone, as `kill <pid>` sends it, ends neither the command nor the
   container. For a unit run, of which BTR2 speaks, this is as before. With `--in-place` and `--workdir` the wrapper
   ended at once before the fix and left the container running, and with the fix it stays until the command has ended
+- Limitation: a signal can still be lost at two moments, and the command then runs to its end as if none came, after
+  which the wrapper brings the work back. One is between the trap of the wrapper and the start of `docker compose run`,
+  a moment of microseconds. The other is the time before `docker compose run` takes signals, the build and the clone
+  among it, for `SIGINT` to a wrapper that was started with that signal ignored, as a script's background command is.
+  Bash cannot close either: a trapped signal can arrive between the trap and the next command wherever the trap stands,
+  and a signal ignored at its start cannot be trapped. `SIGTERM` ends such a run at every moment, as does a further
+  signal once the container runs. `agentrite-variants` starts the sandbox from node, which ignores no signal for it
 - Limitation: a second signal while the wrapper waits for the stop makes it end at once, for a unit run with the message
   that the container is still running. Docker still ends the container within the 30 seconds, and for a unit run the
   same command then brings the work back
