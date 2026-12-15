@@ -43,5 +43,20 @@ timestamp: 2026-12-15T17:17:49Z
   makes a new clone now reads `defaultBranch`
 - 2026-12-15T17:52:06Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, began the work. The status is
   `in-progress`
+- 2026-12-15T18:01:57Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, built the fix: `prepare_clone`
+  clones with `--no-local --single-branch --no-tags` and fetches the host's local default branch, `sandbox.sh` reads
+  `defaultBranch` for a new clone and refuses with the reader's message, and `SANDBOX.md` says what a clone holds. The
+  tests and the first commit point share one commit, `1f5b57ae`, since the tests were staged with the record's first
+  entry. On that commit, with the wrapper as it was, the new tests of R1, R2, R3 and R8 and the R4 test failed (4
+  failures of 250 in `tests/sandbox-unit-run.test.mjs` and `tests/sandbox-only.test.mjs`), and the changed R7 test
+  passed, as the plan expected
+- 2026-12-15T18:01:57Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, added work the plan lacked: the
+  test that the clone shares no file with the host looked for one loose object, which the pack protocol no longer
+  writes, so it compares the inodes of every file of the clone's object store with the host's, and
+  `tests/sandbox-dev.test.mjs` writes a valid whole `agentrite.json` for the two unit runs of the shim that make a new
+  clone. Nothing outside the unit's own tests changed
+- 2026-12-15T18:01:57Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, on the final tree, `npm test`
+  reported 3231 passed and 0 failed, and `npm run check-changes` passed. `shellcheck` is not installed here, so it was
+  not run, and the R3 case of a host with no local default branch is covered by the renamed `main` test alone
 
 ## Amendments
