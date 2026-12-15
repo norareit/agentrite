@@ -124,5 +124,10 @@ timestamp: 2026-12-15T17:28:38Z
   on. For `P1`, checked the lines `CONTRACTS.md` cites of the files the unit changed and corrected those that held
   something else, also beyond the four the finding names. For `P2`, took the section of `SANDBOX.md` that stays as it
   was out of the list of files of `plan.md`
+- 2026-12-15T22:06:38Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, finished the fixes of the first
+  review. On the tree of dfe42f1c, `npm test` passes with 3260 passing, 0 failing and 39 skipped,
+  `npm run check-changes` passes, and the plan's `grep` finds nothing. The tests that need Docker have still not run,
+  the end-to-end test of R8 among them, and the changed shell scripts have not been run through `shellcheck`, which is
+  not installed here
 
 ## Amendments
