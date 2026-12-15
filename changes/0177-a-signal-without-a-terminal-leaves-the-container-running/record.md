@@ -180,5 +180,11 @@ timestamp: 2026-12-14T22:05:54Z
   that `S1` is declined, and changed no code. The comment of `container/sandbox.sh` names the two moments that the
   limitation in `spec.md` names. On `eaa15adb`, with a clean tree, `npm test` passes with 3227 tests and 38 skipped, and
   `bash -n container/sandbox.sh` and `npm run check-changes` pass. The status stays `in-progress`
+- 2026-12-15T00:29:12Z [Codex, openai/gpt-6] as the reviewer, reviewed the unit at
+  `0b9175caab558cc5e4a5676eaf789183256da760` for merging as a delta review from
+  `ee8888000e4ecc995c3b6ebc9f0d3077ddc1cbad`. Returned `S5`, `S6`, `S7` and `P3`. The findings are in
+  `.reviews/0177-a-signal-without-a-terminal-leaves-the-container-running/review-2026-12-15T002905Z-openai-gpt-6.md`.
+  The full suite reported 3227 passing tests and 38 skips. The change check passed. Did not verify live Docker or macOS
+  behavior
 
 ## Amendments
