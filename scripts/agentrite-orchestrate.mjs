@@ -3,6 +3,7 @@ import { mergedReviewerSteps, NAME_PATTERN, NAME_WORDS } from './agentrite-defin
 import { faultText, readOutcome, readOutcomeText } from './agentrite-outcome.mjs';
 import { optionError } from './agentrite-run.mjs';
 import { visibleText } from './agentrite-terminal.mjs';
+import { isUnitDirectory } from './agentrite-units.mjs';
 
 /**
  * @typedef {import('./agentrite-definition.mjs').Definition} Definition
@@ -746,17 +747,6 @@ export function variantOf(branch) {
 }
 
 /**
- * The name of a run's directory: the instant it started, and for a run on a variant `--` and the variant.
- *
- * @param {string} instant
- * @param {string | null} variant
- * @returns {string}
- */
-export function runName(instant, variant) {
-  return variant === null ? instant : `${instant}--${variant}`;
-}
-
-/**
  * The name that is both the title of a run's reports and the name of its directories in `.reviews` and
  * `.orchestrator`: the unit's directory, and for a run on a variant `--` and the variant.
  *
@@ -766,6 +756,21 @@ export function runName(instant, variant) {
  */
 export function ownDirectoryName(directory, variant) {
   return variant === null ? directory : `${directory}--${variant}`;
+}
+
+/**
+ * The unit and the variant of the runs in the directory of `.orchestrator` named `name`, the inverse of
+ * `ownDirectoryName`, or `null` for a name that is no run's own directory.
+ *
+ * @param {string} name
+ * @returns {{ unit: string, variant: string | null } | null}
+ */
+export function runOfDirectory(name) {
+  const end = name.lastIndexOf('--');
+  const unit = end === -1 ? name : name.slice(0, end);
+  const variant = end === -1 ? null : name.slice(end + 2);
+  if (variant !== null && !new RegExp(`^${VARIANT_PATTERN}$`).test(variant)) return null;
+  return isUnitDirectory(unit) ? { unit, variant } : null;
 }
 
 /**
@@ -1211,6 +1216,7 @@ function refusedLines(ran, end, unitDirectory, skipPermissions) {
  * @param {{
  *   runDirectory: string,
  *   unitDirectory: string,
+ *   ownDirectory: string,
  *   responsePath: string | undefined,
  *   errorPath: string | undefined,
  *   responsePaths?: Map<number, string>,
@@ -1223,7 +1229,7 @@ export function endReport(
   ran,
   end,
   unfixed,
-  { runDirectory, unitDirectory, responsePath, errorPath, responsePaths, skipPermissions },
+  { runDirectory, unitDirectory, ownDirectory, responsePath, errorPath, responsePaths, skipPermissions },
 ) {
   const responsePathOf = (/** @type {number} */ number) => responsePaths?.get(number) ?? responsePath;
   const report = [
@@ -1237,7 +1243,7 @@ export function endReport(
     ...afterwardsLines(ran),
     '',
     `The run's directory: ${runDirectory}/`,
-    `The reviewer's findings are under .reviews/${unitDirectory}/.`,
+    `The reviewer's findings are under .reviews/${ownDirectory}/.`,
     '',
   ].join('\n');
   // Escaped as a whole, so that no part taken from a step or its harness can be left out.

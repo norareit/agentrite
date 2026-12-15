@@ -1139,10 +1139,10 @@ async function reportOf(results, definition = DEFAULT, where = WHERE) {
 }
 
 test('the end report gives the findings under the run own directory of .reviews', async () => {
-  const run = await runWith(DEFAULT, [OK, OK, OK]);
+  const run = await runWith(DEFAULT, [done(), done(), done()]);
   for (const ownDirectory of ['0029-x', '0029-x--opus']) {
     const report = endReport(run.ran, run.end, run.unfixed, { ...WHERE, ownDirectory });
-    assert.ok(report.endsWith(`The reviewer's findings are under .reviews/${ownDirectory}/.`), report);
+    assert.ok(report.split('\n').includes(`The reviewer's findings are under .reviews/${ownDirectory}/.`), report);
   }
 });
 

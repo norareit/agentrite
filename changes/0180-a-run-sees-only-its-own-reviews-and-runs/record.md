@@ -57,5 +57,9 @@ timestamp: 2026-12-15T17:28:38Z
   goes wrong" of `SANDBOX.md` is to be rewritten, since its cases no longer occur
 - 2026-12-15T21:15:02Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, began the work. The status is
   `in-progress`
+- 2026-12-15T21:23:58Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, added two things to `plan.md`.
+  `selectRuns` ordered the runs of one unit and instant by their directory's path, which would now put the variants
+  before the unit's branch, so it orders them by variant, the unit's branch first, as `runs` did before.
+  `tests/agentrite-orchestrate-group.test.mjs` builds an end report of its own, and gives it the new `ownDirectory`
 
 ## Amendments

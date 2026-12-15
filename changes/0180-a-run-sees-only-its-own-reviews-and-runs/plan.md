@@ -90,7 +90,7 @@ since a spec review stays there.
 - `scripts/agentrite-orchestrate.mjs`: `statusTitle` renamed `ownDirectoryName`, `runOfDirectory` added, `runName`
   removed, `endReport` names the run's own directory of `.reviews`
 - `scripts/agentrite-runs.mjs`: `isRunDirectory` takes an instant alone, `variantOfRun` removed, the run functions take
-  the own directory's name
+  the own directory's name, and `selectRuns` orders the runs of one unit and instant by their variant
 - `scripts/agentrite.mjs`: `makeRunDirectory`, `checkOrchestratorPaths`, `prepareRun`, `prepareResume`,
   `latestRunName`, `runDirectoryNames`, `readRuns`, `listedRun`, `soundRun`, `runPrepared` and the imports
 - `container/unit-clone.sh`: `own_directory_of_branch`
@@ -98,8 +98,8 @@ since a spec review stays there.
   the empty mount point, the comment at the head and that above the block
 - `container/compose.yml`: the comment on what a unit run mounts under `/work`
 - `tests/agentrite-orchestrate.test.mjs`, `tests/agentrite-runs.test.mjs`, `tests/sandbox-unit-run.test.mjs`,
-  `tests/sandbox-orchestrator-mount.test.mjs`, `tests/sandbox-variant.test.mjs`, `tests/contracts.test.mjs`, and
-  `tests/wrapper-fixture.mjs` where a fixture needs it
+  `tests/sandbox-orchestrator-mount.test.mjs`, `tests/sandbox-variant.test.mjs`, `tests/contracts.test.mjs`,
+  `tests/agentrite-orchestrate-group.test.mjs`, and `tests/wrapper-fixture.mjs` where a fixture needs it
 - `process.md`, `roles/reviewer.md`, `roles/review-merger.md`, `roles/implementer.md`,
   `extra-roles/security-reviewer.md`: where a review of the run is saved and read
 - `ORCHESTRATOR.md`: "What .orchestrator holds", the end report, "On the host and in the sandbox"
@@ -134,9 +134,9 @@ since a spec review stays there.
   `.orchestrator/<unit-directory>--<name>/` with the variant and the unit, that the number of a unit filters both, that
   `directory` and `resumes` are under the own directory, that a directory such as `0081-export--Opus` or `export` is not
   listed, and that a run of before the change at `.orchestrator/<unit-directory>/<instant>--<name>/` is not listed (R3)
-- [ ] Add `runOfDirectory` and remove `runName` in `scripts/agentrite-orchestrate.mjs`, and give `endReport` the field
+- [x] Add `runOfDirectory` and remove `runName` in `scripts/agentrite-orchestrate.mjs`, and give `endReport` the field
   `ownDirectory` for the line of the reviewer's findings (R2)
-- [ ] In `scripts/agentrite.mjs`, make `makeRunDirectory`, `checkOrchestratorPaths`, `prepareRun`, `prepareResume`,
+- [x] In `scripts/agentrite.mjs`, make `makeRunDirectory`, `checkOrchestratorPaths`, `prepareRun`, `prepareResume`,
   `latestRunName`, `runDirectoryNames`, `readRuns`, `listedRun`, `soundRun` and `runPrepared` work on the own directory
   as the approach says, and in `scripts/agentrite-runs.mjs` make `isRunDirectory` take an instant alone, remove
   `variantOfRun`, and make `parseRun`, `runFrom`, `faultyRun` and `namedBy` take the own directory's name, with their
@@ -228,7 +228,7 @@ Before each commit, `npx agentrite wrap` is run on the Markdown files it holds.
 - [x] `feature-0180 Test where the orchestrator keeps a variant's runs`, the tests of
   `tests/agentrite-orchestrate.test.mjs`
   and `tests/agentrite-runs.test.mjs`, of which those of the new behavior fail
-- [ ] `feature-0180 Keep a variant's runs in a directory of its own`, the orchestrator and `runs`, with `npm test`
+- [x] `feature-0180 Keep a variant's runs in a directory of its own`, the orchestrator and `runs`, with `npm test`
   passing
 - [ ] `feature-0180 Test that a unit run mounts only its own directories`, the tests of the wrapper, of C12 and of R8,
   of

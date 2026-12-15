@@ -5,10 +5,10 @@ import {
   INSTANT_PATTERN,
   oneLine,
   roundLimit,
+  runOfDirectory,
   stepFileName,
   stepHead,
   stepKeys,
-  VARIANT_PATTERN,
 } from './agentrite-orchestrate.mjs';
 import { readOutcomeText } from './agentrite-outcome.mjs';
 import { optionError } from './agentrite-run.mjs';
@@ -138,24 +138,13 @@ export function parseRunsArgs(args) {
 }
 
 /**
- * Whether a directory of a unit's directory in `.orchestrator/` is a run: the instant it started, alone or followed by
- * `--` and a variant.
+ * Whether a directory of a run's own directory in `.orchestrator/` is a run: the instant it started.
  *
  * @param {string} name
  * @returns {boolean}
  */
 export function isRunDirectory(name) {
-  return new RegExp(`^${INSTANT_PATTERN}(?:--${VARIANT_PATTERN})?$`).test(name);
-}
-
-/**
- * The variant of the run whose directory is named `name`: what follows its `--`, or `null` for a name without one.
- *
- * @param {string} name
- * @returns {string | null}
- */
-export function variantOfRun(name) {
-  return name.includes('--') ? name.slice(name.indexOf('--') + 2) : null;
+  return new RegExp(`^${INSTANT_PATTERN}$`).test(name);
 }
 
 const isFilledString = (/** @type {unknown} */ value) => typeof value === 'string' && value !== '';
@@ -613,7 +602,7 @@ function parseRunDefinition(text, options) {
  * before its first step. Throws a `RunFault`, naming the file by its path from the project root, when a file is not of
  * the form the orchestrator writes, or `at` names a step the definition does not have.
  *
- * @param {string} unit
+ * @param {string} own
  * @param {string} name
  * @param {{ state: string, definition: string }} texts
  * @param {import('./agentrite-definition.mjs').Names} [names] the project's roles and harnesses, which a step of
@@ -625,8 +614,8 @@ function parseRunDefinition(text, options) {
  *   step: import('./agentrite-definition.mjs').Step | null,
  * }}
  */
-export function parseRun(unit, name, texts, names = {}) {
-  const directory = `.orchestrator/${unit}/${name}`;
+export function parseRun(own, name, texts, names = {}) {
+  const directory = `.orchestrator/${own}/${name}`;
   const [stateFile, definitionFile] = [`${directory}/state.json`, `${directory}/definition.json`];
   const state = /** @type {RunState} */ (parseState(texts.state, stateFile));
   const definition = parseRunDefinition(texts.definition, { path: definitionFile, kept: true, ...names });
@@ -660,24 +649,24 @@ export function isAskAgain(definition, rounds, { number, asked }, role, names) {
 }
 
 /**
- * The run that the directory `name` of the unit directory `unit` holds, from the text of its `state.json`, of its
+ * The run that the directory `name` of the run's own directory `own` holds, from the text of its `state.json`, of its
  * `definition.json` and of its `heartbeat`, which is `undefined` when it is missing. Throws a `RunFault`, naming the
  * file by its path from the directory `runs` runs in, when a file is not of the form the orchestrator writes.
  *
- * @param {string} unit
+ * @param {string} own
  * @param {string} name
  * @param {{ state: string, definition: string, heartbeat: string | undefined }} texts
  * @returns {Run}
  */
-export function runFrom(unit, name, texts) {
-  const { state, definition, rounds, step: found } = parseRun(unit, name, texts);
+export function runFrom(own, name, texts) {
+  const { state, definition, rounds, step: found } = parseRun(own, name, texts);
   const { at } = state;
   const planned =
     at === null || found === null ? null : { number: at.number, round: at.round ?? undefined, step: found };
   const step = planned === null ? null : stepKeys(planned);
 
   return {
-    ...namedBy(unit, name),
+    ...namedBy(own, name),
     branch: state.branch ?? null,
     heartbeat: heartbeatInstant(texts.heartbeat),
     step,
@@ -687,7 +676,7 @@ export function runFrom(unit, name, texts) {
       state.ended === null
         ? null
         : { status: state.ended.status, line: state.ended.line, error: state.ended.error ?? null },
-    resumes: state.resumes ? `.orchestrator/${unit}/${state.resumes}` : null,
+    resumes: state.resumes ? `.orchestrator/${own}/${state.resumes}` : null,
     steps: state.steps?.map((entry) => ({ ...entry, names: stepNames(definition, rounds, entry) })) ?? null,
   };
 }
@@ -750,16 +739,16 @@ export function listedSteps(directory, steps, found) {
 }
 
 /**
- * The run of the directory `name` of the unit directory `unit` whose files have the fault `message`.
+ * The run of the directory `name` of the run's own directory `own` whose files have the fault `message`.
  *
- * @param {string} unit
+ * @param {string} own
  * @param {string} name
  * @param {string} message
  * @returns {Faulty}
  */
-export function faultyRun(unit, name, message) {
+export function faultyRun(own, name, message) {
   return {
-    ...namedBy(unit, name),
+    ...namedBy(own, name),
     state: 'faulty',
     fault: oneLine(message),
     branch: null,
@@ -773,19 +762,20 @@ export function faultyRun(unit, name, message) {
 }
 
 /**
- * What the names of the directories of a run give of it.
+ * What the names of the directories of a run give of it, where `own` is one that `runOfDirectory` takes.
  *
- * @param {string} unit
+ * @param {string} own
  * @param {string} name
  * @returns {Pick<Run, 'number' | 'unit' | 'variant' | 'run' | 'directory'>}
  */
-function namedBy(unit, name) {
+function namedBy(own, name) {
+  const { unit, variant } = /** @type {{ unit: string, variant: string | null }} */ (runOfDirectory(own));
   return {
     number: unit.slice(0, 4),
     unit,
-    variant: variantOfRun(name),
-    run: name.slice(0, 20),
-    directory: `.orchestrator/${unit}/${name}`,
+    variant,
+    run: name,
+    directory: `.orchestrator/${own}/${name}`,
   };
 }
 
@@ -814,10 +804,10 @@ function compared(first, second) {
 
 /**
  * The runs to show: the latest first, runs of one instant in the order of their unit directories, and those of one
- * unit in the order of their directories' names, cut to `limit` unless it is 0. `total` is how many there are before
- * the cut.
+ * unit with that of the unit's branch first and then by their variants, cut to `limit` unless it is 0. `total` is how
+ * many there are before the cut.
  *
- * @template {Pick<Run, 'run' | 'unit' | 'directory'>} Kind
+ * @template {Pick<Run, 'run' | 'unit' | 'variant'>} Kind
  * @param {Kind[]} runs
  * @param {number} limit
  * @returns {{ runs: Kind[], total: number }}
@@ -827,7 +817,7 @@ export function selectRuns(runs, limit) {
     (earlier, later) =>
       compared(later.run, earlier.run) ||
       compared(earlier.unit, later.unit) ||
-      compared(earlier.directory, later.directory),
+      compared(earlier.variant ?? '', later.variant ?? ''),
   );
   return { runs: limit === 0 ? ordered : ordered.slice(0, limit), total: ordered.length };
 }

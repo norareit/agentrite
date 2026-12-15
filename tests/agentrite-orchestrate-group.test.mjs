@@ -349,6 +349,7 @@ test('plainOutput writes the lines of the steps of a group as it does those of a
 const WHERE = {
   runDirectory: '.orchestrator/0029-x/2026-10-21T10:00:00Z',
   unitDirectory: '0029-x',
+  ownDirectory: '0029-x',
   responsePath: undefined,
   skipPermissions: false,
 };

@@ -125,7 +125,7 @@ import {
   parseOrchestrateArgs,
   resumePosition,
   roundLimit,
-  runName,
+  runOfDirectory,
   SESSION_WORDS,
   stepEntry,
   stepFileName,
@@ -155,7 +155,6 @@ import {
   RUNS_FORM,
   runStateOf,
   selectRuns,
-  variantOfRun,
 } from './agentrite-runs.mjs';
 import { readRoles } from './agentrite-roles.mjs';
 import { judgeRecord, recordDirectory, recordName, recordText } from './agentrite-run-records.mjs';
@@ -2513,18 +2512,18 @@ const WRITE_FILES = { openSync, writeFileSync, closeSync, renameSync, rmSync };
 const FOLLOWED_FILES = { openSync, writeSync, ftruncateSync, closeSync, rmSync };
 
 /**
- * Throws, naming the path, unless `.orchestrator` and `.orchestrator/<directory>` are each a directory or missing,
+ * Throws, naming the path, unless `.orchestrator` and `.orchestrator/<own>` are each a directory or missing,
  * and `.orchestrator/.gitignore` a regular file or missing. None of them may be a symbolic link, since the command
  * makes none there. The paths are taken in that order, so that each is examined only below a directory.
  *
  * @param {string} root
- * @param {string} directory
+ * @param {string} own the run's own directory's name
  */
-function checkOrchestratorPaths(root, directory) {
+function checkOrchestratorPaths(root, own) {
   for (const [path, kind] of [
     [ORCHESTRATOR_DIRECTORY, 'directory'],
     [join(ORCHESTRATOR_DIRECTORY, '.gitignore'), 'file'],
-    [join(ORCHESTRATOR_DIRECTORY, directory), 'directory'],
+    [join(ORCHESTRATOR_DIRECTORY, own), 'directory'],
   ]) {
     /** @type {import('node:fs').Stats} */ let stats;
     try {
@@ -2548,11 +2547,11 @@ function checkOrchestratorPaths(root, directory) {
 }
 
 /**
- * Makes the directory of a new run of the unit, after making `.orchestrator` and the unit's directory in it when they
+ * Makes the directory of a new run of the unit, after making `.orchestrator` and the run's own directory in it when they
  * are missing and making sure that `.orchestrator/.gitignore` holds `*` alone, and returns its path from the root.
  * `checkOrchestratorPaths` has ruled out a link and an entry of the wrong kind at each. It is named by the instant the
- * run started, followed by `--` and the variant for a run on a variant's branch, and made without `recursive`, so that
- * a second run of one variant in the same second fails rather than mixing with the first.
+ * run started, and made without `recursive`, so that a second run of one branch in the same second fails rather than
+ * mixing with the first.
  *
  * @param {string} root
  * @param {string} directory
@@ -2564,9 +2563,9 @@ function makeRunDirectory(root, directory, variant) {
   if (!exists(orchestrator)) mkdirSync(orchestrator);
   const ignore = join(orchestrator, '.gitignore');
   if (!isRegularFile(ignore) || readFileSync(ignore, 'utf-8') !== '*\n') writeWhole(ignore, '*\n', WRITE_FILES);
-  const unitDirectory = join(ORCHESTRATOR_DIRECTORY, directory);
-  if (!exists(resolve(root, unitDirectory))) mkdirSync(resolve(root, unitDirectory));
-  const run = join(unitDirectory, runName(instantOf(Date.now()), variant));
+  const own = join(ORCHESTRATOR_DIRECTORY, ownDirectoryName(directory, variant));
+  if (!exists(resolve(root, own))) mkdirSync(resolve(root, own));
+  const run = join(own, instantOf(Date.now()));
   mkdirSync(resolve(root, run));
   return run;
 }
@@ -2987,11 +2986,11 @@ function prepareRun(root, { unit, definition: given, rounds }) {
   const settings = readSettings(root);
   const { path, text, definition } = readDefinition(root, given, settings);
   const directory = resolveUnit(unit, changeDirectories(root));
-  checkOrchestratorPaths(root, directory);
-  checkApproved(root, directory);
-  // The branch is read once, before anything is written: the run's directory holds the variant in its name and
+  // The branch is read once, before anything is written: the run's own directory holds the variant in its name and
   // `state.json` the branch, and neither follows a branch checked out later.
   const branch = checkedOutBranch(root);
+  checkOrchestratorPaths(root, ownDirectoryName(directory, variantOf(branch)));
+  checkApproved(root, directory);
   checkRounds(definition, path, rounds, {});
   return {
     directory,
@@ -3040,24 +3039,19 @@ const DEFINITION_WITH_RESUME =
 const RESUME_TAKES = 'A resume takes a run that ended with the status 3, which a run does when it stops for the human';
 
 /**
- * The name of the directory of the latest run of the unit on `variant`, the one with no variant for `null`. Throws
- * when the unit has none.
+ * The name of the directory of the latest run in the run's own directory `own`. Throws, naming the unit and the
+ * variant, when it holds none.
  *
  * @param {string} root
- * @param {string} directory
- * @param {string | null} variant
+ * @param {string} own
  * @returns {string}
  */
-function latestRunName(root, directory, variant) {
-  // The instant opens the name, so of the names of one variant the latest is the largest.
-  const names = runDirectoryNames(root, directory)
-    .filter((name) => variantOfRun(name) === variant)
-    .sort();
-  const latest = names.at(-1);
+function latestRunName(root, own) {
+  // A run is named by its instant, so the latest name is the largest.
+  const latest = runDirectoryNames(root, own).sort().at(-1);
   if (latest !== undefined) return latest;
-  throw new Error(
-    `the unit ${directory} has no run ${variant === null ? 'without a variant' : `on the variant ${variant}`}`,
-  );
+  const { unit, variant } = /** @type {{ unit: string, variant: string | null }} */ (runOfDirectory(own));
+  throw new Error(`the unit ${unit} has no run ${variant === null ? 'without a variant' : `on the variant ${variant}`}`);
 }
 
 /**
@@ -3201,9 +3195,10 @@ function prepareResume(root, { unit, definition: given, rounds: raised }) {
   const directory = resolveUnit(unit, changeDirectories(root));
   checkResumable(root, directory);
   const branch = checkedOutBranch(root);
-  checkOrchestratorPaths(root, directory);
-  const name = latestRunName(root, directory, variantOf(branch));
-  const run = join(ORCHESTRATOR_DIRECTORY, directory, name);
+  const own = ownDirectoryName(directory, variantOf(branch));
+  checkOrchestratorPaths(root, own);
+  const name = latestRunName(root, own);
+  const run = join(ORCHESTRATOR_DIRECTORY, own, name);
   // Each file is read once, and what is parsed and run is the bytes the record vouched for.
   const read = {
     state: readRunBytes(root, join(run, 'state.json')),
@@ -3217,7 +3212,7 @@ function prepareResume(root, { unit, definition: given, rounds: raised }) {
     );
   }
   const texts = { state: read.state.toString('utf-8'), definition: read.definition.toString('utf-8') };
-  const { state, definition, rounds: kept, step } = parseRun(directory, name, texts, definitionNames(root, settings));
+  const { state, definition, rounds: kept, step } = parseRun(own, name, texts, definitionNames(root, settings));
   const malformed = state.sessions.find(({ session }) => !isSession(session));
   if (malformed !== undefined) {
     throw new Error(
@@ -3229,7 +3224,7 @@ function prepareResume(root, { unit, definition: given, rounds: raised }) {
   if (state.ended !== null && (state.at === null || step === null)) {
     throw new Error(`${run}/state.json: at is null. It must hold the step the run was at, in a run that ended`);
   }
-  const listed = runFrom(directory, name, { ...texts, heartbeat: readRunHeartbeat(root, run) });
+  const listed = runFrom(own, name, { ...texts, heartbeat: readRunHeartbeat(root, run) });
   const runState = runStateOf(listed, Date.now());
   if (runState !== 'ended' || state.ended?.status !== 3 || state.at === null || step === null) {
     const detail = detailOf({ ...listed, state: runState });
@@ -3585,6 +3580,7 @@ async function runPrepared(root, prepared, { skipPermissions, follow, prompt: wo
       endReport(ran, end, unfixed, {
         runDirectory,
         unitDirectory: directory,
+        ownDirectory: title,
         responsePath: responsePaths.get(last),
         errorPath: errorPaths.get(stopped),
         responsePaths,
@@ -3747,18 +3743,18 @@ function directoriesOf(path) {
 }
 
 /**
- * The names of the directories of the runs of the unit `unit` that have a `state.json`, which are none when
- * `.orchestrator/` holds no directory of the unit.
+ * The names of the directories of the runs in the run's own directory `own` that have a `state.json`, which are none
+ * when `.orchestrator/` holds no such directory.
  *
  * @param {string} root
- * @param {string} unit
+ * @param {string} own
  * @returns {string[]}
  */
-function runDirectoryNames(root, unit) {
-  const path = resolve(root, ORCHESTRATOR_DIRECTORY, unit);
+function runDirectoryNames(root, own) {
+  const path = resolve(root, ORCHESTRATOR_DIRECTORY, own);
   if (!exists(path)) return [];
   return directoriesOf(path).filter(
-    (name) => isRunDirectory(name) && hasRunState(root, join(ORCHESTRATOR_DIRECTORY, unit, name)),
+    (name) => isRunDirectory(name) && hasRunState(root, join(ORCHESTRATOR_DIRECTORY, own, name)),
   );
 }
 
@@ -3849,40 +3845,40 @@ export function readRuns(root, number, now) {
   const orchestrator = resolve(root, ORCHESTRATOR_DIRECTORY);
   if (!exists(orchestrator)) return [];
   return directoriesOf(orchestrator)
-    .filter((unit) => isUnitDirectory(unit) && (number === undefined || unit.startsWith(`${number}-`)))
-    .flatMap((unit) => runDirectoryNames(root, unit).map((name) => listedRun(root, unit, name, now)));
+    .filter((own) => runOfDirectory(own) !== null && (number === undefined || own.startsWith(`${number}-`)))
+    .flatMap((own) => runDirectoryNames(root, own).map((name) => listedRun(root, own, name, now)));
 }
 
 /**
- * The run of the directory `name` of the unit directory `unit`, judged at the instant `now`, or the faulty run that
+ * The run of the directory `name` of the run's own directory `own`, judged at the instant `now`, or the faulty run that
  * stands for it.
  *
  * @param {string} root
- * @param {string} unit
+ * @param {string} own
  * @param {string} name
  * @param {number} now
  * @returns {import('./agentrite-runs.mjs').Listed}
  */
-function listedRun(root, unit, name, now) {
+function listedRun(root, own, name, now) {
   try {
-    return soundRun(root, unit, name, now);
+    return soundRun(root, own, name, now);
   } catch (error) {
-    if (error instanceof RunFault) return faultyRun(unit, name, error.message);
+    if (error instanceof RunFault) return faultyRun(own, name, error.message);
     throw error;
   }
 }
 
 /**
  * @param {string} root
- * @param {string} unit
+ * @param {string} own
  * @param {string} name
  * @param {number} now
  * @returns {import('./agentrite-runs.mjs').Sound}
  */
-function soundRun(root, unit, name, now) {
-  const directory = join(ORCHESTRATOR_DIRECTORY, unit, name);
+function soundRun(root, own, name, now) {
+  const directory = join(ORCHESTRATOR_DIRECTORY, own, name);
   const heartbeat = readOptionalRunFile(root, join(directory, 'heartbeat'));
-  const run = runFrom(unit, name, { ...runTexts(root, directory), heartbeat });
+  const run = runFrom(own, name, { ...runTexts(root, directory), heartbeat });
   const followed = run.followedName === null ? null : runFilePath(run.directory, run.followedName);
   return {
     ...run,
