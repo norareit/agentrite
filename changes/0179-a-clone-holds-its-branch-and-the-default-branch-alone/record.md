@@ -36,5 +36,10 @@ timestamp: 2026-12-15T17:17:49Z
   branch from the default branch, since a variant's branch is cut from the unit's. F7 fixed: the limitation on a failed
   fetch says the resumed clone lacks its dependencies too, so its work fails before the change check reaches the base
 - 2026-12-15T17:48:36Z [human] approved the spec. The status is `approved`
+- 2026-12-15T17:51:43Z [Claude Code, anthropic/claude-opus-5-5] as the planner, wrote `plan.md` against the tree of the
+  unit's branch. A new clone is made by `git clone --no-local --single-branch --no-tags` and the default branch is
+  fetched into it before any container, checked on git 2.47.3 in a throwaway repository; a single `git clone` with a
+  second refspec fails, so the two calls stay apart. The R7 test of units 0058, 0097 and 0104 changes, since a run that
+  makes a new clone now reads `defaultBranch`
 
 ## Amendments
