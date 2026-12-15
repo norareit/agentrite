@@ -202,5 +202,7 @@ timestamp: 2026-12-15T17:17:49Z
   `P5`: removed the `shellcheck` task of `plan.md` and its verification box, since `shellcheck` is not installed in the
   sandbox and cannot be run there. The human is to run it on the host. On the final tree `npm test` reported 3236 passed
   and 0 failed
+- 2026-12-15T19:03:42Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, corrects the entry before it: on
+  the final tree `npm test` reported 3235 passed and 0 failed, not 3236, since one test was removed and one added
 
 ## Amendments
