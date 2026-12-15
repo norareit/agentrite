@@ -2547,8 +2547,8 @@ function checkOrchestratorPaths(root, own) {
 }
 
 /**
- * Makes the directory of a new run of the unit, after making `.orchestrator` and the run's own directory in it when they
- * are missing and making sure that `.orchestrator/.gitignore` holds `*` alone, and returns its path from the root.
+ * Makes the directory of a new run of the unit, after making `.orchestrator` and the run's own directory in it when
+ * they are missing and making sure that `.orchestrator/.gitignore` holds `*` alone, and returns its path from the root.
  * `checkOrchestratorPaths` has ruled out a link and an entry of the wrong kind at each. It is named by the instant the
  * run started, and made without `recursive`, so that a second run of one branch in the same second fails rather than
  * mixing with the first.
@@ -3051,7 +3051,8 @@ function latestRunName(root, own) {
   const latest = runDirectoryNames(root, own).sort().at(-1);
   if (latest !== undefined) return latest;
   const { unit, variant } = /** @type {{ unit: string, variant: string | null }} */ (runOfDirectory(own));
-  throw new Error(`the unit ${unit} has no run ${variant === null ? 'without a variant' : `on the variant ${variant}`}`);
+  const which = variant === null ? 'without a variant' : `on the variant ${variant}`;
+  throw new Error(`the unit ${unit} has no run ${which}`);
 }
 
 /**

@@ -359,12 +359,6 @@ fi
 # to be absent. Only that argument is looked at, so that a command whose own arguments
 # hold --variant is passed on as it is. Refused here, before a directory, agentrite.json,
 # Docker or npm is read.
-is_variant_name() {
-  local shape='^[a-z0-9]+(-[a-z0-9]+)*$'
-  # The ranges of the shape are those of ASCII only in this locale.
-  local LC_ALL=C
-  [[ "$1" =~ $shape ]]
-}
 if [ "$in_place" -eq 0 ] && [ "$workdir_given" -eq 0 ] && [ $# -ge 1 ]; then
   case "${2:-}" in
     --variant | --variant=*) [ "$sandbox_only" -eq 0 ] || refuse_variant ;;
@@ -399,6 +393,8 @@ if [ "$variant_given" -eq 1 ]; then
         "A variant is a run of a unit's branch, and $no_unit_option has no unit."
     fi
   done
+  # shellcheck source=unit-clone.sh
+  . "$here/unit-clone.sh"
   if ! is_variant_name "$variant"; then
     refuse_arguments "sandbox.sh: '$variant' is not a name a variant can have." \
       "A name is one or more words of the lowercase letters a to z and the digits 0 to 9," \

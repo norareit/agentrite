@@ -2,8 +2,8 @@
 # branch, to make the clone it mounts at /work and to bring the work back. It also holds
 # the git work of a run on a branch in a sandbox-only project, which finds or cuts the
 # branch by its name alone and makes and brings back its clone as a unit run's. Sourced
-# by the wrapper when it is given a unit or a branch, and holds no top-level code: the
-# wrapper orders the steps and talks to Docker.
+# by the wrapper when it is given a variant, a unit or a branch, and holds no top-level
+# code: the wrapper orders the steps and talks to Docker.
 #
 # It runs git, and node once, for the default branch, when a branch is cut.
 #
@@ -174,16 +174,28 @@ is_variant_branch() {
   [[ "$1" == *--* ]]
 }
 
+# Whether a name is a variant's: words of lowercase letters and digits, joined by single hyphens.
+is_variant_name() {
+  local shape='^[a-z0-9]+(-[a-z0-9]+)*$'
+  # The ranges of the shape are those of ASCII only in this locale.
+  local LC_ALL=C
+  [[ "$1" =~ $shape ]]
+}
+
 # Prints the name of the directory that a run on the branch keeps its reviews and its
 # orchestrator runs in, below .reviews and .orchestrator: the branch as process.md names a
 # unit's, without the prefix of the kind. Fails, printing nothing, for a branch that is not
 # named so. The shape admits no / and no .., so the name is safe as a path below them.
 own_directory_of_branch() {
-  local shape='^(feature|bugfix|task)-([0-9]{4}-[a-z0-9]+(-[a-z0-9]+)*(--[a-z0-9]+(-[a-z0-9]+)*)?)$'
+  local shape='^(feature|bugfix|task)-([0-9]{4}-[a-z0-9]+(-[a-z0-9]+)*)(--(.*))?$'
   # The ranges of the shape are those of ASCII only in this locale.
   local LC_ALL=C
   [[ "$1" =~ $shape ]] || return 1
-  echo "${BASH_REMATCH[2]}"
+  local own="${BASH_REMATCH[2]}" suffix="${BASH_REMATCH[4]}" variant="${BASH_REMATCH[5]}"
+  if [ -n "$suffix" ]; then
+    is_variant_name "$variant" || return 1
+  fi
+  echo "$own$suffix"
 }
 
 # Prints the branch a unit names: the local branch of that name, or else, for a unit of
