@@ -25,9 +25,10 @@ the directory gets all of them. This unit gives each run a directory of its own 
   `npx agentrite orchestrate <unit> --resume` on a variant's branch resumes the latest run of that variant
 - R4: A unit run in the sandbox, on a unit's branch or on a variant's, mounts of the host's `.reviews` only the
   directory of R1 for its branch, at the same path under `/work/.reviews`, and of the host's `.orchestrator` only the
-  directory of R2 for its branch, at the same path under `/work/.orchestrator`. No other file or directory of either is
-  in the container, also not those of another unit. What the run writes in the two directories is on the host as it is
-  written
+  directory of R2 for its branch, at the same path under `/work/.orchestrator`. Besides those, it mounts only the
+  project's list of accepted risks, `.reviews/security-accepted.md`, read-only at its path when the host has it, and
+  for a variant the files of R10. No other file or directory of either is in the container, also not those of another
+  unit. What the run writes in the two directories is on the host as it is written
 - R5: The wrapper takes the unit's directory from the name of the branch, as `process.md` names a unit's branch: the
   kind's prefix, the directory's name and, for a variant, `--<name>`. A unit run on a local branch whose name is not of
   that form mounts neither directory, and the wrapper says so on standard error before the container starts
@@ -45,6 +46,9 @@ the directory gets all of them. This unit gives each run a directory of its own 
   `.orchestrator/<unit-directory>/<instant>--<name>/`. It mounts none of another variant's or of the unit's branch. An
   end-to-end test shows that such a run reads its own files of before the change, at the paths its record names, and
   not another variant's
+- R11: The host's `.orchestrator/.gitignore` holds `*` alone after a unit run, as the orchestrator makes it hold on the
+  host, also when only runs in the sandbox have used `.orchestrator`. The `.orchestrator/.gitignore` the orchestrator
+  writes in a clone is the clone's own, and keeps the clone from being kept, since it ignores itself
 
 ## Decisions
 
@@ -72,10 +76,14 @@ the directory gets all of them. This unit gives each run a directory of its own 
 - A unit whose variants are under way when the kit is updated goes on after the update, by R9 and R10. Its files of
   before the change stay where they are and are read there, since the records of the units name their paths and the
   orchestrator keeps the record of a run by the path of its directory, which a move would break. R10 is part of taking
-  BTR1: without it, `--resume`
-  in the sandbox finds the variant's run of before the change but its container cannot reach it, and an implementer
-  cannot read the findings its record names. The files are mounted read-only, since a role writes a new review rather
+  BTR1: without it, `--resume` in the sandbox finds the variant's run of before the change but its container cannot
+  reach it, and an implementer cannot read the findings its record names. The files are mounted read-only, since a role
+  writes a new review rather
   than change one, and a resume of the orchestrator makes a directory of its own
+- The list of accepted risks is mounted into every unit run, since the security reviewer reads it in a unit review,
+  and treats a missing list as an empty one, so without it every review would report accepted risks again. It is the
+  human's, holds nothing of a run, and was in every unit run before the change. Read-only, since only the human writes
+  it
 - Limitation: a run on the unit's branch still sees the reviews and orchestrator runs of its variants from before the
   change, since they are in its own directories of `.reviews` and `.orchestrator`. They were there before the change
   too, and no variant writes there after it

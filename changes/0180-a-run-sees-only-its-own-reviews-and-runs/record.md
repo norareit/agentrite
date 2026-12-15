@@ -28,5 +28,11 @@ timestamp: 2026-12-15T17:28:38Z
   `.reviews/0180-a-run-sees-only-its-own-reviews-and-runs/spec-review-2026-12-15T175745Z-openai-gpt-6.3-astra.md`. Could
   not independently verify the incident in `agentrite-variants` or the contents of the harness sessions described in
   BTR2
+- 2026-12-15T18:01:03Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, processed the spec review of
+  2026-12-15T17:57:45Z. F2 fixed: R4 also mounts `.reviews/security-accepted.md` read-only, with a decision on why,
+  since the security reviewer reads it in a unit review. F3 fixed by R11: the host's `.orchestrator/.gitignore` holds
+  `*` after a unit run, and the clone's copy ignores itself. F4 fixed: R4 names the files of R10 and the list as its
+  exceptions. F1, which kit a variant under way runs after the update, is put to the human, since an old kit in the
+  clone would write where nothing is mounted
 
 ## Amendments
