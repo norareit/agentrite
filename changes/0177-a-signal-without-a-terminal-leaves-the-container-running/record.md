@@ -136,5 +136,10 @@ timestamp: 2026-12-14T22:05:54Z
   `.reviews/0177-a-signal-without-a-terminal-leaves-the-container-running/`, file
   `review-2026-12-15T000348Z-openai-gpt-6.3-astra.md`. Reproduced the 24 failures at `443f8962`. Could not verify live
   Docker or macOS with Bash 3.2.
+- 2026-12-15T00:05:50Z [Junie, openai/gpt-6.2-sol] as the reviewer, reviewed the unit at
+  `ee8888000e4ecc995c3b6ebc9f0d3077ddc1cbad` for merging as a delta review from
+  `cd28360d58181cc8fb3b62c601c11653ee5deaed`. Returned `S1` and `S5`. The findings are in
+  `.reviews/0177-a-signal-without-a-terminal-leaves-the-container-running/review-2026-12-15T000530Z-openai-gpt-6.2-sol.md`.
+  Did not verify live Docker shutdown, terminal behavior, the 30-second kill or macOS Bash 3.2.
 
 ## Amendments
