@@ -252,5 +252,12 @@ timestamp: 2026-12-15T17:17:49Z
   of the source reviews `review-2026-12-15T191549Z-openai-gpt-6.2-sol.md`,
   `review-2026-12-15T191624Z-openai-gpt-6.3-astra.md` and `review-2026-12-15T192432Z-anthropic-claude-fable-5-2.md`.
   None were left out
+- 2026-12-15T19:36:21Z [Claude Code, anthropic/claude-opus-5-5] as the implementer, on the human's decision, on the
+  host, fixed what the suite showed when the human's session ran it with Docker on `5c835d01`: of 3273 tests 1 failed,
+  the test of a unit run whose project's file sets `ENTRYPOINT`, in `tests/sandbox-project-dockerfile.test.mjs`, since
+  its project's `agentrite.json` held no `defaultBranch` and its new clone was refused for that before the image. The
+  test now writes a valid whole `agentrite.json` and the kit's instruction files, as `tests/sandbox-dev.test.mjs` does,
+  and the task is added to `plan.md`. `C11`: the fetch command in `plan.md` is given with its refspec apart, so that no
+  line passes 120 characters
 
 ## Amendments

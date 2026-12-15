@@ -12,9 +12,9 @@ written the clone:
    says. `--no-hardlinks` is dropped: with `--no-local` there is no object store to link, and the existing test that
    the clone shares no inode with the host still guards it.
 2. When the host has a local branch `refs/heads/<default branch>` and the default branch is not the run's branch,
-   `git -C "$clone" fetch --quiet --no-tags --update-shallow origin "+refs/heads/<default>:refs/remotes/origin/<default>"`.
-   The fetch
-   goes over the same protocol, so it brings only what the default branch reaches. When the host has no such branch,
+   `git -C "$clone" fetch --quiet --no-tags --update-shallow origin <refspec>`, with the refspec
+   `"+refs/heads/<default>:refs/remotes/origin/<default>"`. The fetch goes over the same protocol, so it brings only
+   what the default branch reaches. When the host has no such branch,
    nothing is fetched and the run goes on (R3). When the fetch fails, `prepare_clone` says that it failed, that the
    clone is at its path without `origin/<default branch>`, and that discarding the clone as "Where things are kept
    on the host" of `SANDBOX.md` says gives a new one, and fails, so the wrapper exits under `set -e` with no
@@ -128,6 +128,9 @@ they are (R6). The existing landing tests cover R6 and run unchanged.
   the run's branch reaches; the
   shared helpers `reportClone` and `assertCloneHolds` in `tests/wrapper-fixture.mjs`, which allow an `origin/HEAD` that
   points to one of the two branches; `SETUP.md` and `SANDBOX.md` entries
+- [x] Added after the suite ran on the host with Docker: in `tests/sandbox-project-dockerfile.test.mjs`, the test of a
+  unit run whose project's file sets `ENTRYPOINT` writes a valid whole `agentrite.json` and the kit's instruction
+  files, as `tests/sandbox-dev.test.mjs` does, since its unit run makes a new clone and so reads `defaultBranch`
 
 ## Verification
 

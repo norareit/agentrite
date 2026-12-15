@@ -15,12 +15,13 @@ import {
   installKitPackage,
   shapedVersion,
   STANDARD,
+  STANDARD_NAMES,
   standInLabel,
   versionPrinted,
   writeCommand,
   writeStartSettings,
 } from './wrapper-fixture.mjs';
-import { copyExitModule } from './installed-kit.mjs';
+import { copyExitModule, copyKitInstructions, kitSettingsText } from './installed-kit.mjs';
 import { temporaryDirectory } from './temporary-directory.mjs';
 
 const wrapper = fileURLToPath(new URL('../container/sandbox.sh', import.meta.url));
@@ -365,6 +366,12 @@ test(
     git('add', '.');
     git('commit', '--quiet', '--message', 'the project');
     git('branch', 'task-0001-doc');
+    // A unit run that makes a new clone reads defaultBranch of a file that is valid whole, which a start does not.
+    copyKitInstructions(join(root, 'node_modules', 'agentrite'));
+    writeFileSync(
+      join(root, 'agentrite.json'),
+      kitSettingsText({ defaultBranch: 'master', harnesses: STANDARD_NAMES, sandbox: true, bell: false }),
+    );
     project.writeProjectFile(adding('ENTRYPOINT ["/bin/sh"]\n'));
     const result = project.start('task-0001-doc', 'echo', 'hi');
     assert.equal(result.status, 1, result.stderr);
