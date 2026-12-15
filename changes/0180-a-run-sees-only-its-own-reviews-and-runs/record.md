@@ -61,5 +61,10 @@ timestamp: 2026-12-15T17:28:38Z
   `selectRuns` ordered the runs of one unit and instant by their directory's path, which would now put the variants
   before the unit's branch, so it orders them by variant, the unit's branch first, as `runs` did before.
   `tests/agentrite-orchestrate-group.test.mjs` builds an end report of its own, and gives it the new `ownDirectory`
+- 2026-12-15T21:33:59Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, moved the change of `process.md`
+  into the commit of the wrapper, since the test of C12 reads it and that commit is to pass `npm test`. Built the
+  wrapper's checks of the host's side, the two directories, the `.gitignore` and a link at the list, before the clone is
+  made, so that a refused start leaves no new clone, which the next start would resume without installing its
+  dependencies
 
 ## Amendments

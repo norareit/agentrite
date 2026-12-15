@@ -153,7 +153,7 @@ since a spec review stays there.
   the branch commits is left as it is; that a link at `$root/.reviews`, `$root/.reviews/<own>`,
   `$root/.orchestrator/<own>`, `$root/.orchestrator/.gitignore`, `$root/.reviews/security-accepted.md` and, in a
   resumed clone, `$clone/.reviews` refuses the start with 1 naming the path and starts no container (R4, R5)
-- [ ] In `tests/sandbox-unit-run.test.mjs`, test that the host's `.orchestrator/.gitignore` holds `*` alone after a
+- [x] In `tests/sandbox-unit-run.test.mjs`, test that the host's `.orchestrator/.gitignore` holds `*` alone after a
   unit run when the host had no `.orchestrator`, and when it held another line; and that a clone in which the agent
   wrote `.orchestrator/.gitignore` holding `*` and a run directory below `.orchestrator/0026-doc` mount point is still
   removed after the run (R11). Check that the existing tests of `--in-place`, `--workdir`, `--connect` and a
@@ -172,12 +172,12 @@ since a spec review stays there.
   `.reviews/.gitignore` where the branch has it, and nothing of the other runs or the other unit. Change
   `tests/sandbox-orchestrator-mount.test.mjs` to write in `/work/.orchestrator/0026-doc/` and read it at
   `.orchestrator/0026-doc/` on the host (R4, R8)
-- [ ] Add `own_directory_of_branch` to `container/unit-clone.sh`, with a comment that it reads the branch as
+- [x] Add `own_directory_of_branch` to `container/unit-clone.sh`, with a comment that it reads the branch as
   `process.md` names it (R5)
-- [ ] In `container/sandbox.sh`, give `make_mount_point` its third argument and the refusal its wording, and make the
+- [x] In `container/sandbox.sh`, give `make_mount_point` its third argument and the refusal its wording, and make the
   block of a unit run do steps 1 to 5 of the approach. Rewrite the comment at the head, where it says what a unit run
   mounts, and the one above the block, and the comment in `container/compose.yml` (R4, R5, R6, R11)
-- [ ] In `process.md`, state the directory of a review of each kind of branch and drop `--<name>` from the file's name,
+- [x] In `process.md`, state the directory of a review of each kind of branch and drop `--<name>` from the file's name,
   in the paragraph of the frontmatter and the paragraph of the variants, as the approach says (R1, R7)
 - [ ] In `roles/reviewer.md`, `roles/review-merger.md`, `roles/implementer.md` and `extra-roles/security-reviewer.md`,
   say where the run's review is saved and read by the directory `process.md` gives for the branch, in place of
@@ -233,6 +233,6 @@ Before each commit, `npx agentrite wrap` is run on the Markdown files it holds.
 - [x] `feature-0180 Test that a unit run mounts only its own directories`, the tests of the wrapper, of C12 and of R8,
   of
   which those of the new behavior fail
-- [ ] `feature-0180 Mount only a run's own directories of .reviews and .orchestrator`, the wrapper, with `npm test`
-  passing
+- [x] `feature-0180 Mount only a run's own directories of .reviews and .orchestrator`, the wrapper and
+  `process.md`, which the test of C12 reads, with `npm test` passing
 - [ ] `feature-0180 Document where a run's reviews and runs are`, the documents and their record entries

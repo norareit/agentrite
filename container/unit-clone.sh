@@ -174,6 +174,18 @@ is_variant_branch() {
   [[ "$1" == *--* ]]
 }
 
+# Prints the name of the directory that a run on the branch keeps its reviews and its
+# orchestrator runs in, below .reviews and .orchestrator: the branch as process.md names a
+# unit's, without the prefix of the kind. Fails, printing nothing, for a branch that is not
+# named so. The shape admits no / and no .., so the name is safe as a path below them.
+own_directory_of_branch() {
+  local shape='^(feature|bugfix|task)-([0-9]{4}-[a-z0-9]+(-[a-z0-9]+)*(--[a-z0-9]+(-[a-z0-9]+)*)?)$'
+  # The ranges of the shape are those of ASCII only in this locale.
+  local LC_ALL=C
+  [[ "$1" =~ $shape ]] || return 1
+  echo "${BASH_REMATCH[2]}"
+}
+
 # Prints the branch a unit names: the local branch of that name, or else, for a unit of
 # digits only, the one local branch whose name holds it as a whole number, a variant's
 # branch left out, so that a number names the unit's branch alone. Runs git in

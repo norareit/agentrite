@@ -144,16 +144,18 @@ Before submitting work, commit it and run the change check, the kit's `scripts/c
 project gives it. A frozen unit is never deleted. The default branch is the one `agentrite.json` at the project's
 root names as `defaultBranch`.
 
-A review's findings are saved in full in the ignored `.reviews/<unit-directory>/`, where `<unit-directory>` is the
-name of the unit's directory without `changes/`, as `.reviews/0012-export-to-csv/`. `record.md` holds the outcome of
-each finding, not the review: as log entries while the unit is not frozen, and as amendments once it is.
+A review's findings are saved in full in the ignored `.reviews/<unit-directory>/`, and on a variant's branch in
+`.reviews/<unit-directory>--<name>/`, where `<unit-directory>` is the name of the unit's directory without `changes/`
+and `<name>` the variant's name, as `.reviews/0012-export-to-csv/` and `.reviews/0012-export-to-csv--opus/`.
+`record.md` holds the outcome of each finding, not the review: as log entries while the unit is not frozen, and as
+amendments once it is.
 
 Every file of a review there, whichever role saves it, opens with YAML frontmatter that holds `harness`, `model`,
 `variant`, empty on the unit's branch and in a review of no unit, `commit`, the commit reviewed, and `kind`, which is
 `full`, `delta` or `merged`. A delta review holds `from`, the commit it was compared against, a source review
 `merging: true`, and a merged review `sources`, the names of the files of its source reviews, with the commit its
-record entry names as `commit`. The file is named `<prefix>-<instant>-<model>.md`, with `--<name>` before `.md` on a
-variant's branch. `<prefix>` is the one the role's file gives, `<instant>` is the output of
+record entry names as `commit`. The file is named `<prefix>-<instant>-<model>.md`. `<prefix>` is the one the role's file
+gives, `<instant>` is the output of
 `date -u +%Y-%m-%dT%H%M%SZ` run when the file is saved, and `<model>` is the id of the model that wrote the review,
 with each `/` and each run of `-` written as one `-`.
 
@@ -161,9 +163,8 @@ A unit may be worked on in more than one variant, each a run of the unit on a br
 holds `--` is a variant's, and the variant's name is what follows the last `--`, as `opus` for
 `feature-0012-export-to-csv--opus`. A role reads its variant from the branch it is on, on the host as in the sandbox.
 
-A review of a variant is saved in a file whose name has `--<name>` before `.md`, with the variant's name, and a review
-of the unit's branch in a file whose name holds no `--`. A role on a variant takes findings only from the files of its
-variant, and a role on the unit's branch only from those of the unit's branch.
+A role on a variant takes findings only from the files of its variant, and a role on the unit's branch only from
+those of the unit's branch.
 
 The spec is written when the human wants the unit described, and any number of units may be `draft` or `approved` at
 once. The plan is written only when the unit is next to be built.

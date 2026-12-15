@@ -35,9 +35,12 @@
 # without the change process and whose shim passes --sandbox-only before the root:
 #
 # * A unit run, given a unit. The wrapper makes a clone of the unit's branch in the
-#   developer's state directory, mounts that at /work, the host's .reviews at
-#   /work/.reviews and the host's .orchestrator at /work/.orchestrator, whatever
-#   orchestrator the project's agentrite.json holds, and names the container after the
+#   developer's state directory, mounts that at /work and, of the host's .reviews and
+#   .orchestrator, only the directory of the run's own branch, at the same path under
+#   /work, whatever orchestrator the project's agentrite.json holds, with the list of
+#   accepted risks, .reviews/security-accepted.md, read-only when the host has it. The
+#   directory is named after the unit's directory, with --NAME for a variant; a branch
+#   that is not named as a unit's gets neither. It names the container after the
 #   Compose project and the branch, so that two runs never work on one branch. When
 #   the container has exited it fetches the clone's branch as sandbox/<branch>,
 #   fast-forwards the host's branch when it can, and removes the clone unless it holds
@@ -1330,37 +1333,62 @@ for directory in "${log_directories[@]}"; do
   mounts+=(--volume "$logs/$directory:/home/agent/$directory")
 done
 
-# Makes the mount point of a file the kit mounts at a place inside a log directory, since
-# Docker would make it as root on the host, in the developer's log directory. The
-# directories above it are made as the developer, and the file, empty, when it is
-# missing; a file there is left as it is, and the mount stands over it. The agent writes
-# this directory, so nothing is followed: a link, or a place that holds anything but a
-# directory or a file, refuses the start. $1 is the log directory on the host, $2 the
-# path of the file below it.
+# Makes a mount point, or the missing source of a mount, since Docker would make it as
+# root on the host. The directories above it are made as the developer, and so is what is
+# made last: a directory, or a file, empty, when it is missing; a file there is left as it
+# is, and the mount stands over it. The agent writes below $1, so nothing is followed there:
+# a link, or a place that holds anything but what belongs there, refuses the start. $1 is
+# the directory on the host, $2 the path below it, $3 what is made last, `file` or
+# `directory`, and $4 what the refusal says the sandbox does there. A directory is made
+# with -p, since runs that start at once make the same ones.
 make_mount_point() {
-  local current="$1" remaining="$2" component
+  local current="$1" remaining="$2" kind="$3" use="$4" component
   while [[ "$remaining" == */* ]]; do
     component="${remaining%%/*}"
     remaining="${remaining#*/}"
     current="$current/$component"
-    if [ ! -L "$current" ] && [ ! -e "$current" ]; then mkdir -- "$current"; fi
-    if [ -L "$current" ] || [ ! -d "$current" ]; then refuse_mount_point "$current"; fi
+    if [ ! -L "$current" ] && [ ! -e "$current" ]; then mkdir -p -- "$current"; fi
+    # What is above a file is refused in the words of the file.
+    if [ -L "$current" ] || [ ! -d "$current" ]; then refuse_mount_point "$current" "$kind" "$use"; fi
   done
   current="$current/$remaining"
-  if [ -L "$current" ] || { [ -e "$current" ] && [ ! -f "$current" ]; }; then refuse_mount_point "$current"; fi
+  if [ "$kind" = directory ]; then
+    if [ ! -L "$current" ] && [ ! -e "$current" ]; then mkdir -p -- "$current"; fi
+    if [ -L "$current" ] || [ ! -d "$current" ]; then refuse_mount_point "$current" "$kind" "$use"; fi
+    return
+  fi
+  refuse_unless_file "$current" "$use"
   [ -e "$current" ] || : >"$current"
 }
 
+# Refuses the start when $1 is there and is a link or not a regular file.
+refuse_unless_file() {
+  if [ -L "$1" ] || { [ -e "$1" ] && [ ! -f "$1" ]; }; then refuse_mount_point "$1" file "$2"; fi
+}
+
 refuse_mount_point() {
-  echo "sandbox.sh: $1 is a symbolic link or not a file, and the sandbox mounts a file of the kit's there." >&2
+  echo "sandbox.sh: $1 is a symbolic link or not a $2, and the sandbox $3 there." >&2
   echo "Remove it and start again." >&2
   exit 1
+}
+
+# Makes the .gitignore at $1 hold * and a line break alone, as the orchestrator makes the one
+# of .orchestrator on the host, by a rename, so that no run reads it half written.
+ignore_all() {
+  local path="$1" held="" made
+  refuse_unless_file "$path" "writes a file"
+  # A read to a NUL byte succeeds only for a file that holds one, which * alone does not.
+  if [ -f "$path" ] && ! IFS= read -r -d '' held <"$path" && [ "$held" = $'*\n' ]; then return; fi
+  made="$(mktemp "$path.XXXXXX")"
+  printf '*\n' >"$made"
+  chmod 644 "$made"
+  mv -f -- "$made" "$path"
 }
 
 for target in ${mount_targets[@]+"${mount_targets[@]}"}; do
   for directory in "${log_directories[@]}"; do
     [[ "$target" == "/home/agent/$directory/"* ]] || continue
-    make_mount_point "$logs/$directory" "${target#"/home/agent/$directory/"}"
+    make_mount_point "$logs/$directory" "${target#"/home/agent/$directory/"}" file "mounts a file of the kit's"
   done
 done
 
@@ -1431,13 +1459,31 @@ if [ -z "$branch" ]; then
   exit "$status"
 fi
 
-# The clone is made only now, so that a build that failed left none behind. The
-# .reviews and .orchestrator directories, of the root and of the clone, are made here
-# because Docker creates a mount's missing source and its missing mount point as root.
-# A sandbox-only project mounts neither, since both are the change process's, and gets
-# neither directory.
-# A stopped container that a crash left under the name is removed, and Docker refuses
-# to remove one that is running.
+# A unit run mounts of .reviews and of .orchestrator only the directory of its own
+# branch, so that it sees no other run's reviews and runs, and the human's list of accepted
+# risks, read-only. A branch that names no unit has no directory of its own and gets
+# neither. A sandbox-only project mounts nothing of the two, since both are the change
+# process's, and gets neither directory. The directories are made here because Docker
+# creates a mount's missing source and its missing mount point as root: those of the root
+# before the clone is made, so that a refused start leaves none behind.
+own=""
+accepted_list=.reviews/security-accepted.md
+if [ "$sandbox_only" -eq 0 ]; then
+  if own="$(own_directory_of_branch "$branch")"; then
+    make_mount_point "$root" ".reviews/$own" directory "mounts a directory of the run's"
+    make_mount_point "$root" ".orchestrator/$own" directory "mounts a directory of the run's"
+    ignore_all "$root/.orchestrator/.gitignore"
+    refuse_unless_file "$root/$accepted_list" "mounts the list of accepted risks"
+  else
+    echo "sandbox.sh: the branch $branch is not named as a unit's branch is, <kind>-<unit directory> with" \
+      "--<variant> for a variant, so neither .reviews nor .orchestrator is mounted." >&2
+    echo "What the run writes there stays in its clone, and is lost when the clone is removed." >&2
+  fi
+fi
+
+# The clone is made only now, so that a build that failed left none behind. A stopped
+# container that a crash left under the name is removed, and Docker refuses to remove one
+# that is running.
 new_clone=0
 ! clone_is_new "$clone" || new_clone=1
 prepare_clone "$root" "$branch" "$clone" "$default_branch"
@@ -1449,12 +1495,18 @@ if [ "$new_clone" -eq 1 ] && [ -f "$clone/package-lock.json" ]; then
   set -- /usr/local/bin/install-dependencies.sh "$@"
 fi
 work_mounts=(--volume "$clone:/work")
-if [ "$sandbox_only" -eq 0 ]; then
-  mkdir -p "$root/.reviews" "$clone/.reviews" "$root/.orchestrator" "$clone/.orchestrator"
-  work_mounts+=(
-    --volume "$root/.reviews:/work/.reviews"
-    --volume "$root/.orchestrator:/work/.orchestrator"
-  )
+# The list's mount point in the clone, when this run makes it.
+made_list=""
+if [ -n "$own" ]; then
+  for directory in ".reviews/$own" ".orchestrator/$own"; do
+    make_mount_point "$clone" "$directory" directory "mounts a directory of the run's"
+    work_mounts+=(--volume "$root/$directory:/work/$directory")
+  done
+  if [ -f "$root/$accepted_list" ]; then
+    [ -e "$clone/$accepted_list" ] || made_list="$clone/$accepted_list"
+    make_mount_point "$clone" "$accepted_list" file "mounts the list of accepted risks"
+    work_mounts+=(--volume "$root/$accepted_list:/work/$accepted_list:ro")
+  fi
 fi
 docker rm "$container_name" >/dev/null 2>&1 || true
 
@@ -1475,6 +1527,13 @@ if [ "$running" -eq 2 ]; then
   echo "and the same command resumes it." >&2
   [ "$status" -ne 0 ] || status=1
   exit "$status"
+fi
+
+# The empty mount point of the list is taken out, so that a branch that does not ignore
+# .reviews has no file of the wrapper's that would keep the clone.
+if [ -n "$made_list" ] && [ -d "$clone/.reviews" ] && [ ! -L "$clone/.reviews" ] &&
+  [ -f "$made_list" ] && [ ! -L "$made_list" ] && [ ! -s "$made_list" ]; then
+  rm -f -- "$made_list"
 fi
 
 if ! land_clone "$root" "$branch" "$clone" && [ "$status" -eq 0 ]; then
