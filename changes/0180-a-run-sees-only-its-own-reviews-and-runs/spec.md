@@ -45,7 +45,7 @@ the directory gets all of them. This unit gives each run a directory of its own 
   of any other run: another variant's, the unit's branch's for a variant and a variant's for the unit's branch, and
   another unit's. It does not defend against a run outside the sandbox, which reads the host's checkout, nor against
   what else every run of a project shares: the project's log directory, which holds the sessions of every harness, and
-  the home volume. See BTR2
+  the home volume. Unit 0181 covers it
 - The name of the variant moves from the file and the run directory into the directory of the run, so that one bind
   mount can give a run its own files and nothing else. Rejected: copying a run's own files into a directory of its
   own before the run and copying new ones back after it, which loses the view of a run's reviews and steps on the host
@@ -69,7 +69,7 @@ the directory gets all of them. This unit gives each run a directory of its own 
 ## Non-goals
 
 - The project's log directory and the home volume, which every run of a project shares. They hold the full sessions of
-  every harness, those of the other variants included. See BTR2
+  every harness, those of the other variants included. Unit 0181 covers it
 - Moving the reviews and runs of variants made before the change
 - `--in-place` and `--workdir`, which mount the tree as it is, with its whole `.reviews` and `.orchestrator`
 
