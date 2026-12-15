@@ -88,5 +88,37 @@ timestamp: 2026-12-14T22:05:54Z
   of the source reviews `review-2026-12-14T235024Z-openai-gpt-6.2-sol.md`,
   `review-2026-12-14T235033Z-openai-gpt-6.3-astra.md`, `review-2026-12-14T235203Z-openai-gpt-6.md` and
   `review-2026-12-14T235223Z-openai-gpt-6.2-sol.md`. None was left out
+- 2026-12-15T00:00:01Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, `S1` accepted by the definition of
+  the orchestrator. Fixed: `export_secrets` now comes before the `trap`, so a signal before that ends the wrapper and
+  nothing is started. A window stays that bash cannot close: a signal between the `trap` and the start of
+  `docker compose run` is lost, and so is a `SIGINT` that reaches a wrapper started with it ignored before Compose takes
+  it. The tests send the signal as the wrapper comes to `export_secrets`, not inside that window
+- 2026-12-15T00:00:01Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, `S2` accepted by the definition of
+  the orchestrator. Fixed: the stop is `docker stop --signal SIGTERM -t 30`. `--signal` needs Docker 23.0 or later. Not
+  tried with a real Docker
+- 2026-12-15T00:00:01Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, `S3` accepted by the definition of
+  the orchestrator. Fixed in the header of `container/sandbox.sh`, which now says that a run detached from goes on
+  without the wrapper
+- 2026-12-15T00:00:01Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, `S4` accepted by the definition of
+  the orchestrator. Fixed: both passages of `SANDBOX.md` give `SIGTERM` and the 30 seconds for a container that still
+  runs after the signal
+- 2026-12-15T00:00:01Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, `P1` accepted by the definition of
+  the orchestrator. Fixed: the tasks of `plan.md` now give the tests as they are
+- 2026-12-15T00:00:01Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, `C1` accepted by the definition of
+  the orchestrator. Fixed: the test context is `testContext`
+- 2026-12-15T00:00:01Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, `C2` accepted by the definition of
+  the orchestrator. Fixed: a case for the three ways to run has the stand-in give 143 for `SIGTERM`. With 143 taken out
+  of the wrapper, those three tests failed
+- 2026-12-15T00:00:01Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, `C3` accepted by the definition of
+  the orchestrator. Fixed: the wait has a deadline of 30 seconds and fails on an exit by status or signal
+- 2026-12-15T00:00:02Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, `C4` accepted by the definition of
+  the orchestrator. Fixed: the state of the container is read when the wrapper's process exits, and the stop takes 300
+  ms. With the stop started in the background, 18 tests failed
+- 2026-12-15T00:00:02Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, `C5` accepted by the definition of
+  the orchestrator. Fixed: the loop waits with `node` in place of a fractional `read -t`. Not run on Bash 3.2
+- 2026-12-15T00:00:02Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, regression run of the findings: at
+  `443f8962`, with the new tests and the wrapper of `cd28360d`, `tests/sandbox-unit-run.test.mjs` failed in 24 tests,
+  the 15 stop cases and the 9 of a signal before the run. On `57001c8c`, `npm test` passes with 3226 tests and 38
+  skipped, and `bash -n container/sandbox.sh` and `npm run check-changes` pass. The status stays `in-progress`
 
 ## Amendments
