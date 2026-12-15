@@ -4806,7 +4806,7 @@ test('a resume resumes the latest run of the unit on the variant of the branch c
   }
 });
 
-test('a resume takes a variant whose runs are only of the form of before the change as one with no run', (testContext) => {
+test('a resume takes a variant with runs only of the form of before the change as one with no run', (testContext) => {
   const context = stoppedRun(testContext, NO_OUTCOME(), { branch: VARIANT_BRANCH });
   const { base, stopped } = context;
   mkdirSync(join(base, '.orchestrator', UNIT));
