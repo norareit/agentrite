@@ -268,5 +268,9 @@ timestamp: 2026-12-15T17:17:49Z
   `P7` and `C12`. Blocking findings: `C12`. The findings are in
   .reviews/0179-a-clone-holds-its-branch-and-the-default-branch-alone/review-2026-12-15T195804Z-openai-gpt-6.3-astra.md.
   Could not verify the Docker cases, Git 2.53.0 or ShellCheck.
+- 2026-12-15T20:03:46Z [Claude Code, anthropic/claude-opus-5-5] as the implementer, applied the delta review of
+  `3319d6cc`. `C12`: the setup that gives a unit run a valid whole `agentrite.json` and the kit's instruction files is
+  one helper, `writeUnitRunSettings` in `tests/wrapper-fixture.mjs`, which `tests/sandbox-dev.test.mjs` and
+  `tests/sandbox-project-dockerfile.test.mjs` call. `P7`: the task of the fixture names R4, and says where the helper is
 
 ## Amendments

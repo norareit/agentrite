@@ -222,6 +222,17 @@ export function writeStartSettings(root, { bell = false, modelServer = false, ha
   writeFileSync(join(root, 'agentrite.json'), `${JSON.stringify({ bell, modelServer, harnesses })}\n`);
 }
 
+// Writes into `root` an agentrite.json that is valid whole, with the default branch `master`, every harness of the list
+// and no bell, and the kit's instruction files it names under `node_modules/agentrite`. A unit run that makes a new
+// clone reads `defaultBranch` of a file that is valid whole, where a start reads the three keys of `writeStartSettings`.
+export function writeUnitRunSettings(root) {
+  copyKitInstructions(join(root, 'node_modules', 'agentrite'));
+  writeFileSync(
+    join(root, 'agentrite.json'),
+    kitSettingsText({ defaultBranch: 'master', harnesses: STANDARD_NAMES, sandbox: true, bell: false }),
+  );
+}
+
 // Asserts that `stderr` lists the four forms of the wrapper, as it does with every refusal of its arguments.
 export function assertFormsListed(stderr) {
   assert.match(stderr, /sandbox\.sh UNIT /);

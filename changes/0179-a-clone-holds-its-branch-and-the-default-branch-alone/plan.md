@@ -130,7 +130,8 @@ they are (R6). The existing landing tests cover R6 and run unchanged.
   points to one of the two branches; `SETUP.md` and `SANDBOX.md` entries
 - [x] Added after the suite ran on the host with Docker: in `tests/sandbox-project-dockerfile.test.mjs`, the test of a
   unit run whose project's file sets `ENTRYPOINT` writes a valid whole `agentrite.json` and the kit's instruction
-  files, as `tests/sandbox-dev.test.mjs` does, since its unit run makes a new clone and so reads `defaultBranch`
+  files, since its unit run makes a new clone and so reads `defaultBranch`. The setup is one helper,
+  `writeUnitRunSettings` in `tests/wrapper-fixture.mjs`, which `tests/sandbox-dev.test.mjs` uses too (R4)
 
 ## Verification
 

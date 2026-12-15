@@ -11,12 +11,12 @@ import {
   installKitPackage,
   logDirectory,
   logMounts,
-  STANDARD_NAMES,
   updateEnvironment,
   updateMounts,
   writeStartSettings,
+  writeUnitRunSettings,
 } from './wrapper-fixture.mjs';
-import { copyExitModule, copyKitInstructions, kitSettingsText } from './installed-kit.mjs';
+import { copyExitModule } from './installed-kit.mjs';
 import { temporaryDirectory } from './temporary-directory.mjs';
 
 const shim = fileURLToPath(new URL('../sandbox-dev.sh', import.meta.url));
@@ -158,12 +158,7 @@ function withUnitRun({ base, root }) {
   git('add', '.');
   git('commit', '--quiet', '--message', 'the checkout');
   git('branch', unitBranch);
-  // A unit run that makes a new clone reads defaultBranch of a file that is valid whole, which a start does not.
-  copyKitInstructions(join(root, 'node_modules', 'agentrite'));
-  writeFileSync(
-    join(root, 'agentrite.json'),
-    kitSettingsText({ defaultBranch: 'master', harnesses: STANDARD_NAMES, sandbox: true, bell: false }),
-  );
+  writeUnitRunSettings(root);
   writeFileSync(join(base, 'running-container'), '0123456789ab\n');
 }
 
