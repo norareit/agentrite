@@ -116,12 +116,13 @@ host's branch is at:
   branch. So the file is committed: with none in the clone, the check refuses there
 * Of the host's `.reviews` and `.orchestrator`, the run mounts only its own directory of each, `<unit-directory>` for a
   run on the unit's branch and `<unit-directory>--<name>` for a run on a variant's branch, at the same place under
-  `/work`. So what the run writes there is on the host as it is written, and it sees no other run's reviews and runs.
+  `/work`. So what the run writes there is on the host as it is written, and no other run's directory is in the
+  container.
   The wrapper makes the two directories on the host, and their mount points in the clone, as the developer before the
   container starts. It mounts the one of `.orchestrator` whatever `orchestrator` in `agentrite.json` holds
 * The host's `.reviews/security-accepted.md`, when it is there, is mounted read-only
-* The wrapper makes the host's `.orchestrator/.gitignore` hold `*`, so that git on the host ignores the runs that the
-  orchestrator writes in the container
+* The wrapper makes `.orchestrator/.gitignore` hold `*` in the project root and in the clone, so that git ignores the
+  runs of the orchestrator on the host and in the container
 * A branch whose name is not that of a unit's branch or of a variant's gets neither `.reviews` nor `.orchestrator`. The
   wrapper says so on standard error and starts the run all the same. What the run writes there stays in its clone, and
   is lost when the clone is removed
@@ -329,7 +330,8 @@ a unit" says.
   a variant's already
 * `--connect` with `--variant` runs the command in the variant's container, and without it in the unit run's
 
-Each run keeps its reviews and its runs of the orchestrator in a directory of its own, and sees no other's:
+Each run keeps its reviews and its runs of the orchestrator in a directory of its own, and a unit run mounts no
+other's:
 `.reviews/<unit-directory>/` and `.orchestrator/<unit-directory>/` for the run on the unit's branch, and
 `.reviews/<unit-directory>--<name>/` and `.orchestrator/<unit-directory>--<name>/` for a variant's. So an implementer
 takes findings only from the reviews of its own run. The roles read the variant from the branch they are on.

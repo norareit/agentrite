@@ -668,7 +668,8 @@ started, in UTC, as `2026-10-21T10:00:00Z`. The variant is what follows the last
 checked out in the project root when the run started, as the roles read it, so the runs of the variants of a unit have
 directories of their own even when they start in the same second. A run on a branch with no `--`, on a detached `HEAD`
 and outside a git repository has no variant. Nothing but the command writes in
-`.orchestrator/`. A run's directory holds:
+`.orchestrator/`, but for the wrapper of the sandbox, which makes the run's own directory and the `.gitignore` before a
+unit run. A run's directory holds:
 
 * `definition.json`, the definition the run runs, as it was read at the start
 * `state.json`, the state of the run: the unit, the definition's path as it was given, the branch checked out when the
@@ -826,8 +827,9 @@ unit's branch:
 
 A unit run mounts only the run's own directory of the host's `.orchestrator`, `.orchestrator/<unit-directory>/` or
 `.orchestrator/<unit-directory>--<name>/`, at the same place under `/work`, so the run's directory is on the host as it
-is written, and a run sees no other's. The wrapper makes the host's `.orchestrator/.gitignore` hold `*`, since the
-file the command writes in the clone is not on the host. See "Running a unit" of `SANDBOX.md`.
+is written, and no other's is in the container. The wrapper makes `.orchestrator/.gitignore` hold `*` in the project
+root and in the clone, so that git ignores the runs on the host and in the container. See "Running a unit" of
+`SANDBOX.md`.
 
 A run that stopped is resumed where it ran, on the branch it ran on. On the host:
 

@@ -1577,12 +1577,15 @@ refused with `--in-place` and `--workdir`, and when given twice. Besides `--vari
 A unit run, of a variant or not, mounts of the project root's `.reviews` and `.orchestrator` only its own directory of
 each, `<unit-directory>` for a run on a unit's branch and `<unit-directory>--<name>` for a run on a variant's branch,
 read-write, at the same place under `/work`, and `.reviews/security-accepted.md`, read-only, when the project root has
-it. It makes its two directories when they are missing, and makes `.orchestrator/.gitignore` hold `*`. On a branch
-whose name is not of either form, it mounts neither, starts all the same, and says on standard error that the branch
-`<branch>` is not named as a unit's branch is, so neither is mounted, and that what the run writes there stays in its
-clone and is lost when the clone is removed. It refuses, with `1` and starting nothing, when a directory it mounts, or
-one above it, is a symbolic link or not a directory, or when `.orchestrator/.gitignore` or
-`.reviews/security-accepted.md` is a symbolic link or not a file, in the project root or in the clone. The message
+it. It makes its two directories when they are missing, and makes `.orchestrator/.gitignore` hold `*`, in the project
+root and in the clone. On a branch whose name is not of either form, it mounts neither, starts all the same, and says on
+standard error that the branch `<branch>` is not named as a unit's branch is, so neither is mounted, and that what the
+run writes there stays in its clone and is lost when the clone is removed.
+
+On a branch of either form, it also refuses, with `1` and starting no container, when `.reviews`, `.orchestrator` or
+its own directory of either is a symbolic link or not a directory, or `.orchestrator/.gitignore` or
+`.reviews/security-accepted.md` is a symbolic link or not a file. It checks the project root before it makes the clone,
+and then the clone, where it checks `.reviews/security-accepted.md` only when the project root has the list. The message
 names the path, says what the sandbox does there, and says to remove it and start again.
 
 In a sandbox-only project, the shim that `init` and `refresh` write there passes `--sandbox-only` to the kit's

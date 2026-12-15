@@ -113,5 +113,16 @@ timestamp: 2026-12-15T17:28:38Z
   form. A branch of another form gets neither directory and the wrapper says so before the run starts. What the name is
   made of goes into the arguments of Docker's `--volume`, so admitting every character the kit's commands take for a
   unit's directory would need rules of its own on which of them are safe there, for names no rule of the kit gives
+- 2026-12-15T22:03:18Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, fixed the accepted findings. The
+  tests of C2, C6 and C7 were committed before their fixes, and the four that were then added failed on that commit: the
+  resume test with a `TypeError` for `C2`, and three tests of `tests/sandbox-unit-run.test.mjs` for `C6` and `C7`. `C4`
+  is fixed in the lines that `C7` rewrote and replaced. `C7` takes the list's mount point out by what it is, empty and
+  not committed by the branch, in place of the run remembering that it made it
+- 2026-12-15T22:03:18Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, for `S1`, `S2` and `S3`, corrected
+  `SANDBOX.md`, `ORCHESTRATOR.md`, `COMMANDS.md` and `extra-roles/security-reviewer.md`. The reworded sentence of the
+  last was checked against fce5e643 (unit 0101), which wrote it: the list is still read from the tree the reviewer runs
+  on. For `P1`, checked the lines `CONTRACTS.md` cites of the files the unit changed and corrected those that held
+  something else, also beyond the four the finding names. For `P2`, took the section of `SANDBOX.md` that stays as it
+  was out of the list of files of `plan.md`
 
 ## Amendments

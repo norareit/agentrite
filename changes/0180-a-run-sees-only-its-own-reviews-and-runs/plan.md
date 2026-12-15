@@ -107,7 +107,7 @@ since a spec review stays there.
   a changed file
 - `COMMANDS.md`: the refusals of `orchestrate` on the paths, what `runs` lists, the end report where it is described,
   and the section of `sandbox.sh`
-- `SANDBOX.md`: "Running a unit", "Two implementations of one unit", "Where things are kept on the host", the table of
+- `SANDBOX.md`: "Running a unit", "Two implementations of one unit", the table of
   "What the sandbox defends against" and its list, and the entry of `.reviews/.gitignore` in "When something goes
   wrong"
 - `changes/0180-a-run-sees-only-its-own-reviews-and-runs/record.md`: the log
@@ -211,18 +211,18 @@ since a spec review stays there.
 
 Review round 1, the merged review of a9428058:
 
-- [ ] Write the tests of what C2, C6 and C7 change: a resume of a directory that is not named as a unit's and has no
+- [x] Write the tests of what C2, C6 and C7 change: a resume of a directory that is not named as a unit's and has no
   run, the `.gitignore` of the clone's `.orchestrator` in a unit run, a link there, and the list's empty mount point
   that an earlier run left
-- [ ] Name the test context of the resume test in full, and speak of the old form in no test's data or title (C3, C8)
-- [ ] Move the shape of a variant's name into `container/unit-clone.sh` as `is_variant_name`, which the wrapper and
+- [x] Name the test context of the resume test in full, and speak of the old form in no test's data or title (C3, C8)
+- [x] Move the shape of a variant's name into `container/unit-clone.sh` as `is_variant_name`, which the wrapper and
   `own_directory_of_branch` both use (C1), and wrap the two long lines of `scripts/agentrite.mjs` (C5)
-- [ ] Give `parseRun`, `runFrom` and `faultyRun` the unit and the variant as the boundary read them, in place of the own
+- [x] Give `parseRun`, `runFrom` and `faultyRun` the unit and the variant as the boundary read them, in place of the own
   directory's name that they parsed again (C2)
-- [ ] Make the clone's `.orchestrator/.gitignore` hold `*` in a unit run (C6), and take the list's empty mount point out
+- [x] Make the clone's `.orchestrator/.gitignore` hold `*` in a unit run (C6), and take the list's empty mount point out
   of the clone whenever the branch commits no list, whichever run made it, testing for a link before anything else
   (C4, C7)
-- [ ] Correct the documents: what the mounts separate (S1), which paths the wrapper and the command check and write
+- [x] Correct the documents: what the mounts separate (S1), which paths the wrapper and the command check and write
   (S2), the security reviewer's sentence on the mounted list (S3), the lines `CONTRACTS.md` cites (P1) and the list of
   files of this plan (P2)
 

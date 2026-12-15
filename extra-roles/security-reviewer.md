@@ -78,7 +78,7 @@ reported and that the human decided to keep as known risks rather than fix. Only
 nothing to it, and neither add an entry nor propose one.
 
 In both modes, read the list of the tree you run on, `.reviews/security-accepted.md`, now, before you review. In a
-unit run it is the project's, in the mounted `.reviews`, and in an audit the copy that `./setup-security-audit.sh`
+unit run it is the project's, mounted there read-only, and in an audit the copy that `./setup-security-audit.sh`
 made in the clone. When the file is not there, review as you would with an empty list, and say in your findings file
 and in your response that there was no list.
 
