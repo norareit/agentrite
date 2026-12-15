@@ -36,5 +36,9 @@ timestamp: 2026-12-15T17:39:33Z
   decisions: the log directory keeps its name after the project root, R9 stays, and the run directories are named after
   the branch, all as recommended. BTR1 is taken as R10, and a decision makes R10 temporary, for the human's own
   projects, with task 0182 to remove it once they have run on a release that holds this unit. BTR2 is left out
+- 2026-12-15T18:38:05Z [OpenCode, openai/gpt-6.3-astra] as the spec-reviewer, reviewed `spec.md` and `record.md` at
+  `f6e5d21b38c76ba8b3a320efb5f8050e3e60f3cf` as a delta from `5a6132e6ea80615398e0725cfb91518480d1b87f`. Findings F9 and
+  F10 are in `.reviews/0181-a-run-keeps-its-sessions-to-itself/spec-review-2026-12-15T183724Z-openai-gpt-6.3-astra.md`.
+  Could not verify each harness’s startup behavior after skipping the migration release.
 
 ## Amendments
