@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: approved
+status: in-progress
 timestamp: 2026-12-15T17:28:38Z
 ---
 
@@ -55,5 +55,7 @@ timestamp: 2026-12-15T17:28:38Z
   the empty mount point of the list it made, so that the clone is not kept for it; a variant's run of before the change
   is not listed at all rather than as a run of the unit's branch. The entry of `.reviews/.gitignore` in "When something
   goes wrong" of `SANDBOX.md` is to be rewritten, since its cases no longer occur
+- 2026-12-15T21:15:02Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, began the work. The status is
+  `in-progress`
 
 ## Amendments
