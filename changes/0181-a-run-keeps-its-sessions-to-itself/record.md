@@ -40,5 +40,9 @@ timestamp: 2026-12-15T17:39:33Z
   `f6e5d21b38c76ba8b3a320efb5f8050e3e60f3cf` as a delta from `5a6132e6ea80615398e0725cfb91518480d1b87f`. Findings F9 and
   F10 are in `.reviews/0181-a-run-keeps-its-sessions-to-itself/spec-review-2026-12-15T183724Z-openai-gpt-6.3-astra.md`.
   Could not verify each harness’s startup behavior after skipping the migration release.
+- 2026-12-15T18:39:22Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, revised `spec.md` on the delta spec
+  review. F9 fixed: R1 writes each `/` of a branch's name as `~`, which git takes in no branch's name, so no branch's
+  directory is inside another's and removing one removes no other. F10 fixed: R4 gives the command as
+  `npx agentrite orchestrate <unit> --resume`
 
 ## Amendments

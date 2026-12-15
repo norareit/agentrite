@@ -29,11 +29,12 @@ What is there, seen on 2026-12-15 in the log directory and the home volume of `a
 ## Requirements
 
 - R1: A run on a branch, a unit's, a variant's or one of a sandbox-only project, has a directory of its own,
-  `<data>/agentrite/<name>/logs/branches/<branch>/`, with the branch's name, where `<data>/agentrite/<name>/` is the
-  project's log directory, named after the project root's directory as before the change. Runs with `--in-place` or
-  `--workdir` share `<data>/agentrite/<name>/logs/working-tree/`, which is the directory of no branch. The wrapper
-  mounts the directories of each
-  harness's sessions and of the session trace from the run's directory, in the layout they have in a home, as it
+  `<data>/agentrite/<name>/logs/branches/<branch>/`, with the branch's name, each `/` in it written as `~`, where
+  `<data>/agentrite/<name>/` is the project's log directory, named after the project root's directory as before the
+  change. Git takes no `~` in a branch's name, so the directory of every branch is one directory, inside no other
+  branch's, as `topic~next` beside `topic`. Runs with `--in-place` or `--workdir` share
+  `<data>/agentrite/<name>/logs/working-tree/`, which is the directory of no branch. The wrapper mounts the directories
+  of each harness's sessions and of the session trace from the run's directory, in the layout they have in a home, as it
   mounts them from the log directory before the change
 - R2: Of what a run writes in the agent's home, a run on another branch can read only what is shared: the logins of
   the harnesses, the settings of the harnesses that are not of one session, caches of downloaded content such as
@@ -45,7 +46,7 @@ What is there, seen on 2026-12-15 in the log directory and the home volume of `a
   run of the project
 - R4: A later run of a branch finds what the earlier runs of that branch kept in its directory, whether it resumes their
   clone or makes a new one because the clone was removed. A harness resumes a session there, as Claude Code and Codex
-  do, and `npx agentrite orchestrate --resume` resumes a run of the orchestrator
+  do, and `npx agentrite orchestrate <unit> --resume` resumes a run of the orchestrator
 - R5: `--connect` sees what the run it joins sees
 - R6: Before a harness's part is built, `record.md` holds, for that harness, which of its files are of R2's shared kinds
   and which are a run's own, and whether its login can be shared without its sessions. Where it cannot, as OpenCode's
