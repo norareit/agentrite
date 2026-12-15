@@ -20,10 +20,8 @@ import { test } from 'node:test';
 import {
   APPROVED,
   claudePrinted,
-  codexPrinted,
   DONE,
   FAKE_HARNESS,
-  juniePrinted,
   MINOR,
   opencodePrinted,
   responseOf,
@@ -101,7 +99,7 @@ test('the installed release accepts the definition of this repository', () => {
 });
 
 // Commands of sh for a fake reviewer, one of the `calls` of its round. It answers by its harness rather than by the
-// number of its call, since the four start in no fixed order, and it fails unless the other three start while it waits.
+// number of its call, since the three start in no fixed order, and it fails unless the other two start while it waits.
 const reviewsBesideTheOthers = (calls) => `
 : > "$FAKE_DIR/started-$count"
 count=\${0##*/}
@@ -114,7 +112,7 @@ done
 `;
 
 // A copy of this repository with an approved unit, and a PATH that holds a fake of each harness the definition names.
-// The calls 1 to 13 are the planner and then two rounds of the implementer, the four reviewers and the
+// The calls 1 to 11 are the planner and then two rounds of the implementer, the three reviewers and the
 // review-merger, whose merged review holds a finding that does not block in the first round and none in the second.
 function projectWithFakeHarnesses(testContext, release) {
   const { copy } = copyOfRepository(testContext, release);
@@ -124,7 +122,7 @@ function projectWithFakeHarnesses(testContext, release) {
   mkdirSync(bin);
   mkdirSync(join(copy, 'changes', '9999-try-the-definition'));
   writeFileSync(join(copy, 'changes', '9999-try-the-definition', 'record.md'), APPROVED);
-  for (const harness of ['claude', 'opencode', 'junie', 'codex']) {
+  for (const harness of ['claude', 'opencode']) {
     writeFileSync(join(bin, harness), FAKE_HARNESS, { mode: 0o755 });
   }
   for (const command of ['git', 'sleep']) {
@@ -135,34 +133,29 @@ function projectWithFakeHarnesses(testContext, release) {
   const answers = {
     1: claudePrinted(done),
     2: claudePrinted(done),
-    7: claudePrinted(responseOf({ ...DONE, findings: [MINOR] })),
-    8: claudePrinted(done),
-    13: claudePrinted(done),
+    6: claudePrinted(responseOf({ ...DONE, findings: [MINOR] })),
+    7: claudePrinted(done),
+    11: claudePrinted(done),
+    claude: claudePrinted(done),
     opencode: opencodePrinted(done),
-    junie: juniePrinted(done),
-    codex: codexPrinted(done),
   };
   for (const [call, printed] of Object.entries(answers)) writeFileSync(join(fakes, `out-${call}`), printed);
-  for (const calls of [[3, 4, 5, 6], [9, 10, 11, 12]]) {
+  for (const calls of [[3, 4, 5], [8, 9, 10]]) {
     for (const call of calls) writeFileSync(join(fakes, `before-${call}`), reviewsBesideTheOthers(calls));
   }
   const env = { PATH: bin, FAKE_DIR: fakes, XDG_STATE_HOME: temporaryDirectory(testContext, 'agentrite-state-') };
   return { copy, fakes, env };
 }
 
-// The harness of a call of the fake and the arguments that give its role, model and effort. Codex is given its effort
-// as the value of `-c`.
+// The harness of a call of the fake and the arguments that give its role, model and effort.
 function startOf(call) {
   const [harness, ...args] = call.split('\n--\n')[0].split('\n');
-  const valued = ['--agent', '-c'];
-  const given = args.filter(
-    (arg, index) => /^--(model|effort)\b/.test(arg) || valued.includes(arg) || valued.includes(args[index - 1]),
-  );
+  const given = args.filter((arg, index) => /^--(agent|model|effort)\b/.test(arg) || args[index - 1] === '--agent');
   return [harness, ...given].join(' ');
 }
 
 // Unit 0137, R2 and R3
-test('the installed release runs the units of this repository with four reviewers at once', (testContext) => {
+test('the installed release runs the units of this repository with three reviewers at once', (testContext) => {
   const release = installedRelease();
   const { copy, fakes, env } = projectWithFakeHarnesses(testContext, release);
 
@@ -180,18 +173,17 @@ test('the installed release runs the units of this repository with four reviewer
   const starts = calls.map(startOf);
   const implementer = 'claude --agent implementer --model=claude-sonnet-5-5 --effort=medium';
   const reviewers = [
-    'codex --model=gpt-6.2-sol -c model_reasoning_effort=high',
-    'junie --agent reviewer --model=gpt-6.2-sol --effort=high',
+    'claude --agent reviewer --model=claude-fable-5-2 --effort=high',
     'opencode --agent reviewer --model=openai/gpt-6.2-sol#high',
     'opencode --agent reviewer --model=openai/gpt-6.3-astra#high',
   ];
   const merger = 'claude --agent review-merger --model=claude-sonnet-5-5 --effort=medium';
   const round = [implementer, ...reviewers, merger];
-  // The four reviewers of a round are compared in the order of their names.
-  for (const first of [2, 8]) starts.splice(first, 4, ...starts.slice(first, first + 4).sort());
+  // The three reviewers of a round are compared in the order of their names.
+  for (const first of [2, 7]) starts.splice(first, 3, ...starts.slice(first, first + 3).sort());
   assert.deepEqual(starts, ['claude --agent planner --model=claude-opus-5-5 --effort=medium', ...round, ...round]);
   const prompt = 'From round 2, this definition accepts review findings you agree with. Propose declining others.';
-  for (const call of [calls[1], calls[7]]) assert.ok(call.includes(prompt), call);
+  for (const call of [calls[1], calls[6]]) assert.ok(call.includes(prompt), call);
 });
 
 // Unit 0067, R2
