@@ -76,5 +76,12 @@ timestamp: 2026-12-15T17:28:38Z
   `.reviews/.gitignore` in "When something goes wrong" of `SANDBOX.md`. The cases of the host's file seen over the
   clone's (shown as deleted, the clone kept for it, git on the host refusing to overwrite it) are removed, since a unit
   run no longer mounts the host's `.reviews` as a whole and they no longer occur
+- 2026-12-15T21:39:48Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, finished the implementation. On
+  the tree of c38f7192, `npm test` passes with 3255 passing, 0 failing and 39 skipped, those that need Docker among the
+  skipped, `npm run check-changes` passes, and the plan's `grep` finds nothing. The sandbox has no Docker, so `npm test`
+  has not run on a host with Docker: the end-to-end test of R8 and the other Docker tests of
+  `tests/sandbox-variant.test.mjs`, `tests/sandbox-orchestrator-mount.test.mjs` and `tests/sandbox-unit-run.test.mjs`
+  are unverified, left for the human, and their task in `plan.md` stays unticked. `shellcheck` is not installed here, so
+  the changed shell scripts were not run through it
 
 ## Amendments

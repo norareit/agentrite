@@ -211,12 +211,12 @@ since a spec review stays there.
 
 ## Verification
 
-- [ ] `npm test` passes in the sandbox, with the tests that need Docker skipped
+- [x] `npm test` passes in the sandbox, with the tests that need Docker skipped
 - [ ] `npm test` passes on a host with Docker, among them the tests of `tests/sandbox-variant.test.mjs`,
   `tests/sandbox-orchestrator-mount.test.mjs` and `tests/sandbox-unit-run.test.mjs`. Where the implementer has no such
   host, its log entry says so, and the run on such a host is left for the human
-- [ ] `npm run check-changes` passes
-- [ ] `grep -rnE -- '--<name>\.md|Z--opus|<instant>--<name>' process.md roles extra-roles CONTRACTS.md SANDBOX.md
+- [x] `npm run check-changes` passes
+- [x] `grep -rnE -- '--<name>\.md|Z--opus|<instant>--<name>' process.md roles extra-roles CONTRACTS.md SANDBOX.md
   ORCHESTRATOR.md COMMANDS.md` finds nothing, so no document names a review file or a run directory with the variant in
   it
 
@@ -235,4 +235,4 @@ Before each commit, `npx agentrite wrap` is run on the Markdown files it holds.
   which those of the new behavior fail
 - [x] `feature-0180 Mount only a run's own directories of .reviews and .orchestrator`, the wrapper and
   `process.md`, which the test of C12 reads, with `npm test` passing
-- [ ] `feature-0180 Document where a run's reviews and runs are`, the documents and their record entries
+- [x] `feature-0180 Document where a run's reviews and runs are`, the documents and their record entries
