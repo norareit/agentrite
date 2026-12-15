@@ -34,5 +34,9 @@ timestamp: 2026-12-15T17:28:38Z
   `*` after a unit run, and the clone's copy ignores itself. F4 fixed: R4 names the files of R10 and the list as its
   exceptions. F1, which kit a variant under way runs after the update, is put to the human, since an old kit in the
   clone would write where nothing is mounted
+- 2026-12-15T18:07:11Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, the human decided F1 of the spec
+  review is recorded as a limitation: a series of variants under way is finished before the kit is updated, and the
+  release notes say so. With that, the human dropped R9 and R10, which served only such a series, and BTR1 is left out
+  again, as it was first written. R11 keeps its number. The spec is at 1497 words
 
 ## Amendments
