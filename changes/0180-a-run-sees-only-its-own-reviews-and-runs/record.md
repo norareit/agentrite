@@ -154,5 +154,19 @@ timestamp: 2026-12-15T17:28:38Z
   was left out
 - 2026-12-15T23:06:39Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, accepted `S1`, `S5` and `C9` of
   the merged review of 62386f7a, by the definition of the orchestrator, and added tasks for them to `plan.md`
+- 2026-12-15T23:11:22Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, fixed `S1`, `S5` and `C9`. `S1`:
+  `ORCHESTRATOR.md` and `SANDBOX.md` say which directories a unit run mounts, and claim no filter on what they hold.
+  `C9`: the wrapper takes the accepted-findings list's mount point out of the clone only after a run that mounted the
+  list; its new test failed before the change (1 of 242) and passed after it. Still so: a list removed on the host
+  between a detached run and its resume leaves the empty mount point, which keeps the clone, and an empty list on the
+  host that a run commits leaves the clone kept with the file deleted. `S5`: the test of what a run lists and reads
+  expects the clone's `.orchestrator/.gitignore`, which the fix of `C6` added and which I had not checked against that
+  test. Its expectations matched the two `find` commands run on a stand-in for the mounts; the test itself needs Docker
+  and has not run
+- 2026-12-15T23:11:22Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, on the tree of 07617b7f,
+  `npm test` reported 3300 tests, 3261 pass, 0 fail, 39 skipped, and `npm run check-changes` passed. The sandbox has no
+  Docker, so the tests that need it, those of `tests/sandbox-variant.test.mjs` and
+  `tests/sandbox-orchestrator-mount.test.mjs` among them, are unverified. A correction of the earlier entries:
+  `tests/sandbox-unit-run.test.mjs` holds no test that needs Docker, so its tests did run here
 
 ## Amendments

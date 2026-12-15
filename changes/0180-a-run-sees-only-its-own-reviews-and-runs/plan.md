@@ -228,11 +228,11 @@ Review round 1, the merged review of a9428058:
 
 Review round 2, the merged review of 62386f7a:
 
-- [ ] Write the test of what C9 changes: an empty file at the list's path that the command of a run with no list
+- [x] Write the test of what C9 changes: an empty file at the list's path that the command of a run with no list
   mounted left stays, and keeps the clone
-- [ ] Take the list's empty mount point out only after a run that mounted the list (C9)
-- [ ] Expect the clone's `.orchestrator/.gitignore` among what a run lists and reads in the test of R8 (S5)
-- [ ] Say in `ORCHESTRATOR.md` and `SANDBOX.md` which directories a unit run mounts, and claim nothing of what stands
+- [x] Take the list's empty mount point out only after a run that mounted the list (C9)
+- [x] Expect the clone's `.orchestrator/.gitignore` among what a run lists and reads in the test of R8 (S5)
+- [x] Say in `ORCHESTRATOR.md` and `SANDBOX.md` which directories a unit run mounts, and claim nothing of what stands
   in them (S1)
 
 ## Verification
