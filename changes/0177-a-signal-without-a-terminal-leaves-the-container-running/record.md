@@ -186,5 +186,10 @@ timestamp: 2026-12-14T22:05:54Z
   `.reviews/0177-a-signal-without-a-terminal-leaves-the-container-running/review-2026-12-15T002905Z-openai-gpt-6.md`.
   The full suite reported 3227 passing tests and 38 skips. The change check passed. Did not verify live Docker or macOS
   behavior
+- 2026-12-15T00:29:15Z [OpenCode, openai/gpt-6.3-astra] as the reviewer, reviewed the unit at `0b9175ca` for merging as
+  a delta review from `ee888800`. Returned `S5` and `S6`. The findings are in
+  `.reviews/0177-a-signal-without-a-terminal-leaves-the-container-running/`, file
+  `review-2026-12-15T002729Z-openai-gpt-6.3-astra.md`. Reproduced the regression at `417d95dc`. Could not verify live
+  Docker signal delivery, the 30-second timeout, terminal behavior or real-container recovery.
 
 ## Amendments
