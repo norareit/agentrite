@@ -655,47 +655,50 @@ for (const [what, settings, forms] of [
   ['no agentrite.json', null, ['connect']],
   ['an agentrite.json that is not valid', 'not json', ['connect']],
 ]) {
-  test(`a run that cuts no branch and makes no clone makes the calls it makes with a valid file, with ${what}`, (testContext) => {
-    const withFile = setUp(testContext);
-    const without = setUp(testContext);
-    if (settings === null) rmSync(join(without.root, 'agentrite.json'));
-    else writeFileSync(join(without.root, 'agentrite.json'), settings);
+  test(
+    `a run that cuts no branch and makes no clone makes the calls it makes with a valid file, with ${what}`,
+    (testContext) => {
+      const withFile = setUp(testContext);
+      const without = setUp(testContext);
+      if (settings === null) rmSync(join(without.root, 'agentrite.json'));
+      else writeFileSync(join(without.root, 'agentrite.json'), settings);
 
-    for (const [form, args] of [
-      ['unit', [branch, 'echo', 'hi']],
-      ['unit', ['0026', 'echo', 'hi']],
-      ['in place', ['--in-place', 'echo', 'hi']],
-      ['in place', ['--workdir', (host) => host.base, 'echo', 'hi']],
-      ['connect', ['--connect', branch, 'echo', 'hi']],
-    ]) {
-      if (!forms.includes(form)) continue;
-      const results = [withFile, without].map((host) => {
-        const connects = args[0] === '--connect';
-        if (connects) markRunning(host);
-        // The run before it landed and removed its clone, so an earlier run's clone is made again.
-        if (form === 'unit') {
-          execFileSync('git', ['clone', '--quiet', '--branch', branch, host.root, host.clone], {
-            env: { HOME: host.home, PATH: process.env.PATH },
-          });
-        }
-        const before = host.dockerCalls().length;
-        const result = host.run(args.map((arg) => (typeof arg === 'function' ? arg(host) : arg)));
-        if (connects) rmSync(host.runningContainer);
-        // The calls of this run, with what differs between the two hosts taken out.
-        const calls = host.dockerCalls().slice(before);
-        return { result, calls: calls.map((call) => call.replaceAll(host.base, '<base>')) };
-      });
+      for (const [form, args] of [
+        ['unit', [branch, 'echo', 'hi']],
+        ['unit', ['0026', 'echo', 'hi']],
+        ['in place', ['--in-place', 'echo', 'hi']],
+        ['in place', ['--workdir', (host) => host.base, 'echo', 'hi']],
+        ['connect', ['--connect', branch, 'echo', 'hi']],
+      ]) {
+        if (!forms.includes(form)) continue;
+        const results = [withFile, without].map((host) => {
+          const connects = args[0] === '--connect';
+          if (connects) markRunning(host);
+          // The run before it landed and removed its clone, so an earlier run's clone is made again.
+          if (form === 'unit') {
+            execFileSync('git', ['clone', '--quiet', '--branch', branch, host.root, host.clone], {
+              env: { HOME: host.home, PATH: process.env.PATH },
+            });
+          }
+          const before = host.dockerCalls().length;
+          const result = host.run(args.map((arg) => (typeof arg === 'function' ? arg(host) : arg)));
+          if (connects) rmSync(host.runningContainer);
+          // The calls of this run, with what differs between the two hosts taken out.
+          const calls = host.dockerCalls().slice(before);
+          return { result, calls: calls.map((call) => call.replaceAll(host.base, '<base>')) };
+        });
 
-      assert.equal(results[1].result.status, 0, results[1].result.stderr);
-      assert.equal(results[0].result.status, 0, results[0].result.stderr);
-      assert.ok(results[0].calls.length > 0, args.join(' '));
-      assert.deepEqual(results[1].calls, results[0].calls);
-      assert.equal(
-        results[1].result.stderr.replaceAll(without.base, '<base>'),
-        results[0].result.stderr.replaceAll(withFile.base, '<base>'),
-      );
-    }
-  });
+        assert.equal(results[1].result.status, 0, results[1].result.stderr);
+        assert.equal(results[0].result.status, 0, results[0].result.stderr);
+        assert.ok(results[0].calls.length > 0, args.join(' '));
+        assert.deepEqual(results[1].calls, results[0].calls);
+        assert.equal(
+          results[1].result.stderr.replaceAll(without.base, '<base>'),
+          results[0].result.stderr.replaceAll(withFile.base, '<base>'),
+        );
+      }
+    },
+  );
 }
 
 // Unit 0058, R1, R7: a unit run reads bell at its start, and rings as it says.
@@ -905,9 +908,18 @@ test(
     assert.equal(readFileSync(join(clone, 'unit.md'), 'utf-8'), 'the unit\n');
     assert.equal(existsSync(join(clone, 'draft.txt')), false);
     assert.equal(existsSync(join(clone, 'node_modules')), false);
-    const commit = git('rev-parse', branch);
-    const object = join('.git', 'objects', commit.slice(0, 2), commit.slice(2));
-    assert.notEqual(statSync(join(clone, object)).ino, statSync(join(root, object)).ino);
+    // The pack protocol sends the objects in a pack of the clone's own, so no file of its store is the host's.
+    const inodesOf = (directory) =>
+      readdirSync(join(directory, '.git', 'objects'), { recursive: true, withFileTypes: true })
+        .filter((entry) => entry.isFile())
+        .map((entry) => statSync(join(entry.parentPath, entry.name)).ino);
+    const hostInodes = new Set(inodesOf(root));
+    const cloneInodes = inodesOf(clone);
+    assert.ok(cloneInodes.length > 0);
+    assert.deepEqual(
+      cloneInodes.filter((inode) => hostInodes.has(inode)),
+      [],
+    );
   },
 );
 
@@ -2456,36 +2468,42 @@ test('a variant clone holds its branch and the default branch alone, and the obj
   assert.equal(seen.objects().includes(git('rev-parse', variantBranch)), false);
 });
 
-test('a unit run on a host whose default branch is not the one the file names holds its branch alone', (testContext) => {
-  const host = setUp(testContext);
-  host.git('branch', '--move', 'master', 'main');
-  const seen = reportClone(host);
+test(
+  'a unit run on a host whose default branch is not the one the file names holds its branch alone',
+  (testContext) => {
+    const host = setUp(testContext);
+    host.git('branch', '--move', 'master', 'main');
+    const seen = reportClone(host);
 
-  const result = host.run([branch, 'echo', 'hi']);
+    const result = host.run([branch, 'echo', 'hi']);
 
-  assert.equal(result.status, 0, result.stderr);
-  const commit = host.git('rev-parse', branch);
-  assert.deepEqual(
-    seen.refs().filter((ref) => ref !== `refs/remotes/origin/HEAD ${commit}`).sort(),
-    [`refs/heads/${branch} ${commit}`, `refs/remotes/origin/${branch} ${commit}`].sort(),
-  );
-});
+    assert.equal(result.status, 0, result.stderr);
+    const commit = host.git('rev-parse', branch);
+    assert.deepEqual(
+      seen.refs().filter((ref) => ref !== `refs/remotes/origin/HEAD ${commit}`).sort(),
+      [`refs/heads/${branch} ${commit}`, `refs/remotes/origin/${branch} ${commit}`].sort(),
+    );
+  },
+);
 
 // The start reads bell, modelServer and harnesses first, and refuses a file that lacks or breaks them with its own
 // message, so the refusal of the reader of defaultBranch is for a file that holds the three alone.
-test("a run that would make a new clone is refused with a file that lacks defaultBranch, with the reader's message", (testContext) => {
-  const host = setUpWithBuildDue(testContext);
-  writeFileSync(
-    join(host.root, 'agentrite.json'),
-    `${JSON.stringify({ bell: false, modelServer: false, harnesses: PROJECT_HARNESSES })}\n`,
-  );
+test(
+  "a run that would make a new clone is refused with a file that lacks defaultBranch, with the reader's message",
+  (testContext) => {
+    const host = setUpWithBuildDue(testContext);
+    writeFileSync(
+      join(host.root, 'agentrite.json'),
+      `${JSON.stringify({ bell: false, modelServer: false, harnesses: PROJECT_HARNESSES })}\n`,
+    );
 
-  const result = host.run([branch, 'echo', 'hi']);
+    const result = host.run([branch, 'echo', 'hi']);
 
-  assert.equal(result.status, 1, result.stderr);
-  assert.match(result.stderr, /^agentrite: agentrite\.json: defaultBranch is missing\./m);
-  assert.match(result.stderr, /^sandbox\.sh: so no clone is made for 'task-0026-doc'\.$/m);
-  assert.deepEqual(host.dockerCalls(), []);
-  assert.deepEqual(host.npmCalls(), []);
-  assert.equal(existsSync(host.state), false);
-});
+    assert.equal(result.status, 1, result.stderr);
+    assert.match(result.stderr, /^agentrite: agentrite\.json: defaultBranch is missing\./m);
+    assert.match(result.stderr, /^sandbox\.sh: so no clone is made for 'task-0026-doc'\.$/m);
+    assert.deepEqual(host.dockerCalls(), []);
+    assert.deepEqual(host.npmCalls(), []);
+    assert.equal(existsSync(host.state), false);
+  },
+);

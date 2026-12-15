@@ -8,9 +8,10 @@
 # It runs git, and node once, for the default branch, when a branch is cut.
 #
 # The clone is the agent's to write, its .git included, so nothing here runs git in
-# it: git run in a repository runs what that repository's configuration and hooks say.
-# The clone is only ever the source of a fetch, which runs nothing of its own, and its
-# tree is compared from the host's repository.
+# it but once, as it is made: git run in a repository runs what that repository's
+# configuration and hooks say, and before any container has written the clone they are
+# those git wrote. After that the clone is only ever the source of a fetch, which runs
+# nothing of its own, and its tree is compared from the host's repository.
 
 # Cuts the branch of a unit that the default branch holds and that has none, and prints
 # its name. The unit is given by its digits, and is the one directory of changes/ on the
@@ -282,16 +283,31 @@ refuse_unlanded() {
 }
 
 # Makes the clone of the branch, or says that one is still there and is resumed as it
-# is. Without hard links: a hard-linked object is one file in both repositories, which
-# the agent could rewrite.
+# is. A new clone holds its branch and the host's local default branch, as
+# origin/<default branch>, and no other branch, no tag and no object that only something
+# else reaches. --no-local makes git use the pack protocol, which sends what the refs it
+# is asked for reach, where a clone from a path copies the host's whole object store, and
+# so no hard link is made either: a hard-linked object is one file in both repositories,
+# which the agent could rewrite. A single clone cannot take the default branch as well,
+# so it is fetched in a call of its own. Without a local default branch the clone holds
+# its branch alone, and a failed fetch leaves the clone at its path, which is said.
 prepare_clone() {
-  local root="$1" branch="$2" clone="$3"
+  local root="$1" branch="$2" clone="$3" default_branch="$4"
   if ! clone_is_new "$clone"; then
     echo "sandbox.sh: resuming the clone of $branch that an earlier run left at $clone." >&2
     return 0
   fi
   mkdir -p "$(dirname "$clone")"
-  git clone --quiet --no-hardlinks --branch "$branch" "$root" "$clone"
+  git clone --quiet --no-local --single-branch --no-tags --branch "$branch" -- "$root" "$clone"
+  [ "$default_branch" != "$branch" ] || return 0
+  git -C "$root" show-ref --verify --quiet "refs/heads/$default_branch" || return 0
+  if ! git -C "$clone" fetch --quiet --no-tags origin \
+    "+refs/heads/$default_branch:refs/remotes/origin/$default_branch"; then
+    echo "sandbox.sh: fetching $default_branch into the clone of $branch failed." >&2
+    echo "The clone is at $clone without origin/$default_branch. Discard it as 'Where things are kept on the host'" >&2
+    echo "of SANDBOX.md says, and run the same command again." >&2
+    return 1
+  fi
 }
 
 # Moves the host's branch to sandbox/<branch> when that is a fast-forward, and removes

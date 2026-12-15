@@ -44,7 +44,8 @@
 #   work the host does not. A clone that is still there is resumed. A unit given by its
 #   number that has no branch yet gets one first, cut from the default branch, which
 #   is the one the project's agentrite.json names, and none when the unit is draft,
-#   implemented or cancelled there. The git work is in
+#   implemented or cancelled there. A new clone holds its branch and the host's local
+#   default branch alone, read from the same file. The git work is in
 #   container/unit-clone.sh. With --variant the run is of the unit's variant: the
 #   branch is the unit's followed by two hyphens and the variant's name, so a variant
 #   has the container, the clone and the bringing back of a unit run of its own, and
@@ -525,8 +526,8 @@ fi
 # The unit's branch, found with git alone, or cut from the default branch for a unit
 # that has none yet, so that a unit that names none is refused as early. The default
 # branch is read from the project's agentrite.json, by the kit's reader of that file,
-# and only when a branch is cut: every other run judges nothing of the file but bell. An
-# empty branch says that this is not a unit run. --connect finds the branch and cuts
+# and only when a branch is cut or a new clone is made: every other run judges nothing
+# of the file but bell. An empty branch says that this is not a unit run. --connect finds the branch and cuts
 # none: a unit with no branch has no run to connect to. The unit is kept as it was
 # given, for the messages that name a command to run, followed by the variant's option when
 # there is one, so that the command named is the one for the same branch. With --variant the
@@ -537,6 +538,7 @@ unit_given=""
 if [ "$in_place" -eq 0 ] && [ "$workdir_given" -eq 0 ]; then
   # shellcheck source=unit-clone.sh
   . "$here/unit-clone.sh"
+  settings_reader="$here/../scripts/agentrite-settings.mjs"
   unit="$1"
   resolved=0
   if [ "$sandbox_only" -eq 1 ] && [ "$connect" -eq 1 ]; then
@@ -545,7 +547,7 @@ if [ "$in_place" -eq 0 ] && [ "$workdir_given" -eq 0 ]; then
       exit 1
     fi
   elif [ "$sandbox_only" -eq 1 ]; then
-    branch="$(resolve_branch "$root" "$unit" "$here/../scripts/agentrite-settings.mjs")" || exit 1
+    branch="$(resolve_branch "$root" "$unit" "$settings_reader")" || exit 1
   elif [ "$connect" -eq 1 ]; then
     branch="$(find_unit_branch "$root" "$unit")" || resolved=$?
     if [ "$resolved" -eq 1 ]; then
@@ -554,7 +556,7 @@ if [ "$in_place" -eq 0 ] && [ "$workdir_given" -eq 0 ]; then
     fi
     [ "$resolved" -eq 0 ] || exit 1
   else
-    branch="$(resolve_unit_branch "$root" "$unit" "$here/../scripts/agentrite-settings.mjs")" || resolved=$?
+    branch="$(resolve_unit_branch "$root" "$unit" "$settings_reader")" || resolved=$?
     if [ "$resolved" -ne 0 ]; then
       # A unit that names no branch, and no unit of the default branch to cut one for,
       # may be a command given without saying what to mount.
@@ -1020,6 +1022,12 @@ if [ -n "$branch" ]; then
     exit 1
   fi
   refuse_unlanded "$root" "$branch" "$clone" || exit 1
+  # A new clone takes the default branch along, which is read as when a branch is cut.
+  default_branch=""
+  if clone_is_new "$clone" && ! default_branch="$(node "$settings_reader" "$root")"; then
+    echo "sandbox.sh: so no clone is made for '$unit_given'." >&2
+    exit 1
+  fi
 fi
 
 # The project's own Dockerfile, when it has one, and the content it is built from. The
@@ -1431,7 +1439,7 @@ fi
 # to remove one that is running.
 new_clone=0
 ! clone_is_new "$clone" || new_clone=1
-prepare_clone "$root" "$branch" "$clone"
+prepare_clone "$root" "$branch" "$clone" "$default_branch"
 # A new clone holds what is committed and no node_modules, so its dependencies are
 # installed in the container, by the image's script, before the command. A clone that is
 # resumed has what its earlier run left, and is used as it is.

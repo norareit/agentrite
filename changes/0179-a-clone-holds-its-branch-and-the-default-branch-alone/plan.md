@@ -59,7 +59,7 @@ they are (R6). The existing landing tests cover R6 and run unchanged.
 
 ## Tasks
 
-- [ ] In `tests/sandbox-unit-run.test.mjs`, add the regression test of R8 beside the other variant tests: in the
+- [x] In `tests/sandbox-unit-run.test.mjs`, add the regression test of R8 beside the other variant tests: in the
   repository of `setUp`, commit to `master` a change the unit's branch lacks, tag `master` (`git tag released`), give
   `feature-0010-init` a commit of its own, and cut `${branch}--opus` from `${branch}` with a commit of its own. The
   agent script writes, from inside the clone, `git for-each-ref --format='%(refname) %(objectname)'`, `git tag` and
@@ -70,14 +70,14 @@ they are (R6). The existing landing tests cover R6 and run unchanged.
   no tag; and the set of objects equals the set of object ids of the host's
   `git rev-list --objects refs/heads/${branch}--x refs/heads/master`, so that neither the commit of
   `${branch}--opus`, that of `feature-0010-init` nor the tag object is in it (R1, R2, R3, R8)
-- [ ] In `tests/sandbox-unit-run.test.mjs`, add a test that a unit run of `${branch}` in a repository whose `master` is
+- [x] In `tests/sandbox-unit-run.test.mjs`, add a test that a unit run of `${branch}` in a repository whose `master` is
   renamed to `main`, while `agentrite.json` still names `master`, exits 0 and its clone holds
   `refs/heads/${branch}` and `refs/remotes/origin/${branch}` alone, reported from inside the clone as above (R3)
-- [ ] In `tests/sandbox-unit-run.test.mjs`, add a test, on `setUpWithBuildDue`, for each of no `agentrite.json` and an
+- [x] In `tests/sandbox-unit-run.test.mjs`, add a test, on `setUpWithBuildDue`, for each of no `agentrite.json` and an
   `agentrite.json` that is not valid: a run of `${branch}`, whose branch exists, exits 1, its standard error holds the
   reader's message and `sandbox.sh: so no clone is made for 'task-0026-doc'.`, `dockerCalls()` and `npmCalls()` are
   empty, and the state directory does not exist (R4)
-- [ ] In `tests/sandbox-unit-run.test.mjs`, change the R7 test "a run that cuts no branch makes the calls it makes with
+- [x] In `tests/sandbox-unit-run.test.mjs`, change the R7 test "a run that cuts no branch makes the calls it makes with
   a
   valid file" so that its `unit` forms run on a clone an earlier run left: before each `unit` form, on each host,
   make the clone of `${branch}` at the host's clone path with `git clone --quiet --branch ${branch} <root> <clone>`,
@@ -86,43 +86,43 @@ they are (R6). The existing landing tests cover R6 and run unchanged.
   branch and so resumes too. Rename the test and its comment to say these are runs that cut no branch and make no
   clone. The rows of no file and of a file that is not valid stay at `connect` alone, since a resumed clone still
   reads `bell`, `modelServer` and `harnesses` (R4)
-- [ ] In `tests/sandbox-only.test.mjs`, add a test that a run on a branch of a sandbox-only project, with the host
+- [x] In `tests/sandbox-only.test.mjs`, add a test that a run on a branch of a sandbox-only project, with the host
   holding another branch with a commit of its own and a tag, gives a clone with the refs of R1 and the objects of R2,
   reported from inside the clone as in the regression test (R1, R2)
-- [ ] Run `node --test tests/sandbox-unit-run.test.mjs tests/sandbox-only.test.mjs` and check that the new tests of
+- [x] Run `node --test tests/sandbox-unit-run.test.mjs tests/sandbox-only.test.mjs` and check that the new tests of
   R1, R2, R3 and R8 fail on the wrapper as it is, and the R4 test and the changed R7 test fail only where the wrapper
   does not yet read `defaultBranch` for a new clone
-- [ ] Commit the tests (first commit point)
-- [ ] In `container/unit-clone.sh`, change `prepare_clone` to take `default_branch` as its fourth argument and make the
+- [x] Commit the tests (first commit point)
+- [x] In `container/unit-clone.sh`, change `prepare_clone` to take `default_branch` as its fourth argument and make the
   clone as in "Approach", with the message and the failure of a failed fetch; update its comment and the comment at
   the head of the file (R1, R2, R3)
-- [ ] In `container/sandbox.sh`, set `settings_reader` once and use it in the calls of `resolve_branch` and
+- [x] In `container/sandbox.sh`, set `settings_reader` once and use it in the calls of `resolve_branch` and
   `resolve_unit_branch`; read `default_branch` for a new clone in the block of `refuse_unlanded`, with the refusal of
   R4; pass it to `prepare_clone`; and update the comments at the head of the file and over the resolution of the
   branch (R3, R4)
-- [ ] In `SANDBOX.md`, under "Before the container starts", replace the line that the host's other branches are in the
+- [x] In `SANDBOX.md`, under "Before the container starts", replace the line that the host's other branches are in the
   clone as `origin/*` with what a new clone holds: its branch, `origin/<branch>` and `origin/<default branch>` at the
   commit the host's local default branch is at, no other branch, no tag and no object only something else of the
   host reaches; that with no local default branch the clone holds its branch alone; and that
   `origin/<default branch>` is the base the change check compares with. Say there that a clone an earlier run left
   is resumed with what it holds, also when it was made before this rule, and that discarding it as "Where things are
   kept on the host" says gives a clone by the rule (R7)
-- [ ] In `SANDBOX.md`, change the paragraph that says a run that cuts no branch reads only `bell`, `modelServer` and
+- [x] In `SANDBOX.md`, change the paragraph that says a run that cuts no branch reads only `bell`, `modelServer` and
   `harnesses` so that it says a run that makes a new clone reads `defaultBranch` too, from the same file as when a
   branch is cut, and is refused with the reader's message when the file is refused; and that a resumed clone,
   `--in-place` and `--workdir` read only the three, and `--connect` none (R4, R7)
-- [ ] Run `npx agentrite wrap` on `SANDBOX.md` and on the unit's Markdown files
-- [ ] Commit the fix and the documentation (second commit point)
+- [x] Run `npx agentrite wrap` on `SANDBOX.md` and on the unit's Markdown files
+- [x] Commit the fix and the documentation (second commit point)
 
 ## Verification
 
-- [ ] `node --test tests/sandbox-unit-run.test.mjs tests/sandbox-only.test.mjs` passes
-- [ ] `npm test` passes
-- [ ] `npm run check-changes` passes
-- [ ] `shellcheck container/unit-clone.sh container/sandbox.sh` reports nothing new, where shellcheck is installed
+- [x] `node --test tests/sandbox-unit-run.test.mjs tests/sandbox-only.test.mjs` passes
+- [x] `npm test` passes
+- [x] `npm run check-changes` passes
+- [x] `shellcheck container/unit-clone.sh container/sandbox.sh` reports nothing new, where shellcheck is installed
 
 ## Commit Points
 
-- [ ] `bugfix-0179 Test what a clone holds`: the tests of R1 to R4 and R8, and the changed R7 test
-- [ ] `bugfix-0179 Clone the branch and the default branch alone`: `container/unit-clone.sh`, `container/sandbox.sh`
+- [x] `bugfix-0179 Test what a clone holds`: the tests of R1 to R4 and R8, and the changed R7 test
+- [x] `bugfix-0179 Clone the branch and the default branch alone`: `container/unit-clone.sh`, `container/sandbox.sh`
   and `SANDBOX.md`

@@ -83,10 +83,11 @@ No branch is cut for a unit that is `draft` on the default branch. Approve it th
 unit that is `implemented` there either, since its work is done: further work on it is a new unit. A branch that exists
 is run as it is, whatever its record holds, and the wrapper does not move it.
 
-A run that cuts no branch, a unit whose branch exists, `--in-place` or `--workdir`, reads only `bell`,
-`modelServer` and `harnesses` of `agentrite.json`, as "The bell", "The local model server" and "Holding a harness
-version" say, and judges no other key.
-`--connect` reads none of it.
+A run that cuts no branch and makes no new clone, as a unit run that resumes a clone, `--in-place` or `--workdir`, reads
+only `bell`, `modelServer` and `harnesses` of `agentrite.json`, as "The bell", "The local model server" and "Holding a
+harness version" say, and judges no other key. `--connect` reads none of it. A run that makes a new clone reads
+`defaultBranch` too, from the same file as when a branch is cut, and is refused with the reader's message, before a
+build and with no clone made, when the file is refused.
 
 Before the container starts, the wrapper clones the repository, with that branch checked out at the commit the
 host's branch is at:
@@ -105,8 +106,12 @@ host's branch is at:
     * A clone that an earlier run left is resumed as it is and not installed, and neither is the tree of `--in-place`
       or `--workdir`, nor a command of `--connect`
 * A project's own role or standards file, named in `agentrite.json`, is in the clone only when it is committed
-* The host's other branches are in the clone as `origin/*`. The default branch is among them, as
-  `origin/<default branch>`, which is the base the change check compares with
+* The clone holds its branch as `origin/<branch>` and the host's local default branch as `origin/<default branch>`, at
+  the commit the host's default branch is at when the clone is made, and no other branch, no tag and no object that
+  only something else of the host reaches. `origin/<default branch>` is the base the change check compares with. With
+  no local default branch the clone holds its branch alone. A clone that an earlier run left is resumed with what it
+  holds, also when it was made before this rule, and discarding it, as "Where things are kept on the host" says, gives
+  a clone by the rule
 * The change check inside the clone reads the clone's own `agentrite.json`, which is the one committed on the unit's
   branch. So the file is committed: with none in the clone, the check refuses there
 * The host's `.reviews` directory is mounted at `/work/.reviews`, so what the reviewer writes there is on the host
