@@ -1286,8 +1286,9 @@ const signals = [
 ];
 
 for (const [way, argumentsOf] of waysToRun) {
-  for (const [signal, status, options, of] of signals) {
-    test(`the wrapper of ${way}${of} stops the container that ${signal} left running`, async (testContext) => {
+  for (const [signal, status, options, titleQualifier] of signals) {
+    const title = `the wrapper of ${way}${titleQualifier} stops the container that ${signal} left running`;
+    test(title, async (testContext) => {
       const host = setUp(testContext);
       // A stop that takes a moment, so that a wrapper that does not wait for it is gone while the container runs.
       writeFileSync(host.stopScript, `node -e 'setTimeout(() => {}, 300)'\n`);
@@ -1301,6 +1302,17 @@ for (const [way, argumentsOf] of waysToRun) {
     });
   }
 }
+
+test('the wrapper stops the container with a Docker whose stop takes no signal', async (testContext) => {
+  const host = setUp(testContext);
+  writeFileSync(host.oldDocker, '');
+
+  const result = await signalled(testContext, host, [branch, 'echo', 'hi'], 'SIGINT');
+
+  assert.equal(result.status, 130, result.stderr);
+  assert.equal(result.runningAtExit, false, result.stderr);
+  assert.ok(host.dockerCallsAsMade().at(-1).endsWith(` docker stop -t 30 ${runName(host)}`), result.stderr);
+});
 
 // A signal that arrives before `docker compose run` is there to get it. A DEBUG trap of bash, set in the wrapper alone,
 // sends it as the wrapper comes to export the secrets, the last thing it does before it sets its own trap.
