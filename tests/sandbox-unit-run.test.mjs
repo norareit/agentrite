@@ -2502,23 +2502,6 @@ test(
 );
 
 test(
-  "a default branch named under HEAD is fetched when the clone's branch is the host's checked-out branch",
-  (testContext) => {
-    const host = setUp(testContext);
-    host.git('branch', 'HEAD/stable', 'master');
-    // The branch the host has checked out is the one git points origin/HEAD at.
-    host.git('checkout', '--quiet', branch);
-    writeFileSync(join(host.root, 'agentrite.json'), settingsFor('HEAD/stable'));
-    const seen = reportClone(host);
-
-    const result = host.run([branch, 'echo', 'hi']);
-
-    assert.equal(result.status, 0, result.stderr);
-    assertCloneHolds(host, seen, branch, ['HEAD/stable']);
-  },
-);
-
-test(
   'a failed fetch of the default branch starts no container, and says where the clone is and what to do',
   (testContext) => {
     const host = setUp(testContext);
@@ -2536,5 +2519,25 @@ test(
       false,
     );
     assert.equal(existsSync(host.clone), true);
+  },
+);
+
+test(
+  'a default branch that is shallow beyond what the run branch reaches is fetched as origin/<default branch>',
+  (testContext) => {
+    const host = setUp(testContext);
+    const { root, git } = host;
+    writeFileSync(join(root, 'later.md'), 'later\n');
+    git('add', 'later.md');
+    git('commit', '--quiet', '--message', 'master moves on');
+    // The history of master stops at its tip, which the run's branch does not reach.
+    writeFileSync(join(root, '.git', 'shallow'), `${git('rev-parse', 'master')}\n`);
+    const seen = reportClone(host);
+
+    const result = host.run([branch, 'echo', 'hi']);
+
+    assert.equal(result.status, 0, result.stderr);
+    const master = `refs/remotes/origin/master ${git('rev-parse', 'master')} `;
+    assert.ok(seen.refs().includes(master), seen.refs().join('\n'));
   },
 );

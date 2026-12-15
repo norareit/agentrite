@@ -8,9 +8,9 @@
 # It runs git, and node once, for the default branch, when a branch is cut.
 #
 # The clone is the agent's to write, its .git included, so nothing here runs git in
-# it but once, as it is made: git run in a repository runs what that repository's
-# configuration and hooks say, and before any container has written the clone they are
-# those git wrote. After that the clone is only ever the source of a fetch, which runs
+# it but as it is made, to fetch the default branch into it: git run in a repository runs
+# what that repository's configuration and hooks say, and before any container has
+# written the clone they are those git wrote. After that the clone is only ever the source of a fetch, which runs
 # nothing of its own, and its tree is compared from the host's repository.
 
 # Cuts the branch of a unit that the default branch holds and that has none, and prints
@@ -298,13 +298,13 @@ prepare_clone() {
     return 0
   fi
   mkdir -p "$(dirname "$clone")"
-  # The remote is named origin whatever clone.defaultRemoteName says, and origin/HEAD is
-  # deleted: a ref of that name would stand in the way of a default branch named HEAD/<x>.
+  # The remote is named origin whatever clone.defaultRemoteName says.
   git clone --quiet --no-local --single-branch --no-tags --origin origin --branch "$branch" -- "$root" "$clone"
-  git -C "$clone" remote set-head origin --delete >/dev/null 2>&1 || true
   [ "$default_branch" != "$branch" ] || return 0
   git -C "$root" show-ref --verify --quiet "refs/heads/$default_branch" || return 0
-  if ! git -C "$clone" fetch --quiet --no-tags origin \
+  # --update-shallow: a host whose default branch is shallow beyond what the branch reaches
+  # would otherwise warn, drop the ref and succeed.
+  if ! git -C "$clone" fetch --quiet --no-tags --update-shallow origin \
     "+refs/heads/$default_branch:refs/remotes/origin/$default_branch"; then
     echo "sandbox.sh: fetching $default_branch into the clone of $branch failed." >&2
     echo "The clone is at $clone without origin/$default_branch. Discard it as 'Where things are kept on the host'" >&2

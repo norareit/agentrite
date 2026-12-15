@@ -191,5 +191,16 @@ timestamp: 2026-12-15T17:17:49Z
   of the source reviews `review-2026-12-15T184929Z-openai-gpt-6.2-sol.md`,
   `review-2026-12-15T185010Z-openai-gpt-6.3-astra.md` and `review-2026-12-15T185904Z-anthropic-claude-fable-5-2.md`.
   None were left out
+- 2026-12-15T19:03:38Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, accepted by the definition of the
+  orchestrator, and not as a decision of the human, `S5`: the fetch of the default branch takes `--update-shallow`, and
+  a test with a host whose `master` is shallow at a tip the run's branch does not reach fails without it and passes with
+  it
+- 2026-12-15T19:03:38Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, accepted by the definition of the
+  orchestrator, and not as a decision of the human, `S6` and `P3`: removed `remote set-head origin --delete` and the
+  test of a default branch under `HEAD/`, which the spec leaves out of the supported usage, and corrected the header
+  comment of `container/unit-clone.sh` and `plan.md` to say the fetch is the git command run in the clone. Accepted
+  `P5`: removed the `shellcheck` task of `plan.md` and its verification box, since `shellcheck` is not installed in the
+  sandbox and cannot be run there. The human is to run it on the host. On the final tree `npm test` reported 3236 passed
+  and 0 failed
 
 ## Amendments

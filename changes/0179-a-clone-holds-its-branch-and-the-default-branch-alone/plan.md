@@ -10,8 +10,7 @@ written the clone:
    the branch reaches. `--single-branch` takes `origin/<branch>` alone, `--no-tags` takes no tag and sets
    `remote.origin.tagOpt` to `--no-tags`, and `--origin origin` names the remote whatever `clone.defaultRemoteName`
    says. `--no-hardlinks` is dropped: with `--no-local` there is no object store to link, and the existing test that
-   the clone shares no inode with the host still guards it. `git remote set-head origin --delete` then removes the
-   `origin/HEAD` that the clone made, so that it cannot stand in the way of the default branch's fetch
+   the clone shares no inode with the host still guards it.
 2. When the host has a local branch `refs/heads/<default branch>` and the default branch is not the run's branch,
    `git -C "$clone" fetch --quiet --no-tags origin "+refs/heads/<default>:refs/remotes/origin/<default>"`. The fetch
    goes over the same protocol, so it brings only what the default branch reaches. When the host has no such branch,
@@ -26,7 +25,8 @@ and only the objects `git rev-list --objects` reaches from them. Giving the seco
 --single-branch` by `--config remote.origin.fetch=...` fails with "couldn't find remote ref", so the two calls stay
 apart. A branch named `HEAD` or under `HEAD/` is outside the supported usage, as the spec records.
 
-The git commands that `unit-clone.sh` runs inside the clone are the `set-head` and the fetch. They run before any
+The git command that `unit-clone.sh` runs inside the clone is the fetch, which takes `--update-shallow`. They run before
+any
 container has written the clone, so the clone's configuration and hooks are those `git clone` wrote, and the comment at
 the head of the file says so in place of saying that nothing runs git in the clone.
 
@@ -122,8 +122,8 @@ they are (R6). The existing landing tests cover R6 and run unchanged.
 - [x] Added in the work: the clone-independence test compares the inodes of the whole object store, as the pack
   protocol writes no loose object; `tests/sandbox-dev.test.mjs` writes a valid whole `agentrite.json` for the unit runs
   of the shim that make a new clone
-- [x] Added after the review: the clone names its remote `origin` and deletes `origin/HEAD`; tests of a renamed default
-  remote, of a default branch named under `HEAD/`, of a run on the default branch itself and of a failed fetch; the
+- [x] Added after the review: the clone names its remote `origin`; tests of a renamed default
+  remote, of a run on the default branch itself and of a failed fetch; the
   shared helpers `reportClone` and `assertCloneHolds` in `tests/wrapper-fixture.mjs`, which allow an `origin/HEAD` that
   points to one of the two branches; `SETUP.md` and `SANDBOX.md` entries
 
@@ -132,8 +132,6 @@ they are (R6). The existing landing tests cover R6 and run unchanged.
 - [x] `node --test tests/sandbox-unit-run.test.mjs tests/sandbox-only.test.mjs` passes
 - [x] `npm test` passes
 - [x] `npm run check-changes` passes
-- [ ] `shellcheck container/unit-clone.sh container/sandbox.sh` reports nothing new, where shellcheck is installed. It
-  is not installed in the sandbox, and was not run
 
 ## Commit Points
 
