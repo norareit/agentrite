@@ -20,12 +20,12 @@ the spec.
   stays
 
 The fix then moves `export_secrets` before the `trap`, so that the trap is set right before the call and a signal
-before it ends the wrapper, and adds the stop at the end of the function, after `unexport_secrets`. `stop_container`
-runs `docker stop -t 30`, with `--signal SIGTERM` when `docker stop --help` names that option:
+before it ends the wrapper, except a `SIGINT` that was ignored when the wrapper started, and adds the stop at the end of
+the function, after `unexport_secrets`:
 
 ```sh
 case "$status" in
-  129 | 130 | 143) ! container_running || stop_container || true ;;
+  129 | 130 | 143) ! container_running || docker stop --signal SIGTERM -t 30 "$container_name" >/dev/null || true ;;
 esac
 ```
 
@@ -42,8 +42,9 @@ fi
 
 * 129, 130 and 143 are the statuses of `SIGHUP`, `SIGINT` and `SIGTERM`. Compose 2.39.2 gives 130 for `SIGTERM`, and 143
   is there for a Compose that gives the signal's own
-* `--signal SIGTERM` keeps a `STOPSIGNAL` or `stop_signal` of the project from choosing another signal. A Docker before
-  23.0 has no such option and sends the signal those name
+* `--signal SIGTERM` keeps a `STOPSIGNAL` or `stop_signal` of the project from choosing another signal. It needs Docker
+  23.0, which the
+  wrapper does not check
 * `-t` is the short option that Docker has had under both of its long names, `--time` and `--timeout`
 * The stop leaves `status` as it is, also when it fails. Docker's error then goes to standard error. The check that a
   unit run makes after it, whether the container still runs, stays and says that nothing was fetched
@@ -68,7 +69,7 @@ container stays.
   is Node and not bash because it has to notice a `SIGINT` that was ignored when it started, as Compose does
 * a `stop`, recorded as every other call, which runs the file `stopScript` with `bash` when that is there, and then
   removes `runningContainer`. The script stands for what the command does before it ends. A file `oldDocker` makes it
-  the `stop` of a Docker before 23.0, which takes no `--signal`
+  the `stop` of a Docker before 23.0, which refuses `--signal`
 * `dockerCalls` gives `<run>` in place of the process id and the random number of a name of a run in place, and
   `dockerCallsAsMade` gives the calls as they were made. The exact assertions on runs in place in three test files then
   hold `--name project-sandbox-run-<run>` after `run --rm`
@@ -80,8 +81,7 @@ A unit run without a terminal, as a script or another program starts it, is ende
 sent to the process group of the wrapper. When the container still runs after the signal, the wrapper stops it: the
 command gets `SIGTERM`, and is killed when it has not ended after 30 seconds. The wrapper waits until the container has
 ended and then brings the work back as above. A signal sent to the wrapper's process alone, as `kill <pid>` sends it,
-ends neither the command nor the container. A Docker before 23.0 sends, in place of `SIGTERM`, the stop signal that the
-image or the compose file names, when either names one.
+ends neither the command nor the container.
 ```
 
 At the end of "Running on the tree as it is":
@@ -123,7 +123,7 @@ says that the wrapper made the name up. The limits on connecting stay.
   that gives 143. Start the wrapper in a process group of its own with `spawn` and `detached: true`, wait for
   `runningContainer` with a deadline, signal the group, and assert the exit status 130, 129 for `SIGHUP` or 143, that
   `runningContainer` is gone when the wrapper's process exits, and that the last call is
-  `docker stop -t 30 --signal SIGTERM` with the name of the `run` call (R1, R3, R4, R6, R8)
+  `docker stop --signal SIGTERM -t 30` with the name of the `run` call (R1, R3, R4, R6, R8)
 - [x] Add three tests of a signalled unit run: that a commit its `stopScript` makes in the clone is on the host's branch
   and the clone is gone, which shows that the wrapper waited for the stop, that the work waits at `sandbox/<branch>`
   when the host's branch moved meanwhile, and that a `stopScript` which leaves a file that is not committed has the
@@ -143,8 +143,9 @@ says that the wrapper made the name up. The limits on connecting stay.
   R4, R5)
 - [x] Run `--in-place` and `--workdir` through `see_container_out`, with the container named
   `<Compose project>-run-<process id>-<random number>`, in place of the `exec` (R1, R3, R4, R5, R8)
-- [x] Add a test that with a Docker whose `stop` takes no `--signal` the container of a signalled run is stopped, and
-  stop through `stop_container`, which gives the option only where `docker stop --help` names it (R1, R3)
+- [x] Add a test that with a Docker whose `stop` refuses `--signal` a signalled unit run says that the container is
+  still running and keeps the clone, stop with `--signal SIGTERM` alone, and name Docker 23.0 in "Before the first run"
+  of `SANDBOX.md` (R3, R7)
 - [x] Correct the comments of `container/sandbox.sh` as the approach lists them (R7)
 - [x] Write the passages of `SANDBOX.md` in "Getting the work back" and "Running on the tree as it is", and correct the
   sentence on the name of the container in "Two agents on one unit" (R7)

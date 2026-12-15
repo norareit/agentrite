@@ -28,7 +28,7 @@ read-write at `/work`.
 
 What a run needs:
 
-* The host needs Docker: Desktop on macOS, Engine on Linux
+* The host needs Docker, 23.0 or later: Desktop on macOS, Engine on Linux
 * Never run it with `sudo`. The wrapper refuses to run with uid or gid 0, because the agent inside the sandbox would
   then be root too. When Docker needs elevated permissions on the machine, add the user to the `docker` group instead
 * A run says what it mounts at `/work`, and there is no default. A command that names no unit, and gives no
@@ -211,8 +211,7 @@ A unit run without a terminal, as a script or another program starts it, is ende
 sent to the process group of the wrapper. When the container still runs after the signal, the wrapper stops it: the
 command gets `SIGTERM`, and is killed when it has not ended after 30 seconds. The wrapper waits until the container has
 ended and then brings the work back as above. A signal sent to the wrapper's process alone, as `kill <pid>` sends it,
-ends neither the command nor the container. A Docker before 23.0 sends, in place of `SIGTERM`, the stop signal that the
-image or the compose file names, when either names one.
+ends neither the command nor the container.
 
 A clone that was kept is resumed by the same command, as it is: it is not updated from the host's branch. How a
 clone is discarded is in "Where things are kept on the host".
@@ -1099,6 +1098,13 @@ committed.
 What to do: run `npm ci` in the clone or the checkout, for a path under `node_modules`. For a file of the project's
 own, commit it on the branch the clone is of. For a path that names no file anywhere, as after a release that moved
 one of the kit's files, correct the path in `agentrite.json`.
+
+**After a signal to a run without a terminal, Docker prints an error that names `--signal`, and the container goes on.**
+
+Why: the host's Docker is older than 23.0, so it cannot stop the container as the wrapper asks. A unit run also says
+that the container is still running and that nothing was fetched. What to do: stop the container with
+`docker stop <name>`, by the name `docker ps` lists, and for a unit run give the same command again, which resumes the
+clone. Then update Docker to 23.0 or later.
 
 **The container, the wrapper or the host crashed during a unit run.**
 

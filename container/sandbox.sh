@@ -728,15 +728,6 @@ needs_build() {
   differs_from_image "$harness" "$held" "$wanted" "$origin"
 }
 
-# Has Docker stop the run's container with SIGTERM, and kill it after 30 seconds. The stop
-# of a Docker before 23.0 takes no signal, and sends the one the image or the project's
-# compose file names, which is SIGTERM when they name none.
-stop_container() {
-  local options=(-t 30)
-  [[ "$(docker stop --help 2>/dev/null)" != *--signal* ]] || options+=(--signal SIGTERM)
-  docker stop "${options[@]}" "$container_name" >/dev/null
-}
-
 # Whether Docker has a container running under the run's name. Fails with 2, and
 # says so, when Docker could not be asked: that says nothing of the container, which
 # may be running.
@@ -1418,7 +1409,7 @@ see_container_out() {
     sandbox "$@" || status=$?
   unexport_secrets
   case "$status" in
-    129 | 130 | 143) ! container_running || stop_container || true ;;
+    129 | 130 | 143) ! container_running || docker stop --signal SIGTERM -t 30 "$container_name" >/dev/null || true ;;
   esac
 }
 
