@@ -176,5 +176,9 @@ timestamp: 2026-12-14T22:05:54Z
 - 2026-12-15T00:22:35Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, corrected `spec.md` by the human's
   decision on `S1` of the merged review of `ee888800`: the two moments at which a signal is still lost are a limitation
   among the decisions. This changes no behavior. The spec holds 1942 words. The status stays `in-progress`
+- 2026-12-15T00:24:47Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, resumed after the human's decision
+  that `S1` is declined, and changed no code. The comment of `container/sandbox.sh` names the two moments that the
+  limitation in `spec.md` names. On `eaa15adb`, with a clean tree, `npm test` passes with 3227 tests and 38 skipped, and
+  `bash -n container/sandbox.sh` and `npm run check-changes` pass. The status stays `in-progress`
 
 ## Amendments
