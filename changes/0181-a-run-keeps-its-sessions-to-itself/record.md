@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: draft
+status: approved
 timestamp: 2026-12-15T17:39:33Z
 ---
 
@@ -48,5 +48,6 @@ timestamp: 2026-12-15T17:39:33Z
   `e6116ec73dc300f6214d361f2ce87d489d923e30` as a delta from `f6e5d21b38c76ba8b3a320efb5f8050e3e60f3cf`, with no
   findings. Saved the review in
   `.reviews/0181-a-run-keeps-its-sessions-to-itself/spec-review-2026-12-15T184149Z-openai-gpt-6.3-astra.md`.
+- 2026-12-15T18:43:53Z [human] approved the spec. The status is `approved`
 
 ## Amendments
