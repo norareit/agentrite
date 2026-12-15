@@ -114,12 +114,11 @@ host's branch is at:
   a clone by the rule
 * The change check inside the clone reads the clone's own `agentrite.json`, which is the one committed on the unit's
   branch. So the file is committed: with none in the clone, the check refuses there
-* Of the host's `.reviews` and `.orchestrator`, the run mounts only its own directory of each, `<unit-directory>` for a
-  run on the unit's branch and `<unit-directory>--<name>` for a run on a variant's branch, at the same place under
-  `/work`. So what the run writes there is on the host as it is written, and no other run's directory is in the
-  container.
-  The wrapper makes the two directories on the host, and their mount points in the clone, as the developer before the
-  container starts. It mounts the one of `.orchestrator` whatever `orchestrator` in `agentrite.json` holds
+* Of the host's `.reviews` and `.orchestrator`, the run mounts one directory of each, at the same place under `/work`,
+  and no other beside it: `<unit-directory>` for a run on the unit's branch and `<unit-directory>--<name>` for a run on
+  a variant's branch. So what the run writes there is on the host as it is written. The wrapper makes the two
+  directories on the host, and their mount points in the clone, as the developer before the container starts. It mounts
+  the one of `.orchestrator` whatever `orchestrator` in `agentrite.json` holds
 * The host's `.reviews/security-accepted.md`, when it is there, is mounted read-only
 * The wrapper makes `.orchestrator/.gitignore` hold `*` in the project root and in the clone, so that git ignores the
   runs of the orchestrator on the host and in the container
@@ -330,12 +329,11 @@ a unit" says.
   a variant's already
 * `--connect` with `--variant` runs the command in the variant's container, and without it in the unit run's
 
-Each run keeps its reviews and its runs of the orchestrator in a directory of its own, and a unit run mounts no
-other's:
-`.reviews/<unit-directory>/` and `.orchestrator/<unit-directory>/` for the run on the unit's branch, and
-`.reviews/<unit-directory>--<name>/` and `.orchestrator/<unit-directory>--<name>/` for a variant's. So an implementer
-takes findings only from the reviews of its own run. The roles read the variant from the branch they are on.
-`npx agentrite runs` on the host lists the runs of all of them, and shows the variant of each.
+The reviews and the runs of the orchestrator of each branch are in directories of that branch, and a unit run mounts
+those of its own branch alone: `.reviews/<unit-directory>/` and `.orchestrator/<unit-directory>/` for the run on the
+unit's branch, and `.reviews/<unit-directory>--<name>/` and `.orchestrator/<unit-directory>--<name>/` for a variant's.
+So an implementer takes findings only from the reviews of its own run. The roles read the variant from the branch they
+are on. `npx agentrite runs` on the host lists the runs of all of them, and shows the variant of each.
 
 To compare two results and take one, use git. Compare with `git diff <unit's branch> <variant's branch>`, or of two
 variants' branches. Set a variant's run to `implemented` on the variant's branch before it is taken, with

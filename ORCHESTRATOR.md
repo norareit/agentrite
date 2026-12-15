@@ -825,11 +825,10 @@ unit's branch:
 ./sandbox.sh 0029 npx agentrite orchestrate 0029 --skip-permissions
 ```
 
-A unit run mounts only the run's own directory of the host's `.orchestrator`, `.orchestrator/<unit-directory>/` or
+A unit run mounts, of the host's `.orchestrator`, only the directory of its branch, `.orchestrator/<unit-directory>/` or
 `.orchestrator/<unit-directory>--<name>/`, at the same place under `/work`, so the run's directory is on the host as it
-is written, and no other's is in the container. The wrapper makes `.orchestrator/.gitignore` hold `*` in the project
-root and in the clone, so that git ignores the runs on the host and in the container. See "Running a unit" of
-`SANDBOX.md`.
+is written. The wrapper makes `.orchestrator/.gitignore` hold `*` in the project root and in the clone, so that git
+ignores the runs on the host and in the container. See "Running a unit" of `SANDBOX.md`.
 
 A run that stopped is resumed where it ran, on the branch it ran on. On the host:
 
