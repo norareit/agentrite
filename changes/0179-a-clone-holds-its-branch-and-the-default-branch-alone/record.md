@@ -17,5 +17,9 @@ timestamp: 2026-12-15T17:17:49Z
 - 2026-12-15T17:29:20Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, the human decided that BTR1, a
   variant's container seeing only its own files of `.reviews` and `.orchestrator`, is specified as unit 0180 and not in
   this unit. The non-goal on them now names 0180, and BTR1 stays as written, left out
+- 2026-12-15T17:30:08Z [OpenCode, openai/gpt-6.3-astra] as the spec-reviewer, reviewed `spec.md` and `record.md` in full
+  at `1c0e96d8fcf14e80e0cda7d1d51a226cc5c87ceb`. Could not independently verify the external `agentrite-variants`
+  sessions or the reported read count. Findings F1, F2, F3, F4 and F5 are in
+  .reviews/0179-a-clone-holds-its-branch-and-the-default-branch-alone/spec-review-2026-12-15T172953Z-gpt-6.3-astra.md
 
 ## Amendments
