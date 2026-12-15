@@ -1,6 +1,6 @@
 ---
 kind: bug
-status: draft
+status: approved
 timestamp: 2026-12-15T17:17:49Z
 ---
 
@@ -35,5 +35,6 @@ timestamp: 2026-12-15T17:17:49Z
   decisions on the spec review of 2026-12-15T174614Z. F6 fixed: R4 says that a run reads `defaultBranch` when it cuts a
   branch from the default branch, since a variant's branch is cut from the unit's. F7 fixed: the limitation on a failed
   fetch says the resumed clone lacks its dependencies too, so its work fails before the change check reaches the base
+- 2026-12-15T17:48:36Z [human] approved the spec. The status is `approved`
 
 ## Amendments
