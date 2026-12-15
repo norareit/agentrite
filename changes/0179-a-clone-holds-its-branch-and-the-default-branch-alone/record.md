@@ -272,5 +272,8 @@ timestamp: 2026-12-15T17:17:49Z
   `3319d6cc`. `C12`: the setup that gives a unit run a valid whole `agentrite.json` and the kit's instruction files is
   one helper, `writeUnitRunSettings` in `tests/wrapper-fixture.mjs`, which `tests/sandbox-dev.test.mjs` and
   `tests/sandbox-project-dockerfile.test.mjs` call. `P7`: the task of the fixture names R4, and says where the helper is
+- 2026-12-15T20:03:46Z [Claude Code, anthropic/claude-opus-5-5] as the implementer, on `d4ae177a`, on the host with
+  Docker and git 2.53.0, `npm test` reported 3273 tests, 3269 passed, 0 failed and 4 skipped, the same four as before.
+  `npm run check-changes` passed. ShellCheck was not run
 
 ## Amendments
