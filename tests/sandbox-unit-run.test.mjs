@@ -1100,6 +1100,19 @@ test("a run takes the list's empty mount point out of the clone, also when an ea
   assert.equal(existsSync(clone), false, result.stderr);
 });
 
+test("a run with no list mounted leaves an empty file at the list's path, which keeps the clone", (testContext) => {
+  const host = setUp(testContext);
+  const { clone, run, agent } = host;
+  commitWithoutIgnore(host);
+  agent(`: > ${LIST}`);
+
+  const result = run([branch, 'echo', 'hi']);
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(existsSync(join(clone, LIST)), true, result.stderr);
+  assert.ok(result.stderr.includes(LIST), result.stderr);
+});
+
 const refusedAt = (path, kind, what) =>
   `sandbox.sh: ${path} is a symbolic link or not a ${kind}, and the sandbox ${what} there.\n` +
   'Remove it and start again.\n';
