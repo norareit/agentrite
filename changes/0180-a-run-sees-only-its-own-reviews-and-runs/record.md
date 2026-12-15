@@ -83,5 +83,10 @@ timestamp: 2026-12-15T17:28:38Z
   `tests/sandbox-variant.test.mjs`, `tests/sandbox-orchestrator-mount.test.mjs` and `tests/sandbox-unit-run.test.mjs`
   are unverified, left for the human, and their task in `plan.md` stays unticked. `shellcheck` is not installed here, so
   the changed shell scripts were not run through it
+- 2026-12-15T21:45:14Z [OpenCode, openai/gpt-6.2-sol] as the reviewer, reviewed the unit at
+  `a9428058f1acd2b1f3b834d128491db99dd7510e` for merging as a full review. Returned `S1`, `S2`, `C1` and `C2`. The
+  findings are in
+  `.reviews/0180-a-run-sees-only-its-own-reviews-and-runs/review-2026-12-15T214445Z-openai-gpt-6.2-sol.md`. Did not
+  verify the Docker-only tests, including the end-to-end test of R8.
 
 ## Amendments
