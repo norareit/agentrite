@@ -1491,6 +1491,7 @@ if [ "$new_clone" -eq 1 ] && [ -f "$clone/package-lock.json" ]; then
   set -- /usr/local/bin/install-dependencies.sh "$@"
 fi
 work_mounts=(--volume "$clone:/work")
+list_mounted=0
 if [ -n "$own" ]; then
   for directory in ".reviews/$own" ".orchestrator/$own"; do
     make_mount_point "$clone" "$directory" directory "mounts a directory of the run's"
@@ -1502,6 +1503,7 @@ if [ -n "$own" ]; then
   if [ -f "$root/$accepted_list" ]; then
     make_mount_point "$clone" "$accepted_list" file "mounts the list of accepted risks"
     work_mounts+=(--volume "$root/$accepted_list:/work/$accepted_list:ro")
+    list_mounted=1
   fi
 fi
 docker rm "$container_name" >/dev/null 2>&1 || true
@@ -1526,11 +1528,12 @@ if [ "$running" -eq 2 ]; then
 fi
 
 # The empty mount point of the list is taken out, so that a branch that does not ignore
-# .reviews has no file of the wrapper's that would keep the clone. An earlier run that
+# .reviews has no file of the wrapper's that would keep the clone. Only after a run that
+# mounted the list: the command of another may have written the file. An earlier run that
 # left before this, as one the developer detached from, may have made it, so it is known
 # by what it is: empty, and not committed by the branch.
 mount_point="$clone/$accepted_list"
-if [ -n "$own" ] && [ ! -L "$clone/.reviews" ] && [ -d "$clone/.reviews" ] &&
+if [ "$list_mounted" -eq 1 ] && [ ! -L "$clone/.reviews" ] && [ -d "$clone/.reviews" ] &&
   [ ! -L "$mount_point" ] && [ -f "$mount_point" ] && [ ! -s "$mount_point" ] &&
   ! git -C "$root" cat-file -e "refs/heads/$branch:$accepted_list" 2>/dev/null; then
   rm -f -- "$mount_point"
