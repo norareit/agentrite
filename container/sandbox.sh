@@ -527,11 +527,12 @@ fi
 # that has none yet, so that a unit that names none is refused as early. The default
 # branch is read from the project's agentrite.json, by the kit's reader of that file,
 # and only when a branch is cut or a new clone is made: every other run judges nothing
-# of the file but bell. An empty branch says that this is not a unit run. --connect finds the branch and cuts
-# none: a unit with no branch has no run to connect to. The unit is kept as it was
-# given, for the messages that name a command to run, followed by the variant's option when
-# there is one, so that the command named is the one for the same branch. With --variant the
-# branch is the variant's, cut from the unit's branch for a run and only found for --connect.
+# of the file but bell, modelServer and harnesses. An empty branch says that this is not
+# a unit run. --connect finds the branch and cuts none: a unit with no branch has no run
+# to connect to. The unit is kept as it was given, for the messages that name a command
+# to run, followed by the variant's option when there is one, so that the command named
+# is the one for the same branch. With --variant the branch is the variant's, cut from
+# the unit's branch for a run and only found for --connect.
 branch=""
 unit=""
 unit_given=""

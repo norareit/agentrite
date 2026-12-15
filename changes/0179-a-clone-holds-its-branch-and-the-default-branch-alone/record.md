@@ -81,5 +81,19 @@ timestamp: 2026-12-15T17:17:49Z
   of the source reviews `review-2026-12-15T180656Z-openai-gpt-6.2-sol.md`,
   `review-2026-12-15T180741Z-openai-gpt-6.3-astra.md` and `review-2026-12-15T181041Z-anthropic-claude-fable-5-2.md`.
   None were left out
+- 2026-12-15T18:18:52Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, accepted by the definition of the
+  orchestrator, and not as a decision of the human, `S1`, `S2`, `C1`, `C2` and `C3`, and fixed them: `prepare_clone`
+  clones with `--origin origin` and deletes `origin/HEAD`, so that a renamed default remote or a default branch under
+  `HEAD/` no longer stops the fetch. The tests of the two, of a run on the default branch itself and of a failed fetch,
+  which a `uploadpack.hideRefs` on the host brings about, are added, and the two suites share `reportClone` and
+  `assertCloneHolds` of `tests/wrapper-fixture.mjs`, which assert exactly the refs, no tag and the reachable objects.
+  Without the `origin` and `origin/HEAD` change the renamed-remote and `HEAD/` tests failed
+- 2026-12-15T18:18:52Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, accepted by the definition of the
+  orchestrator, and not as a decision of the human, `C4` and `C5`: `SETUP.md` and the comment of `container/sandbox.sh`
+  now say a start that makes a new clone reads the whole file, and `SANDBOX.md` has an entry of "When something goes
+  wrong" for the failed fetch. Accepted `P1` and `P2` by adding to `plan.md` the work it lacked, and the R4 test covers
+  a file lacking `defaultBranch` alone, since the start refuses a missing or invalid file with its own message first
+- 2026-12-15T18:18:52Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, on the final tree, `npm test`
+  reported 3235 passed and 0 failed
 
 ## Amendments

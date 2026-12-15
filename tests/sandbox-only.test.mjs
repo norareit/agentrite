@@ -10,12 +10,14 @@ import { withoutGitEnvironmentConfiguration } from './git-environment.mjs';
 import { copyExitModule, copyKitInstructions, kitSettingsText } from './installed-kit.mjs';
 import { temporaryDirectory } from './temporary-directory.mjs';
 import {
+  assertCloneHolds,
   fakeHost,
   hostVersions,
   imageLabelsText,
   installKitPackage,
   logDirectory,
   logMounts,
+  reportClone,
   updateEnvironment,
   updateMounts,
 } from './wrapper-fixture.mjs';
@@ -468,40 +470,17 @@ test('every recorded call carries the hooks directory without a hook', (testCont
 // Unit 0179: a new clone holds its branch and the default branch alone.
 test('a clone holds its branch and the default branch alone, and the objects they reach', (testContext) => {
   const host = setUp(testContext);
-  const { git, root, run, state } = host;
+  const { git, root, run } = host;
   git('checkout', '--quiet', 'feature-0010-init');
   writeFileSync(join(root, 'other.md'), 'another branch\n');
   git('add', 'other.md');
   git('commit', '--quiet', '--message', 'another branch');
   git('tag', '--annotate', '--message', 'a tag', 'released');
   git('checkout', '--quiet', 'master');
-  host.agent(
-    "git for-each-ref --format='%(refname) %(objectname)' > ../refs-seen\n" +
-      'git tag > ../tags-seen\n' +
-      "git cat-file --batch-all-objects --batch-check='%(objectname)' > ../objects-seen",
-  );
-  const seen = (file) => readFileSync(join(state, 'agentrite', 'project-sandbox', file), 'utf-8').trim();
+  const seen = reportClone(host);
 
   const result = run([branch, 'echo', 'hi']);
 
   assert.equal(result.status, 0, result.stderr);
-  const commit = git('rev-parse', branch);
-  const refs = seen('refs-seen')
-    .split('\n')
-    .filter((ref) => ref !== `refs/remotes/origin/HEAD ${commit}`)
-    .sort();
-  assert.deepEqual(
-    refs,
-    [
-      `refs/heads/${branch} ${commit}`,
-      `refs/remotes/origin/${branch} ${commit}`,
-      `refs/remotes/origin/master ${git('rev-parse', 'master')}`,
-    ].sort(),
-  );
-  assert.equal(seen('tags-seen'), '');
-  const reachable = git('rev-list', '--objects', `refs/heads/${branch}`, 'refs/heads/master')
-    .split('\n')
-    .map((line) => line.split(' ')[0])
-    .sort();
-  assert.deepEqual(seen('objects-seen').split('\n').sort(), reachable);
+  assertCloneHolds(host, seen, branch, ['master'], ['feature-0010-init']);
 });

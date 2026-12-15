@@ -542,15 +542,16 @@ The default file, which `npx agentrite config` writes, and `npx agentrite init c
   `agentrite orchestrate`, by `agentrite approve`, by `agentrite cancel`, by `agentrite complete`, by the change
   check, by a command of an extension, and by `./sandbox.sh`.
   Every form of `./sandbox.sh` but `--connect` reads `bell`, `modelServer` and `harnesses` at each start, and judges
-  no other key of the file, unless a unit run, or a run on a branch in a sandbox-only project, cuts a branch, which
-  reads the whole file. `--connect` does not read it
+  no other key of the file, unless a unit run, or a run on a branch in a sandbox-only project, cuts a branch or makes
+  a new clone, which reads the whole file. `--connect` does not read it
 * A command that reads the file refuses in a project that has none, and names `npx agentrite config` as the command
   that writes one. It refuses a file that is not valid too, also when what is wrong is a key the command does not
   use, and names the file, the key, what is wrong with it and what it must hold. A path that names no file is refused
   so by every command that reads the file, also one that does not use it: the message names the key, the path and
   that there is no file at it. Either way it writes and changes nothing and exits with 1. No
   command takes a missing file for the default file, or a missing key for its default value
-* A start of `./sandbox.sh` that cuts no branch judges `bell`, `modelServer` and `harnesses` alone, in that order. It
+* A start of `./sandbox.sh` that cuts no branch and makes no new clone judges `bell`, `modelServer` and `harnesses`
+  alone, in that order. It
   refuses a project with no file, a file that is not a JSON object, one that lacks `bell` and one whose `bell` is
   neither `true` nor `false`, one that lacks `modelServer` and one whose `modelServer` is neither `true` nor `false`,
   and one that lacks `harnesses` and one whose `harnesses` is not a list of one or more of the kit's harnesses. It
@@ -816,7 +817,8 @@ line it follows:
 ```
 
 A project whose `agentrite.json` lacks `process` adds it before any command that reads the file runs again: until then
-every such command refuses the file. A start of the sandbox that cuts no branch judges `bell`, `modelServer` and
+every such command refuses the file. A start of the sandbox that cuts no branch and makes no new clone judges `bell`,
+`modelServer` and
 `harnesses` alone, and is not refused for it. The line, after `harnesses`:
 
 ```json

@@ -113,6 +113,15 @@ they are (R6). The existing landing tests cover R6 and run unchanged.
   `--in-place` and `--workdir` read only the three, and `--connect` none (R4, R7)
 - [x] Run `npx agentrite wrap` on `SANDBOX.md` and on the unit's Markdown files
 - [x] Commit the fix and the documentation (second commit point)
+- [x] Added in the work: the R4 test covers a file that lacks `defaultBranch` alone, since the start refuses a missing
+  or
+  invalid file with its own message before the reader of `defaultBranch` runs; the clone-independence test compares
+  the inodes of the whole object store, as the pack protocol writes no loose object; `tests/sandbox-dev.test.mjs`
+  writes a valid whole `agentrite.json` for the unit runs of the shim that make a new clone
+- [x] Added after the review: the clone names its remote `origin` and deletes `origin/HEAD`; tests of a renamed default
+  remote, of a default branch named under `HEAD/`, of a run on the default branch itself and of a failed fetch; the
+  shared helpers `reportClone` and `assertCloneHolds` in `tests/wrapper-fixture.mjs`; `SETUP.md` and `SANDBOX.md`
+  entries
 
 ## Verification
 

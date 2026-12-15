@@ -21,6 +21,7 @@ import { commandWrapperPath } from './entrypoint-drop.mjs';
 import { copyExitModule, copyKitInstructions, kitSettingsText } from './installed-kit.mjs';
 import { skipReason } from './skip-reason.mjs';
 import {
+  assertCloneHolds,
   assertFormsListed,
   bellEnvironment,
   bellMounts,
@@ -31,6 +32,7 @@ import {
   logDirectoriesOf,
   logDirectory,
   logMounts,
+  reportClone,
   updateEnvironment,
   updateMounts,
   writeCommand,
@@ -2413,22 +2415,6 @@ test('a unit run mounts the trace of the log directory, and nothing of the trace
 
 // Unit 0179: a new clone holds its branch and the default branch alone.
 
-// Makes the agent report, from inside the clone, its refs, its tags and every object it holds, to files beside the
-// clone, and gives their reader.
-function reportClone(host) {
-  host.agent(
-    "git for-each-ref --format='%(refname) %(objectname)' > ../refs-seen\n" +
-      'git tag > ../tags-seen\n' +
-      "git cat-file --batch-all-objects --batch-check='%(objectname)' > ../objects-seen",
-  );
-  const seen = (file) => readFileSync(join(host.state, 'agentrite', 'project-sandbox', file), 'utf-8').trim();
-  return {
-    refs: () => seen('refs-seen').split('\n').filter(Boolean),
-    tags: () => seen('tags-seen'),
-    objects: () => seen('objects-seen').split('\n').filter(Boolean).sort(),
-  };
-}
-
 test('a variant clone holds its branch and the default branch alone, and the objects they reach', (testContext) => {
   const host = setUp(testContext);
   const { root, git, run } = host;
@@ -2451,21 +2437,7 @@ test('a variant clone holds its branch and the default branch alone, and the obj
   const result = run([branch, '--variant', 'x', 'echo', 'hi']);
 
   assert.equal(result.status, 0, result.stderr);
-  const own = `${branch}--x`;
-  const ownCommit = git('rev-parse', own);
-  const refs = seen.refs().filter((ref) => ref !== `refs/remotes/origin/HEAD ${ownCommit}`);
-  assert.deepEqual(refs.sort(), [
-    `refs/heads/${own} ${ownCommit}`,
-    `refs/remotes/origin/${own} ${ownCommit}`,
-    `refs/remotes/origin/master ${git('rev-parse', 'master')}`,
-  ].sort());
-  assert.equal(seen.tags(), '');
-  const reachable = git('rev-list', '--objects', `refs/heads/${own}`, 'refs/heads/master')
-    .split('\n')
-    .map((line) => line.split(' ')[0])
-    .sort();
-  assert.deepEqual(seen.objects(), reachable);
-  assert.equal(seen.objects().includes(git('rev-parse', variantBranch)), false);
+  assertCloneHolds(host, seen, `${branch}--x`, ['master'], [variantBranch, 'feature-0010-init']);
 });
 
 test(
@@ -2478,11 +2450,7 @@ test(
     const result = host.run([branch, 'echo', 'hi']);
 
     assert.equal(result.status, 0, result.stderr);
-    const commit = host.git('rev-parse', branch);
-    assert.deepEqual(
-      seen.refs().filter((ref) => ref !== `refs/remotes/origin/HEAD ${commit}`).sort(),
-      [`refs/heads/${branch} ${commit}`, `refs/remotes/origin/${branch} ${commit}`].sort(),
-    );
+    assertCloneHolds(host, seen, branch, []);
   },
 );
 
@@ -2505,5 +2473,67 @@ test(
     assert.deepEqual(host.dockerCalls(), []);
     assert.deepEqual(host.npmCalls(), []);
     assert.equal(existsSync(host.state), false);
+  },
+);
+
+test('a unit run whose branch is the default branch fetches nothing and holds that branch alone', (testContext) => {
+  const host = setUp(testContext);
+  writeFileSync(join(host.root, 'agentrite.json'), settingsFor(branch));
+  const seen = reportClone(host);
+
+  const result = host.run([branch, 'echo', 'hi']);
+
+  assert.equal(result.status, 0, result.stderr);
+  assertCloneHolds(host, seen, branch, []);
+});
+
+test(
+  'a clone of a host that renames its remote still gets the default branch as origin/<default branch>',
+  (testContext) => {
+    const host = setUp(testContext);
+    host.git('config', '--global', 'clone.defaultRemoteName', 'upstream');
+    const seen = reportClone(host);
+
+    const result = host.run([branch, 'echo', 'hi']);
+
+    assert.equal(result.status, 0, result.stderr);
+    assertCloneHolds(host, seen, branch, ['master']);
+  },
+);
+
+test(
+  "a default branch named under HEAD is fetched when the clone's branch is the host's checked-out branch",
+  (testContext) => {
+    const host = setUp(testContext);
+    host.git('branch', 'HEAD/stable', 'master');
+    // The branch the host has checked out is the one git points origin/HEAD at.
+    host.git('checkout', '--quiet', branch);
+    writeFileSync(join(host.root, 'agentrite.json'), settingsFor('HEAD/stable'));
+    const seen = reportClone(host);
+
+    const result = host.run([branch, 'echo', 'hi']);
+
+    assert.equal(result.status, 0, result.stderr);
+    assertCloneHolds(host, seen, branch, ['HEAD/stable']);  },
+);
+
+test(
+  'a failed fetch of the default branch starts no container, and says where the clone is and what to do',
+  (testContext) => {
+    const host = setUp(testContext);
+    // The host's upload-pack hides the branch, so the clone of the branch is made and the fetch of master is not.
+    host.git('config', 'uploadpack.hideRefs', 'refs/heads/master');
+
+    const result = host.run([branch, 'echo', 'hi']);
+
+    assert.notEqual(result.status, 0, result.stderr);
+    assert.match(result.stderr, /^sandbox\.sh: fetching master into the clone of task-0026-doc failed\.$/m);
+    assert.ok(result.stderr.includes(`The clone is at ${host.clone} without origin/master.`), result.stderr);
+    assert.match(result.stderr, /Discard it as 'Where things are kept on the host'/);
+    assert.equal(
+      host.dockerCalls().some((call) => call.includes(' run ')),
+      false,
+    );
+    assert.equal(existsSync(host.clone), true);
   },
 );

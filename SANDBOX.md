@@ -1091,6 +1091,13 @@ What to do: correct what npm names on the unit's branch, commit it and run again
 lacks was removed, so the next run makes a new clone and installs it. A clone that was kept is resumed as it is,
 without an install, so run `npm ci` in its shell.
 
+**A unit run says that fetching the default branch into the clone failed, and starts no container.**
+
+The clone of the branch was made and the host's default branch could not be fetched into it, so the clone is at its path
+without `origin/<default branch>`, and a run that resumed it would lack its dependencies too. Discard the clone as
+"Where
+things are kept on the host" says, and run the same command again.
+
 **In a unit run's clone, or in a new checkout, the change check, `npx agentrite` and `./sandbox.sh` refuse
 `agentrite.json`, saying that `standards` or a role of `roles` is a path and there is no file at it.**
 

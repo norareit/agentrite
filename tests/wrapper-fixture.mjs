@@ -819,3 +819,42 @@ export function containerProject(testContext, prefix, name) {
   const clone = (branch) => join(state, branch);
   return { base, root, home, git, state, clone, wrapper, environment, host };
 }
+
+// Unit 0179: what a new clone holds. Makes the agent report, from inside the clone, its refs, its tags and every object
+// it holds, to files beside the clone, and gives their reader.
+export function reportClone(host) {
+  host.agent(
+    "git for-each-ref --format='%(refname) %(objectname)' > ../refs-seen\n" +
+      'git tag > ../tags-seen\n' +
+      "git cat-file --batch-all-objects --batch-check='%(objectname)' > ../objects-seen",
+  );
+  const seen = (file) => readFileSync(join(host.state, 'agentrite', 'project-sandbox', file), 'utf-8').trim();
+  return {
+    refs: () => seen('refs-seen').split('\n').filter(Boolean).sort(),
+    tags: () => seen('tags-seen'),
+    objects: () => seen('objects-seen').split('\n').filter(Boolean).sort(),
+  };
+}
+
+// Asserts that the clone `seen` of the branch `own` holds that branch, as its own and as origin/<own>, and each of
+// `defaults` as origin/<name>, at the commits the host has them at, and no other ref, so no origin/HEAD, and no tag. It
+// holds the objects that `own` and `defaults` reach and no other, so that the commits of the branches in `absent`,
+// which the host has, are not in it.
+export function assertCloneHolds(host, seen, own, defaults, absent = []) {
+  assert.deepEqual(
+    seen.refs(),
+    [
+      `refs/heads/${own} ${host.git('rev-parse', own)}`,
+      `refs/remotes/origin/${own} ${host.git('rev-parse', own)}`,
+      ...defaults.map((name) => `refs/remotes/origin/${name} ${host.git('rev-parse', name)}`),
+    ].sort(),
+  );
+  assert.equal(seen.tags(), '');
+  const reachable = host
+    .git('rev-list', '--objects', ...[own, ...defaults].map((name) => `refs/heads/${name}`))
+    .split('\n')
+    .map((line) => line.split(' ')[0])
+    .sort();
+  assert.deepEqual(seen.objects(), reachable);
+  for (const name of absent) assert.equal(seen.objects().includes(host.git('rev-parse', name)), false, name);
+}

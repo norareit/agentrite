@@ -298,7 +298,10 @@ prepare_clone() {
     return 0
   fi
   mkdir -p "$(dirname "$clone")"
-  git clone --quiet --no-local --single-branch --no-tags --branch "$branch" -- "$root" "$clone"
+  # The remote is named origin whatever clone.defaultRemoteName says, and origin/HEAD is
+  # deleted: a ref of that name would stand in the way of a default branch named HEAD/<x>.
+  git clone --quiet --no-local --single-branch --no-tags --origin origin --branch "$branch" -- "$root" "$clone"
+  git -C "$clone" remote set-head origin --delete >/dev/null 2>&1 || true
   [ "$default_branch" != "$branch" ] || return 0
   git -C "$root" show-ref --verify --quiet "refs/heads/$default_branch" || return 0
   if ! git -C "$clone" fetch --quiet --no-tags origin \
