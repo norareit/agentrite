@@ -130,5 +130,10 @@ timestamp: 2026-12-15T17:17:49Z
   closing of the test) and `P1` and `P3` by correcting `plan.md` and the comment of `container/unit-clone.sh`
 - 2026-12-15T18:36:25Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, on the final tree, `npm test`
   reported 3236 passed and 0 failed. `shellcheck` is not installed here
+- 2026-12-15T18:39:50Z [OpenCode, openai/gpt-6.2-sol] as the reviewer, reviewed the unit at
+  `2140836bcb903591a27140ccc96d6b48b0e1b9eb` for merging as a delta review from
+  `fb68848e4cd0baf05be570b6ed4a634c73a734e9`. Returned `S3`, `P1`, `P3` and `C7`. The findings are in
+  `.reviews/0179-a-clone-holds-its-branch-and-the-default-branch-alone/review-2026-12-15T183908Z-openai-gpt-6.2-sol.md`.
+  Did not verify Git versions newer than 2.47.3, the Docker-dependent tests or ShellCheck.
 
 ## Amendments
