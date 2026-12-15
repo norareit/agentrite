@@ -47,5 +47,13 @@ timestamp: 2026-12-15T17:28:38Z
   orchestrator keeps the record a resume needs by the path of the run's directory, and names starting the runs again as
   the recovery. BTR1 stays left out, under its number
 - 2026-12-15T18:09:41Z [human] approved the spec. The status is `approved`
+- 2026-12-15T21:14:31Z [Claude Code, anthropic/claude-opus-5-5] as the planner, wrote `plan.md` against the tree of the
+  unit's branch at `5f3e483a`. One name, the unit's directory with `--<name>` for a variant, gives a run its directory
+  of `.reviews` and of `.orchestrator`, built by `ownDirectoryName`, the renamed `statusTitle`, in the scripts and by
+  `own_directory_of_branch` in the wrapper. Built as the only readings that work: the wrapper follows no link at the
+  directories and the list it mounts, as `AGENTS.md` asks of host code on `.reviews` and `.orchestrator`, and removes
+  the empty mount point of the list it made, so that the clone is not kept for it; a variant's run of before the change
+  is not listed at all rather than as a run of the unit's branch. The entry of `.reviews/.gitignore` in "When something
+  goes wrong" of `SANDBOX.md` is to be rewritten, since its cases no longer occur
 
 ## Amendments
