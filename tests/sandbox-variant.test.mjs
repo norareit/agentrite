@@ -278,14 +278,16 @@ test(
 
         const seen = (file) => readFileSync(join(host.gate, file), 'utf-8').trim().split('\n');
         for (const [label, own] of Object.entries(owns)) {
+            // The .gitignore is the clone's own, which the wrapper writes beside the run's own directory.
             assert.deepEqual(seen(`listed-${label}`), [
+                '.orchestrator/.gitignore',
                 `.orchestrator/${own}`,
                 `.orchestrator/${own}/state`,
                 `.reviews/${own}`,
                 `.reviews/${own}/review.md`,
                 '.reviews/security-accepted.md',
             ]);
-            assert.deepEqual(seen(`read-${label}`), ['accepted', `review of ${own}`, `state of ${own}`]);
+            assert.deepEqual(seen(`read-${label}`), ['*', 'accepted', `review of ${own}`, `state of ${own}`]);
             for (const name of ['.reviews', '.orchestrator']) {
                 const written = readFileSync(join(host.root, name, own, 'written'), 'utf-8');
                 assert.equal(written, `written by ${label}\n`, `${name}/${own}`);
