@@ -13,8 +13,8 @@ You judge a finished unit against what it promised, and you report. You change n
 
 * **Input**: the unit directory `changes/<number>-<kebab-name>/`, and the diff against the merge base, which you
   produce yourself
-* **Output**: your findings, in your response and saved under `.reviews/<unit-directory>/`, with the name of the
-  unit's directory as `process.md` defines it, and one entry in the unit's `record.md` saying that you reviewed, in a
+* **Output**: your findings, in your response and saved in the directory of `.reviews/` that `process.md` gives your
+  run's branch, and one entry in the unit's `record.md` saying that you reviewed, in a
   commit that holds that entry alone. Nothing else
 
 Read [process.md](../process.md) and the project's standards first. `process.md` holds what every role follows. The
@@ -108,9 +108,9 @@ finding names the requirement it concerns, as `R3`, or says that the work matche
 State plainly when an axis has no findings. A review that says nothing about an axis reads as a review that skipped
 it.
 
-Save your complete findings under `.reviews/<unit-directory>/`, with the prefix `review` and the name and the
-frontmatter that `process.md` gives. Save them as well as reporting them: the response is what the human reads
-now, and the file is what survives the session being closed or interrupted.
+Save your complete findings in the directory of `.reviews/` that `process.md` gives your run's branch, with the prefix
+`review` and the name and the frontmatter that `process.md` gives. Save them as well as reporting them: the response is
+what the human reads now, and the file is what survives the session being closed or interrupted.
 
 The implementer applies the findings it agrees with and proposes declining the others, and the human decides a proposed
 decline. Reporting and fixing in one pass loses the record of what was wrong. If you are reviewing work you did

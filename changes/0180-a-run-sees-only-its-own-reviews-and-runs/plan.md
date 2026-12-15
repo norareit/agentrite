@@ -179,26 +179,26 @@ since a spec review stays there.
   mounts, and the one above the block, and the comment in `container/compose.yml` (R4, R5, R6, R11)
 - [x] In `process.md`, state the directory of a review of each kind of branch and drop `--<name>` from the file's name,
   in the paragraph of the frontmatter and the paragraph of the variants, as the approach says (R1, R7)
-- [ ] In `roles/reviewer.md`, `roles/review-merger.md`, `roles/implementer.md` and `extra-roles/security-reviewer.md`,
+- [x] In `roles/reviewer.md`, `roles/review-merger.md`, `roles/implementer.md` and `extra-roles/security-reviewer.md`,
   say where the run's review is saved and read by the directory `process.md` gives for the branch, in place of
   `.reviews/<unit-directory>/`. Keep the examples of entries as they are, since they are on the unit's branch, and leave
   `roles/spec-reviewer.md` as it is (R7)
-- [ ] For each text of `process.md` and the role files that the unit rewords, find the commits that wrote it with
+- [x] For each text of `process.md` and the role files that the unit rewords, find the commits that wrote it with
   `git log -S`, check the change against the requirements of their units, or the text of a commit with no unit, and log
   in `record.md` the units and commits checked (R7)
-- [ ] In `ORCHESTRATOR.md`, rewrite "What .orchestrator holds" for `.orchestrator/<unit-directory>/<run>/` and
+- [x] In `ORCHESTRATOR.md`, rewrite "What .orchestrator holds" for `.orchestrator/<unit-directory>/<run>/` and
   `.orchestrator/<unit-directory>--<name>/<run>/`, with `<run>` the instant alone, and the line of the end report on
   the reviewer's findings; in "On the host and in the sandbox", say that a unit run mounts only the run's own directory
   of `.orchestrator`, and that the wrapper makes the host's `.orchestrator/.gitignore` hold `*` (R7, R11)
-- [ ] In `COMMANDS.md`, change the refusals of `orchestrate` on `.orchestrator/<unit-directory>` to the run's own
+- [x] In `COMMANDS.md`, change the refusals of `orchestrate` on `.orchestrator/<unit-directory>` to the run's own
   directory, what `runs` lists and the form of a run's directory, and in the section of `sandbox.sh` say what a unit
   run mounts of `.reviews` and `.orchestrator`, the message of R5 on a branch of another form, and the refusal of a
   link, with its status, 1 (R5, R7)
-- [ ] In `CONTRACTS.md`, change C12 to the directory of each kind of branch, with the wrapper as a reader that relies on
+- [x] In `CONTRACTS.md`, change C12 to the directory of each kind of branch, with the wrapper as a reader that relies on
   the directory's name and the test of C12 as its guard; add the wrapper's `own_directory_of_branch` and
   `ownDirectoryName` to the readers and the code of C20; in C24 say that the wrapper mounts the list read-only and reads
   nothing of it; and correct every "Stated at" line that the unit moved (R7)
-- [ ] In `SANDBOX.md`, in "Running a unit", replace the bullets on the mounts of `.reviews` and `.orchestrator` by what
+- [x] In `SANDBOX.md`, in "Running a unit", replace the bullets on the mounts of `.reviews` and `.orchestrator` by what
   a unit run mounts of each, the list of accepted risks read-only, the `.gitignore` of the host's `.orchestrator`, and
   what a run on a branch of another form gets. In "Two implementations of one unit", say that each run keeps its
   reviews and orchestrator runs in a directory of its own and sees no other's, in place of the two paragraphs on names.

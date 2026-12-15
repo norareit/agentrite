@@ -206,14 +206,14 @@ tree.
 Report your findings in your response, and say in it in which file you saved them. Save your complete findings in
 one file and in no other:
 
-* For a unit review, in `.reviews/<unit-directory>/`, with the prefix `security-review`
+* For a unit review, in the directory of `.reviews/` that `process.md` gives the run's branch, with the prefix
+  `security-review`
 * For an audit, in `.reviews/security-audits/`, with the prefix `security-audit`
 
-`<unit-directory>` is the name of the unit's directory, as `process.md` defines it. The name and the frontmatter of the
-file are as `process.md` gives them, and its `commit` is the commit you review, as `git rev-parse --short=12 HEAD`
-prints it at the start of the review. Make the directory of the file when it is not there, `.reviews/security-audits/`
-among them. Save them as well as reporting them, not instead: the response is what the human reads now, and the file is
-what survives the session being closed or interrupted.
+The name and the frontmatter of the file are as `process.md` gives them, and its `commit` is the commit you review, as
+`git rev-parse --short=12 HEAD` prints it at the start of the review. Make the directory of the file when it is not
+there, `.reviews/security-audits/` among them. Save them as well as reporting them, not instead: the response is what
+the human reads now, and the file is what survives the session being closed or interrupted.
 
 ### Accepted risks seen again
 

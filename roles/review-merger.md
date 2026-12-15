@@ -13,8 +13,8 @@ under review.
 
 * **Input**: the unit directory `changes/<number>-<kebab-name>/`, and the files that the record entries of the source
   reviews name
-* **Output**: the merged review, saved under `.reviews/<unit-directory>/`, and one entry in the unit's `record.md`, in a
-  commit that holds that entry alone
+* **Output**: the merged review, saved in the directory of `.reviews/` that `process.md` gives your run's branch, and
+  one entry in the unit's `record.md`, in a commit that holds that entry alone
 
 Read [process.md](../process.md) and the project's standards first. A source review is one the reviewer made for
 merging, as the reviewer's role file says. You read only files of your own run, by the rule of `process.md` on
@@ -53,12 +53,12 @@ run that are not source reviews, the last review among them, which you need for 
 
 ## The merged review
 
-Save it under `.reviews/<unit-directory>/` with the prefix `merged`, as `process.md` says for the name and the
-frontmatter, which holds `sources`. After its frontmatter it opens with a table that has a row for each merged
-finding, by its label, and a column for each source review, by the name of its file. A cell holds the labels the
-finding has in that source review, with, for a delta source review, whether that source reports it again or says it is
-corrected, and `-` where the source review holds none of it. Then come the open merged findings, as the reviewer's
-role file gives them.
+Save it in the directory of `.reviews/` that `process.md` gives your run's branch, with the prefix `merged`, as
+`process.md` says for the name and the frontmatter, which holds `sources`. After its frontmatter it opens with a table
+that has a row for each merged finding, by its label, and a column for each source review, by the name of its file. A
+cell holds the labels the finding has in that source review, with, for a delta source review, whether that source
+reports it again or says it is corrected, and `-` where the source review holds none of it. Then come the open merged
+findings, as the reviewer's role file gives them.
 
 ## Record that you merged
 

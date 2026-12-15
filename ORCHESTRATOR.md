@@ -412,7 +412,8 @@ round, in the order they ran and whatever ended the run, the line `Non-blocking 
 <number>:`, with the number of the step whose outcome holds them, followed by each of them with its id and its
 summary, in the form of the blocking findings still open; then the items of `afterwards` of every step that gave an
 outcome of the form; and last the run's directory, and that
-the reviewer's findings are under `.reviews/<unit-directory>/`. For a last step without an outcome of the form, it
+the reviewer's findings are under the run's own directory of `.reviews`, `.reviews/<unit-directory>/`, or
+`.reviews/<unit-directory>--<name>/` on a variant's branch. For a last step without an outcome of the form, it
 gives the path of its final response in the run's directory instead, or says that the harness gave none. For a step
 that ran past its time limit, it gives the limit, and the path of its final response or that the harness gave none.
 Nothing is taken from an earlier step but the non-blocking findings still open and the items of `afterwards`.
@@ -661,12 +662,12 @@ of the rerun steps and the steps after the group are numbered after the highest 
 
 ## What .orchestrator holds
 
-The command keeps each run in `.orchestrator/<unit-directory>/<run>/` of the project root, where `<run>` is the
-instant the run started, in UTC, as `2026-10-21T10:00:00Z`. For a run on a variant's branch it is the instant, `--` and
-the variant, as `2026-10-21T10:00:00Z--opus`. The variant is what follows the last `--` in the name of the branch
+The command keeps each run in `.orchestrator/<unit-directory>/<run>/` of the project root, and a run on a variant's
+branch in `.orchestrator/<unit-directory>--<name>/<run>/`, with the variant's name. `<run>` is the instant the run
+started, in UTC, as `2026-10-21T10:00:00Z`. The variant is what follows the last `--` in the name of the branch
 checked out in the project root when the run started, as the roles read it, so the runs of the variants of a unit have
 directories of their own even when they start in the same second. A run on a branch with no `--`, on a detached `HEAD`
-and outside a git repository has no variant, and its directory is the instant alone. Nothing but the command writes in
+and outside a git repository has no variant. Nothing but the command writes in
 `.orchestrator/`. A run's directory holds:
 
 * `definition.json`, the definition the run runs, as it was read at the start
@@ -737,7 +738,8 @@ and outside a git repository has no variant, and its directory is the instant al
   {"time":"2026-10-23T10:00:09Z","kind":"call","tool":"Bash","label":"Run the unit tests"}
   ```
 
-A resume has a directory of its own, named as any run's is by the instant it started and its variant, and the
+A resume has a directory of its own, in the same directory of `.orchestrator` as the run it resumes and named
+as any run's is by the instant it started, and the
 directory of the run it resumes is not changed. Its `definition.json` holds the text of the `definition.json` of the
 run it resumes, and its `state.json` holds that run's definition path as `definition`, that run's directory name as
 `resumes`, and that run's sessions, to which the resume's own are added. Its `steps` holds only the steps the resume
@@ -752,7 +754,7 @@ reads what it held before a write or what the write gives it, and never part of 
 whose name opens with `.` is left in its directory. Each file of a run, the one whose name opens with `.` among them,
 is created anew: what stands at its name, a symbolic link among it, is removed first, and never what a link names.
 Before each write the command makes sure that the run's directory, with every link resolved, is still
-`.orchestrator/<unit-directory>/<run>/` of the project root. When it is not, it ends the step that runs as one that
+that directory of `.orchestrator` in the project root, as above. When it is not, it ends the step that runs as one that
 reached its time limit is ended, and stops the run with the status 1.
 
 A followed file is added to and never rewritten. A line is added to it whole or not at all, so a program that reads it
@@ -822,8 +824,10 @@ unit's branch:
 ./sandbox.sh 0029 npx agentrite orchestrate 0029 --skip-permissions
 ```
 
-A unit run mounts the host's `.orchestrator` at `/work/.orchestrator`, so the run's directory is on the host as it is
-written. See "Running a unit" of `SANDBOX.md`.
+A unit run mounts only the run's own directory of the host's `.orchestrator`, `.orchestrator/<unit-directory>/` or
+`.orchestrator/<unit-directory>--<name>/`, at the same place under `/work`, so the run's directory is on the host as it
+is written, and a run sees no other's. The wrapper makes the host's `.orchestrator/.gitignore` hold `*`, since the
+file the command writes in the clone is not on the host. See "Running a unit" of `SANDBOX.md`.
 
 A run that stopped is resumed where it ran, on the branch it ran on. On the host:
 

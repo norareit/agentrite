@@ -66,5 +66,15 @@ timestamp: 2026-12-15T17:28:38Z
   wrapper's checks of the host's side, the two directories, the `.gitignore` and a link at the list, before the clone is
   made, so that a refused start leaves no new clone, which the next start would resume without installing its
   dependencies
+- 2026-12-15T21:36:26Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, reworded text of `process.md` and
+  the role files. Checked against the commits `git log -S` names for it: 31855bdf (unit 0047, whose variant file names
+  R1 replaces, and whose rule that a role takes findings only from its own run is kept), 128f725e (unit 0052), 51baad6b
+  (bugfix 0108, R1 and R2), e4c9fc03 (unit 0121), 5d824eae and 70fbcb37 (unit 0125, R6 and R11), and 03112fb7, which has
+  no unit, for the text of `roles/reviewer.md` as it wrote it. Meaning, conditions and strength are kept, but where this
+  spec replaces them
+- 2026-12-15T21:37:56Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, rewrote the entry of
+  `.reviews/.gitignore` in "When something goes wrong" of `SANDBOX.md`. The cases of the host's file seen over the
+  clone's (shown as deleted, the clone kept for it, git on the host refusing to overwrite it) are removed, since a unit
+  run no longer mounts the host's `.reviews` as a whole and they no longer occur
 
 ## Amendments

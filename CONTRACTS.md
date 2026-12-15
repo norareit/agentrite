@@ -65,7 +65,7 @@ roles it binds, and which test guards it.
   commit reviewed, the blocking labels, and the commit of the history that added the entry, which it finds by the
   opening on one line
 * **Stated at**: `roles/reviewer.md` 165 to 175; `scripts/agentrite-log-forms.mjs` 20, 23 and 105,
-  `scripts/agentrite-complete.mjs` 171 and 205, `scripts/agentrite.mjs` 1884 in the code
+  `scripts/agentrite-complete.mjs` 171 and 205, `scripts/agentrite.mjs` 1883 in the code
 * **Breaks**: an entry that is not of the form is refused by `complete` as not of the form it reads, and a wrapped
   opening is refused for the commit search
 * **Binds**: the reviewer
@@ -181,8 +181,9 @@ roles it binds, and which test guards it.
 
 ## C12 The files of `.reviews`
 
-* **Form**: a file under `.reviews/<unit-directory>/`, named `<prefix>-<instant>-<model>.md` and, on a variant's branch,
-  with `--<name>` before `.md`. `<instant>` is the UTC instant by `date -u +%Y-%m-%dT%H%M%SZ` and `<model>` the model id
+* **Form**: a file under `.reviews/<unit-directory>/` for a review of the unit's branch and under
+  `.reviews/<unit-directory>--<name>/` for one of the variant `<name>`, named `<prefix>-<instant>-<model>.md`.
+  `<instant>` is the UTC instant by `date -u +%Y-%m-%dT%H%M%SZ` and `<model>` the model id
   with each `/` and each run of `-` written as one `-`. The prefix is `review`, `spec-review`, `merged`,
   `security-review` or, for an audit, `security-audit` in `.reviews/security-audits/`. The file opens with YAML
   frontmatter of `harness`, `model`, `variant`, `commit` and `kind`, and `from`, `merging` or `sources` where
@@ -192,16 +193,21 @@ roles it binds, and which test guards it.
   reviewer alone
 * **Written by, relied on by**: written by the reviewer, the review-merger, the spec-reviewer and the security reviewer.
   Read by the implementer, the reviewer, the review-merger and the human, who take findings only from the files of their
-  run. The record entries of the reviewers name the files. `npm run spec-review-stats` reads the file of a spec review
+  run. The wrapper relies on the directory's name, which it takes from the branch to mount the run's own directory and
+  no
+  other, and the orchestrator names it in its end report. The record entries of the reviewers name the files.
+  `npm run spec-review-stats` reads the file of a spec review
   that such an entry names, and relies on neither its name nor its frontmatter
-* **Stated at**: `process.md` 151 to 165, `roles/reviewer.md` 104, `roles/review-merger.md` 56 to 61,
-  `roles/spec-reviewer.md` 97 to 98 and `extra-roles/security-reviewer.md` 209 to 214 for the writers, and
+* **Stated at**: `process.md` 153 to 167, `roles/reviewer.md` 104, `roles/review-merger.md` 56 to 61,
+  `roles/spec-reviewer.md` 97 to 98 and `extra-roles/security-reviewer.md` 209 to 215 for the writers, and
   `roles/implementer.md` 59 to 60, `roles/reviewer.md` 123 to 124, `roles/review-merger.md` 14 to 22 and `AGENTS.md` for
-  the readers, and `spec-review-stats.mjs` 365 to 371 for `reviewOf`
+  the readers, and `spec-review-stats.mjs` 365 to 371 for `reviewOf`, `container/unit-clone.sh` 181 for
+  `own_directory_of_branch` and `scripts/agentrite-orchestrate.mjs` 757 for `ownDirectoryName` in the code
 * **Breaks**: a file named otherwise is not found, and one of another variant is taken for the run's
 * **Binds**: the reviewer, the review-merger, the implementer, the spec-reviewer, the security reviewer
-* **Guarded by**: no test: no code writes the files or reads their name or frontmatter, and two text sides are not
-  compared. What the statistics read of a spec review file is C27's
+* **Guarded by**: `C12` of `tests/contracts.test.mjs`, which compares the directory `process.md` names with the one the
+  wrapper and the orchestrator take from a branch. No test guards a file's name or frontmatter: no code writes the files
+  or reads either. What the statistics read of a spec review file is C27's
 
 ## C13 The numbering of "Beyond the request"
 
@@ -291,10 +297,11 @@ roles it binds, and which test guards it.
   `--` and the variant's name
 * **Written by, relied on by**: written by the sandbox or the session, which cuts it. Read by `complete`, which refuses
   another branch and takes the run from it, both without `--force`, by `variantOf`, which `log` and `orchestrate` take
-  the variant with, and by
-  each role, which takes its variant from its branch
-* **Stated at**: `process.md` 160 to 162 and 179 to 180; `scripts/agentrite-complete.mjs` 69,
-  `scripts/agentrite-orchestrate.mjs` 678 and `container/unit-clone.sh` 28 and 171 in the code
+  the variant with, by the wrapper's `own_directory_of_branch` and the orchestrator's `ownDirectoryName`, which name the
+  run's own directory of `.reviews` and `.orchestrator` after it, and by each role, which takes its variant from its
+  branch
+* **Stated at**: `process.md` 162 to 164 and 180 to 181; `scripts/agentrite-complete.mjs` 69,
+  `scripts/agentrite-orchestrate.mjs` 679 and 757 and `container/unit-clone.sh` 28, 171 and 181 in the code
 * **Breaks**: a branch of another form is refused by `complete` without `--force`, and a variant's findings are taken
   from the wrong run
 * **Binds**: every role
@@ -307,7 +314,7 @@ roles it binds, and which test guards it.
 * **Written by, relied on by**: written by the reviewer and the review-merger, in a commit that holds the entry alone.
   Read by `complete`, which refuses without `--force` a unit whose last review is not of the work as it stands
 * **Stated at**: `process.md` 115 to 121 and `roles/reviewer.md` 180 to 183; `scripts/agentrite-complete.mjs` 155 and
-  `scripts/agentrite.mjs` 1930 in the code
+  `scripts/agentrite.mjs` 1929 in the code
 * **Breaks**: a review whose commit holds other work is refused by `complete` without `--force`, and the reviewer
   reviews again
 * **Binds**: the reviewer, the review-merger
@@ -320,7 +327,7 @@ roles it binds, and which test guards it.
 * **Written by, relied on by**: written by the specifier and the planner. Read by `units`, `approve`, `complete` and
   `check-changes.mjs`, and by the sandbox, which finds the unit by its number
 * **Stated at**: `process.md` 53 to 76; `scripts/agentrite-units.mjs` 162, `scripts/agentrite-complete.mjs` 124,
-  `scripts/agentrite.mjs` 1428, `scripts/agentrite-run.mjs` 190, `scripts/check-changes.mjs` 222 and
+  `scripts/agentrite.mjs` 1427, `scripts/agentrite-run.mjs` 190, `scripts/check-changes.mjs` 222 and
   `container/unit-clone.sh` 28 in the code
 * **Breaks**: a directory that does not open with four digits is no unit, and a feature without `plan.md` is not
   completed
@@ -343,7 +350,8 @@ roles it binds, and which test guards it.
 * **Form**: the file `.reviews/security-accepted.md`, a section for each weakness that the human accepted, headed
   `## <name>` and holding the subsections `### What`, `### Where`, `### Accepted because?` and, where there is one,
   `### Recorded elsewhere`
-* **Written by, relied on by**: written by the human. Read by the security reviewer, which does not report them again
+* **Written by, relied on by**: written by the human. Read by the security reviewer, which does not report them again.
+  The wrapper mounts the file into a unit run read-only, and reads nothing of it
 * **Stated at**: `extra-roles/security-reviewer.md` 74 to 109 and 222 to 224. No code reads it
 * **Breaks**: an accepted risk that is not in the file is reported again
 * **Binds**: the security reviewer
@@ -359,8 +367,8 @@ roles it binds, and which test guards it.
 * **Written by, relied on by**: written by the orchestrator. Relied on by the reviewer, which makes a source review as
   C4 gives it, by the review-merger, which gives its findings as above, and by a role that says `parallelizable: true`,
   which does what `SETUP.md` says of it
-* **Stated at**: `scripts/agentrite-outcome.mjs` 121, 126 and 130 to 133, appended at `scripts/agentrite.mjs` 2864 to
-  2871, and read at `scripts/agentrite-orchestrate.mjs` 90 to 92; `roles/reviewer.md` 132 to 145 and `SETUP.md` 584 to
+* **Stated at**: `scripts/agentrite-outcome.mjs` 121, 126 and 130 to 133, appended at `scripts/agentrite.mjs` 2863 to
+  2870, and read at `scripts/agentrite-orchestrate.mjs` 91 to 93; `roles/reviewer.md` 132 to 145 and `SETUP.md` 584 to
   589
 * **Breaks**: a reviewer that is not asked for a source review makes a review that the merger does not take, and a role
   in a group that commits breaks the working tree of the group, and a review-merger whose `findings` omit a blocking

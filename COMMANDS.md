@@ -1218,9 +1218,11 @@ It refuses, starts nothing, writes nothing and exits 1 when:
 * the branch checked out in the project root ends in `--` and a variant that is not one or more words of the lowercase
   letters `a` to `z` and the digits `0` to `9`, joined by single hyphens. It names the branch and the form a variant
   takes. A directory that is in no git repository, and a detached `HEAD`, are not refused
-* `.orchestrator`, `.orchestrator/.gitignore` or `.orchestrator/<unit-directory>` is a symbolic link, `.orchestrator`
-  or `.orchestrator/<unit-directory>` is there and is not a directory, or `.orchestrator/.gitignore` is there and is
-  not a regular file. It names the path, says that it is not what the command makes there, and says to remove it
+* `.orchestrator`, `.orchestrator/.gitignore` or the run's own directory of `.orchestrator` is a symbolic link,
+  `.orchestrator` or that directory is there and is not a directory, or `.orchestrator/.gitignore` is there and is not
+  a regular file. The run's own directory is `.orchestrator/<unit-directory>`, and on a variant's branch
+  `.orchestrator/<unit-directory>--<name>`, with the variant's name. It names the path, says that it is not what the
+  command makes there, and says to remove it
 
 With `--resume`, it refuses as a run does for `agentrite.json`, for `orchestrator`, for the unit, for the form of the
 variant and for the paths under `.orchestrator`. It refuses `--definition`, saying that a resume runs the definition of
@@ -1263,7 +1265,8 @@ While it runs, a run or a resume:
   kept neither among the run's sessions nor for a later step: the command says so on standard error, and the next
   step of its role on that harness starts a session of its own
 * makes sure, before each write in the run's directory, that the directory, with every link resolved, is
-  `.orchestrator/<unit-directory>/<run>/` of the project root. When it is not, the command writes nothing more, ends
+  `<run>/` in the run's own directory of `.orchestrator`, in the project root. When it is not, the command writes
+  nothing more, ends
   the step that runs by `SIGTERM` to its process group and `SIGKILL` when a process of the group is left 10 seconds
   later, names the directory it found where the run's directory should be, and exits 1
 
@@ -1289,12 +1292,13 @@ npx agentrite runs [<number>] [--limit <count>] [--json]
 
 Lists the runs of the orchestrator in the directory it runs in. It reads `.orchestrator/` as it stands there and
 nothing else: no `changes/`, no `agentrite.json` and no git, so it runs in a directory that has none of them. A run is
-a directory `.orchestrator/<unit-directory>/<run>/` whose `<unit-directory>` is four digits, a hyphen and at least one
-character more, and whose `<run>` is an instant of the form `2026-10-21T10:00:00Z`, alone or followed by `--` and a
-variant. No other directory of `.orchestrator/` is listed, whatever it holds, and nor is a run whose directory holds
-no `state.json`, which the orchestrator writes right after making the directory. The runs come by the instant they
-started, the latest first. Runs that started at the same instant come in the order of their unit directories, and runs
-of one unit in the order of their directories' names. The options may stand at any place among the arguments.
+a directory `.orchestrator/<unit-directory>/<run>/`, or `.orchestrator/<unit-directory>--<name>/<run>/` for a run of
+the variant `<name>`, whose `<unit-directory>` is four digits, a hyphen and at least one character more, whose `<name>`
+is a variant's name and whose `<run>` is an instant of the form `2026-10-21T10:00:00Z`. No other directory of
+`.orchestrator/` is listed, whatever it holds, and nor is a run whose directory holds no `state.json`, which the
+orchestrator writes right after making the directory. The runs come by the instant they started, the latest first. Runs
+that started at the same instant come in the order of their unit directories, and runs of one unit with no variant
+first and then by the variant's name. The options may stand at any place among the arguments.
 
 Each run is one line: the instant it started, the four digits of its unit followed by `--` and its variant for a run on
 a variant's branch, its state, and what the state gives. The first three are padded to the widest value of their column
@@ -1569,6 +1573,17 @@ model where there is one, what is wrong and what to do.
 
 `--variant` is given as `--variant NAME` or `--variant=NAME`, before `UNIT` or as the argument right after it. It is
 refused with `--in-place` and `--workdir`, and when given twice. Besides `--variant`, `--connect` takes no option.
+
+A unit run, of a variant or not, mounts of the project root's `.reviews` and `.orchestrator` only its own directory of
+each, `<unit-directory>` for a run on a unit's branch and `<unit-directory>--<name>` for a run on a variant's branch,
+read-write, at the same place under `/work`, and `.reviews/security-accepted.md`, read-only, when the project root has
+it. It makes its two directories when they are missing, and makes `.orchestrator/.gitignore` hold `*`. On a branch
+whose name is not of either form, it mounts neither, starts all the same, and says on standard error that the branch
+`<branch>` is not named as a unit's branch is, so neither is mounted, and that what the run writes there stays in its
+clone and is lost when the clone is removed. It refuses, with `1` and starting nothing, when a directory it mounts, or
+one above it, is a symbolic link or not a directory, or when `.orchestrator/.gitignore` or
+`.reviews/security-accepted.md` is a symbolic link or not a file, in the project root or in the clone. The message
+names the path, says what the sandbox does there, and says to remove it and start again.
 
 In a sandbox-only project, the shim that `init` and `refresh` write there passes `--sandbox-only` to the kit's
 wrapper, and the sandbox takes the forms of a sandbox-only project:

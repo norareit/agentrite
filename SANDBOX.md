@@ -114,12 +114,17 @@ host's branch is at:
   a clone by the rule
 * The change check inside the clone reads the clone's own `agentrite.json`, which is the one committed on the unit's
   branch. So the file is committed: with none in the clone, the check refuses there
-* The host's `.reviews` directory is mounted at `/work/.reviews`, so what the reviewer writes there is on the host
-  as it is written
-* The host's `.orchestrator` directory is mounted at `/work/.orchestrator`, whatever `orchestrator` in
-  `agentrite.json` holds, so the runs of the orchestrator are on the host as they are written. The wrapper makes the
-  directory on the host, and its mount point in the clone, as the developer before the container starts, as it does
-  for `.reviews`
+* Of the host's `.reviews` and `.orchestrator`, the run mounts only its own directory of each, `<unit-directory>` for a
+  run on the unit's branch and `<unit-directory>--<name>` for a run on a variant's branch, at the same place under
+  `/work`. So what the run writes there is on the host as it is written, and it sees no other run's reviews and runs.
+  The wrapper makes the two directories on the host, and their mount points in the clone, as the developer before the
+  container starts. It mounts the one of `.orchestrator` whatever `orchestrator` in `agentrite.json` holds
+* The host's `.reviews/security-accepted.md`, when it is there, is mounted read-only
+* The wrapper makes the host's `.orchestrator/.gitignore` hold `*`, so that git on the host ignores the runs that the
+  orchestrator writes in the container
+* A branch whose name is not that of a unit's branch or of a variant's gets neither `.reviews` nor `.orchestrator`. The
+  wrapper says so on standard error and starts the run all the same. What the run writes there stays in its clone, and
+  is lost when the clone is removed
 * The image, the allowlist, the limits and the harness versions are those of the checkout the command is run
   from, on whatever branch that is, and not those of the clone. A unit that changes `sandbox/compose.project.yml`
   runs without its own change until that is checked out on the host
@@ -324,15 +329,11 @@ a unit" says.
   a variant's already
 * `--connect` with `--variant` runs the command in the variant's container, and without it in the unit run's
 
-The reviews are kept apart by the name of their file in `.reviews/<unit-directory>/`, which the runs share: a
-reviewer on a variant saves its findings in a file whose name ends in `--<name>.md`, and on the unit's branch in a file
-whose name holds no `--`. An implementer takes findings only from the files of its own run. The roles read the variant
-from the branch they are on.
-
-The runs of the orchestrator are kept apart in the same way, by the name of their directory in
-`.orchestrator/<unit-directory>/`: the directory of a run on a variant's branch ends in `--<name>`, as
-`2026-10-21T10:00:00Z--opus`, and that of a run on the unit's branch is the instant alone. Two variants that start in
-the same second each get a directory. `npx agentrite runs` shows the variant of each run.
+Each run keeps its reviews and its runs of the orchestrator in a directory of its own, and sees no other's:
+`.reviews/<unit-directory>/` and `.orchestrator/<unit-directory>/` for the run on the unit's branch, and
+`.reviews/<unit-directory>--<name>/` and `.orchestrator/<unit-directory>--<name>/` for a variant's. So an implementer
+takes findings only from the reviews of its own run. The roles read the variant from the branch they are on.
+`npx agentrite runs` on the host lists the runs of all of them, and shows the variant of each.
 
 To compare two results and take one, use git. Compare with `git diff <unit's branch> <variant's branch>`, or of two
 variants' branches. Set a variant's run to `implemented` on the variant's branch before it is taken, with
@@ -989,8 +990,9 @@ Nothing of the host is reachable but what is mounted at `/work`, with these exce
 | The project's log directory                                                                       | Read-write | "Where things are kept on the host" |
 | The local model server's port, with `"modelServer": true`                                         |            | "The local model server"            |
 | Of the developer's OpenCode configuration, the keys of its local providers alone, with the port   | No         | "The local model server"            |
-| The project's `.reviews`, in a unit run only                                                      | Read-write | "Running a unit"                    |
-| The project's `.orchestrator`, in a unit run only                                                 | Read-write | "Running a unit"                    |
+| The run's own directory of the project's `.reviews`, in a unit run only                           | Read-write | "Running a unit"                    |
+| The run's own directory of the project's `.orchestrator`, in a unit run only                      | Read-write | "Running a unit"                    |
+| The project's `.reviews/security-accepted.md`, when it is there, in a unit run only               | Read-only  | "Running a unit"                    |
 
 The `~/.gitconfig` makes commits from inside carry the same name and email as on the host.
 
@@ -999,8 +1001,8 @@ through a dependency, and that writes whatever it likes under `/work`, the clone
 that agent:
 
 * nothing it writes is run on the host by the wrapper
-* nothing reaches the host's repository but the commits of the unit's branch and the files under `.reviews` and
-  `.orchestrator`
+* nothing reaches the host's repository but the commits of the unit's branch and the files in the run's own
+  directories of `.reviews` and `.orchestrator`
 * a git hook, a line in `.git/config` and a file in `node_modules` stay in the clone
 * a commit in the container runs the image's `commit-msg` hook, which the agent cannot write, and not a hook of the
   clone
@@ -1136,25 +1138,13 @@ What to do:
 git merge sandbox/<branch>
 ```
 
-**Around the run that brings `.reviews/.gitignore` to a branch, git shows the file as untracked or as deleted, the
-wrapper keeps the clone for it, or git on the host refuses to overwrite it.**
+**In a unit run, git shows the files under `.reviews` as untracked.**
 
-Why: a unit run mounts the host's `.reviews` over that of the clone, so what the run writes there lands on the host, and
-the host's file is what the run sees, whatever each branch has committed.
+Why: the clone's `.reviews` is what the unit's branch committed, with the run's own directory of the host mounted in it,
+and a branch that lacks `.reviews/.gitignore` does not ignore what stands there.
 
-What to do, for each:
-
-* In a unit run git shows `.reviews/.gitignore` as untracked: the host has the file and the unit's branch lacks it.
-  Commit nothing of it in the run. Bring the run's work back, then on the host merge a branch that holds the file, such
-  as the default branch, into the unit's branch
-* In a unit run git shows `.reviews/.gitignore` as deleted: the unit's branch holds the file and the host's checkout
-  does not. Commit nothing of it in the run. Bring the run's work back, then on the host check out a branch that holds
-  the file, such as the unit's branch, or merge it into the branch that is checked out
-* The wrapper keeps the clone and lists `.reviews/.gitignore` alone: the run committed the file. Make sure that nothing
-  else is listed, then remove the clone with `rm -rf <clone>`
-* Git on the host refuses to overwrite `.reviews/.gitignore`, at a checkout, a merge or the wrapper's fast-forward: the
-  run left it there untracked. Remove that file on the host, then give the checkout or the merge again, or run the
-  `git merge sandbox/<branch>` the wrapper names, which writes it again
+What to do: commit nothing of them in the run, since they are on the host already. Bring the run's work back, then on
+the host merge a branch that holds the file, such as the default branch, into the unit's branch.
 
 **The wrapper keeps the clone and lists among its files that are not committed files the agent did not change.**
 
