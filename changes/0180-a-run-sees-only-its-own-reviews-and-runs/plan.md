@@ -209,6 +209,23 @@ since a spec review stays there.
   and merge a branch that holds the file into the unit's branch. Log in `record.md` that the cases of the host's file
   seen over the clone's are taken out of the entry since they no longer occur (R7)
 
+Review round 1, the merged review of a9428058:
+
+- [ ] Write the tests of what C2, C6 and C7 change: a resume of a directory that is not named as a unit's and has no
+  run, the `.gitignore` of the clone's `.orchestrator` in a unit run, a link there, and the list's empty mount point
+  that an earlier run left
+- [ ] Name the test context of the resume test in full, and speak of the old form in no test's data or title (C3, C8)
+- [ ] Move the shape of a variant's name into `container/unit-clone.sh` as `is_variant_name`, which the wrapper and
+  `own_directory_of_branch` both use (C1), and wrap the two long lines of `scripts/agentrite.mjs` (C5)
+- [ ] Give `parseRun`, `runFrom` and `faultyRun` the unit and the variant as the boundary read them, in place of the own
+  directory's name that they parsed again (C2)
+- [ ] Make the clone's `.orchestrator/.gitignore` hold `*` in a unit run (C6), and take the list's empty mount point out
+  of the clone whenever the branch commits no list, whichever run made it, testing for a link before anything else
+  (C4, C7)
+- [ ] Correct the documents: what the mounts separate (S1), which paths the wrapper and the command check and write
+  (S2), the security reviewer's sentence on the mounted list (S3), the lines `CONTRACTS.md` cites (P1) and the list of
+  files of this plan (P2)
+
 ## Verification
 
 - [x] `npm test` passes in the sandbox, with the tests that need Docker skipped

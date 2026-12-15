@@ -105,5 +105,13 @@ timestamp: 2026-12-15T17:28:38Z
   the source reviews `review-2026-12-15T214445Z-openai-gpt-6.2-sol.md`,
   `review-2026-12-15T214501Z-openai-gpt-6.3-astra.md` and `review-2026-12-15T214957Z-anthropic-claude-fable-5-2.md`.
   None was left out
+- 2026-12-15T21:53:07Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, accepted `S1`, `S2`, `S3`, `P1`,
+  `P2`, `C1`, `C2`, `C3`, `C4`, `C5`, `C6`, `C7` and `C8` of the merged review of a9428058, by the definition of the
+  orchestrator, and added tasks for them to `plan.md`
+- 2026-12-15T21:53:07Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, proposed to decline `S4`: R5 takes
+  a unit's branch as `process.md` names it, whose directory is `<number>-<kebab-name>`, and the wrapper's shape is that
+  form. A branch of another form gets neither directory and the wrapper says so before the run starts. What the name is
+  made of goes into the arguments of Docker's `--volume`, so admitting every character the kit's commands take for a
+  unit's directory would need rules of its own on which of them are safe there, for names no rule of the kit gives
 
 ## Amendments
