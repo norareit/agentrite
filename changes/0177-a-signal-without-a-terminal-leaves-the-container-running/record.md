@@ -147,5 +147,25 @@ timestamp: 2026-12-14T22:05:54Z
   of the source reviews `review-2026-12-15T000242Z-openai-gpt-6.2-sol.md`,
   `review-2026-12-15T000348Z-openai-gpt-6.3-astra.md`, `review-2026-12-15T000420Z-openai-gpt-6.md` and
   `review-2026-12-15T000530Z-openai-gpt-6.2-sol.md`. None was left out
+- 2026-12-15T00:13:03Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, proposed to decline `S1`: what is
+  left of it cannot be fixed in bash. A trapped signal that arrives between the last command boundary and the fork of
+  `docker compose run` is lost wherever the trap stands, and a signal that was ignored when the wrapper started cannot
+  be trapped or noticed. Closing it takes another way of starting the run, which the spec does not cover. The comment of
+  `container/sandbox.sh` that claimed more is corrected. The other way is a limitation in the spec that names this
+  timing, which only the human can approve. This takes the place of the entry that accepted `S1` as far as what is left
+  of it goes
+- 2026-12-15T00:13:04Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, `S5` accepted by the definition of
+  the orchestrator. Fixed: the wrapper gives `--signal SIGTERM` only where `docker stop --help` names it, and otherwise
+  stops with `docker stop -t 30`, so the container is stopped with a Docker before 23.0 too. Such a Docker sends the
+  stop signal that the image or the compose file names, which `SANDBOX.md` now says. Not tried with a real older Docker
+- 2026-12-15T00:13:04Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, `P2` accepted by the definition of
+  the orchestrator. Fixed: `plan.md` lists the move of `export_secrets` with the fix
+- 2026-12-15T00:13:04Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, `C6` accepted by the definition of
+  the orchestrator. Fixed: the field is `titleQualifier`
+- 2026-12-15T00:13:04Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, regression run of `S5`: at
+  `417d95dc`, with the new test and the wrapper before the fix, `tests/sandbox-unit-run.test.mjs` failed in that test
+  alone. On `6e52b689`, `npm test` passes with 3227 tests and 38 skipped, and `bash -n container/sandbox.sh` and
+  `npm run check-changes` pass. No review has seen the changes made for `S5`, `P2`, `C6` and the comment of `S1`. The
+  status stays `in-progress`
 
 ## Amendments
