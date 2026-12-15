@@ -152,5 +152,11 @@ timestamp: 2026-12-15T17:17:49Z
   of the source reviews `review-2026-12-15T183908Z-openai-gpt-6.2-sol.md`,
   `review-2026-12-15T183903Z-openai-gpt-6.3-astra.md` and `review-2026-12-15T183956Z-anthropic-claude-fable-5-2.md`.
   None were left out
+- 2026-12-15T18:44:42Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, corrected `spec.md` on the human's
+  decision, after the run of the orchestrator ran out of rounds: a branch named `HEAD` or under `HEAD/` is a limitation
+  outside the supported usage. Round 3 had replaced `git clone` by a hand-built clone to get past such a branch, the
+  finding S2 of round 2, and that brought in S3, S4, S5 and C7. Checked with git 2.47.3 and 2.53.0: only the older one
+  refuses, and only when the run's branch is under `HEAD/` and checked out on the host. The correction lets the work go
+  back to `git clone`
 
 ## Amendments

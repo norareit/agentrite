@@ -103,6 +103,13 @@ a branch is cut: `defaultBranch` of the `agentrite.json` in the working tree of 
   without `origin/<default branch>`, and the next run resumes it as it is, without its dependencies installed, since a
   resumed clone is not installed, so that its work fails. Discarding the clone,
   as "Where things are kept on the host" of `SANDBOX.md` says, gives a new one
+- Limitation: a branch named `HEAD`, or whose name begins with `HEAD/`, is outside the supported usage. A clone takes
+  `origin/HEAD` for the host's checked-out branch, and some versions of git refuse to make it beside such a branch:
+  git 2.47.3 fails with `cannot lock ref 'refs/remotes/origin/HEAD'` when the run's branch is `HEAD/stable` and the
+  host has it checked out, where git 2.53.0 makes the clone. The clone is then not made and no container starts. A
+  unit's branch, named as `process.md` names it, is never such a branch, and a branch of a sandbox-only project is
+  recovered by renaming it. Supporting it would mean making the clone without `git clone`, which takes on the object
+  format, the shallow history and the claim of the clone's path that `git clone` handles
 - A clone that an earlier run left, made before the fix, is resumed as it is, with every branch it held. Discarding it,
   as "Where things are kept on the host" of `SANDBOX.md` says, gives a clone by the new rule
 
