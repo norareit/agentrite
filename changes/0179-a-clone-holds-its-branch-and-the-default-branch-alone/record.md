@@ -259,5 +259,9 @@ timestamp: 2026-12-15T17:17:49Z
   test now writes a valid whole `agentrite.json` and the kit's instruction files, as `tests/sandbox-dev.test.mjs` does,
   and the task is added to `plan.md`. `C11`: the fetch command in `plan.md` is given with its refspec apart, so that no
   line passes 120 characters
+- 2026-12-15T19:36:21Z [Claude Code, anthropic/claude-opus-5-5] as the implementer, on `e2a74692`, on the host with
+  Docker and git 2.53.0, `npm test` reported 3273 tests, 3269 passed, 0 failed and 4 skipped: the two tests that need
+  the sandbox image's hooks directory and the two of a pre-release version of Junie that are skipped everywhere.
+  `npm run check-changes` passed. ShellCheck was not run, as it is not installed on the host either
 
 ## Amendments
