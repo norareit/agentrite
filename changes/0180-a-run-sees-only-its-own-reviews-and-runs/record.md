@@ -23,5 +23,10 @@ timestamp: 2026-12-15T17:28:38Z
   cannot read the findings its record names. Replaced the limitation that a series under way must end before the update
   by a decision, and recorded that a run on the unit's branch still sees its variants' files of before the change. The
   spec grew from 1240 to 1403 words
+- 2026-12-15T17:58:26Z [OpenCode, openai/gpt-6.3-astra] as the spec-reviewer, reviewed `spec.md` and `record.md` in full
+  at `79d9304d1a469d6479d6f1de90c9f796b1d94c1e`. Findings F1, F2, F3 and F4 are in
+  `.reviews/0180-a-run-sees-only-its-own-reviews-and-runs/spec-review-2026-12-15T175745Z-openai-gpt-6.3-astra.md`. Could
+  not independently verify the incident in `agentrite-variants` or the contents of the harness sessions described in
+  BTR2
 
 ## Amendments
