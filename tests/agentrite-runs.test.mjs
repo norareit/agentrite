@@ -84,9 +84,11 @@ test('each wrong argument throws the line that names it, then the form', () => {
 
 // R7: which directories are runs
 
-test('the directory of a run is an instant, alone or followed by -- and a variant', () => {
-  for (const name of [INSTANT, `${INSTANT}--opus`, `${INSTANT}--gpt-6-1`]) assert.ok(isRunDirectory(name), name);
+test('the directory of a run is an instant alone', () => {
+  assert.ok(isRunDirectory(INSTANT));
   for (const name of [
+    `${INSTANT}--opus`,
+    `${INSTANT}--gpt-6-1`,
     `${INSTANT}--`,
     `${INSTANT}--Opus`,
     `${INSTANT}-opus`,
@@ -122,9 +124,9 @@ const ONE_HUNDRED_AND_ONE = JSON.stringify({
   steps: [{ repeat: { times: 101, steps: [{ role: 'implementer', harness: 'claude', model: 'm' }] } }],
 });
 
-function read(overrides = {}, { name = INSTANT, definition = DEFAULT, ...given } = {}) {
+function read(overrides = {}, { own = '0029-x', definition = DEFAULT, ...given } = {}) {
   const heartbeat = 'heartbeat' in given ? given.heartbeat : '2026-10-21T10:00:30Z\n';
-  return runFrom('0029-x', name, { state: stateText(overrides), definition, heartbeat });
+  return runFrom(own, INSTANT, { state: stateText(overrides), definition, heartbeat });
 }
 
 test('a run at a step in a repeat gives its step, its head and the name of its followed file', () => {
@@ -190,11 +192,18 @@ test('the branch is the one state.json holds, and null for a state.json without 
   assert.equal(read({ branch: undefined }).branch, null);
 });
 
-test('the variant is what the directory name gives after the --, and null without one', () => {
-  assert.equal(read({}, { name: `${INSTANT}--opus` }).variant, 'opus');
-  assert.equal(read({}, { name: `${INSTANT}--gpt-6-1` }).variant, 'gpt-6-1');
-  assert.equal(read({}, { name: INSTANT }).variant, null);
-  assert.equal(read({}, { name: `${INSTANT}--opus` }).run, INSTANT);
+test('the unit and the variant are what the directory of the unit gives, the variant null without one', () => {
+  for (const [own, variant] of [
+    ['0029-x--opus', 'opus'],
+    ['0029-x--gpt-6-1', 'gpt-6-1'],
+    ['0029-x', null],
+  ]) {
+    const run = read({}, { own });
+    assert.deepEqual(
+      [run.number, run.unit, run.variant, run.run, run.directory],
+      ['0029', '0029-x', variant, INSTANT, `.orchestrator/${own}/${INSTANT}`],
+    );
+  }
 });
 
 test('an end is kept, and a run with an end is ended whatever its heartbeat holds', () => {
@@ -398,10 +407,10 @@ test('the JSON of a run holds the error of its end, null for an end with none an
 
 test('resumes is accepted as the name of a run directory, as null and missing, and refused otherwise', () => {
   const texts = (overrides) => ({ state: stateText(overrides), definition: DEFAULT, heartbeat: undefined });
-  for (const resumes of [INSTANT, `${INSTANT}--opus`, null, undefined]) {
+  for (const resumes of [INSTANT, null, undefined]) {
     assert.equal(parseRun('0029-x', INSTANT, texts({ resumes })).state.resumes, resumes, String(resumes));
   }
-  for (const resumes of ['', 'latest', `../${INSTANT}`, 1, false]) {
+  for (const resumes of ['', 'latest', `../${INSTANT}`, `${INSTANT}--opus`, 1, false]) {
     refusesRun(
       texts({ resumes }),
       `${STATE_FILE}: resumes is ${JSON.stringify(resumes)}. It must hold null or the name of the directory of a run`,
@@ -475,7 +484,7 @@ test('steps that are not of the form are refused at their place', () => {
 // Unit 0142, R2 to R5: the steps, the resumed run and the fault of a run
 
 test('a run gives the run it resumes as the path of a directory of its unit, and null for none', () => {
-  assert.equal(read({ resumes: `${INSTANT}--opus` }).resumes, `.orchestrator/0029-x/${INSTANT}--opus`);
+  assert.equal(read({ resumes: INSTANT }, { own: '0029-x--opus' }).resumes, `.orchestrator/0029-x--opus/${INSTANT}`);
   assert.equal(read({ resumes: null }).resumes, null);
   assert.equal(read({ resumes: undefined }).resumes, null);
 });
@@ -536,13 +545,13 @@ test('listedSteps throws the fault of an outcome file in the words of the check 
 });
 
 test('faultyRun gives what the directory name gives, faulty, its fault on one line and every other key null', () => {
-  assert.deepEqual(faultyRun('0029-x', `${INSTANT}--opus`, 'a\nb\r\nc'), {
+  assert.deepEqual(faultyRun('0029-x--opus', INSTANT, 'a\nb\r\nc'), {
     number: '0029',
     unit: '0029-x',
     variant: 'opus',
     branch: null,
     run: INSTANT,
-    directory: `.orchestrator/0029-x/${INSTANT}--opus`,
+    directory: `.orchestrator/0029-x--opus/${INSTANT}`,
     state: 'faulty',
     heartbeat: null,
     step: null,
@@ -555,7 +564,7 @@ test('faultyRun gives what the directory name gives, faulty, its fault on one li
 });
 
 test('a faulty run has its instant, unit, state and fault on its line, the columns lined up', () => {
-  const runs = [listed('0029-x', INSTANT, { at: null }), faultyRun('0030-y', `${INSTANT}--opus`, 'x is not JSON: y')];
+  const runs = [listed('0029-x', INSTANT, { at: null }), faultyRun('0030-y--opus', INSTANT, 'x is not JSON: y')];
 
   assert.equal(
     runsListing({ runs, total: 2 }, undefined),
@@ -583,7 +592,7 @@ test('asked of at is accepted as true, false and missing, and refused otherwise'
 });
 
 test('parseRun gives the state, the definition and the step at names, or null before the first step', () => {
-  const state = stateText({ resumes: `${INSTANT}--opus`, at: { ...STEP_AT, asked: true } });
+  const state = stateText({ resumes: INSTANT, at: { ...STEP_AT, asked: true } });
   const parsed = parseRun('0029-x', INSTANT, { state, definition: DEFAULT });
   assert.deepEqual(parsed.state, JSON.parse(state));
   assert.deepEqual(parsed.definition.steps.length, 2);
@@ -673,10 +682,10 @@ function listed(unit, name, overrides = {}) {
 test('runs come the latest first, runs of one instant by their unit, and a unit by its directory names', () => {
   const runs = [
     listed('0030-y', '2026-10-21T09:00:00Z'),
-    listed('0029-x', `${INSTANT}--opus`),
+    listed('0029-x--opus', INSTANT),
     listed('0030-y', INSTANT),
     listed('0029-x', INSTANT),
-    listed('0029-x', `${INSTANT}--gpt-6-1`),
+    listed('0029-x--gpt-6-1', INSTANT),
     listed('0029-x', '2026-10-22T09:00:00Z'),
   ];
   const copy = [...runs];
@@ -684,14 +693,14 @@ test('runs come the latest first, runs of one instant by their unit, and a unit 
   const { runs: ordered, total } = selectRuns(runs, 0);
 
   assert.deepEqual(
-    ordered.map(({ unit, directory }) => `${unit} ${directory.split('/').at(-1)}`),
+    ordered.map(({ directory }) => directory.slice('.orchestrator/'.length)),
     [
-      '0029-x 2026-10-22T09:00:00Z',
-      `0029-x ${INSTANT}`,
-      `0029-x ${INSTANT}--gpt-6-1`,
-      `0029-x ${INSTANT}--opus`,
-      `0030-y ${INSTANT}`,
-      '0030-y 2026-10-21T09:00:00Z',
+      '0029-x/2026-10-22T09:00:00Z',
+      `0029-x/${INSTANT}`,
+      `0029-x--gpt-6-1/${INSTANT}`,
+      `0029-x--opus/${INSTANT}`,
+      `0030-y/${INSTANT}`,
+      '0030-y/2026-10-21T09:00:00Z',
     ],
   );
   assert.equal(total, 6);
@@ -715,7 +724,7 @@ const ENDED = { status: 3, line: 'The run stopped at step 2: the reviewer found 
 
 test('each state gives its line, the columns lined up, with and without a variant', () => {
   const runs = [
-    listed('0029-x', `${INSTANT}--opus`),
+    listed('0029-x--opus', INSTANT),
     listed('0030-y', '2026-10-21T09:00:00Z', { heartbeat: undefined }),
     listed('0031-z', '2026-10-21T08:00:00Z', { ended: ENDED }),
   ];
@@ -783,8 +792,8 @@ test('with nothing to show the listing is one line, naming the number when one w
 
 test('the document holds the keys of a run and of its step in order, each as a value and as null', () => {
   const withEverything = {
-    ...listed('0029-x', `${INSTANT}--opus`, { branch: 'feature-0029-x--opus', ended: ENDED }),
-    followed: `.orchestrator/0029-x/${INSTANT}--opus/02-reviewer.followed.jsonl`,
+    ...listed('0029-x--opus', INSTANT, { branch: 'feature-0029-x--opus', ended: ENDED }),
+    followed: `.orchestrator/0029-x--opus/${INSTANT}/02-reviewer.followed.jsonl`,
   };
   const withNothing = listed('0030-y', '2026-10-21T09:00:00Z', { at: null });
   const parsed = JSON.parse(runsJson({ runs: [withEverything, { ...withNothing, heartbeat: null }], total: 7 }));
@@ -815,7 +824,7 @@ test('the document holds the keys of a run and of its step in order, each as a v
     variant: 'opus',
     branch: 'feature-0029-x--opus',
     run: INSTANT,
-    directory: `.orchestrator/0029-x/${INSTANT}--opus`,
+    directory: `.orchestrator/0029-x--opus/${INSTANT}`,
     state: 'ended',
     heartbeat: '2026-10-21T11:59:30Z',
     step: {
@@ -827,7 +836,7 @@ test('the document holds the keys of a run and of its step in order, each as a v
       model: 'openai/gpt-6.2-sol',
       effort: null,
     },
-    followed: `.orchestrator/0029-x/${INSTANT}--opus/02-reviewer.followed.jsonl`,
+    followed: `.orchestrator/0029-x--opus/${INSTANT}/02-reviewer.followed.jsonl`,
     ended: ENDED,
     resumes: null,
     steps: null,
@@ -869,7 +878,10 @@ test('readRuns reads only the directories that are runs, and a run without state
   const bad = { state: 'not json' };
   writeRun(root, 'history-0001-old', INSTANT, bad);
   writeRun(root, '0029-x', 'latest', bad);
-  writeRun(root, '0029-x', `${INSTANT}--Opus`, bad);
+  writeRun(root, '0029-x--Opus', INSTANT, bad);
+  writeRun(root, 'export', INSTANT, bad);
+  // A variant's run in the directory of before the change.
+  writeRun(root, '0029-x', `${INSTANT}--opus`, bad);
   mkdirSync(join(root, '.orchestrator', '0030-y', INSTANT), { recursive: true });
   writeFileSync(join(root, '.orchestrator', '.gitignore'), '*\n');
   writeFileSync(join(root, '.orchestrator', '0031-z'), '');
@@ -886,15 +898,29 @@ test('readRuns reads only the directories that are runs, and a run without state
 test('readRuns of a number reads the runs of that unit, of every variant, and of no other', (testContext) => {
   const root = temporaryDirectory(testContext, 'agentrite-runs-');
   writeRun(root, '0029-x', INSTANT);
-  writeRun(root, '0029-x', `${INSTANT}--opus`);
+  writeRun(root, '0029-x--opus', INSTANT);
   writeRun(root, '0290-y', INSTANT, { state: 'not json' });
+  writeRun(root, '0290-y--opus', INSTANT, { state: 'not json' });
 
   const runs = readRuns(root, '0029', NOW);
 
   assert.deepEqual(runs.map(({ directory }) => directory).sort(), [
+    `.orchestrator/0029-x--opus/${INSTANT}`,
     `.orchestrator/0029-x/${INSTANT}`,
-    `.orchestrator/0029-x/${INSTANT}--opus`,
   ]);
+});
+
+test('readRuns gives a variant run its unit, its variant and paths under its own directory', (testContext) => {
+  const root = temporaryDirectory(testContext, 'agentrite-runs-');
+  const state = stateText({ resumes: '2026-10-21T09:00:00Z' });
+  writeRun(root, '0029-x--opus', INSTANT, { state, files: ['02-reviewer.followed.jsonl'] });
+
+  const [run] = readRuns(root, undefined, NOW);
+
+  assert.deepEqual([run.unit, run.variant, run.run], ['0029-x', 'opus', INSTANT]);
+  assert.equal(run.directory, `.orchestrator/0029-x--opus/${INSTANT}`);
+  assert.equal(run.resumes, '.orchestrator/0029-x--opus/2026-10-21T09:00:00Z');
+  assert.equal(run.followed, `.orchestrator/0029-x--opus/${INSTANT}/02-reviewer.followed.jsonl`);
 });
 
 test('followed is the path of the followed file of the step when it is a file, and null otherwise', (testContext) => {
@@ -1264,8 +1290,8 @@ function projectOfRuns(testContext) {
   const beat = (offset) => `${instant(offset)}\n`;
   // 50 runs of 0029-x over two variants, in the minutes before the others
   for (let index = 0; index < 50; index += 1) {
-    const variant = index % 2 === 0 ? '' : '--opus';
-    writeRun(root, '0029-x', `${instant(-3_600_000 - index * 1000)}${variant}`, {
+    const own = index % 2 === 0 ? '0029-x' : '0029-x--opus';
+    writeRun(root, own, instant(-3_600_000 - index * 1000), {
       state: stateText({ ended: { status: 0, line: `ended ${index}` } }),
     });
   }

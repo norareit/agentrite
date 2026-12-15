@@ -55,7 +55,7 @@ import {
   orchestrateUsage,
   parseOrchestrateArgs,
   ranTable,
-  runName,
+  runOfDirectory,
   stepEntry,
   stepFileName,
   stepHead,
@@ -991,9 +991,19 @@ test('a variant that is not words of a to z and 0 to 9 joined by single hyphens 
   }
 });
 
-test('the name of a run is its instant, followed by -- and its variant for a run with one', () => {
-  assert.equal(runName('2026-10-21T10:00:00Z', null), '2026-10-21T10:00:00Z');
-  assert.equal(runName('2026-10-21T10:00:00Z', 'opus'), '2026-10-21T10:00:00Z--opus');
+test('a directory of .orchestrator gives the unit and the variant of its runs, and null when it is no run own', () => {
+  assert.deepEqual(runOfDirectory('0081-export'), { unit: '0081-export', variant: null });
+  assert.deepEqual(runOfDirectory('0081-export--opus'), { unit: '0081-export', variant: 'opus' });
+  assert.deepEqual(runOfDirectory('0081-export--gpt-6-1'), { unit: '0081-export', variant: 'gpt-6-1' });
+  for (const name of ['export', '0081-export--Opus', '0081-export--', '0081']) {
+    assert.equal(runOfDirectory(name), null, name);
+  }
+});
+
+test('the directory of a run is read back as the unit and the variant that named it', () => {
+  for (const variant of [null, 'opus', 'gpt-6-1']) {
+    assert.deepEqual(runOfDirectory(ownDirectoryName('0081-export', variant)), { unit: '0081-export', variant });
+  }
 });
 
 test('the line before a step gives its number, its round in a repeat, its role, harness and model', () => {
@@ -1113,6 +1123,7 @@ test('the table marks an ask again in a last column, and its other rows end with
 const WHERE = {
   runDirectory: '.orchestrator/0029-x/2026-10-21T10:00:00Z',
   unitDirectory: '0029-x',
+  ownDirectory: '0029-x',
   responsePath: undefined,
   skipPermissions: false,
 };
@@ -1126,6 +1137,14 @@ async function reportOf(results, definition = DEFAULT, where = WHERE) {
   const run = await runWith(definition, results);
   return endReport(run.ran, run.end, run.unfixed, where).split('\n');
 }
+
+test('the end report gives the findings under the run own directory of .reviews', async () => {
+  const run = await runWith(DEFAULT, [OK, OK, OK]);
+  for (const ownDirectory of ['0029-x', '0029-x--opus']) {
+    const report = endReport(run.ran, run.end, run.unfixed, { ...WHERE, ownDirectory });
+    assert.ok(report.endsWith(`The reviewer's findings are under .reviews/${ownDirectory}/.`), report);
+  }
+});
 
 test(
   'the report of a run that ran every item gives the table, the line of the end, the summary and where',
@@ -3217,17 +3236,13 @@ test('three runs in one second, on two variants and the unit branch, each run an
     return branch;
   });
 
-  assert.deepEqual(readdirSync(join(base, '.orchestrator', UNIT)).sort(), [
-    STARTED_AT,
-    `${STARTED_AT}--gpt-6-1`,
-    `${STARTED_AT}--opus`,
-  ]);
-  for (const [name, branch] of [
-    [`${STARTED_AT}--opus`, directories[0]],
-    [`${STARTED_AT}--gpt-6-1`, directories[1]],
-    [STARTED_AT, directories[2]],
+  for (const [own, branch] of [
+    [`${UNIT}--opus`, directories[0]],
+    [`${UNIT}--gpt-6-1`, directories[1]],
+    [UNIT, directories[2]],
   ]) {
-    assert.equal(JSON.parse(read(`.orchestrator/${UNIT}/${name}/state.json`)).branch, branch);
+    assert.deepEqual(readdirSync(join(base, '.orchestrator', own)), [STARTED_AT], own);
+    assert.equal(JSON.parse(read(`.orchestrator/${own}/${STARTED_AT}/state.json`)).branch, branch);
   }
 });
 
@@ -3257,17 +3272,16 @@ test('a run keeps the branch it started on when another is checked out while it 
   waits(1, 2);
   onBranch(base, `${TRY_BRANCH}--opus`);
   const { ended } = started('orchestrate', '0029', '--definition', 'one.json');
-  const unitDirectory = join(base, '.orchestrator', UNIT);
-  const made = () => existsSync(unitDirectory) && readdirSync(unitDirectory).length > 0;
+  const ownDirectory = join(base, '.orchestrator', `${UNIT}--opus`);
+  const made = () => existsSync(ownDirectory) && readdirSync(ownDirectory).length > 0;
   for (let tries = 0; tries < 250 && !made(); tries += 1) await delay(20);
-  const [name] = readdirSync(unitDirectory);
-  assert.match(name, /--opus$/);
+  const [name] = readdirSync(ownDirectory);
 
   onBranch(base, 'other');
   const result = await ended;
 
   assert.equal(result.status, 0, result.stderr);
-  const state = JSON.parse(read(`.orchestrator/${UNIT}/${name}/state.json`));
+  const state = JSON.parse(read(`.orchestrator/${UNIT}--opus/${name}/state.json`));
   assert.equal(state.branch, `${TRY_BRANCH}--opus`);
   assert.notEqual(state.ended, null);
 });
@@ -4334,8 +4348,8 @@ const VARIANT_BRANCH = `${TRY_BRANCH}--opus`;
 
 // The run that started `minutes` after the first, on `variant`: its directory's name and its path from the root.
 function runOf(minutes, variant = null) {
-  const name = runName(instantOf(minutesLater(minutes)), variant);
-  return { name, directory: `.orchestrator/${UNIT}/${name}` };
+  const name = instantOf(minutesLater(minutes));
+  return { name, directory: `.orchestrator/${ownDirectoryName(UNIT, variant)}/${name}` };
 }
 
 // A project on `branch` with `files` written, and a run of `args` that stopped, its calls answered from 1 with what
@@ -4722,7 +4736,7 @@ function filesUnder(base, directory) {
 test('a resume runs in a directory of its own, numbering on, and leaves the stopped run be', (testContext) => {
   const context = stoppedRun(testContext, NO_OUTCOME(), { branch: VARIANT_BRANCH });
   const { answer, base, stopped } = context;
-  assert.equal(stopped.name, `${STARTED_AT}--opus`);
+  assert.equal(stopped.directory, `.orchestrator/${UNIT}--opus/${STARTED_AT}`);
   const before = filesUnder(base, stopped.directory);
   answer(4, claudePrinted('No block again.'));
   answer(5, claudePrinted(responseOf(DONE)));
@@ -4732,7 +4746,7 @@ test('a resume runs in a directory of its own, numbering on, and leaves the stop
 
   assert.equal(result.status, 0, result.stderr);
   const resumed = runOf(1, 'opus');
-  assert.deepEqual(readdirSync(join(base, '.orchestrator', UNIT)).sort(), [stopped.name, resumed.name]);
+  assert.deepEqual(readdirSync(join(base, '.orchestrator', `${UNIT}--opus`)).sort(), [stopped.name, resumed.name]);
   assert.deepEqual(filesOf(context, resumed), [
     '01-implementer.followed.jsonl',
     '01-implementer.response.md',
@@ -4764,6 +4778,8 @@ test('a resume resumes the latest run of the unit on the variant of the branch c
     [0, gpt],
     [-5, TRY_BRANCH],
     [0, TRY_BRANCH],
+    // Later than every run of a variant, whose resume does not take it.
+    [1, TRY_BRANCH],
   ]) {
     call += 1;
     answer(call, claudePrinted(responseOf({ ...DONE, outcome: 'needs-human', questions: ['Which?'] })));
@@ -4771,23 +4787,49 @@ test('a resume resumes the latest run of the unit on the variant of the branch c
     assert.equal(agentriteAt(minutesLater(minutes), 'orchestrate', '0029', '--definition', 'one.json').status, 3);
   }
 
-  for (const [branch, variant] of [
-    [TRY_BRANCH, null],
-    [VARIANT_BRANCH, 'opus'],
-    [gpt, 'gpt-6-1'],
+  for (const [branch, variant, minutes] of [
+    [TRY_BRANCH, null, 1],
+    [VARIANT_BRANCH, 'opus', 0],
+    [gpt, 'gpt-6-1', 0],
   ]) {
     call += 1;
     answer(call, implemented());
     onBranch(base, branch);
 
-    const result = resume(context, 1);
+    const result = resume(context, 2);
 
     assert.equal(result.status, 0, result.stderr);
     assert.equal(
       firstLine(result.stdout),
-      `Resuming the run ${runOf(0, variant).directory}/ at step 0, implementer, claude, claude-sonnet-5-5`,
+      `Resuming the run ${runOf(minutes, variant).directory}/ at step 0, implementer, claude, claude-sonnet-5-5`,
     );
   }
+});
+
+test('a resume takes a variant whose runs are only of the form of before the change as one with no run', (t) => {
+  const context = stoppedRun(t, NO_OUTCOME(), { branch: VARIANT_BRANCH });
+  const { base, stopped } = context;
+  mkdirSync(join(base, '.orchestrator', UNIT));
+  renameSync(join(base, stopped.directory), join(base, '.orchestrator', UNIT, `${stopped.name}--opus`));
+
+  const result = resume(context, 1);
+
+  assert.equal(result.status, 1, `${result.stdout}${result.stderr}`);
+  assert.equal(result.stderr, `agentrite: the unit ${UNIT} has no run on the variant opus\n`);
+});
+
+test('a run on a variant refuses a link at its own directory of .orchestrator, naming it', (testContext) => {
+  const { base, write, agentrite } = project(testContext);
+  write('one.json', JSON.stringify(ONE_STEP));
+  write('.orchestrator/.gitignore', '*\n');
+  onBranch(base, VARIANT_BRANCH);
+  const path = `.orchestrator/${UNIT}--opus`;
+  symlinkSync(temporaryDirectory(testContext, 'agentrite-outside-'), join(base, path));
+
+  const result = agentrite('orchestrate', '0029', '--definition', 'one.json');
+
+  assert.equal(result.status, 1, `${result.stdout}${result.stderr}`);
+  assert.equal(result.stderr, NOT_MADE(path, 'a symbolic link', 'directory'));
 });
 
 // R10

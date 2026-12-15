@@ -117,19 +117,19 @@ since a spec review stays there.
 - [x] Rename `statusTitle` to `ownDirectoryName` in `scripts/agentrite-orchestrate.mjs`, its import in
   `scripts/agentrite.mjs` and its uses in `tests/agentrite-orchestrate.test.mjs`, with its comment saying that it also
   names the run's directories of `.reviews` and `.orchestrator`, and change nothing else (R2)
-- [ ] In `tests/agentrite-orchestrate.test.mjs`, test `runOfDirectory`: `0081-export` gives the unit and no variant,
+- [x] In `tests/agentrite-orchestrate.test.mjs`, test `runOfDirectory`: `0081-export` gives the unit and no variant,
   `0081-export--opus` and `0081-export--gpt-6-1` the unit and the variant, and `null` for `export`, `0081-export--Opus`,
   `0081-export--` and `0081`. Test that it is the inverse of `ownDirectoryName` for both kinds of run. Replace the test
   of `runName` by one that a new run's directory is `.orchestrator/<own>/<instant>/` for a run on the unit's branch and
   on a variant's, and change the fixtures of the resume tests, around the use of `runName` in the helper that makes a
   run's directory, so that a variant's run is in `.orchestrator/<unit-directory>--<name>/` (R2)
-- [ ] In `tests/agentrite-orchestrate.test.mjs`, test that `--resume` on a variant's branch resumes the latest run of
+- [x] In `tests/agentrite-orchestrate.test.mjs`, test that `--resume` on a variant's branch resumes the latest run of
   `.orchestrator/<unit-directory>--<name>/`, also when the unit's branch has a later run, and that it refuses, as a unit
   with no run, a variant whose runs are only of the form of before the change, `<instant>--<name>` under the unit's
   directory. Test that `endReport` names `.reviews/<unit-directory>--<name>/` for a run on a variant and
   `.reviews/<unit-directory>/` for one on the unit's branch, and that the refusal of a link at `.orchestrator/<own>`
   names the variant's directory (R2, R3)
-- [ ] In `tests/agentrite-runs.test.mjs`, change the test of `isRunDirectory` so that `<instant>--opus` is no run, and
+- [x] In `tests/agentrite-runs.test.mjs`, change the test of `isRunDirectory` so that `<instant>--opus` is no run, and
   test that `readRuns` lists the runs of `.orchestrator/<unit-directory>/` without a variant and those of
   `.orchestrator/<unit-directory>--<name>/` with the variant and the unit, that the number of a unit filters both, that
   `directory` and `resumes` are under the own directory, that a directory such as `0081-export--Opus` or `export` is not
@@ -225,7 +225,7 @@ since a spec review stays there.
 Before each commit, `npx agentrite wrap` is run on the Markdown files it holds.
 
 - [x] `feature-0180 Rename statusTitle to ownDirectoryName`, the rename alone, with `npm test` passing
-- [ ] `feature-0180 Test where the orchestrator keeps a variant's runs`, the tests of
+- [x] `feature-0180 Test where the orchestrator keeps a variant's runs`, the tests of
   `tests/agentrite-orchestrate.test.mjs`
   and `tests/agentrite-runs.test.mjs`, of which those of the new behavior fail
 - [ ] `feature-0180 Keep a variant's runs in a directory of its own`, the orchestrator and `runs`, with `npm test`
