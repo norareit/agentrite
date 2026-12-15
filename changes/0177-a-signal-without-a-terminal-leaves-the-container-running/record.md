@@ -125,5 +125,11 @@ timestamp: 2026-12-14T22:05:54Z
   `cd28360d58181cc8fb3b62c601c11653ee5deaed`. Returned `S1`, `S5` and `C6`. The findings are in
   `.reviews/0177-a-signal-without-a-terminal-leaves-the-container-running/review-2026-12-15T000242Z-openai-gpt-6.2-sol.md`.
   Did not verify real Docker shutdown, terminal behavior, the forced-stop timeout or Bash 3.2.
+- 2026-12-15T00:04:28Z [Codex, openai/gpt-6] as the reviewer, reviewed the unit at
+  `ee8888000e4ecc995c3b6ebc9f0d3077ddc1cbad` for merging as a delta review from
+  `cd28360d58181cc8fb3b62c601c11653ee5deaed`. Returned `S1`, `S5` and `P2`. The findings are in
+  `.reviews/0177-a-signal-without-a-terminal-leaves-the-container-running/review-2026-12-15T000420Z-openai-gpt-6.md`.
+  The full suite reported 3226 passing tests and 38 skips. The change check passed. Did not verify live Docker or macOS
+  behavior
 
 ## Amendments
