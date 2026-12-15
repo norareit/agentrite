@@ -1297,7 +1297,7 @@ for (const [way, argumentsOf] of waysToRun) {
 
       assert.equal(result.status, status, result.stderr);
       assert.equal(result.runningAtExit, false, result.stderr);
-      const stop = ` docker stop --signal SIGTERM -t 30 ${runName(host)}`;
+      const stop = ` docker stop -t 30 --signal SIGTERM ${runName(host)}`;
       assert.ok(host.dockerCallsAsMade().at(-1).endsWith(stop), host.dockerCallsAsMade().join('\n'));
     });
   }

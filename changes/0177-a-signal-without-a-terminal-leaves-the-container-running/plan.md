@@ -76,7 +76,12 @@ container stays.
 **The documents.** In `SANDBOX.md`, after the numbered list of "Getting the work back":
 
 ```markdown
-A unit run without a terminal, as a script or another program starts it, is ended by `SIGINT`, `SIGTERM` or `SIGHUP` sent to the process group of the wrapper. When the container still runs after the signal, the wrapper stops it: the command gets `SIGTERM`, and is killed when it has not ended after 30 seconds. The wrapper waits until the container has ended and then brings the work back as above. A signal sent to the wrapper's process alone, as `kill <pid>` sends it, ends neither the command nor the container. A Docker before 23.0 sends, in place of `SIGTERM`, the stop signal that the image or the compose file names, when either names one.
+A unit run without a terminal, as a script or another program starts it, is ended by `SIGINT`, `SIGTERM` or `SIGHUP`
+sent to the process group of the wrapper. When the container still runs after the signal, the wrapper stops it: the
+command gets `SIGTERM`, and is killed when it has not ended after 30 seconds. The wrapper waits until the container has
+ended and then brings the work back as above. A signal sent to the wrapper's process alone, as `kill <pid>` sends it,
+ends neither the command nor the container. A Docker before 23.0 sends, in place of `SIGTERM`, the stop signal that the
+image or the compose file names, when either names one.
 ```
 
 At the end of "Running on the tree as it is":
