@@ -227,5 +227,10 @@ timestamp: 2026-12-14T22:05:54Z
   failed in 16 tests, the 15 stop cases and that of a Docker that refuses the stop. On `ec038935`, with a clean tree,
   `npm test` passes with 3227 tests and 38 skipped, and `bash -n container/sandbox.sh` and `npm run check-changes` pass.
   No review has seen these changes. The status stays `in-progress`
+- 2026-12-15T00:52:51Z [OpenCode, openai/gpt-6.3-astra] as the reviewer, reviewed the unit at `d0eda91c` for merging as
+  a delta review from `0b9175ca`. Returned `P4` and `C7`. The findings are in
+  `.reviews/0177-a-signal-without-a-terminal-leaves-the-container-running/`, file
+  `review-2026-12-15T005149Z-openai-gpt-6.3-astra.md`. Reproduced the 16 failures at `d81b0745`. Could not verify live
+  Docker signal delivery, the 30-second timeout or real-container recovery.
 
 ## Amendments
