@@ -98,5 +98,12 @@ timestamp: 2026-12-15T17:28:38Z
   `.reviews/0180-a-run-sees-only-its-own-reviews-and-runs/review-2026-12-15T214957Z-anthropic-claude-fable-5-2.md`. Did
   not verify the tests that need Docker, the end-to-end test of R8 among them, since the sandbox has none, nor the
   changed shell scripts with `shellcheck`, which is not installed here
+- 2026-12-15T21:51:28Z [Claude Code, anthropic/claude-sonnet-5-5] as the review-merger, merged the reviews of the unit
+  at `a9428058f1acd2b1f3b834d128491db99dd7510e` into one. Returned `S1`, `S2`, `S3`, `S4`, `P1`, `P2`, `C1`, `C2`, `C3`,
+  `C4`, `C5`, `C6`, `C7` and `C8`. Blocking findings: `S1`, `S2`, `S3`, `C1`, `C2`, `C3`, `C5`. The merged review is
+  `.reviews/0180-a-run-sees-only-its-own-reviews-and-runs/merged-2026-12-15T215127Z-anthropic-claude-sonnet-5-5.md`, of
+  the source reviews `review-2026-12-15T214445Z-openai-gpt-6.2-sol.md`,
+  `review-2026-12-15T214501Z-openai-gpt-6.3-astra.md` and `review-2026-12-15T214957Z-anthropic-claude-fable-5-2.md`.
+  None was left out
 
 ## Amendments
