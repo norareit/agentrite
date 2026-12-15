@@ -1297,21 +1297,23 @@ for (const [way, argumentsOf] of waysToRun) {
 
       assert.equal(result.status, status, result.stderr);
       assert.equal(result.runningAtExit, false, result.stderr);
-      const stop = ` docker stop -t 30 --signal SIGTERM ${runName(host)}`;
+      const stop = ` docker stop --signal SIGTERM -t 30 ${runName(host)}`;
       assert.ok(host.dockerCallsAsMade().at(-1).endsWith(stop), host.dockerCallsAsMade().join('\n'));
     });
   }
 }
 
-test('the wrapper stops the container with a Docker whose stop takes no signal', async (testContext) => {
+test('the wrapper keeps the clone and says so when a Docker before 23.0 refuses the stop', async (testContext) => {
   const host = setUp(testContext);
   writeFileSync(host.oldDocker, '');
 
   const result = await signalled(testContext, host, [branch, 'echo', 'hi'], 'SIGINT');
 
   assert.equal(result.status, 130, result.stderr);
-  assert.equal(result.runningAtExit, false, result.stderr);
-  assert.ok(host.dockerCallsAsMade().at(-1).endsWith(` docker stop -t 30 ${runName(host)}`), result.stderr);
+  assert.equal(result.runningAtExit, true, result.stderr);
+  assert.equal(stopCalls(host).length, 1);
+  assert.match(result.stderr, /still running, so nothing was fetched/);
+  assert.equal(existsSync(host.clone), true);
 });
 
 // A signal that arrives before `docker compose run` is there to get it. A DEBUG trap of bash, set in the wrapper alone,

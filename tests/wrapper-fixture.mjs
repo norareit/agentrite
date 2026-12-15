@@ -496,9 +496,8 @@ setTimeout(() => process.exit(0), 20000);
 //   its status. When the file `outlivedRun` is there, the `run` then stays, as `outlivedRunScript` says, for a signal
 //   that ends it and leaves its container running, a `SIGTERM` with the status the file holds when it holds one. A
 //   `stop` is recorded, runs the file `stopScript` with `bash` when that is there, which stands for what the command
-//   does before it ends, and then removes `runningContainer`. A `stop --help` is answered without recording it, and
-//   names `--signal`. When the file `oldDocker` is there, which stands for a Docker before 23.0, it does not, and a
-//   `stop` with `--signal` fails and leaves the container running
+//   does before it ends, and then removes `runningContainer`. When the file `oldDocker` is there, which stands for a
+//   Docker before 23.0, a `stop` with `--signal` fails and leaves the container running
 //
 //   `dockerCalls` gives `<run>` in place of what sets apart the name of one run in place from that of another, and
 //   `dockerCallsAsMade` gives the calls as they were made
@@ -547,11 +546,6 @@ fi
 if [ "$1" = "ps" ]; then
   if [ -f "${psFails}" ]; then echo "Cannot connect to the Docker daemon" >&2; exit 1; fi
   [ ! -f "${runningContainer}" ] || cat "${runningContainer}"
-  exit 0
-fi
-if [ "$1 $2" = "stop --help" ]; then
-  echo "  -t, --time int   Seconds to wait before killing the container"
-  [ -f "${oldDocker}" ] || echo "  -s, --signal string   Signal to send to the container"
   exit 0
 fi
 ${configAnswer(projectBuildArgs, projectEnvironment)}
