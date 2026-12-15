@@ -129,5 +129,6 @@ timestamp: 2026-12-15T17:28:38Z
   `npm run check-changes` passes, and the plan's `grep` finds nothing. The tests that need Docker have still not run,
   the end-to-end test of R8 among them, and the changed shell scripts have not been run through `shellcheck`, which is
   not installed here
+- 2026-12-15T22:31:11Z [human] decided the proposed decline of `S4`: declined
 
 ## Amendments
