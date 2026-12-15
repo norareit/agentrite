@@ -62,8 +62,8 @@ a branch is cut: `defaultBranch` of the `agentrite.json` in the working tree of 
 - R4: When the reader of `agentrite.json` refuses the file, a run that would make a new clone starts no container and
   says why, with the reader's message, as a run that cuts a branch says it. A run that resumes a clone reads no
   `defaultBranch` to make its clone, and
-  `--in-place`, `--workdir` and `--connect` read none. A run that cuts a branch reads it to cut the branch as before
-  the fix, also when it then resumes a clone that an earlier run left
+  `--in-place`, `--workdir` and `--connect` read none. A run that cuts a branch from the default branch reads it to cut
+  the branch as before the fix, also when it then resumes a clone that an earlier run left
 - R5: When the host has a local default branch, the change check inside a new clone finds its base by
   `origin/<default branch>`, as before the fix
 - R6: The work is brought back as before the fix: the clone's branch is fetched into the host's branch, or to
@@ -100,8 +100,9 @@ a branch is cut: `defaultBranch` of the `agentrite.json` in the working tree of 
   nothing. Before the fix it found the base when the host had a branch of the name the file gives. It is recovered by
   committing the right `defaultBranch` on the branch
 - Limitation: when the fetch of the default branch fails after the branch is cloned, the clone stays at its path
-  without `origin/<default branch>`, and the next run resumes it as it is, where the change check refuses for want of
-  a base. Discarding the clone, as "Where things are kept on the host" of `SANDBOX.md` says, gives a new one
+  without `origin/<default branch>`, and the next run resumes it as it is, without its dependencies installed, since a
+  resumed clone is not installed, and without `origin/<default branch>`, so that its work fails. Discarding the clone,
+  as "Where things are kept on the host" of `SANDBOX.md` says, gives a new one
 - A clone that an earlier run left, made before the fix, is resumed as it is, with every branch it held. Discarding it,
   as "Where things are kept on the host" of `SANDBOX.md` says, gives a clone by the new rule
 

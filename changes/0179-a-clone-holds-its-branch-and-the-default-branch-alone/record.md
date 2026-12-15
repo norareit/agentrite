@@ -31,5 +31,9 @@ timestamp: 2026-12-15T17:17:49Z
   `41e4014e31fd2d3e120681927322cb375c5909f2` as a delta from `1c0e96d8fcf14e80e0cda7d1d51a226cc5c87ceb`. Findings F6 and
   F7 are in
   .reviews/0179-a-clone-holds-its-branch-and-the-default-branch-alone/spec-review-2026-12-15T174614Z-gpt-6.3-astra.md
+- 2026-12-15T17:48:02Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, revised `spec.md` on the human's
+  decisions on the spec review of 2026-12-15T174614Z. F6 fixed: R4 says that a run reads `defaultBranch` when it cuts a
+  branch from the default branch, since a variant's branch is cut from the unit's. F7 fixed: the limitation on a failed
+  fetch says the resumed clone lacks its dependencies too, so its work fails before the change check reaches the base
 
 ## Amendments
