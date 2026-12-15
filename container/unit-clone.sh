@@ -8,10 +8,10 @@
 # It runs git, and node once, for the default branch, when a branch is cut.
 #
 # The clone is the agent's to write, its .git included, so nothing here runs git in
-# it but as it is made: git run in a repository runs what that repository's configuration
-# and hooks say, and before any container has written the clone they are those git wrote.
-# After that the clone is only ever the source of a fetch, which runs nothing of
-# its own, and its tree is compared from the host's repository.
+# it but once, as it is made: git run in a repository runs what that repository's
+# configuration and hooks say, and before any container has written the clone they are
+# those git wrote. After that the clone is only ever the source of a fetch, which runs
+# nothing of its own, and its tree is compared from the host's repository.
 
 # Cuts the branch of a unit that the default branch holds and that has none, and prints
 # its name. The unit is given by its digits, and is the one directory of changes/ on the
@@ -285,14 +285,12 @@ refuse_unlanded() {
 # Makes the clone of the branch, or says that one is still there and is resumed as it
 # is. A new clone holds its branch and the host's local default branch, as
 # origin/<default branch>, and no other branch, no tag and no object that only something
-# else reaches. It is made by hand and not by git clone: fetching from the path uses the
-# pack protocol, which sends what the refs it is asked for reach, where a clone from a
-# path copies the host's whole object store, hard links included, which the agent could
-# rewrite. The fetches name no origin/HEAD either, a ref that stands in the way of a
-# branch named HEAD/<x> and that git clone creates before anything can be done about
-# it. Without a local default branch the clone holds its branch alone. A step of the
-# branch that fails removes the clone, so that no later run resumes half of one. A failed
-# fetch of the default branch leaves the clone at its path, which is said.
+# else reaches. --no-local makes git use the pack protocol, which sends what the refs it
+# is asked for reach, where a clone from a path copies the host's whole object store, and
+# so no hard link is made either: a hard-linked object is one file in both repositories,
+# which the agent could rewrite. A single clone cannot take the default branch as well,
+# so it is fetched in a call of its own. Without a local default branch the clone holds
+# its branch alone, and a failed fetch leaves the clone at its path, which is said.
 prepare_clone() {
   local root="$1" branch="$2" clone="$3" default_branch="$4"
   if ! clone_is_new "$clone"; then
@@ -300,10 +298,10 @@ prepare_clone() {
     return 0
   fi
   mkdir -p "$(dirname "$clone")"
-  if ! fetch_branch_into_new_clone "$root" "$branch" "$clone"; then
-    rm -rf "$clone"
-    return 1
-  fi
+  # The remote is named origin whatever clone.defaultRemoteName says, and origin/HEAD is
+  # deleted: a ref of that name would stand in the way of a default branch named HEAD/<x>.
+  git clone --quiet --no-local --single-branch --no-tags --origin origin --branch "$branch" -- "$root" "$clone"
+  git -C "$clone" remote set-head origin --delete >/dev/null 2>&1 || true
   [ "$default_branch" != "$branch" ] || return 0
   git -C "$root" show-ref --verify --quiet "refs/heads/$default_branch" || return 0
   if ! git -C "$clone" fetch --quiet --no-tags origin \
@@ -313,16 +311,6 @@ prepare_clone() {
     echo "of SANDBOX.md says, and run the same command again." >&2
     return 1
   fi
-}
-
-# Makes the repository at the path with the branch checked out at the commit the host's
-# branch is at, as origin/<branch> and as a local branch that follows it, and no tag.
-fetch_branch_into_new_clone() {
-  local root="$1" branch="$2" clone="$3"
-  git init --quiet -- "$clone" &&
-    git -C "$clone" remote add --no-tags -t "$branch" origin "$root" &&
-    git -C "$clone" fetch --quiet --no-tags origin "+refs/heads/$branch:refs/remotes/origin/$branch" &&
-    git -C "$clone" checkout --quiet --track -b "$branch" "origin/$branch"
 }
 
 # Moves the host's branch to sandbox/<branch> when that is a fast-forward, and removes

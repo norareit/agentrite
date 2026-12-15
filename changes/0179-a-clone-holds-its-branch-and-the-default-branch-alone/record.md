@@ -158,5 +158,15 @@ timestamp: 2026-12-15T17:17:49Z
   finding S2 of round 2, and that brought in S3, S4, S5 and C7. Checked with git 2.47.3 and 2.53.0: only the older one
   refuses, and only when the run's branch is under `HEAD/` and checked out on the host. The correction lets the work go
   back to `git clone`
+- 2026-12-15T18:47:16Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, on the human's instruction, went
+  back to the `git clone --no-local --single-branch --no-tags --origin origin` of `fb68848e` in
+  `container/unit-clone.sh` and dropped the hand-built clone, since the spec now records a branch named `HEAD` or under
+  `HEAD/` as outside the supported usage. `S2` of round 2 no longer blocks, and `S3`, `S4`, `S5`, `C7` and `C8` of round
+  3 go with the clone they were about. Removed the test of a run on a branch under `HEAD/`
+- 2026-12-15T18:47:16Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, accepted by the definition of the
+  orchestrator, and not as a decision of the human, `P1`, `P3` and `P4`: `plan.md` now describes the clone as built,
+  says the R4 test covers a file of `bell`, `modelServer` and `harnesses` alone, and leaves the `shellcheck` box open
+  since it was not run. `C2` of round 2 stays fixed: `assertCloneHolds` allows an `origin/HEAD` whose symref is one of
+  the two branches. On the final tree `npm test` reported 3235 passed and 0 failed
 
 ## Amendments

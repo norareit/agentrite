@@ -2,15 +2,16 @@
 
 ## Approach
 
-`prepare_clone` in `container/unit-clone.sh` makes a new clone with git calls that all run before any container has
-written the clone. As built, the clone of the branch is made by hand and not by `git clone`, because `git clone` creates
-`origin/HEAD`, which fails for a branch under `HEAD/` before it can be deleted:
+`prepare_clone` in `container/unit-clone.sh` makes a new clone in git calls that all run before any container has
+written the clone:
 
-1. `git init`, `git remote add --no-tags -t <branch> origin <root>`, a `git fetch --no-tags` of the branch into
-   `origin/<branch>` and `git checkout --track -b <branch> origin/<branch>`. A fetch from a path uses the pack
-   protocol instead of copying the host's object store, so the pack holds only what the branch reaches, and
-   `--no-tags` takes no tag and sets `remote.origin.tagOpt` to `--no-tags`. No hard link is made, and the existing test
-   that the clone shares no inode with the host still guards it. A step that fails removes the clone
+1. `git clone --quiet --no-local --single-branch --no-tags --origin origin --branch "$branch" -- "$root" "$clone"`.
+   `--no-local` makes git use the pack protocol instead of copying the host's object store, so the pack holds only what
+   the branch reaches. `--single-branch` takes `origin/<branch>` alone, `--no-tags` takes no tag and sets
+   `remote.origin.tagOpt` to `--no-tags`, and `--origin origin` names the remote whatever `clone.defaultRemoteName`
+   says. `--no-hardlinks` is dropped: with `--no-local` there is no object store to link, and the existing test that
+   the clone shares no inode with the host still guards it. `git remote set-head origin --delete` then removes the
+   `origin/HEAD` that the clone made, so that it cannot stand in the way of the default branch's fetch
 2. When the host has a local branch `refs/heads/<default branch>` and the default branch is not the run's branch,
    `git -C "$clone" fetch --quiet --no-tags origin "+refs/heads/<default>:refs/remotes/origin/<default>"`. The fetch
    goes over the same protocol, so it brings only what the default branch reaches. When the host has no such branch,
@@ -21,14 +22,13 @@ written the clone. As built, the clone of the branch is made by hand and not by 
 
 Checked on git 2.47.3 in a throwaway repository with a tag, a branch `f1--opus` with a commit of its own and a branch
 `other` checked out: the clone held `refs/heads/f1--x`, `refs/remotes/origin/f1--x` and `refs/remotes/origin/master`,
-no `origin/HEAD`, and only the objects `git rev-list --objects` reaches from them. Giving the second refspec to
-`git clone --single-branch` by `--config remote.origin.fetch=...` fails with "couldn't find remote ref", so the two
-calls stay apart.
+and only the objects `git rev-list --objects` reaches from them. Giving the second refspec to `git clone
+--single-branch` by `--config remote.origin.fetch=...` fails with "couldn't find remote ref", so the two calls stay
+apart. A branch named `HEAD` or under `HEAD/` is outside the supported usage, as the spec records.
 
-The calls that make the clone and the fetch are the git commands that `unit-clone.sh` runs inside the clone. It is run
-before any container has
-written the clone, so the clone's configuration and hooks are those `git clone` wrote, and the comment at the head of
-the file says so in place of saying that nothing runs git in the clone.
+The git commands that `unit-clone.sh` runs inside the clone are the `set-head` and the fetch. They run before any
+container has written the clone, so the clone's configuration and hooks are those `git clone` wrote, and the comment at
+the head of the file says so in place of saying that nothing runs git in the clone.
 
 The wrapper, `container/sandbox.sh`, reads the default branch for a new clone in the block that already refuses a
 second run and an unlanded `sandbox/<branch>` before the build (around the `refuse_unlanded` call). When
@@ -77,9 +77,11 @@ they are (R6). The existing landing tests cover R6 and run unchanged.
 - [x] In `tests/sandbox-unit-run.test.mjs`, add a test that a unit run of `${branch}` in a repository whose `master` is
   renamed to `main`, while `agentrite.json` still names `master`, exits 0 and its clone holds
   `refs/heads/${branch}` and `refs/remotes/origin/${branch}` alone, reported from inside the clone as above (R3)
-- [x] In `tests/sandbox-unit-run.test.mjs`, add a test, on `setUpWithBuildDue`, for each of no `agentrite.json` and an
-  `agentrite.json` that is not valid: a run of `${branch}`, whose branch exists, exits 1, its standard error holds the
-  reader's message and `sandbox.sh: so no clone is made for 'task-0026-doc'.`, `dockerCalls()` and `npmCalls()` are
+- [x] In `tests/sandbox-unit-run.test.mjs`, add a test, on `setUpWithBuildDue`, for an `agentrite.json` that holds
+  `bell`, `modelServer` and `harnesses` alone, since the start refuses a missing or invalid file with its own message
+  before the reader of `defaultBranch` runs: a run of `${branch}`, whose branch exists, exits 1, its standard error
+  holds the reader's message and `sandbox.sh: so no clone is made for 'task-0026-doc'.`, `dockerCalls()` and
+  `npmCalls()` are
   empty, and the state directory does not exist (R4)
 - [x] In `tests/sandbox-unit-run.test.mjs`, change the R7 test "a run that cuts no branch makes the calls it makes with
   a
@@ -117,22 +119,21 @@ they are (R6). The existing landing tests cover R6 and run unchanged.
   `--in-place` and `--workdir` read only the three, and `--connect` none (R4, R7)
 - [x] Run `npx agentrite wrap` on `SANDBOX.md` and on the unit's Markdown files
 - [x] Commit the fix and the documentation (second commit point)
-- [x] Added in the work: the R4 test covers a file that lacks `defaultBranch` alone, since the start refuses a missing
-  or
-  invalid file with its own message before the reader of `defaultBranch` runs; the clone-independence test compares
-  the inodes of the whole object store, as the pack protocol writes no loose object; `tests/sandbox-dev.test.mjs`
-  writes a valid whole `agentrite.json` for the unit runs of the shim that make a new clone
+- [x] Added in the work: the clone-independence test compares the inodes of the whole object store, as the pack
+  protocol writes no loose object; `tests/sandbox-dev.test.mjs` writes a valid whole `agentrite.json` for the unit runs
+  of the shim that make a new clone
 - [x] Added after the review: the clone names its remote `origin` and deletes `origin/HEAD`; tests of a renamed default
   remote, of a default branch named under `HEAD/`, of a run on the default branch itself and of a failed fetch; the
-  shared helpers `reportClone` and `assertCloneHolds` in `tests/wrapper-fixture.mjs`; `SETUP.md` and `SANDBOX.md`
-  entries
+  shared helpers `reportClone` and `assertCloneHolds` in `tests/wrapper-fixture.mjs`, which allow an `origin/HEAD` that
+  points to one of the two branches; `SETUP.md` and `SANDBOX.md` entries
 
 ## Verification
 
 - [x] `node --test tests/sandbox-unit-run.test.mjs tests/sandbox-only.test.mjs` passes
 - [x] `npm test` passes
 - [x] `npm run check-changes` passes
-- [x] `shellcheck container/unit-clone.sh container/sandbox.sh` reports nothing new, where shellcheck is installed
+- [ ] `shellcheck container/unit-clone.sh container/sandbox.sh` reports nothing new, where shellcheck is installed. It
+  is not installed in the sandbox, and was not run
 
 ## Commit Points
 
