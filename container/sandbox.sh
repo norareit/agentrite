@@ -1491,15 +1491,15 @@ if [ "$new_clone" -eq 1 ] && [ -f "$clone/package-lock.json" ]; then
   set -- /usr/local/bin/install-dependencies.sh "$@"
 fi
 work_mounts=(--volume "$clone:/work")
-# The list's mount point in the clone, when this run makes it.
-made_list=""
 if [ -n "$own" ]; then
   for directory in ".reviews/$own" ".orchestrator/$own"; do
     make_mount_point "$clone" "$directory" directory "mounts a directory of the run's"
     work_mounts+=(--volume "$root/$directory:/work/$directory")
   done
+  # The host's .gitignore is outside the run's own directory, so git in the container
+  # reads one of the clone's, also before the orchestrator has run there.
+  ignore_all "$clone/.orchestrator/.gitignore"
   if [ -f "$root/$accepted_list" ]; then
-    [ -e "$clone/$accepted_list" ] || made_list="$clone/$accepted_list"
     make_mount_point "$clone" "$accepted_list" file "mounts the list of accepted risks"
     work_mounts+=(--volume "$root/$accepted_list:/work/$accepted_list:ro")
   fi
@@ -1526,10 +1526,14 @@ if [ "$running" -eq 2 ]; then
 fi
 
 # The empty mount point of the list is taken out, so that a branch that does not ignore
-# .reviews has no file of the wrapper's that would keep the clone.
-if [ -n "$made_list" ] && [ -d "$clone/.reviews" ] && [ ! -L "$clone/.reviews" ] &&
-  [ -f "$made_list" ] && [ ! -L "$made_list" ] && [ ! -s "$made_list" ]; then
-  rm -f -- "$made_list"
+# .reviews has no file of the wrapper's that would keep the clone. An earlier run that
+# left before this, as one the developer detached from, may have made it, so it is known
+# by what it is: empty, and not committed by the branch.
+mount_point="$clone/$accepted_list"
+if [ -n "$own" ] && [ ! -L "$clone/.reviews" ] && [ -d "$clone/.reviews" ] &&
+  [ ! -L "$mount_point" ] && [ -f "$mount_point" ] && [ ! -s "$mount_point" ] &&
+  ! git -C "$root" cat-file -e "refs/heads/$branch:$accepted_list" 2>/dev/null; then
+  rm -f -- "$mount_point"
 fi
 
 if ! land_clone "$root" "$branch" "$clone" && [ "$status" -eq 0 ]; then
