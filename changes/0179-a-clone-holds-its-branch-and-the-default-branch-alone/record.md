@@ -1,6 +1,6 @@
 ---
 kind: bug
-status: in-progress
+status: implemented
 timestamp: 2026-12-15T17:17:49Z
 ---
 
@@ -286,5 +286,7 @@ timestamp: 2026-12-15T17:17:49Z
   no findings. Blocking findings: none. The review is in
   .reviews/0179-a-clone-holds-its-branch-and-the-default-branch-alone/review-2026-12-15T204559Z-openai-gpt-6.3-astra.md.
   Could not verify the Docker cases, Git 2.53.0 or ShellCheck.
+- 2026-12-15T21:06:34Z [human] set the unit to implemented, on the review at `bcca3df87fc9ffdd39445a9d20c9050282813dca`.
+  The status is `implemented`
 
 ## Amendments
