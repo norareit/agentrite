@@ -28,8 +28,8 @@ The task adds three files to this directory:
 * `score-reviewers.mjs`, the script that collects `results.json` on the host and writes the tables from it. It starts
   from the one that made the earlier overviews, `.reviews/score-reviewers.mjs`
 
-Every unit that ran in the orchestrator with more than one reviewer is in it, from 0138 up to and with 0171, and none
-after.
+The three files hold every unit that ran in the orchestrator with more than one reviewer, from 0138 up to and with
+0171. The results of later units are logged under `## Log`.
 
 What `results.md` says of its numbers:
 
@@ -53,8 +53,8 @@ Decided in writing the record:
   telemetry
 * The script has no unit tests, an exception to the standards: it reads past runs once and ships to nobody. It is
   checked by the figures of 0171 above and by making `results.md` again from `results.json` without a difference
-* The results end at 0171. A later comparison, as of Sol on three harnesses at once, is a unit of its own that may use
-  this script, so that this one can be finished and frozen
+* The unit stays open as the log of the comparison of the reviewers, on the human's decision: the results of each later
+  set are logged under `## Log` as they come, and not in a unit of their own
 * No finding of the security reviewer is read or counted, and no text of any finding is copied, only its id
 
 ## Beyond the request
@@ -97,5 +97,27 @@ Decided in writing the record:
 - 2026-12-14T00:40:17Z [Claude Code, anthropic/claude-opus-5-5] as the implementer, noted a limit for a later use of the
   script: it ties a review to a step by harness and time, so it cannot tell apart two reviewers of one harness in the
   same round, which no round up to 0171 has
+- 2026-12-15T01:43:35Z [Claude Code, anthropic/claude-opus-5-5] as the implementer, on the human's decision, keeps the
+  unit open as the log of the comparison of the reviewers, so that the results of later sets are logged here rather than
+  in units of their own. The decision replaces the line that ended the results at 0171, which was the specifier's choice
+- 2026-12-15T01:43:35Z [Claude Code, anthropic/claude-opus-5-5] as the implementer, logged the results of set G, Sol at
+  high effort on OpenCode, Codex and Junie beside Astra at high effort on OpenCode, over 10 units, 37 rounds and 82
+  blocking findings: 0175 and 0177 of this repository, 0022 to 0025 of `harness-telemetry`, 0010 of `agentrite-herdr`,
+  0002 and 0004 of `kurk-club` and 0001 of `agentrite-variants`. Blocking found, found by no other and cost: Sol on
+  OpenCode 52, 10, $12.05; Astra on OpenCode 52, 8, $46.49; Sol on Codex 49, 4, $18.17; Sol on Junie 47, 3, $12.30.
+  Score per round, without waiting: Astra 5.84, Sol on OpenCode 5.30, Sol on Codex 4.86, Sol on Junie 4.73. Astra found
+  5 of its 8 alone in 0022; over the other 9 units Sol on OpenCode led. Of the 82, a pair of Sol on OpenCode with Sol on
+  Codex found 69, with Astra 68, with Sol on Junie 66, and all four 82. The rounds waited about 14 minutes in all on
+  Codex, 9 on Junie, 1 on Sol on OpenCode and none on Astra. Counted by the script in `.reviews`, which tells two
+  reviewers of one harness apart where this unit's script does not, and totalled by `.reviews/total-reviewers.py`. Costs
+  are list prices from `harness-usage units`, without $0.91 of single reviews outside the rounds. The four blocking
+  findings of 0010 that the human set aside as outside ordinary use count as valid. Without them, Sol on Junie and Sol
+  on Codex change places, at 4.57 and 4.54 per round, Astra stays first at 5.76 and Sol on OpenCode second at 5.06, and
+  the blocking found are Astra 51, Sol on OpenCode 50, Sol on Codex 46 and Sol on Junie 45
+- 2026-12-15T01:43:35Z [Claude Code, anthropic/claude-opus-5-5] as the implementer, noted the change of the set on the
+  human's decision, from 2026-12-15 in the six projects with a definition of their own: Sol and Astra on OpenCode beside
+  Fable at high effort on Claude Code, as set H. Codex goes as the costliest and slowest Sol. Junie goes so that the
+  human's JetBrains credits are spared for trying other implementers in `agentrite-variants`. Set H tests Astra and
+  Fable side by side
 
 ## Amendments
