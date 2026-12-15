@@ -107,7 +107,7 @@ import {
   OWN_ERROR_MESSAGE,
   signalMessage,
   startedMessage,
-  statusTitle,
+  ownDirectoryName,
   terminalTitle,
   endReport,
   exitStatus,
@@ -3390,7 +3390,7 @@ async function runPrepared(root, prepared, { skipPermissions, follow, prompt: wo
   const records = recordDirectory(process.env, homedir());
   const record = join(records, recordName(realpathSync(resolve(root, runDirectory))));
   const output = (follow ? framedOutput : plainOutput)((text) => process.stdout.write(text));
-  const title = statusTitle(directory, variantOf(branch));
+  const title = ownDirectoryName(directory, variantOf(branch));
   const terminal = process.stdout.isTTY === true;
   // Written past `output`, whose frames follow what was written last. A write to a terminal is synchronous, so a
   // report written just before the command ends is not lost.

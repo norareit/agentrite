@@ -114,7 +114,7 @@ since a spec review stays there.
 
 ## Tasks
 
-- [ ] Rename `statusTitle` to `ownDirectoryName` in `scripts/agentrite-orchestrate.mjs`, its import in
+- [x] Rename `statusTitle` to `ownDirectoryName` in `scripts/agentrite-orchestrate.mjs`, its import in
   `scripts/agentrite.mjs` and its uses in `tests/agentrite-orchestrate.test.mjs`, with its comment saying that it also
   names the run's directories of `.reviews` and `.orchestrator`, and change nothing else (R2)
 - [ ] In `tests/agentrite-orchestrate.test.mjs`, test `runOfDirectory`: `0081-export` gives the unit and no variant,
@@ -224,7 +224,7 @@ since a spec review stays there.
 
 Before each commit, `npx agentrite wrap` is run on the Markdown files it holds.
 
-- [ ] `feature-0180 Rename statusTitle to ownDirectoryName`, the rename alone, with `npm test` passing
+- [x] `feature-0180 Rename statusTitle to ownDirectoryName`, the rename alone, with `npm test` passing
 - [ ] `feature-0180 Test where the orchestrator keeps a variant's runs`, the tests of
   `tests/agentrite-orchestrate.test.mjs`
   and `tests/agentrite-runs.test.mjs`, of which those of the new behavior fail

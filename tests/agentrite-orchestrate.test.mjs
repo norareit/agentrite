@@ -60,7 +60,7 @@ import {
   stepFileName,
   stepHead,
   startedMessage,
-  statusTitle,
+  ownDirectoryName,
   terminalTitle,
   stepLine,
   timedItems,
@@ -5942,13 +5942,13 @@ test('the message of a step that starts is the line before it without ": started
 });
 
 test('the title of a report is the unit directory, followed by -- and the variant of a run with one', () => {
-  assert.equal(statusTitle('0081-export', 'opus'), '0081-export--opus');
-  assert.equal(statusTitle('0081-export', null), '0081-export');
+  assert.equal(ownDirectoryName('0081-export', 'opus'), '0081-export--opus');
+  assert.equal(ownDirectoryName('0081-export', null), '0081-export');
 });
 
 test('the title of the terminal is the title of a report, followed by · and the role of the step', () => {
-  assert.equal(terminalTitle(statusTitle('0081-export', 'opus'), 'reviewer'), '0081-export--opus · reviewer');
-  assert.equal(terminalTitle(statusTitle('0081-export', null), 'planner'), '0081-export · planner');
+  assert.equal(terminalTitle(ownDirectoryName('0081-export', 'opus'), 'reviewer'), '0081-export--opus · reviewer');
+  assert.equal(terminalTitle(ownDirectoryName('0081-export', null), 'planner'), '0081-export · planner');
 });
 
 test('a followed message and call are printed with their control characters written out, and kept in the file', () => {

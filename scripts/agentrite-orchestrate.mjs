@@ -757,13 +757,14 @@ export function runName(instant, variant) {
 }
 
 /**
- * The title a run's reports give: the unit's directory, and for a run on a variant `--` and the variant.
+ * The name that is both the title of a run's reports and the name of its directories in `.reviews` and
+ * `.orchestrator`: the unit's directory, and for a run on a variant `--` and the variant.
  *
  * @param {string} directory
  * @param {string | null} variant
  * @returns {string}
  */
-export function statusTitle(directory, variant) {
+export function ownDirectoryName(directory, variant) {
   return variant === null ? directory : `${directory}--${variant}`;
 }
 
