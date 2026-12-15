@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: draft
+status: approved
 timestamp: 2026-12-15T17:28:38Z
 ---
 
@@ -46,5 +46,6 @@ timestamp: 2026-12-15T17:28:38Z
   2026-12-15T18:07:54Z. F5 fixed: BTR1 no longer says that moving a run's directory by hand recovers it, since the
   orchestrator keeps the record a resume needs by the path of the run's directory, and names starting the runs again as
   the recovery. BTR1 stays left out, under its number
+- 2026-12-15T18:09:41Z [human] approved the spec. The status is `approved`
 
 ## Amendments
