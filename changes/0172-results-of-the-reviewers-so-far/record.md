@@ -119,5 +119,9 @@ Decided in writing the record:
   Fable at high effort on Claude Code, as set H. Codex goes as the costliest and slowest Sol. Junie goes so that the
   human's JetBrains credits are spared for trying other implementers in `agentrite-variants`. Set H tests Astra and
   Fable side by side
+- 2026-12-15T01:44:59Z [Claude Code, anthropic/claude-opus-5-5] as the implementer, on the human's decision, moves the
+  unit to `master`: its branch is merged there, and its later entries and results are made on `master`, as an exception
+  to the rule of `process.md` that the work after the approval is done on the unit's branch. The unit stays open for a
+  long time while other units of this repository are built, and its log is kept where they all start from
 
 ## Amendments
