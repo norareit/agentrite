@@ -1,6 +1,6 @@
 ---
 kind: bug
-status: approved
+status: in-progress
 timestamp: 2026-12-15T17:17:49Z
 ---
 
@@ -41,5 +41,7 @@ timestamp: 2026-12-15T17:17:49Z
   fetched into it before any container, checked on git 2.47.3 in a throwaway repository; a single `git clone` with a
   second refspec fails, so the two calls stay apart. The R7 test of units 0058, 0097 and 0104 changes, since a run that
   makes a new clone now reads `defaultBranch`
+- 2026-12-15T17:52:06Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, began the work. The status is
+  `in-progress`
 
 ## Amendments

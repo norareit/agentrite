@@ -642,8 +642,10 @@ test(
   },
 );
 
-// R7: the runs that cut no branch read nothing of the file but bell, modelServer and harnesses, which units 0058,
-// 0097 and 0104 have every start read, and --connect, which starts nothing, reads nothing of it.
+// R7: the runs that cut no branch and make no clone read nothing of the file but bell, modelServer and harnesses,
+// which units 0058, 0097 and 0104 have every start read, and --connect, which starts nothing, reads nothing of it. A
+// unit run that makes a clone reads defaultBranch too, by unit 0179, so these unit runs resume a clone that an
+// earlier run left.
 for (const [what, settings, forms] of [
   [
     'an agentrite.json of bell, modelServer and harnesses alone',
@@ -653,7 +655,7 @@ for (const [what, settings, forms] of [
   ['no agentrite.json', null, ['connect']],
   ['an agentrite.json that is not valid', 'not json', ['connect']],
 ]) {
-  test(`a run that cuts no branch makes the calls it makes with a valid file, with ${what}`, (testContext) => {
+  test(`a run that cuts no branch and makes no clone makes the calls it makes with a valid file, with ${what}`, (testContext) => {
     const withFile = setUp(testContext);
     const without = setUp(testContext);
     if (settings === null) rmSync(join(without.root, 'agentrite.json'));
@@ -670,6 +672,12 @@ for (const [what, settings, forms] of [
       const results = [withFile, without].map((host) => {
         const connects = args[0] === '--connect';
         if (connects) markRunning(host);
+        // The run before it landed and removed its clone, so an earlier run's clone is made again.
+        if (form === 'unit') {
+          execFileSync('git', ['clone', '--quiet', '--branch', branch, host.root, host.clone], {
+            env: { HOME: host.home, PATH: process.env.PATH },
+          });
+        }
         const before = host.dockerCalls().length;
         const result = host.run(args.map((arg) => (typeof arg === 'function' ? arg(host) : arg)));
         if (connects) rmSync(host.runningContainer);
@@ -2389,4 +2397,95 @@ test('a unit run mounts the trace of the log directory, and nothing of the trace
     [],
     `${root}: ${call}`,
   );
+});
+
+// Unit 0179: a new clone holds its branch and the default branch alone.
+
+// Makes the agent report, from inside the clone, its refs, its tags and every object it holds, to files beside the
+// clone, and gives their reader.
+function reportClone(host) {
+  host.agent(
+    "git for-each-ref --format='%(refname) %(objectname)' > ../refs-seen\n" +
+      'git tag > ../tags-seen\n' +
+      "git cat-file --batch-all-objects --batch-check='%(objectname)' > ../objects-seen",
+  );
+  const seen = (file) => readFileSync(join(host.state, 'agentrite', 'project-sandbox', file), 'utf-8').trim();
+  return {
+    refs: () => seen('refs-seen').split('\n').filter(Boolean),
+    tags: () => seen('tags-seen'),
+    objects: () => seen('objects-seen').split('\n').filter(Boolean).sort(),
+  };
+}
+
+test('a variant clone holds its branch and the default branch alone, and the objects they reach', (testContext) => {
+  const host = setUp(testContext);
+  const { root, git, run } = host;
+  git('checkout', '--quiet', 'master');
+  writeFileSync(join(root, 'released.md'), 'released\n');
+  git('add', 'released.md');
+  git('commit', '--quiet', '--message', 'master moves on');
+  git('tag', '--annotate', '--message', 'the release', 'released');
+  git('checkout', '--quiet', 'feature-0010-init');
+  writeFileSync(join(root, 'init.md'), 'init\n');
+  git('add', 'init.md');
+  git('commit', '--quiet', '--message', 'a unit that is no variant');
+  git('checkout', '--quiet', '-b', variantBranch, branch);
+  writeFileSync(join(root, 'opus.md'), 'the work of another variant\n');
+  git('add', 'opus.md');
+  git('commit', '--quiet', '--message', 'the other variant');
+  git('checkout', '--quiet', 'master');
+  const seen = reportClone(host);
+
+  const result = run([branch, '--variant', 'x', 'echo', 'hi']);
+
+  assert.equal(result.status, 0, result.stderr);
+  const own = `${branch}--x`;
+  const ownCommit = git('rev-parse', own);
+  const refs = seen.refs().filter((ref) => ref !== `refs/remotes/origin/HEAD ${ownCommit}`);
+  assert.deepEqual(refs.sort(), [
+    `refs/heads/${own} ${ownCommit}`,
+    `refs/remotes/origin/${own} ${ownCommit}`,
+    `refs/remotes/origin/master ${git('rev-parse', 'master')}`,
+  ].sort());
+  assert.equal(seen.tags(), '');
+  const reachable = git('rev-list', '--objects', `refs/heads/${own}`, 'refs/heads/master')
+    .split('\n')
+    .map((line) => line.split(' ')[0])
+    .sort();
+  assert.deepEqual(seen.objects(), reachable);
+  assert.equal(seen.objects().includes(git('rev-parse', variantBranch)), false);
+});
+
+test('a unit run on a host whose default branch is not the one the file names holds its branch alone', (testContext) => {
+  const host = setUp(testContext);
+  host.git('branch', '--move', 'master', 'main');
+  const seen = reportClone(host);
+
+  const result = host.run([branch, 'echo', 'hi']);
+
+  assert.equal(result.status, 0, result.stderr);
+  const commit = host.git('rev-parse', branch);
+  assert.deepEqual(
+    seen.refs().filter((ref) => ref !== `refs/remotes/origin/HEAD ${commit}`).sort(),
+    [`refs/heads/${branch} ${commit}`, `refs/remotes/origin/${branch} ${commit}`].sort(),
+  );
+});
+
+// The start reads bell, modelServer and harnesses first, and refuses a file that lacks or breaks them with its own
+// message, so the refusal of the reader of defaultBranch is for a file that holds the three alone.
+test("a run that would make a new clone is refused with a file that lacks defaultBranch, with the reader's message", (testContext) => {
+  const host = setUpWithBuildDue(testContext);
+  writeFileSync(
+    join(host.root, 'agentrite.json'),
+    `${JSON.stringify({ bell: false, modelServer: false, harnesses: PROJECT_HARNESSES })}\n`,
+  );
+
+  const result = host.run([branch, 'echo', 'hi']);
+
+  assert.equal(result.status, 1, result.stderr);
+  assert.match(result.stderr, /^agentrite: agentrite\.json: defaultBranch is missing\./m);
+  assert.match(result.stderr, /^sandbox\.sh: so no clone is made for 'task-0026-doc'\.$/m);
+  assert.deepEqual(host.dockerCalls(), []);
+  assert.deepEqual(host.npmCalls(), []);
+  assert.equal(existsSync(host.state), false);
 });
