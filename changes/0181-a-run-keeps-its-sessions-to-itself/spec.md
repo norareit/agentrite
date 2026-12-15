@@ -56,10 +56,11 @@ What is there, seen on 2026-12-15 in the log directory and the home volume of `a
 - R8: An end-to-end test starts two variants of one unit, each with a stand-in that writes a file at each place R2
   makes a run's own, and shows that the second does not see the first's files, sees the shared files, and finds its
   own files again in a later run of its branch, once after its clone was kept and once after it was removed
-- R9: The shared settings a project has when the kit is updated to this change are the shared settings of its runs
-  after it, so that what the developer set, as OpenCode's default model in `~/.config/opencode/opencode.json` of the
-  home
+- R9: The shared settings a project has when the kit is updated to this change are the shared settings of its runs after
+  it, so that what the developer set, as OpenCode's default model in `~/.config/opencode/opencode.json` of the home
   volume, holds without being set again
+- R10: A project logged in before the change stays logged in after it, without a new login of any harness: the wrapper
+  takes each login from where it was kept before the change (was BTR1)
 
 ## Decisions
 
@@ -69,8 +70,8 @@ What is there, seen on 2026-12-15 in the log directory and the home volume of `a
   0180 cover for git, `.reviews` and `.orchestrator`, nor against a harness's own service, which may keep a model's
   sessions in an account that every run logs in to, nor against two runs of one branch, which share its directory
 - Only what every run needs is shared: the logins, the settings, which the developer sets once per project, and caches
-  that hold nothing of a run. Everything else is a run's own. Rejected:
-  sharing everything but the sessions, which leaves each new kind of file a harness writes shared until someone notices
+  that hold nothing of a run. Everything else is a run's own. Rejected: sharing everything but the sessions, which
+  leaves each new kind of file a harness writes shared until someone notices
 - The directory is named after the branch, as the clone is, and not after the unit's directory as in unit 0180. It
   keeps a variant's sessions apart in the same way, and also names the runs of a sandbox-only project and of a branch
   that names no unit, which have a log directory but no `.reviews`. It is under `branches/`, so that no branch's name
@@ -91,8 +92,11 @@ What is there, seen on 2026-12-15 in the log directory and the home volume of `a
 - A harness whose login and sessions are in one file, as OpenCode's are in its database, cannot meet both R2 and R3 by
   mounts alone. That choice needs the planner's evidence, so R6 brings it to the human rather than deciding it here
 - Limitation: the sessions of runs made before the change stay where they are, at the root of the log directory, and no
-  run reads them any longer. Removing them is the developer's, with `rm -rf` of each harness's directory there, once
-  its logins are no longer needed. See BTR1
+  run reads them any longer. Removing them is the developer's, with `rm -rf` of each harness's directory there, once a
+  run has taken its logins from there by R10
+- R10 is temporary. It lets the human keep their own projects logged in over the update, and is not meant to stay in the
+  kit. Task 0182 removes it once those projects have run on a release that holds this unit. A project that skips that
+  release logs in again after it, which the start of each harness says
 
 ## Non-goals
 
@@ -103,10 +107,7 @@ What is there, seen on 2026-12-15 in the log directory and the home volume of `a
 
 ## Beyond the request
 
-1. A project logged in before the change stays logged in after it, without a new login of any harness: the wrapper
-   takes each login from where it was kept before the change. Cost: a step per harness whose login moves, and its tests.
-   Without it, a harness that was logged in once per log directory asks for one new login per project after the update,
-   which its start says and which takes a minute
+1. BTR1: taken, now R10
 2. A command that lists, for a project, the directories of its runs under `logs/` with their size, and removes one.
    Cost: a command, its section of `COMMANDS.md` and its tests. Without it, the developer lists and removes them with
    `ls` and `rm -rf`, and the directories of branches long merged stay until then

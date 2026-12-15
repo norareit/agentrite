@@ -32,5 +32,9 @@ timestamp: 2026-12-15T17:39:33Z
   tool on the host, the logins coming with the sessions, and a decision says such a tool reads each run's directory. F8
   fixed: the decision on `--in-place` and `--workdir` no longer says they share one tree, and records that two such runs
   read each other's sessions
+- 2026-12-15T18:36:12Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, revised `spec.md` on the human's
+  decisions: the log directory keeps its name after the project root, R9 stays, and the run directories are named after
+  the branch, all as recommended. BTR1 is taken as R10, and a decision makes R10 temporary, for the human's own
+  projects, with task 0182 to remove it once they have run on a release that holds this unit. BTR2 is left out
 
 ## Amendments
