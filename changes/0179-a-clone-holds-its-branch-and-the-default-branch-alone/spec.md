@@ -101,7 +101,7 @@ a branch is cut: `defaultBranch` of the `agentrite.json` in the working tree of 
 ## Non-goals
 
 - What `.reviews` and `.orchestrator` show a run. Both are mounted from the project root and hold the reviews and the
-  orchestrator's runs of every variant of a unit, so a later variant can read the others' there. See BTR1
+  orchestrator's runs of every variant of a unit, so a later variant can read the others' there. Unit 0180 covers it
 - `--in-place` and `--workdir`, which mount a tree as it is and make no clone
 - Telling the developer which variants of a series could see which others' work before this fix
 
