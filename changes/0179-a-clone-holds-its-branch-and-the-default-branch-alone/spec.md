@@ -101,7 +101,7 @@ a branch is cut: `defaultBranch` of the `agentrite.json` in the working tree of 
   committing the right `defaultBranch` on the branch
 - Limitation: when the fetch of the default branch fails after the branch is cloned, the clone stays at its path
   without `origin/<default branch>`, and the next run resumes it as it is, without its dependencies installed, since a
-  resumed clone is not installed, and without `origin/<default branch>`, so that its work fails. Discarding the clone,
+  resumed clone is not installed, so that its work fails. Discarding the clone,
   as "Where things are kept on the host" of `SANDBOX.md` says, gives a new one
 - A clone that an earlier run left, made before the fix, is resumed as it is, with every branch it held. Discarding it,
   as "Where things are kept on the host" of `SANDBOX.md` says, gives a clone by the new rule
