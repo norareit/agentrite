@@ -81,8 +81,8 @@ had started the run in the background, where the wrapper cannot notice `SIGINT`.
   container that goes on after `docker compose run` has returned, and needs no Docker
 - R7: "Getting the work back" in `SANDBOX.md` says what a signal does to a unit run without a terminal, with the 30
   seconds, and "Running on the tree as it is" says the same of `--in-place` and `--workdir`. What the document says of
-  the name of the container of these two is true of the name the wrapper gives. The comments of the wrapper that say how
-  each way to run ends are true of it
+  the name of the container of these two is true of the name the wrapper gives. Where it says what the host needs, it
+  names Docker 23.0 as the least version. The comments of the wrapper that say how each way to run ends are true of it
 - R8: R1, R3, R4 and R5 hold for a run with `--in-place` and with `--workdir` as well, and any number of these runs go
   on side by side, as before the fix (was BTR1)
 
@@ -101,6 +101,13 @@ had started the run in the background, where the wrapper cannot notice `SIGINT`.
   container that still runs at that point, which would end a run the developer detached from
 - A command that ends cleanly on `SIGINT` gets `SIGTERM` right after it. Giving it time first would make every
   orchestrator run wait for nothing, since npm holds its `SIGINT`
+- The stop names `SIGTERM` itself, so that a stop signal that a project sets for its container does not take its place.
+  This needs Docker 23.0, from February 2023, which the host is then to have. `SANDBOX.md` says so where it says what
+  the host needs, and the wrapper does not check it: with an older Docker the stop fails, and the wrapper says, as
+  before the fix, that the container is still running and that the same command resumes the clone. Rejected: the stop
+  signal of the container, which works with any Docker but sends another signal for a project that sets one. Rejected:
+  `SIGTERM` sent with `docker kill`, a wait and a kill, which keeps the signal with any Docker at the cost of three
+  steps for a version nobody was seen to have
 - 30 seconds, where Docker's default is 10, leaves a command time to finish a commit. What is killed has its files in
   the clone
 - The fix does not depend on whether there is a terminal, unlike the one that was reported. Ctrl-C typed at a terminal
@@ -115,8 +122,9 @@ had started the run in the background, where the wrapper cannot notice `SIGINT`.
   a moment of microseconds. The other is the time before `docker compose run` takes signals, the build and the clone
   among it, for `SIGINT` to a wrapper that was started with that signal ignored, as a script's background command is.
   Bash cannot close either: a trapped signal can arrive between the trap and the next command wherever the trap stands,
-  and a signal ignored at its start cannot be trapped. `SIGTERM` ends such a run at every moment, as does a further
-  signal once the container runs. `agentrite-variants` starts the sandbox from node, which ignores no signal for it
+  and a signal ignored at its start cannot be trapped. `SIGTERM` ends such a run at every moment but the first, as does
+  a further signal once the container runs. `agentrite-variants` starts the sandbox from node, which ignores no signal
+  for it
 - Limitation: a second signal while the wrapper waits for the stop makes it end at once, for a unit run with the message
   that the container is still running. Docker still ends the container within the 30 seconds, and for a unit run the
   same command then brings the work back

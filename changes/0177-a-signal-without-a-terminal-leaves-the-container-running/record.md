@@ -207,5 +207,12 @@ timestamp: 2026-12-14T22:05:54Z
   of the source reviews `review-2026-12-15T002651Z-openai-gpt-6.2-sol.md`,
   `review-2026-12-15T002729Z-openai-gpt-6.3-astra.md`, `review-2026-12-15T002905Z-openai-gpt-6.md` and
   `review-2026-12-15T002931Z-openai-gpt-6.2-sol.md`. None was left out
+- 2026-12-15T00:43:26Z [human] decided, on `S5` and `S6` of the merged review of `0b9175ca`, that the stop always sends
+  `SIGTERM`, that Docker 23.0 is the least version the host needs, and that the wrapper does not check it
+- 2026-12-15T00:43:26Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, corrected `spec.md` by the human's
+  decision on `S5` and `S6`: a decision says that the stop names `SIGTERM` and needs Docker 23.0, which the wrapper does
+  not check, and R7 asks `SANDBOX.md` to name that version. The fallback for an older Docker is no longer wanted.
+  Settled `S7` too: the limitation on the two moments no longer says that `SIGTERM` ends such a run at the first of
+  them. `P3` is left to the implementer. The spec holds 2097 words. The status stays `in-progress`
 
 ## Amendments
