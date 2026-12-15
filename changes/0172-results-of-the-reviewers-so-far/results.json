@@ -1,0 +1,1290 @@
+{"reviewers": {
+  "agy-neon": {"harness":"agy","model":"gemini-4-neon","effort":"high"},
+  "claude-fable": {"harness":"claude","model":"claude-fable-5-2","effort":"high"},
+  "codex-astra": {"harness":"codex","model":"gpt-6.3-astra","effort":"high"},
+  "codex-sol": {"harness":"codex","model":"gpt-6.2-sol","effort":"high"},
+  "junie-neon": {"harness":"junie","model":"gemini-4-neon","effort":"high"},
+  "junie-sol": {"harness":"junie","model":"gpt-6.2-sol","effort":"high"},
+  "opencode-astra": {"harness":"opencode","model":"gpt-6.3-astra","effort":"high"},
+  "opencode-sol": {"harness":"opencode","model":"gpt-6.2-sol","effort":"high"}
+},
+"rounds": [
+  {
+    "project": "agentrite", "unit": "0138-model-server-host-firewall",
+    "round": 1, "release": "9.0.0", "merged": "2026-12-08T115627Z",
+    "reviewers": [
+      {"reviewer":"junie-neon","minutes":9.3,"waited":0,"input":255603,"cached":1914647,"output":43582,"cost":1.3864},
+      {"reviewer":"opencode-sol","minutes":4.1,"waited":0,"input":68958,"cached":507392,"output":3280,"cost":0.2504}
+    ],
+    "findings": [
+      {"id":"S1","blocking":true,"outcome":"accepted","by":["opencode-sol"]},
+      {"id":"S2","blocking":true,"outcome":"accepted","by":["opencode-sol"]},
+      {"id":"S3","blocking":true,"outcome":"accepted","by":["junie-neon"]},
+      {"id":"P1","blocking":false,"outcome":"accepted","by":["opencode-sol"]},
+      {"id":"P2","blocking":false,"outcome":"accepted","by":["opencode-sol"]},
+      {"id":"C1","blocking":true,"outcome":"accepted","by":["junie-neon","opencode-sol"]},
+      {"id":"C2","blocking":false,"outcome":"accepted","by":["junie-neon"]}
+    ]
+  },
+  {
+    "project": "agentrite", "unit": "0138-model-server-host-firewall",
+    "round": 2, "release": "9.0.0", "merged": "2026-12-08T120544Z",
+    "reviewers": [
+      {"reviewer":"junie-neon","minutes":5.5,"waited":3.2,"input":216978,"cached":841874,"output":20129,"cost":0.8044},
+      {"reviewer":"opencode-sol","minutes":2.3,"waited":0,"input":86620,"cached":483328,"output":1707,"cost":0.2432}
+    ],
+    "findings": []
+  },
+  {
+    "project": "agentrite", "unit": "0139-name-antigravity-cli-among-the-harnesses",
+    "round": 1, "release": "9.0.0", "merged": "2026-12-07T203710Z",
+    "reviewers": [
+      {"reviewer":"junie-neon","minutes":4.6,"waited":0,"input":174868,"cached":1038506,"output":17842,"cost":0.7119},
+      {"reviewer":"opencode-sol","minutes":2.9,"waited":0,"input":46644,"cached":374784,"output":2251,"cost":0.16}
+    ],
+    "findings": []
+  },
+  {
+    "project": "agentrite", "unit": "0140-report-run-status-to-the-terminal",
+    "round": 1, "release": "9.0.0", "merged": "2026-12-08T135931Z",
+    "reviewers": [
+      {"reviewer":"junie-neon","minutes":11.5,"waited":6.7,"input":347614,"cached":4177606,"output":45971,"cost":1.9297},
+      {"reviewer":"opencode-sol","minutes":5,"waited":0,"input":96235,"cached":1422592,"output":4356,"cost":0.4128}
+    ],
+    "findings": [
+      {"id":"S1","blocking":true,"outcome":"accepted","by":["opencode-sol"]},
+      {"id":"S2","blocking":true,"outcome":"accepted","by":["opencode-sol"]},
+      {"id":"S3","blocking":true,"outcome":"accepted","by":["opencode-sol"]},
+      {"id":"P1","blocking":false,"outcome":"accepted","by":["junie-neon"]},
+      {"id":"C1","blocking":true,"outcome":"accepted","by":["opencode-sol"]},
+      {"id":"C2","blocking":true,"outcome":"accepted","by":["junie-neon","opencode-sol"]}
+    ]
+  },
+  {
+    "project": "agentrite", "unit": "0140-report-run-status-to-the-terminal",
+    "round": 2, "release": "9.0.0", "merged": "2026-12-08T141318Z",
+    "reviewers": [
+      {"reviewer":"junie-neon","minutes":7.4,"waited":4.2,"input":294421,"cached":2054727,"output":26423,"cost":1.195},
+      {"reviewer":"opencode-sol","minutes":3.1,"waited":0,"input":71142,"cached":1764864,"output":3759,"cost":0.3872}
+    ],
+    "findings": [
+      {"id":"C3","blocking":true,"outcome":"accepted","by":["junie-neon","opencode-sol"]}
+    ]
+  },
+  {
+    "project": "agentrite", "unit": "0140-report-run-status-to-the-terminal",
+    "round": 3, "release": "9.0.0", "merged": "2026-12-08T142515Z",
+    "reviewers": [
+      {"reviewer":"junie-neon","minutes":4.9,"waited":2.5,"input":155603,"cached":655297,"output":11234,"cost":0.4832},
+      {"reviewer":"opencode-sol","minutes":2.4,"waited":0,"input":21051,"cached":2093312,"output":3149,"cost":0.3035}
+    ],
+    "findings": [
+      {"id":"C4","blocking":false,"outcome":"unclear","by":["opencode-sol"]}
+    ]
+  },
+  {
+    "project": "agentrite", "unit": "0141-a-junie-step-reaches-the-orchestrator-from-a-terminal",
+    "round": 1, "release": "9.0.0", "merged": "2026-12-07T223052Z",
+    "reviewers": [
+      {"reviewer":"junie-neon","minutes":9.9,"waited":0,"input":282519,"cached":2952671,"output":51450,"cost":1.6874},
+      {"reviewer":"opencode-sol","minutes":3.7,"waited":0,"input":94205,"cached":1154816,"output":6049,"cost":0.3878}
+    ],
+    "findings": [
+      {"id":"S1","blocking":true,"outcome":"declined","by":["junie-neon","opencode-sol"]},
+      {"id":"S2","blocking":true,"outcome":"accepted","by":["opencode-sol"]},
+      {"id":"P1","blocking":false,"outcome":"accepted","by":["junie-neon","opencode-sol"]},
+      {"id":"C1","blocking":true,"outcome":"accepted","by":["opencode-sol"]},
+      {"id":"C2","blocking":false,"outcome":"accepted","by":["junie-neon"]},
+      {"id":"C3","blocking":false,"outcome":"accepted","by":["junie-neon"]}
+    ]
+  },
+  {
+    "project": "agentrite", "unit": "0141-a-junie-step-reaches-the-orchestrator-from-a-terminal",
+    "round": 2, "release": "9.0.0", "merged": "2026-12-07T231323Z",
+    "reviewers": [
+      {"reviewer":"junie-neon","minutes":5.5,"waited":2.8,"input":169902,"cached":837612,"output":23324,"cost":0.7471},
+      {"reviewer":"opencode-sol","minutes":2.6,"waited":0,"input":103095,"cached":916480,"output":3388,"cost":0.3543}
+    ],
+    "findings": []
+  },
+  {
+    "project": "agentrite", "unit": "0141-a-junie-step-reaches-the-orchestrator-from-a-terminal",
+    "round": 3, "release": "9.0.0", "merged": "2026-12-08T004838Z",
+    "reviewers": [
+      {"reviewer":"junie-neon","minutes":6.8,"waited":4.5,"input":172698,"cached":1143315,"output":27721,"cost":0.8868},
+      {"reviewer":"opencode-sol","minutes":2.3,"waited":0,"input":123665,"cached":1148416,"output":3276,"cost":0.409}
+    ],
+    "findings": []
+  },
+  {
+    "project": "agentrite", "unit": "0142-runs-gives-the-steps-of-a-run",
+    "round": 1, "release": "9.0.0", "merged": "2026-12-08T151234Z",
+    "reviewers": [
+      {"reviewer":"junie-neon","minutes":10.1,"waited":7,"input":357560,"cached":4765273,"output":46061,"cost":1.9964},
+      {"reviewer":"opencode-sol","minutes":3.2,"waited":0,"input":140166,"cached":1326336,"output":4300,"cost":0.4811}
+    ],
+    "findings": [
+      {"id":"S1","blocking":true,"outcome":"accepted","by":["opencode-sol"]},
+      {"id":"S2","blocking":true,"outcome":"accepted","by":["opencode-sol"]},
+      {"id":"S3","blocking":true,"outcome":"accepted","by":["junie-neon","opencode-sol"]},
+      {"id":"P1","blocking":false,"outcome":"declined","by":["opencode-sol"]},
+      {"id":"P2","blocking":false,"outcome":"accepted","by":["junie-neon"]},
+      {"id":"C1","blocking":true,"outcome":"accepted","by":["opencode-sol"]},
+      {"id":"C2","blocking":false,"outcome":"accepted","by":["junie-neon"]}
+    ]
+  },
+  {
+    "project": "agentrite", "unit": "0142-runs-gives-the-steps-of-a-run",
+    "round": 2, "release": "9.0.0", "merged": "2026-12-08T172512Z",
+    "reviewers": [
+      {"reviewer":"junie-neon","minutes":6.2,"waited":3.9,"input":173239,"cached":875314,"output":25790,"cost":0.8208},
+      {"reviewer":"opencode-sol","minutes":2.1,"waited":0,"input":134338,"cached":1531648,"output":3036,"cost":0.4684}
+    ],
+    "findings": []
+  },
+  {
+    "project": "agentrite", "unit": "0143-runs-follows-symbolic-links",
+    "round": 1, "release": "9.0.0", "merged": "2026-12-08T212527Z",
+    "reviewers": [
+      {"reviewer":"junie-neon","minutes":9,"waited":5.7,"input":264947,"cached":2027459,"output":38453,"cost":1.2911},
+      {"reviewer":"opencode-sol","minutes":3.4,"waited":0,"input":64122,"cached":478976,"output":2709,"cost":0.2199}
+    ],
+    "findings": [
+      {"id":"S1","blocking":true,"outcome":"accepted","by":["opencode-sol"]},
+      {"id":"C1","blocking":false,"outcome":"accepted","by":["opencode-sol"]},
+      {"id":"C2","blocking":false,"outcome":"accepted","by":["opencode-sol"]}
+    ]
+  },
+  {
+    "project": "agentrite", "unit": "0143-runs-follows-symbolic-links",
+    "round": 2, "release": "9.0.0", "merged": "2026-12-08T213508Z",
+    "reviewers": [
+      {"reviewer":"junie-neon","minutes":4.7,"waited":2.3,"input":136369,"cached":546990,"output":15862,"cost":0.5201},
+      {"reviewer":"opencode-sol","minutes":2.3,"waited":0,"input":14578,"cached":496384,"output":1674,"cost":0.1014}
+    ],
+    "findings": []
+  },
+  {
+    "project": "agentrite", "unit": "0144-log-refuses-a-subject-with-a-prefix",
+    "round": 1, "release": "9.0.0", "merged": "2026-12-08T220736Z",
+    "reviewers": [
+      {"reviewer":"junie-neon","minutes":6.9,"waited":2.9,"input":236283,"cached":1854583,"output":35116,"cost":1.2049},
+      {"reviewer":"opencode-sol","minutes":4,"waited":0,"input":81495,"cached":597760,"output":4449,"cost":0.2839}
+    ],
+    "findings": [
+      {"id":"S1","blocking":true,"outcome":"accepted","by":["junie-neon","opencode-sol"]},
+      {"id":"P1","blocking":false,"outcome":"accepted","by":["junie-neon","opencode-sol"]},
+      {"id":"C1","blocking":true,"outcome":"accepted","by":["opencode-sol"]}
+    ]
+  },
+  {
+    "project": "agentrite", "unit": "0144-log-refuses-a-subject-with-a-prefix",
+    "round": 2, "release": "9.0.0", "merged": "2026-12-08T221511Z",
+    "reviewers": [
+      {"reviewer":"junie-neon","minutes":5.4,"waited":3,"input":176092,"cached":897572,"output":25194,"cost":0.7764},
+      {"reviewer":"opencode-sol","minutes":2.3,"waited":0,"input":20317,"cached":547328,"output":2089,"cost":0.1201}
+    ],
+    "findings": [
+      {"id":"P2","blocking":false,"outcome":"accepted","by":["junie-neon"]}
+    ]
+  },
+  {
+    "project": "agentrite", "unit": "0144-log-refuses-a-subject-with-a-prefix",
+    "round": 3, "release": "9.0.0", "merged": "2026-12-08T221948Z",
+    "reviewers": [
+      {"reviewer":"junie-neon","minutes":2.8,"waited":0.8,"input":94510,"cached":297980,"output":7371,"cost":0.3059},
+      {"reviewer":"opencode-sol","minutes":1.9,"waited":0,"input":7220,"cached":545792,"output":1299,"cost":0.0823}
+    ],
+    "findings": []
+  },
+  {
+    "project": "agentrite", "unit": "0145-output-cut-off-through-a-pipe",
+    "round": 1, "release": "9.1.0", "merged": "2026-12-09T112857Z",
+    "reviewers": [
+      {"reviewer":"junie-neon","minutes":8.9,"waited":4.5,"input":335624,"cached":3289095,"output":38412,"cost":1.6461},
+      {"reviewer":"opencode-sol","minutes":4.5,"waited":0,"input":74011,"cached":1097728,"output":6628,"cost":0.3618}
+    ],
+    "findings": [
+      {"id":"S1","blocking":true,"outcome":"accepted","by":["opencode-sol"]},
+      {"id":"P1","blocking":false,"outcome":"accepted","by":["junie-neon","opencode-sol"]},
+      {"id":"P2","blocking":false,"outcome":"accepted","by":["junie-neon","opencode-sol"]},
+      {"id":"C1","blocking":false,"outcome":"accepted","by":["opencode-sol"]},
+      {"id":"C2","blocking":true,"outcome":"accepted","by":["junie-neon","opencode-sol"]},
+      {"id":"C3","blocking":true,"outcome":"accepted","by":["junie-neon"]},
+      {"id":"C4","blocking":false,"outcome":"accepted","by":["junie-neon"]}
+    ]
+  },
+  {
+    "project": "agentrite", "unit": "0145-output-cut-off-through-a-pipe",
+    "round": 2, "release": "9.1.0", "merged": "2026-12-09T113951Z",
+    "reviewers": [
+      {"reviewer":"junie-neon","minutes":6.6,"waited":3.3,"input":171466,"cached":883634,"output":25234,"cost":0.7642},
+      {"reviewer":"opencode-sol","minutes":3.2,"waited":0,"input":18514,"cached":1032704,"output":5100,"cost":0.2152}
+    ],
+    "findings": [
+      {"id":"S2","blocking":true,"outcome":"accepted","by":["opencode-sol"]},
+      {"id":"C5","blocking":false,"outcome":"accepted","by":["junie-neon","opencode-sol"]}
+    ]
+  },
+  {
+    "project": "agentrite", "unit": "0145-output-cut-off-through-a-pipe",
+    "round": 3, "release": "9.1.0", "merged": "2026-12-09T114622Z",
+    "reviewers": [
+      {"reviewer":"junie-neon","minutes":4.3,"waited":1.9,"input":122272,"cached":564011,"output":15846,"cost":0.5226},
+      {"reviewer":"opencode-sol","minutes":2.4,"waited":0,"input":11905,"cached":1104640,"output":3453,"cost":0.1892}
+    ],
+    "findings": []
+  },
+  {
+    "project": "agentrite", "unit": "0146-units-cut-off-through-a-pipe",
+    "round": 1, "release": "9.1.0", "merged": "2026-12-09T122247Z",
+    "reviewers": [
+      {"reviewer":"junie-neon","minutes":6.1,"waited":2.8,"input":170485,"cached":1164835,"output":28748,"cost":0.9054},
+      {"reviewer":"opencode-sol","minutes":3.4,"waited":0,"input":42391,"cached":361216,"output":2965,"cost":0.1654}
+    ],
+    "findings": [
+      {"id":"S1","blocking":true,"outcome":"declined","by":["opencode-sol"]},
+      {"id":"S2","blocking":true,"outcome":"accepted","by":["opencode-sol"]},
+      {"id":"C1","blocking":true,"outcome":"accepted","by":["opencode-sol"]}
+    ]
+  },
+  {
+    "project": "agentrite", "unit": "0146-units-cut-off-through-a-pipe",
+    "round": 2, "release": "9.1.0", "merged": "2026-12-09T125341Z",
+    "reviewers": [
+      {"reviewer":"junie-neon","minutes":6.4,"waited":3.5,"input":180683,"cached":836816,"output":26582,"cost":0.8281},
+      {"reviewer":"opencode-sol","minutes":2.8,"waited":0,"input":16565,"cached":388608,"output":1741,"cost":0.1008}
+    ],
+    "findings": []
+  },
+  {
+    "project": "agentrite", "unit": "0147-write-down-the-implicit-contracts",
+    "round": 1, "release": "9.1.0", "merged": "2026-12-10T003556Z",
+    "reviewers": [
+      {"reviewer":"junie-neon","minutes":10,"waited":4.8,"input":350391,"cached":3643674,"output":52521,"cost":2.0165},
+      {"reviewer":"opencode-sol","minutes":5.3,"waited":0,"input":119940,"cached":1656320,"output":7264,"cost":0.5075}
+    ],
+    "findings": [
+      {"id":"S1","blocking":true,"outcome":"accepted","by":["junie-neon","opencode-sol"]},
+      {"id":"S2","blocking":true,"outcome":"accepted","by":["opencode-sol"]},
+      {"id":"S3","blocking":true,"outcome":"accepted","by":["opencode-sol"]},
+      {"id":"S4","blocking":true,"outcome":"accepted","by":["junie-neon","opencode-sol"]},
+      {"id":"S5","blocking":true,"outcome":"accepted","by":["junie-neon","opencode-sol"]},
+      {"id":"S6","blocking":true,"outcome":"accepted","by":["opencode-sol"]},
+      {"id":"S7","blocking":true,"outcome":"accepted","by":["opencode-sol"]},
+      {"id":"P1","blocking":true,"outcome":"accepted","by":["junie-neon","opencode-sol"]},
+      {"id":"P2","blocking":false,"outcome":"accepted","by":["junie-neon"]},
+      {"id":"C1","blocking":false,"outcome":"accepted","by":["junie-neon","opencode-sol"]},
+      {"id":"C2","blocking":true,"outcome":"accepted","by":["junie-neon"]}
+    ]
+  },
+  {
+    "project": "agentrite", "unit": "0147-write-down-the-implicit-contracts",
+    "round": 2, "release": "9.1.0", "merged": "2026-12-10T004627Z",
+    "reviewers": [
+      {"reviewer":"junie-neon","minutes":5.9,"waited":3.4,"input":201299,"cached":1130404,"output":28357,"cost":0.9471},
+      {"reviewer":"opencode-sol","minutes":2.5,"waited":0,"input":52309,"cached":1758208,"output":4284,"cost":0.3405}
+    ],
+    "findings": [
+      {"id":"C3","blocking":false,"outcome":"accepted","by":["opencode-sol"]}
+    ]
+  },
+  {
+    "project": "agentrite", "unit": "0147-write-down-the-implicit-contracts",
+    "round": 3, "release": "9.1.0", "merged": "2026-12-10T005330Z",
+    "reviewers": [
+      {"reviewer":"junie-neon","minutes":4.7,"waited":2.4,"input":148592,"cached":678573,"output":18633,"cost":0.6586},
+      {"reviewer":"opencode-sol","minutes":2.3,"waited":0,"input":20867,"cached":2403584,"output":4113,"cost":0.3345}
+    ],
+    "findings": []
+  },
+  {
+    "project": "agentrite", "unit": "0148-spec-reviews-that-converge",
+    "round": 1, "release": "9.1.0", "merged": "2026-12-10T111848Z",
+    "reviewers": [
+      {"reviewer":"junie-neon","minutes":7.3,"waited":4,"input":241341,"cached":1492481,"output":36012,"cost":1.1468},
+      {"reviewer":"opencode-sol","minutes":3.5,"waited":0,"input":56722,"cached":538368,"output":2650,"cost":0.2094}
+    ],
+    "findings": [
+      {"id":"P1","blocking":false,"outcome":"accepted","by":["junie-neon","opencode-sol"]},
+      {"id":"P2","blocking":false,"outcome":"accepted","by":["junie-neon"]},
+      {"id":"P3","blocking":false,"outcome":"accepted","by":["junie-neon"]},
+      {"id":"C1","blocking":false,"outcome":"accepted","by":["junie-neon"]}
+    ]
+  },
+  {
+    "project": "agentrite", "unit": "0148-spec-reviews-that-converge",
+    "round": 2, "release": "9.1.0", "merged": "2026-12-10T112541Z",
+    "reviewers": [
+      {"reviewer":"junie-neon","minutes":4.8,"waited":2,"input":163546,"cached":470639,"output":19879,"cost":0.7002},
+      {"reviewer":"opencode-sol","minutes":2.7,"waited":0,"input":19742,"cached":670720,"output":2163,"cost":0.1329}
+    ],
+    "findings": [
+      {"id":"P4","blocking":false,"outcome":"accepted","by":["junie-neon"]}
+    ]
+  },
+  {
+    "project": "agentrite", "unit": "0148-spec-reviews-that-converge",
+    "round": 3, "release": "9.1.0", "merged": "2026-12-10T113033Z",
+    "reviewers": [
+      {"reviewer":"junie-neon","minutes":3,"waited":0.9,"input":91240,"cached":265987,"output":7825,"cost":0.3111},
+      {"reviewer":"opencode-sol","minutes":2,"waited":0,"input":11061,"cached":555264,"output":1302,"cost":0.0908}
+    ],
+    "findings": []
+  },
+  {
+    "project": "agentrite", "unit": "0149-overrule-the-rounds-of-a-repeat",
+    "round": 1, "release": "9.1.0", "merged": "2026-12-10T134056Z",
+    "reviewers": [
+      {"reviewer":"junie-neon","minutes":12.4,"waited":8,"input":589411,"cached":4476834,"output":54136,"cost":2.6526},
+      {"reviewer":"opencode-sol","minutes":4.5,"waited":0,"input":144160,"cached":1997568,"output":8827,"cost":0.6209}
+    ],
+    "findings": [
+      {"id":"S1","blocking":true,"outcome":"declined","by":["opencode-sol"]},
+      {"id":"P1","blocking":false,"outcome":"accepted","by":["opencode-sol"]},
+      {"id":"P2","blocking":false,"outcome":"accepted","by":["junie-neon","opencode-sol"]},
+      {"id":"P3","blocking":true,"outcome":"accepted","by":["junie-neon"]},
+      {"id":"P4","blocking":false,"outcome":"declined","by":["junie-neon"]},
+      {"id":"C1","blocking":false,"outcome":"accepted","by":["junie-neon","opencode-sol"]},
+      {"id":"C2","blocking":false,"outcome":"declined","by":["opencode-sol"]},
+      {"id":"C3","blocking":true,"outcome":"accepted","by":["junie-neon","opencode-sol"]},
+      {"id":"C4","blocking":false,"outcome":"accepted","by":["junie-neon"]}
+    ]
+  },
+  {
+    "project": "agentrite", "unit": "0149-overrule-the-rounds-of-a-repeat",
+    "round": 2, "release": "9.1.0", "merged": "2026-12-10T140803Z",
+    "reviewers": [
+      {"reviewer":"junie-neon","minutes":6,"waited":2.9,"input":181066,"cached":927099,"output":25019,"cost":0.7997},
+      {"reviewer":"opencode-sol","minutes":3.1,"waited":0,"input":145381,"cached":1795072,"output":4165,"cost":0.5251}
+    ],
+    "findings": [
+      {"id":"P5","blocking":false,"outcome":"accepted","by":["junie-neon"]}
+    ]
+  },
+  {
+    "project": "agentrite", "unit": "0149-overrule-the-rounds-of-a-repeat",
+    "round": 3, "release": "9.1.0", "merged": "2026-12-10T141654Z",
+    "reviewers": [
+      {"reviewer":"junie-neon","minutes":3.6,"waited":1.1,"input":121555,"cached":477828,"output":9239,"cost":0.4187},
+      {"reviewer":"opencode-sol","minutes":2.5,"waited":0,"input":10930,"cached":1053184,"output":1906,"cost":0.1516}
+    ],
+    "findings": []
+  },
+  {
+    "project": "agentrite", "unit": "0150-the-context-the-kit-takes-at-start-up",
+    "round": 1, "release": "9.2.0", "merged": "2026-12-11T110157Z",
+    "reviewers": [
+      {"reviewer":"agy-neon","minutes":7.1,"waited":0,"input":201934,"cached":2810641,"output":9242,"cost":1.7735},
+      {"reviewer":"claude-fable","minutes":7.6,"waited":0,"input":159736,"cached":3660513,"output":17517,"cost":5.0137},
+      {"reviewer":"codex-sol","minutes":4.8,"waited":0,"input":116218,"cached":2167296,"output":7876,"cost":0.5676},
+      {"reviewer":"junie-neon","minutes":11.8,"waited":4.3,"input":360664,"cached":2719954,"output":48373,"cost":1.8546},
+      {"reviewer":"opencode-sol","minutes":5.2,"waited":0,"input":95543,"cached":2049536,"output":7304,"cost":0.5044}
+    ],
+    "findings": [
+      {"id":"S1","blocking":true,"outcome":"accepted","by":["codex-sol","opencode-sol"]},
+      {"id":"S2","blocking":true,"outcome":"accepted","by":["agy-neon","codex-sol","junie-neon","opencode-sol"]},
+      {"id":"S3","blocking":true,"outcome":"accepted","by":["claude-fable","codex-sol","opencode-sol"]},
+      {"id":"S4","blocking":true,"outcome":"accepted","by":["agy-neon","claude-fable","codex-sol","junie-neon","opencode-sol"]},
+      {"id":"S5","blocking":true,"outcome":"accepted","by":["opencode-sol"]},
+      {"id":"S6","blocking":true,"outcome":"accepted","by":["codex-sol"]},
+      {"id":"S7","blocking":false,"outcome":"accepted","by":["claude-fable"]},
+      {"id":"S8","blocking":false,"outcome":"declined","by":["claude-fable"]},
+      {"id":"S9","blocking":false,"outcome":"accepted","by":["agy-neon"]},
+      {"id":"P1","blocking":true,"outcome":"accepted","by":["agy-neon","claude-fable","codex-sol","junie-neon","opencode-sol"]},
+      {"id":"P2","blocking":false,"outcome":"accepted","by":["claude-fable","opencode-sol"]},
+      {"id":"P3","blocking":false,"outcome":"accepted","by":["agy-neon","claude-fable","junie-neon"]},
+      {"id":"P4","blocking":false,"outcome":"accepted","by":["agy-neon"]},
+      {"id":"C1","blocking":true,"outcome":"accepted","by":["agy-neon","claude-fable","codex-sol","junie-neon","opencode-sol"]},
+      {"id":"C2","blocking":true,"outcome":"accepted","by":["claude-fable"]},
+      {"id":"C3","blocking":false,"outcome":"accepted","by":["claude-fable"]},
+      {"id":"C4","blocking":false,"outcome":"accepted","by":["claude-fable"]},
+      {"id":"C5","blocking":false,"outcome":"accepted","by":["agy-neon"]},
+      {"id":"C6","blocking":false,"outcome":"accepted","by":["agy-neon"]}
+    ]
+  },
+  {
+    "project": "agentrite", "unit": "0150-the-context-the-kit-takes-at-start-up",
+    "round": 2, "release": "9.2.0", "merged": "2026-12-11T115200Z",
+    "reviewers": [
+      {"reviewer":"agy-neon","minutes":4.2,"waited":0,"input":110956,"cached":4643153,"output":5943,"cost":1.45},
+      {"reviewer":"claude-fable","minutes":5.1,"waited":0,"input":61945,"cached":2729677,"output":13016,"cost":2.5293},
+      {"reviewer":"codex-sol","minutes":4.5,"waited":0,"input":179930,"cached":3030656,"output":6159,"cost":0.7685},
+      {"reviewer":"junie-neon","minutes":9.5,"waited":4.4,"input":234960,"cached":1542742,"output":37970,"cost":1.1948},
+      {"reviewer":"opencode-sol","minutes":4,"waited":0,"input":48529,"cached":2012672,"output":4786,"cost":0.3896}
+    ],
+    "findings": [
+      {"id":"S10","blocking":true,"outcome":"accepted","by":["codex-sol","opencode-sol"]},
+      {"id":"P5","blocking":false,"outcome":"accepted","by":["claude-fable","codex-sol","opencode-sol"]},
+      {"id":"C7","blocking":true,"outcome":"accepted","by":["claude-fable"]},
+      {"id":"C8","blocking":false,"outcome":"accepted","by":["opencode-sol"]},
+      {"id":"C9","blocking":false,"outcome":"accepted","by":["agy-neon","claude-fable"]},
+      {"id":"C10","blocking":false,"outcome":"accepted","by":["claude-fable"]}
+    ]
+  },
+  {
+    "project": "agentrite", "unit": "0150-the-context-the-kit-takes-at-start-up",
+    "round": 3, "release": "9.2.0", "merged": "2026-12-11T120330Z",
+    "reviewers": [
+      {"reviewer":"agy-neon","minutes":4.2,"waited":0,"input":44176,"cached":3615038,"output":4055,"cost":0.8426},
+      {"reviewer":"claude-fable","minutes":4.1,"waited":0,"input":35042,"cached":1911858,"output":7530,"cost":1.4997},
+      {"reviewer":"codex-sol","minutes":4.2,"waited":0,"input":37466,"cached":3964032,"output":3981,"cost":0.5415},
+      {"reviewer":"junie-neon","minutes":7.7,"waited":3.4,"input":188172,"cached":880842,"output":28519,"cost":0.8639},
+      {"reviewer":"opencode-sol","minutes":3.9,"waited":0,"input":28128,"cached":2788864,"output":3876,"cost":0.4145}
+    ],
+    "findings": [
+      {"id":"C11","blocking":false,"outcome":"accepted","by":["junie-neon"]}
+    ]
+  },
+  {
+    "project": "agentrite", "unit": "0150-the-context-the-kit-takes-at-start-up",
+    "round": 4, "release": "9.2.0", "merged": "2026-12-11T122247Z",
+    "reviewers": [
+      {"reviewer":"agy-neon","minutes":4,"waited":0,"input":32619,"cached":3279052,"output":3340,"cost":0.6902},
+      {"reviewer":"claude-fable","minutes":6.1,"waited":0,"input":90258,"cached":1893680,"output":13889,"cost":2.9156},
+      {"reviewer":"codex-sol","minutes":4.3,"waited":0,"input":36483,"cached":4906752,"output":4231,"cost":0.6388},
+      {"reviewer":"junie-neon","minutes":6.9,"waited":0.8,"input":167011,"cached":878667,"output":24035,"cost":0.7923},
+      {"reviewer":"opencode-sol","minutes":3.9,"waited":0,"input":25193,"cached":3417088,"output":3595,"cost":0.4698}
+    ],
+    "findings": [
+      {"id":"P6","blocking":false,"outcome":"accepted","by":["claude-fable","codex-sol","junie-neon","opencode-sol"]},
+      {"id":"C12","blocking":true,"outcome":"declined","by":["codex-sol","opencode-sol"]},
+      {"id":"C13","blocking":false,"outcome":"accepted","by":["claude-fable"]},
+      {"id":"C14","blocking":false,"outcome":"accepted","by":["claude-fable"]}
+    ]
+  },
+  {
+    "project": "agentrite", "unit": "0150-the-context-the-kit-takes-at-start-up",
+    "round": 5, "release": "9.2.0", "merged": "2026-12-11T123201Z",
+    "reviewers": [
+      {"reviewer":"agy-neon","minutes":4.6,"waited":0,"input":33255,"cached":3843068,"output":3330,"cost":0.775},
+      {"reviewer":"claude-fable","minutes":4.1,"waited":0,"input":33502,"cached":1450898,"output":8947,"cost":1.4428},
+      {"reviewer":"codex-sol","minutes":4.3,"waited":0,"input":32128,"cached":5624576,"output":3584,"cost":1.2566},
+      {"reviewer":"junie-neon","minutes":6.8,"waited":2,"input":153337,"cached":732820,"output":21294,"cost":0.6855},
+      {"reviewer":"opencode-sol","minutes":4,"waited":0,"input":20223,"cached":3840256,"output":3759,"cost":0.5026}
+    ],
+    "findings": [
+      {"id":"C15","blocking":false,"outcome":"unclear","by":["claude-fable"]},
+      {"id":"C16","blocking":false,"outcome":"unclear","by":["claude-fable"]}
+    ]
+  },
+  {
+    "project": "agentrite", "unit": "0151-name-the-unit-in-the-terminal-title",
+    "round": 1, "release": "9.1.0", "merged": "2026-12-10T154531Z",
+    "reviewers": [
+      {"reviewer":"claude-fable","minutes":5.9,"waited":0,"input":109317,"cached":2710599,"output":13773,"cost":3.4188},
+      {"reviewer":"junie-neon","minutes":11,"waited":5.2,"input":353838,"cached":3568418,"output":43466,"cost":1.8506},
+      {"reviewer":"opencode-sol","minutes":2.8,"waited":0,"input":44206,"cached":1309696,"output":5656,"cost":0.3018}
+    ],
+    "findings": [
+      {"id":"P1","blocking":false,"outcome":"accepted","by":["claude-fable","junie-neon","opencode-sol"]},
+      {"id":"P2","blocking":false,"outcome":"declined","by":["junie-neon"]},
+      {"id":"C1","blocking":false,"outcome":"declined","by":["claude-fable"]},
+      {"id":"C2","blocking":false,"outcome":"accepted","by":["junie-neon"]},
+      {"id":"C3","blocking":false,"outcome":"declined","by":["opencode-sol"]}
+    ]
+  },
+  {
+    "project": "agentrite", "unit": "0151-name-the-unit-in-the-terminal-title",
+    "round": 2, "release": "9.1.0", "merged": "2026-12-10T155941Z",
+    "reviewers": [
+      {"reviewer":"claude-fable","minutes":2.8,"waited":0,"input":19665,"cached":834489,"output":5685,"cost":0.8303},
+      {"reviewer":"junie-neon","minutes":6.1,"waited":3.1,"input":248431,"cached":603482,"output":17202,"cost":0.8788},
+      {"reviewer":"opencode-sol","minutes":3,"waited":0,"input":36742,"cached":1608704,"output":4049,"cost":0.2866}
+    ],
+    "findings": [
+      {"id":"P3","blocking":false,"outcome":"accepted","by":["claude-fable","opencode-sol"]}
+    ]
+  },
+  {
+    "project": "agentrite", "unit": "0151-name-the-unit-in-the-terminal-title",
+    "round": 3, "release": "9.1.0", "merged": "2026-12-10T160535Z",
+    "reviewers": [
+      {"reviewer":"claude-fable","minutes":2.4,"waited":0,"input":11450,"cached":671245,"output":3718,"cost":0.488},
+      {"reviewer":"junie-neon","minutes":5.4,"waited":2.9,"input":145114,"cached":409349,"output":10940,"cost":0.5226},
+      {"reviewer":"opencode-sol","minutes":2.4,"waited":0,"input":10809,"cached":533504,"output":1388,"cost":0.0893}
+    ],
+    "findings": []
+  },
+  {
+    "project": "agentrite", "unit": "0152-ask-again-for-an-outcome-not-of-the-form",
+    "round": 1, "release": "9.1.0", "merged": "2026-12-10T192428Z",
+    "reviewers": [
+      {"reviewer":"claude-fable","minutes":6.7,"waited":0,"input":162098,"cached":4226256,"output":17242,"cost":5.0309},
+      {"reviewer":"junie-neon","minutes":12.4,"waited":4.8,"input":345922,"cached":2863755,"output":44174,"cost":1.6739},
+      {"reviewer":"opencode-sol","minutes":7.7,"waited":0,"input":97860,"cached":933376,"output":4921,"cost":0.3635}
+    ],
+    "findings": [
+      {"id":"S1","blocking":true,"outcome":"accepted","by":["claude-fable","junie-neon","opencode-sol"]},
+      {"id":"S2","blocking":true,"outcome":"accepted","by":["opencode-sol"]},
+      {"id":"S3","blocking":false,"outcome":"accepted","by":["junie-neon"]},
+      {"id":"P1","blocking":false,"outcome":"accepted","by":["claude-fable"]},
+      {"id":"P2","blocking":false,"outcome":"declined","by":["claude-fable"]},
+      {"id":"P3","blocking":false,"outcome":"accepted","by":["opencode-sol"]},
+      {"id":"P4","blocking":true,"outcome":"accepted","by":["junie-neon"]},
+      {"id":"C1","blocking":true,"outcome":"accepted","by":["claude-fable","opencode-sol"]},
+      {"id":"C2","blocking":false,"outcome":"accepted","by":["claude-fable"]},
+      {"id":"C3","blocking":false,"outcome":"accepted","by":["claude-fable"]}
+    ]
+  },
+  {
+    "project": "agentrite", "unit": "0152-ask-again-for-an-outcome-not-of-the-form",
+    "round": 2, "release": "9.1.0", "merged": "2026-12-10T194313Z",
+    "reviewers": [
+      {"reviewer":"claude-fable","minutes":4.2,"waited":0,"input":55079,"cached":2701478,"output":10976,"cost":2.4567},
+      {"reviewer":"junie-neon","minutes":6.6,"waited":2.3,"input":235128,"cached":1061138,"output":30570,"cost":1.0923},
+      {"reviewer":"opencode-sol","minutes":3.1,"waited":0,"input":22136,"cached":772352,"output":2601,"cost":0.1598}
+    ],
+    "findings": [
+      {"id":"S4","blocking":false,"outcome":"accepted","by":["claude-fable"]},
+      {"id":"P5","blocking":false,"outcome":"accepted","by":["claude-fable","opencode-sol"]},
+      {"id":"P6","blocking":false,"outcome":"accepted","by":["claude-fable"]},
+      {"id":"C4","blocking":true,"outcome":"accepted","by":["opencode-sol"]},
+      {"id":"C5","blocking":false,"outcome":"accepted","by":["junie-neon"]}
+    ]
+  },
+  {
+    "project": "agentrite", "unit": "0152-ask-again-for-an-outcome-not-of-the-form",
+    "round": 3, "release": "9.1.0", "merged": "2026-12-10T195202Z",
+    "reviewers": [
+      {"reviewer":"claude-fable","minutes":2.1,"waited":0,"input":26879,"cached":2323354,"output":7172,"cost":1.3347},
+      {"reviewer":"junie-neon","minutes":6,"waited":3,"input":175562,"cached":974610,"output":24978,"cost":0.7866},
+      {"reviewer":"opencode-sol","minutes":2.9,"waited":0,"input":18472,"cached":915968,"output":2345,"cost":0.1612}
+    ],
+    "findings": []
+  },
+  {
+    "project": "agentrite", "unit": "0153-ship-the-spec-reviewer",
+    "round": 1, "release": "9.1.0", "merged": "2026-12-10T164058Z",
+    "reviewers": [
+      {"reviewer":"claude-fable","minutes":6.8,"waited":0,"input":135862,"cached":2850897,"output":14191,"cost":4.1936},
+      {"reviewer":"junie-neon","minutes":9.1,"waited":2.4,"input":359496,"cached":2902284,"output":42887,"cost":1.6087},
+      {"reviewer":"opencode-sol","minutes":3.7,"waited":0,"input":81345,"cached":1138432,"output":5390,"cost":0.3564}
+    ],
+    "findings": [
+      {"id":"S1","blocking":true,"outcome":"accepted","by":["claude-fable","junie-neon","opencode-sol"]},
+      {"id":"S2","blocking":true,"outcome":"accepted","by":["opencode-sol"]},
+      {"id":"P1","blocking":false,"outcome":"note","by":["claude-fable","junie-neon","opencode-sol"]},
+      {"id":"P2","blocking":false,"outcome":"accepted","by":["junie-neon","opencode-sol"]},
+      {"id":"P3","blocking":false,"outcome":"accepted","by":["claude-fable","junie-neon"]},
+      {"id":"C1","blocking":true,"outcome":"accepted","by":["junie-neon","opencode-sol"]},
+      {"id":"C2","blocking":true,"outcome":"accepted","by":["claude-fable","junie-neon"]},
+      {"id":"C3","blocking":false,"outcome":"accepted","by":["claude-fable"]},
+      {"id":"C4","blocking":false,"outcome":"accepted","by":["claude-fable"]}
+    ]
+  },
+  {
+    "project": "agentrite", "unit": "0153-ship-the-spec-reviewer",
+    "round": 2, "release": "9.1.0", "merged": "2026-12-10T164902Z",
+    "reviewers": [
+      {"reviewer":"claude-fable","minutes":2.7,"waited":0,"input":26473,"cached":1604151,"output":6153,"cost":1.1398},
+      {"reviewer":"junie-neon","minutes":5.5,"waited":2.8,"input":179433,"cached":685916,"output":22709,"cost":0.7739},
+      {"reviewer":"opencode-sol","minutes":2.3,"waited":0,"input":26817,"cached":1072384,"output":2696,"cost":0.2103}
+    ],
+    "findings": [
+      {"id":"P4","blocking":false,"outcome":"accepted","by":["claude-fable","opencode-sol"]}
+    ]
+  },
+  {
+    "project": "agentrite", "unit": "0153-ship-the-spec-reviewer",
+    "round": 3, "release": "9.1.0", "merged": "2026-12-10T165355Z",
+    "reviewers": [
+      {"reviewer":"claude-fable","minutes":2.5,"waited":0,"input":13056,"cached":1251449,"output":4134,"cost":0.6398},
+      {"reviewer":"junie-neon","minutes":3.7,"waited":0,"input":95403,"cached":255253,"output":8096,"cost":0.3173},
+      {"reviewer":"opencode-sol","minutes":4.3,"waited":0.7,"input":20935,"cached":1818624,"output":3109,"cost":0.2778}
+    ],
+    "findings": []
+  },
+  {
+    "project": "agentrite", "unit": "0153-ship-the-spec-reviewer",
+    "round": 4, "release": "9.1.0", "merged": "2026-12-10T170546Z",
+    "reviewers": [
+      {"reviewer":"claude-fable","minutes":2.3,"waited":0,"input":18046,"cached":1543010,"output":4833,"cost":0.8836},
+      {"reviewer":"junie-neon","minutes":4,"waited":1.6,"input":122847,"cached":435487,"output":11566,"cost":0.4456},
+      {"reviewer":"opencode-sol","minutes":2.3,"waited":0,"input":16564,"cached":1802240,"output":3211,"cost":0.2651}
+    ],
+    "findings": []
+  },
+  {
+    "project": "agentrite", "unit": "0155-complete-a-unit-by-force",
+    "round": 1, "release": "9.2.0", "merged": "2026-12-11T003700Z",
+    "reviewers": [
+      {"reviewer":"agy-neon","minutes":6.3,"waited":0,"input":232751,"cached":3631928,"output":10158,"cost":1.8676},
+      {"reviewer":"claude-fable","minutes":6.9,"waited":0,"input":144606,"cached":3024928,"output":15452,"cost":4.3192},
+      {"reviewer":"codex-sol","minutes":6.3,"waited":0,"input":148131,"cached":3545856,"output":10708,"cost":0.8096},
+      {"reviewer":"junie-neon","minutes":11.5,"waited":4.7,"input":368626,"cached":4160225,"output":40668,"cost":1.8107},
+      {"reviewer":"opencode-sol","minutes":6.5,"waited":0,"input":108392,"cached":2189312,"output":6756,"cost":0.5695}
+    ],
+    "findings": [
+      {"id":"S1","blocking":true,"outcome":"accepted","by":["agy-neon","claude-fable","codex-sol","junie-neon","opencode-sol"]},
+      {"id":"S2","blocking":true,"outcome":"declined","by":["codex-sol","opencode-sol"]},
+      {"id":"S3","blocking":true,"outcome":"declined","by":["opencode-sol"]},
+      {"id":"P1","blocking":true,"outcome":"accepted","by":["agy-neon","claude-fable","codex-sol","junie-neon","opencode-sol"]},
+      {"id":"P2","blocking":false,"outcome":"accepted","by":["claude-fable","codex-sol","opencode-sol"]},
+      {"id":"P3","blocking":false,"outcome":"accepted","by":["agy-neon","claude-fable","codex-sol","junie-neon","opencode-sol"]},
+      {"id":"P4","blocking":false,"outcome":"accepted","by":["agy-neon","claude-fable","codex-sol","junie-neon"]},
+      {"id":"P5","blocking":false,"outcome":"accepted","by":["agy-neon","junie-neon"]},
+      {"id":"P6","blocking":true,"outcome":"accepted","by":["agy-neon","claude-fable","codex-sol","opencode-sol"]},
+      {"id":"P7","blocking":true,"outcome":"declined","by":["claude-fable"]},
+      {"id":"C1","blocking":true,"outcome":"accepted","by":["codex-sol","opencode-sol"]},
+      {"id":"C2","blocking":true,"outcome":"accepted","by":["agy-neon","junie-neon","opencode-sol"]},
+      {"id":"C3","blocking":false,"outcome":"accepted","by":["agy-neon","claude-fable"]}
+    ]
+  },
+  {
+    "project": "agentrite", "unit": "0155-complete-a-unit-by-force",
+    "round": 2, "release": "9.2.0", "merged": "2026-12-11T010936Z",
+    "reviewers": [
+      {"reviewer":"agy-neon","minutes":4.5,"waited":0,"input":76387,"cached":3871066,"output":6206,"cost":1.1251},
+      {"reviewer":"claude-fable","minutes":4.3,"waited":0,"input":36489,"cached":1483678,"output":7234,"cost":1.3595},
+      {"reviewer":"codex-sol","minutes":4.2,"waited":0,"input":53807,"cached":3544448,"output":5250,"cost":0.5547},
+      {"reviewer":"junie-neon","minutes":7.8,"waited":3.2,"input":268874,"cached":941508,"output":26587,"cost":1.1022},
+      {"reviewer":"opencode-sol","minutes":4,"waited":0,"input":33906,"cached":1941248,"output":3801,"cost":0.3288}
+    ],
+    "findings": [
+      {"id":"C4","blocking":true,"outcome":"accepted","by":["codex-sol"]}
+    ]
+  },
+  {
+    "project": "agentrite", "unit": "0155-complete-a-unit-by-force",
+    "round": 3, "release": "9.2.0", "merged": "2026-12-11T011746Z",
+    "reviewers": [
+      {"reviewer":"agy-neon","minutes":4.3,"waited":0,"input":41700,"cached":3086947,"output":4602,"cost":0.7241},
+      {"reviewer":"claude-fable","minutes":4,"waited":0,"input":22586,"cached":1350645,"output":5639,"cost":0.9825},
+      {"reviewer":"codex-sol","minutes":4.1,"waited":0,"input":44112,"cached":4145536,"output":3948,"cost":0.5687},
+      {"reviewer":"junie-neon","minutes":5.8,"waited":1.4,"input":117354,"cached":474461,"output":14511,"cost":0.4941},
+      {"reviewer":"opencode-sol","minutes":3.9,"waited":0,"input":19763,"cached":2325504,"output":3149,"cost":0.3363}
+    ],
+    "findings": [
+      {"id":"S4","blocking":false,"outcome":"unclear","by":["agy-neon","claude-fable","junie-neon"]}
+    ]
+  },
+  {
+    "project": "agentrite", "unit": "0156-statistics-of-the-spec-reviews",
+    "round": 1, "release": "9.2.0", "merged": "2026-12-10T214751Z",
+    "reviewers": [
+      {"reviewer":"claude-fable","minutes":7.8,"waited":0,"input":142253,"cached":2163709,"output":18124,"cost":4.5497},
+      {"reviewer":"junie-neon","minutes":10.9,"waited":3.2,"input":393385,"cached":3100773,"output":48028,"cost":2.0458},
+      {"reviewer":"opencode-sol","minutes":5.3,"waited":0,"input":98817,"cached":1167872,"output":4742,"cost":0.3984}
+    ],
+    "findings": [
+      {"id":"S1","blocking":true,"outcome":"accepted","by":["claude-fable","junie-neon","opencode-sol"]},
+      {"id":"S2","blocking":true,"outcome":"accepted","by":["opencode-sol"]},
+      {"id":"S3","blocking":true,"outcome":"accepted","by":["claude-fable","opencode-sol"]},
+      {"id":"S4","blocking":false,"outcome":"accepted","by":["claude-fable"]},
+      {"id":"P1","blocking":false,"outcome":"accepted","by":["claude-fable","junie-neon","opencode-sol"]},
+      {"id":"P2","blocking":false,"outcome":"note","by":["claude-fable"]},
+      {"id":"C1","blocking":true,"outcome":"accepted","by":["opencode-sol"]},
+      {"id":"C2","blocking":true,"outcome":"accepted","by":["claude-fable"]},
+      {"id":"C3","blocking":false,"outcome":"accepted","by":["claude-fable"]},
+      {"id":"C4","blocking":false,"outcome":"accepted","by":["claude-fable"]},
+      {"id":"C5","blocking":false,"outcome":"accepted","by":["junie-neon"]}
+    ]
+  },
+  {
+    "project": "agentrite", "unit": "0156-statistics-of-the-spec-reviews",
+    "round": 2, "release": "9.2.0", "merged": "2026-12-10T221052Z",
+    "reviewers": [
+      {"reviewer":"claude-fable","minutes":3.6,"waited":0,"input":53572,"cached":2258049,"output":11455,"cost":2.1732},
+      {"reviewer":"junie-neon","minutes":9.3,"waited":4.9,"input":243998,"cached":1560937,"output":48419,"cost":1.3364},
+      {"reviewer":"opencode-sol","minutes":4.3,"waited":0,"input":40736,"cached":1344768,"output":4149,"cost":0.2796}
+    ],
+    "findings": [
+      {"id":"P3","blocking":true,"outcome":"accepted","by":["claude-fable"]},
+      {"id":"P4","blocking":false,"outcome":"accepted","by":["claude-fable","opencode-sol"]},
+      {"id":"C6","blocking":false,"outcome":"accepted","by":["claude-fable"]}
+    ]
+  },
+  {
+    "project": "agentrite", "unit": "0156-statistics-of-the-spec-reviews",
+    "round": 3, "release": "9.2.0", "merged": "2026-12-10T222025Z",
+    "reviewers": [
+      {"reviewer":"claude-fable","minutes":2.4,"waited":0,"input":28068,"cached":1897986,"output":7618,"cost":1.23},
+      {"reviewer":"junie-neon","minutes":6.2,"waited":2.9,"input":286097,"cached":1135468,"output":25080,"cost":1.1303},
+      {"reviewer":"opencode-sol","minutes":3.3,"waited":0,"input":20795,"cached":1063424,"output":2560,"cost":0.1817}
+    ],
+    "findings": []
+  },
+  {
+    "project": "agentrite", "unit": "0158-junie-instants-in-the-followed-file",
+    "round": 1, "release": "9.2.0", "merged": "2026-12-11T213827Z",
+    "reviewers": [
+      {"reviewer":"agy-neon","minutes":5.8,"waited":0,"input":177220,"cached":2960363,"output":9210,"cost":1.488},
+      {"reviewer":"claude-fable","minutes":8.9,"waited":0,"input":140802,"cached":4124782,"output":17352,"cost":4.7417},
+      {"reviewer":"codex-sol","minutes":4.5,"waited":0,"input":87101,"cached":1661184,"output":6017,"cost":0.45},
+      {"reviewer":"junie-neon","minutes":12.2,"waited":3.4,"input":462900,"cached":2046587,"output":40123,"cost":1.8218},
+      {"reviewer":"opencode-sol","minutes":4.7,"waited":0,"input":84224,"cached":1500928,"output":4721,"cost":0.4137}
+    ],
+    "findings": [
+      {"id":"P1","blocking":false,"outcome":"accepted","by":["agy-neon","claude-fable","codex-sol","junie-neon","opencode-sol"]},
+      {"id":"P2","blocking":false,"outcome":"accepted","by":["claude-fable","junie-neon"]},
+      {"id":"P3","blocking":false,"outcome":"accepted","by":["agy-neon"]},
+      {"id":"C1","blocking":true,"outcome":"accepted","by":["agy-neon","claude-fable","codex-sol","junie-neon","opencode-sol"]},
+      {"id":"C2","blocking":true,"outcome":"accepted","by":["agy-neon","junie-neon"]},
+      {"id":"C3","blocking":false,"outcome":"accepted","by":["codex-sol"]},
+      {"id":"C4","blocking":false,"outcome":"declined","by":["claude-fable"]}
+    ]
+  },
+  {
+    "project": "agentrite", "unit": "0158-junie-instants-in-the-followed-file",
+    "round": 2, "release": "9.2.0", "merged": "2026-12-11T215155Z",
+    "reviewers": [
+      {"reviewer":"agy-neon","minutes":0.7,"waited":0,"input":43050,"cached":1890473,"output":4542,"cost":0.5989},
+      {"reviewer":"claude-fable","minutes":4.1,"waited":0,"input":20289,"cached":901200,"output":5059,"cost":0.8345},
+      {"reviewer":"codex-sol","minutes":4.3,"waited":0,"input":39903,"cached":2495744,"output":4238,"cost":0.3956},
+      {"reviewer":"junie-neon","minutes":6.1,"waited":1.8,"input":193086,"cached":450208,"output":22417,"cost":0.8594},
+      {"reviewer":"opencode-sol","minutes":3.9,"waited":0,"input":28709,"cached":1429760,"output":2979,"cost":0.262}
+    ],
+    "findings": [
+      {"id":"P4","blocking":false,"outcome":"accepted","by":["codex-sol","opencode-sol"]}
+    ]
+  },
+  {
+    "project": "agentrite", "unit": "0158-junie-instants-in-the-followed-file",
+    "round": 3, "release": "9.2.0", "merged": "2026-12-11T215843Z",
+    "reviewers": [
+      {"reviewer":"agy-neon","minutes":0.5,"waited":0,"input":28524,"cached":1582272,"output":3007,"cost":0.3919},
+      {"reviewer":"claude-fable","minutes":4,"waited":0,"input":12692,"cached":1003973,"output":3711,"cost":0.5684},
+      {"reviewer":"codex-sol","minutes":4.2,"waited":0,"input":33239,"cached":3236608,"output":3060,"cost":0.4334},
+      {"reviewer":"junie-neon","minutes":4.7,"waited":0.5,"input":118398,"cached":246949,"output":7590,"cost":0.4154},
+      {"reviewer":"opencode-sol","minutes":3.9,"waited":0,"input":17599,"cached":1492992,"output":1924,"cost":0.2087}
+    ],
+    "findings": []
+  },
+  {
+    "project": "agentrite", "unit": "0160-copilot-cli-as-a-harness",
+    "round": 1, "release": "9.3.0", "merged": "2026-12-12T175736Z",
+    "reviewers": [
+      {"reviewer":"agy-neon","minutes":6.5,"waited":0,"input":292262,"cached":5048544,"output":12025,"cost":2.3335},
+      {"reviewer":"claude-fable","minutes":7.1,"waited":0.5,"input":209405,"cached":7892204,"output":17527,"cost":6.5999},
+      {"reviewer":"junie-sol","minutes":5.9,"waited":0,"input":509781,"cached":2538064,"output":29011,"cost":1.3338},
+      {"reviewer":"opencode-sol","minutes":5.1,"waited":0,"input":159278,"cached":2155008,"output":7484,"cost":0.6354}
+    ],
+    "findings": [
+      {"id":"S1","blocking":true,"outcome":"accepted","by":["agy-neon","claude-fable","junie-sol","opencode-sol"]},
+      {"id":"S2","blocking":true,"outcome":"accepted","by":["claude-fable","junie-sol","opencode-sol"]},
+      {"id":"S3","blocking":true,"outcome":"accepted","by":["opencode-sol"]},
+      {"id":"S4","blocking":true,"outcome":"accepted","by":["agy-neon"]},
+      {"id":"P1","blocking":true,"outcome":"accepted","by":["agy-neon","claude-fable","opencode-sol"]},
+      {"id":"P2","blocking":false,"outcome":"declined","by":["opencode-sol"]},
+      {"id":"C1","blocking":true,"outcome":"accepted","by":["opencode-sol"]},
+      {"id":"C2","blocking":true,"outcome":"accepted","by":["agy-neon","claude-fable","junie-sol","opencode-sol"]},
+      {"id":"C3","blocking":false,"outcome":"accepted","by":["agy-neon","claude-fable"]},
+      {"id":"C4","blocking":false,"outcome":"accepted","by":["agy-neon"]}
+    ]
+  },
+  {
+    "project": "agentrite", "unit": "0160-copilot-cli-as-a-harness",
+    "round": 2, "release": "9.3.0", "merged": "2026-12-12T184946Z",
+    "reviewers": [
+      {"reviewer":"agy-neon","minutes":0.8,"waited":0,"input":57452,"cached":4048366,"output":5830,"cost":0.983},
+      {"reviewer":"claude-fable","minutes":4.3,"waited":0,"input":29812,"cached":2966191,"output":7128,"cost":1.5024},
+      {"reviewer":"junie-sol","minutes":6.1,"waited":1.8,"input":148376,"cached":851876,"output":8151,"cost":0.3675},
+      {"reviewer":"opencode-sol","minutes":3.9,"waited":0,"input":27117,"cached":2935040,"output":3864,"cost":0.4157}
+    ],
+    "findings": [
+      {"id":"C5","blocking":true,"outcome":"accepted","by":["opencode-sol"]},
+      {"id":"C6","blocking":false,"outcome":"accepted","by":["claude-fable"]}
+    ]
+  },
+  {
+    "project": "agentrite", "unit": "0160-copilot-cli-as-a-harness",
+    "round": 3, "release": "9.3.0", "merged": "2026-12-12T185558Z",
+    "reviewers": [
+      {"reviewer":"agy-neon","minutes":0.7,"waited":0,"input":25858,"cached":3335858,"output":3397,"cost":0.6545},
+      {"reviewer":"claude-fable","minutes":3.8,"waited":0,"input":12922,"cached":1473415,"output":3891,"cost":0.6698},
+      {"reviewer":"junie-sol","minutes":4,"waited":0,"input":68401,"cached":337632,"output":3865,"cost":0.1673},
+      {"reviewer":"opencode-sol","minutes":3.6,"waited":0,"input":11409,"cached":1920000,"output":1944,"cost":0.2411}
+    ],
+    "findings": []
+  },
+  {
+    "project": "agentrite", "unit": "0161-a-document-of-the-harnesses",
+    "round": 1, "release": "9.3.0", "merged": "2026-12-12T121845Z",
+    "reviewers": [
+      {"reviewer":"agy-neon","minutes":6.1,"waited":0,"input":255783,"cached":4443470,"output":8540,"cost":2.0055},
+      {"reviewer":"claude-fable","minutes":6.8,"waited":0,"input":181669,"cached":5829283,"output":17434,"cost":5.7323},
+      {"reviewer":"codex-sol","minutes":4.6,"waited":0,"input":98086,"cached":1927168,"output":7449,"cost":0.5022},
+      {"reviewer":"junie-neon","minutes":10.8,"waited":4.1,"input":453526,"cached":3561326,"output":41489,"cost":1.9989},
+      {"reviewer":"opencode-sol","minutes":5.5,"waited":0,"input":100535,"cached":1273856,"output":5444,"cost":0.4213}
+    ],
+    "findings": [
+      {"id":"S1","blocking":true,"outcome":"accepted","by":["claude-fable","codex-sol","opencode-sol"]},
+      {"id":"S2","blocking":true,"outcome":"accepted","by":["codex-sol","opencode-sol"]},
+      {"id":"S3","blocking":true,"outcome":"accepted","by":["codex-sol"]},
+      {"id":"S4","blocking":true,"outcome":"accepted","by":["codex-sol","opencode-sol"]},
+      {"id":"S5","blocking":true,"outcome":"accepted","by":["opencode-sol"]},
+      {"id":"S6","blocking":true,"outcome":"accepted","by":["opencode-sol"]},
+      {"id":"S7","blocking":false,"outcome":"accepted","by":["claude-fable"]},
+      {"id":"P1","blocking":false,"outcome":"accepted","by":["codex-sol"]},
+      {"id":"P2","blocking":false,"outcome":"accepted","by":["agy-neon","claude-fable","junie-neon"]},
+      {"id":"C1","blocking":true,"outcome":"accepted","by":["claude-fable","opencode-sol"]},
+      {"id":"C2","blocking":true,"outcome":"accepted","by":["agy-neon","claude-fable","junie-neon","opencode-sol"]},
+      {"id":"C3","blocking":false,"outcome":"accepted","by":["agy-neon","claude-fable","junie-neon"]}
+    ]
+  },
+  {
+    "project": "agentrite", "unit": "0161-a-document-of-the-harnesses",
+    "round": 2, "release": "9.3.0", "merged": "2026-12-12T123245Z",
+    "reviewers": [
+      {"reviewer":"agy-neon","minutes":0.9,"waited":0,"input":70194,"cached":4738887,"output":6873,"cost":1.2415},
+      {"reviewer":"claude-fable","minutes":4.3,"waited":0,"input":45116,"cached":3720682,"output":9086,"cost":2.1632},
+      {"reviewer":"codex-sol","minutes":4.6,"waited":0,"input":60003,"cached":3597952,"output":6851,"cost":0.5944},
+      {"reviewer":"junie-neon","minutes":5.3,"waited":0.5,"input":242097,"cached":1310380,"output":30777,"cost":1.0538},
+      {"reviewer":"opencode-sol","minutes":4.9,"waited":0,"input":41283,"cached":1990400,"output":4445,"cost":0.3625}
+    ],
+    "findings": [
+      {"id":"S8","blocking":true,"outcome":"unclear","by":["codex-sol","opencode-sol"]},
+      {"id":"P3","blocking":false,"outcome":"unclear","by":["agy-neon","claude-fable","codex-sol","junie-neon","opencode-sol"]},
+      {"id":"C4","blocking":true,"outcome":"unclear","by":["agy-neon","claude-fable","junie-neon"]},
+      {"id":"C5","blocking":false,"outcome":"unclear","by":["agy-neon","codex-sol","junie-neon","opencode-sol"]}
+    ]
+  },
+  {
+    "project": "agentrite", "unit": "0161-a-document-of-the-harnesses",
+    "round": 3, "release": "9.3.0", "merged": "2026-12-12T124723Z",
+    "reviewers": [
+      {"reviewer":"agy-neon","minutes":0.9,"waited":0,"input":44975,"cached":3531504,"output":4568,"cost":0.8043},
+      {"reviewer":"claude-fable","minutes":4,"waited":0,"input":33988,"cached":2438367,"output":6824,"cost":1.5446},
+      {"reviewer":"codex-sol","minutes":4.3,"waited":0,"input":45922,"cached":5506560,"output":5519,"cost":0.7364},
+      {"reviewer":"junie-neon","minutes":6.3,"waited":1.9,"input":186042,"cached":989001,"output":20265,"cost":0.7491},
+      {"reviewer":"opencode-sol","minutes":4.5,"waited":0,"input":26464,"cached":2363136,"output":3861,"cost":0.3488}
+    ],
+    "findings": [
+      {"id":"P4","blocking":false,"outcome":"accepted","by":["codex-sol"]},
+      {"id":"P5","blocking":false,"outcome":"accepted","by":["opencode-sol"]}
+    ]
+  },
+  {
+    "project": "agentrite", "unit": "0161-a-document-of-the-harnesses",
+    "round": 4, "release": "9.3.0", "merged": "2026-12-12T164123Z",
+    "reviewers": [
+      {"reviewer":"agy-neon","minutes":0.6,"waited":0,"input":360387,"cached":2411933,"output":3154,"cost":1.531},
+      {"reviewer":"claude-fable","minutes":4.5,"waited":0,"input":324746,"cached":1330775,"output":8739,"cost":6.0924},
+      {"reviewer":"codex-sol","minutes":12.6,"waited":7.9,"input":495838,"cached":2463744,"output":3165,"cost":1.2845},
+      {"reviewer":"junie-neon","minutes":5,"waited":0,"input":166812,"cached":384457,"output":10666,"cost":0.5744},
+      {"reviewer":"opencode-sol","minutes":3.5,"waited":0,"input":186286,"cached":2729216,"output":3157,"cost":0.7154}
+    ],
+    "findings": [
+      {"id":"S9","blocking":false,"outcome":"unclear","by":["claude-fable"]}
+    ]
+  },
+  {
+    "project": "agentrite", "unit": "0162-spec-reviews-that-know-when-to-stop",
+    "round": 1, "release": "9.3.0", "merged": "2026-12-12T210930Z",
+    "reviewers": [
+      {"reviewer":"agy-neon","minutes":4.8,"waited":0,"input":156550,"cached":2546677,"output":6456,"cost":1.2921},
+      {"reviewer":"claude-fable","minutes":6.9,"waited":0.7,"input":132044,"cached":2609122,"output":13073,"cost":4.2189},
+      {"reviewer":"junie-sol","minutes":6.2,"waited":0,"input":176600,"cached":680414,"output":9561,"cost":0.3557},
+      {"reviewer":"opencode-sol","minutes":3.9,"waited":0,"input":74629,"cached":1378816,"output":4245,"cost":0.3636}
+    ],
+    "findings": [
+      {"id":"C1","blocking":true,"outcome":"accepted","by":["agy-neon","claude-fable","junie-sol","opencode-sol"]},
+      {"id":"C2","blocking":false,"outcome":"accepted","by":["opencode-sol"]},
+      {"id":"C3","blocking":false,"outcome":"accepted","by":["junie-sol","opencode-sol"]},
+      {"id":"C4","blocking":false,"outcome":"accepted","by":["agy-neon"]},
+      {"id":"C5","blocking":false,"outcome":"declined","by":["claude-fable"]},
+      {"id":"C6","blocking":false,"outcome":"accepted","by":["claude-fable"]}
+    ]
+  },
+  {
+    "project": "agentrite", "unit": "0162-spec-reviews-that-know-when-to-stop",
+    "round": 2, "release": "9.3.0", "merged": "2026-12-12T212810Z",
+    "reviewers": [
+      {"reviewer":"agy-neon","minutes":0.7,"waited":0,"input":36218,"cached":1534756,"output":3923,"cost":0.5045},
+      {"reviewer":"claude-fable","minutes":10.8,"waited":4.6,"input":31250,"cached":1643456,"output":7305,"cost":1.4217},
+      {"reviewer":"junie-sol","minutes":6.2,"waited":0,"input":106647,"cached":914957,"output":6709,"cost":0.2877},
+      {"reviewer":"opencode-sol","minutes":3.7,"waited":0,"input":18897,"cached":1171200,"output":2462,"cost":0.198}
+    ],
+    "findings": [
+      {"id":"C7","blocking":true,"outcome":"declined","by":["claude-fable"]}
+    ]
+  },
+  {
+    "project": "agentrite", "unit": "0162-spec-reviews-that-know-when-to-stop",
+    "round": 3, "release": "9.3.0", "merged": "2026-12-12T214312Z",
+    "reviewers": [
+      {"reviewer":"agy-neon","minutes":0.4,"waited":0,"input":23940,"cached":1542267,"output":2690,"cost":0.3646},
+      {"reviewer":"claude-fable","minutes":3.8,"waited":0,"input":11506,"cached":1182918,"output":4173,"cost":0.61},
+      {"reviewer":"junie-sol","minutes":3.8,"waited":0.1,"input":59630,"cached":239309,"output":3762,"cost":0.1317},
+      {"reviewer":"opencode-sol","minutes":3.6,"waited":0,"input":10539,"cached":1074432,"output":2082,"cost":0.1513}
+    ],
+    "findings": []
+  },
+  {
+    "project": "agentrite", "unit": "0165-a-trace-of-the-sessions-that-log",
+    "round": 1, "release": "9.4.0", "merged": "2026-12-13T133959Z",
+    "reviewers": [
+      {"reviewer":"agy-neon","minutes":6.5,"waited":0,"input":220306,"cached":6067588,"output":9020,"cost":2.1206},
+      {"reviewer":"claude-fable","minutes":9.3,"waited":1.6,"input":182001,"cached":6518317,"output":18168,"cost":6.3502},
+      {"reviewer":"junie-sol","minutes":7.5,"waited":0,"input":218172,"cached":1263396,"output":15343,"cost":0.5396},
+      {"reviewer":"opencode-astra","minutes":5.2,"waited":0,"input":121922,"cached":2740608,"output":9451,"cost":2.7391}
+    ],
+    "findings": [
+      {"id":"S1","blocking":true,"outcome":"accepted","by":["junie-sol","opencode-astra"]},
+      {"id":"S2","blocking":true,"outcome":"accepted","by":["opencode-astra"]},
+      {"id":"P1","blocking":false,"outcome":"accepted","by":["opencode-astra"]},
+      {"id":"P2","blocking":false,"outcome":"accepted","by":["agy-neon","junie-sol"]},
+      {"id":"P3","blocking":false,"outcome":"declined","by":["junie-sol"]},
+      {"id":"C1","blocking":true,"outcome":"accepted","by":["junie-sol","opencode-astra"]},
+      {"id":"C2","blocking":false,"outcome":"accepted","by":["junie-sol","opencode-astra"]},
+      {"id":"C3","blocking":true,"outcome":"accepted","by":["agy-neon","claude-fable","junie-sol","opencode-astra"]},
+      {"id":"C4","blocking":false,"outcome":"accepted","by":["claude-fable"]},
+      {"id":"C5","blocking":false,"outcome":"accepted","by":["claude-fable"]}
+    ]
+  },
+  {
+    "project": "agentrite", "unit": "0165-a-trace-of-the-sessions-that-log",
+    "round": 2, "release": "9.4.0", "merged": "2026-12-13T140833Z",
+    "reviewers": [
+      {"reviewer":"agy-neon","minutes":0.7,"waited":0,"input":65934,"cached":3485083,"output":5664,"cost":0.9347},
+      {"reviewer":"claude-fable","minutes":4.4,"waited":0,"input":49558,"cached":3591668,"output":9643,"cost":2.3779},
+      {"reviewer":"junie-sol","minutes":5.3,"waited":0.7,"input":355733,"cached":2218086,"output":23422,"cost":0.9794},
+      {"reviewer":"opencode-astra","minutes":4.6,"waited":0,"input":44186,"cached":3155200,"output":5378,"cost":1.9062}
+    ],
+    "findings": [
+      {"id":"S3","blocking":true,"outcome":"accepted","by":["opencode-astra"]},
+      {"id":"C6","blocking":false,"outcome":"accepted","by":["claude-fable"]},
+      {"id":"C7","blocking":true,"outcome":"declined","by":["claude-fable","opencode-astra"]},
+      {"id":"C8","blocking":false,"outcome":"accepted","by":["claude-fable"]},
+      {"id":"C9","blocking":false,"outcome":"accepted","by":["opencode-astra"]}
+    ]
+  },
+  {
+    "project": "agentrite", "unit": "0165-a-trace-of-the-sessions-that-log",
+    "round": 3, "release": "9.4.0", "merged": "2026-12-13T142537Z",
+    "reviewers": [
+      {"reviewer":"agy-neon","minutes":0.9,"waited":0,"input":46540,"cached":3376329,"output":5789,"cost":0.8588},
+      {"reviewer":"claude-fable","minutes":5.5,"waited":0.3,"input":65688,"cached":2281983,"output":7683,"cost":2.2026},
+      {"reviewer":"junie-sol","minutes":5.2,"waited":0,"input":309340,"cached":2068690,"output":23184,"cost":0.8848},
+      {"reviewer":"opencode-astra","minutes":4.2,"waited":0,"input":34158,"cached":3425792,"output":4587,"cost":1.8956}
+    ],
+    "findings": [
+      {"id":"S4","blocking":true,"outcome":"accepted","by":["junie-sol"]},
+      {"id":"P4","blocking":false,"outcome":"accepted","by":["opencode-astra"]},
+      {"id":"C10","blocking":true,"outcome":"accepted","by":["agy-neon","claude-fable","opencode-astra"]},
+      {"id":"C11","blocking":true,"outcome":"accepted","by":["agy-neon","claude-fable","junie-sol","opencode-astra"]}
+    ]
+  },
+  {
+    "project": "agentrite", "unit": "0165-a-trace-of-the-sessions-that-log",
+    "round": 4, "release": "9.4.0", "merged": "2026-12-13T143836Z",
+    "reviewers": [
+      {"reviewer":"agy-neon","minutes":0.7,"waited":0,"input":35859,"cached":2903736,"output":4418,"cost":0.6479},
+      {"reviewer":"claude-fable","minutes":4,"waited":0,"input":41106,"cached":982981,"output":8622,"cost":1.42},
+      {"reviewer":"junie-sol","minutes":4.2,"waited":0.1,"input":104364,"cached":335536,"output":6140,"cost":0.2045},
+      {"reviewer":"opencode-astra","minutes":4,"waited":0,"input":67972,"cached":2391680,"output":5720,"cost":1.7575}
+    ],
+    "findings": [
+      {"id":"C12","blocking":false,"outcome":"unclear","by":["claude-fable","junie-sol"]}
+    ]
+  },
+  {
+    "project": "agentrite", "unit": "0166-extensions-of-the-kit",
+    "round": 1, "release": "9.4.0", "merged": "2026-12-13T165026Z",
+    "reviewers": [
+      {"reviewer":"agy-neon","minutes":6.1,"waited":0,"input":216365,"cached":3853199,"output":9687,"cost":1.8387},
+      {"reviewer":"claude-fable","minutes":7.8,"waited":1.6,"input":165218,"cached":3753990,"output":16806,"cost":5.2425},
+      {"reviewer":"junie-sol","minutes":5.1,"waited":0,"input":199836,"cached":1045147,"output":15276,"cost":0.4891},
+      {"reviewer":"opencode-astra","minutes":4.4,"waited":0,"input":113588,"cached":2278528,"output":6432,"cost":2.1392}
+    ],
+    "findings": [
+      {"id":"S1","blocking":true,"outcome":"accepted","by":["junie-sol"]},
+      {"id":"S2","blocking":true,"outcome":"accepted","by":["junie-sol","opencode-astra"]},
+      {"id":"S3","blocking":false,"outcome":"declined","by":["claude-fable"]},
+      {"id":"S4","blocking":true,"outcome":"accepted","by":["opencode-astra"]},
+      {"id":"P1","blocking":false,"outcome":"accepted","by":["agy-neon","opencode-astra"]},
+      {"id":"P2","blocking":false,"outcome":"accepted","by":["opencode-astra"]},
+      {"id":"P3","blocking":false,"outcome":"accepted","by":["opencode-astra"]},
+      {"id":"C1","blocking":true,"outcome":"accepted","by":["claude-fable","junie-sol","opencode-astra"]},
+      {"id":"C2","blocking":true,"outcome":"unclear","by":["agy-neon","claude-fable","junie-sol","opencode-astra"]},
+      {"id":"C3","blocking":true,"outcome":"accepted","by":["agy-neon","claude-fable","junie-sol","opencode-astra"]},
+      {"id":"C4","blocking":false,"outcome":"accepted","by":["agy-neon","claude-fable"]},
+      {"id":"C5","blocking":true,"outcome":"accepted","by":["claude-fable"]},
+      {"id":"C6","blocking":false,"outcome":"unclear","by":["claude-fable"]},
+      {"id":"C7","blocking":true,"outcome":"unclear","by":["opencode-astra"]},
+      {"id":"C8","blocking":false,"outcome":"accepted","by":["opencode-astra"]},
+      {"id":"C9","blocking":false,"outcome":"accepted","by":["opencode-astra"]}
+    ]
+  },
+  {
+    "project": "agentrite", "unit": "0166-extensions-of-the-kit",
+    "round": 2, "release": "9.4.0", "merged": "2026-12-13T173106Z",
+    "reviewers": [
+      {"reviewer":"agy-neon","minutes":0.7,"waited":0,"input":65793,"cached":2802401,"output":5153,"cost":0.877},
+      {"reviewer":"claude-fable","minutes":6.4,"waited":0.9,"input":237988,"cached":4084952,"output":12461,"cost":5.6735},
+      {"reviewer":"junie-sol","minutes":5.5,"waited":0,"input":154590,"cached":953732,"output":10545,"cost":0.3991},
+      {"reviewer":"opencode-astra","minutes":4.8,"waited":0,"input":37378,"cached":3020416,"output":4602,"cost":1.7515}
+    ],
+    "findings": []
+  },
+  {
+    "project": "agentrite", "unit": "0166-extensions-of-the-kit",
+    "round": 3, "release": "9.4.0", "merged": "2026-12-13T180325Z",
+    "reviewers": [
+      {"reviewer":"agy-neon","minutes":0.4,"waited":0,"input":22867,"cached":1858952,"output":2353,"cost":0.4047},
+      {"reviewer":"claude-fable","minutes":2.1,"waited":0,"input":11749,"cached":1515342,"output":4279,"cost":0.6965},
+      {"reviewer":"junie-sol","minutes":4.7,"waited":0,"input":63797,"cached":311610,"output":3477,"cost":0.157},
+      {"reviewer":"opencode-astra","minutes":4.8,"waited":0.1,"input":13388,"cached":1654400,"output":2098,"cost":0.8601}
+    ],
+    "findings": [
+      {"id":"P4","blocking":false,"outcome":"unclear","by":["claude-fable"]}
+    ]
+  },
+  {
+    "project": "agentrite", "unit": "0167-shell-shorthands-in-the-installation-instructions",
+    "round": 1, "release": "9.4.0", "merged": "2026-12-13T182841Z",
+    "reviewers": [
+      {"reviewer":"agy-neon","minutes":4.7,"waited":0,"input":133167,"cached":2097193,"output":5536,"cost":1.0159},
+      {"reviewer":"claude-fable","minutes":5.5,"waited":0.8,"input":94105,"cached":1266772,"output":9083,"cost":2.7804},
+      {"reviewer":"junie-sol","minutes":4.3,"waited":0,"input":200111,"cached":1263926,"output":12754,"cost":0.554},
+      {"reviewer":"opencode-astra","minutes":3.8,"waited":0,"input":57078,"cached":1030400,"output":3490,"cost":1.0407}
+    ],
+    "findings": [
+      {"id":"C1","blocking":false,"outcome":"accepted","by":["junie-sol","opencode-astra"]},
+      {"id":"C2","blocking":false,"outcome":"accepted","by":["claude-fable"]}
+    ]
+  },
+  {
+    "project": "agentrite", "unit": "0171-a-test-that-writes-to-the-developers-trace",
+    "round": 1, "release": "9.5.0", "merged": "2026-12-13T213441Z",
+    "reviewers": [
+      {"reviewer":"agy-neon","minutes":5,"waited":0,"input":151260,"cached":2600858,"output":6560,"cost":1.2806},
+      {"reviewer":"claude-fable","minutes":5.4,"waited":0.3,"input":100650,"cached":1757434,"output":10358,"cost":3.0495},
+      {"reviewer":"junie-sol","minutes":4.2,"waited":0,"input":137976,"cached":733398,"output":8377,"cost":0.3288},
+      {"reviewer":"opencode-astra","minutes":4.7,"waited":0,"input":63560,"cached":1204480,"output":4566,"cost":1.2239}
+    ],
+    "findings": [
+      {"id":"S1","blocking":true,"outcome":"accepted","by":["junie-sol","opencode-astra"]},
+      {"id":"C1","blocking":true,"outcome":"accepted","by":["claude-fable"]}
+    ]
+  },
+  {
+    "project": "agentrite", "unit": "0171-a-test-that-writes-to-the-developers-trace",
+    "round": 2, "release": "9.5.0", "merged": "2026-12-13T214401Z",
+    "reviewers": [
+      {"reviewer":"agy-neon","minutes":4.2,"waited":0,"input":51170,"cached":1890549,"output":5120,"cost":0.7029},
+      {"reviewer":"claude-fable","minutes":4.2,"waited":0,"input":28483,"cached":1043399,"output":6905,"cost":1.1915},
+      {"reviewer":"junie-sol","minutes":4.7,"waited":0.4,"input":76036,"cached":326558,"output":5596,"cost":0.1816},
+      {"reviewer":"opencode-astra","minutes":4,"waited":0,"input":22356,"cached":1206016,"output":3599,"cost":0.8304}
+    ],
+    "findings": [
+      {"id":"C2","blocking":false,"outcome":"accepted","by":["claude-fable"]}
+    ]
+  },
+  {
+    "project": "agentrite", "unit": "0171-a-test-that-writes-to-the-developers-trace",
+    "round": 3, "release": "9.5.0", "merged": "2026-12-13T215204Z",
+    "reviewers": [
+      {"reviewer":"agy-neon","minutes":4.6,"waited":0,"input":32413,"cached":1929645,"output":4185,"cost":0.4792},
+      {"reviewer":"claude-fable","minutes":4,"waited":0,"input":11331,"cached":808527,"output":3657,"cost":0.4942},
+      {"reviewer":"junie-sol","minutes":5.7,"waited":1.1,"input":77027,"cached":512869,"output":5245,"cost":0.1906},
+      {"reviewer":"opencode-astra","minutes":4.2,"waited":0,"input":10577,"cached":949760,"output":2325,"cost":0.5624}
+    ],
+    "findings": []
+  },
+  {
+    "project": "agentrite-website", "unit": "0004-documentation",
+    "round": 1, "release": "9.3.0", "merged": "2026-12-12T115659Z",
+    "reviewers": [
+      {"reviewer":"codex-astra","minutes":3.2,"waited":0,"input":70716,"cached":1161600,"output":4456,"cost":null},
+      {"reviewer":"junie-neon","minutes":9.2,"waited":3.5,"input":301790,"cached":2067403,"output":42929,"cost":1.5112},
+      {"reviewer":"opencode-sol","minutes":5.8,"waited":0,"input":79882,"cached":1542656,"output":6144,"cost":0.4175}
+    ],
+    "findings": [
+      {"id":"P1","blocking":false,"outcome":"accepted","by":["opencode-sol"]},
+      {"id":"P2","blocking":false,"outcome":"accepted","by":["junie-neon"]},
+      {"id":"C1","blocking":true,"outcome":"accepted","by":["codex-astra","junie-neon","opencode-sol"]},
+      {"id":"C2","blocking":true,"outcome":"accepted","by":["codex-astra"]},
+      {"id":"C3","blocking":false,"outcome":"accepted","by":["codex-astra"]},
+      {"id":"C4","blocking":false,"outcome":"accepted","by":["junie-neon"]}
+    ]
+  },
+  {
+    "project": "agentrite-website", "unit": "0004-documentation",
+    "round": 2, "release": "9.3.0", "merged": "2026-12-12T120636Z",
+    "reviewers": [
+      {"reviewer":"codex-astra","minutes":1.7,"waited":0,"input":25338,"cached":1191040,"output":2923,"cost":null},
+      {"reviewer":"junie-neon","minutes":4.3,"waited":0.6,"input":149088,"cached":686681,"output":22052,"cost":0.6727},
+      {"reviewer":"opencode-sol","minutes":3.7,"waited":0,"input":25954,"cached":1479168,"output":4076,"cost":0.2642}
+    ],
+    "findings": [
+      {"id":"C5","blocking":false,"outcome":"accepted","by":["codex-astra"]},
+      {"id":"C6","blocking":false,"outcome":"accepted","by":["opencode-sol"]}
+    ]
+  },
+  {
+    "project": "agentrite-website", "unit": "0004-documentation",
+    "round": 3, "release": "9.3.0", "merged": "2026-12-12T121415Z",
+    "reviewers": [
+      {"reviewer":"codex-astra","minutes":1.8,"waited":0,"input":18437,"cached":1253632,"output":3375,"cost":null},
+      {"reviewer":"junie-neon","minutes":5.2,"waited":3,"input":222470,"cached":834486,"output":26387,"cost":0.9262},
+      {"reviewer":"opencode-sol","minutes":2.4,"waited":0,"input":21564,"cached":1388800,"output":3238,"cost":0.228}
+    ],
+    "findings": [
+      {"id":"C7","blocking":false,"outcome":"unclear","by":["codex-astra","opencode-sol"]},
+      {"id":"C8","blocking":false,"outcome":"unclear","by":["codex-astra"]},
+      {"id":"C9","blocking":false,"outcome":"unclear","by":["opencode-sol"]}
+    ]
+  },
+  {
+    "project": "agentrite-website", "unit": "0019-github-link-in-phone-header",
+    "round": 1, "release": "9.4.0", "merged": "2026-12-13T011845Z",
+    "reviewers": [
+      {"reviewer":"agy-neon","minutes":5.2,"waited":0.1,"input":135989,"cached":2221741,"output":8380,"cost":1.2241},
+      {"reviewer":"claude-fable","minutes":5.3,"waited":0,"input":89320,"cached":1385492,"output":11781,"cost":2.7691},
+      {"reviewer":"junie-sol","minutes":3.3,"waited":0,"input":119113,"cached":562198,"output":11110,"cost":0.3188},
+      {"reviewer":"opencode-astra","minutes":2.7,"waited":0,"input":115791,"cached":785152,"output":3997,"cost":1.4281}
+    ],
+    "findings": [
+      {"id":"C1","blocking":false,"outcome":"accepted","by":["opencode-astra"]},
+      {"id":"C2","blocking":true,"outcome":"accepted","by":["agy-neon","claude-fable","junie-sol"]}
+    ]
+  },
+  {
+    "project": "agentrite-website", "unit": "0019-github-link-in-phone-header",
+    "round": 2, "release": "9.4.0", "merged": "2026-12-13T012401Z",
+    "reviewers": [
+      {"reviewer":"agy-neon","minutes":2.6,"waited":0,"input":55781,"cached":2249967,"output":7266,"cost":0.75},
+      {"reviewer":"claude-fable","minutes":3.3,"waited":0.1,"input":26162,"cached":1457193,"output":9137,"cost":1.2079},
+      {"reviewer":"junie-sol","minutes":3.2,"waited":0,"input":88356,"cached":538464,"output":8775,"cost":0.2395},
+      {"reviewer":"opencode-astra","minutes":2.4,"waited":0,"input":34389,"cached":1284352,"output":3809,"cost":0.9643}
+    ],
+    "findings": [
+      {"id":"P1","blocking":true,"outcome":"accepted","by":["agy-neon","claude-fable","opencode-astra"]},
+      {"id":"P2","blocking":false,"outcome":"accepted","by":["opencode-astra"]}
+    ]
+  },
+  {
+    "project": "agentrite-website", "unit": "0019-github-link-in-phone-header",
+    "round": 3, "release": "9.4.0", "merged": "2026-12-13T012901Z",
+    "reviewers": [
+      {"reviewer":"agy-neon","minutes":2.3,"waited":0,"input":52138,"cached":2786614,"output":4088,"cost":0.7038},
+      {"reviewer":"claude-fable","minutes":1.1,"waited":0,"input":15889,"cached":860373,"output":4743,"cost":0.7036},
+      {"reviewer":"junie-sol","minutes":2.7,"waited":0.3,"input":96199,"cached":433800,"output":5428,"cost":0.2297},
+      {"reviewer":"opencode-astra","minutes":2.4,"waited":0,"input":18890,"cached":1807104,"output":3190,"cost":1.0244}
+    ],
+    "findings": []
+  },
+  {
+    "project": "agentrite-website", "unit": "0020-livelier-look",
+    "round": 1, "release": "9.4.0", "merged": "2026-12-13T123408Z",
+    "reviewers": [
+      {"reviewer":"agy-neon","minutes":8.7,"waited":0,"input":266243,"cached":5249218,"output":13586,"cost":2.4902},
+      {"reviewer":"claude-fable","minutes":18.5,"waited":9.8,"input":172149,"cached":4189369,"output":21307,"cost":5.5705},
+      {"reviewer":"junie-sol","minutes":5.3,"waited":0,"input":240450,"cached":1223058,"output":18531,"cost":0.5533},
+      {"reviewer":"opencode-astra","minutes":6.4,"waited":0,"input":115179,"cached":2781312,"output":10232,"cost":2.5294}
+    ],
+    "findings": [
+      {"id":"S1","blocking":true,"outcome":"accepted","by":["agy-neon","junie-sol","opencode-astra"]},
+      {"id":"S2","blocking":true,"outcome":"accepted","by":["junie-sol"]},
+      {"id":"S3","blocking":true,"outcome":"accepted","by":["junie-sol","opencode-astra"]},
+      {"id":"S4","blocking":true,"outcome":"accepted","by":["claude-fable"]},
+      {"id":"P1","blocking":false,"outcome":"accepted","by":["opencode-astra"]},
+      {"id":"P2","blocking":false,"outcome":"accepted","by":["opencode-astra"]},
+      {"id":"P3","blocking":false,"outcome":"accepted","by":["claude-fable"]},
+      {"id":"C1","blocking":true,"outcome":"accepted","by":["claude-fable","junie-sol","opencode-astra"]},
+      {"id":"C2","blocking":true,"outcome":"accepted","by":["claude-fable","junie-sol","opencode-astra"]},
+      {"id":"C3","blocking":false,"outcome":"accepted","by":["junie-sol","opencode-astra"]},
+      {"id":"C4","blocking":true,"outcome":"accepted","by":["agy-neon","claude-fable","opencode-astra"]},
+      {"id":"C5","blocking":false,"outcome":"accepted","by":["agy-neon","claude-fable"]},
+      {"id":"C6","blocking":false,"outcome":"accepted","by":["claude-fable"]},
+      {"id":"C7","blocking":false,"outcome":"accepted","by":["claude-fable"]},
+      {"id":"C8","blocking":false,"outcome":"accepted","by":["claude-fable"]}
+    ]
+  },
+  {
+    "project": "agentrite-website", "unit": "0020-livelier-look",
+    "round": 2, "release": "9.4.0", "merged": "2026-12-13T124340Z",
+    "reviewers": [
+      {"reviewer":"agy-neon","minutes":4.4,"waited":0.1,"input":93304,"cached":4843494,"output":7330,"cost":1.3331},
+      {"reviewer":"claude-fable","minutes":3.5,"waited":0,"input":44105,"cached":2524870,"output":9659,"cost":1.879},
+      {"reviewer":"junie-sol","minutes":4.4,"waited":0,"input":161451,"cached":761387,"output":11613,"cost":0.3516},
+      {"reviewer":"opencode-astra","minutes":3.5,"waited":0,"input":33951,"cached":2218112,"output":4121,"cost":1.3586}
+    ],
+    "findings": [
+      {"id":"P4","blocking":false,"outcome":"accepted","by":["opencode-astra"]},
+      {"id":"C9","blocking":true,"outcome":"accepted","by":["agy-neon","claude-fable","opencode-astra"]},
+      {"id":"C10","blocking":false,"outcome":"accepted","by":["claude-fable"]}
+    ]
+  },
+  {
+    "project": "agentrite-website", "unit": "0020-livelier-look",
+    "round": 3, "release": "9.4.0", "merged": "2026-12-13T124930Z",
+    "reviewers": [
+      {"reviewer":"agy-neon","minutes":3.9,"waited":0,"input":38339,"cached":4518534,"output":4282,"cost":0.9157},
+      {"reviewer":"claude-fable","minutes":3.2,"waited":0,"input":17924,"cached":1801493,"output":5179,"cost":0.9091},
+      {"reviewer":"junie-sol","minutes":4.2,"waited":0.1,"input":92109,"cached":362185,"output":6311,"cost":0.2048},
+      {"reviewer":"opencode-astra","minutes":3.6,"waited":0,"input":22879,"cached":2522240,"output":3372,"cost":1.3413}
+    ],
+    "findings": []
+  },
+  {
+    "project": "agentrite-website", "unit": "0021-update-kit-to-9-4-0",
+    "round": 1, "release": "9.4.0", "merged": "2026-12-13T132656Z",
+    "reviewers": [
+      {"reviewer":"agy-neon","minutes":5.1,"waited":0,"input":181664,"cached":3703851,"output":8013,"cost":1.5056},
+      {"reviewer":"claude-fable","minutes":7,"waited":1.4,"input":106989,"cached":3047927,"output":12856,"cost":3.2504},
+      {"reviewer":"junie-sol","minutes":2.6,"waited":0,"input":121897,"cached":437086,"output":7973,"cost":0.2716},
+      {"reviewer":"opencode-astra","minutes":5.5,"waited":0,"input":74540,"cached":1356672,"output":4245,"cost":1.3342}
+    ],
+    "findings": []
+  },
+  {
+    "project": "harness-telemetry", "unit": "0010-junie-symlinked-session",
+    "round": 1, "release": "9.3.0", "merged": "2026-12-12T210756Z",
+    "reviewers": [
+      {"reviewer":"agy-neon","minutes":4.6,"waited":0.1,"input":192606,"cached":2298343,"output":7472,"cost":1.4833},
+      {"reviewer":"claude-fable","minutes":4.5,"waited":0,"input":104504,"cached":1596884,"output":11518,"cost":3.0682},
+      {"reviewer":"junie-sol","minutes":2.2,"waited":0,"input":174533,"cached":978744,"output":10817,"cost":0.438},
+      {"reviewer":"opencode-astra","minutes":2.4,"waited":0,"input":90381,"cached":1070464,"output":3834,"cost":1.3188}
+    ],
+    "findings": [
+      {"id":"S1","blocking":true,"outcome":"accepted","by":["junie-sol"]},
+      {"id":"S2","blocking":true,"outcome":"accepted","by":["junie-sol","opencode-astra"]},
+      {"id":"S3","blocking":true,"outcome":"accepted","by":["junie-sol"]},
+      {"id":"S4","blocking":false,"outcome":"declined","by":["agy-neon","claude-fable"]},
+      {"id":"S5","blocking":false,"outcome":"accepted","by":["claude-fable"]},
+      {"id":"C1","blocking":false,"outcome":"accepted","by":["claude-fable"]}
+    ]
+  },
+  {
+    "project": "harness-telemetry", "unit": "0010-junie-symlinked-session",
+    "round": 2, "release": "9.3.0", "merged": "2026-12-12T211720Z",
+    "reviewers": [
+      {"reviewer":"agy-neon","minutes":2.6,"waited":0,"input":239383,"cached":2513368,"output":5668,"cost":1.4149},
+      {"reviewer":"claude-fable","minutes":3.4,"waited":0.6,"input":49321,"cached":1777678,"output":9786,"cost":2.0084},
+      {"reviewer":"junie-sol","minutes":1.8,"waited":0,"input":116029,"cached":537243,"output":9644,"cost":0.2732},
+      {"reviewer":"opencode-astra","minutes":2.5,"waited":0,"input":23781,"cached":1582848,"output":4174,"cost":1.0106}
+    ],
+    "findings": [
+      {"id":"S6","blocking":true,"outcome":"accepted","by":["junie-sol","opencode-astra"]},
+      {"id":"P1","blocking":false,"outcome":"accepted","by":["agy-neon","claude-fable","junie-sol","opencode-astra"]},
+      {"id":"C2","blocking":true,"outcome":"accepted","by":["junie-sol"]}
+    ]
+  },
+  {
+    "project": "harness-telemetry", "unit": "0010-junie-symlinked-session",
+    "round": 3, "release": "9.3.0", "merged": "2026-12-12T212157Z",
+    "reviewers": [
+      {"reviewer":"agy-neon","minutes":2,"waited":0,"input":49887,"cached":3309292,"output":5389,"cost":0.8222},
+      {"reviewer":"claude-fable","minutes":2.4,"waited":0.3,"input":35633,"cached":2883324,"output":8839,"cost":1.7603},
+      {"reviewer":"junie-sol","minutes":1.5,"waited":0,"input":93236,"cached":490729,"output":7540,"cost":0.2506},
+      {"reviewer":"opencode-astra","minutes":1.7,"waited":0,"input":20654,"cached":1416704,"output":3024,"cost":0.8659}
+    ],
+    "findings": [
+      {"id":"C3","blocking":true,"outcome":"declined","by":["claude-fable","junie-sol","opencode-astra"]}
+    ]
+  },
+  {
+    "project": "harness-telemetry", "unit": "0010-junie-symlinked-session",
+    "round": 4, "release": "9.3.0", "merged": "2026-12-12T214039Z",
+    "reviewers": [
+      {"reviewer":"agy-neon","minutes":0.5,"waited":0.2,"input":26648,"cached":1961753,"output":2398,"cost":0.4263},
+      {"reviewer":"claude-fable","minutes":0.6,"waited":0,"input":10375,"cached":1014483,"output":3429,"cost":0.5302},
+      {"reviewer":"junie-sol","minutes":0.6,"waited":0,"input":54249,"cached":198043,"output":2723,"cost":0.1276},
+      {"reviewer":"opencode-astra","minutes":0.7,"waited":0,"input":8295,"cached":1005056,"output":1141,"cost":0.5147}
+    ],
+    "findings": []
+  }
+]}
