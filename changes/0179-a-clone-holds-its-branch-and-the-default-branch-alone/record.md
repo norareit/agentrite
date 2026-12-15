@@ -263,5 +263,10 @@ timestamp: 2026-12-15T17:17:49Z
   Docker and git 2.53.0, `npm test` reported 3273 tests, 3269 passed, 0 failed and 4 skipped: the two tests that need
   the sandbox image's hooks directory and the two of a pre-release version of Junie that are skipped everywhere.
   `npm run check-changes` passed. ShellCheck was not run, as it is not installed on the host either
+- 2026-12-15T19:58:27Z [OpenCode, openai/gpt-6.3-astra] as the reviewer, reviewed the unit at
+  `3319d6cc9168f1f83262c96dff633b3e65758fb0` as a delta review from `a9bd981a493557e0acdaafc909208e268b925c48`. Returned
+  `P7` and `C12`. Blocking findings: `C12`. The findings are in
+  .reviews/0179-a-clone-holds-its-branch-and-the-default-branch-alone/review-2026-12-15T195804Z-openai-gpt-6.3-astra.md.
+  Could not verify the Docker cases, Git 2.53.0 or ShellCheck.
 
 ## Amendments
