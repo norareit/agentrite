@@ -219,5 +219,12 @@ timestamp: 2026-12-15T17:17:49Z
   `1a4b68ab337b3c547c5381274251d6e11e7c7b05`. Returned `C9` and `P6`. Not verified: the 38 tests that need Docker, which
   the sandbox skips, `shellcheck`, which is not installed in the sandbox, and any git but 2.47.3. The findings are in
   `.reviews/0179-a-clone-holds-its-branch-and-the-default-branch-alone/review-2026-12-15T190745Z-anthropic-claude-fable-5-2.md`
+- 2026-12-15T19:08:36Z [Claude Code, anthropic/claude-sonnet-5-5] as the review-merger, merged the reviews of the unit
+  at `101518a9dbae6d6aef112406320cac56e6f5b83f` into one. Returned `P6`, `C9` and `C10`. Blocking findings: `C10`. The
+  merged review is
+  `.reviews/0179-a-clone-holds-its-branch-and-the-default-branch-alone/merged-2026-12-15T190836Z-anthropic-claude-sonnet-5-5.md`,
+  of the source reviews `review-2026-12-15T190502Z-openai-gpt-6.2-sol.md`,
+  `review-2026-12-15T190622Z-openai-gpt-6.3-astra.md` and `review-2026-12-15T190745Z-anthropic-claude-fable-5-2.md`.
+  None were left out
 
 ## Amendments
