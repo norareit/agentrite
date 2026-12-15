@@ -21,5 +21,11 @@ timestamp: 2026-12-15T17:17:49Z
   at `1c0e96d8fcf14e80e0cda7d1d51a226cc5c87ceb`. Could not independently verify the external `agentrite-variants`
   sessions or the reported read count. Findings F1, F2, F3, F4 and F5 are in
   .reviews/0179-a-clone-holds-its-branch-and-the-default-branch-alone/spec-review-2026-12-15T172953Z-gpt-6.3-astra.md
+- 2026-12-15T17:44:24Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, revised `spec.md` on the human's
+  decisions on the spec review of 2026-12-15T172953Z. F1 fixed: R4 now says a resume reads no `defaultBranch` to make
+  its clone, while cutting a branch reads it as before. F2 recorded as a limitation, a clone left without
+  `origin/<default branch>` by a failed fetch. F3 fixed: R5 holds when the host has a local default branch. F4 fixed:
+  the limitation on differing default branches names both outcomes of the change check. F5 fixed: the steps to reproduce
+  use `./sandbox.sh` and name no file. The human left BTR2 out. The spec grew by about a hundred words
 
 ## Amendments
