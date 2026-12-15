@@ -8,10 +8,11 @@
 # It runs git, and node once, for the default branch, when a branch is cut.
 #
 # The clone is the agent's to write, its .git included, so nothing here runs git in
-# it but as it is made, to fetch the default branch into it: git run in a repository runs
-# what that repository's configuration and hooks say, and before any container has
-# written the clone they are those git wrote. After that the clone is only ever the source of a fetch, which runs
-# nothing of its own, and its tree is compared from the host's repository.
+# it but as it is made, to fetch the default branch into it: git run in a repository
+# runs what that repository's configuration and hooks say, and before any container has
+# written the clone they are those git wrote. After that the clone is only ever the
+# source of a fetch, which runs nothing of its own, and its tree is compared from the
+# host's repository.
 
 # Cuts the branch of a unit that the default branch holds and that has none, and prints
 # its name. The unit is given by its digits, and is the one directory of changes/ on the

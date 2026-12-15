@@ -12,7 +12,8 @@ written the clone:
    says. `--no-hardlinks` is dropped: with `--no-local` there is no object store to link, and the existing test that
    the clone shares no inode with the host still guards it.
 2. When the host has a local branch `refs/heads/<default branch>` and the default branch is not the run's branch,
-   `git -C "$clone" fetch --quiet --no-tags origin "+refs/heads/<default>:refs/remotes/origin/<default>"`. The fetch
+   `git -C "$clone" fetch --quiet --no-tags --update-shallow origin "+refs/heads/<default>:refs/remotes/origin/<default>"`.
+   The fetch
    goes over the same protocol, so it brings only what the default branch reaches. When the host has no such branch,
    nothing is fetched and the run goes on (R3). When the fetch fails, `prepare_clone` says that it failed, that the
    clone is at its path without `origin/<default branch>`, and that discarding the clone as "Where things are kept
@@ -25,9 +26,9 @@ and only the objects `git rev-list --objects` reaches from them. Giving the seco
 --single-branch` by `--config remote.origin.fetch=...` fails with "couldn't find remote ref", so the two calls stay
 apart. A branch named `HEAD` or under `HEAD/` is outside the supported usage, as the spec records.
 
-The git command that `unit-clone.sh` runs inside the clone is the fetch, which takes `--update-shallow`. They run before
-any
-container has written the clone, so the clone's configuration and hooks are those `git clone` wrote, and the comment at
+The git command that `unit-clone.sh` runs inside the clone is the fetch, which takes `--update-shallow`. It runs before
+any container has written the clone, so the clone's configuration and hooks are those `git clone` wrote, and the comment
+at
 the head of the file says so in place of saying that nothing runs git in the clone.
 
 The wrapper, `container/sandbox.sh`, reads the default branch for a new clone in the block that already refuses a
@@ -123,7 +124,8 @@ they are (R6). The existing landing tests cover R6 and run unchanged.
   protocol writes no loose object; `tests/sandbox-dev.test.mjs` writes a valid whole `agentrite.json` for the unit runs
   of the shim that make a new clone
 - [x] Added after the review: the clone names its remote `origin`; tests of a renamed default
-  remote, of a run on the default branch itself and of a failed fetch; the
+  remote, of a run on the default branch itself, of a failed fetch and of a default branch that is shallow beyond what
+  the run's branch reaches; the
   shared helpers `reportClone` and `assertCloneHolds` in `tests/wrapper-fixture.mjs`, which allow an `origin/HEAD` that
   points to one of the two branches; `SETUP.md` and `SANDBOX.md` entries
 

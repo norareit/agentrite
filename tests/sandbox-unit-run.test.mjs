@@ -2537,7 +2537,6 @@ test(
     const result = host.run([branch, 'echo', 'hi']);
 
     assert.equal(result.status, 0, result.stderr);
-    const master = `refs/remotes/origin/master ${git('rev-parse', 'master')} `;
-    assert.ok(seen.refs().includes(master), seen.refs().join('\n'));
+    assertCloneHolds(host, seen, branch, ['master']);
   },
 );

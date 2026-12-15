@@ -226,5 +226,10 @@ timestamp: 2026-12-15T17:17:49Z
   of the source reviews `review-2026-12-15T190502Z-openai-gpt-6.2-sol.md`,
   `review-2026-12-15T190622Z-openai-gpt-6.3-astra.md` and `review-2026-12-15T190745Z-anthropic-claude-fable-5-2.md`.
   None were left out
+- 2026-12-15T19:14:13Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, accepted by the definition of the
+  orchestrator, and not as a decision of the human, `C10`, `C9` and `P6`: wrapped the header comment of
+  `container/unit-clone.sh` again as the file wraps its comments, made the shallow test assert by `assertCloneHolds`,
+  which does not depend on the sort order of the refs, and corrected `plan.md` to give the fetch with `--update-shallow`
+  and the shallow test. On the final tree `npm test` reported 3235 passed and 0 failed
 
 ## Amendments
