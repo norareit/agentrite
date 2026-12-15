@@ -214,5 +214,18 @@ timestamp: 2026-12-14T22:05:54Z
   not check, and R7 asks `SANDBOX.md` to name that version. The fallback for an older Docker is no longer wanted.
   Settled `S7` too: the limitation on the two moments no longer says that `SIGTERM` ends such a run at the first of
   them. `P3` is left to the implementer. The spec holds 2097 words. The status stays `in-progress`
+- 2026-12-15T00:48:38Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, `S5` fixed by the human's
+  decision: the wrapper stops with `docker stop --signal SIGTERM -t 30` alone, the fallback for an older Docker is gone,
+  and `SANDBOX.md` names Docker 23.0 under what a run needs. An entry of "When something goes wrong" says what a reader
+  does with an older one. Not tried with a real Docker
+- 2026-12-15T00:48:38Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, `S6` fixed by the human's
+  decision: with the fallback gone, `SANDBOX.md` gives `SIGTERM` for all three ways to run and names no other signal
+- 2026-12-15T00:48:38Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, `P3` accepted by the definition of
+  the orchestrator. Fixed: `plan.md` now excepts a `SIGINT` that was ignored when the wrapper started
+- 2026-12-15T00:48:38Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, regression run of `S5`: at
+  `d81b0745`, with the changed tests and the wrapper that still had the fallback, `tests/sandbox-unit-run.test.mjs`
+  failed in 16 tests, the 15 stop cases and that of a Docker that refuses the stop. On `ec038935`, with a clean tree,
+  `npm test` passes with 3227 tests and 38 skipped, and `bash -n container/sandbox.sh` and `npm run check-changes` pass.
+  No review has seen these changes. The status stays `in-progress`
 
 ## Amendments
