@@ -42,5 +42,9 @@ timestamp: 2026-12-15T17:28:38Z
   `b7c99447f1c5faa39e76aa61440f51fd747d9465` as a delta from `79d9304d1a469d6479d6f1de90c9f796b1d94c1e`. Finding F5 is
   in `.reviews/0180-a-run-sees-only-its-own-reviews-and-runs/spec-review-2026-12-15T180754Z-openai-gpt-6.3-astra.md`.
   Could not independently verify the project count or the timing of the series in the upgrade limitation
+- 2026-12-15T18:09:08Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, processed the delta spec review of
+  2026-12-15T18:07:54Z. F5 fixed: BTR1 no longer says that moving a run's directory by hand recovers it, since the
+  orchestrator keeps the record a resume needs by the path of the run's directory, and names starting the runs again as
+  the recovery. BTR1 stays left out, under its number
 
 ## Amendments

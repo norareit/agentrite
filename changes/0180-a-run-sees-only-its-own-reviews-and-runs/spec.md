@@ -91,8 +91,9 @@ the directory gets all of them. This unit gives each run a directory of its own 
 
 1. `npx agentrite runs` and `--resume` also read a variant's run in the directory of before the change, as
    `.orchestrator/<unit-directory>/<instant>--<name>/`. Cost: a second form of name to recognise, and its tests.
-   Without it, a series under way when the kit is updated cannot resume its variants' runs, and is recovered by moving
-   the directories by hand or starting the runs again
+   Without it, a series under way when the kit is updated cannot resume its variants' runs, and is recovered by starting
+   the runs again. Moving a run's directory by hand does not recover it, since the orchestrator keeps the record a
+   resume needs by the path of the run's directory
 2. Each run gets a log directory and a home of its own, or a variant's run one per variant. Cost: large, likely a unit
    of its own, since the log directory also holds the logins of OpenCode, Codex and Antigravity CLI, which every run
    then needs. Without it, a later variant can read the full sessions of the earlier ones, their reasoning included,
