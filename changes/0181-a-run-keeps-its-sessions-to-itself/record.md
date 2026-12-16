@@ -79,5 +79,8 @@ refreshed or resumed, so that no token of the human's was rotated.
   project's log directory, runs that are not variants keep the project's log directory and home volume, and R10 holds
   with no carrying over of logins, which leaves task 0182 nothing to remove. The spec has 1883 words, 9% more than the
   1725 of the version the human approved
+- 2026-12-16T12:15:55Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, recorded in `spec.md`, by R6, the
+  human's choice that Claude Code's `~/.claude.json` is shared with a variant whole, with the entry of `/work` that
+  other runs wrote as a limitation. The spec has 1976 words
 
 ## Amendments

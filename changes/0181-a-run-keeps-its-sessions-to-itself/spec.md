@@ -103,6 +103,11 @@ What is there, seen on 2026-12-15 in the log directory and the home volume of `a
   running each harness, and its layout changes between versions. R2 is the rule it is judged by
 - A harness whose login and sessions are in one file, as OpenCode's are in its database, cannot meet both R2 and R3 by
   mounts alone. That choice needs the planner's evidence, so R6 brings it to the human rather than deciding it here
+- By R6, the human chose that Claude Code's `~/.claude.json`, which holds its login state and onboarding beside an
+  entry per working directory, is shared with a variant whole. Limitation: a variant sees the entry of `/work` that
+  other runs wrote, as the id of the last session and its cost and tokens. It is not the content of a session, and the
+  session it names is not in the variant's home. Rejected: a copy per variant without those entries, and an empty one,
+  which keep apart only figures that leak no work
 - Limitation: the sessions of variants run before the change stay in the project's log directory, where runs that are
   not variants read them as before. Removing them is the developer's
 - R10 holds since the logins stay where they were, in the project's log directory and home volume, which every run
