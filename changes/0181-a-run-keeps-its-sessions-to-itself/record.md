@@ -341,5 +341,10 @@ refreshed or resumed, so that no token of the human's was rotated.
   test's home volume behind. Its assertions passed, as a run with the error of the removal logged rather than thrown
   showed on 2fb07bfb. The project of `containerProject` held no `container/harnesses/`, so Docker made OpenCode's
   `opencode.json` and Codex's `managed_config.toml`, which the wrapper mounts, as directories owned by root
+- 2026-12-16T17:01:17Z [Claude Code, anthropic/claude-opus-5-5] as the implementer, ran, on 51a152dc on the human's
+  host, which has Docker, `node --test tests/sandbox-variant.test.mjs`: 10 tests, all passed, and no temporary
+  directory, container or volume of the tests was left. `npm test` on the same tree: 3382 tests, 3378 passed, 0 failed,
+  4 skipped, the tests that need Docker among those that ran. `npm run check-changes` exited 0. The task of R8 under
+  Verification is ticked on this run, which was made on the human's host at their request, and not by the human
 
 ## Amendments

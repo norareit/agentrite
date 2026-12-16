@@ -242,13 +242,13 @@ from it:
 their files that the wrapper mounts as directories owned by root, and the test could not remove its directory.
 
 - [x] Copy `container/harnesses/` into the project of `containerProject`, and commit
-- [ ] Run `tests/sandbox-variant.test.mjs` on a host with Docker, `npm test` and `npm run check-changes`
+- [x] Run `tests/sandbox-variant.test.mjs` on a host with Docker, `npm test` and `npm run check-changes`
 
 ## Verification
 
 - [x] `npm test` passes in the sandbox, where the tests that need Docker are skipped
 - [x] `npm run check-changes` passes
-- [ ] The human runs `tests/sandbox-variant.test.mjs` on a host with Docker, and it passes (R8)
+- [x] The human runs `tests/sandbox-variant.test.mjs` on a host with Docker, and it passes (R8)
 
 ## Commit Points
 
