@@ -1,6 +1,6 @@
 ---
 kind: task
-status: draft
+status: approved
 timestamp: 2026-12-16T19:28:23Z
 supersedes: 0187-the-full-suites-run-at-a-commit
 ---
@@ -25,5 +25,6 @@ does not count as the final run. The reviewer still runs the full suites indepen
 - 2026-12-16T19:28:34Z [OpenCode, openai/gpt-6.3-astra] as the specifier, drafted the task to supersede 0187 at the
   human’s request. Checked R1 and R2 of 0187 and the commits found by `git log -S`, `ee50cbfb` and `23660f58`. The
   change replaces the timing in R1, keeps the tests during the work and preserves R2. The status is `draft`
+- 2026-12-16T19:29:44Z [human] approved the record. The status is `approved`
 
 ## Amendments
