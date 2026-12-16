@@ -421,6 +421,11 @@ export const junie = {
     // Junie has no hook that runs a command when a turn ends, so it rings no bell.
     bell: { environment: [], mounts: [] },
     host: junieHost,
+    shared: {
+      logins: ['.junie/secure_credentials.json'],
+      settings: ['.junie/settings.json'],
+      databaseLogins: [],
+    },
   },
   // Junie sets no variable that holds its id. Its temporary directory is named after it.
   session: {

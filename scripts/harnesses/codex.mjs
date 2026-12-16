@@ -342,6 +342,11 @@ export const codex = {
       mounts: [{ from: 'kit', path: 'bell-config.toml', target: '/etc/codex/config.toml' }],
     },
     host: () => ({ environment: [], mounts: [], files: [], secrets: [], notes: [] }),
+    shared: {
+      logins: ['.codex/auth.json'],
+      settings: ['.codex/config.toml', '.codex/skills'],
+      databaseLogins: [],
+    },
   },
   session: {
     variables: [SESSION_VARIABLE],

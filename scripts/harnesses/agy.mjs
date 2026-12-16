@@ -394,6 +394,15 @@ export const agy = {
       mounts: [{ from: 'kit', path: 'bell-hooks.json', target: '/home/agent/.gemini/config/hooks.json' }],
     },
     host: agyHost,
+    shared: {
+      logins: ['.gemini/antigravity-cli/antigravity-oauth-token', '.config/antigravity/credential-user-scope'],
+      settings: [
+        '.gemini/antigravity-cli/settings.json',
+        '.gemini/config/config.json',
+        '.gemini/config/mcp_config.json',
+      ],
+      databaseLogins: [],
+    },
   },
   session: {
     variables: [SESSION_VARIABLE],

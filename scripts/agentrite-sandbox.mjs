@@ -143,9 +143,24 @@ function mountLine(name, { from, path, target }) {
 }
 
 /**
- * The lines a start of the sandbox prints, each as its fields, for the harnesses `harnesses`: whether the bell
- * rings; whether the local model server is admitted; each harness; the directories of their logs and then that of
- * the session trace; the hosts the allowlist admits for them; the environment, the mounts and the files of a run,
+ * The lines of what a variant shares of a harness's home.
+ *
+ * @param {Harness} harness
+ * @returns {string[][]}
+ */
+function sharedLines({ sandbox: { shared } }) {
+  return [
+    ...shared.logins.map((path) => ['shared', 'login', path]),
+    ...shared.settings.map((path) => ['shared', 'settings', path]),
+    ...shared.databaseLogins.map(({ path, tables }) => ['shared', 'database-login', path, tables.join()]),
+  ];
+}
+
+/**
+ * The lines a start of the sandbox prints, each as its fields, for the harnesses `harnesses`: whether the bell rings;
+ * whether the local model server is admitted; each harness; the directories of their logs and then that of the session
+ * trace; what of each harness's home a variant shares, its logins, its settings and the databases that hold a login
+ * with their tables; the hosts the allowlist admits for them; the environment, the mounts and the files of a run,
  * those that turn off each harness's updates, then those of the host, then, with `bell`, those of the bell; the
  * secrets the harnesses are given of the host; and the notes of what the harnesses were given of the host. A file a
  * harness is given of the host stands in the place of a mount of the same harness's updates at its target, since
@@ -166,6 +181,7 @@ export function startLines(bell, modelServer, harnesses, given, architecture = p
   lines.push(...harnesses.map(harnessLine(architecture)));
   for (const { sandbox } of harnesses) lines.push(...sandbox.logDirectories.map((path) => ['directory', path]));
   lines.push(['directory', SESSION_TRACE_DIRECTORY]);
+  lines.push(...harnesses.flatMap(sharedLines));
   for (const { sandbox } of harnesses) {
     lines.push(...sandbox.hosts.map(({ host, reason }) => ['allow', host, reason]));
   }

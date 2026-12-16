@@ -35,6 +35,20 @@ import { opencode } from './harnesses/opencode.mjs';
  */
 
 /**
+ * A database that holds a login beside sessions: its path below the home, and the tables that are the login.
+ *
+ * @typedef {{ path: string, tables: string[] }} DatabaseLogin
+ */
+
+/**
+ * What of the harness's home a variant of a unit shares with the project's other runs, each a path below the home:
+ * the files that hold a login, the files and directories that hold settings, and the databases that hold a login.
+ * Everything else a harness keeps is a variant's own.
+ *
+ * @typedef {{ logins: string[], settings: string[], databaseLogins: DatabaseLogin[] }} Shared
+ */
+
+/**
  * What a run of the sandbox gives a harness: entries `NAME=value` of the command's environment, mounts and files,
  * secrets, and the lines a start prints of what it gave.
  *
@@ -161,6 +175,7 @@ import { opencode } from './harnesses/opencode.mjs';
  *     hosts: { host: string, reason: string }[],
  *     bell: { environment: string[], mounts: Mount[] },
  *     host: (home: string, read: (path: string) => ProjectFile, start: Start) => Given,
+ *     shared: Shared,
  *   },
  *   session: {
  *     variables: string[],
@@ -174,11 +189,12 @@ const MOUNT_FIELDS = ['from', 'path', 'target'];
 /**
  * The members of `Harness`, each by its path, its kind, and what it is for. A kind is `string`, `boolean`, `function`,
  * `strings` for a list of strings, `records` for a list of objects that each hold exactly the string fields
- * `fields`, or `install` for an `Install`.
+ * `fields`, `install` for an `Install`, `paths` for a list of paths below a home, none with white space, `:` or `,`,
+ * or `database-logins` for a list of `DatabaseLogin`.
  *
  * @type {{
  *   member: string,
- *   kind: 'string' | 'boolean' | 'function' | 'strings' | 'records' | 'install',
+ *   kind: 'string' | 'boolean' | 'function' | 'strings' | 'records' | 'install' | 'paths' | 'database-logins',
  *   purpose: string,
  *   fields?: string[],
  * }[]}
@@ -361,6 +377,21 @@ export const HARNESS_CONTRACT = [
     purpose:
       "what a run gives the harness besides from the host's files, and the lines a start prints of it, from the " +
       "host's home, a reader of them, and the start",
+  },
+  {
+    member: 'sandbox.shared.logins',
+    kind: 'paths',
+    purpose: "the files of its login, which a variant shares with the project's other runs",
+  },
+  {
+    member: 'sandbox.shared.settings',
+    kind: 'paths',
+    purpose: "the files and directories of its settings, which a variant takes from the project's other runs",
+  },
+  {
+    member: 'sandbox.shared.databaseLogins',
+    kind: 'database-logins',
+    purpose: 'the databases that hold its login beside sessions, with the tables of the login',
   },
   {
     member: 'session.variables',

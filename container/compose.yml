@@ -167,16 +167,19 @@ services:
       # volume here at /work would have every unit run work in the project root rather
       # than in its clone.
       #
-      # The agent's home, which survives a container. Holds the harnesses' logins and
-      # settings, such as Claude Code's, whatever else a harness keeps there and the npm
-      # cache, so authentication happens once. One volume rather than one per harness: the
-      # read-only root filesystem already requires the home to be a volume. The directories
-      # of the harnesses' logs and of the session trace in it are not of the volume:
-      # container/sandbox.sh mounts each, as the harness's module or the kit names it, from
-      # the project's log directory on the host. So the harnesses' sessions are not in the
-      # volume, and neither is a login that a harness keeps in such a directory, as OpenCode
-      # keeps its own.
-      - agent-home:/home/agent
+      # Nothing is declared at /home/agent either, for the same reason: container/sandbox.sh
+      # mounts the agent's home for every run. It is the volume <project>_agent-home, which
+      # survives a container and holds the harnesses' logins and settings, such as Claude
+      # Code's, whatever else a harness keeps there and the npm cache, so authentication
+      # happens once. One volume rather than one per harness: the read-only root filesystem
+      # already requires the home to be a volume. The directories of the harnesses' logs and
+      # of the session trace in it are not of the volume: the wrapper mounts each, as the
+      # harness's module or the kit names it, from the project's log directory on the host.
+      # So the harnesses' sessions are not in the volume, and neither is a login that a
+      # harness keeps in such a directory, as OpenCode keeps its own. A unit run of a variant
+      # has a directory of the log directory as its home in the volume's place, with a copy of
+      # what it shares with the other runs.
+      #
       # The developer's git identity, read-only, so commits from inside carry the same
       # name and email as on the host. Mounted as the system git config, the lowest
       # precedence, so the agent's own ~/.gitconfig stays writable. It is the only
@@ -184,6 +187,3 @@ services:
       # takes from the host, such as Claude Code's status line script when the host has
       # one, and in every run the directories named above, read-write.
       - ${HOME}/.gitconfig:/etc/gitconfig:ro
-
-volumes:
-  agent-home:

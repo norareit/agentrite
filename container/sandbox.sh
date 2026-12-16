@@ -30,6 +30,14 @@
 # volume. The agent writes them, so they are one more place of the host that it writes
 # besides /work.
 #
+# The home volume, <project>_agent-home, is the agent's home in every run but a unit run of
+# a variant, a branch whose name holds --. A variant's home is a directory of its own,
+# variants/<branch> in the log directory, with each / of the branch written ~, and no log
+# directory is mounted over it, so what its harnesses keep is its own. Only the logins and
+# the settings the harnesses' modules name are shared with it: the image's
+# variant-home.mjs, run in a container of its own, copies them into the directory before
+# the run and its logins back before and after it.
+#
 # What is mounted at /work has no default, and there are two ways to run, of which the
 # first has a form of its own in a sandbox-only project, a project that uses the sandbox
 # without the change process and whose shim passes --sandbox-only before the root:
@@ -472,6 +480,7 @@ harness_lists=()
 harness_shapes=()
 mount_targets=()
 log_directories=()
+shared_arguments=()
 allowed_hosts=()
 allowed_reasons=()
 harness_environment=()
@@ -497,6 +506,7 @@ if [ "$connect" -eq 0 ]; then
         if [ "$fifth" = npm ]; then harness_shapes+=(""); else harness_shapes+=("$sixth"); fi
         ;;
       directory) log_directories+=("$first") ;;
+      shared) shared_arguments+=("$first=$second${third:+:$third}") ;;
       allow)
         allowed_hosts+=("$first")
         allowed_reasons+=("$second")
@@ -1325,9 +1335,22 @@ for ((index = 0; index < ${#file_names[@]}; index++)); do
   mounts+=(--volume "$harness_file:${file_targets[$index]}:ro")
 done
 
-for directory in "${log_directories[@]}"; do
-  mounts+=(--volume "$logs/$directory:/home/agent/$directory")
-done
+# The agent's home: the home volume, with the log directories mounted in it, or for a
+# variant a directory of its own, which holds its logs where the volume has their mounts.
+home_volume="${project}_agent-home"
+variant_home=""
+if [ -n "$branch" ] && is_variant_branch "$branch"; then
+  # In a variable, since bash takes a ~ written in the replacement as the home directory.
+  tilde='~'
+  variant_key="${branch//\//$tilde}"
+  variant_home="$logs/variants/$variant_key"
+  mounts+=(--volume "$variant_home:/home/agent")
+else
+  mounts+=(--volume "$home_volume:/home/agent")
+  for directory in "${log_directories[@]}"; do
+    mounts+=(--volume "$logs/$directory:/home/agent/$directory")
+  done
+fi
 
 # Makes a mount point, or the missing source of a mount, since Docker would make it as
 # root on the host. The directories above it are made as the developer, and so is what is
@@ -1381,12 +1404,48 @@ ignore_all() {
   mv -f -- "$made" "$path"
 }
 
+if [ -n "$variant_home" ]; then
+  make_mount_point "$logs" "variants/$variant_key" directory "mounts a variant's home"
+  for directory in "${log_directories[@]}"; do
+    make_mount_point "$variant_home" "$directory" directory "keeps a variant's logs"
+  done
+  make_mount_point "$logs" variant-logins directory "keeps the record of a variant's logins"
+fi
+
+# A variant's home is a directory of the host, so every mount in it needs its mount point
+# made. In the home volume only those below a log directory, which is one, do.
 for target in ${mount_targets[@]+"${mount_targets[@]}"}; do
+  if [ -n "$variant_home" ]; then
+    [[ "$target" != /home/agent/* ]] ||
+      make_mount_point "$variant_home" "${target#/home/agent/}" file "mounts a file of the kit's"
+    continue
+  fi
   for directory in "${log_directories[@]}"; do
     [[ "$target" == "/home/agent/$directory/"* ]] || continue
     make_mount_point "$logs/$directory" "${target#"/home/agent/$directory/"}" file "mounts a file of the kit's"
   done
 done
+
+# Runs the image's script of a variant's home with $1, copy-in or copy-back, in a
+# container of the run's image that mounts the home volume, the log directory and the
+# variant's directory alone, with no network, no capability and a root it cannot write. A
+# link that a run left in one of them then leads nowhere else. It reads nothing of the
+# caller's input, which is the command's.
+variant_home_script() {
+  local directory_arguments=("${log_directories[@]/#/log-directory=}")
+  docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges:true \
+    --user "$AGENT_UID:$AGENT_GID" --entrypoint /usr/local/bin/node \
+    --volume "$home_volume:/home/agent" --volume "$logs:/shared/logs" --volume "$variant_home:/variant" \
+    "$image" /usr/local/lib/agentrite/variant-home.mjs "$1" home=/home/agent logs=/shared/logs variant=/variant \
+    "state=/shared/logs/variant-logins/$variant_key.json" \
+    "${directory_arguments[@]}" ${shared_arguments[@]+"${shared_arguments[@]}"} </dev/null >&2
+}
+
+# What the paths the script names are on the host.
+say_variant_paths() {
+  echo "The paths it names are those of its container: /home/agent is the volume $home_volume," >&2
+  echo "/shared/logs is $logs, and /variant is $variant_home." >&2
+}
 
 # The run's own terminal: each of the two that the wrapper's shell has, and nothing of
 # one it lacks, so that the command keeps what Docker gives it.
@@ -1477,6 +1536,18 @@ if [ "$sandbox_only" -eq 0 ]; then
   fi
 fi
 
+# A variant's logins that an earlier run left behind are copied back, and then what the
+# project has is copied in. Before the clone is made, so that a refused start leaves none.
+if [ -n "$variant_home" ]; then
+  for copy in copy-back copy-in; do
+    if ! variant_home_script "$copy"; then
+      echo "sandbox.sh: the $copy of the variant's home failed, so the run was not started." >&2
+      say_variant_paths
+      exit 1
+    fi
+  done
+fi
+
 # The clone is made only now, so that a build that failed left none behind. A stopped
 # container that a crash left under the name is removed, and Docker refuses to remove one
 # that is running.
@@ -1525,6 +1596,12 @@ if [ "$running" -eq 2 ]; then
   echo "and the same command resumes it." >&2
   [ "$status" -ne 0 ] || status=1
   exit "$status"
+fi
+
+if [ -n "$variant_home" ] && ! variant_home_script copy-back; then
+  echo "sandbox.sh: the logins of the variant were not copied back, and its next start tries again." >&2
+  say_variant_paths
+  [ "$status" -ne 0 ] || status=1
 fi
 
 # The empty mount point of the list is taken out, so that a branch that does not ignore

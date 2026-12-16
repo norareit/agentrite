@@ -208,6 +208,12 @@ export const copilot = {
       mounts: [{ from: 'kit', path: 'bell-hooks.json', target: '/home/agent/.copilot/hooks/agentrite-bell.json' }],
     },
     host: copilotHost,
+    // A token of the host is its login, so no file holds one.
+    shared: {
+      logins: [],
+      settings: ['.copilot/config.json'],
+      databaseLogins: [],
+    },
   },
   // Which variable Copilot CLI sets in a session was not checked, so it has none.
   session: { variables: [], read: () => undefined },

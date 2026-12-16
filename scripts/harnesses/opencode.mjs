@@ -515,6 +515,17 @@ export const opencode = {
       mounts: [{ from: 'kit', path: 'bell-plugin', target: '/etc/agentrite/bell/opencode-plugin' }],
     },
     host: opencodeHost,
+    // Its login is rows of the database that holds its sessions.
+    shared: {
+      logins: [],
+      settings: ['.config/opencode', '.local/state/opencode/model.json'],
+      databaseLogins: [
+        {
+          path: '.local/share/opencode/opencode.db',
+          tables: ['credential', 'account', 'account_state', 'control_account'],
+        },
+      ],
+    },
   },
   session: {
     variables: [SESSION_VARIABLE],

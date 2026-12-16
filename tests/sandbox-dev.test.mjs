@@ -251,7 +251,9 @@ test('the shim builds for a unit run of a variant that follows --variant and its
   assert.equal(result.status, 0, result.stderr);
   const calls = host.dockerCalls();
   assert.equal(calls[0], `${host.prefix} build`);
-  assert.match(calls.at(-1), / run --rm --name project-sandbox-task-0026-doc--opus .* sandbox echo hi$/);
+  // The copy of the variant's logins back follows its run.
+  assert.match(calls.at(-2), / run --rm --name project-sandbox-task-0026-doc--opus .* sandbox echo hi$/);
+  assert.match(calls.at(-1), / \/usr\/local\/lib\/agentrite\/variant-home\.mjs copy-back /);
 });
 
 // With the variable unset both resolve to the names ./sandbox.sh has always used, and with the shim's value to a

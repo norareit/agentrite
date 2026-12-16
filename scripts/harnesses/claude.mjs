@@ -367,6 +367,12 @@ export const claude = {
       ],
     },
     host: claudeHost,
+    // Its settings file .claude.json holds its account and its onboarding beside what it keeps of each project.
+    shared: {
+      logins: ['.claude/.credentials.json'],
+      settings: ['.claude.json', '.claude/settings.json', '.claude/plugins', '.claude/skills'],
+      databaseLogins: [],
+    },
   },
   session: {
     variables: [SESSION_VARIABLE],

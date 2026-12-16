@@ -184,6 +184,9 @@ COPY ${KIT_CONTAINER}/known-terminal.sh /usr/local/bin/known-terminal.sh
 COPY ${KIT_CONTAINER}/install-dependencies.sh /usr/local/bin/install-dependencies.sh
 COPY ${KIT_CONTAINER}/egress-proxy.mjs ${KIT_CONTAINER}/sni.mjs /usr/local/lib/egress-proxy/
 COPY ${KIT_CONTAINER}/exit-after-output.mjs /usr/local/lib/egress-proxy/
+# What the wrapper runs in a container of its own around a unit run of a variant, to copy
+# what the variant shares with the project into its home and its logins back out of it.
+COPY ${KIT_CONTAINER}/variant-home.mjs /usr/local/lib/agentrite/
 # The checker of commit messages and the commit-msg hook that runs it, whose directory
 # compose.yml names as git's hooks directory in a project with the process. They come
 # from the kit alone, so that the check needs nothing of the project, and a unit run's

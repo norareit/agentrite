@@ -504,6 +504,7 @@ const FAKE_INSTALLER = {
     install: { from: 'installer', shape: '^[0-9]+\\.[0-9]+$', latest: FAKE_LATEST },
     versionArgument: 'FAKE_VERSION',
     logDirectories: [],
+    shared: { logins: [], settings: [], databaseLogins: [] },
     hosts: [],
     updates: { environment: [], mounts: [] },
     bell: { environment: [], mounts: [] },
