@@ -118,5 +118,11 @@ timestamp: 2026-12-16T13:16:11Z
 - 2026-12-16T18:08:22Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, ran the suites on `b2bbb9d2`:
   `npm test` ran 3382 tests, of which 3342 passed, 40 were skipped and none failed, and `npm run check-changes` passed.
   The status stays `in-progress`
+- 2026-12-16T18:11:26Z [Claude Code, anthropic/claude-fable-5-2] as the reviewer, reviewed the unit at
+  `023eeb2d96609423e3d867a0895ebe42ec3044d5` for merging as a delta review from
+  `a5f37801eef2c38f75b42799f921de6c49c2746a`. Checked `P1`. Returned no findings. The review is in
+  `.reviews/0185-a-regression-run-names-its-finding/review-2026-12-16T181122Z-anthropic-claude-fable-5-2.md`. Did not
+  verify when the implementer ran the suites, only their result, made again on that commit, nor the tests that need
+  Docker, which were skipped
 
 ## Amendments
