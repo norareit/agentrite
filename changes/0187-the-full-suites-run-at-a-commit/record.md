@@ -28,5 +28,9 @@ timestamp: 2026-12-16T15:12:34Z
   test before a commit, and that R1 does not forbid a commit after a failing run is recorded as a limitation. F3: fixed,
   the decisions name as failing at their commit point only the tests a plan adds or changes for new or changed behavior.
   R1 and R2 are unchanged. The spec grows from 907 to 952 words. The status stays `draft`
+- 2026-12-16T17:03:36Z [OpenCode, openai/gpt-6.3-astra] as the spec-reviewer, reviewed `spec.md` and `record.md` at
+  `167614b49e8ded90ca93bf6d54b71c12b4accfbf` as a delta from `3651aa633f173c4543835b9967a579861e4b91bc`, with no
+  findings. Saved the review in
+  `.reviews/0187-the-full-suites-run-at-a-commit/spec-review-2026-12-16T170322Z-openai-gpt-6.3-astra.md`.
 
 ## Amendments
