@@ -78,6 +78,12 @@ which one in the middle holds it, and a rebase that replays one.
   `refs/remotes/origin/` made; a rebase that replays such a commit refused with the branch unmoved; `git switch`,
   `git reset` and `git stash` working with no `node` on the `PATH`; the refusals of R2 and R6; and a refused bring-back
   as R8 says
+- R11: Where `init` or `refresh` writes or keeps the kit's hooks and the git it runs is older than 2.28, it prints a
+  notice that this git does not run the `reference-transaction` hook, so that only the `commit-msg` hook checks the
+  trailers, and that a git of 2.28 or later runs it. The notice changes neither what else they write nor their exit
+  status, as the other notices of "Git hooks" in `SETUP.md` change neither, and that section describes it. A test shows
+  the notice for a git that
+  gives a version before 2.28, and none for 2.28 (was BTR2)
 
 ## Decisions
 
@@ -108,7 +114,8 @@ which one in the middle holds it, and a rebase that replays one.
   of its own. It only says why the branch was not moved, since its advice to merge would be refused too
 - A commit on a detached `HEAD` is let through until a branch is moved to it, since only branches are merged and
   pushed
-- Limitations: git before 2.28 does not run the hook, and the `commit-msg` hook is then the only check. A refused
+- Limitations: git before 2.28 does not run the hook, and the `commit-msg` hook is then the only check, which R11
+  makes `init` and `refresh` say. A refused
   rebase is left in progress with the branch unmoved, and `git rebase --abort` ends it. A `cherry-pick` or rebase of a
   commit that holds the trailer is refused, which is the rule. The commits already made stay in the history
 - The kind is a feature: the request is for checks the kit does not make, and nothing of the kit behaves other than it
@@ -134,6 +141,4 @@ which one in the middle holds it, and a rebase that replays one.
    an escape of the printed lines and a test. Without it, a commit message can send escape sequences to the host's
    terminal there, as it can through `git log`, and the content of the unit's commits is outside the rule of
    `AGENTS.md` on what a unit run brings back
-2. `init` and `refresh` print a notice where git is older than 2.28, that the `reference-transaction` hook is not run.
-   Costs a parse of `git --version`, a notice and a test. Without it the hook does nothing on such a git without a
-   word, and the `commit-msg` hook still checks every commit that does not skip it
+2. BTR2: taken, now R11

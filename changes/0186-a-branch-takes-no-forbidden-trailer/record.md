@@ -22,5 +22,8 @@ timestamp: 2026-12-16T14:37:18Z
   the check of wrapping where a branch moves, on the human's decision, after another session noted that `--no-verify`
   skips the `pre-commit` hook too. None of the 22 commits with Junie's trailer holds Markdown that `npx agentrite wrap`
   would change. The status is `draft`
+- 2026-12-16T18:01:41Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, on `master`, moved BTR2 into the
+  requirements as R11 on the human's decision: `init` and `refresh` give a notice where git is older than 2.28. The
+  status is `draft`
 
 ## Amendments
