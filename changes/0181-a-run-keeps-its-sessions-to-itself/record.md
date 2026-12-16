@@ -238,5 +238,14 @@ refreshed or resumed, so that no token of the human's was rotated.
   `.reviews/0181-a-run-keeps-its-sessions-to-itself/merged-2026-12-16T144636Z-anthropic-claude-sonnet-5-5.md`, of the
   source reviews `review-2026-12-16T143555Z-openai-gpt-6.3-astra.md`, `review-2026-12-16T143616Z-openai-gpt-6.2-sol.md`
   and `review-2026-12-16T144529Z-anthropic-claude-fable-5-2.md`. None of this round was left out
+- 2026-12-16T14:49:44Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, accepted `S7`, `S9` and `C6` to
+  `C12` of the merged review of `ca6b1bef`, by the definition of the orchestrator and not by a decision of the human.
+  Their tasks are in `plan.md`
+- 2026-12-16T14:49:44Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, proposed to decline `S4`: what is
+  left is a change of the project's login file between the check of the helper and its rename. The check and the rename
+  cannot be made one step against a harness that writes the file itself: a file system replaces a file without saying
+  what it replaced, and no lock that the harnesses would honour is known. The window is the writing of one small file,
+  and a lock between helpers alone would leave it open for a harness. Unlike a database that is made for the first time
+  (`C6`), a file that exists cannot be published by a link that replaces nothing
 
 ## Amendments

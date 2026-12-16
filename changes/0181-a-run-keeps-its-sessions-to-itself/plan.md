@@ -199,6 +199,26 @@ differ from it:
 - [x] Add two tests found needed during the work, to `tests/variant-home.test.mjs`: a pipe at a variant's database is
   refused and not opened, and a `~/.claude.json` that is no JSON is named and left while the login is written back
 
+## Tasks of the second review's findings
+
+The findings of the merged review of `ca6b1bef`. They change the Approach above where they differ from it:
+
+* The account of a login is taken to the project once the variant's file holds it, also on a later copy back, while
+  the project's login is still the variant's (`S7`)
+* What is made before it takes the place of a path has a short name of its own in that path's directory (`S9`)
+* A new database takes its place by a hard link, which replaces none. No file beside a database is removed: one left
+  where its database is gone is refused (`C6`)
+* A failing database is named once, and the wrapper says what the paths are also after a copy back that passed a
+  variant over (`C11`, `C12`)
+
+- [ ] Add the tests of `S7`, `S9`, `C6`, `C9`, `C10`, `C11` to `tests/variant-home.test.mjs` and of `C12` to
+  `tests/sandbox-unit-run.test.mjs`, leave no directory on the host from `tests/entrypoint-home-owner.test.mjs`
+  (`C8`), and commit
+- [ ] Give each of Claude Code's shared paths one definition in `scripts/harnesses/claude.mjs` (`C7`), and commit
+- [ ] Fix `container/variant-home.mjs` and `container/sandbox.sh`, and commit
+- [ ] Correct `SANDBOX.md` where the fixes change it, and commit
+- [ ] Run `npm test` and `npm run check-changes`
+
 ## Verification
 
 - [x] `npm test` passes in the sandbox, where the tests that need Docker are skipped
