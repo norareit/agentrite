@@ -232,5 +232,11 @@ refreshed or resumed, so that no token of the human's was rotated.
   end-to-end test of R8 and the removal of the home volume, which need Docker, the start of a variant on macOS, a login
   of OpenCode by OAuth or of the tables `account` and `control_account`, that a renewal by OpenCode keeps its row's key,
   and that the keys of `~/.claude.json` spare Claude Code the onboarding
+- 2026-12-16T14:46:36Z [Claude Code, anthropic/claude-sonnet-5-5] as the review-merger, merged the reviews of the unit
+  at `ca6b1bef4feb42e04026cb2ebca8c7adb7b7969d` into one. Returned `S4`, `S7`, `S9` and `C6` to `C12`. Blocking
+  findings: `S4`, `S9`, `C6`, `C7`, `C9`, `C10`. The merged review is
+  `.reviews/0181-a-run-keeps-its-sessions-to-itself/merged-2026-12-16T144636Z-anthropic-claude-sonnet-5-5.md`, of the
+  source reviews `review-2026-12-16T143555Z-openai-gpt-6.3-astra.md`, `review-2026-12-16T143616Z-openai-gpt-6.2-sol.md`
+  and `review-2026-12-16T144529Z-anthropic-claude-fable-5-2.md`. None of this round was left out
 
 ## Amendments
