@@ -262,5 +262,15 @@ refreshed or resumed, so that no token of the human's was rotated.
   run on the sandbox's own file system and not on a bind mount of Docker Desktop on macOS, which the run on macOS that
   `S2` calls for covers where the project has a login of OpenCode
 - 2026-12-16T15:33:51Z [human] decided the proposed decline of `S4`: declined
+- 2026-12-16T15:37:56Z [Claude Code, anthropic/claude-fable-5-2] as the reviewer, reviewed the unit at
+  `41c0c575b61fd3197f7983e9e3ba957c228cf886` for merging as a delta review from
+  `ca6b1bef4feb42e04026cb2ebca8c7adb7b7969d`. Returned `S7` and `C13`. The findings are in
+  `.reviews/0181-a-run-keeps-its-sessions-to-itself/review-2026-12-16T153749Z-anthropic-claude-fable-5-2.md`. Ran
+  `npm test`: 3380 tests, 3340 passed, 0 failed, 40 skipped, and `npm run check-changes`, which exited 0. Ran the tests
+  of the helper with its coverage, which left no line out, and the helper on login files in a scratch directory. Could
+  not verify the end-to-end test of R8 and the removal of the home volume, which need Docker, the start of a variant and
+  the hard link of a new database on macOS, a login of OpenCode by OAuth or of the tables `account` and
+  `control_account`, that a renewal by OpenCode keeps its row's key, the order in which Claude Code writes its
+  credentials and its account, and that the keys of `~/.claude.json` spare it the onboarding
 
 ## Amendments
