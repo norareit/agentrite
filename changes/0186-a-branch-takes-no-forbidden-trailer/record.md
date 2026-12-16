@@ -150,5 +150,10 @@ timestamp: 2026-12-16T14:37:18Z
   the sandbox at 95950fbd: `npm test` ran 3433 tests, 3392 passed, none failed and 41 were skipped, those that need
   Docker among them, so that the image build, its copy of `entry-point.mjs` and the changed commit tests in a container
   were not run. No git older than 2.31 was run, only a stand-in for one
+- 2026-12-16T19:49:29Z [OpenCode, openai/gpt-6.2-sol] as the reviewer, reviewed the unit at
+  `6aee1be5f52253a49e4beeb39f48b44ed757c051` for merging as a delta review from
+  `ca0826b0933b50ae3ec6d28a03d9485c5df7d1a6`. Returned `S6`, `S9`, `C1` and `C9`. The findings are in
+  `.reviews/0186-a-branch-takes-no-forbidden-trailer/review-2026-12-16T194853Z-openai-gpt-6.2-sol.md`. Did not verify
+  the Docker cases or run an actual Git older than 2.31.
 
 ## Amendments
