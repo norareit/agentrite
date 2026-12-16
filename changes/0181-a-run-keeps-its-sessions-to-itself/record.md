@@ -159,5 +159,11 @@ refreshed or resumed, so that no token of the human's was rotated.
   `npm test`, `npm run check-changes` and the suite of `98ab328f` in a copy outside the tree. Did not verify what needs
   Docker, the end-to-end test of R8 and Compose's mount of the home volume among it, the behavior on macOS, or the
   login, the renewal and the resume of any harness
+- 2026-12-16T13:48:52Z [Claude Code, anthropic/claude-sonnet-5-5] as the review-merger, merged the reviews of the unit
+  at `f5b3dbb82b5f4339fe8d8dc114cbb860217e2444` into one. Returned `S1` to `S8`, `P1`, `P2` and `C1` to `C5`. Blocking
+  findings: `S1`, `S2`, `S3`, `S4`, `S5`, `P1`, `C1`, `C4`. The merged review is
+  `.reviews/0181-a-run-keeps-its-sessions-to-itself/merged-2026-12-16T134852Z-anthropic-claude-sonnet-5-5.md`, of the
+  source reviews `review-2026-12-16T133832Z-openai-gpt-6.2-sol.md`, `review-2026-12-16T133907Z-openai-gpt-6.3-astra.md`
+  and `review-2026-12-16T134738Z-anthropic-claude-fable-5-2.md`. None was left out
 
 ## Amendments
