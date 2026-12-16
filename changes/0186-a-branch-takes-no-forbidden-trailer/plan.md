@@ -273,8 +273,8 @@ and the wrapper, which gets an entry in `CONTRACTS.md`, C35, and C16 adds the ne
 - [x] In `scripts/agentrite.mjs`, find the hooks directory without `--path-format`, and write by `isWrittenHook` of
   `scripts/agentrite-hook.mjs`. Join the notice without a repository by full stops (S7, C7, C8)
 - [x] Commit point 9
-- [ ] Use `isEntryPoint` in place of `isMain` in `scripts/agentrite.mjs`, as a commit of its own (S4)
-- [ ] Commit point 10
+- [x] Use `isEntryPoint` in place of `isMain` in `scripts/agentrite.mjs`, as a commit of its own (S4)
+- [x] Commit point 10
 - [ ] Correct `SANDBOX.md`, `SETUP.md`, `COMMANDS.md`, `CONTRACTS.md`, `README.md` and this plan's Approach (S8, C5,
   C6, P1)
 - [ ] Commit point 11
@@ -308,5 +308,5 @@ and the wrapper, which gets an entry in `CONTRACTS.md`, C35, and C16 adds the ne
   `SANDBOX.md`, `COMMANDS.md`, `CONTRACTS.md` and `CONTRIBUTING.md`
 - [x] 8 `feature-0186 Test the accepted findings of the review`: the tests of the findings
 - [x] 9 `feature-0186 Fix the check of a branch's commits and the bring-back`: the code of the findings
-- [ ] 10 `feature-0186 Tell the entry point of the kit's command in one place`: `scripts/agentrite.mjs`
+- [x] 10 `feature-0186 Tell the entry point of the kit's command in one place`: `scripts/agentrite.mjs`
 - [ ] 11 `feature-0186 Correct the documents after the review`: the documents and the plan

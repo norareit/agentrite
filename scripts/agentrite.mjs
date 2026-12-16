@@ -25,7 +25,7 @@ import {
 import { homedir } from 'node:os';
 import { basename, dirname, isAbsolute, join, posix, resolve } from 'node:path';
 import { performance } from 'node:perf_hooks';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 import {
   agentsListNotice,
   agentsNamesList,
@@ -192,6 +192,7 @@ import {
   UNITS_FORM,
 } from './agentrite-units.mjs';
 import { run as checkChanges, statusFrom } from './check-changes.mjs';
+import { isEntryPoint } from '../container/entry-point.mjs';
 import { exitAfterOutput } from '../container/exit-after-output.mjs';
 
 const CHECK_CHANGES = 'node node_modules/agentrite/scripts/check-changes.mjs';
@@ -4036,21 +4037,7 @@ function runExtensionCommand({ name, file }, args) {
   });
 }
 
-/**
- * True when this file is the entry point, even when it is executed through a
- * `node_modules/.bin` symlink whose target is this file, so the guard below
- * fires no matter which side node resolved.
- *
- * @returns {boolean}
- */
-function isMain() {
-  if (process.argv[1] === undefined) return false;
-  const self = pathToFileURL(realpathSync(fileURLToPath(import.meta.url))).href;
-  const invoked = pathToFileURL(realpathSync(process.argv[1])).href;
-  return self === invoked;
-}
-
-if (isMain()) {
+if (isEntryPoint(import.meta.url)) {
   const [word, ...rest] = process.argv.slice(2);
   try {
     const command = extensionCommand(process.cwd(), word);
