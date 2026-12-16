@@ -213,6 +213,7 @@ export const copilot = {
       logins: [],
       settings: ['.copilot/config.json'],
       databaseLogins: [],
+      loginState: [],
     },
   },
   // Which variable Copilot CLI sets in a session was not checked, so it has none.

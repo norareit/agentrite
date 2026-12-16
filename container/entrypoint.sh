@@ -79,16 +79,25 @@ RECOVERY
 # Comparing only the top of the home is enough for that: a volume filled by one image is
 # owned throughout by one uid. What Docker makes in the volume later, for a mount inside
 # it, is another matter, and check_log_directory_owners below looks at that.
+#
+# The home of a variant of a unit, which the third argument says it is, is a directory of the
+# host instead, and Docker Desktop for macOS shows the top of such a mount as root's while
+# the agent writes it. There root's is taken, and removing the volume would recover nothing.
 check_home_owner() {
-  local agent_uid="$1" home_path="$2"
+  local agent_uid="$1" home_path="$2" variant_home="${3:-}"
   local home_owner
   home_owner="$(stat -c %u "$home_path")"
-  if [ "$home_owner" -ne "$agent_uid" ]; then
-    die "$home_path is owned by uid $home_owner, but the agent is uid $agent_uid, so the agent cannot write its home.
+  [ "$home_owner" -ne "$agent_uid" ] || return 0
+  local refusal="$home_path is owned by uid $home_owner, but the agent is uid $agent_uid,"
+  refusal+=" so the agent cannot write its home."
+  [ -n "$variant_home" ] || die "$refusal
 $(home_volume_recovery)"
-  fi
+  [ "$home_owner" -ne 0 ] || return 0
+  die "$refusal
+It is the variant's directory, variants/<branch> in the project's log directory. Start again with --rebuild, so that
+the agent gets your uid, or remove that directory."
 }
-check_home_owner "$agent_uid" /home/agent
+check_home_owner "$agent_uid" /home/agent "${SANDBOX_VARIANT_HOME:-}"
 
 # container/sandbox.sh mounts directories of the host inside the home, for the harnesses'
 # logs and the session trace, which the image lists, one to a line relative to the home, in

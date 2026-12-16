@@ -346,6 +346,7 @@ export const codex = {
       logins: ['.codex/auth.json'],
       settings: ['.codex/config.toml', '.codex/skills'],
       databaseLogins: [],
+      loginState: [],
     },
   },
   session: {

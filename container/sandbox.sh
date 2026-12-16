@@ -36,7 +36,8 @@
 # directory is mounted over it, so what its harnesses keep is its own. Only the logins and
 # the settings the harnesses' modules name are shared with it: the image's
 # variant-home.mjs, run in a container of its own, copies them into the directory before
-# the run and its logins back before and after it.
+# the run. It copies the logins that variants made or renewed back after a variant's run
+# and before every run of a project that has a variant.
 #
 # What is mounted at /work has no default, and there are two ways to run, of which the
 # first has a form of its own in a sandbox-only project, a project that uses the sandbox
@@ -506,7 +507,7 @@ if [ "$connect" -eq 0 ]; then
         if [ "$fifth" = npm ]; then harness_shapes+=(""); else harness_shapes+=("$sixth"); fi
         ;;
       directory) log_directories+=("$first") ;;
-      shared) shared_arguments+=("$first=$second${third:+:$third}") ;;
+      shared) shared_arguments+=("$first=$second${third:+:$third}${fourth:+:$fourth}") ;;
       allow)
         allowed_hosts+=("$first")
         allowed_reasons+=("$second")
@@ -1344,7 +1345,8 @@ if [ -n "$branch" ] && is_variant_branch "$branch"; then
   tilde='~'
   variant_key="${branch//\//$tilde}"
   variant_home="$logs/variants/$variant_key"
-  mounts+=(--volume "$variant_home:/home/agent")
+  # The entrypoint takes a variant's home that Docker shows as root's, as it shows a directory of the host on macOS.
+  mounts+=(--env SANDBOX_VARIANT_HOME=1 --volume "$variant_home:/home/agent")
 else
   mounts+=(--volume "$home_volume:/home/agent")
   for directory in "${log_directories[@]}"; do
@@ -1427,24 +1429,37 @@ for target in ${mount_targets[@]+"${mount_targets[@]}"}; do
 done
 
 # Runs the image's script of a variant's home with $1, copy-in or copy-back, in a
-# container of the run's image that mounts the home volume, the log directory and the
-# variant's directory alone, with no network, no capability and a root it cannot write. A
-# link that a run left in one of them then leads nowhere else. It reads nothing of the
-# caller's input, which is the command's.
+# container of the run's image that mounts the home volume and the log directory, and for
+# copy-in the variant's directory, alone, with no network, no capability and a root it
+# cannot write. A link that a run left in one of them then leads nowhere else. It reads
+# nothing of the caller's input, which is the command's.
 variant_home_script() {
   local directory_arguments=("${log_directories[@]/#/log-directory=}")
+  local mounted=(--volume "$home_volume:/home/agent" --volume "$logs:/shared/logs")
+  local roots=(home=/home/agent logs=/shared/logs)
+  if [ "$1" = copy-in ]; then
+    mounted+=(--volume "$variant_home:/variant")
+    roots+=(variant=/variant "state=/shared/logs/variant-logins/$variant_key.json")
+  else
+    roots+=(variants=/shared/logs/variants states=/shared/logs/variant-logins)
+    [ -z "$variant_home" ] || roots+=("own=$variant_key")
+  fi
   docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges:true \
-    --user "$AGENT_UID:$AGENT_GID" --entrypoint /usr/local/bin/node \
-    --volume "$home_volume:/home/agent" --volume "$logs:/shared/logs" --volume "$variant_home:/variant" \
-    "$image" /usr/local/lib/agentrite/variant-home.mjs "$1" home=/home/agent logs=/shared/logs variant=/variant \
-    "state=/shared/logs/variant-logins/$variant_key.json" \
+    --user "$AGENT_UID:$AGENT_GID" --entrypoint /usr/local/bin/node "${mounted[@]}" \
+    "$image" /usr/local/lib/agentrite/variant-home.mjs "$1" "${roots[@]}" \
     "${directory_arguments[@]}" ${shared_arguments[@]+"${shared_arguments[@]}"} </dev/null >&2
 }
 
 # What the paths the script names are on the host.
 say_variant_paths() {
-  echo "The paths it names are those of its container: /home/agent is the volume $home_volume," >&2
-  echo "/shared/logs is $logs, and /variant is $variant_home." >&2
+  echo "The paths it names are those of its container: /home/agent is the volume $home_volume" >&2
+  echo "and /shared/logs is $logs.${variant_home:+ /variant is $variant_home.}" >&2
+}
+
+refuse_variant_copy() {
+  echo "sandbox.sh: the $1 of the variant's home failed, so the run was not started." >&2
+  say_variant_paths
+  exit 1
 }
 
 # The run's own terminal: each of the two that the wrapper's shell has, and nothing of
@@ -1505,6 +1520,17 @@ see_container_out() {
   esac
 }
 
+# The logins that variants made or renewed are copied back before every run of a project
+# that has a variant, since a variant whose container outlived its run was not copied back
+# from. A variant's run is then given what the project has. A run that is of no variant
+# goes on without the copy. Before the clone is made, so that a refused start leaves none.
+if [ -d "$logs/variants" ] && ! variant_home_script copy-back; then
+  [ -z "$variant_home" ] || refuse_variant_copy copy-back
+  echo "sandbox.sh: the logins of the variants were not copied back, and the next start tries again." >&2
+  say_variant_paths
+fi
+[ -z "$variant_home" ] || variant_home_script copy-in || refuse_variant_copy copy-in
+
 if [ -z "$branch" ]; then
   # A name of its own for each run, to stop it by: the process id keeps apart runs that go
   # on at once, and the random number a container that a crash left behind.
@@ -1534,18 +1560,6 @@ if [ "$sandbox_only" -eq 0 ]; then
       "--<variant> for a variant, so neither .reviews nor .orchestrator is mounted." >&2
     echo "What the run writes there stays in its clone, and is lost when the clone is removed." >&2
   fi
-fi
-
-# A variant's logins that an earlier run left behind are copied back, and then what the
-# project has is copied in. Before the clone is made, so that a refused start leaves none.
-if [ -n "$variant_home" ]; then
-  for copy in copy-back copy-in; do
-    if ! variant_home_script "$copy"; then
-      echo "sandbox.sh: the $copy of the variant's home failed, so the run was not started." >&2
-      say_variant_paths
-      exit 1
-    fi
-  done
 fi
 
 # The clone is made only now, so that a build that failed left none behind. A stopped

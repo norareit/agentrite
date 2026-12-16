@@ -153,6 +153,7 @@ function sharedLines({ sandbox: { shared } }) {
     ...shared.logins.map((path) => ['shared', 'login', path]),
     ...shared.settings.map((path) => ['shared', 'settings', path]),
     ...shared.databaseLogins.map(({ path, tables }) => ['shared', 'database-login', path, tables.join()]),
+    ...shared.loginState.map(({ login, path, keys }) => ['shared', 'login-state', login, path, keys.join()]),
   ];
 }
 

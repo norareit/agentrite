@@ -395,13 +395,14 @@ export const agy = {
     },
     host: agyHost,
     shared: {
-      logins: ['.gemini/antigravity-cli/antigravity-oauth-token', '.config/antigravity/credential-user-scope'],
+      logins: [LOGIN_FILE, '.config/antigravity/credential-user-scope'],
       settings: [
         '.gemini/antigravity-cli/settings.json',
         '.gemini/config/config.json',
         '.gemini/config/mcp_config.json',
       ],
       databaseLogins: [],
+      loginState: [],
     },
   },
   session: {

@@ -525,6 +525,7 @@ export const opencode = {
           tables: ['credential', 'account', 'account_state', 'control_account'],
         },
       ],
+      loginState: [],
     },
   },
   session: {

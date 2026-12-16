@@ -411,7 +411,7 @@ test('each harness shares its logins and its settings with a variant, and nothin
 
 // R2
 
-test('the contract holds its forty-two members, each with a kind and a purpose', () => {
+test('the contract holds its forty-three members, each with a kind and a purpose', () => {
   assert.deepEqual(
     HARNESS_CONTRACT.map(({ member }) => member),
     [
@@ -455,13 +455,16 @@ test('the contract holds its forty-two members, each with a kind and a purpose',
       'sandbox.shared.logins',
       'sandbox.shared.settings',
       'sandbox.shared.databaseLogins',
+      'sandbox.shared.loginState',
       'session.variables',
       'session.read',
     ],
   );
   for (const { member, kind, purpose, fields } of HARNESS_CONTRACT) {
     assert.ok(
-      ['string', 'boolean', 'function', 'strings', 'records', 'install', 'paths', 'database-logins'].includes(kind),
+      [
+        'string', 'boolean', 'function', 'strings', 'records', 'install', 'paths', 'database-logins', 'login-states',
+      ].includes(kind),
       `${member} has the kind ${kind}`,
     );
     assert.equal(typeof purpose, 'string', member);

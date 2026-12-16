@@ -45,7 +45,15 @@ import { opencode } from './harnesses/opencode.mjs';
  * the files that hold a login, the files and directories that hold settings, and the databases that hold a login.
  * Everything else a harness keeps is a variant's own.
  *
- * @typedef {{ logins: string[], settings: string[], databaseLogins: DatabaseLogin[] }} Shared
+ * With a login file that a variant made or changed go the keys of `keys` of the JSON file `path`, which say whose
+ * the login is.
+ *
+ * @typedef {{
+ *   logins: string[],
+ *   settings: string[],
+ *   databaseLogins: DatabaseLogin[],
+ *   loginState: { login: string, path: string, keys: string[] }[],
+ * }} Shared
  */
 
 /**
@@ -190,11 +198,12 @@ const MOUNT_FIELDS = ['from', 'path', 'target'];
  * The members of `Harness`, each by its path, its kind, and what it is for. A kind is `string`, `boolean`, `function`,
  * `strings` for a list of strings, `records` for a list of objects that each hold exactly the string fields
  * `fields`, `install` for an `Install`, `paths` for a list of paths below a home, none with white space, `:` or `,`,
- * or `database-logins` for a list of `DatabaseLogin`.
+ * `database-logins` for a list of `DatabaseLogin`, or `login-states` for the `loginState` of `Shared`.
  *
  * @type {{
  *   member: string,
- *   kind: 'string' | 'boolean' | 'function' | 'strings' | 'records' | 'install' | 'paths' | 'database-logins',
+ *   kind: 'string' | 'boolean' | 'function' | 'strings' | 'records' | 'install' | 'paths' | 'database-logins' |
+ *     'login-states',
  *   purpose: string,
  *   fields?: string[],
  * }[]}
@@ -392,6 +401,11 @@ export const HARNESS_CONTRACT = [
     member: 'sandbox.shared.databaseLogins',
     kind: 'database-logins',
     purpose: 'the databases that hold its login beside sessions, with the tables of the login',
+  },
+  {
+    member: 'sandbox.shared.loginState',
+    kind: 'login-states',
+    purpose: 'the keys of a JSON file that go with a login file a variant made, which say whose the login is',
   },
   {
     member: 'session.variables',

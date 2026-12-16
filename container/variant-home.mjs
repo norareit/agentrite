@@ -1,28 +1,49 @@
 // What a variant of a unit shares with the project's other runs, carried between the places those runs keep it, the
 // home volume and the project's log directory, and the variant's own directory, which is its home. The wrapper runs
-// this in a container that mounts those three alone, so a link that a run made leads nowhere else. It lives in
-// container/ because the image build reads only that directory of the installed kit.
+// this in a container that mounts those alone, so a link that a run made leads nowhere else. It lives in container/
+// because the image build reads only that directory of the installed kit.
 //
-// Usage: node variant-home.mjs copy-in|copy-back home=<directory> logs=<directory> variant=<directory> state=<file>
-//     [log-directory=<path>]... [login=<path>]... [settings=<path>]... [database-login=<path>:<table>,...]...
-// Each <path> is relative to a home. It is in the log directory when it lies in a log directory, and in the home volume
-// otherwise. `copy-in` copies the logins and settings the project has into the variant, and the login rows of its
-// databases. `copy-back` writes a login file back that the variant made or changed, which the hash of what it last
-// held, kept in <file>, tells. It prints nothing and exits 0, names what it refuses and exits 1, and exits 2 for wrong
-// arguments.
+// Usage: node variant-home.mjs copy-in home=<directory> logs=<directory> variant=<directory> state=<file> [<shared>]...
+//    or: node variant-home.mjs copy-back home=<directory> logs=<directory> variants=<directory> states=<directory>
+//            [own=<variant>] [<shared>]...
+// <shared> is log-directory=<path>, login=<path>, settings=<path>, database-login=<path>:<table>,... or
+// login-state=<login>:<path>:<key>,..., each path relative to a home. A path is in the log directory when it lies in a
+// log directory, and in the home volume otherwise.
+//
+// `copy-in` copies the logins and settings the project has into the variant, and the login rows of its databases, and
+// removes the settings it once gave the variant that the project no longer has. `copy-back` takes from every variant,
+// by what <file> keeps that it was given, the logins it made or changed. It prints nothing and exits 0, names what it
+// refuses and exits 1, and exits 2 for wrong arguments. A variant other than `own` that cannot be copied back from is
+// named and passed over, so that no variant stands in the way of another's run.
 
-import { createHash } from 'node:crypto';
-import { chmodSync, cpSync, lstatSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { createHash, randomUUID } from 'node:crypto';
+import {
+  chmodSync,
+  cpSync,
+  lstatSync,
+  mkdirSync,
+  readFileSync,
+  readdirSync,
+  renameSync,
+  rmSync,
+  utimesSync,
+  writeFileSync,
+} from 'node:fs';
+import { basename, dirname, join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 
 const USAGE =
-  'usage: node variant-home.mjs copy-in|copy-back home=<directory> logs=<directory> variant=<directory> ' +
-  'state=<file> [log-directory=<path>]... [login=<path>]... [settings=<path>]... ' +
-  '[database-login=<path>:<table>,...]...';
+  'usage: node variant-home.mjs copy-in home=<directory> logs=<directory> variant=<directory> state=<file> ' +
+  '[<shared>]...\n' +
+  '   or: node variant-home.mjs copy-back home=<directory> logs=<directory> variants=<directory> ' +
+  'states=<directory> [own=<variant>] [<shared>]...';
 
-const ROOTS = ['home', 'logs', 'variant', 'state'];
-const LISTS = ['log-directory', 'login', 'settings', 'database-login'];
+// The roots each command is given, and those it may be given.
+const ROOTS = {
+  'copy-in': { needed: ['home', 'logs', 'variant', 'state'], optional: [] },
+  'copy-back': { needed: ['home', 'logs', 'variants', 'states'], optional: ['own'] },
+};
+const LISTS = ['log-directory', 'login', 'settings', 'database-login', 'login-state'];
 
 // The files SQLite keeps beside a database, which it reads and writes with it.
 const BESIDE_A_DATABASE = ['-wal', '-shm', '-journal'];
@@ -38,20 +59,34 @@ const BUSY_MILLISECONDS = 10000;
  *   logs: string,
  *   variant: string,
  *   state: string,
+ *   variants: string,
+ *   states: string,
+ *   own?: string,
  *   'log-directory': string[],
  *   login: string[],
  *   settings: string[],
  *   'database-login': string[],
+ *   'login-state': string[],
  * }} Arguments
+ */
+
+/**
+ * What a variant was given of the project: the hash of each login file as the variant last had it of the project, the
+ * keys of the login rows it had of the project, by `<path>:<table>`, and the settings.
+ *
+ * @typedef {{ logins: Record<string, string>, rows: Record<string, string[]>, settings: string[] }} State
  */
 
 /**
  * The arguments after the command, or undefined when they are not of the form of the usage.
  *
+ * @param {string} command
  * @param {string[]} words
  * @returns {Arguments | undefined}
  */
-function parseArguments(words) {
+function parseArguments(command, words) {
+  if (!Object.hasOwn(ROOTS, command)) return undefined;
+  const { needed, optional } = ROOTS[command];
   const roots = /** @type {Record<string, string>} */ ({});
   const lists = /** @type {Record<string, string[]>} */ (Object.fromEntries(LISTS.map((name) => [name, []])));
   for (const word of words) {
@@ -59,11 +94,11 @@ function parseArguments(words) {
     const name = word.slice(0, separator);
     const value = word.slice(separator + 1);
     if (separator < 1 || value === '') return undefined;
-    if (ROOTS.includes(name)) roots[name] = value;
+    if (needed.includes(name) || optional.includes(name)) roots[name] = value;
     else if (LISTS.includes(name)) lists[name].push(value);
     else return undefined;
   }
-  if (!ROOTS.every((name) => name in roots)) return undefined;
+  if (!needed.every((name) => name in roots)) return undefined;
   return /** @type {Arguments} */ ({ ...roots, ...lists });
 }
 
@@ -103,202 +138,415 @@ function projectRootOf(given, path) {
   return logged ? given.logs : given.home;
 }
 
-// A name beside `path` for what is made before it takes the place of `path`.
-const madeBeside = (path) => `${path}.variant-home-${process.pid}`;
+// A name beside `path` for what is made before it takes the place of `path`. Each helper is process 1 of its
+// container, so the name is told apart by chance.
+const madeBeside = (path) => `${path}.variant-home-${randomUUID()}`;
 
 const hashOf = (content) => createHash('sha256').update(content).digest('hex');
 
-// Puts `content` at `path` by a rename, so that no run reads it half written.
-function writeWhole(path, content, mode) {
+// Puts `content` at `path` by a rename, so that no run reads it half written, with the times of `times` when given.
+function writeWhole(path, content, mode, times) {
   mkdirSync(dirname(path), { recursive: true });
   const made = madeBeside(path);
-  rmSync(made, { recursive: true, force: true });
   writeFileSync(made, content, { flag: 'wx', mode });
   // The mode of the call above is cut by the umask.
   chmodSync(made, mode);
+  if (times) utimesSync(made, times.atime, times.mtime);
   renameSync(made, path);
 }
 
 function replaceDirectory(source, path) {
   mkdirSync(dirname(path), { recursive: true });
   const made = madeBeside(path);
-  rmSync(made, { recursive: true, force: true });
   cpSync(source, made, { recursive: true, verbatimSymlinks: true });
   rmSync(path, { recursive: true, force: true });
   renameSync(made, path);
 }
 
-// The content and the permissions of the regular file at `path` below `root`, or undefined when nothing is there.
-// Anything else is refused, since reading a pipe would never end.
+// The regular file at `path` below `root`, or undefined when nothing is there. Anything else is refused, since reading
+// a pipe would never end.
 function readFileBelow(root, path) {
   const found = statBelow(root, path);
   if (!found) return undefined;
   if (!found.isFile()) throw new Error(`${join(root, path)} is not a regular file. Remove it and start again.`);
-  return { content: readFileSync(join(root, path)), mode: found.mode & 0o777 };
+  return { content: readFileSync(join(root, path)), mode: found.mode & 0o777, atime: found.atime, mtime: found.mtime };
+}
+
+// The JSON at `path` below `root`, or undefined when nothing is there.
+function readJsonBelow(root, path) {
+  const file = readFileBelow(root, path);
+  if (!file) return undefined;
+  try {
+    return { value: JSON.parse(file.content.toString('utf-8')), mode: file.mode };
+  } catch (error) {
+    throw new Error(`${join(root, path)} could not be read: ${error.message}`);
+  }
+}
+
+// The root and the path below it of a file that keeps a state, so that its directory is looked at for a link too.
+const stateFile = (path) => [dirname(dirname(path)), join(basename(dirname(path)), basename(path))];
+
+/**
+ * @param {string} path
+ * @returns {State | undefined}
+ */
+function readState(path) {
+  const kept = readJsonBelow(...stateFile(path));
+  return kept && { logins: {}, rows: {}, settings: [], ...kept.value };
 }
 
 /**
- * Copies the file or directory at `path` of the project into the variant, and returns the hash of a file it copied.
- * What the project does not have stays as the variant has it.
+ * Runs `copy` over the state kept at `path`, and keeps the state also when a later path fails, so that a login written
+ * once is not written again. A state that `copy` leaves as it was is not written, since another run may have.
  *
- * @param {Arguments} given
  * @param {string} path
- * @returns {string | undefined}
+ * @param {State} state
+ * @param {() => void} copy
  */
-function copyPathIn(given, path) {
+function keepingState(path, state, copy) {
+  const before = JSON.stringify(state);
+  try {
+    copy();
+  } finally {
+    const after = JSON.stringify(state);
+    if (after !== before || !statBelow(...stateFile(path))) writeWhole(path, `${after}\n`, 0o644);
+  }
+}
+
+// Copies the file or directory at `path` below `root` into the variant, and returns the hash of a file it copied.
+function copyPath(root, variant, path) {
+  if (statBelow(root, path).isDirectory()) {
+    replaceDirectory(join(root, path), join(variant, path));
+    return undefined;
+  }
+  const { content, mode, ...times } = readFileBelow(root, path);
+  writeWhole(join(variant, path), content, mode, times);
+  return hashOf(content);
+}
+
+// A login the project does not have stays as the variant has it.
+function copyLoginIn(given, state, path) {
   const root = projectRootOf(given, path);
   const found = statBelow(root, path);
   statBelow(given.variant, path);
-  if (!found) return undefined;
-  if (found.isDirectory()) {
-    replaceDirectory(join(root, path), join(given.variant, path));
-    return undefined;
+  if (!found) return;
+  const hash = copyPath(root, given.variant, path);
+  if (hash) state.logins[path] = hash;
+}
+
+// A setting the project does not have is removed where the project gave it, and stays where the variant made it.
+function copySettingsIn(given, state, path) {
+  const root = projectRootOf(given, path);
+  const found = statBelow(root, path);
+  statBelow(given.variant, path);
+  const wasGiven = state.settings.includes(path);
+  if (found) {
+    copyPath(root, given.variant, path);
+    if (!wasGiven) state.settings.push(path);
+  } else if (wasGiven) {
+    rmSync(join(given.variant, path), { recursive: true, force: true });
+    state.settings = state.settings.filter((other) => other !== path);
   }
-  const { content, mode } = readFileBelow(root, path);
-  writeWhole(join(given.variant, path), content, mode);
-  return hashOf(content);
 }
 
 const quoted = (name) => `"${name.replaceAll('"', '""')}"`;
 
-const columnsOf = (database, table) =>
-  database
-    .prepare(`PRAGMA table_info(${quoted(table)})`)
-    .all()
+// A view of a table's name is not the table, and is not read.
+const hasTable = (database, table) =>
+  Boolean(database.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?").get(table));
+
+const columnInfoOf = (database, table) => database.prepare(`PRAGMA table_info(${quoted(table)})`).all();
+
+const columnsOf = (database, table) => columnInfoOf(database, table).map(({ name }) => String(name));
+
+const primaryKeyOf = (database, table) =>
+  columnInfoOf(database, table)
+    .filter(({ pk }) => Number(pk) > 0)
     .map(({ name }) => String(name));
 
-// The rows of `table`, with their integers as they are, however large.
-function rowsOf(database, table, columns) {
-  const select = database.prepare(`SELECT ${columns.map(quoted).join(', ')} FROM ${quoted(table)}`);
-  select.setReadBigInts(true);
-  return select.all();
+// The columns that tell one login from another: the primary key, and what the row points to, so that the row of the
+// active account is another one once it points to another account.
+function keyColumnsOf(database, table) {
+  const pointed = database.prepare(`PRAGMA foreign_key_list(${quoted(table)})`).all();
+  const columns = [...new Set([...primaryKeyOf(database, table), ...pointed.map(({ from }) => String(from))])];
+  return columns.length > 0 ? columns : columnsOf(database, table);
 }
+
+const keyOf = (row, columns) => JSON.stringify(columns.map((column) => String(row[column])));
+
+// The rows of `table`, with their integers as they are, however large.
+function rowsOf(database, table, columns, where = '', values = []) {
+  const select = database.prepare(`SELECT ${columns.map(quoted).join(', ')} FROM ${quoted(table)} ${where}`);
+  select.setReadBigInts(true);
+  return select.all(...values);
+}
+
+function insertRow(database, table, row, verb = 'INSERT') {
+  const columns = Object.keys(row);
+  database
+    .prepare(
+      `${verb} INTO ${quoted(table)} (${columns.map(quoted).join(', ')}) VALUES (${columns.map(() => '?').join(', ')})`,
+    )
+    .run(...columns.map((column) => row[column]));
+}
+
+const commonColumns = (source, target, table) => {
+  const theirs = columnsOf(source, table);
+  return columnsOf(target, table).filter((column) => theirs.includes(column));
+};
 
 // Replaces the rows of `table` in `target` with those of `source`, by the columns both have.
 function replaceRows(source, target, table) {
-  const theirs = columnsOf(source, table);
-  const columns = columnsOf(target, table).filter((column) => theirs.includes(column));
+  const columns = commonColumns(source, target, table);
   if (columns.length === 0) return;
   target.exec(`DELETE FROM ${quoted(table)}`);
-  const insert = target.prepare(
-    `INSERT INTO ${quoted(table)} (${columns.map(quoted).join(', ')}) VALUES (${columns.map(() => '?').join(', ')})`,
-  );
-  for (const row of rowsOf(source, table, columns)) insert.run(...columns.map((column) => row[column]));
+  for (const row of rowsOf(source, table, columns)) insertRow(target, table, row);
 }
 
-// The foreign keys are off, since replacing an account would otherwise delete what refers to it.
-function openForWriting(path) {
-  return new DatabaseSync(path, { enableForeignKeyConstraints: false, timeout: BUSY_MILLISECONDS });
+// Opens the database at `path` for `use`, and names it in what fails.
+function withDatabase(path, options, use) {
+  let database;
+  try {
+    // The foreign keys are off, since replacing an account would otherwise delete what refers to it.
+    database = new DatabaseSync(path, { enableForeignKeyConstraints: false, timeout: BUSY_MILLISECONDS, ...options });
+    return use(database);
+  } catch (error) {
+    throw new Error(`the database ${path} failed: ${error.message}`);
+  } finally {
+    database?.close();
+  }
 }
 
-// The login of `source`, where it has one, in the place of that of `target`, all or nothing.
-function replaceLogin(source, target, tables) {
-  const present = tables.filter((table) => columnsOf(source, table).length > 0);
-  const hasLogin = present.some((table) => source.prepare(`SELECT 1 FROM ${quoted(table)} LIMIT 1`).get());
-  if (!hasLogin) return;
-  target.exec('BEGIN IMMEDIATE');
-  for (const table of present) replaceRows(source, target, table);
-  target.exec('COMMIT');
-}
-
-// Makes at `path` a database with the tables and indexes of `source`, its migrations and no other row.
+// Makes at `path` a database with the tables and indexes of `source`, its migrations and no other row, which its owner
+// alone reads, since it is to hold a login. A database that another run made meanwhile stays.
 function makeDatabaseLike(source, path) {
   const made = madeBeside(path);
-  rmSync(made, { force: true });
   mkdirSync(dirname(path), { recursive: true });
-  const database = openForWriting(made);
-  const schema = source
-    .prepare(
-      "SELECT sql FROM sqlite_master WHERE type IN ('table', 'index') AND sql IS NOT NULL " +
-        "AND name NOT LIKE 'sqlite_%' ORDER BY type = 'index'",
-    )
-    .all();
-  // One statement each, so that a schema holds no second one.
-  for (const { sql } of schema) database.prepare(String(sql)).run();
-  if (columnsOf(source, MIGRATIONS).length > 0) replaceRows(source, database, MIGRATIONS);
-  database.close();
+  withDatabase(made, {}, (database) => {
+    chmodSync(made, 0o600);
+    const schema = source
+      .prepare(
+        "SELECT sql FROM sqlite_master WHERE type IN ('table', 'index') AND sql IS NOT NULL " +
+          "AND name NOT LIKE 'sqlite_%' ORDER BY type = 'index'",
+      )
+      .all();
+    // One statement each, so that a schema holds no second one.
+    for (const { sql } of schema) database.prepare(String(sql)).run();
+    if (hasTable(source, MIGRATIONS)) replaceRows(source, database, MIGRATIONS);
+  });
+  if (lstatSync(path, { throwIfNoEntry: false })) {
+    rmSync(made);
+    return;
+  }
   for (const suffix of BESIDE_A_DATABASE) rmSync(`${path}${suffix}`, { force: true });
   renameSync(made, path);
 }
 
+// Refuses a link, and anything else that is no regular file, at the database at `path` below `root` or at a file
+// beside it, since opening a pipe would never end.
+function statDatabase(root, path) {
+  const [found] = ['', ...BESIDE_A_DATABASE].map((suffix) => {
+    const file = `${path}${suffix}`;
+    const there = statBelow(root, file);
+    if (there && !there.isFile()) {
+      throw new Error(`${join(root, file)} is not a regular file. Remove it and start again.`);
+    }
+    return there;
+  });
+  return found;
+}
+
+const transaction = (database, change) => {
+  database.exec('BEGIN IMMEDIATE');
+  change();
+  database.exec('COMMIT');
+};
+
+const remember = (state, entry, keys) => {
+  state.rows[entry] = [...new Set([...(state.rows[entry] ?? []), ...keys])];
+};
+
 /**
- * Puts the login rows of the project's database into the variant's, which is made when it is missing.
+ * Puts the login rows of the project's database, where it has any, in the place of those of the variant's, which is
+ * made when it is missing, and keeps their keys.
  *
  * @param {Arguments} given
+ * @param {State} state
  * @param {string} entry `<path>:<table>,...`
  */
-function copyDatabaseLoginIn(given, entry) {
+function copyDatabaseLoginIn(given, state, entry) {
   const [path, tables] = entry.split(':');
   const root = projectRootOf(given, path);
-  for (const suffix of ['', ...BESIDE_A_DATABASE]) {
-    statBelow(root, `${path}${suffix}`);
-    statBelow(given.variant, `${path}${suffix}`);
-  }
-  if (!statBelow(root, path)) return;
+  const found = statDatabase(root, path);
+  statDatabase(given.variant, path);
+  if (!found) return;
   const target = join(given.variant, path);
-  const source = new DatabaseSync(join(root, path), { readOnly: true, timeout: BUSY_MILLISECONDS });
-  try {
+  withDatabase(join(root, path), { readOnly: true }, (source) => {
     if (!statBelow(given.variant, path)) makeDatabaseLike(source, target);
-    const database = openForWriting(target);
-    replaceLogin(source, database, tables.split(','));
-    database.close();
-  } catch (error) {
-    throw new Error(`copying the login of ${join(root, path)} into ${target} failed: ${error.message}`);
-  } finally {
-    source.close();
+    const present = tables.split(',').filter((table) => hasTable(source, table));
+    if (!present.some((table) => source.prepare(`SELECT 1 FROM ${quoted(table)} LIMIT 1`).get())) return;
+    withDatabase(target, {}, (database) =>
+      transaction(database, () => present.forEach((table) => replaceRows(source, database, table))),
+    );
+    for (const table of present) {
+      const columns = keyColumnsOf(source, table);
+      const keys = rowsOf(source, table, columns).map((row) => keyOf(row, columns));
+      remember(state, `${path}:${table}`, keys);
+    }
+  });
+}
+
+// An active row makes the others of its integration inactive, unless one of them is later, which then stays the active
+// one.
+function takingItsTurn(database, table, row) {
+  if (!('active' in row) || Number(row.active) !== 1) return row;
+  const scoped = 'integration_id' in row;
+  const where = `WHERE active = 1${scoped ? ' AND integration_id IS ?' : ''}`;
+  const values = scoped ? [row.integration_id] : [];
+  const later =
+    'time_updated' in row &&
+    database.prepare(`SELECT 1 FROM ${quoted(table)} ${where} AND time_updated > ?`).get(...values, row.time_updated);
+  if (later) return { ...row, active: 0 };
+  database.prepare(`UPDATE ${quoted(table)} SET active = 0 ${where}`).run(...values);
+  return row;
+}
+
+// Adds a row that a variant made to the project, unless the project has it already.
+function addRow(database, table, row, keyColumns) {
+  const primary = primaryKeyOf(database, table);
+  if (primary.length > 0) {
+    const where = `WHERE ${primary.map((column) => `${quoted(column)} IS ?`).join(' AND ')}`;
+    const values = primary.map((column) => row[column]);
+    const [existing] = rowsOf(database, table, keyColumns, where, values);
+    if (existing && keyOf(existing, keyColumns) === keyOf(row, keyColumns)) return;
   }
+  insertRow(database, table, takingItsTurn(database, table, row), 'INSERT OR REPLACE');
+}
+
+// The rows of the login's tables of `source` whose keys the project never gave the variant, as a new login makes them.
+// A renewal keeps the key of its row.
+function newRows(source, state, path, tables) {
+  return tables
+    .filter((table) => hasTable(source, table))
+    .map((table) => {
+      const keyColumns = keyColumnsOf(source, table);
+      const known = new Set(state.rows[`${path}:${table}`] ?? []);
+      const all = rowsOf(source, table, columnsOf(source, table));
+      return { table, keyColumns, rows: all.filter((row) => !known.has(keyOf(row, keyColumns))) };
+    })
+    .filter(({ rows }) => rows.length > 0);
+}
+
+// Adds the logins that a variant made in its database to the project's, which is made when it is missing.
+function copyDatabaseLoginBack(given, variant, state, entry) {
+  const [path, tables] = entry.split(':');
+  const root = projectRootOf(given, path);
+  if (!statDatabase(variant, path)) return;
+  statDatabase(root, path);
+  const target = join(root, path);
+  withDatabase(join(variant, path), { readOnly: true }, (source) => {
+    const made = newRows(source, state, path, tables.split(','));
+    if (made.length === 0) return;
+    if (!statBelow(root, path)) makeDatabaseLike(source, target);
+    withDatabase(target, {}, (database) =>
+      transaction(database, () => {
+        for (const { table, keyColumns, rows } of made) {
+          const columns = columnsOf(database, table);
+          for (const row of rows) {
+            const common = Object.fromEntries(Object.entries(row).filter(([column]) => columns.includes(column)));
+            addRow(database, table, common, keyColumns);
+          }
+        }
+      }),
+    );
+    for (const { table, keyColumns, rows } of made) {
+      remember(state, `${path}:${table}`, rows.map((row) => keyOf(row, keyColumns)));
+    }
+  });
 }
 
 /**
  * @param {Arguments} given
- * @param {Record<string, string>} hashes of each login as the variant last had it of the project, which is changed
  */
-function copyIn(given, hashes) {
-  for (const path of given.login) {
-    const hash = copyPathIn(given, path);
-    if (hash) hashes[path] = hash;
-  }
-  for (const path of given.settings) copyPathIn(given, path);
-  for (const entry of given['database-login']) copyDatabaseLoginIn(given, entry);
+function copyIn(given) {
+  const state = readState(given.state) ?? { logins: {}, rows: {}, settings: [] };
+  keepingState(given.state, state, () => {
+    for (const path of given.login) copyLoginIn(given, state, path);
+    for (const path of given.settings) copySettingsIn(given, state, path);
+    for (const entry of given['database-login']) copyDatabaseLoginIn(given, state, entry);
+  });
 }
 
-// A login in a database is not written back: the variant's holds its own copy of the rows.
-function copyBack(given, hashes) {
-  for (const path of given.login) {
-    const login = readFileBelow(given.variant, path);
-    if (!login || hashOf(login.content) === hashes[path]) continue;
+// The keys that say whose the login of `login` is, from the variant's file to the project's.
+function copyLoginStateBack(given, variant, login) {
+  for (const entry of given['login-state']) {
+    const [of, path, keys] = entry.split(':');
+    if (of !== login) continue;
+    const made = readJsonBelow(variant, path);
+    if (!made) continue;
     const root = projectRootOf(given, path);
-    statBelow(root, path);
-    writeWhole(join(root, path), login.content, login.mode);
-    hashes[path] = hashOf(login.content);
+    const kept = readJsonBelow(root, path);
+    const carried = keys.split(',').filter((key) => Object.hasOwn(made.value, key));
+    const value = { ...kept?.value, ...Object.fromEntries(carried.map((key) => [key, made.value[key]])) };
+    writeWhole(join(root, path), `${JSON.stringify(value, null, 2)}\n`, kept?.mode ?? 0o600);
   }
+}
+
+// Writes a login file that the variant made or changed to the project, unless the project's changed later.
+function copyLoginBack(given, variant, state, path) {
+  const login = readFileBelow(variant, path);
+  if (!login || hashOf(login.content) === state.logins[path]) return;
+  const root = projectRootOf(given, path);
+  const kept = readFileBelow(root, path);
+  const keptHash = kept && hashOf(kept.content);
+  const superseded = kept && keptHash !== state.logins[path] && kept.mtime >= login.mtime;
+  if (!superseded && keptHash !== hashOf(login.content)) {
+    writeWhole(join(root, path), login.content, login.mode, login);
+    copyLoginStateBack(given, variant, path);
+  }
+  state.logins[path] = hashOf(login.content);
+}
+
+// Takes the logins of the variant `name`, when a copy-in kept what it was given.
+function copyVariantBack(given, name) {
+  const statePath = join(given.states, `${name}.json`);
+  const state = readState(statePath);
+  if (!state) return;
+  statBelow(given.variants, name);
+  const variant = join(given.variants, name);
+  keepingState(statePath, state, () => {
+    for (const path of given.login) copyLoginBack(given, variant, state, path);
+    for (const entry of given['database-login']) copyDatabaseLoginBack(given, variant, state, entry);
+  });
+}
+
+/**
+ * @param {Arguments} given
+ */
+function copyBack(given) {
+  if (!statBelow(dirname(given.variants), basename(given.variants))) return;
+  let ownFailure;
+  for (const name of readdirSync(given.variants).sort()) {
+    try {
+      copyVariantBack(given, name);
+    } catch (error) {
+      if (name === given.own) ownFailure = error;
+      else console.error(`variant-home.mjs: the logins of the variant ${name} were not copied back: ${error.message}`);
+    }
+  }
+  if (ownFailure) throw ownFailure;
 }
 
 const COMMANDS = { 'copy-in': copyIn, 'copy-back': copyBack };
 
-function readHashes(path) {
-  try {
-    return JSON.parse(readFileSync(path, 'utf-8'));
-  } catch (error) {
-    if (error.code === 'ENOENT') return {};
-    throw new Error(`${path} could not be read: ${error.message}`);
-  }
-}
-
-function main([command, ...words]) {
-  const given = parseArguments(words);
-  if (!Object.hasOwn(COMMANDS, command ?? '') || !given) {
+function main([command = '', ...words]) {
+  const given = parseArguments(command, words);
+  if (!given) {
     console.error(USAGE);
     return 2;
   }
   try {
-    const hashes = readHashes(given.state);
-    // Kept also when a later path fails, so that a login written once is not written again.
-    try {
-      COMMANDS[command](given, hashes);
-    } finally {
-      writeWhole(given.state, `${JSON.stringify(hashes)}\n`, 0o644);
-    }
+    COMMANDS[command](given);
   } catch (error) {
     console.error(`variant-home.mjs: ${error.message}`);
     return 1;

@@ -372,6 +372,14 @@ export const claude = {
       logins: ['.claude/.credentials.json'],
       settings: ['.claude.json', '.claude/settings.json', '.claude/plugins', '.claude/skills'],
       databaseLogins: [],
+      // The account of a login and the onboarding it went through, without which a run asks for both again.
+      loginState: [
+        {
+          login: '.claude/.credentials.json',
+          path: '.claude.json',
+          keys: ['oauthAccount', 'hasCompletedOnboarding', 'lastOnboardingVersion'],
+        },
+      ],
     },
   },
   session: {

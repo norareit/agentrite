@@ -63,7 +63,10 @@ function setUp(testContext) {
     return [...common, `variants=${variants}`, `states=${states}`, `own=${key}`];
   };
   const run = (command, shared = SHARED, { key = KEY, node = [] } = {}) =>
-    spawnSync(process.execPath, [...node, script, ...argumentsOf(command, key), ...shared], { encoding: 'utf-8' });
+    spawnSync(process.execPath, [...node, script, ...argumentsOf(command, key), ...shared], {
+      encoding: 'utf-8',
+      timeout: 60000,
+    });
   const succeed = (command, shared, options) => {
     const result = run(command, shared, options);
     assert.equal(result.status, 0, result.stderr);
@@ -447,7 +450,8 @@ test("copy-in makes a variant's database with every table, the login and the mig
   succeed('copy-in');
 
   const made = at('variant', DATABASE);
-  assert.deepEqual(schemaNames(made), ['account', 'account_state', 'credential', 'migration', 'session', 'session_account']);
+  const tables = ['account', 'account_state', 'credential', 'migration', 'session', 'session_account'];
+  assert.deepEqual(schemaNames(made), tables);
   assert.deepEqual(ids(made, 'migration'), ['m1', 'm2']);
   assert.deepEqual(ids(made, 'credential'), ['key']);
   assert.deepEqual(ids(made, 'account'), ['me']);
@@ -568,6 +572,7 @@ test('a first login in a variant makes the database of the project, with no sess
   testContext,
 ) => {
   const { at, succeed } = setUp(testContext);
+  succeed('copy-in');
   makeDatabase(at('variant', DATABASE), { migration: ['m1'], session: ['secret session'] });
   execute(at('variant', DATABASE), "INSERT INTO account (id) VALUES ('me')");
   execute(at('variant', DATABASE), "INSERT INTO account_state VALUES (1, 'me')");
@@ -602,6 +607,18 @@ test("the database a variant gets is readable by its owner alone", (testContext)
   makeDatabase(at('logs', DATABASE), { credential: ['key'] });
   succeed('copy-in');
   assert.equal(statSync(at('variant', DATABASE)).mode & 0o777, 0o600);
+});
+
+test("a pipe at a variant's database is refused and not opened", (testContext) => {
+  const { at, run, succeed } = setUp(testContext);
+  succeed('copy-in');
+  mkdirSync(dirname(at('variant', DATABASE)), { recursive: true });
+  assert.equal(spawnSync('mkfifo', [at('variant', DATABASE)]).status, 0);
+
+  const result = run('copy-back');
+
+  assert.equal(result.status, 1, result.stderr);
+  assert.ok(result.stderr.includes(at('variant', DATABASE)), result.stderr);
 });
 
 test('a database that cannot be opened is named', (testContext) => {

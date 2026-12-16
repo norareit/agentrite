@@ -425,6 +425,7 @@ export const junie = {
       logins: ['.junie/secure_credentials.json'],
       settings: ['.junie/settings.json'],
       databaseLogins: [],
+      loginState: [],
     },
   },
   // Junie sets no variable that holds its id. Its temporary directory is named after it.
