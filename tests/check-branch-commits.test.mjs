@@ -58,7 +58,7 @@ for (const trailer of ['Co-authored-by: Junie <junie@jetbrains.com>', 'Claude-Se
 
     const result = check(`main ${id}\n`);
 
-    assert.equal(result.status, 1);
+    assert.equal(result.status, 3);
     assert.equal(
       result.stderr,
       `${heading('main')}\n  ${short(id)} Add one\n    line 5: ${trailer}\n${closingText('main')}\n`,
@@ -84,7 +84,7 @@ test('the offending commits of a branch come under one block, in the order they 
 
   const result = check(`main ${first}\nmain ${clean}\nmain ${second}\n`);
 
-  assert.equal(result.status, 1);
+  assert.equal(result.status, 3);
   assert.equal(
     result.stderr,
     `${heading('main')}\n  ${short(first)} Add one\n    line 3: Co-authored-by: A\n` +
@@ -102,7 +102,7 @@ test('two branches give two blocks, each with its own closing text', (testContex
 
   const result = check(`main ${id}\nfeature/x ${id}\n`);
 
-  assert.equal(result.status, 1);
+  assert.equal(result.status, 3);
   assert.equal(result.stderr, block('main') + block('feature/x'));
 });
 
@@ -124,3 +124,21 @@ test('an argument is refused with the usage and status 2', (testContext) => {
   assert.equal(result.status, 2);
   assert.match(result.stderr, /^usage: node .*check-branch-commits\.mjs/m);
 });
+
+// Unit 0186, R4: the input is checked where it enters.
+for (const [what, record] of [
+  ['a third field', (commit) => `main ${commit} more`],
+  ['no commit', () => 'main'],
+  ['a commit that is no object id', () => 'main HEAD'],
+]) {
+  test(`a line with ${what} is refused, named with its number on standard input`, (testContext) => {
+    const { commit, check } = repository(testContext);
+    const id = commit('Add one\n');
+    const line = record(id);
+
+    const result = check(`main ${id}\n${line}\n`);
+
+    assert.equal(result.status, 3);
+    assert.equal(result.stderr, `check-branch-commits: line 2 of standard input is not <branch> <commit>: ${line}\n`);
+  });
+}

@@ -7,6 +7,7 @@ import {
   imageHooksNotice,
   isImageHooksDirectory,
   isKitHook,
+  isWrittenHook,
   KIT_HOOKS,
   missingImageHookNotice,
   noRepositoryNotice,
@@ -85,7 +86,9 @@ test('the notice outside a git repository says that no hook was written and why'
   const notice = noRepositoryNotice('the project is not inside a git repository');
   assert.match(notice, /^No git hook was written, because the project is not inside a git repository\./);
   const text = notice.replaceAll('\n', ' ');
-  assert.match(text, /Commit messages are not checked for the trailers the standards forbid, and Markdown is /);
+  // Unit 0186: a sentence for each hook, and git in lower case within them.
+  assert.match(text, /Commit messages are not checked for the trailers the standards forbid\. Markdown is /);
+  assert.doesNotMatch(text, /, and Git /);
   assert.match(text, /until npx agentrite refresh writes the hooks in a git repository\./);
   assert.ok(notice.endsWith('\n'));
   for (const line of notice.split('\n')) assert.ok(line.length <= 120, line);
@@ -158,4 +161,14 @@ test('the notice of a hook the image lacks names its path, what is then not chec
   assert.match(text, /the sandbox image's, which cannot be written and holds none\./);
   assert.match(text, /An image built from this version of the kit holds it\./);
   for (const line of notice.split('\n')) assert.ok(line.length <= 120, line);
+});
+
+// Unit 0186, R3
+test('every hook is written where the directory is not the image\'s, and there only one the image holds', () => {
+  assert.equal(isWrittenHook(PRE_COMMIT, false, false), true);
+  assert.equal(isWrittenHook(REFERENCE_TRANSACTION, false, false), true);
+  assert.equal(isWrittenHook(PRE_COMMIT, true, false), false);
+  assert.equal(isWrittenHook(PRE_COMMIT, true, true), false);
+  assert.equal(isWrittenHook(REFERENCE_TRANSACTION, true, true), true);
+  assert.equal(isWrittenHook(REFERENCE_TRANSACTION, true, false), false);
 });

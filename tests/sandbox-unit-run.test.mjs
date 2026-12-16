@@ -2960,8 +2960,8 @@ function installBranchHook({ root, container }) {
 }
 
 // R8, R10
-test('a refused bring-back to a branch that is not checked out leaves it, and says to make the commits again', (t) => {
-  const host = setUp(t);
+test('a refused bring-back to a branch that is not checked out leaves it, and says to make the commits again', (testContext) => {
+  const host = setUp(testContext);
   const { run, git, agent } = host;
   installBranchHook(host);
   const before = git('rev-parse', branch);
@@ -3011,8 +3011,8 @@ for (const autostash of [false, true]) {
 }
 
 // R7, R8
-test('a bring-back the hook cannot check says that the commits wait, and are merged once it is mended', (t) => {
-  const host = setUp(t);
+test('a bring-back the hook cannot check says that the commits wait, and are merged once it is mended', (testContext) => {
+  const host = setUp(testContext);
   const { container, run, git, agent } = host;
   installBranchHook(host);
   rmSync(join(container, 'check-branch-commits.mjs'));
@@ -3046,3 +3046,74 @@ test('a bring-back of commits without a forbidden trailer passes the hook', (tes
   assert.equal(result.status, 0, result.stderr);
   assert.equal(subjectOf(git, branch), 'work');
 });
+
+// Unit 0186, R8: work-tree state that no tree of git holds is not touched by a refused bring-back.
+test('a refused bring-back leaves an unstaged deletion and a mode that git ignores as they are', (testContext) => {
+  const host = setUp(testContext);
+  const { root, run, git, agent } = host;
+  git('checkout', '--quiet', branch);
+  installBranchHook(host);
+  git('config', 'core.fileMode', 'false');
+  chmodSync(join(root, 'agentrite.json'), 0o755);
+  rmSync(join(root, 'unit.md'));
+  const before = git('rev-parse', branch);
+  agent(`echo changed >> unit.md\necho >> agentrite.json\ngit add unit.md agentrite.json\n${commitWithTrailer}`);
+
+  const result = run([branch, 'echo', 'hi']);
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(git('rev-parse', branch), before);
+  assert.equal(existsSync(join(root, 'unit.md')), false);
+  assert.equal(statSync(join(root, 'agentrite.json')).mode & 0o100, 0o100);
+  assert.ok(result.stderr.includes(MADE_AGAIN), result.stderr);
+});
+
+// R5, R8: where the hook lets the move through, the merge stashes what git is configured to stash.
+test('a bring-back the hook allows merges with the autostash git is configured for', (testContext) => {
+  const host = setUp(testContext);
+  const { root, run, git, agent } = host;
+  git('checkout', '--quiet', branch);
+  writeFileSync(join(root, 'unit.md'), 'one\ntwo\nthree\nfour\nfive\n');
+  git('commit', '--quiet', '--all', '--message', 'lines');
+  installBranchHook(host);
+  git('config', 'merge.autoStash', 'true');
+  writeFileSync(join(root, 'unit.md'), 'mine\ntwo\nthree\nfour\nfive\n');
+  agent("echo six >> unit.md\ngit commit --quiet --all --message work");
+
+  const result = run([branch, 'echo', 'hi']);
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(subjectOf(git, branch), 'work');
+  assert.equal(readFileSync(join(root, 'unit.md'), 'utf-8'), 'mine\ntwo\nthree\nfour\nfive\nsix\n');
+});
+
+// R7, R8: a check that starts and cannot run to its end is not a refusal of trailers.
+for (const [what, breakCheck] of [
+  ['the checker lacks a module it imports', ({ container }) => rmSync(join(container, 'check-commit-message.mjs'))],
+  [
+    'the node the hook finds fails',
+    // Put first on the PATH of the hook alone, since the wrapper runs node too.
+    ({ root, home }) => {
+      const bin = join(home, 'hook-bin');
+      mkdirSync(bin);
+      writeFileSync(join(bin, 'node'), '#!/bin/sh\nexit 127\n', { mode: 0o755 });
+      const hook = join(root, '.git', 'hooks', 'reference-transaction');
+      writeFileSync(hook, readFileSync(hook, 'utf-8').replace('\n', `\nPATH='${bin}':$PATH\n`));
+    },
+  ],
+]) {
+  test(`a bring-back where ${what} says that the commits wait`, (testContext) => {
+    const host = setUp(testContext);
+    const { run, git, agent } = host;
+    installBranchHook(host);
+    breakCheck(host);
+    const before = git('rev-parse', branch);
+    agent(commitWork);
+
+    const result = run([branch, 'echo', 'hi']);
+
+    assert.equal(git('rev-parse', branch), before, result.stderr);
+    assert.match(result.stderr, /^reference-transaction: the commit message check could not run/m);
+    assert.ok(result.stderr.includes(`the commits of this run wait at sandbox/${branch}.`), result.stderr);
+  });
+}

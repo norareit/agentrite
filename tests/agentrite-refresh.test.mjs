@@ -1483,7 +1483,7 @@ test('refresh writes no pre-commit hook in the image\'s hooks directory, and say
   // Unit 0186, R3: an image of an earlier kit holds no reference-transaction hook, and none can be written there.
   const path = `${IMAGE_HOOKS}/reference-transaction`;
   const said = exists(path) ? `up to date ${path}` : missingImageHookNotice(path, REFERENCE_TRANSACTION);
-  assert.ok(result.stdout.includes(said) || result.stdout.includes(foreignHookNotice(path, REFERENCE_TRANSACTION)));
+  assert.ok(result.stdout.includes(said), result.stdout);
 });
 
 // R17

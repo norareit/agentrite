@@ -250,6 +250,35 @@ and the wrapper, which gets an entry in `CONTRACTS.md`, C35, and C16 adds the ne
   expect the line of the third hook and install its checker (R3)
 - [x] Commit point 7
 
+### The review findings accepted in round 2
+
+- [x] Add the tests of the findings: in `tests/check-branch-commits.test.mjs`, status 3 for a refused message and the
+  refusal of a malformed line (S2, C1); in `tests/reference-transaction-hook.test.mjs`, a symbolic branch and a linked
+  kit (S4, S6); in `tests/sandbox-unit-run.test.mjs`, a refused bring-back with an unstaged deletion and a mode git
+  ignores, an allowed one with autostash, and a check that cannot run (S1, S2, S3, S5); in
+  `tests/agentrite-init.test.mjs`, a git before 2.31 (S7); in `tests/agentrite-hook.test.mjs`, the joined notice and
+  `isWrittenHook` (C7, C8). Keep a plain commit and add a failing `reference-transaction` hook in the sandbox-only
+  test (C2), rename `t` to `testContext` (C3) and drop the other outcome the `refresh` test accepted (C8)
+- [x] Commit point 8
+- [ ] Add `container/entry-point.mjs`, which tells whether a module is the one node was started with, links resolved,
+  use it in both checkers, copy it in the Dockerfile and wherever the tests copy the checkers (S4)
+- [ ] In `check-branch-commits.mjs`, exit 3 when it refuses a message and refuse a line that is not
+  `<branch> <commit>`. In the hook, print a `reference-transaction:` line when the checker ends with a status other
+  than 0 and 3 (S2, C1)
+- [ ] In the hook, check the commit a symbolic branch onto a ref outside `refs/heads/` resolves to, count no symbolic
+  branch as making a commit known, and read no field into a one-character variable (S6, C3)
+- [ ] In `fast_forward_branch`, before the merge of a checked-out branch, ask the host's hooks about the move by a
+  `git update-ref --stdin` transaction that is prepared and aborted, and merge only where they do not refuse, as git
+  is configured to. Remove `restore_index` and the two levels of nesting (S1, S3, S5, C4)
+- [ ] In `scripts/agentrite.mjs`, find the hooks directory without `--path-format`, and write by `isWrittenHook` of
+  `scripts/agentrite-hook.mjs`. Join the notice without a repository by full stops (S7, C7, C8)
+- [ ] Commit point 9
+- [ ] Use `isEntryPoint` in place of `isMain` in `scripts/agentrite.mjs`, as a commit of its own (S4)
+- [ ] Commit point 10
+- [ ] Correct `SANDBOX.md`, `SETUP.md`, `COMMANDS.md`, `CONTRACTS.md`, `README.md` and this plan's Approach (S8, C5,
+  C6, P1)
+- [ ] Commit point 11
+
 ## Verification
 
 - [x] At commit point 1, `node --test tests/check-branch-commits.test.mjs` fails for the missing module, and the tests
@@ -260,6 +289,9 @@ and the wrapper, which gets an entry in `CONTRACTS.md`, C35, and C16 adds the ne
 - [x] `grep -n "Skip no git hook" standards.md` finds the rule of R1 under "Commits"
 - [x] `npm test` passes on the final tree, in the sandbox, where the tests that need Docker are skipped
 - [x] `npm run check-changes` passes after the last commit
+- [ ] At commit point 8, the tests it adds for the findings fail
+- [ ] `npm test` passes on the tree of round 2
+- [ ] `npm run check-changes` passes after the last commit of round 2
 
 ## Commit Points
 
@@ -274,3 +306,7 @@ and the wrapper, which gets an entry in `CONTRACTS.md`, C35, and C16 adds the ne
 - [x] 6 `feature-0186 Put the work tree back and say why after a refused bring-back`: `container/unit-clone.sh`
 - [x] 7 `feature-0186 Describe the reference-transaction hook and forbid skipping a hook`: `standards.md`, `SETUP.md`,
   `SANDBOX.md`, `COMMANDS.md`, `CONTRACTS.md` and `CONTRIBUTING.md`
+- [x] 8 `feature-0186 Test the accepted findings of the review`: the tests of the findings
+- [ ] 9 `feature-0186 Fix the check of a branch's commits and the bring-back`: the code of the findings
+- [ ] 10 `feature-0186 Tell the entry point of the kit's command in one place`: `scripts/agentrite.mjs`
+- [ ] 11 `feature-0186 Correct the documents after the review`: the documents and the plan

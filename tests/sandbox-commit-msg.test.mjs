@@ -202,19 +202,24 @@ test('in a container, git commit --no-verify with a trailer is refused', { skip 
   assert.match(result.stderr, /was not moved\. Make these commits again/);
 });
 
-// What a container of the base image runs for a sandbox-only project: a new repository with a commit-msg hook of its
-// own that fails, and a commit with a trailer the standards forbid.
+// What a container of the base image runs for a sandbox-only project: a new repository with a commit-msg and a
+// reference-transaction hook of its own that fail, and a commit with a trailer the standards forbid, then one with
+// --no-verify, which the image's reference-transaction hook would refuse.
 const sandboxOnlyCommitScript = `
 set -u
 cd "$(mktemp -d)"
 git init --quiet
-printf '#!/bin/sh\\necho "the repository hook ran" >&2\\nexit 1\\n' > .git/hooks/commit-msg
-chmod +x .git/hooks/commit-msg
-echo one > one
-git add one
-git -c user.name=Agent -c user.email=agent@example.com commit --quiet --no-verify -m 'Add one
+for hook in commit-msg reference-transaction; do
+  printf '#!/bin/sh\\necho "the repository hook ran" >&2\\nexit 1\\n' > ".git/hooks/$hook"
+  chmod +x ".git/hooks/$hook"
+done
+for option in --verify --no-verify; do
+  echo "$option" > one
+  git add one
+  git -c user.name=Agent -c user.email=agent@example.com commit --quiet "$option" -m 'Add one
 
 Co-Authored-By: Claude <noreply@anthropic.com>' && echo "made: yes"
+done
 echo "commits: $(git rev-list --count --all)"
 `;
 
@@ -257,7 +262,7 @@ test(
     );
 
     assert.equal(result.status, 0, result.stderr);
-    assert.equal(result.stdout, 'made: yes\ncommits: 1\n');
+    assert.equal(result.stdout, 'made: yes\nmade: yes\ncommits: 2\n');
     assert.doesNotMatch(result.stderr, /the repository hook ran|forbid/);
   },
 );

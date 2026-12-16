@@ -282,3 +282,40 @@ test('the hook init writes is the one the image holds', (testContext) => {
     readFileSync(join(kit, 'container', 'hooks', 'reference-transaction'), 'utf-8'),
   );
 });
+
+// Unit 0186, R4: a symbolic branch is a local branch too, and makes no commit known.
+test('a symbolic branch onto a tag of a commit with the trailer is refused, and makes it not known', (testContext) => {
+  const { git, ok, id, commit } = repository(testContext);
+  ok(['switch', '--quiet', '--detach']);
+  const detached = commit('one', WITH_TRAILER);
+  ok(['switch', '--quiet', 'main']);
+  ok(['tag', 'held', detached]);
+
+  assertRefused(git(['symbolic-ref', 'refs/heads/copy', 'refs/tags/held']), 'copy');
+  assert.notEqual(git(['rev-parse', '--verify', 'refs/heads/copy']).status, 0);
+
+  // One made where the hook is not asked, as by an older git, counts for nothing either.
+  writeFileSync(join(ok(['rev-parse', '--absolute-git-dir']), 'refs', 'heads', 'copy'), 'ref: refs/tags/held\n');
+  assertRefused(git(['branch', 'topic', detached]), 'topic');
+  assert.notEqual(git(['rev-parse', '--verify', 'refs/heads/topic']).status, 0);
+  assert.equal(id('held'), detached);
+});
+
+// R4: SETUP.md takes a kit linked into node_modules, as npm link leaves it.
+test('a kit linked into node_modules refuses a forbidden trailer, at the commit and at the branch', (testContext) => {
+  const { base, root, git, ok, id, write } = repository(testContext);
+  const linked = join(base, 'linked-kit');
+  renameSync(join(root, 'node_modules', 'agentrite'), linked);
+  symlinkSync(linked, join(root, 'node_modules', 'agentrite'));
+  write('one');
+  const before = id('main');
+
+  const atCommit = git(['commit', '--quiet', '--message', WITH_TRAILER]);
+
+  assert.notEqual(atCommit.status, 0, atCommit.stderr);
+  assert.match(atCommit.stderr, /^line 3: Co-authored-by/m);
+
+  assertRefused(git(['commit', '--quiet', '--no-verify', '--message', WITH_TRAILER]), 'main');
+  assert.equal(id('main'), before);
+  ok(['commit', '--quiet', '--message', 'Add it']);
+});

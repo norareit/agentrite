@@ -2332,6 +2332,23 @@ for (const [version, noticed] of [['2.27.0', true], ['2.28.0', false]]) {
   });
 }
 
+// R3, R11
+for (const version of ['2.27.0', '2.30.0']) {
+  test(`init with a git of ${version} writes the hooks where git runs them`, (testContext) => {
+    const { base, read } = repositoryProject(testContext);
+
+    const result = spawnSync(process.execPath, [script, 'init', 'claude'], {
+      cwd: base,
+      encoding: 'utf-8',
+      env: withoutGitEnvironmentConfiguration(gitOfVersion(testContext, version)),
+    });
+
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(read('.git/hooks/reference-transaction'), REFERENCE_HOOK);
+    assert.match(result.stdout, /^wrote \.git\/hooks\/commit-msg$/m);
+  });
+}
+
 // Unit 0095: init --sandbox-only, for a project that uses the sandbox without the change process.
 
 const SANDBOX_ONLY = '--sandbox-only';
