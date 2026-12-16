@@ -2961,7 +2961,7 @@ function installBranchHook({ root, container }) {
 }
 
 // R8, R10
-test('a refused bring-back to a branch not checked out leaves it, and says to make the commits again', (testContext) => {
+test('a refused bring-back to a branch not checked out leaves it and says to make the commits again', (testContext) => {
   const host = setUp(testContext);
   const { run, git, agent } = host;
   installBranchHook(host);
@@ -3122,7 +3122,7 @@ for (const [what, breakCheck] of [
 }
 
 // Unit 0186, R8: a check that answers differently once the merge has written the files.
-test('a bring-back the hook refuses only during the merge leaves the work tree and index as they were', (testContext) => {
+test('a bring-back refused only during the merge leaves the work tree and index as they were', (testContext) => {
   const host = setUp(testContext);
   const { root, run, git, agent } = host;
   git('checkout', '--quiet', branch);

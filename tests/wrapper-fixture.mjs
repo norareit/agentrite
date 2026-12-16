@@ -328,6 +328,7 @@ const linkedCommands = [
   'bash',
   'basename',
   'cat',
+  'cp',
   'chmod',
   'dirname',
   'id',
@@ -337,6 +338,7 @@ const linkedCommands = [
   'mktemp',
   'mv',
   'rm',
+  'rmdir',
 ];
 
 function findOnPath(command) {

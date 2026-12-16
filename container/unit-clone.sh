@@ -358,7 +358,7 @@ fast_forward_branch() {
 # not to overwrite an ignored file of the host with a file the commits add at its path,
 # which git otherwise does without a word.
 move_branch() {
-  local root="$1" branch="$2" ref="$3" said status=0
+  local root="$1" branch="$2" ref="$3" said status=0 saved
   if [ "$(git -C "$root" symbolic-ref --quiet HEAD || true)" != "refs/heads/$branch" ]; then
     said="$(LC_ALL=C git -C "$root" fetch --quiet . "$ref:refs/heads/$branch" 2>&1)" || status=$?
     note_hook_refusal "$said"
@@ -367,29 +367,81 @@ move_branch() {
     return "$status"
   fi
   # A merge writes the work tree and the index before the hooks are asked, and git does
-  # not undo that when they refuse, so they are asked before it. A move that is no
-  # fast-forward is left to the merge to refuse.
-  if git -C "$root" merge-base --is-ancestor "refs/heads/$branch" "$ref"; then
-    ask_hooks "$root" "$branch" "$ref" || return 1
-  fi
+  # not undo that when they refuse, so what it may write is copied first.
+  saved="$(mktemp -d)" || return 1
+  save_work_tree "$root" "$ref" "$saved" || { rm -rf "$saved"; return 1; }
   said="$(LC_ALL=C git -C "$root" merge --quiet --ff-only --no-overwrite-ignore "$ref" 2>&1)" || status=$?
   [ -z "$said" ] || printf '%s\n' "$said" >&2
   note_hook_refusal "$said"
+  if [ "$status" -ne 0 ] && [ -n "$hook_refusal" ] && ! restore_work_tree "$root" "$saved"; then
+    echo "sandbox.sh: the work tree and index of the host could not all be put back after the refused merge." >&2
+    echo "Copies of what they held are in $saved: see 'git status' before the next commit." >&2
+    return "$status"
+  fi
+  rm -rf "$saved"
   return "$status"
 }
 
-# Runs the reference-transaction hooks of the host on the move of the branch to the ref,
-# by a transaction that is prepared and then aborted, so that nothing is moved. Fails
-# only where they refuse. A git that knows no such transaction runs no such hook either.
-ask_hooks() {
-  local root="$1" branch="$2" ref="$3" said
-  said="$(printf 'start\nupdate refs/heads/%s %s %s\nprepare\nabort\n' "$branch" \
-    "$(git -C "$root" rev-parse "$ref")" "$(git -C "$root" rev-parse "refs/heads/$branch")" \
-    | LC_ALL=C git -C "$root" update-ref --stdin 2>&1 >/dev/null)" || true
-  note_hook_refusal "$said"
-  [ -n "$hook_refusal" ] || return 0
-  printf '%s\n' "$said" >&2
-  return 1
+# Copies into $3 the index of the host and each file that a merge of $2 may write: those
+# the commits change, and those the developer changed, which an autostash takes out of
+# the work tree. A file is copied as it is, its mode and a link included, and one that is
+# not there, or is there only through a link, is listed alone.
+save_work_tree() {
+  local root="$1" ref="$2" saved="$3" path
+  cp -p "$(git_file "$root" index)" "$saved/index" || return 1
+  {
+    git -C "$root" diff --name-only --no-renames -z HEAD "$ref" -- &&
+      git -C "$root" diff --name-only --no-renames -z HEAD --
+  } >"$saved/paths" || return 1
+  while IFS= read -r -d '' path; do
+    file_at "$root" "$path" || continue
+    mkdir -p "$(dirname "$saved/files/$path")" && cp -pPR "$root/$path" "$saved/files/$path" || return 1
+  done <"$saved/paths"
+}
+
+# Puts back what save_work_tree copied into $2: first takes away the file at each listed
+# path, with the directories that leaves empty, then copies the files back, so that
+# nothing is written through a link the merge made. The autostash a refused merge leaves
+# behind goes too, since the work tree holds its changes again.
+restore_work_tree() {
+  local root="$1" saved="$2" path status=0
+  while IFS= read -r -d '' path; do
+    ! file_at "$root" "$path" || remove_file "$root" "$path" || status=1
+  done <"$saved/paths"
+  while IFS= read -r -d '' path; do
+    ! file_at "$saved/files" "$path" || copy_back "$saved" "$root" "$path" || status=1
+  done <"$saved/paths"
+  cp -p "$saved/index" "$(git_file "$root" index)" || status=1
+  rm -f "$(git_file "$root" MERGE_AUTOSTASH)" || status=1
+  return "$status"
+}
+
+# True when a file or a link is at the path $2 of $1, reached through no link.
+file_at() {
+  ! clone_path_unreachable "$1" "$2" && { [ -L "$1/$2" ] || [ -f "$1/$2" ]; }
+}
+
+# Removes the file at the path $2 of $1, and each directory above it that this empties.
+remove_file() {
+  local above="$2"
+  rm -f "$1/$2" || return 1
+  while [[ "$above" == */* ]]; do
+    above="${above%/*}"
+    rmdir "$1/$above" 2>/dev/null || return 0
+  done
+}
+
+# Copies the file save_work_tree kept at the path $3 in $1 back into $2.
+copy_back() {
+  mkdir -p "$(dirname "$2/$3")" && ! clone_path_unreachable "$2" "$3" && cp -pPR "$1/files/$3" "$2/$3"
+}
+
+# Prints the path of a file of the git directory of the host.
+git_file() {
+  local path
+  path="$(git -C "$1" rev-parse --git-path "$2")" || return 1
+  [[ "$path" == /* ]] || path="$1/$path"
+  printf '%s\n' "$path"
 }
 
 # Keeps in hook_refusal what git printed, where a hook refused to let a ref move.

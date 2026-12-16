@@ -290,14 +290,14 @@ refuses the trailer.
   a symbolic branch reaches (S6); in `tests/sandbox-unit-run.test.mjs`, a `node` that fails with the status of a
   refusal, a refusal during the merge alone, one with a stashed change and one through a link (S2, S9)
 - [x] Commit point 12
-- [ ] In `check-branch-commits.mjs`, print `check-branch-commits: refused` on standard output with a refusal and end
+- [x] In `check-branch-commits.mjs`, print `check-branch-commits: refused` on standard output with a refusal and end
   with 1, and validate the branch and an empty line. In the hook, take that line alone for a refusal (S2, C1, C10)
-- [ ] In the hook, count symbolic branches as making a commit known, and check a symbolic branch by what its target
+- [x] In the hook, count symbolic branches as making a commit known, and check a symbolic branch by what its target
   holds once the transaction is done (S6)
-- [ ] In `fast_forward_branch`, take out the transaction asked before the merge, and copy the index and the files the
+- [x] In `fast_forward_branch`, take out the transaction asked before the merge, and copy the index and the files the
   merge may write before it, to put them back after a hook's refusal, writing through no link (S9, S10)
-- [ ] Wrap the lines over 120 characters (C9)
-- [ ] Commit point 13
+- [x] Wrap the lines over 120 characters (C9)
+- [x] Commit point 13
 - [ ] Correct `SANDBOX.md`, `SETUP.md`, `COMMANDS.md`, `CONTRACTS.md` and this plan's Approach (S6, S10, C10)
 - [ ] Commit point 14
 
@@ -341,5 +341,5 @@ one to `assertRefused` of `tests/reference-transaction-hook.test.mjs`.
 - [x] 10 `feature-0186 Tell the entry point of the kit's command in one place`: `scripts/agentrite.mjs`
 - [x] 11 `feature-0186 Correct the documents after the review`: the documents and the plan
 - [x] 12 `feature-0186 Test the findings of the second review`: the tests of the findings
-- [ ] 13 `feature-0186 Put a refused merge's files back and prove a refusal`: the code of the findings
+- [x] 13 `feature-0186 Put a refused merge's files back and prove a refusal`: the code of the findings
 - [ ] 14 `feature-0186 Correct the documents after the second review`: the documents and the plan
