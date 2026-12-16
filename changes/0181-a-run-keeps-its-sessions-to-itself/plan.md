@@ -1,0 +1,178 @@
+# 0181 A run keeps its sessions to itself
+
+## Approach
+
+A run on a variant's branch, a branch whose name holds `--` in a unit run or in a run on a branch of a sandbox-only
+project, gets a home of its own. The wrapper mounts the variant's directory, `<logs>/variants/<branch>/` with each `/`
+of the branch written as `~`, at `/home/agent`, in place of the home volume and of the harnesses' log directories that
+every other run mounts. Runs that are not a variant's, those with `--in-place` and `--workdir` among them, mount the
+home volume and the log directories as before, so their logins and settings stay where they are (R10) and nothing of
+them moves.
+
+What a variant shares with the other runs is listed by each harness's module, in a new member `sandbox.shared`: the
+files of its login, its settings files and directories, and for OpenCode the tables of its login in `opencode.db`. The
+kit's files for the harnesses, as `claude-cleanup-period-<n>.json`, are mounted read-only from the log directory as
+now. Everything a module does not list is the variant's own, so a new kind of file a harness writes stays in the
+variant's directory.
+
+The shared files cannot be mounted one by one into the variant's home: a harness that writes a file by a rename, as
+login files commonly are, fails on a bind mount of that file, and the home volume is a named volume of which
+`docker compose run --volume` mounts no part. So the wrapper copies them, in a helper container of the sandbox's image
+that runs the kit's script `container/variant-home.mjs` as the agent's user, with no network, no capability and a
+read-only root. The helper mounts the home volume, the project's log directory and the variant's directory, and never
+runs in the variant's container, which sees nothing of the project's home.
+
+* **Copy in**, before each start of a variant: every shared login and settings path is copied from where the other
+  runs keep it, the log directory for a path under a harness's log directory and the home volume for any other, into
+  the variant's home, replacing what was there. A path the project does not have is left in the variant as it is. The
+  hash of each login file copied is kept in `<logs>/variant-logins/<branch>.json`, outside the variant's directory
+* **OpenCode's login**: when the project's `opencode.db` exists, the variant's is made, when it is missing, from the
+  project's definitions of the tables and indexes, with the rows of its `migration` table and of no other, and the
+  rows of the login's tables are then replaced by the project's, by the columns both have, in one transaction. Nothing
+  of the project's sessions is read into the variant's database, and a start copies the rows of four small tables
+  however large the project's database is. The kit makes the empty database, rather than OpenCode, because the copy
+  comes before OpenCode first starts in the variant
+* **Copy back**, after the variant's container has ended and at the next start of that variant before its copy in:
+  each login file of the variant that is a regular file and whose hash is not the one kept for it is written to the
+  shared place by a rename, so that a login made or renewed in a variant holds for every later run (R3). OpenCode's
+  login is never copied back, by the decision of the spec on OpenCode's login. Settings are never copied back:
+  R9 gives a variant the project's settings and does not make a variant's change of them the project's
+* Caches are not shared: a variant keeps its own npm cache and those of the harnesses in its directory. R2 allows a
+  variant to see the shared caches and requires it of none, and copying them at every start would cost more than
+  filling them again
+
+The variant's directory and what the wrapper makes in it, the harnesses' log directories and the mount points of the
+kit's files under them, are made as the developer with `make_mount_point`, which refuses a link and anything that is not
+a directory, as for the log directory now. `--connect` joins the variant's container and so sees its mounts, which
+needs no change of the wrapper and is shown by the end-to-end test (R5).
+
+`compose.yml` declares the home volume at `/home/agent` today, and a Compose older than 2.35.0 mounts a volume the file
+declares in place of a run's `--volume` at the same target, as it would for `/work`. So the declaration leaves the
+file, and the wrapper passes the home volume as `--volume <project>_agent-home:/home/agent` for a run that is not a
+variant's, by the name the volume has had, so that an existing project keeps its volume (R10). Docker creates a missing
+named volume and fills it from the image on its first mount, as Compose did.
+
+R6's evidence and the human's choices are in `record.md` and `spec.md`. The planner's test of OpenCode's renewal, in
+`record.md`, found that a renewal in a variant leaves the project's login usable, so the plan holds nothing for it.
+
+## Files
+
+- `scripts/agentrite-harness.mjs`: the member `sandbox.shared` of a harness's module, `{ logins: string[], settings:
+  string[], databaseLogins: { path: string, tables: string[] }[] }`, each path relative to the home, with its purpose
+  in the table of members that validates a module
+- `scripts/harnesses/claude.mjs`, `codex.mjs`, `opencode.mjs`, `junie.mjs`, `agy.mjs`, `copilot.mjs`: each module's
+  `sandbox.shared`, as the table of `record.md` gives it
+- `scripts/agentrite-sandbox.mjs`: a line `shared` of the output of `start` for each shared path, with its kind,
+  `login`, `settings` or `database-login`, its path and, for `database-login`, its tables
+- `container/variant-home.mjs`: new, the helper's script, with its commands `copy-in` and `copy-back`
+- `container/Dockerfile`: copies `variant-home.mjs` to `/usr/local/lib/agentrite/variant-home.mjs`
+- `container/compose.yml`: the home volume no longer declared at `/home/agent`, and its comments on the home and the
+  log directory say what a variant mounts
+- `container/sandbox.sh`: the variant's directory, its mount at `/home/agent`, the helper's runs before and after the
+  container, the home volume's mount for other runs, and its header comment on the logs
+- `tests/agentrite-harness.test.mjs`, `tests/agentrite-sandbox.test.mjs`: the member and the lines
+- `tests/variant-home.test.mjs`: new, the helper's script on directories of the test, without Docker
+- `tests/sandbox-wrapper.test.mjs`, `tests/wrapper-fixture.mjs`: the mounts and the helper's runs, with the fake
+  `docker` of the fixture
+- `tests/compose-work-volume.test.mjs`: the home volume is not declared at `/home/agent`
+- `tests/entrypoint-home-owner.test.mjs`, where it reads the compose file's home volume
+- `tests/sandbox-variant.test.mjs`: the end-to-end test of R8, with Docker
+- `SANDBOX.md`: "Where things are kept on the host", "Two implementations of one unit" where it says what a variant
+  has of its own, "What the sandbox defends against" where it lists what the agent writes, and "Logging in"
+- `HARNESSES.md`: how often each harness is logged in, for variants and for other runs
+- `CONTRIBUTING.md`: "Adding a harness", which names the module's members, gets `sandbox.shared`
+- `COMMANDS.md`: the section of `./sandbox.sh`, where it says what a run mounts, read for what the change touches
+
+## Tasks
+
+- [ ] Add to `tests/agentrite-harness.test.mjs` that a module without `sandbox.shared`, or with a path in it that is
+  absolute, holds `..` or is empty, is refused with the member's name, and that every module of the kit has one. Add to
+  `tests/agentrite-sandbox.test.mjs` that `start` prints a line `shared` for each path of each harness of the project,
+  in the kit's order of the harnesses, and none for a harness the project does not name (R2, R3, R9)
+- [ ] Write `tests/variant-home.test.mjs`, which runs `container/variant-home.mjs` with node on a home, a log directory
+  and a variant's directory of the test, and shows: a shared login and a shared settings directory are copied in, from
+  the log directory for a path under a harness's log directory and from the home otherwise; a second copy in replaces
+  the variant's copy with the project's; a path the project lacks leaves the variant's as it is; a login file the
+  variant changed is copied back by `copy-back` and an unchanged one is not; settings are never copied back; a link in
+  the variant's directory, or in the shared place, at a shared path or above it, is neither followed nor copied, and
+  the command fails naming the path; and for a SQLite database of the test with a table `credential`, a table
+  `session` holding rows and a table `migration`, the variant's database gets every table, the rows of `credential`
+  and `migration` and no row of `session`, a second copy in replaces the rows of `credential`, a project without the
+  database makes none in the variant, and the login is never copied back (R2, R3, R4, R9)
+- [ ] Add to `tests/sandbox-wrapper.test.mjs`, with the fake `docker` of `tests/wrapper-fixture.mjs`: a variant's unit
+  run, and a run of a sandbox-only project on a branch whose name holds `--`, mount
+  `<logs>/variants/<branch with ~>/` at `/home/agent` and neither the home volume nor a log directory; the helper runs
+  `copy-in` before the container and `copy-back` after it, with the network off, no capability and the mounts of the
+  home volume, the log directory and the variant's directory alone; a run on the unit's branch, `--in-place` and
+  `--workdir` mount `<project>_agent-home` at `/home/agent` and the log directories as before and run no helper; a
+  branch `a/b--c` gets the directory `a~b--c`; a link at the variant's directory, or at a directory the wrapper makes
+  in it, refuses the start; a container still running after `run` is not copied back from. Update
+  `tests/compose-work-volume.test.mjs` and `tests/entrypoint-home-owner.test.mjs` so that the compose file declares no
+  volume at `/home/agent` (R1, R3, R10)
+- [ ] Extend `tests/sandbox-variant.test.mjs`, which runs with Docker: a run on the unit's branch and two variants,
+  each with a stand-in command that writes a file at each place R2 makes a variant's own, among them
+  `~/.claude/projects/`, `~/.codex/sessions/`, OpenCode's data directory, `~/.bash_history` and
+  `~/.local/state/agentrite/.orchestrator-runs/`, and reads a login and a settings file of each harness written in the
+  home volume and the log directory before; the second variant sees neither the first's files nor those of the run on
+  the unit's branch, each sees the shared files, a login file the first variant changes is the project's after its run,
+  `--connect` to a running variant sees its files, and the second variant finds its own files again in a later run of
+  its branch, once with its clone kept and once after the clone was removed (R2, R3, R4, R5, R8)
+- [ ] Commit the tests of the four tasks above, which fail for the new behavior only
+- [ ] Add `sandbox.shared` to `scripts/agentrite-harness.mjs`, its validation and its purpose, and to each module:
+  Claude Code `logins: ['.claude/.credentials.json']`, `settings: ['.claude.json', '.claude/settings.json',
+  '.claude/plugins', '.claude/skills']`; Codex `logins: ['.codex/auth.json']`, `settings: ['.codex/config.toml',
+  '.codex/skills']`; OpenCode `logins: []`, `settings: ['.config/opencode', '.local/state/opencode/model.json']`,
+  `databaseLogins: [{ path: '.local/share/opencode/opencode.db', tables: ['credential', 'account', 'account_state',
+  'control_account'] }]`; Junie `logins: ['.junie/secure_credentials.json']`, `settings: ['.junie/settings.json']`;
+  Antigravity CLI `logins: ['.gemini/antigravity-cli/antigravity-oauth-token',
+  '.config/antigravity/credential-user-scope']`, `settings: ['.gemini/antigravity-cli/settings.json',
+  '.gemini/config/config.json', '.gemini/config/mcp_config.json']`; Copilot CLI `logins: []`, `settings:
+  ['.copilot/config.json']`; `databaseLogins: []` where not given (R2, R3, R6, R9)
+- [ ] Print the lines `shared` from `scripts/agentrite-sandbox.mjs` (R2)
+- [ ] Write `container/variant-home.mjs`: `copy-in` and `copy-back` over the shared entries given as arguments after
+  the command, each `login=<path>`, `settings=<path>`, `database-login=<path>:<table>,...` or `log-directory=<path>`,
+  with the home volume at `/shared/home`, the log directory at `/shared/logs`, the variant's directory at `/variant`
+  and the hashes at `/state/<file>`, named by an argument `state=<file>`. It reads every component with `lstat` and
+  follows no link, copies a file by a temporary file and a rename in its target directory with the source's mode, and
+  copies a directory by replacing the variant's whole. The database is opened with `node:sqlite`, the project's
+  read-only; the variant's is made from the `sql` of the project's `sqlite_master` and the rows of `migration`, and its
+  login's rows are deleted and inserted in one transaction. It exits 1 with a message naming the path for what it
+  refuses, by "Exit statuses" of `COMMANDS.md`. Copy it in `container/Dockerfile` (R2, R3, R4, R9)
+- [ ] In `container/sandbox.sh`: read the lines `shared`; for a branch whose name holds `--`, make
+  `<logs>/variants/<branch with ~>/` and the harnesses' log directories in it with `make_mount_point`, make the mount
+  points of the kit's files under those directories there rather than in the log directory, mount it at `/home/agent`
+  in place of the log directories, and run the helper with `docker run --rm --network none --read-only --cap-drop ALL
+  --security-opt no-new-privileges:true --user "$AGENT_UID:$AGENT_GID"` on the image of the run, `copy-back` and then
+  `copy-in` before `see_container_out`, and `copy-back` after it unless the container is still running or Docker cannot
+  say; a helper that fails refuses the start, or after the run sets the status to 1 when it was 0 and says the variant's
+  logins were not copied back. For every other run, pass `--volume "$project_agent_home:/home/agent"` with the volume
+  named `<project>_agent-home`. Remove the volume from `container/compose.yml` and update the comments of both files
+  (R1, R3, R4, R5, R10)
+- [ ] Run `npm test` and correct what fails
+- [ ] Commit the code
+- [ ] `SANDBOX.md`: in "Where things are kept on the host", a row and a paragraph for the variants' directories,
+  `<data>/agentrite/<name>/variants/<branch>/` and `variant-logins/`, with what each holds and its removal with
+  `rm -rf`, what a variant shares and that it is copied in at each start and its logins copied back, and the
+  limitations the spec records that a reader meets: a variant made again of the same name finds the earlier one's
+  directory, and variants run before the change left their sessions in the log directory. Correct "Two
+  implementations of one unit", "Logging in" and "What the sandbox defends against" where the change makes them untrue
+  (R7)
+- [ ] `HARNESSES.md`: for each harness, that it is logged in once per project for every run, variants among them,
+  and for OpenCode that a variant takes the project's login at each start, so that a login made or renewed in a variant
+  is not the project's (R7)
+- [ ] `CONTRIBUTING.md`, "Adding a harness": the member `sandbox.shared` and that a path it does not list is a
+  variant's own. `COMMANDS.md`: the section of `./sandbox.sh` where it says what a run mounts, if it does (R2, R7)
+- [ ] Run `npx agentrite wrap` on the Markdown files changed, `npm test` and `npm run check-changes`, and commit the
+  documents
+
+## Verification
+
+- [ ] `npm test` passes in the sandbox, where the tests that need Docker are skipped
+- [ ] `npm run check-changes` passes
+- [ ] The human runs `tests/sandbox-variant.test.mjs` on a host with Docker, and it passes (R8)
+
+## Commit Points
+
+- [ ] `feature-0181` commit of the tests of tasks 1 to 4, before the code they cover
+- [ ] `feature-0181` commit of the harness member, the helper, the wrapper and the compose file
+- [ ] `feature-0181` commit of `SANDBOX.md`, `HARNESSES.md`, `CONTRIBUTING.md` and `COMMANDS.md`

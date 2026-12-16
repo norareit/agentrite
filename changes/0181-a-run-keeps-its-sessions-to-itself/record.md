@@ -86,5 +86,27 @@ refreshed or resumed, so that no token of the human's was rotated.
   human's choice that a variant's OpenCode database holds only the project's login, taken again at every start, and
   their permission for the planner to test with their own ChatGPT login whether a renewal in a variant ends the
   project's login. The spec has 2164 words
+- 2026-12-16T12:59:07Z [Claude Code, anthropic/claude-opus-5-5] as the planner, tested, as the spec allows, with the
+  human's ChatGPT login of OpenCode 2.4.5, whether a renewal in a variant ends the project's login. In scratch data
+  directories under `/tmp`, OpenCode made an empty database itself, the rows of `credential` alone were copied into it
+  from the project's `opencode.db` and marked expired, and a prompt renewed them, with a new refresh token. A second
+  copy of the project's rows, with the refresh token the first had already used, then renewed as well, and the first
+  copy's renewed token renewed again after that, so the reuse revoked nothing. A renewal in a variant leaves the
+  project's login usable, at least for the minutes the test took. The project's database was only read, the scratch
+  copies were removed, and the model calls themselves failed for the model chosen, after the renewals. OpenCode 2.4 also
+  leaves a service, `opencode serve --service`, running after a run, with its state in
+  `~/.local/state/opencode/service.json`, which is a run's own
+- 2026-12-16T12:59:07Z [Claude Code, anthropic/claude-opus-5-5] as the planner, built three readings of the spec. Caches
+  are not shared with a variant, since R2 allows it to see them and requires it of none, and copying them at each start
+  costs more than filling them again. Settings, Claude Code's `~/.claude.json` among them, are copied into a variant at
+  each start and never back, since R9 gives a variant the project's settings and nothing makes its changes the
+  project's. OpenCode's login is never copied back from a variant, by the decision on OpenCode's login, so an OpenCode
+  login made in a variant is replaced by the project's at its next start, where the project has one
+- 2026-12-16T12:59:07Z [Claude Code, anthropic/claude-opus-5-5] as the planner, wrote `plan.md`. A variant's run mounts
+  its directory under `variants/` at `/home/agent`, and a helper container of the image copies in the shared logins and
+  settings that each harness's module lists, from the home volume and the log directory, before each start, and copies
+  the changed logins back after it. OpenCode gets only the rows of its login's tables, in a database the kit makes from
+  the project's definitions. The home volume leaves `compose.yml` for a `--volume` of the wrapper, so that a Compose
+  older than 2.35.0 cannot mount it over a variant's home
 
 ## Amendments
