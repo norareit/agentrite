@@ -346,5 +346,12 @@ refreshed or resumed, so that no token of the human's was rotated.
   directory, container or volume of the tests was left. `npm test` on the same tree: 3382 tests, 3378 passed, 0 failed,
   4 skipped, the tests that need Docker among those that ran. `npm run check-changes` exited 0. The task of R8 under
   Verification is ticked on this run, which was made on the human's host at their request, and not by the human
+- 2026-12-16T17:04:36Z [OpenCode, openai/gpt-6.3-astra] as the reviewer, reviewed the unit at
+  `95e03c3d68c2c60eb5df42885611b4c5d1990863` as a delta review from `f17b50d74701a1c6ea3ed49919c1e14e83fe0b56`. Returned
+  `S7`, `P3`, `C13` and `C15`. Blocking findings: none. The findings are in
+  `.reviews/0181-a-run-keeps-its-sessions-to-itself/review-2026-12-16T170359Z-openai-gpt-6.3-astra.md`. Ran `npm test`:
+  3342 passed, 40 skipped, 0 failed. The change check passed. Checked the fixture files and ran the helper on synthetic
+  logins. Could not verify the Docker runs, cleanup or suite totals on the host, or live Claude Code login, write order
+  and onboarding.
 
 ## Amendments
