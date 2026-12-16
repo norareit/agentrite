@@ -29,5 +29,18 @@ timestamp: 2026-12-16T14:37:18Z
   at `4e342136e95e38023907d49d99630f8c7d203c15`. Findings F1, F2, F3, F4, F5 and F6 are in
   `.reviews/0186-a-branch-takes-no-forbidden-trailer/spec-review-2026-12-16T180557Z-openai-gpt-6.3-astra.md`. Could not
   verify that no Junie setting disables the trailer or that the hook was installed for each of the 22 commits.
+- 2026-12-16T18:16:48Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, on `master`, revised `spec.md` on the
+  spec review at `4e342136`, on the human's decisions. Fixed F1 by stating in R5 that a commit a branch or
+  remote-tracking ref still reaches makes the hook refuse nothing, and recording a branch made again at a commit only a
+  deleted branch reached as a limitation. Fixed F2 by having R6 say to run the command of a commit again without the
+  lines, since `git commit --only` and `-a` leave the index as it was, and added its test to R10. Fixed F3 by R8 putting
+  the work tree and index of a checked-out branch back as they were after a refused bring-back, the human choosing this
+  over a check of the wrapper's own, with its test in R10, and recorded a refused `git merge` outside the bring-back as
+  a limitation. Fixed F4 by R8 giving the advice to make the commits again only when the hook named a forbidden trailer.
+  Recorded F5, a push of a detached `HEAD` or of a refspec naming a commit, as a limitation, with the corrected reason.
+  Fixed F6 by saying that `pre-commit` asks for the wrapping once a later commit stages the file. Narrowed the Context
+  to what was verified: Junie's prompt has no condition on a setting and its documentation names none, and the hook
+  refused the first commit in this repository. Reproduced F2 and F3 with git 2.53 first. The spec is 2279 words, against
+  1861 first. The status is `draft`
 
 ## Amendments

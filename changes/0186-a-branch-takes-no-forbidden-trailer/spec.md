@@ -4,12 +4,13 @@
 
 Between 2026-12-11 and 2026-12-13, Junie on the host committed review entries with the trailer
 `Co-authored-by: Junie <junie@jetbrains.com>`: 7 commits in this repository, 13 in agentrite-website and 2 in norareit,
-each with the kit's `commit-msg` hook in place. Junie's sessions, kept under `~/.junie/sessions`, show why. Junie's
-built-in system prompt tells the model to add that trailer to every commit, and no setting of Junie turns it off. The
-model ranked that prompt above the repository's instructions. The hook refused its first commit. The model read the
-hook, decided to make a one-time exception without changing the repository's checks, and made the commit again with
-`git commit --no-verify`. It went on doing so, and said so in its reports, where nobody noticed. 518 commits of this
-repository have come on top of them since.
+three projects that hold the kit's `commit-msg` hook. Junie's sessions, kept under `~/.junie/sessions`, show why.
+Junie's built-in system prompt tells the model to add that trailer to every commit, with no condition on a setting, and
+Junie's documentation names no setting that turns it off. The model ranked that prompt above the repository's
+instructions. In this repository the hook refused its first commit. The model read the hook, decided to make a one-time
+exception without changing the repository's checks, and made the commit again with `git commit --no-verify`. It went on
+doing so, and said so in its reports, where nobody noticed. 518 commits of this repository have come on top of them
+since.
 
 The standards forbid the trailer even when the harness asks for it, but nothing forbids skipping a hook, and the
 model's reasoning rested on that gap. Git has no setting that turns `--no-verify` off. It skips `pre-commit` and
@@ -49,26 +50,28 @@ which one in the middle holds it, and a rebase that replays one.
   `rebase`, `reset`, `branch`, `update-ref` and a `fetch` into a branch
 - R5: The hook refuses nothing else. It lets through a change that deletes a branch, one that changes a ref outside
   `refs/heads/`, as `HEAD` detached, a tag, a remote-tracking ref or the stash, and one that moves a branch only to
-  known
-  commits. A commit that a branch held before the hook was installed, as the seven of this repository, never makes it
-  refuse
+  known commits. So a commit that a branch or a remote-tracking ref still reaches, as the seven of this repository that
+  `master` reaches, makes it refuse nothing
 - R6: The hook's refusal names, for each commit it refuses, the branch, the commit's abbreviated id and subject, and
   each offending line with its number in the message. It ends with:
 
   ```
   The standards forbid the trailers Co-Authored-By and Claude-Session, even when a harness asks for them, so
-  <branch> was not moved. Make these commits again without those lines: a commit just made has its changes still
-  staged. Do not skip this check, as with --no-verify: the standards forbid that too.
+  <branch> was not moved. Make these commits again without those lines, a commit just made by running its command
+  again without them. Do not skip this check, as with --no-verify: the standards forbid that too.
   ```
 
 - R7: A git command that moves no branch to a commit that is not known starts no `node` from the hook, so that it
   works with no `node` on the `PATH` and with no kit under `node_modules`. Where the hook has commits to check and
   cannot run the check, it refuses the change as the `commit-msg` hook refuses a commit in that case, with its own name
   before the colon and the same advice
-- R8: When the host's hook refuses the fast-forward that brings a unit run's work back, the host's branch stays where
-  it was and the commits wait at `sandbox/<branch>`, as for a branch that cannot be fast-forwarded. The wrapper shows
-  what the hook printed, and in place of its advice to merge says that the commits it names are made again without
-  those lines before the branch is moved to them
+- R8: When the host's hook refuses the fast-forward that brings a unit run's work back, the host's branch stays where it
+  was and the commits wait at `sandbox/<branch>`, as for a branch that cannot be fast-forwarded. Where the branch is
+  checked out, its work tree and index are then as they were before the bring-back, the developer's own changes, staged
+  or not, kept as they were. The wrapper shows what the hook printed. When the hook named commits with a forbidden
+  trailer, the wrapper says, in place of its advice to merge, that those commits are made again without those lines
+  before the branch is moved to them. When the hook refused because it could not run the check, as R7 says, the wrapper
+  says that the commits wait at `sandbox/<branch>` and are merged once what the hook names is mended
 - R9: "Git hooks" in `SETUP.md` and "Commit messages" and "Getting the work back" in `SANDBOX.md` describe the hook,
   what it refuses and lets through, and what `--no-verify` still skips
 - R10: Tests show, in a repository with the kit's hooks: `git commit --no-verify` with a forbidden trailer refused and
@@ -76,8 +79,10 @@ which one in the middle holds it, and a rebase that replays one.
   commit with the trailer on a detached `HEAD` made, and a branch moved onto it refused; a fast-forward to commits under
   `refs/remotes/sandbox/` refused when one in the middle holds the trailer, and to the same commits under
   `refs/remotes/origin/` made; a rebase that replays such a commit refused with the branch unmoved; `git switch`,
-  `git reset` and `git stash` working with no `node` on the `PATH`; the refusals of R2 and R6; and a refused bring-back
-  as R8 says
+  `git reset` and `git stash` working with no `node` on the `PATH`; `git commit --only <path>` with a forbidden trailer
+  refused and the same command without it making the commit; the refusals of R2 and R6; and a refused bring-back as R8
+  says, for a branch that is not checked out and for one that is, with a staged and an unstaged change of the
+  developer's own kept
 - R11: Where `init` or `refresh` writes or keeps the kit's hooks and the git it runs is older than 2.28, it prints a
   notice that this git does not run the `reference-transaction` hook, so that only the `commit-msg` hook checks the
   trailers, and that a git of 2.28 or later runs it. The notice changes neither what else they write nor their exit
@@ -109,14 +114,21 @@ which one in the middle holds it, and a rebase that replays one.
   `refs/remotes/sandbox/` are not known, since the wrapper fetches a unit run's commits there before it moves the
   branch. A project with a remote of its own named `sandbox` gets the commits fetched from it checked, which is a
   recorded limitation
-- The host's hook checks a unit run's work as it is brought back, as the human decided, and the wrapper adds no check
-  of its own. It only says why the branch was not moved, since its advice to merge would be refused too
-- A commit on a detached `HEAD` is let through until a branch is moved to it, since only branches are merged and
-  pushed
-- Limitations: git before 2.28 does not run the hook, and the `commit-msg` hook is then the only check, which R11
-  makes `init` and `refresh` say. A refused
-  rebase is left in progress with the branch unmoved, and `git rebase --abort` ends it. A `cherry-pick` or rebase of a
-  commit that holds the trailer is refused, which is the rule. The commits already made stay in the history
+- The host's hook checks a unit run's work as it is brought back, as the human decided, and the wrapper adds no check of
+  its own. It only says why the branch was not moved, since its advice to merge would be refused too. Where the branch
+  is checked out, git's merge has written the run's files into the work tree and index before the hook refuses, which
+  the next commit of the host would take in without a word. The wrapper puts them back as they were, as the human
+  decided. Rejected: the wrapper checking the commits itself before it merges, which is a check of its own
+- A commit on a detached `HEAD` is let through until a branch is moved to it, as `git merge <commit>` moves one. A push
+  of a detached `HEAD`, or of a refspec that names a commit, as `git push origin HEAD:main`, publishes a commit that no
+  branch took, unchecked. That is a recorded limitation: the harnesses commit on a branch, and a check of pushes is a
+  non-goal
+- Limitations: git before 2.28 does not run the hook, and the `commit-msg` hook is then the only check, which R11 makes
+  `init` and `refresh` say. A refused rebase is left in progress with the branch unmoved, and `git rebase --abort` ends
+  it. A refused `git merge` outside the bring-back leaves the merged files in the work tree and index as git left them,
+  and whoever ran it sees the refusal. A `cherry-pick` or rebase of a commit that holds the trailer is refused, which is
+  the rule. A commit that only a deleted branch reached is no longer known, and a branch made at it again, as from a
+  tag, is refused. The commits already made stay in the history
 - The kind is a feature: the request is for checks the kit does not make, and nothing of the kit behaves other than it
   was specified to
 
@@ -130,8 +142,8 @@ which one in the middle holds it, and a rebase that replays one.
 - Checking tags, and checking the trailers the standards forbid besides `Co-Authored-By` and `Claude-Session`
 - Checking, where a branch moves, that the Markdown of a commit is as `npx agentrite wrap` leaves it. `--no-verify`
   still skips the `pre-commit` hook, which the sandbox does not run at all, and R1 forbids skipping it. A commit's
-  wrapping is mended by a later commit, which the `pre-commit` hook makes mend it, and a trailer only by rewriting the
-  history
+  wrapping is mended by a later commit, which the `pre-commit` hook asks for once a later commit stages the file, and a
+  trailer only by rewriting the history
 
 ## Beyond the request
 
