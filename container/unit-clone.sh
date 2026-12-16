@@ -406,8 +406,9 @@ say_not_forwarded() {
     echo "sandbox.sh: $branch was not moved, since it is checked out with changes to tracked files:" >&2
     echo "the commits of this run wait at sandbox/$branch." >&2
     echo "Once those changes are committed or stashed, merge them with 'git merge --ff-only sandbox/$branch'." >&2
-    echo "After a commit on $branch, 'git merge sandbox/$branch' merges both." >&2
-    echo "With --ff-only, add '--no-overwrite-ignore' to keep git from overwriting an ignored file of yours." >&2
+    echo "Where $branch has commits of its own, as once the changes are committed, merge with" >&2
+    echo "'git merge sandbox/$branch'." >&2
+    echo "Move aside first an ignored file of yours that the commits add, which either merge can overwrite." >&2
   elif [[ "$refusal" == *$'\n'"$branch was not moved. Make these commits again"* ]]; then
     echo "sandbox.sh: $branch was not moved, and the commits of this run are at sandbox/$branch." >&2
     echo "Make those commits again without those lines before $branch is moved to them." >&2

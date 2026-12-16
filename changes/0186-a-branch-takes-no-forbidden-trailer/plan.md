@@ -67,8 +67,9 @@ merges only where `git status` shows no change to a tracked file, and otherwise 
 `held_back_by_changes`. It reads what the `git merge` and the `git fetch` print, and where that holds
 `fatal: ref updates aborted by hook`, leaves it in `hook_refusal`, and after a failed merge sets the index and tracked
 files back by `git read-tree -m -u <the tree of the index> HEAD`, in `restore_index`. `land_clone` then chooses its
-advice. With changes it says that the commits are merged once those are committed or stashed, and how to keep that
-merge from overwriting an ignored file. A line of the refusal
+advice. With changes it says that the commits are merged once those are committed or stashed, without `--ff-only` where
+the
+branch has commits of its own, and that an ignored file the commits add is moved aside first. A line of the refusal
 that begins with `<branch> was not moved. Make these commits again` gives the advice to make the commits again before
 the branch is moved to them. A line that begins with `reference-transaction:` gives the advice that the commits wait at
 `sandbox/<branch>` and are merged once what the hook names is mended. Any other failure keeps the advice to merge it
@@ -352,9 +353,9 @@ apostrophe kept `tests/sandbox-unit-run.test.mjs` of commit point 15 from loadin
 
 - [x] Change the tests of a checked-out branch with a change to ask for the two new lines of the advice (C15, C17)
 - [x] Commit point 21
-- [ ] Say in the advice that a branch with commits of its own is merged without `--ff-only` (C17), and that an ignored
+- [x] Say in the advice that a branch with commits of its own is merged without `--ff-only` (C17), and that an ignored
   file the commits add is moved aside before either merge (C15)
-- [ ] Commit point 22
+- [x] Commit point 22
 - [ ] Say in `SANDBOX.md` that the merge stops where it would overwrite or remove an untracked file (C14)
 - [ ] Commit point 23
 
@@ -406,5 +407,5 @@ apostrophe kept `tests/sandbox-unit-run.test.mjs` of commit point 15 from loadin
 - [x] 19 `feature-0186 Look for changes before every merge`: the code of round 5
 - [x] 20 `feature-0186 Correct the documents after the fourth review`: the documents and the plan
 - [x] 21 `feature-0186 Test the advice for a checked-out branch with a change`: the tests of round 6
-- [ ] 22 `feature-0186 Advise a merge that works and keeps ignored files`: the code of round 6
+- [x] 22 `feature-0186 Advise a merge that works and keeps ignored files`: the code of round 6
 - [ ] 23 `feature-0186 Correct the documents after the fifth review`: the documents and the plan
