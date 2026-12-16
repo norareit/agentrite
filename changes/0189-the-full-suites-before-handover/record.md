@@ -59,5 +59,10 @@ does not count as the final run. The reviewer still runs the full suites indepen
   `.reviews/0189-the-full-suites-before-handover/merged-2026-12-16T235243Z-anthropic-claude-sonnet-5-5.md`, of the
   source reviews `review-2026-12-16T234953Z-openai-gpt-6.3-astra.md`, `review-2026-12-16T235119Z-openai-gpt-6.2-sol.md`
   and `review-2026-12-16T235155Z-anthropic-claude-fable-5-2.md`. No source review was left out
+- 2026-12-16T23:53:05Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, proposed to decline `C1`: the task
+  replaces one bullet of `standards.md`, and a fix would also condense "Finishing" of `roles/implementer.md`, which lies
+  outside it, under `roles/`, where R2 of 0187 changed nothing and the specifier kept R2. Removing text there takes the
+  approval of the human. The overlap makes nothing go wrong: both texts ask for the same run on the final tree, and the
+  role file adds the log entry
 
 ## Amendments
