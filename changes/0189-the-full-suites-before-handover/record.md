@@ -31,5 +31,7 @@ does not count as the final run. The reviewer still runs the full suites indepen
   which is 118 characters and so one line under `npx agentrite wrap`, and the full suites run on the final tree. The
   bullet in the tree is the one 0187 wrote, as the record expects, and no file under `tests/`, `roles/`, `extra-roles/`
   or `templates/` pins its text
+- 2026-12-16T23:46:09Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, began the work. The status is
+  `in-progress`
 
 ## Amendments
