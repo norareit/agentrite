@@ -658,7 +658,10 @@ test('a project without the database makes none in the variant, and one the vari
 });
 
 // The logins of OpenCode's console, whose rows are told apart by two columns and have no integration.
-const CONSOLE_LOGINS = [`log-directory=${dirname(DATABASE)}`, `database-login=${DATABASE}:control_account`];
+const CONSOLE_LOGINS = [
+  `log-directory=${dirname(DATABASE)}`,
+  `database-login=${DATABASE}:control_account`,
+];
 const consoleLogin = (email, { url = 'https://one.example', active = 1, updated }) =>
   `INSERT INTO control_account VALUES ('${email}', '${url}', 'token', ${active}, ${updated})`;
 const consoleLogins = (path) => rows(path, 'SELECT email, url, active FROM control_account ORDER BY email, url');
