@@ -247,5 +247,19 @@ refreshed or resumed, so that no token of the human's was rotated.
   what it replaced, and no lock that the harnesses would honour is known. The window is the writing of one small file,
   and a lock between helpers alone would leave it open for a harness. Unlike a database that is made for the first time
   (`C6`), a file that exists cannot be published by a link that replaces nothing
+- 2026-12-16T15:00:18Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, fixed `S7`, `S9` and `C6` to
+  `C12`. An account that follows its login late is kept in the variant's state as awaited (`S7`). A new database is
+  published by a hard link, and a file left beside a database that is gone is refused rather than removed (`C6`). The
+  tests of the findings were committed first, at 2f7d6877 with a line wrapped at 247433e3, where `npm test` had 9
+  failures of 3380, those of `S7`, `S9`, `C6`, `C11` and `C12`. The tests of `C9` and of the first part of `C10` cover
+  code that held already
+- 2026-12-16T15:00:18Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, at 12948596 `npm test` passed with
+  3380 tests, 3340 passed, 40 skipped and none failed, and `npm run check-changes` exited 0. Without Docker here, the
+  end-to-end test of R8 was run alone against a scratch stand-in for `docker` and passed; the other tests of its file
+  fail against the stand-in, as they did before, and need the run on a host with Docker
+- 2026-12-16T15:00:18Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, concern: publishing a database by
+  a hard link (`C6`) needs a file system that has hard links under the log directory and a variant's directory. It was
+  run on the sandbox's own file system and not on a bind mount of Docker Desktop on macOS, which the run on macOS that
+  `S2` calls for covers where the project has a login of OpenCode
 
 ## Amendments

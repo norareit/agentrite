@@ -211,13 +211,13 @@ The findings of the merged review of `ca6b1bef`. They change the Approach above 
 * A failing database is named once, and the wrapper says what the paths are also after a copy back that passed a
   variant over (`C11`, `C12`)
 
-- [ ] Add the tests of `S7`, `S9`, `C6`, `C9`, `C10`, `C11` to `tests/variant-home.test.mjs` and of `C12` to
+- [x] Add the tests of `S7`, `S9`, `C6`, `C9`, `C10`, `C11` to `tests/variant-home.test.mjs` and of `C12` to
   `tests/sandbox-unit-run.test.mjs`, leave no directory on the host from `tests/entrypoint-home-owner.test.mjs`
   (`C8`), and commit
-- [ ] Give each of Claude Code's shared paths one definition in `scripts/harnesses/claude.mjs` (`C7`), and commit
-- [ ] Fix `container/variant-home.mjs` and `container/sandbox.sh`, and commit
-- [ ] Correct `SANDBOX.md` where the fixes change it, and commit
-- [ ] Run `npm test` and `npm run check-changes`
+- [x] Give each of Claude Code's shared paths one definition in `scripts/harnesses/claude.mjs` (`C7`), and commit
+- [x] Fix `container/variant-home.mjs` and `container/sandbox.sh`, and commit
+- [x] Correct `SANDBOX.md` where the fixes change it, and commit
+- [x] Run `npm test` and `npm run check-changes`
 
 ## Verification
 
