@@ -353,5 +353,8 @@ refreshed or resumed, so that no token of the human's was rotated.
   3342 passed, 40 skipped, 0 failed. The change check passed. Checked the fixture files and ran the helper on synthetic
   logins. Could not verify the Docker runs, cleanup or suite totals on the host, or live Claude Code login, write order
   and onboarding.
+- 2026-12-16T17:05:26Z [Claude Code, anthropic/claude-opus-5-5] as the implementer, applied `P3` of the review of
+  95e03c3d: the task of R8 under Verification in `plan.md` now says that the test passes on a host with Docker, and no
+  longer names who ran it
 
 ## Amendments

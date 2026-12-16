@@ -248,7 +248,7 @@ their files that the wrapper mounts as directories owned by root, and the test c
 
 - [x] `npm test` passes in the sandbox, where the tests that need Docker are skipped
 - [x] `npm run check-changes` passes
-- [x] The human runs `tests/sandbox-variant.test.mjs` on a host with Docker, and it passes (R8)
+- [x] `tests/sandbox-variant.test.mjs` passes on a host with Docker (R8)
 
 ## Commit Points
 
