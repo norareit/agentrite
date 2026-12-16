@@ -72,5 +72,22 @@ timestamp: 2026-12-16T14:37:18Z
   git. The tests of `tests/sandbox-unit-run.test.mjs` cover the staged file and the autostash
 - 2026-12-16T19:02:52Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, updated the line numbers that C6,
   C10, C16, C22, C24, C25 and C28 of `CONTRACTS.md` cite in the files the unit lengthened
+- 2026-12-16T19:16:54Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, ran `npm test` on each of the
+  commits of points 1, 3 and 5, after the fact, in a clone. At `106147e6` and `9d48a704` the failures are in the tests
+  those commits add or change, and in `tests/sandbox-git-environment.test.mjs`, which runs some of them nested. At
+  `ef22cdc4` the tests of `tests/commit-msg-hook.test.mjs`, `tests/pre-commit-hook.test.mjs` and
+  `tests/settings-update.test.mjs` failed too: commit point 4 had broken them, their projects getting the new hook
+  without its checker, and `9ecbe76e` fixes them. So the check of `plan.md` for commit point 5 did not hold, and was
+  removed from it
+- 2026-12-16T19:16:54Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, the suites on `0b885bef`:
+  `npm test` ran 3421 tests, of which 3380 passed, none failed and 41 were skipped, those that need Docker among them,
+  so the image build with the new files and the commits in a container are not verified. By hand, in a scratch
+  repository where `init` wrote the hooks, with git 2.47, `git commit --no-verify` with `Co-authored-by` was refused
+  with the text of R6. A git before 2.28 was stood in for by its version string alone
+- 2026-12-16T19:16:54Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, two things left as they are. After
+  a refused bring-back, a new run of the same unit still says to merge `sandbox/<branch>` first, a merge the hook
+  refuses again, with its own advice. And in this repository `npx agentrite init` and `refresh` run the working tree, so
+  they would write the new hook while `node_modules/agentrite` holds a release without its checker, and every commit
+  would then be refused until that release is installed
 
 ## Amendments

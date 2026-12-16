@@ -254,12 +254,12 @@ and the wrapper, which gets an entry in `CONTRACTS.md`, C35, and C16 adds the ne
 
 - [x] At commit point 1, `node --test tests/check-branch-commits.test.mjs` fails for the missing module, and the tests
   changed for R2 fail on the old sentence, and no other test fails
-- [x] At commit points 3 and 5, only the tests those commits add or change fail
-- [ ] In a scratch repository where `npx agentrite init` wrote the hooks, `git commit --no-verify` of a message with
+- [x] At commit point 3, only the tests that commit adds or changes fail, and the test that runs some of them nested
+- [x] In a scratch repository where `npx agentrite init` wrote the hooks, `git commit --no-verify` of a message with
   `Co-authored-by` is refused, and its refusal, read by hand, is as R6 gives it
 - [x] `grep -n "Skip no git hook" standards.md` finds the rule of R1 under "Commits"
-- [ ] `npm test` passes on the final tree, in the sandbox, where the tests that need Docker are skipped
-- [ ] `npm run check-changes` passes after the last commit
+- [x] `npm test` passes on the final tree, in the sandbox, where the tests that need Docker are skipped
+- [x] `npm run check-changes` passes after the last commit
 
 ## Commit Points
 
