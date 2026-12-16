@@ -388,5 +388,10 @@ timestamp: 2026-12-16T14:37:18Z
   left `C15` and `C18` open: neither makes a requirement false, `C15` asks for advice on what git does to ignored files
   at any merge of the branch, and `C18` for an assertion of a line the code prints. A task takes both up after the unit
   is merged
+- 2026-12-16T23:37:40Z [human] decided the proposed decline of `S6`: declined. This is the decision of
+  2026-12-16T22:14:49Z on its third case, written again in the form that `complete` reads
+- 2026-12-16T23:37:40Z [human] decided the proposed decline of `C14`: declined. This is the decision of
+  2026-12-16T23:10:53Z on the part on the recovery entry of `SANDBOX.md`, written again in the form that `complete`
+  reads
 
 ## Amendments
