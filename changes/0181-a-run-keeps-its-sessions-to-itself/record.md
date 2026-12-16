@@ -73,5 +73,11 @@ refreshed or resumed, so that no token of the human's was rotated.
   a login of OpenCode per run and its sessions left shared with a warning at each start. Claude Code keeps its account
   and onboarding in `~/.claude.json` beside the last run's session id, cost, token counts and example file names, which
   R2 makes a run's own and the spec decides nothing on. The unit goes back to the specifier and the human
+- 2026-12-16T12:10:10Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, revised `spec.md` on the human's
+  decision to keep only variants apart, after a search of the kept sessions found no run reading earlier sessions to
+  learn what was decided: R1, R2, R4, R7, R8 and R9 are now of a variant's run, under `variants/<branch>/` of the
+  project's log directory, runs that are not variants keep the project's log directory and home volume, and R10 holds
+  with no carrying over of logins, which leaves task 0182 nothing to remove. The spec is shorter than the version the
+  human approved
 
 ## Amendments
