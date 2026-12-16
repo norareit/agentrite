@@ -29,5 +29,8 @@ timestamp: 2026-12-16T13:16:11Z
   spec grows from 978 to 1067 words. The status stays `draft`
 - 2026-12-16T14:37:41Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, recorded the human's decisions: the
   settlement of `F1` to `F4` stands, and BTR1, BTR2, BTR3 and BTR4 are left out of the unit. The status stays `draft`
+- 2026-12-16T14:39:00Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, recorded that the human accepts the
+  choices the first entry named as undecided: the opening words `regression run of`, the entry with `none`, the rule in
+  the role file rather than in `process.md`, and the kind `feature`. The status stays `draft`
 
 ## Amendments
