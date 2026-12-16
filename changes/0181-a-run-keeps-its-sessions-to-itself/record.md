@@ -110,5 +110,36 @@ refreshed or resumed, so that no token of the human's was rotated.
   older than 2.35.0 cannot mount it over a variant's home
 - 2026-12-16T12:59:42Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, began the work. The status is
   `in-progress`
+- 2026-12-16T13:35:00Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, built the tasks of `plan.md`:
+  `sandbox.shared` in each harness module and the lines `shared` of `start`, `container/variant-home.mjs`, the variant's
+  home and the two copies in `container/sandbox.sh`, the home volume moved from `compose.yml` to a `--volume` of the
+  wrapper, and the documents. The tests are in 98ab328f, before the code of 5b311713. `npm test` on 98ab328f reported
+  3337 tests, 485 failures and 33 skipped, against 3300 tests, 0 failures and 39 skipped on 8509eee3, the commit before.
+  5b311713 also changes two of those tests: the fake harness of `tests/agentrite-sandbox.test.mjs` gets `shared`, and
+  the variant test of `tests/sandbox-dev.test.mjs` takes the copy-back as the last call to Docker
+- 2026-12-16T13:35:00Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, departed from the plan as first
+  written, and corrected it to match. The helper takes its roots as `home=`, `logs=` and `variant=` and the hashes as
+  `state=` under the log directory, so that it has three mounts, and it mounts the home volume at `/home/agent`, so that
+  Docker fills a new volume from the image. The tests of a variant's mounts are in `tests/sandbox-unit-run.test.mjs` and
+  `tests/sandbox-only.test.mjs`, which have git projects, and `tests/entrypoint-home-owner.test.mjs` needed no change.
+  The wrapper makes the mount point of everything under `/home/agent` in the variant's directory. `ORCHESTRATOR.md`
+  changed too. A test that `container/Dockerfile` copies the helper was added
+- 2026-12-16T13:35:01Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, chose where the plan leaves it
+  open: a link inside a shared directory is copied as a link, the rows of OpenCode's login in a variant are replaced
+  only when the project has some, so that a project without a login leaves the variant's, and the hash of a login file
+  that the project no longer has is kept, so that an unchanged copy does not bring it back
+- 2026-12-16T13:35:01Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, ran, on the tree committed as
+  06837221, `npm test`: 3346 tests, 3306 passed, 0 failed, 40 skipped, those that need Docker among them; and
+  `npm run check-changes`, which exited 0. Docker was not available. The new end-to-end test of
+  `tests/sandbox-variant.test.mjs` passed once against a stand-in for `docker` written for the purpose, which runs
+  containers as host processes and so shows nothing of the image, the mounts or Compose. Three older tests of that file
+  that were tried against it failed there, on 8509eee3 as well. Not verified on Docker: the end-to-end test, the helper
+  in the real image, and that `--volume` reuses the home volume that Compose made
+- 2026-12-16T13:35:01Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, concerns, none verified against a
+  harness. R3 is not met for one case: a new login made in OpenCode inside a variant stays in the variant, by the
+  planner's reading of the decision on a renewed login, and `HARNESSES.md` says to log in from a run that is not a
+  variant's. `~/.claude.json` is never copied back, so after a first login of Claude Code made in a variant, other runs
+  may show the onboarding again. Of two runs that renew one login at once, the later copy wins. A variant's home starts
+  without the files of `/etc/skel`, as `.bashrc`
 
 ## Amendments
