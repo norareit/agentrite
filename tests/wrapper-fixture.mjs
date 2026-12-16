@@ -548,7 +548,8 @@ setTimeout(() => process.exit(0), 20000);
 //   does before it ends, and then removes `runningContainer`. When the file `oldDocker` is there, which stands for a
 //   Docker before 23.0, a `stop` with `--signal` fails and leaves the container running. A `run` of Docker itself,
 //   which is the script of a variant's home, is recorded and runs nothing, and fails when the command it is given is
-//   the content of the file `variantHomeFails`
+//   the content of the file `variantHomeFails`. Given the command of `variantHomeSays`, it says that it passed a
+//   variant over, and does not fail
 //
 //   `dockerCalls` gives `<run>` in place of what sets apart the name of one run in place from that of another, and
 //   `dockerCallsAsMade` gives the calls as they were made
@@ -579,6 +580,7 @@ export function fakeHost(base, recorded) {
   const stopScript = join(base, 'stop-script');
   const oldDocker = join(base, 'old-docker');
   const variantHomeFails = join(base, 'variant-home-fails');
+  const variantHomeSays = join(base, 'variant-home-says');
   writeFileSync(outlivedRunProgram, outlivedRunScript);
   const harnessAllowlist = join(base, 'harness-allowlist');
   const modelServerAdmitted = join(base, 'model-server-admitted');
@@ -620,6 +622,9 @@ if [ "$1" = "run" ]; then
     echo "variant-home.mjs: a link is in the way" >&2
     exit 1
   fi
+  if [ -f "${variantHomeSays}" ] && [[ " $* " == *" $(cat "${variantHomeSays}") "* ]]; then
+    echo "variant-home.mjs: the logins of the variant other were not copied back: a link" >&2
+  fi
   exit 0
 fi
 if [[ " $* " == *" run "* ]]; then
@@ -653,6 +658,7 @@ fi`,
     stopScript,
     oldDocker,
     variantHomeFails,
+    variantHomeSays,
     harnessAllowlist: () => readFileSync(harnessAllowlist, 'utf-8'),
     modelServerAdmitted: linesOf(modelServerAdmitted),
     dockerCalls,

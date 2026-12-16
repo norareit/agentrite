@@ -16,7 +16,7 @@ import {
 import { dirname, join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { test } from 'node:test';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { temporaryDirectory } from './temporary-directory.mjs';
 
 // Unit 0181: the script that carries what a variant shares between the places the project's other runs keep it and the
@@ -657,12 +657,194 @@ test('a project without the database makes none in the variant, and one the vari
   assert.equal(existsSync(at('logs', DATABASE)), false);
 });
 
+// The logins of OpenCode's console, whose rows are told apart by two columns and have no integration.
+const CONSOLE_LOGINS = [`log-directory=${dirname(DATABASE)}`, `database-login=${DATABASE}:control_account`];
+const consoleLogin = (email, { url = 'https://one.example', active = 1, updated }) =>
+  `INSERT INTO control_account VALUES ('${email}', '${url}', 'token', ${active}, ${updated})`;
+const consoleLogins = (path) => rows(path, 'SELECT email, url, active FROM control_account ORDER BY email, url');
+
+function makeConsoleDatabase(path) {
+  makeDatabase(path);
+  execute(
+    path,
+    'CREATE TABLE control_account (email text NOT NULL, url text NOT NULL, access_token text, ' +
+      'active integer NOT NULL, time_updated integer NOT NULL, PRIMARY KEY(email, url))',
+  );
+}
+
+test("a variant's new login without an integration is active only where the project has no later one", (
+  testContext,
+) => {
+  const { at, succeed } = setUp(testContext);
+  const project = at('logs', DATABASE);
+  const made = at('variant', DATABASE);
+  makeConsoleDatabase(project);
+  execute(project, consoleLogin('a', { updated: 1 }));
+  succeed('copy-in', CONSOLE_LOGINS);
+  execute(made, `UPDATE control_account SET active = 0; ${consoleLogin('b', { updated: 2 })}`);
+  execute(project, `UPDATE control_account SET active = 0; ${consoleLogin('c', { updated: 3 })}`);
+
+  succeed('copy-back', CONSOLE_LOGINS);
+
+  assert.deepEqual(consoleLogins(project), [
+    ['a', 'https://one.example', 0],
+    ['b', 'https://one.example', 0],
+    ['c', 'https://one.example', 1],
+  ]);
+
+  // The same address at another server is another login, and the latest.
+  execute(made, consoleLogin('a', { url: 'https://two.example', updated: 4 }));
+  succeed('copy-back', CONSOLE_LOGINS);
+
+  assert.deepEqual(consoleLogins(project), [
+    ['a', 'https://one.example', 0],
+    ['a', 'https://two.example', 1],
+    ['b', 'https://one.example', 0],
+    ['c', 'https://one.example', 0],
+  ]);
+});
+
+// Runs `winner`, a database, into the place of `path` right before the script puts its own there.
+function contending(base, path, winner) {
+  const preload = join(base, 'contending.mjs');
+  writeFileSync(
+    preload,
+    `import fs from 'node:fs';
+import { syncBuiltinESMExports } from 'node:module';
+for (const name of ['linkSync', 'renameSync']) {
+  const real = fs[name];
+  fs[name] = (from, to) => {
+    if (to === ${JSON.stringify(path)}) {
+      fs.copyFileSync(${JSON.stringify(winner)}, to, fs.constants.COPYFILE_EXCL);
+    }
+    return real(from, to);
+  };
+}
+syncBuiltinESMExports();
+`,
+  );
+  return { node: ['--import', pathToFileURL(preload).href] };
+}
+
+test('a database that another run makes while a variant makes the project one stays, and gets the login', (
+  testContext,
+) => {
+  const { base, at, succeed } = setUp(testContext);
+  succeed('copy-in');
+  makeDatabase(at('variant', DATABASE), { credential: ['of the variant'] });
+  const winner = join(base, 'winner.db');
+  makeDatabase(winner, { credential: ['of the other run'], session: ['of the other run'] });
+  const project = at('logs', DATABASE);
+
+  succeed('copy-back', SHARED, contending(base, project, winner));
+
+  assert.deepEqual(ids(project, 'credential'), ['of the other run', 'of the variant']);
+  assert.deepEqual(ids(project, 'session'), ['of the other run']);
+});
+
+// SQLite would read it into a database made in the place of the one that is gone.
+test('a file left beside a database that is gone is refused, naming it, and stays', (testContext) => {
+  const { at, write, run, succeed } = setUp(testContext);
+  succeed('copy-in');
+  makeDatabase(at('variant', DATABASE), { credential: ['of the variant'] });
+  write('logs', `${DATABASE}-wal`, 'left behind');
+
+  const result = run('copy-back');
+
+  assert.equal(result.status, 1, result.stderr);
+  assert.ok(result.stderr.includes(at('logs', `${DATABASE}-wal`)), result.stderr);
+  assert.equal(existsSync(at('logs', `${DATABASE}-wal`)), true);
+  assert.equal(existsSync(at('logs', DATABASE)), false);
+});
+
+test("a project's database that is none is named, and the variant's is not", (testContext) => {
+  const { at, write, run, succeed } = setUp(testContext);
+  succeed('copy-in');
+  makeDatabase(at('variant', DATABASE), { credential: ['of the variant'] });
+  write('logs', DATABASE, 'no database, and long enough to be read as the header of one, which it is not');
+
+  const result = run('copy-back');
+
+  assert.equal(result.status, 1, result.stderr);
+  assert.ok(result.stderr.includes(`the database ${at('logs', DATABASE)} failed`), result.stderr);
+  assert.ok(!result.stderr.includes(at('variant', DATABASE)), result.stderr);
+});
+
 test('a command or an argument it does not take prints its usage and exits 2', (testContext) => {
   const { run } = setUp(testContext);
   for (const result of [run('copy-over'), run('copy-in', ['login'])]) {
     assert.equal(result.status, 2, result.stderr);
     assert.match(result.stderr, /^usage: node variant-home\.mjs /);
   }
+});
+
+// A branch may be as long as the name of a file allows, less what `.json` takes of the file that keeps what it was given.
+test('a variant of a long branch is given the logins and has its own copied back', (testContext) => {
+  const { base, write, read, succeed } = setUp(testContext);
+  const key = `task-0026-${'d'.repeat(230)}--opus`;
+  mkdirSync(join(base, 'logs', 'variants', key));
+  write('logs', '.codex/auth.json', 'codex 1');
+  succeed('copy-in', SHARED, { key });
+  const made = join(base, 'logs', 'variants', key, '.codex', 'auth.json');
+  assert.equal(readFileSync(made, 'utf-8'), 'codex 1');
+  writeFileSync(made, 'codex 2');
+
+  succeed('copy-back', SHARED, { key });
+
+  assert.equal(read('logs', '.codex/auth.json'), 'codex 2');
+});
+
+// Every start copies back, so it may find a login that is under way, with its credentials written and not its account.
+for (const [found, content] of [
+  ['is not there yet', undefined],
+  ['holds no account yet', '{"numStartups":1}'],
+  ['is half written', '{"oauthAccount":'],
+]) {
+  test(`the account of a login is taken later when the variant's .claude.json ${found}`, (testContext) => {
+    const { write, read, succeed } = setUp(testContext);
+    succeed('copy-in');
+    write('variant', '.claude/.credentials.json', 'made in the variant');
+    if (content !== undefined) write('variant', '.claude.json', content);
+    succeed('copy-back');
+    assert.equal(read('home', '.claude/.credentials.json'), 'made in the variant');
+    write('variant', '.claude.json', '{"oauthAccount":{"id":"me"},"hasCompletedOnboarding":true}');
+
+    succeed('copy-back');
+
+    assert.deepEqual(JSON.parse(read('home', '.claude.json')), {
+      oauthAccount: { id: 'me' },
+      hasCompletedOnboarding: true,
+    });
+  });
+}
+
+test('an account that comes late is not taken once the project has another login', (testContext) => {
+  const { at, write, read, succeed } = setUp(testContext);
+  succeed('copy-in');
+  write('variant', '.claude/.credentials.json', 'made in the variant');
+  succeed('copy-back');
+  write('home', '.claude/.credentials.json', 'a later login');
+  changedAt(at('home', '.claude/.credentials.json'), 1000);
+  write('home', '.claude.json', '{"numStartups":2}');
+  write('variant', '.claude.json', '{"oauthAccount":{"id":"me"}}');
+
+  succeed('copy-back');
+
+  assert.equal(read('home', '.claude.json'), '{"numStartups":2}');
+  assert.equal(read('home', '.claude/.credentials.json'), 'a later login');
+});
+
+test('an account taken once is not written again', (testContext) => {
+  const { write, read, succeed } = setUp(testContext);
+  succeed('copy-in');
+  write('variant', '.claude/.credentials.json', 'made in the variant');
+  write('variant', '.claude.json', '{"oauthAccount":{"id":"me"}}');
+  succeed('copy-back');
+  write('home', '.claude.json', '{"oauthAccount":{"id":"me","plan":"newer"}}');
+
+  succeed('copy-back');
+
+  assert.equal(read('home', '.claude.json'), '{"oauthAccount":{"id":"me","plan":"newer"}}');
 });
 
 test('the image holds the script at the path the wrapper runs it from', () => {

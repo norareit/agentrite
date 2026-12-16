@@ -106,7 +106,8 @@ test("a variant's home of another user is refused without advice to remove the h
   testContext,
 ) => {
   const other = String(process.getuid() + 1);
-  const result = runGuard(testContext, other, 'check_home_owner', () => {}, ['"$(mktemp -d)"', '1']);
+  // The home the test makes, which is this user's.
+  const result = runGuard(testContext, other, 'check_home_owner', () => {}, ['"$(dirname "$0")/home"', '1']);
   const own = process.getuid() === 0;
 
   assert.equal(result.status, own ? 0 : 1, result.stderr);

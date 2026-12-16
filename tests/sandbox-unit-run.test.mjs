@@ -2871,6 +2871,24 @@ for (const args of [[branch, 'echo', 'hi'], ['--in-place', 'echo', 'hi']]) {
   });
 }
 
+// The script exits 0 after it passed a variant over, and names paths of its container.
+for (const [run, args] of [
+  ['a run of no variant', [branch, 'echo', 'hi']],
+  ['a variant run', [branch, '--variant', 'opus', 'echo', 'hi']],
+]) {
+  test(`what the script says in ${run} comes with what its paths are on the host`, (testContext) => {
+    const host = setUp(testContext);
+    mkdirSync(variantDirectory(host.logs, variantBranch), { recursive: true });
+    writeFileSync(host.variantHomeSays, 'copy-back');
+
+    const result = host.run(args);
+
+    assert.equal(result.status, 0, result.stderr);
+    assert.match(result.stderr, /variant-home\.mjs: the logins of the variant other were not copied back/);
+    assert.ok(result.stderr.includes(`and /shared/logs is ${host.logs}.`), result.stderr);
+  });
+}
+
 test("a variant's directory holds its log directories and the record of its logins is kept", (testContext) => {
   const host = setUp(testContext);
 
