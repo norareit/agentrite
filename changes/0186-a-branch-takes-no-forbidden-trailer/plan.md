@@ -336,10 +336,10 @@ assertions of C35 that commit point 13 had made fail, and commit point 13 added 
   branch name (S15, C15, C16)
 - [x] Install the kit's hook in the four tests of a checked-out branch with a change (S16)
 - [x] Commit point 18
-- [ ] Look for a change to a tracked file before every merge into the checked-out branch (S15)
-- [ ] Say how to keep the manual merge from overwriting an ignored file (C15)
-- [ ] Ask `git check-ref-format` about each branch name once (C16)
-- [ ] Commit point 19
+- [x] Look for a change to a tracked file before every merge into the checked-out branch (S15)
+- [x] Say how to keep the manual merge from overwriting an ignored file (C15)
+- [x] Ask `git check-ref-format` about each branch name once (C16)
+- [x] Commit point 19
 - [ ] Correct what `SANDBOX.md` says of untracked files (C14). Name in the plan that commit point 16 also retitled the
   test of a refused bring-back, whose apostrophe kept `tests/sandbox-unit-run.test.mjs` of commit point 15 from
   loading (P4)
@@ -390,5 +390,5 @@ assertions of C35 that commit point 13 had made fail, and commit point 13 added 
 - [x] 17 `feature-0186 Correct the documents after the third review`: the documents, the plan and the two commands
   taken out of `tests/wrapper-fixture.mjs`
 - [x] 18 `feature-0186 Test the findings of the fourth review`: the tests of round 5
-- [ ] 19 `feature-0186 Look for changes before every merge`: the code of round 5
+- [x] 19 `feature-0186 Look for changes before every merge`: the code of round 5
 - [ ] 20 `feature-0186 Correct the documents after the fourth review`: the documents and the plan

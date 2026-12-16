@@ -99,13 +99,16 @@ if (isEntryPoint(import.meta.url)) {
 
   /** @type {Map<string, OffendingCommit[]>} */ const offending = new Map();
   const input = readFileSync(0, 'utf-8');
+  // A change of many commits repeats its branch, and git is asked about a name once.
+  /** @type {Set<string>} */ const branchNames = new Set();
   for (const [index, line] of (input === '' ? [] : input.replace(/\n$/, '').split('\n')).entries()) {
     const record = parseRecord(line);
-    if (record === undefined || !isBranchName(record.branch)) {
+    if (record === undefined || !(branchNames.has(record.branch) || isBranchName(record.branch))) {
       console.error(`check-branch-commits: line ${index + 1} of standard input is not <branch> <commit>: ${line}`);
       await exitAfterOutput(1);
     }
     const { branch, commit } = record;
+    branchNames.add(branch);
     let found;
     try {
       found = offendingCommit(commit);

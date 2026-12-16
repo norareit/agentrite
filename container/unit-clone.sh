@@ -370,14 +370,11 @@ move_branch() {
   fi
   # A merge writes the work tree and the index before the hooks are asked, and git does
   # not undo that when they refuse. With no change to a tracked file, the branch's commit
-  # holds all there is to put back. A branch that cannot be fast-forwarded is left to the
-  # merge to refuse, which writes nothing.
-  if git -C "$root" merge-base --is-ancestor "refs/heads/$branch" "$ref"; then
-    changes="$(git -C "$root" status --porcelain --untracked-files=no)" || return 1
-    if [ -n "$changes" ]; then
-      held_back_by_changes=yes
-      return 1
-    fi
+  # holds all there is to put back.
+  changes="$(git -C "$root" status --porcelain --untracked-files=no)" || return 1
+  if [ -n "$changes" ]; then
+    held_back_by_changes=yes
+    return 1
   fi
   said="$(LC_ALL=C git -C "$root" merge --quiet --ff-only --no-overwrite-ignore "$ref" 2>&1)" || status=$?
   [ -z "$said" ] || printf '%s\n' "$said" >&2
@@ -410,6 +407,7 @@ say_not_forwarded() {
     echo "the commits of this run wait at sandbox/$branch." >&2
     echo "Once those changes are committed or stashed, merge them with 'git merge --ff-only sandbox/$branch'." >&2
     echo "After a commit on $branch, 'git merge sandbox/$branch' merges both." >&2
+    echo "With --ff-only, add '--no-overwrite-ignore' to keep git from overwriting an ignored file of yours." >&2
   elif [[ "$refusal" == *$'\n'"$branch was not moved. Make these commits again"* ]]; then
     echo "sandbox.sh: $branch was not moved, and the commits of this run are at sandbox/$branch." >&2
     echo "Make those commits again without those lines before $branch is moved to them." >&2
