@@ -54,5 +54,10 @@ does not count as the final run. The reviewer still runs the full suites indepen
   suite reported 3452 tests, 3411 passed, 41 skipped and 0 failed, and the change check passed. Could not verify that
   the implementer ran `npm test` on the tree of `9c917519` before the hand-over, nor the eight runs of the implementer
   of 0186 that the description of the task counts
+- 2026-12-16T23:52:44Z [Claude Code, anthropic/claude-sonnet-5-5] as the review-merger, merged the reviews of the unit
+  at `24544af` into one. Returned `C1`. Blocking findings: none. The merged review is
+  `.reviews/0189-the-full-suites-before-handover/merged-2026-12-16T235243Z-anthropic-claude-sonnet-5-5.md`, of the
+  source reviews `review-2026-12-16T234953Z-openai-gpt-6.3-astra.md`, `review-2026-12-16T235119Z-openai-gpt-6.2-sol.md`
+  and `review-2026-12-16T235155Z-anthropic-claude-fable-5-2.md`. No source review was left out
 
 ## Amendments
