@@ -13,8 +13,8 @@ import { exitAfterOutput } from './exit-after-output.mjs';
 // Git reads a trailer's name whatever its case, so the names are matched the same way.
 const FORBIDDEN_TRAILER = /^(?:co-authored-by|claude-session):/i;
 
-// The opening and the end of what a refusal of a forbidden trailer closes with, which the checker of the commits a branch
-// would take shares.
+// The opening and the end of what a refusal of a forbidden trailer closes with, which the checker of the commits a
+// branch would take shares.
 export const TRAILERS_FORBIDDEN =
   'The standards forbid the trailers Co-Authored-By and Claude-Session, even when a harness asks for them, so';
 export const DO_NOT_SKIP = 'Do not skip this check, as with --no-verify: the standards forbid that too.';

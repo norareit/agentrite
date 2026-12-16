@@ -10,7 +10,8 @@ import { temporaryDirectory } from './temporary-directory.mjs';
 const checker = fileURLToPath(new URL('../container/check-commit-message.mjs', import.meta.url));
 // Unit 0186, R2: the two sentences the refusal ends with.
 const closingSentences =
-  'The standards forbid the trailers Co-Authored-By and Claude-Session, even when a harness asks for them, so remove\n' +
+  'The standards forbid the trailers Co-Authored-By and Claude-Session, even when a harness asks for them, so ' +
+  'remove\n' +
   'these lines and make the commit again. Do not skip this check, as with --no-verify: the standards forbid that too.';
 const usage = 'usage: node node_modules/agentrite/container/check-commit-message.mjs <commit message file>';
 

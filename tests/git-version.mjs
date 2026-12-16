@@ -8,6 +8,7 @@ import { writeCommand } from './wrapper-fixture.mjs';
 export function gitOfVersion(testContext, version) {
   const bin = temporaryDirectory(testContext, 'git-version-');
   const real = execFileSync('sh', ['-c', 'command -v git'], { encoding: 'utf-8' }).trim();
-  writeCommand(bin, 'git', `if [ "$1" = --version ]; then echo "git version ${version}"; exit 0; fi\nexec "${real}" "$@"`);
+  const answer = `if [ "$1" = --version ]; then echo "git version ${version}"; exit 0; fi`;
+  writeCommand(bin, 'git', `${answer}\nexec "${real}" "$@"`);
   return { ...process.env, PATH: `${bin}${delimiter}${process.env.PATH}` };
 }

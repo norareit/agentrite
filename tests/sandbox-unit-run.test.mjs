@@ -2943,7 +2943,8 @@ test("the file of the kit's that a variant mounts in its home has its mount poin
 // Unit 0186: a bring-back that the host's reference-transaction hook refuses.
 
 const TRAILER = 'Co-authored-by: Junie <junie@jetbrains.com>';
-const commitWithTrailer = `echo work > work.txt\ngit add work.txt\ngit commit --quiet --message work --message '${TRAILER}'`;
+const commitWithTrailer =
+  `echo work > work.txt\ngit add work.txt\ngit commit --quiet --message work --message '${TRAILER}'`;
 const MADE_AGAIN = `Make those commits again without those lines before ${branch} is moved to them.`;
 
 // Installs in the repository of `setUp` the kit's reference-transaction hook and the checkers it runs, after the

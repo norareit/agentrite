@@ -1,5 +1,5 @@
-// The reference-transaction hook end to end on the host: a git repository set up by `init`, and the commands of git that
-// move a branch in it. Unit 0186.
+// The reference-transaction hook end to end on the host: a git repository set up by `init`, and the commands of git
+// that move a branch in it. Unit 0186.
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import {
