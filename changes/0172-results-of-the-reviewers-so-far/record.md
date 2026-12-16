@@ -57,6 +57,24 @@ Decided in writing the record:
   set are logged under `## Log` as they come, and not in a unit of their own
 * No finding of the security reviewer is read or counted, and no text of any finding is copied, only its id
 
+## Conditions of the comparison
+
+Which reviewer does best can depend on the mistakes the specifier, planner and implementer leave for it to find. With
+each new result, log the harness and model of those three roles from the units' records. A change of harness or model in
+any role starts a separate comparison, even within the same set of reviewers. Name the units affected and, for a change
+during a unit, the first round that reviewed the changed work.
+
+Across the 45 units of sets A to H logged so far, all three roles ran on Claude Code:
+
+* **Specifier:** `claude-opus-5-5` for 39 units. `claude-fable-5-2` wrote the specs of `agentrite` 0160, 0161, 0165 and
+  0166 and `agentrite-website` 0020, and the task record of `agentrite` 0167
+* **Planner:** `claude-opus-5-5` for all 45, including the decisions that `agentrite` 0139, 0146, 0167 and 0171 and
+  `harness-telemetry` 0023 needed no plan
+* **Implementer:** `claude-sonnet-5-5` for all 45 through the rounds compared here
+
+Sets C, E and F each mix work specified by Opus with work specified by Fable. Their totals alone cannot show whether the
+reviewers would rank the same under both specifiers.
+
 ## Beyond the request
 
 1. The script as a command of this repository, in `scripts/`, with tests and a section in `CONTRIBUTING.md`. It costs a
@@ -154,5 +172,10 @@ Decided in writing the record:
   without such a test is not shown false: one on a document or on the process has no test, and the implementers log the
   failure in free words and not always, so the count is a lower bound and differs more between units than between
   reviewers
+- 2026-12-16T23:49:58Z [OpenCode, openai/gpt-6.3-astra] as the specifier, recorded the harness and model of the
+  specifier, planner and implementer as conditions of the comparison at the human's request. Checked the records of all
+  45 units in sets A to H. In ten units Opus also logged work as the implementer, and in 0167 it revised the task as the
+  specifier. All those entries came after the last merged review of their unit, so they do not change who produced the
+  work compared here
 
 ## Amendments
