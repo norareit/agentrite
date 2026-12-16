@@ -146,5 +146,9 @@ timestamp: 2026-12-16T14:37:18Z
 - 2026-12-16T19:44:03Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, for `S6`, a symbolic branch onto a
   ref outside `refs/heads/` is checked as it is made and makes no commit known. That ref moving later moves the branch
   with nothing checked, since git reports no change of a branch then
+- 2026-12-16T19:45:41Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, verified the work of round 2 in
+  the sandbox at 95950fbd: `npm test` ran 3433 tests, 3392 passed, none failed and 41 were skipped, those that need
+  Docker among them, so that the image build, its copy of `entry-point.mjs` and the changed commit tests in a container
+  were not run. No git older than 2.31 was run, only a stand-in for one
 
 ## Amendments

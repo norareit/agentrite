@@ -296,7 +296,7 @@ refuses the trailer.
 - [x] `npm run check-changes` passes after the last commit
 - [x] At commit point 8, the tests it adds for the findings fail
 - [x] `npm test` passes on the tree of round 2
-- [ ] `npm run check-changes` passes after the last commit of round 2
+- [x] `npm run check-changes` passes after the last commit of round 2
 
 ## Commit Points
 
