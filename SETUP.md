@@ -380,8 +380,9 @@ a detached `HEAD`, and a move to known commits are let through, so that a pull o
 trailer is not refused, and neither is a branch made at such a commit. A commit on a detached `HEAD` is checked when a
 branch is moved to it.
 
-A symbolic branch, as `git symbolic-ref refs/heads/<name> <ref>` makes, makes no commit known. One made onto a ref
-outside `refs/heads/` is checked, as it is made, by the commit that ref names, and that ref moving later is not.
+A symbolic branch, as `git symbolic-ref refs/heads/<name> <ref>` makes, is a local branch too, and the commits it
+reaches are known. One made onto a ref outside `refs/heads/` is checked, as it is made, by the commit that ref names.
+That ref moving later is not checked, and the commits it then brings are known.
 
 Its refusal names, for each branch, each commit with its abbreviated id and subject and each offending line with its
 number in the message:

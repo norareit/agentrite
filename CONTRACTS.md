@@ -518,8 +518,8 @@ roles it binds, and which test guards it.
 
 * **Form**: a refusal of a forbidden trailer holds a line that opens with
   `<branch> was not moved. Make these commits again`, and a refusal of the hook that could not run its check holds a
-  line that opens with `reference-transaction:`. The checker ends a refusal of a trailer with status `3`, and the hook
-  takes any status but `0` and `3` for a check that could not run
+  line that opens with `reference-transaction:`. The checker prints `check-branch-commits: refused` on standard
+  output with a refusal of a trailer, and the hook takes that line alone for one, whatever status `node` ends with
 * **Written by, relied on by**: written by `container/check-branch-commits.mjs` and by
   `container/hooks/reference-transaction`. Read by the sandbox's wrapper, which chooses by them what to say of a
   bring-back the hook refused

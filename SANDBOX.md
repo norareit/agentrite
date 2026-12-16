@@ -229,10 +229,9 @@ hook printed, and then:
 * When the hook could not run the check, that the commits wait at `sandbox/<branch>` and are merged once what the hook
   names is mended
 
-Where the branch is checked out, the wrapper asks your `reference-transaction` hooks about the move before it merges,
-by a transaction that it aborts, so that a refused move writes nothing in the work tree. A hook of yours sees that
-transaction prepared and aborted before the merge's own. The merge stashes your changes or not as `merge.autoStash`
-says.
+Where the branch is checked out, git's merge writes the run's files before your `reference-transaction` hooks are
+asked, so the wrapper copies beforehand the index and the files the merge may write, and puts them back when a hook
+refuses. The merge stashes your changes or not as `merge.autoStash` says.
 
 A unit run without a terminal, as a script or another program starts it, is ended by `SIGINT`, `SIGTERM` or `SIGHUP`
 sent to the process group of the wrapper. When the container still runs after the signal, the wrapper stops it: the

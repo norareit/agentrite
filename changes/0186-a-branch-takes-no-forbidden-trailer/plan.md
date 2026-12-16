@@ -12,21 +12,25 @@ index. A commit also gives a line for `HEAD`, and a git that reports symbolic re
 `ref:<name>` for one.
 
 The hook is a shell script, so that a command that moves no branch to a commit that is not known starts no `node`
-(R7). For each line of `prepared` whose ref is under `refs/heads/` and whose `<new>` is an object id other than the
-null id, or `ref:<name>` with `<name>` outside `refs/heads/` naming a commit, it lists the commits that are not known
-with `git rev-list --reverse <new> --not <symbolic> --branches --exclude='sandbox/*' --remotes`, `<symbolic>` excluding
-each symbolic branch, which makes no commit known. In `prepared` no ref is changed yet, so the refs it reads are those
-before the change (R4). `--exclude` takes the pattern without `refs/remotes/` when it comes before `--remotes`, as
-git's manual says, and the scratch repository confirmed that it leaves out `refs/remotes/sandbox/*` alone. Where no
-line yields a commit, the hook exits 0 having started no `node` (R5, R7). Otherwise it checks that the checker exists
-and that `node` is on the `PATH`, as the `commit-msg` hook does, and refuses with `reference-transaction:` before the
-colon where either fails. Then it pipes the lines `<branch> <commit>` to the checker, and prints a line of its own with
-that prefix where the checker ends with a status other than 0 and 3, the status of a refusal.
+(R7). The hook is a shell script, so that a command that moves no branch to a commit that is not known starts no `node`
+(R7). It reads all the lines of the transaction. For each line of `prepared` whose ref is under `refs/heads/` and whose
+`<new>` is an object id other than the null id, or `ref:<name>` with `<name>` outside `refs/heads/`, it lists the
+commits that are not known with `git rev-list --reverse <new> --not --branches --exclude='sandbox/*' --remotes`, the
+`<new>` of a symbolic ref being the commit `<name>` holds once the transaction is done. A symbolic branch makes what it
+reaches known, as any branch. In `prepared` no ref is changed yet, so the refs it reads are those before the change
+(R4). `--exclude` takes the pattern without `refs/remotes/` when it comes before `--remotes`, as git's manual says, and
+the scratch repository confirmed that it leaves out `refs/remotes/sandbox/*` alone. Where no line yields a commit, the
+hook exits 0 having started no `node` (R5, R7). Otherwise it checks that the checker exists and that `node` is on the
+`PATH`, as the `commit-msg` hook does, and refuses with `reference-transaction:` before the colon where either fails.
+Then it pipes the lines `<branch> <commit>` to the checker. It takes the line `check-branch-commits: refused` of the
+checker for a refusal, and prints a line of its own with its prefix where the checker ends otherwise than with 0 and
+without that line.
 
 The checker is a new module, `container/check-branch-commits.mjs`, which reads those lines on stdin. For each commit it
 reads the message by `git cat-file commit <id>`, from the line after the first empty line, and judges it by
 `offendingLines` of `container/check-commit-message.mjs`, so that the rule stays written once. It prints the refusal of
-R6 and exits 3 when any commit offends, and prints nothing and exits 0 otherwise. Its refusal, for each branch that
+R6, prints `check-branch-commits: refused` on stdout and exits 1 when any commit offends, and prints nothing and exits 0
+otherwise. Its refusal, for each branch that
 offends, is:
 
 ```
@@ -60,17 +64,16 @@ R11's notice is computed from the output of `git --version` by a pure function o
 `plannedHooks` adds it to the notices wherever it returns hooks, so `init` and `refresh` print it with their other
 notices. A version it cannot parse gives no notice.
 
-The bring-back in `container/unit-clone.sh` keeps its order. Where the branch is checked out and the move is a
-fast-forward, `fast_forward_branch` first runs the host's hooks on it by a `git update-ref --stdin` transaction that is
-prepared and then aborted, and merges only where they do not refuse, so that a refused move writes nothing in the work
-tree or index, and the merge stashes as git is configured to (R8). It reads what the dry run, the `git merge` and the
-`git fetch` print, and where that holds `fatal: ref updates aborted by hook`, leaves it in `hook_refusal` and fails.
-`land_clone` then chooses its advice from it. A line that begins with `<branch> was not moved. Make these commits again`
-gives the advice to make the commits again before the branch is moved to them. A line that begins with
-`reference-transaction:` gives the advice that the commits wait at `sandbox/<branch>` and are merged once what the hook
-names is mended. Any other failure keeps the advice to merge it gives today. That the wrapper reads these two lines is a
-contract between the hook and the wrapper, which gets an entry in `CONTRACTS.md`, C35, and C16 adds the new hook to who
-refuses the trailer.
+The bring-back in `container/unit-clone.sh` keeps its order. Where the branch is checked out, `fast_forward_branch`
+copies before the merge the index and each file the merge may write: those that differ between `HEAD` and the run's
+tip, and those the developer changed, which an autostash takes out. It reads what the `git merge` and the `git fetch`
+print, and where that holds `fatal: ref updates aborted by hook`, leaves it in `hook_refusal`, puts the copies back
+after a failed merge, writing through no link, and fails. `land_clone` then chooses its advice from it. A line that
+begins with `<branch> was not moved. Make these commits again` gives the advice to make the commits again before the
+branch is moved to them. A line that begins with `reference-transaction:` gives the advice that the commits wait at
+`sandbox/<branch>` and are merged once what the hook names is mended. Any other failure keeps the advice to merge it
+gives today. That the wrapper reads these two lines is a contract between the hook and the wrapper, which gets an entry
+in `CONTRACTS.md`, C35, and C16 adds the new hook to who refuses the trailer.
 
 ## Files
 
@@ -298,8 +301,8 @@ refuses the trailer.
   merge may write before it, to put them back after a hook's refusal, writing through no link (S9, S10)
 - [x] Wrap the lines over 120 characters (C9)
 - [x] Commit point 13
-- [ ] Correct `SANDBOX.md`, `SETUP.md`, `COMMANDS.md`, `CONTRACTS.md` and this plan's Approach (S6, S10, C10)
-- [ ] Commit point 14
+- [x] Correct `SANDBOX.md`, `SETUP.md`, `COMMANDS.md`, `CONTRACTS.md` and this plan's Approach (S6, S10, C10)
+- [x] Commit point 14
 
 Changes of tests made with the commits of round 2 (P2): commit point 9 changed the status the three tests of a
 malformed line expect from 3 to 1, and commit point 11 added two assertions of C35 to `tests/contracts.test.mjs` and
@@ -342,4 +345,4 @@ one to `assertRefused` of `tests/reference-transaction-hook.test.mjs`.
 - [x] 11 `feature-0186 Correct the documents after the review`: the documents and the plan
 - [x] 12 `feature-0186 Test the findings of the second review`: the tests of the findings
 - [x] 13 `feature-0186 Put a refused merge's files back and prove a refusal`: the code of the findings
-- [ ] 14 `feature-0186 Correct the documents after the second review`: the documents and the plan
+- [x] 14 `feature-0186 Correct the documents after the second review`: the documents and the plan

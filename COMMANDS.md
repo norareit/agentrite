@@ -1520,7 +1520,9 @@ The check of the commits a branch would take against the trailers the standards 
 input a line `<branch> <commit>` for each commit, and judges each commit's message as
 [check-commit-message](#check-commit-message) judges one.
 
-For messages it does not refuse it prints nothing. Otherwise it prints on standard error, for each branch with a commit
+For messages it does not refuse it prints nothing. Otherwise it prints the line `check-branch-commits: refused` on
+standard output, by which the hook tells a refusal from a check that did not run, and on standard error, for each branch
+with a commit
 it refuses, the branch, each such commit with its abbreviated id and subject, in the order read, each offending line
 with its number in the message, and then:
 
@@ -1536,9 +1538,9 @@ line that is not `<branch> <commit>`, the commit as its full object id, with
 
 It takes no argument, option or environment variable of its own.
 
-It exits with `0` when it refuses nothing, `3` when it refuses a message, a status of its own by which the hook tells
-that refusal from a check that did not run, `1` for a line it cannot take or a commit it cannot read, and `2` for an
-argument, which it refuses with what is wrong and its usage, reading nothing, as [Exit statuses](#exit-statuses) says.
+It exits with `0` when it refuses nothing, `1` for a message it refuses, a line it cannot take or a commit it cannot
+read, and `2` for an argument, which it refuses with what is wrong and its usage, reading nothing, as
+[Exit statuses](#exit-statuses) says.
 
 See "Git hooks" in `SETUP.md`.
 
@@ -1712,9 +1714,8 @@ Every command of the kit exits with a status that means the same in each:
 * A check that finds something at fault, as the change check does, ends with `1`
 * The arguments are wrong for an option the command does not take, an option without its value, a value not of the
   form the option takes, arguments that do not go together, and one that is missing
-* No two meanings of one command share a status. Two commands of the kit have a status of their own:
-  `npx agentrite orchestrate` exits `3` for a run that stopped for the human, and `check-branch-commits` `3` for a
-  message it refuses
+* No two meanings of one command share a status. One command of the kit has a status of its own:
+  `npx agentrite orchestrate` exits `3` for a run that stopped for the human
 
 A command that runs another program and exits with that program's status passes on whatever that program gave, and
 a caller cannot tell it from the command's own. Before that program started, the command's own statuses hold:
