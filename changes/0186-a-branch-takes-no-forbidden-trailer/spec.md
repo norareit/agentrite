@@ -65,17 +65,17 @@ which one in the middle holds it, and a rebase that replays one.
   works with no `node` on the `PATH` and with no kit under `node_modules`. Where the hook has commits to check and
   cannot run the check, it refuses the change as the `commit-msg` hook refuses a commit in that case, with its own name
   before the colon and the same advice
-- R8: Where the host's branch is checked out and its index or work tree holds a change to a tracked file, staged or not,
-  the wrapper does not merge a unit run's work into it: the commits wait at `sandbox/<branch>`, the branch, its index
-  and its work tree stay as they were, and the wrapper says that the commits are merged with
-  `git merge --ff-only sandbox/<branch>` once those changes are committed or stashed. When the host's hook refuses the
-  fast-forward that brings the work back, the host's branch stays where it was and the commits wait at
+- R8: Where the host's branch is checked out and its index or work tree holds a change to a tracked file that
+  `git status` shows, staged or not, the wrapper does not merge a unit run's work into it: the commits wait at
+  `sandbox/<branch>`, the branch, its index and its work tree stay as they were, and the wrapper says that the commits
+  are merged with `git merge --ff-only sandbox/<branch>` once those changes are committed or stashed. When the host's
+  hook refuses the fast-forward that brings the work back, the host's branch stays where it was and the commits wait at
   `sandbox/<branch>`, as for a branch that cannot be fast-forwarded. Where the branch is checked out, its index and its
   tracked files are then those of the branch's commit, as before the bring-back, and a file the merge did not write is
-  kept. The wrapper shows what the hook printed. When the hook named commits with a forbidden
-  trailer, the wrapper says, in place of its advice to merge, that those commits are made again without those lines
-  before the branch is moved to them. When the hook refused because it could not run the check, as R7 says, the wrapper
-  says that the commits wait at `sandbox/<branch>` and are merged once what the hook names is mended
+  kept. The wrapper shows what the hook printed. When the hook named commits with a forbidden trailer, the wrapper says,
+  in place of its advice to merge, that those commits are made again without those lines before the branch is moved to
+  them. When the hook refused because it could not run the check, as R7 says, the wrapper says that the commits wait at
+  `sandbox/<branch>` and are merged once what the hook names is mended
 - R9: "Git hooks" in `SETUP.md` and "Commit messages" and "Getting the work back" in `SANDBOX.md` describe the hook,
   what it refuses and lets through, and what `--no-verify` still skips
 - R10: Tests show, in a repository with the kit's hooks: `git commit --no-verify` with a forbidden trailer refused and
@@ -126,14 +126,14 @@ which one in the middle holds it, and a rebase that replays one.
   is checked out, git's merge has written the run's files into the work tree and index before the hook refuses, which
   the next commit of the host would take in without a word. So the wrapper merges into a checked-out branch only when no
   tracked file is changed, staged or not, and after a refusal sets its index and tracked files back to the branch's
-  commit, which loses nothing of the developer's. With a change, the developer merges once it is committed or stashed. A
-  checked-out branch is the rare case, since the wrapper moves the unit's branch while the developer stays on the branch
-  they have checked out. The human decided this after the reviews of the work, in which putting back a work tree that
-  held the developer's changes kept finding cases it lost or wrote amiss: an executable bit, an unstaged deletion, a
-  directory's mode, an empty directory, and a link through which a copy was written outside the repository. Rejected:
-  putting the developer's changes back, for those cases; asking the hooks before the merge in a change that is then
-  aborted, which a hook can answer otherwise at the merge, and which runs every hook twice; and the wrapper checking the
-  commits itself, which is a check of its own
+  commit, which loses no change of the developer's to a tracked file that `git status` shows. With a change, the
+  developer merges once it is committed or stashed. A checked-out branch is the rare case, since the wrapper moves the
+  unit's branch while the developer stays on the branch they have checked out. The human decided this after the reviews
+  of the work, in which putting back a work tree that held the developer's changes kept finding cases it lost or wrote
+  amiss: an executable bit, an unstaged deletion, a directory's mode, an empty directory, and a link through which a
+  copy was written outside the repository. Rejected: putting the developer's changes back, for those cases; asking the
+  hooks before the merge in a change that is then aborted, which a hook can answer otherwise at the merge, and which
+  runs every hook twice; and the wrapper checking the commits itself, which is a check of its own
 - A commit on a detached `HEAD` is let through until a branch is moved to it, as `git merge <commit>` moves one. A push
   of a detached `HEAD`, or of a refspec that names a commit, as `git push origin HEAD:main`, publishes a commit that no
   branch took, unchecked. That is a recorded limitation: the harnesses commit on a branch, and a check of pushes is a
@@ -147,8 +147,13 @@ which one in the middle holds it, and a rebase that replays one.
   the first Decision says. It moves unchecked when that ref moves, since git gives the hook the change of that ref
   alone, as the human decided on the proposed decline of `S6` of the review of `6aee1be5`. The commit it is made at may
   go unchecked too, as through a chain of symbolic refs made in the same change, or on a git before 2.46, which gives
-  the hook no change of a symbolic ref, as the human decided on `S6` and `S13` of the review of `731d57af`. The commits
-  already made stay in the history
+  the hook no change of a symbolic ref, as the human decided on `S6` and `S13` of the review of `731d57af`. A change
+  that `git status` does not show is no change in the sense of R8: an edited file marked `assume-unchanged` or
+  `skip-worktree`, which the merge refuses to overwrite where the commits change it, and a mode under
+  `core.filemode=false`, which a fast-forward sets as it does without the hook. After a refused bring-back, what git
+  does not track is not put back: an empty directory to which the run added a file is gone, a directory that git makes
+  again has the default mode, and under `core.filemode=false` the executable bit of a file the run changed is lost. The
+  human decided both on `S11` and `S14` of the review of `ca904a43`. The commits already made stay in the history
 - The kind is a feature: the request is for checks the kit does not make, and nothing of the kit behaves other than it
   was specified to
 

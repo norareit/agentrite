@@ -324,5 +324,9 @@ timestamp: 2026-12-16T14:37:18Z
 - 2026-12-16T23:10:52Z [human] decided the proposed decline of `S14`: declined
 - 2026-12-16T23:10:53Z [human] decided the proposed decline of `C14`: declined, as to the part on the recovery entry of
   `SANDBOX.md`
+- 2026-12-16T23:11:12Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, corrected `spec.md` after the human
+  declined `S11` and `S14` of the review of `ca904a43`: R8 reads a change to a tracked file as one that `git status`
+  shows, the sixth Decision says the reset loses no such change, and the limitations name what is no change in that
+  sense and what a refused bring-back does not put back. The spec is 2791 words, against 2667 at the last correction
 
 ## Amendments
