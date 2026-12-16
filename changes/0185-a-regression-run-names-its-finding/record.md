@@ -52,5 +52,9 @@ timestamp: 2026-12-16T13:16:11Z
 - 2026-12-16T17:11:10Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, ran the suites on `f4bbe3e6`:
   `npm test` ran 3382 tests, of which 3342 passed, 40 were skipped and none failed, and `npm run check-changes` passed.
   The status stays `in-progress`
+- 2026-12-16T17:14:38Z [OpenCode, openai/gpt-6.3-astra] as the reviewer, reviewed the unit at
+  `e4d682613c0488ba0aed223e27d1781fd516f85e` for merging as a full review. Returned `C1`. The findings are in
+  `.reviews/0185-a-regression-run-names-its-finding/review-2026-12-16T171405Z-openai-gpt-6.3-astra.md`. The suite
+  skipped 40 tests.
 
 ## Amendments
