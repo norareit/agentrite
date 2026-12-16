@@ -320,5 +320,9 @@ timestamp: 2026-12-16T14:37:18Z
 - 2026-12-16T23:07:57Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, verified the tree of commit point
   20, `c1e459ed`: `npm test` ran 3452 tests, 3411 passed, none failed and 41 were skipped, those that need Docker among
   them. The status stays `in-progress`
+- 2026-12-16T23:10:52Z [human] decided the proposed decline of `S11`: declined
+- 2026-12-16T23:10:52Z [human] decided the proposed decline of `S14`: declined
+- 2026-12-16T23:10:53Z [human] decided the proposed decline of `C14`: declined, as to the part on the recovery entry of
+  `SANDBOX.md`
 
 ## Amendments
