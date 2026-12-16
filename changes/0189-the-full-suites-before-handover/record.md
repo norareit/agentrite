@@ -1,6 +1,6 @@
 ---
 kind: task
-status: approved
+status: in-progress
 timestamp: 2026-12-16T19:28:23Z
 supersedes: 0187-the-full-suites-run-at-a-commit
 ---
