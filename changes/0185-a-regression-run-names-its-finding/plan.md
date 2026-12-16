@@ -90,7 +90,7 @@ that file in C6, C7 and C12 are brought to the lines of the commit that adds the
 - [x] Each line number of `roles/implementer.md` that `CONTRACTS.md` gives in C6, C7, C12 and C34 is checked against
   `cat -n roles/implementer.md`
 - [x] `npx agentrite wrap` leaves the Markdown of each commit unchanged
-- [ ] `npm test` and `npm run check-changes` pass on the final tree
+- [x] `npm test` and `npm run check-changes` pass on the final tree
 
 ## Commit Points
 
