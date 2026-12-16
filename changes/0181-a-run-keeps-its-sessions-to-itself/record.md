@@ -82,5 +82,9 @@ refreshed or resumed, so that no token of the human's was rotated.
 - 2026-12-16T12:15:55Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, recorded in `spec.md`, by R6, the
   human's choice that Claude Code's `~/.claude.json` is shared with a variant whole, with the entry of `/work` that
   other runs wrote as a limitation. The spec has 1976 words
+- 2026-12-16T12:34:25Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, recorded in `spec.md`, by R6, the
+  human's choice that a variant's OpenCode database holds only the project's login, taken again at every start, and
+  their permission for the planner to test with their own ChatGPT login whether a renewal in a variant ends the
+  project's login. The spec has 2164 words
 
 ## Amendments

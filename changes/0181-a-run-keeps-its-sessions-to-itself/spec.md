@@ -108,6 +108,16 @@ What is there, seen on 2026-12-15 in the log directory and the home volume of `a
   other runs wrote, as the id of the last session and its cost and tokens. It is not the content of a session, and the
   session it names is not in the variant's home. Rejected: a copy per variant without those entries, and an empty one,
   which keep apart only figures that leak no work
+- By R6, the human chose that a variant's OpenCode database holds, of the project's, only the login, which it takes
+  from the project's database again at every start of the variant, so that a login made or renewed in another run
+  reaches it. Nothing of the project's sessions is copied into the variant's directory, not even for a moment, and a
+  start copies no more than the login, however large the project's database grows. Whether OpenCode makes the empty
+  database or the kit makes it from the project's definitions of the tables is the planner's. Rejected: a login per
+  variant, which asks for a login in every variant, and the project's database shared with a warning, which leaves the
+  sessions of OpenCode open to every variant
+- A login that OpenCode renews in a variant stays in the variant's database. The human allows the planner to test,
+  with the human's own login of ChatGPT in OpenCode, whether such a renewal ends the login in the project's database.
+  Where it does, the planner records it in `record.md` and brings the choice of what to do to the human
 - Limitation: the sessions of variants run before the change stay in the project's log directory, where runs that are
   not variants read them as before. Removing them is the developer's
 - R10 holds since the logins stay where they were, in the project's log directory and home volume, which every run
