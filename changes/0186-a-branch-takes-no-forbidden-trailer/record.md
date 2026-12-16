@@ -175,5 +175,28 @@ timestamp: 2026-12-16T14:37:18Z
   orchestrator accepts them, and not as a decision of the human, took up the findings of the merged review of
   `6aee1be5`: `S2`, `S9`, `S10`, `P2`, `C1`, `C9`, `C10` and the first two cases of `S6` are accepted, and the third
   case of `S6` is proposed to be declined
+- 2026-12-16T20:09:01Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, regression run of `S2`, `C1` and
+  `C10`: at `6aee1be5`, without the fix, with the tests of `1eb3d67f`, `tests/sandbox-unit-run.test.mjs` failed in the
+  test of a `node` ending with status 3 (S2) and `tests/check-branch-commits.test.mjs` in the tests of a tab in a branch
+  and of an empty line (C1) and in those of a refused message, which now ends with 1 (C10)
+- 2026-12-16T20:09:01Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, regression run of `S9`: at
+  `6aee1be5`, without the fix, with the tests of `1eb3d67f`, `tests/sandbox-unit-run.test.mjs` failed in the test of a
+  bring-back refused only during the merge
+- 2026-12-16T20:09:01Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, regression run of `S6`: at
+  `6aee1be5`, without the fix, with the tests of `1eb3d67f`, `tests/reference-transaction-hook.test.mjs` failed in the
+  test of a symbolic branch made with its target in one transaction and in that of a commit a symbolic branch reaches
+- 2026-12-16T20:09:01Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, regression run of `P2` and `C9`:
+  none, since P2 is on the plan and C9 on how lines are wrapped
+- 2026-12-16T20:09:01Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, settled `S10`, and `S1`, `S3` and
+  `S5` anew, in place of the entry of round 2 on them: the wrapper no longer asks the hooks before the merge. It merges,
+  and after a refusal puts back copies of the index and of the files the merge may write, as the Decisions of `spec.md`
+  describe, with modes, unstaged deletions and a stashed change kept. A hook of the host now runs once, and nothing of
+  this is left for the human to confirm
+- 2026-12-16T20:09:01Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, proposed to decline `S6`: as to
+  its third case alone, a symbolic branch that moves with the ref outside `refs/heads/` it names, its first two cases
+  being accepted and fixed. Such a branch is made by nothing a harness does to commit, so that it takes an agent that
+  sets out to get past the check, which the first Decision of `spec.md` leaves undefended. The hook cannot follow every
+  such move either: at `prepared`, `git for-each-ref` of git 2.47 leaves out a symbolic branch whose target does not
+  exist yet. `SETUP.md` says that the move is not checked
 
 ## Amendments
