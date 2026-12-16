@@ -343,19 +343,68 @@ prepare_clone() {
 # refuses to fetch into it, and its working tree follows. The merge is told not to
 # overwrite an ignored file of the host with a file the commits add at its path, which
 # git otherwise does without a word. Fails when the branch cannot be fast-forwarded,
-# and leaves both as they are.
+# and leaves both as they are. Where a reference-transaction hook of the host refused
+# the move, leaves what git and the hook printed in hook_refusal, which is empty
+# otherwise.
 fast_forward_branch() {
   local root="$1" branch="$2"
   local ref="refs/remotes/sandbox/$branch"
+  hook_refusal=""
   if ! git -C "$root" merge-base --is-ancestor "$ref" "refs/heads/$branch"; then
+    local checked_out="" before="" said status=0
+    # LC_ALL=C, since a hook's refusal is told by what git says of it.
     if [ "$(git -C "$root" symbolic-ref --quiet HEAD || true)" = "refs/heads/$branch" ]; then
-      git -C "$root" merge --quiet --ff-only --no-overwrite-ignore "$ref" || return 1
+      checked_out=yes
+      # The index as a tree, because the merge writes the commits' files into the index
+      # and the work tree before the hook is asked. No autostash, since a refused merge
+      # would leave the changes it stashed out of the work tree.
+      before="$(git -C "$root" write-tree 2>/dev/null)" || before=""
+      said="$(LC_ALL=C git -C "$root" -c merge.autoStash=false merge --quiet --ff-only --no-overwrite-ignore \
+        "$ref" 2>&1)" || status=$?
+      [ -z "$said" ] || printf '%s\n' "$said" >&2
     else
-      git -C "$root" fetch --quiet . "$ref:refs/heads/$branch" 2>/dev/null || return 1
+      said="$(LC_ALL=C git -C "$root" fetch --quiet . "$ref:refs/heads/$branch" 2>&1)" || status=$?
+    fi
+    if [ "$status" -ne 0 ]; then
+      [[ "$said" == *"fatal: ref updates aborted by hook"* ]] || return 1
+      hook_refusal="$said"
+      if [ -n "$checked_out" ]; then
+        restore_index "$root" "$before"
+      else
+        printf '%s\n' "$said" >&2
+      fi
+      return 1
     fi
     echo "sandbox.sh: $branch is now at $(git -C "$root" rev-parse --short "refs/heads/$branch")." >&2
   fi
   git -C "$root" update-ref -d "$ref"
+}
+
+# Puts the index and the work tree of the host back to the tree the index held before a
+# merge that wrote them and then moved no branch. What differs between the two trees is
+# what the merge wrote, so a change of the developer's own, staged or not, stays as it
+# was. Says how to do it by hand when git cannot.
+restore_index() {
+  local root="$1" before="$2" after
+  after="$(git -C "$root" write-tree)" && git -C "$root" read-tree -m -u "$after" "$before" && return 0
+  echo "sandbox.sh: the work tree and index of the host still hold files of this run's commits, which no branch" >&2
+  echo "took. Put them back with 'git read-tree -m -u ${after:-<the tree git write-tree prints>} $before'." >&2
+}
+
+# Says why the host's branch was not moved to the commits of a run, and what to do, by
+# what a hook printed in refusing the move, when one did.
+say_not_forwarded() {
+  local branch="$1" refusal=$'\n'"$2"
+  if [[ "$refusal" == *$'\n'"$branch was not moved. Make these commits again"* ]]; then
+    echo "sandbox.sh: $branch was not moved, and the commits of this run are at sandbox/$branch." >&2
+    echo "Make those commits again without those lines before $branch is moved to them." >&2
+  elif [[ "$refusal" == *$'\n'"reference-transaction:"* ]]; then
+    echo "sandbox.sh: $branch was not moved: the commits of this run wait at sandbox/$branch." >&2
+    echo "Merge them, with $branch checked out by 'git merge sandbox/$branch', once what the hook names is mended." >&2
+  else
+    echo "sandbox.sh: $branch cannot be fast-forwarded to the commits of this run, which are at sandbox/$branch." >&2
+    echo "With $branch checked out, merge them with 'git merge sandbox/$branch'." >&2
+  fi
 }
 
 # Prints a path of the clone, on a line of its own. A path that holds a control
@@ -536,8 +585,7 @@ land_clone() {
   fi
   commit="$(git -C "$root" rev-parse --verify "$ref^{commit}")"
   if ! fast_forward_branch "$root" "$branch"; then
-    echo "sandbox.sh: $branch cannot be fast-forwarded to the commits of this run, which are at sandbox/$branch." >&2
-    echo "With $branch checked out, merge them with 'git merge sandbox/$branch'." >&2
+    say_not_forwarded "$branch" "$hook_refusal"
   fi
   if ! files="$(clone_changed_files "$root" "$clone" "$commit")"; then
     echo "sandbox.sh: comparing the clone's files with $branch failed. The clone is kept at $clone." >&2

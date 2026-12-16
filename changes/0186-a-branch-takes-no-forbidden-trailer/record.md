@@ -62,5 +62,13 @@ timestamp: 2026-12-16T14:37:18Z
   a sandbox image that lacks the new hook: without it `init` and `refresh` failed there on writing into the hooks
   directory, which belongs to root, as they would have in the image of this session, whose kit is older. Its tests are
   in the commits of points 3 and 4
+- 2026-12-16T19:01:37Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, changed how a refused bring-back
+  puts a checked-out branch back, against `plan.md` as written, after trials with git 2.47 in scratch repositories.
+  `git read-tree -m -u <ref> HEAD` dropped a staged change of the developer that was the same as one of the run, so the
+  wrapper takes the index as a tree before the merge and reads back to that. With `merge.autoStash` set, the refused
+  merge left the developer changes in `MERGE_AUTOSTASH` and not in the work tree, so the wrapper merges with autostash
+  off: a developer who sets it and whose local changes overlap the commits of a run now gets the branch left and the
+  advice to merge. The merge and the fetch run with `LC_ALL=C`, since the refusal of a hook is told by the message of
+  git. The tests of `tests/sandbox-unit-run.test.mjs` cover the staged file and the autostash
 
 ## Amendments

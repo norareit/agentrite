@@ -195,7 +195,7 @@ and the wrapper, which gets an entry in `CONTRACTS.md`, C35, and C16 adds the ne
 
 ### The bring-back
 
-- [ ] In `tests/sandbox-unit-run.test.mjs`, with the kit's `reference-transaction` hook and the checker installed in
+- [x] In `tests/sandbox-unit-run.test.mjs`, with the kit's `reference-transaction` hook and the checker installed in
   the host's repository of the test, as the wrapper's tests set the repository up, add tests:
     - an agent commit with a forbidden trailer, with the branch not checked out: the branch is where it was, the
       commit is at `sandbox/<branch>`, the wrapper's output holds the hook's refusal and the advice to make the commits
@@ -208,19 +208,20 @@ and the wrapper, which gets an entry in `CONTRACTS.md`, C35, and C16 adds the ne
       hook's refusal, and the wrapper says the commits wait at `sandbox/<branch>` and are merged once what the hook
       names is mended (R7, R8)
     - the test of the ignored file, at "What the review of 4da86cd found", keeps its advice to merge (R8)
-- [ ] In `tests/contracts.test.mjs`, extend C16 to the refusal of the checker of branch commits, and add C35, which
+- [x] In `tests/contracts.test.mjs`, extend C16 to the refusal of the checker of branch commits, and add C35, which
   checks that the lines `land_clone` looks for are the ones the hook and `check-branch-commits.mjs` print: the
   `<branch> was not moved. Make these commits again` line of the refusal built for a branch, and the prefix
   `reference-transaction:` of the hook's own refusals (R6, R7, R8)
-- [ ] Commit point 5
-- [ ] In `container/unit-clone.sh`, make `fast_forward_branch` capture the standard error of its `git merge` and its
-  `git fetch`, print what it captured where it holds `fatal: ref updates aborted by hook`, as it printed the merge's
-  before, put the work tree and index back by `git read-tree -m -u "$ref" HEAD` where the branch is checked out and
-  the hook refused, and return a status of its own for that refusal. Where `read-tree` fails, say that the work tree
-  and index hold the run's files and name the command. Update its comment (R8)
-- [ ] In `land_clone`, choose the advice after a failed fast-forward from the captured output, as the Approach says,
+- [x] Commit point 5
+- [x] In `container/unit-clone.sh`, make `fast_forward_branch` capture what its `git merge` and its `git fetch` print,
+  run with `LC_ALL=C`, leave it for `land_clone` where it holds `fatal: ref updates aborted by hook`, and print it, as
+  it printed the merge's before. Where the branch is checked out, run the merge with `merge.autoStash=false`, take the
+  index as a tree by `git write-tree` before it, and after the hook's refusal put the work tree and index back by
+  `git read-tree -m -u <the tree git write-tree then gives> <the tree before>`. Where that fails, say that the work
+  tree and index hold the run's files and name the command. Update its comment (R8)
+- [x] In `land_clone`, choose the advice after a failed fast-forward from the captured output, as the Approach says,
   with `sandbox/<branch>` named in each, and keep the advice of today for any other failure (R8)
-- [ ] Commit point 6
+- [x] Commit point 6
 
 ### The rule and the documents
 
@@ -250,7 +251,7 @@ and the wrapper, which gets an entry in `CONTRACTS.md`, C35, and C16 adds the ne
 
 - [x] At commit point 1, `node --test tests/check-branch-commits.test.mjs` fails for the missing module, and the tests
   changed for R2 fail on the old sentence, and no other test fails
-- [ ] At commit points 3 and 5, only the tests those commits add or change fail
+- [x] At commit points 3 and 5, only the tests those commits add or change fail
 - [ ] In a scratch repository where `npx agentrite init` wrote the hooks, `git commit --no-verify` of a message with
   `Co-authored-by` is refused, and its refusal, read by hand, is as R6 gives it
 - [ ] `grep -n "Skip no git hook" standards.md` finds the rule of R1 under "Commits"
@@ -266,7 +267,7 @@ and the wrapper, which gets an entry in `CONTRACTS.md`, C35, and C16 adds the ne
   `refresh`, and of the image
 - [x] 4 `feature-0186 Refuse a branch moved to a commit with a forbidden trailer`: the hook, `agentrite-hook.mjs`,
   `agentrite.mjs`, the Dockerfile and `compose.yml`
-- [ ] 5 `feature-0186 Test a bring-back the hook refuses`: the tests of the wrapper and of the contracts
-- [ ] 6 `feature-0186 Put the work tree back and say why after a refused bring-back`: `container/unit-clone.sh`
+- [x] 5 `feature-0186 Test a bring-back the hook refuses`: the tests of the wrapper and of the contracts
+- [x] 6 `feature-0186 Put the work tree back and say why after a refused bring-back`: `container/unit-clone.sh`
 - [ ] 7 `feature-0186 Describe the reference-transaction hook and forbid skipping a hook`: `standards.md`, `SETUP.md`,
   `SANDBOX.md`, `COMMANDS.md`, `CONTRACTS.md` and `CONTRIBUTING.md`
