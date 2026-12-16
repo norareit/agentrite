@@ -26,5 +26,10 @@ does not count as the final run. The reviewer still runs the full suites indepen
   human’s request. Checked R1 and R2 of 0187 and the commits found by `git log -S`, `ee50cbfb` and `23660f58`. The
   change replaces the timing in R1, keeps the tests during the work and preserves R2. The status is `draft`
 - 2026-12-16T19:29:44Z [human] approved the record. The status is `approved`
+- 2026-12-16T23:45:49Z [Claude Code, anthropic/claude-opus-5-5] as the planner, judged that the task needs no plan. The
+  work is one step: the last bullet of "Testing" in the root `standards.md` is replaced by the rule the record gives,
+  which is 118 characters and so one line under `npx agentrite wrap`, and the full suites run on the final tree. The
+  bullet in the tree is the one 0187 wrote, as the record expects, and no file under `tests/`, `roles/`, `extra-roles/`
+  or `templates/` pins its text
 
 ## Amendments
