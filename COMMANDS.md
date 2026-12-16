@@ -1582,6 +1582,11 @@ root and in the clone. On a branch whose name is not of either form, it mounts n
 standard error that the branch `<branch>` is not named as a unit's branch is, so neither is mounted, and that what the
 run writes there stays in its clone and is lost when the clone is removed.
 
+A unit run of a variant, and a run on a branch of a sandbox-only project whose name holds `--`, has a home of its own in
+the project's log directory, into which what the variant shares is copied before it and out of which its logins are
+copied back, as "A variant's home" of `SANDBOX.md` says. It refuses, with `1` and starting no container, when the copy
+before it fails, and a copy that fails after it turns the status `0` of the command into `1`.
+
 On a branch of either form, it also refuses, with `1` and starting no container, when `.reviews`, `.orchestrator` or
 its own directory of either is a symbolic link or not a directory, or `.orchestrator/.gitignore` or
 `.reviews/security-accepted.md` is a symbolic link or not a file. It checks the project root before it makes the clone,

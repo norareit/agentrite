@@ -30,7 +30,8 @@ The name is the one `npx agentrite init` takes and `harnesses` of `agentrite.jso
 
 * On the host, the kit depends on no login of Claude Code's: a run on the host uses Claude Code's own
 * In the sandbox, Claude Code is logged in from the sandbox's shell, and the login is kept. It is logged in once per
-  home volume: start `claude` there, run `/login` and follow what it asks
+  home volume: start `claude` there, run `/login` and follow what it asks. That one login serves every run of the
+  project, variants among them
 * Where the login is kept is in
   ["Where things are kept on the host"](SANDBOX.md#where-things-are-kept-on-the-host) of `SANDBOX.md`
 
@@ -92,7 +93,9 @@ See [`agentrite run`](COMMANDS.md#agentrite-run) of `COMMANDS.md`.
 
 * On the host, the kit depends on no login of OpenCode's: a run on the host uses OpenCode's own
 * In the sandbox, OpenCode is logged in from the sandbox's shell, and the login is kept. It is logged in once per log
-  directory, so a new home volume of the project needs no new login of OpenCode
+  directory, so a new home volume of the project needs no new login of OpenCode. That one login serves every run of the
+  project: a variant takes it at each start, and a login made or renewed in a variant is not the project's, so make it
+  in a run that is not a variant's
 * For OpenAI with a ChatGPT account, run `opencode auth login openai --method chatgpt-headless`, open the address it
   prints in any browser and enter the code there. For a login that needs a callback to `localhost`, see "When
   something goes wrong" of [`SANDBOX.md`](SANDBOX.md#when-something-goes-wrong)
@@ -168,7 +171,7 @@ See [`agentrite run`](COMMANDS.md#agentrite-run) of `COMMANDS.md`.
   `.codex/config.toml` and `.codex/agents/` only in a project you marked trusted in your own configuration of Codex, as
   Codex asks at its first interactive start in the project
 * In the sandbox, Codex is logged in from the sandbox's shell, and the login is kept. It is logged in once per log
-  directory, as OpenCode is
+  directory, as OpenCode is, and that one login serves every run of the project, variants among them
     * With a ChatGPT account, log in with a device code, which needs no browser to reach the sandbox: run
       `codex login --device-auth`, open the address it prints on the host and enter the code there
     * With an API key, run `codex login --with-api-key`, which reads the key from its standard input: paste the key,
@@ -311,7 +314,7 @@ See [`agentrite run`](COMMANDS.md#agentrite-run) of `COMMANDS.md`.
 * Antigravity CLI, `agy`, is logged in by your own Google login, which the sandbox mounts
 * In the sandbox, it is logged in once per log directory, as Codex is, with the code its login prints, which needs no
   browser to reach the sandbox: run `./sandbox.sh --in-place agy`, open the address it prints on the host, and paste
-  the code the page shows into the session
+  the code the page shows into the session. That one login serves every run of the project, variants among them
 * Its login is kept in the log directory, and is refreshed there. The file is named in
   ["Where things are kept on the host"](SANDBOX.md#where-things-are-kept-on-the-host) of `SANDBOX.md`
 * A start of a project that names `agy` says when the log directory holds no login

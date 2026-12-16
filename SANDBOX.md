@@ -199,7 +199,8 @@ a unit:
   process's
 * `--connect BRANCH` runs a command beside the run of that branch, as "Two agents on one unit" says for a unit. It
   cuts no branch
-* There are no variants. Two runs beside each other are given two branches
+* There are no variants. Two runs beside each other are given two branches. A branch whose name holds `--` is run in a
+  home of its own all the same, as "A variant's home" says
 * `--in-place` and `--workdir` run as they do with the process, as "Running on the tree as it is" says
 * No commit message is checked, and no Markdown, as "Commit messages" says
 
@@ -328,6 +329,9 @@ a unit" says.
   `./sandbox.sh feature-0029-sandbox-clone-of-the-branch--opus`. `--variant` is not given with a branch that is
   a variant's already
 * `--connect` with `--variant` runs the command in the variant's container, and without it in the unit run's
+* A variant has a home of its own, so that its harnesses keep their sessions, and what else they write there, to
+  themselves. It shares the project's logins and settings, as "A variant's home" says, but a login made or renewed in a
+  variant with OpenCode stays in that variant
 
 The reviews and the runs of the orchestrator of each branch are in directories of that branch, and a unit run mounts
 those of its own branch alone: `.reviews/<unit-directory>/` and `.orchestrator/<unit-directory>/` for the run on the
@@ -414,6 +418,10 @@ by the same checker, as "Git hooks" in [`SETUP.md`](SETUP.md) says.
 
 How each harness is logged in to its model provider is in its section of [`HARNESSES.md`](HARNESSES.md). A login made
 from the sandbox's shell is kept.
+
+A login is made once per project for every run, variants among them, and one made or renewed in a variant holds for the
+later runs too. OpenCode's is the exception: log in to OpenCode in a run that is not a variant's, since a login made in
+a variant stays there.
 
 * Junie asks in its first session of a project's log directory whether to import the configuration of Claude Code or
   Codex. Choose `Skip`: the kit's instructions reach Junie through `.junie/AGENTS.md` and its wrappers already, and
@@ -615,7 +623,8 @@ the project's `ALLOWLIST`. See "Reaching more hosts".
 What the file must not do besides, with what goes wrong and what to do instead:
 
 * Install into `/home/agent` or `/work`. Both are mounted over at run time, so what the file put there is hidden,
-  or, in the home, seen only in a home volume made after the build. Install under `/usr/local` or `/opt`
+  or, in the home, seen only in a home volume made after the build, and never in a variant's home. Install under
+  `/usr/local` or `/opt`
 * Leave a tool to write outside the agent's home, `/work` and `/tmp` at run time. The root filesystem is read-only
   then, and the tool fails when it writes elsewhere. Point its cache and its settings into the home or `/tmp`, as
   with an environment variable the tool reads
@@ -667,11 +676,11 @@ Nothing is set in the home volume or on the host: the wrapper mounts the kit's `
 at each start, and for each harness the project names its file of `container/harnesses/<name>/`, Claude Code's hooks as
 managed settings, OpenCode's plugin, a directory named in its configuration, and Codex's `notify` command in its system
 configuration, `/etc/codex/config.toml`, and Antigravity CLI's `Stop` hook in its hooks file under its log directory,
-`.gemini/config/hooks.json`, which the wrapper makes empty in the log directory first when it is missing, so that Docker
-does not make it as root. With `"bell": false` that file is not mounted. Copilot CLI's hooks are in the hooks file
-`agentrite-bell.json` of `.copilot/hooks`, under its log directory, which the wrapper mounts read-only there and makes
-empty first when it is missing. With `"bell": false` it is not mounted. A `notify` the project's `.codex/config.toml` or
-the home sets stands above the kit's, and Codex then runs that one instead.
+`.gemini/config/hooks.json`, which the wrapper makes empty in the log directory, or in a variant's home, first when it
+is missing, so that Docker does not make it as root. With `"bell": false` that file is not mounted. Copilot CLI's hooks
+are in the hooks file `agentrite-bell.json` of `.copilot/hooks`, under its log directory, which the wrapper mounts
+read-only there and makes empty first when it is missing. With `"bell": false` it is not mounted. A `notify` the
+project's `.codex/config.toml` or the home sets stands above the kit's, and Codex then runs that one instead.
 
 * The bell is the one byte BEL, written to the session's terminal. It comes out on the terminal the sandbox was
   started from, and through it tmux, which marks the window whose pane rang
@@ -788,6 +797,7 @@ What the sandbox keeps on the host, where it is and how it is removed:
 |-------------------|-------------------------------------------------------|-----------------------------------------|
 | The clone         | `~/.local/state/agentrite/<Compose project>/<branch>` | `rm -rf` of its directory               |
 | The log directory | `<data>/agentrite/<name>`                             | `rm -rf` of the directory               |
+| A variant's home  | `<data>/agentrite/<name>/variants/<branch>`           | `rm -rf` of the directory               |
 | The home volume   | `<project>_agent-home`                                | `docker volume rm <project>_agent-home` |
 | The image         | `<image>`                                             | `docker image rm <image>`               |
 | The kit's image   | `<image>-base`                                        | `docker image rm <image>-base`          |
@@ -826,13 +836,14 @@ back".
 
 Claude Code, OpenCode, Codex, Junie, Antigravity CLI and Copilot CLI each keep a log of every session on disk: what was
 asked, what was answered and how many tokens it took. In the sandbox those logs are on the host and not in the home
-volume. In every run, whatever is mounted at `/work`, the wrapper mounts a directory of the host over each directory in
-the agent's home that holds the logs of a harness the project names, and over that of the session trace of
-`npx agentrite log`, which every project has.
+volume. In every run but a variant's, whatever is mounted at `/work`, the wrapper mounts a directory of the host over
+each directory in the agent's home that holds the logs of a harness the project names, and over that of the session
+trace of `npx agentrite log`, which every project has. A variant keeps its logs in a home of its own, as "A variant's
+home" says.
 
-Every run of one project root uses that directory: a unit run of any branch, `--in-place` and `--workdir` alike.
-The wrapper makes it, with the directories of the project's harnesses and of the session trace in it, as the
-developer, before the container starts.
+Every run of one project root uses that directory: a unit run of any branch, `--in-place` and `--workdir` alike, and the
+homes of variants lie in it. The wrapper makes it, with the directories of the project's harnesses and of the session
+trace in it, as the developer, before the container starts.
 
 `<logs>` is the project's log directory, `<data>/agentrite/<name>`:
 
@@ -882,9 +893,8 @@ given that one path and reads them there. What a harness writes belongs to the d
 like any other file of theirs, without Docker.
 
 With no sandbox of the project running, remove the directory with `rm -rf`. The sessions of the harnesses, the session
-trace, the logins of OpenCode and Codex, the files of the numbers and the configurations of OpenCode go with it. The
-next run makes the
-directory again, empty.
+trace, the logins of OpenCode and Codex, the files of the numbers and the configurations of OpenCode go with it, and
+the homes of the variants. The next run makes the directory again, empty.
 
 **How long Claude Code's sessions are kept**
 
@@ -915,9 +925,56 @@ beside what it already holds:
   number, as it does the status line, and then keeps sessions as that policy says
 * OpenCode's and Codex's sessions are not affected
 
+**A variant's home**
+
+A unit run of a variant, and a run on a branch of a sandbox-only project whose name holds `--`, has as the agent's home
+a directory of the host, in the place of the home volume and of the directories of the logs:
+`<data>/agentrite/<name>/variants/<branch>`, in the project's log directory, with each `/` of the branch written `~`.
+Its sessions, its shell history, the records of its runs of the orchestrator and its caches are there, and no other run
+sees them. A later run of the same branch finds them, whether its clone was kept or removed, so that a harness resumes
+its session there and `npx agentrite orchestrate <unit> --resume` its run. `--connect` sees what the run it joins sees.
+A run with `--in-place` or `--workdir` has the home volume, whatever branch is checked out.
+
+A variant shares these with the project's other runs, each a path below the home:
+
+| Harness         | Logins                                                                                       | Settings                                                                                                                    |
+|-----------------|----------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------|
+| Claude Code     | `.claude/.credentials.json`                                                                  | `.claude.json`, `.claude/settings.json`, `.claude/plugins`, `.claude/skills`                                                |
+| OpenCode        | The login's tables of `.local/share/opencode/opencode.db`                                    | `.config/opencode`, `.local/state/opencode/model.json`                                                                      |
+| Codex           | `.codex/auth.json`                                                                           | `.codex/config.toml`, `.codex/skills`                                                                                       |
+| Junie           | `.junie/secure_credentials.json`, and the token on the host, as in every run                 | `.junie/settings.json`                                                                                                      |
+| Antigravity CLI | `.gemini/antigravity-cli/antigravity-oauth-token`, `.config/antigravity/credential-user-scope` | `.gemini/antigravity-cli/settings.json`, `.gemini/config/config.json`, `.gemini/config/mcp_config.json`                    |
+| Copilot CLI     | The token on the host, as in every run                                                       | `.copilot/config.json`                                                                                                      |
+
+* At each start of a variant they are copied into its home from where the other runs keep them, the log directory for a
+  path in a directory of the logs and the home volume for any other. What the project has replaces what the variant had,
+  a directory as a whole, and what the project does not have stays as the variant has it
+* A variant's change of a setting is not the project's, and the next start of the variant replaces it where the project
+  has that file
+* A login file that the variant made or changed is written back after its run, and again at its next start, so that it
+  holds for the later runs. When two runs renew one login, the one written last stays
+* OpenCode's login is never written back. One made or renewed in a variant stays in that variant, until its next start
+  replaces it with the project's, where the project has one
+* `<data>/agentrite/<name>/variant-logins/<branch>.json` holds a hash of each login file as it was copied in, by which
+  a changed one is told
+* No cache is shared, and the home holds none of the files the image puts in a new home, such as `.bashrc`
+
+The copying is done in a container of the sandbox's image of its own, before the variant's container starts and after
+it has ended. It has no network and mounts the home volume, the log directory and the variant's home alone.
+
+The home stays when the clone is removed and when the branch is deleted, so that a variant made again of the same name
+finds the earlier one's. Two Compose projects of one project root share it, as they share the log directory. To remove
+it, with no container of the variant running:
+
+```sh
+rm -rf <data>/agentrite/<name>/variants/<branch> <data>/agentrite/<name>/variant-logins/<branch>.json
+```
+
+A variant run by an earlier release of the kit left its sessions in the directories of the logs, where they stay.
+
 **The home volume**
 
-The agent's home, `/home/agent`, is a named volume in `container/compose.yml`, which survives a container.
+The agent's home, `/home/agent`, in every run but a variant's, is a named volume, which survives a container.
 
 `<project>` is not the repository's name but the Compose project's, the `name:` key in the project's own
 `sandbox/compose.project.yml`. `docker volume ls` shows the exact name.
@@ -927,8 +984,9 @@ It holds:
 * Claude Code's login and settings, which are beside its projects directory and not in it
 * whatever else a harness keeps in its home
 * the npm cache
-* the records of the runs of the orchestrator made in a unit run, in `~/.local/state/agentrite/.orchestrator-runs`,
-  which a resume of such a run takes, as "What .orchestrator holds" of `ORCHESTRATOR.md` says
+* the records of the runs of the orchestrator made in a unit run that is not a variant's, in
+  `~/.local/state/agentrite/.orchestrator-runs`, which a resume of such a run takes, as "What .orchestrator holds" of
+  `ORCHESTRATOR.md` says
 
 The directories of the harnesses' logs and of the session trace in the home are not of the volume: the harnesses'
 sessions, and with them the logins of OpenCode and Codex, and the trace are in the project's log directory on the host.
@@ -940,8 +998,8 @@ docker volume rm <project>_agent-home
 ```
 
 Removing the volume discards the harnesses' saved logins, such as Claude Code's, and the records of the orchestrator's
-runs, so it leaves no run that stopped in the sandbox before it to resume. The next start creates a new volume owned
-by the agent.
+runs, so it leaves no run that stopped in the sandbox before it to resume, but a variant's. A variant keeps in its
+home its own copy of what it took from the volume. The next start creates a new volume owned by the agent.
 
 **The image**
 
@@ -974,7 +1032,8 @@ The next start with a project's file builds it again, and the project's file on 
 What it confines:
 
 * The container's root filesystem is read-only. The agent writes the working directory, its home volume, the
-  project's log directory on the host and `/tmp`
+  project's log directory on the host and `/tmp`, and in a variant's run its own home in the place of the home volume
+  and of the log directory
 * `/tmp` is in memory and is emptied when the container stops, and files in it can be run, so a test suite or a tool
   that runs what it writes to the temporary directory works as on the host
 * Egress is bounded by hostname: HTTPS on port 443 to the allowlisted hosts, and little else. See "Reaching more
@@ -987,7 +1046,8 @@ Nothing of the host is reachable but what is mounted at `/work`, with these exce
 |---------------------------------------------------------------------------------------------------|------------|-------------------------------------|
 | The developer's `~/.gitconfig`                                                                    | Read-only  |                                     |
 | The developer's Claude Code status line                                                           | Read-only  | "The status line"                   |
-| The project's log directory                                                                       | Read-write | "Where things are kept on the host" |
+| The directories of the logs in the project's log directory, but in a variant's run                | Read-write | "Where things are kept on the host" |
+| The variant's home, in the project's log directory, in a variant's run only                       | Read-write | "Where things are kept on the host" |
 | The local model server's port, with `"modelServer": true`                                         |            | "The local model server"            |
 | Of the developer's OpenCode configuration, the keys of its local providers alone, with the port   | No         | "The local model server"            |
 | The run's own directory of the project's `.reviews`, in a unit run only                           | Read-write | "Running a unit"                    |
@@ -1023,13 +1083,19 @@ It does not defend against:
 * a flaw in git's handling of a fetch from a hostile repository, or in Docker
 * the saved logins. Where they are is in "Where things are kept on the host"
 * what is in the project's log directory, which is one more place of the host that such an agent writes, in every
-  run
+  run, a variant's home among it
 
-The agent writes the project's log directory. It is a directory of the host that the agent writes besides `/work`,
-and what is in it was written by an agent that may have been misled: it can put anything there, a false record of
-usage and a link to a file elsewhere among it. So whatever reads the log directory treats what it finds as data. A
-container reaches its own project's log directory and no other project's, no directory above it, and none of the
-host's own `~/.claude`, OpenCode or `~/.codex` directories.
+The agent writes the project's log directory. It is a directory of the host that the agent writes besides `/work`, and
+what is in it was written by an agent that may have been misled: it can put anything there, a false record of usage and
+a link to a file elsewhere among it. So whatever reads the log directory treats what it finds as data. A container
+reaches its own project's log directory and no other project's, no directory above it, and none of the host's own
+`~/.claude`, OpenCode or `~/.codex` directories. A variant's container reaches of it only its own home and the files of
+the kit that are mounted read-only, and neither the home volume nor the sessions of other runs.
+
+What a variant shares is copied in a container with no network, no capability and a root it cannot write, which mounts
+the home volume, the log directory and the variant's home alone, and the copy follows no link at a shared path or above
+it, so that a link a run made leads to nothing else of the host. A login file that a variant writes is written back to
+the project's, as a run that is not a variant's writes its own.
 
 Docker's own command starts a process in a running container too, and that process is not what `--connect` gives.
 `docker exec <container> bash`, with no user named, is root and holds `NET_ADMIN`, `SETUID`, `SETGID` and `KILL`,
@@ -1070,6 +1136,15 @@ Why: the checkout the run reads holds the record from before the approval. It is
 variant cut from such a branch, or a clone kept from an earlier run, which is resumed as it is and not updated from the
 host's branch. What to do: bring the work of a kept clone back to the host first, merge the default branch into the
 branch the run is on, on the host, and run again.
+
+**A variant is not started, or its run ends saying that its logins were not copied back, after a line of
+`variant-home.mjs`.**
+
+Why: the container that copies what the variant shares could not copy a file, which the line of `variant-home.mjs`
+names, such as a database of OpenCode that cannot be read. The wrapper says what each path of that container is on the
+host. What to do: correct or remove the file named, and start again. A file of the variant's home can be removed with
+the whole home, as "A variant's home" says. When the line is `Cannot find module`, the image holds no
+`variant-home.mjs`: start with `--rebuild`.
 
 **In a sandbox-only project, the wrapper says why and starts nothing: it refuses the branch, or cuts none for it.**
 

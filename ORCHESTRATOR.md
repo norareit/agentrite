@@ -843,6 +843,7 @@ In the sandbox, in a unit run on the clone of the unit's branch:
 ```
 
 The record of a run made in a unit run, which a resume takes, is in the container's `~/.local/state`, in the project's
-home volume. So such a run is resumed in a later unit run of the project, and not on the host. Removing the volume, as
-`docker volume rm <project>_agent-home` does, leaves no run that stopped in the sandbox before it to resume. See "The
-home volume" of `SANDBOX.md`.
+home volume, or for a variant's run in the variant's home. So such a run is resumed in a later unit run of the project,
+of the same variant where it was a variant's, and not on the host. Removing the volume, as
+`docker volume rm <project>_agent-home` does, leaves no run that stopped in the sandbox before it to resume, but a
+variant's. See "The home volume" and "A variant's home" of `SANDBOX.md`.

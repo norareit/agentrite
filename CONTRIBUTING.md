@@ -396,8 +396,8 @@ Dockerfile, the entrypoint and the proxy as they are in the working tree, with t
   Unset, as it is for `./sandbox.sh`, the name is `ritenoar-agentrite-sandbox`. The image and the home volume of
   `./sandbox.sh`, with Claude Code's login in it, are not touched, and both sandboxes can run at once
 * It shares its log directory with `./sandbox.sh`, because both run from one project root:
-  `~/.local/share/agentrite/agentrite`. So the two sandboxes list and continue each other's sessions, and share one
-  OpenCode login
+  `~/.local/share/agentrite/agentrite`. So the two sandboxes list and continue each other's sessions, share one
+  OpenCode login, and share the home of a variant
 * A unit run of it has clones of its own, under its own Compose project name:
   `~/.local/state/agentrite/ritenoar-agentrite-sandbox-dev/<branch>`
 * It runs on the host. A sandbox has no Docker, so an agent working inside one cannot run it
@@ -431,6 +431,11 @@ The module also says how a process finds that it is inside a session of the harn
 from the start of every other harness, and `session.read` gives the session's id from an environment, or none when the
 variable is not set, is empty or is not of the form it has in a session. A harness whose variable is not known gives an
 empty list and no id.
+
+`sandbox.shared` lists what of the harness's home a variant of a unit shares with the project's other runs: the files of
+its login, the files and directories of its settings, and the tables of a login it keeps in a SQLite database beside its
+sessions, each path relative to the home. What it does not list is a variant's own, so list no path that holds anything
+of one session.
 
 How a run starts in a role, and the format of the role wrappers, are the module's too. Of a new harness they ask:
 
@@ -529,7 +534,8 @@ list. Each says what a new harness takes there.
   as `ripgrep`, which OpenCode's `grep` tool would download from `github.com` otherwise, and the firewall refuses that
   host
 * **Its login**: where the harness keeps it, which must survive a container in the home volume or in a directory of
-  its logs, and a way to log in that needs no callback from a browser on the host into the sandbox. A harness that keeps
+  its logs and be listed in `sandbox.shared`, and a way to log in that needs no callback from a browser on the host into
+  the sandbox. A harness that keeps
   none is given its credential at every run, from a file of the developer's on the host, as an environment variable
 * **The trailers it adds to a commit message**, which `container/check-commit-message.mjs` refuses, and the rule on them
   in `standards.md`. Where none of its own is known the check stays as it is, and the unit that adds the harness says
