@@ -88,5 +88,12 @@ timestamp: 2026-12-16T15:12:34Z
   `ca0143c5b2a929b6055638bfc2b6ce6ab995426c`. Returned no findings. The review is in
   `.reviews/0187-the-full-suites-run-at-a-commit/review-2026-12-16T183715Z-openai-gpt-6.3-astra.md`. The full suite
   reported 3342 passed, 40 skipped and 0 failed. Did not verify the skipped cases or when the implementer ran the suite.
+- 2026-12-16T18:37:50Z [Claude Code, anthropic/claude-sonnet-5-5] as the review-merger, merged the reviews of the unit
+  at `0b2d39a2acd5ef9e14c3c181f5defba41502f278` into one. Returned no findings, with `C1` and `P1` corrected. Blocking
+  findings: none. The merged review is
+  `.reviews/0187-the-full-suites-run-at-a-commit/merged-2026-12-16T183750Z-anthropic-claude-sonnet-5-5.md`, of the
+  source reviews `review-2026-12-16T183715Z-openai-gpt-6.3-astra.md`,
+  `review-2026-12-16T183719Z-anthropic-claude-fable-5-2.md` and `review-2026-12-16T183728Z-openai-gpt-6.2-sol.md`. None
+  was left out
 
 ## Amendments
