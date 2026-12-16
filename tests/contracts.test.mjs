@@ -51,6 +51,7 @@ import {
   unitsListing,
 } from '../scripts/agentrite-units.mjs';
 import { findIncompletePlans, findSplitEntries, statusFrom, untickedTaskCount } from '../scripts/check-changes.mjs';
+import { branchRefusal } from '../container/check-branch-commits.mjs';
 import { offendingLines } from '../container/check-commit-message.mjs';
 
 const read = (/** @type {string} */ path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf-8');
@@ -687,7 +688,17 @@ contract('C16', 'each trailer the standards forbid is refused', () => {
     for (const name of [trailer, trailer.toLowerCase()]) {
       assert.equal(offendingLines(`Subject\n\n${name}: x`).length, 1, because('C16', `${name} is refused`));
     }
+    const lines = offendingLines(`Subject\n\n${trailer}: x`);
+    assert.ok(
+      branchRefusal('main', [{ id: 'abc1234', subject: 'Subject', lines }]).includes(`line 3: ${trailer}: x`),
+      because('C16', `the refusal of a branch names the line with ${trailer}`),
+    );
   }
+  assert.match(
+    read('container/hooks/reference-transaction'),
+    /check-branch-commits\.mjs/,
+    because('C16', 'the reference-transaction hook runs the checker of the commits a branch would take'),
+  );
 });
 
 contract('C17', 'the command lines process.md gives are taken, and the listing shows the status', () => {
@@ -1019,4 +1030,23 @@ contract('C33', EXTENSION_TITLE, async (testContext) => {
 
   assert.equal(result.status, 7, because('C33', `the status is passed on: ${result.stderr}`));
   assert.deepEqual(JSON.parse(result.stdout), [['--help', 'a b'], project], because('C33', 'arguments, directory'));
+});
+
+contract('C35', 'the wrapper reads the lines the reference-transaction hook refuses with', () => {
+  const wrapper = read('container/unit-clone.sh');
+  assert.ok(
+    wrapper.includes('"$branch was not moved. Make these commits again"'),
+    because('C35', 'the wrapper looks for the line of a forbidden trailer'),
+  );
+  assert.match(
+    branchRefusal('main', []),
+    /^main was not moved\. Make these commits again/m,
+    because('C35', 'the checker prints it'),
+  );
+  assert.ok(wrapper.includes('"reference-transaction:"'), because('C35', 'the wrapper looks for the hook\'s own'));
+  assert.match(
+    read('container/hooks/reference-transaction'),
+    /^ *echo "reference-transaction: /m,
+    because('C35', 'the hook prints it'),
+  );
 });

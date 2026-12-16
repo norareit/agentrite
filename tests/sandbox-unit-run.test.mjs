@@ -2939,3 +2939,109 @@ test("the file of the kit's that a variant mounts in its home has its mount poin
   assert.ok(statSync(mountPoint).isFile());
   assert.equal(existsSync(join(host.logs, '.copilot', 'hooks')), false);
 });
+
+// Unit 0186: a bring-back that the host's reference-transaction hook refuses.
+
+const TRAILER = 'Co-authored-by: Junie <junie@jetbrains.com>';
+const commitWithTrailer = `echo work > work.txt\ngit add work.txt\ngit commit --quiet --message work --message '${TRAILER}'`;
+const MADE_AGAIN = `Make those commits again without those lines before ${branch} is moved to them.`;
+
+// Installs in the repository of `setUp` the kit's reference-transaction hook and the checkers it runs, after the
+// project's commits are made.
+function installBranchHook({ root, container }) {
+  for (const file of ['check-branch-commits.mjs', 'check-commit-message.mjs']) {
+    copyFileSync(join(kitContainer, file), join(container, file));
+  }
+  const hook = join(root, '.git', 'hooks', 'reference-transaction');
+  mkdirSync(dirname(hook), { recursive: true });
+  copyFileSync(join(kitContainer, 'hooks', 'reference-transaction'), hook);
+  chmodSync(hook, 0o755);
+}
+
+// R8, R10
+test('a refused bring-back to a branch that is not checked out leaves it, and says to make the commits again', (t) => {
+  const host = setUp(t);
+  const { run, git, agent } = host;
+  installBranchHook(host);
+  const before = git('rev-parse', branch);
+  agent(commitWithTrailer);
+
+  const result = run([branch, 'echo', 'hi']);
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(git('rev-parse', branch), before);
+  assert.equal(subjectOf(git, sandboxRef), 'work');
+  assert.match(result.stderr, new RegExp(`^    line 3: ${TRAILER}$`, 'm'));
+  assert.match(result.stderr, new RegExp(`^${branch} was not moved\\. Make these commits again`, 'm'));
+  assert.ok(result.stderr.includes(`are at sandbox/${branch}.`), result.stderr);
+  assert.ok(result.stderr.includes(MADE_AGAIN), result.stderr);
+  assert.doesNotMatch(result.stderr, /git merge|cannot be fast-forwarded/);
+});
+
+// R8, R10: the developer's changes include a staged file that is the same as one the run adds, which a merge takes, and
+// git's own autostash, when configured, would leave them out of the work tree.
+for (const autostash of [false, true]) {
+  test(
+    `a refused bring-back to a checked-out branch puts its work tree and index back, merge.autoStash ${autostash}`,
+    (testContext) => {
+      const host = setUp(testContext);
+      const { root, run, git, agent } = host;
+      git('checkout', '--quiet', branch);
+      installBranchHook(host);
+      git('config', 'merge.autoStash', String(autostash));
+      writeFileSync(join(root, 'unit.md'), 'staged\n');
+      writeFileSync(join(root, 'same.txt'), 'same\n');
+      git('add', 'unit.md', 'same.txt');
+      writeFileSync(join(root, '.gitignore'), 'node_modules\n.reviews\n.env\nunstaged\n');
+      const before = git('rev-parse', branch);
+      const state = () => [git('diff'), git('diff', '--cached'), git('status', '--porcelain')];
+      const changes = state();
+      agent(`echo same > same.txt\ngit add same.txt\n${commitWithTrailer}`);
+
+      const result = run([branch, 'echo', 'hi']);
+
+      assert.equal(result.status, 0, result.stderr);
+      assert.equal(git('rev-parse', branch), before);
+      assert.equal(existsSync(join(root, 'work.txt')), false);
+      assert.deepEqual(state(), changes);
+      assert.ok(result.stderr.includes(MADE_AGAIN), result.stderr);
+    },
+  );
+}
+
+// R7, R8
+test('a bring-back the hook cannot check says that the commits wait, and are merged once it is mended', (t) => {
+  const host = setUp(t);
+  const { container, run, git, agent } = host;
+  installBranchHook(host);
+  rmSync(join(container, 'check-branch-commits.mjs'));
+  const before = git('rev-parse', branch);
+  agent(commitWork);
+
+  const result = run([branch, 'echo', 'hi']);
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(git('rev-parse', branch), before);
+  assert.equal(subjectOf(git, sandboxRef), 'work');
+  assert.match(result.stderr, /^reference-transaction: the commit message checker is not at /m);
+  assert.ok(
+    result.stderr.includes(
+      `the commits of this run wait at sandbox/${branch}.\nMerge them, with ${branch} checked out by ` +
+        `'git merge sandbox/${branch}', once what the hook names is mended.`,
+    ),
+    result.stderr,
+  );
+});
+
+// R5, R8
+test('a bring-back of commits without a forbidden trailer passes the hook', (testContext) => {
+  const host = setUp(testContext);
+  const { run, git, agent } = host;
+  installBranchHook(host);
+  agent(commitWork);
+
+  const result = run([branch, 'echo', 'hi']);
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(subjectOf(git, branch), 'work');
+});
