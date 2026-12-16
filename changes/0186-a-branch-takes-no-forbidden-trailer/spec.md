@@ -50,8 +50,8 @@ which one in the middle holds it, and a rebase that replays one.
   `rebase`, `reset`, `branch`, `update-ref` and a `fetch` into a branch
 - R5: The hook refuses nothing else. It lets through a change that deletes a branch, one that changes a ref outside
   `refs/heads/`, as `HEAD` detached, a tag, a remote-tracking ref or the stash, and one that moves a branch only to
-  known commits. So a commit that a branch or a remote-tracking ref still reaches, as the seven of this repository that
-  `master` reaches, makes it refuse nothing
+  known commits. So a known commit, as each of the seven of this repository that `master` reaches, makes it refuse
+  nothing
 - R6: The hook's refusal names, for each commit it refuses, the branch, the commit's abbreviated id and subject, and
   each offending line with its number in the message. It ends with:
 
