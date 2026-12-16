@@ -21,5 +21,12 @@ timestamp: 2026-12-16T15:12:34Z
   `.reviews/0187-the-full-suites-run-at-a-commit/spec-review-2026-12-16T155430Z-openai-gpt-6.3-astra.md`. Could not
   independently verify the reported run counts, edits between runs, waiting time or context use in the sessions for 0180
   and 0181.
+- 2026-12-16T17:02:03Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, settled the findings of the spec
+  review of `3651aa63` as the human decided, following the specifier's recommendation on each. F1: fixed, the context
+  gives about 3,300 tests in about 90 seconds, the count on `master`, and the rejected gate before each commit its 90
+  seconds to match. F2: fixed, "the full suites" rests on a run of the end-to-end tests alone not showing a failing unit
+  test before a commit, and that R1 does not forbid a commit after a failing run is recorded as a limitation. F3: fixed,
+  the decisions name as failing at their commit point only the tests a plan adds or changes for new or changed behavior.
+  R1 and R2 are unchanged. The spec grows from 907 to 952 words. The status stays `draft`
 
 ## Amendments
