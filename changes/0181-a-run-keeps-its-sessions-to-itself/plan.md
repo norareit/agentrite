@@ -219,6 +219,22 @@ The findings of the merged review of `ca6b1bef`. They change the Approach above 
 - [x] Correct `SANDBOX.md` where the fixes change it, and commit
 - [x] Run `npm test` and `npm run check-changes`
 
+## Tasks of the third review's findings
+
+The findings `S10`, `C14` and `C16` of the merged review of `41c0c575`. They change the Approach above where they differ
+from it:
+
+* The file that keeps what a variant was given is `variant-logins/<branch>`, with no extension, so that its name fits
+  whenever the name of the variant's home does (`S10`)
+* What a new database takes of its source is read before the database is made, so that a failure of the source names the
+  source (`C14`)
+
+- [ ] Add the tests of `S10`, `C14` and `C16`, and move the tests of the wrapper and the helper to the new name of the
+  state file, and commit
+- [ ] Fix `container/variant-home.mjs` and `container/sandbox.sh`, and commit
+- [ ] Correct `SANDBOX.md`, and commit
+- [ ] Run `npm test` and `npm run check-changes`
+
 ## Verification
 
 - [x] `npm test` passes in the sandbox, where the tests that need Docker are skipped
