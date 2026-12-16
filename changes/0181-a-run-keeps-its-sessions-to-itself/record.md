@@ -152,5 +152,12 @@ refreshed or resumed, so that no token of the human's was rotated.
   `.reviews/0181-a-run-keeps-its-sessions-to-itself/review-2026-12-16T133907Z-openai-gpt-6.3-astra.md`. Ran `npm test`:
   3306 passed, 40 skipped, 0 failed. The change check passed. Could not verify the Docker runs, image, Compose volume
   reuse, macOS behavior or live harness login, renewal and resume. Did not repeat the historical or stand-in runs.
+- 2026-12-16T13:47:38Z [Claude Code, anthropic/claude-fable-5-2] as the reviewer, reviewed the unit at
+  `f5b3dbb82b5f4339fe8d8dc114cbb860217e2444` for merging, as a full review. Returned `S1` to `S7`, `C1` and `C2`, and no
+  finding on plan fidelity. The findings are in
+  `.reviews/0181-a-run-keeps-its-sessions-to-itself/review-2026-12-16T134738Z-anthropic-claude-fable-5-2.md`. Ran
+  `npm test`, `npm run check-changes` and the suite of `98ab328f` in a copy outside the tree. Did not verify what needs
+  Docker, the end-to-end test of R8 and Compose's mount of the home volume among it, the behavior on macOS, or the
+  login, the renewal and the resume of any harness
 
 ## Amendments
