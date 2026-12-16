@@ -756,6 +756,7 @@ test('a file left beside a database that is gone is refused, naming it, and stay
 
   assert.equal(result.status, 1, result.stderr);
   assert.ok(result.stderr.includes(at('logs', `${DATABASE}-wal`)), result.stderr);
+  assert.ok(!result.stderr.includes(at('variant', DATABASE)), result.stderr);
   assert.equal(existsSync(at('logs', `${DATABASE}-wal`)), true);
   assert.equal(existsSync(at('logs', DATABASE)), false);
 });

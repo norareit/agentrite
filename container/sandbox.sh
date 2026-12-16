@@ -1456,6 +1456,16 @@ say_variant_paths() {
   echo "and /shared/logs is $logs.${variant_home:+ /variant is $variant_home.}" >&2
 }
 
+# Copies back, and says after what the script said what its paths are on the host, since it
+# names them also where it passes a variant over and exits 0. A failure's caller says it.
+copy_variants_back() {
+  local said result=0
+  said="$(variant_home_script copy-back 2>&1)" || result=$?
+  [ -z "$said" ] || printf '%s\n' "$said" >&2
+  [ "$result" -ne 0 ] || [ -z "$said" ] || say_variant_paths
+  return "$result"
+}
+
 refuse_variant_copy() {
   echo "sandbox.sh: the $1 of the variant's home failed, so the run was not started." >&2
   say_variant_paths
@@ -1524,7 +1534,7 @@ see_container_out() {
 # that has a variant, since a variant whose container outlived its run was not copied back
 # from. A variant's run is then given what the project has. A run that is of no variant
 # goes on without the copy. Before the clone is made, so that a refused start leaves none.
-if [ -d "$logs/variants" ] && ! variant_home_script copy-back; then
+if [ -d "$logs/variants" ] && ! copy_variants_back; then
   [ -z "$variant_home" ] || refuse_variant_copy copy-back
   echo "sandbox.sh: the logins of the variants were not copied back, and the next start tries again." >&2
   say_variant_paths
@@ -1612,7 +1622,7 @@ if [ "$running" -eq 2 ]; then
   exit "$status"
 fi
 
-if [ -n "$variant_home" ] && ! variant_home_script copy-back; then
+if [ -n "$variant_home" ] && ! copy_variants_back; then
   echo "sandbox.sh: the logins of the variant were not copied back, and its next start tries again." >&2
   say_variant_paths
   [ "$status" -ne 0 ] || status=1

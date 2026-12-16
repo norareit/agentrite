@@ -20,6 +20,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import {
   chmodSync,
   cpSync,
+  linkSync,
   lstatSync,
   mkdirSync,
   readFileSync,
@@ -72,10 +73,19 @@ const BUSY_MILLISECONDS = 10000;
 
 /**
  * What a variant was given of the project: the hash of each login file as the variant last had it of the project, the
- * keys of the login rows it had of the project, by `<path>:<table>`, and the settings.
+ * keys of the login rows it had of the project, by `<path>:<table>`, the settings, and the login files it wrote to the
+ * project whose account is still to follow.
  *
- * @typedef {{ logins: Record<string, string>, rows: Record<string, string[]>, settings: string[] }} State
+ * @typedef {{
+ *   logins: Record<string, string>,
+ *   rows: Record<string, string[]>,
+ *   settings: string[],
+ *   accountsAwaited: string[],
+ * }} State
  */
+
+/** @returns {State} */
+const emptyState = () => ({ logins: {}, rows: {}, settings: [], accountsAwaited: [] });
 
 /**
  * The arguments after the command, or undefined when they are not of the form of the usage.
@@ -138,9 +148,9 @@ function projectRootOf(given, path) {
   return logged ? given.logs : given.home;
 }
 
-// A name beside `path` for what is made before it takes the place of `path`. Each helper is process 1 of its
-// container, so the name is told apart by chance.
-const madeBeside = (path) => `${path}.variant-home-${randomUUID()}`;
+// A name beside `path` for what is made before it takes the place of `path`, a short one of its own, since the name of
+// `path` may be as long as a name may be. Each helper is process 1 of its container, so it is told apart by chance.
+const madeBeside = (path) => join(dirname(path), `.variant-home-${randomUUID()}`);
 
 const hashOf = (content) => createHash('sha256').update(content).digest('hex');
 
@@ -204,7 +214,7 @@ const stateFile = (path) => [dirname(dirname(path)), join(basename(dirname(path)
  */
 function readState(path) {
   const kept = readJsonBelow(...stateFile(path));
-  return kept && { logins: {}, rows: {}, settings: [], ...kept.value };
+  return kept && { ...emptyState(), ...kept.value };
 }
 
 /**
@@ -323,15 +333,42 @@ function withDatabase(path, options, use) {
     database = new DatabaseSync(path, { enableForeignKeyConstraints: false, timeout: BUSY_MILLISECONDS, ...options });
     return use(database);
   } catch (error) {
-    throw new Error(`the database ${path} failed: ${error.message}`);
+    if (error instanceof DatabaseFailure) throw error;
+    throw new DatabaseFailure(`the database ${path} failed: ${error.message}`);
   } finally {
     database?.close();
+  }
+}
+
+// A failure that names its database, or its file, so that one around it does not name another.
+class DatabaseFailure extends Error {}
+
+// SQLite would read into a new database what is left beside the place of one that is gone. The files are looked for
+// before the database, which a run that makes one makes first.
+function refuseLeftOfADatabase(path) {
+  const left = BESIDE_A_DATABASE.map((suffix) => `${path}${suffix}`).find((file) =>
+    lstatSync(file, { throwIfNoEntry: false }),
+  );
+  if (left && !lstatSync(path, { throwIfNoEntry: false })) {
+    throw new DatabaseFailure(`${left} is left of a database that is gone. Remove it and start again.`);
+  }
+}
+
+// Puts `made` at `path` unless something is there, which a rename would replace.
+function publishUnlessThere(made, path) {
+  try {
+    linkSync(made, path);
+  } catch (error) {
+    if (error.code !== 'EEXIST') throw new DatabaseFailure(`the database ${path} could not be made: ${error.message}`);
+  } finally {
+    rmSync(made);
   }
 }
 
 // Makes at `path` a database with the tables and indexes of `source`, its migrations and no other row, which its owner
 // alone reads, since it is to hold a login. A database that another run made meanwhile stays.
 function makeDatabaseLike(source, path) {
+  refuseLeftOfADatabase(path);
   const made = madeBeside(path);
   mkdirSync(dirname(path), { recursive: true });
   withDatabase(made, {}, (database) => {
@@ -346,12 +383,7 @@ function makeDatabaseLike(source, path) {
     for (const { sql } of schema) database.prepare(String(sql)).run();
     if (hasTable(source, MIGRATIONS)) replaceRows(source, database, MIGRATIONS);
   });
-  if (lstatSync(path, { throwIfNoEntry: false })) {
-    rmSync(made);
-    return;
-  }
-  for (const suffix of BESIDE_A_DATABASE) rmSync(`${path}${suffix}`, { force: true });
-  renameSync(made, path);
+  publishUnlessThere(made, path);
 }
 
 // Refuses a link, and anything else that is no regular file, at the database at `path` below `root` or at a file
@@ -481,7 +513,7 @@ function copyDatabaseLoginBack(given, variant, state, entry) {
  * @param {Arguments} given
  */
 function copyIn(given) {
-  const state = readState(given.state) ?? { logins: {}, rows: {}, settings: [] };
+  const state = readState(given.state) ?? emptyState();
   keepingState(given.state, state, () => {
     for (const path of given.login) copyLoginIn(given, state, path);
     for (const path of given.settings) copySettingsIn(given, state, path);
@@ -489,34 +521,49 @@ function copyIn(given) {
   });
 }
 
-// The keys that say whose the login of `login` is, from the variant's file to the project's.
-function copyLoginStateBack(given, variant, login) {
+// Copies the keys that say whose the login of `login` is, from the variant's file to the project's, and tells whether
+// none is left to copy later. The first key is the account, which a login that is under way has not written yet.
+function copyAccountBack(given, variant, login) {
+  let complete = true;
   for (const entry of given['login-state']) {
     const [of, path, keys] = entry.split(':');
     if (of !== login) continue;
     const root = projectRootOf(given, path);
     const made = readJsonOrSay(variant, path);
     const kept = readJsonOrSay(root, path);
-    if (!made?.value || (kept && !kept.value)) continue;
-    const carried = keys.split(',').filter((key) => Object.hasOwn(made.value, key));
+    const names = keys.split(',');
+    if (!made?.value || !Object.hasOwn(made.value, names[0]) || (kept && !kept.value)) {
+      complete = false;
+      continue;
+    }
+    const carried = names.filter((key) => Object.hasOwn(made.value, key));
     const value = { ...kept?.value, ...Object.fromEntries(carried.map((key) => [key, made.value[key]])) };
     writeWhole(join(root, path), `${JSON.stringify(value, null, 2)}\n`, kept?.mode ?? 0o600);
   }
+  return complete;
 }
 
-// Writes a login file that the variant made or changed to the project, unless the project's changed later.
+// Writes a login file that the variant made or changed to the project, unless the project's changed later. Its account
+// follows, also on a later copy back, while the project's login is still the one written.
 function copyLoginBack(given, variant, state, path) {
   const login = readFileBelow(variant, path);
-  if (!login || hashOf(login.content) === state.logins[path]) return;
+  if (!login) return;
+  const hash = hashOf(login.content);
   const root = projectRootOf(given, path);
   const kept = readFileBelow(root, path);
-  const keptHash = kept && hashOf(kept.content);
-  const superseded = kept && keptHash !== state.logins[path] && kept.mtime >= login.mtime;
-  if (!superseded && keptHash !== hashOf(login.content)) {
-    writeWhole(join(root, path), login.content, login.mode, login);
-    copyLoginStateBack(given, variant, path);
+  let keptHash = kept && hashOf(kept.content);
+  if (hash !== state.logins[path]) {
+    const superseded = kept && keptHash !== state.logins[path] && kept.mtime >= login.mtime;
+    if (!superseded && keptHash !== hash) {
+      writeWhole(join(root, path), login.content, login.mode, login);
+      keptHash = hash;
+      state.accountsAwaited = [...new Set([...state.accountsAwaited, path])];
+    }
+    state.logins[path] = hash;
   }
-  state.logins[path] = hashOf(login.content);
+  if (keptHash === hash && state.accountsAwaited.includes(path) && copyAccountBack(given, variant, path)) {
+    state.accountsAwaited = state.accountsAwaited.filter((other) => other !== path);
+  }
 }
 
 // Takes the logins of the variant `name`, when a copy-in kept what it was given.
