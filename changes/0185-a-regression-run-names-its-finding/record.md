@@ -32,5 +32,8 @@ timestamp: 2026-12-16T13:16:11Z
 - 2026-12-16T14:39:00Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, recorded that the human accepts the
   choices the first entry named as undecided: the opening words `regression run of`, the entry with `none`, the rule in
   the role file rather than in `process.md`, and the kind `feature`. The status stays `draft`
+- 2026-12-16T14:40:09Z [OpenCode, openai/gpt-6.3-astra] as the spec-reviewer, reviewed `spec.md` and `record.md` at
+  `9c668899` as a delta from `43d67bfe`. Checked `F1` through `F4`. Returned `F5`. The findings are in
+  `.reviews/0185-a-regression-run-names-its-finding/spec-review-2026-12-16T143946Z-openai-gpt-6.3-astra.md`
 
 ## Amendments
