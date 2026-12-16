@@ -1,0 +1,29 @@
+---
+kind: task
+status: draft
+timestamp: 2026-12-16T23:39:54Z
+---
+
+# 0191 The advice to merge covers every ignored file
+
+Unit 0186 was set to `implemented` with two findings of its last review left open, `C15` and `C18` of the merged review
+of round 6. They are taken up here, on a default branch that holds 0186.
+
+Where the wrapper of the sandbox leaves the commits of a run at `sandbox/<branch>` because the branch is checked out
+with a change to a tracked file, its advice to merge them warns only of an ignored file that the commits add. Either
+merge it advises also removes an ignored file or directory where the commits add a path above or below it, as an ignored
+directory `cache/` where they add a file `cache`, and an ignored file `cache` where they add `cache/output`. The warning
+asks to move aside first any ignored file or directory that either merge would overwrite or remove, whatever its path,
+as "Getting the work back" of `SANDBOX.md` does for untracked files, and the test of the advice asserts the warning as
+it then reads.
+
+The test that a branch which already has commits of its own is advised a merge that need not fast-forward asserts the
+line that follows that condition, `'git merge sandbox/<branch>'.`, and not only the condition. It fails where that line
+is missing or names `--ff-only`.
+
+## Log
+
+- 2026-12-16T23:39:54Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, on `master`, drafted the task on the
+  request of the human to take up `C15` and `C18`, which 0186 left open. The status is `draft`
+
+## Amendments
