@@ -129,7 +129,7 @@ and the wrapper, which gets an entry in `CONTRACTS.md`, C35, and C16 adds the ne
 
 ### The hook
 
-- [ ] Add `tests/reference-transaction-hook.test.mjs`, built as `tests/commit-msg-hook.test.mjs` builds its
+- [x] Add `tests/reference-transaction-hook.test.mjs`, built as `tests/commit-msg-hook.test.mjs` builds its
   repository with `init` and the kit installed, the checker and `check-branch-commits.mjs` copied in, and the
   environment's git configuration left out, so that it runs in the sandbox as well. Cover, each asserting the branch
   is where it was after a refusal and the refusal of R6 is printed:
@@ -152,20 +152,20 @@ and the wrapper, which gets an entry in `CONTRACTS.md`, C35, and C16 adds the ne
       refused with the `node` refusal of R7 (R7, R10)
     - with no kit under `node_modules`: `git switch` works, and a commit is refused with the refusal of R7 that names
       the checker's path (R7)
-- [ ] In `tests/agentrite-hook.test.mjs`, test that `KIT_HOOKS` holds `reference-transaction` with its mark, and that
+- [x] In `tests/agentrite-hook.test.mjs`, test that `KIT_HOOKS` holds `reference-transaction` with its mark, and that
   the notice function of R11 gives the notice for `git version 2.27.0`, and none for `git version 2.28.0`,
   `git version 2.39.3 (Apple Git-145)` and a text it cannot parse (R3, R11)
-- [ ] In `tests/agentrite-init.test.mjs` and `tests/agentrite-refresh.test.mjs`, test that `init` writes
+- [x] In `tests/agentrite-init.test.mjs` and `tests/agentrite-refresh.test.mjs`, test that `init` writes
   `.git/hooks/reference-transaction` as the kit's file and executable, skips a file there, and that `refresh` writes,
   refreshes, finds up to date and leaves a hook of the project's own at that path with the foreign notice. Run both
   with a `git` on the `PATH` that answers `--version` with `git version 2.27.0` and passes every other call to the
   real git, and assert the notice of R11 and the exit status of 0; and with one that answers `git version 2.28.0`, and
   assert no such notice. Update the assertions of these files on the notice without a repository, which now names
   what the new hook leaves unchecked (R3, R11)
-- [ ] Where `tests/sandbox-commit-msg.test.mjs` runs git in the image, test there that a commit with a forbidden
+- [x] Where `tests/sandbox-commit-msg.test.mjs` runs git in the image, test there that a commit with a forbidden
   trailer and `--no-verify` is refused by the image's `reference-transaction` hook, and that a sandbox-only project
   makes it (R3)
-- [ ] Commit point 3
+- [x] Commit point 3
 - [ ] Add `container/hooks/reference-transaction` as the Approach gives it, with the comment lines below the mark
   that `templates/project/commit-msg` has: what it refuses, that `refresh` rewrites it while it holds the mark, and
   where "Git hooks" is. It reads all of stdin, acts on `prepared` alone, and refuses where it cannot run the check
@@ -258,7 +258,7 @@ and the wrapper, which gets an entry in `CONTRACTS.md`, C35, and C16 adds the ne
 - [x] 1 `feature-0186 Test the refusals of the trailers on a commit and on a branch`: the tests of the first two tasks
 - [x] 2 `feature-0186 Check the commits a branch would take`: `check-commit-message.mjs` and
   `check-branch-commits.mjs`
-- [ ] 3 `feature-0186 Test the reference-transaction hook`: the tests of the hook, of `KIT_HOOKS`, of `init` and
+- [x] 3 `feature-0186 Test the reference-transaction hook`: the tests of the hook, of `KIT_HOOKS`, of `init` and
   `refresh`, and of the image
 - [ ] 4 `feature-0186 Refuse a branch moved to a commit with a forbidden trailer`: the hook, `agentrite-hook.mjs`,
   `agentrite.mjs`, the Dockerfile and `compose.yml`

@@ -23,9 +23,16 @@ import { codexRefreshNotice } from '../scripts/harnesses/codex.mjs';
 import { agyRefreshNotice } from '../scripts/harnesses/agy.mjs';
 import { junieRefreshNotice } from '../scripts/harnesses/junie.mjs';
 import { opencodeKitStandardsNotice, opencodeRefreshNotice } from '../scripts/harnesses/opencode.mjs';
-import { foreignHookNotice, imageHooksNotice, KIT_HOOKS, noRepositoryNotice } from '../scripts/agentrite-hook.mjs';
+import {
+  foreignHookNotice,
+  imageHooksNotice,
+  KIT_HOOKS,
+  missingImageHookNotice,
+  noRepositoryNotice,
+  oldGitNotice,
+} from '../scripts/agentrite-hook.mjs';
 
-const [COMMIT_MSG, PRE_COMMIT_HOOK] = KIT_HOOKS;
+const [COMMIT_MSG, PRE_COMMIT_HOOK, REFERENCE_TRANSACTION] = KIT_HOOKS;
 const HOOK_MARK = COMMIT_MSG.mark;
 import { plannedFiles } from '../scripts/agentrite-harness.mjs';
 import { refreshedWrapper } from '../scripts/agentrite-roles.mjs';
@@ -34,6 +41,7 @@ import { writeExtension } from './extension-fixture.mjs';
 import { withoutGitEnvironmentConfiguration } from './git-environment.mjs';
 import { installKit, KIT_ROLES, KIT_SETTINGS, kitSettingsText } from './installed-kit.mjs';
 import { temporaryDirectory } from './temporary-directory.mjs';
+import { gitOfVersion } from './git-version.mjs';
 
 const CLAUDE_READERS = ['Claude Code'];
 
@@ -45,6 +53,7 @@ const SANDBOX_ONLY_EXEC = 'exec "$here/node_modules/agentrite/container/sandbox.
 const HOOK_TEMPLATE = readFileSync(new URL('../templates/project/commit-msg', import.meta.url), 'utf-8');
 const PRE_COMMIT_TEMPLATE = readFileSync(new URL('../templates/project/pre-commit', import.meta.url), 'utf-8');
 const PRE_COMMIT = '.git/hooks/pre-commit';
+const REFERENCE_HOOK = readFileSync(new URL('../container/hooks/reference-transaction', import.meta.url), 'utf-8');
 // The notice of R11 of unit 0078, which every project of the suite that is not a git repository gets.
 const NO_REPOSITORY = noRepositoryNotice('the project is not inside a git repository');
 
@@ -1471,6 +1480,10 @@ test('refresh writes no pre-commit hook in the image\'s hooks directory, and say
   assert.equal(result.status, 0, result.stderr);
   assert.equal(exists(join(IMAGE_HOOKS, 'pre-commit')), false);
   assert.ok(noticesOf(result).includes(imageHooksNotice(`${IMAGE_HOOKS}/pre-commit`)), result.stdout);
+  // Unit 0186, R3: an image of an earlier kit holds no reference-transaction hook, and none can be written there.
+  const path = `${IMAGE_HOOKS}/reference-transaction`;
+  const said = exists(path) ? `up to date ${path}` : missingImageHookNotice(path, REFERENCE_TRANSACTION);
+  assert.ok(result.stdout.includes(said) || result.stdout.includes(foreignHookNotice(path, REFERENCE_TRANSACTION)));
 });
 
 // R17
@@ -1976,5 +1989,55 @@ for (const processToo of [true, false]) {
 
     assert.equal(results[0].status, 0, results[0].stderr);
     assert.deepEqual(results[0], results[1]);
+  });
+}
+
+// Unit 0186: the reference-transaction hook.
+
+const TRANSACTION_HOOK = '.git/hooks/reference-transaction';
+
+// R3
+test('refresh writes the reference-transaction hook, refreshes a marked one and finds it up to date', (testContext) => {
+  const { base, refresh, read, write } = repositoryProject(testContext);
+
+  const written = refresh(['claude']);
+
+  assert.equal(written.status, 0, written.stderr);
+  assert.match(written.stdout, /^wrote \.git\/hooks\/reference-transaction$/m);
+  assert.equal(read(TRANSACTION_HOOK), REFERENCE_HOOK);
+  assert.ok(executable(join(base, TRANSACTION_HOOK)));
+  assert.match(refresh(['claude']).stdout, /^up to date \.git\/hooks\/reference-transaction$/m);
+
+  write(TRANSACTION_HOOK, `#!/bin/sh\n${REFERENCE_TRANSACTION.mark}\nexit 0\n`);
+  assert.match(refresh(['claude']).stdout, /^refreshed \.git\/hooks\/reference-transaction$/m);
+  assert.equal(read(TRANSACTION_HOOK), REFERENCE_HOOK);
+});
+
+// R3
+test('refresh leaves a reference-transaction hook of the project as it is, with the notice', (testContext) => {
+  const { refresh, read, write } = repositoryProject(testContext);
+  const own = '#!/bin/sh\nexit 0\n';
+  write(TRANSACTION_HOOK, own);
+
+  const result = refresh(['claude']);
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(read(TRANSACTION_HOOK), own);
+  assert.ok(noticesOf(result).includes(foreignHookNotice(TRANSACTION_HOOK, REFERENCE_TRANSACTION)), result.stdout);
+});
+
+// R11
+for (const [version, noticed] of [['2.27.0', true], ['2.28.0', false]]) {
+  test(`refresh with a git of ${version} ${noticed ? 'gives' : 'gives no'} notice of the hook`, (testContext) => {
+    const { base, write } = repositoryProject(testContext);
+    write('agentrite.json', kitSettingsText({ defaultBranch: 'master', harnesses: ['claude'], sandbox: true }));
+    const env = withoutGitEnvironmentConfiguration(gitOfVersion(testContext, version));
+    const run = () => spawnSync(process.execPath, [script, 'refresh'], { cwd: base, encoding: 'utf-8', env });
+
+    // The first run writes the hooks, and the second keeps them.
+    for (const result of [run(), run()]) {
+      assert.equal(result.status, 0, result.stderr);
+      assert.equal(result.stdout.includes(oldGitNotice('git version 2.27.0')), noticed, result.stdout);
+    }
   });
 }

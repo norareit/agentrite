@@ -15,6 +15,8 @@ const dockerfile = readFileSync(new URL('../container/Dockerfile', import.meta.u
 const wrapper = readFileSync(new URL('../container/sandbox.sh', import.meta.url), 'utf-8');
 const hookFile = fileURLToPath(new URL('../container/hooks/commit-msg', import.meta.url));
 const checkerFile = fileURLToPath(new URL('../container/check-commit-message.mjs', import.meta.url));
+const referenceHookFile = fileURLToPath(new URL('../container/hooks/reference-transaction', import.meta.url));
+const branchCheckerFile = fileURLToPath(new URL('../container/check-branch-commits.mjs', import.meta.url));
 const exitFile = fileURLToPath(new URL('../container/exit-after-output.mjs', import.meta.url));
 
 const dockerLacking = spawnSync('docker', ['info'], { stdio: 'ignore' }).status !== 0;
@@ -161,6 +163,45 @@ test('in a container, git commit with a trailer is refused and the same commit w
   assert.match(result.stderr, /so remove\nthese lines and make the commit again\. Do not skip this check, as with/);
 });
 
+// Unit 0186, R3
+test('the image holds the reference-transaction hook, executable, and the checker it runs', () => {
+  assert.equal(copiedTo('hooks/reference-transaction'), hooksDirectory);
+  assert.equal(copiedTo('check-branch-commits.mjs'), checkerDirectory);
+  assert.ok(executablePaths(lastStage()).includes(posix.join(hooksDirectory, 'reference-transaction')));
+  assert.notEqual(statSync(referenceHookFile).mode & 0o100, 0);
+});
+
+// Unit 0186, R3
+test('in a container, git commit --no-verify with a trailer is refused', { skip }, () => {
+  const image = /^FROM (\S+) AS base$/m.exec(dockerfile)?.[1];
+  assert.ok(image, 'the Dockerfile has a base stage');
+  const environment = [
+    ...['COUNT', 'KEY_0', 'VALUE_0', 'KEY_1'].map(
+      (name) => `GIT_CONFIG_${name}=${environmentEntry(`GIT_CONFIG_${name}`)}`,
+    ),
+    `GIT_CONFIG_VALUE_1=${wrapperHooksDirectories()[0]}`,
+  ].flatMap((entry) => ['--env', entry]);
+  const uid = `${process.getuid?.() ?? 1000}:${process.getgid?.() ?? 1000}`;
+  const volumes = [
+    [hookFile, posix.join(hooksDirectory, 'commit-msg')],
+    [referenceHookFile, posix.join(hooksDirectory, 'reference-transaction')],
+    [checkerFile, posix.join(checkerDirectory, 'check-commit-message.mjs')],
+    [branchCheckerFile, posix.join(checkerDirectory, 'check-branch-commits.mjs')],
+    [exitFile, posix.join(checkerDirectory, 'exit-after-output.mjs')],
+  ].flatMap(([from, to]) => ['--volume', `${from}:${to}:ro`]);
+  const script = commitScript.replace('commit --quiet -m', 'commit --quiet --no-verify -m');
+
+  const result = spawnSync(
+    'docker',
+    ['run', '--rm', '--user', uid, '--env', 'HOME=/tmp', ...environment, ...volumes, image, 'sh', '-c', script],
+    { encoding: 'utf-8' },
+  );
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.stdout, 'refused: yes\ncommits: 0\nmade: yes\ncommits: 1\n');
+  assert.match(result.stderr, /was not moved\. Make these commits again/);
+});
+
 // What a container of the base image runs for a sandbox-only project: a new repository with a commit-msg hook of its
 // own that fails, and a commit with a trailer the standards forbid.
 const sandboxOnlyCommitScript = `
@@ -171,7 +212,7 @@ printf '#!/bin/sh\\necho "the repository hook ran" >&2\\nexit 1\\n' > .git/hooks
 chmod +x .git/hooks/commit-msg
 echo one > one
 git add one
-git -c user.name=Agent -c user.email=agent@example.com commit --quiet -m 'Add one
+git -c user.name=Agent -c user.email=agent@example.com commit --quiet --no-verify -m 'Add one
 
 Co-Authored-By: Claude <noreply@anthropic.com>' && echo "made: yes"
 echo "commits: $(git rev-list --count --all)"

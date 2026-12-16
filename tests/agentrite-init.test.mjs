@@ -23,7 +23,13 @@ import { codex, codexInitNotice } from '../scripts/harnesses/codex.mjs';
 import { agy, agyInitNotice } from '../scripts/harnesses/agy.mjs';
 import { junie, junieInitNotice } from '../scripts/harnesses/junie.mjs';
 import { opencodeInitNotice, opencodeKitStandardsNotice, opencodeVerdict } from '../scripts/harnesses/opencode.mjs';
-import { imageHooksNotice, noRepositoryNotice } from '../scripts/agentrite-hook.mjs';
+import {
+  imageHooksNotice,
+  KIT_HOOKS,
+  missingImageHookNotice,
+  noRepositoryNotice,
+  oldGitNotice,
+} from '../scripts/agentrite-hook.mjs';
 import { plannedFiles } from '../scripts/agentrite-harness.mjs';
 import {
   AGENTS_SECTIONS,
@@ -40,6 +46,7 @@ import {
 import { withoutGitEnvironmentConfiguration } from './git-environment.mjs';
 import { installKit, KIT_ROLES, KIT_SETTINGS, kitSettingsText } from './installed-kit.mjs';
 import { temporaryDirectory } from './temporary-directory.mjs';
+import { gitOfVersion } from './git-version.mjs';
 
 const CLAUDE_READERS = ['Claude Code'];
 
@@ -71,6 +78,7 @@ const EXCEPTION = `!${KIT_CONTAINER}/**`;
 const HOOK_TEMPLATE = readFileSync(new URL('../templates/project/commit-msg', import.meta.url), 'utf-8');
 const PRE_COMMIT_TEMPLATE = readFileSync(new URL('../templates/project/pre-commit', import.meta.url), 'utf-8');
 // The notice of R11 of unit 0078, which every project of the suite that is not a git repository gets.
+const REFERENCE_HOOK = readFileSync(new URL('../container/hooks/reference-transaction', import.meta.url), 'utf-8');
 const NO_REPOSITORY = noRepositoryNotice('the project is not inside a git repository');
 
 function files(harnesses, overrides = {}) {
@@ -2189,6 +2197,10 @@ test('init writes no pre-commit hook in the image\'s hooks directory, and says w
   assert.equal(exists(join(IMAGE_HOOKS, 'pre-commit')), false);
   assert.match(result.stdout, new RegExp(`^skipped ${IMAGE_HOOKS}/commit-msg, which exists$`, 'm'));
   assert.ok(result.stdout.includes(imageHooksNotice(`${IMAGE_HOOKS}/pre-commit`)), result.stdout);
+  // Unit 0186, R3: an image of an earlier kit holds no reference-transaction hook, and none can be written there.
+  const path = `${IMAGE_HOOKS}/reference-transaction`;
+  const said = exists(path) ? `skipped ${path}, which exists` : missingImageHookNotice(path, KIT_HOOKS[2]);
+  assert.ok(result.stdout.includes(said), result.stdout);
 });
 
 // R17
@@ -2275,6 +2287,50 @@ test('init --no-sandbox writes the hook too', (testContext) => {
   assert.equal(read('.git/hooks/commit-msg'), HOOK_TEMPLATE);
   assert.match(result.stdout, /^wrote \.git\/hooks\/commit-msg$/m);
 });
+
+// Unit 0186: the reference-transaction hook.
+
+// R3
+test('init writes the reference-transaction hook, executable by the owner', (testContext) => {
+  const { base, run, read } = repositoryProject(testContext);
+
+  const result = run('init', 'claude');
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(read('.git/hooks/reference-transaction'), REFERENCE_HOOK);
+  assert.notEqual(statSync(join(base, '.git/hooks/reference-transaction')).mode & 0o100, 0);
+  assert.match(result.stdout, /^wrote \.git\/hooks\/reference-transaction$/m);
+});
+
+// R3
+test('init leaves a file already at the path of the reference-transaction hook as it is', (testContext) => {
+  const { base, run, read } = repositoryProject(testContext);
+  const own = '#!/bin/sh\necho ours\n';
+  mkdirSync(join(base, '.git/hooks'), { recursive: true });
+  writeFileSync(join(base, '.git/hooks/reference-transaction'), own);
+
+  const result = run('init', 'claude');
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(read('.git/hooks/reference-transaction'), own);
+  assert.match(result.stdout, /^skipped \.git\/hooks\/reference-transaction, which exists$/m);
+});
+
+// R11
+for (const [version, noticed] of [['2.27.0', true], ['2.28.0', false]]) {
+  test(`init with a git of ${version} ${noticed ? 'gives' : 'gives no'} notice of the hook`, (testContext) => {
+    const { base } = repositoryProject(testContext);
+
+    const result = spawnSync(process.execPath, [script, 'init', 'claude'], {
+      cwd: base,
+      encoding: 'utf-8',
+      env: withoutGitEnvironmentConfiguration(gitOfVersion(testContext, version)),
+    });
+
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(result.stdout.includes(oldGitNotice('git version 2.27.0')), noticed, result.stdout);
+  });
+}
 
 // Unit 0095: init --sandbox-only, for a project that uses the sandbox without the change process.
 

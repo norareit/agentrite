@@ -8,11 +8,13 @@ import {
   isImageHooksDirectory,
   isKitHook,
   KIT_HOOKS,
+  missingImageHookNotice,
   noRepositoryNotice,
+  oldGitNotice,
   printedHookPath,
 } from '../scripts/agentrite-hook.mjs';
 
-const [COMMIT_MSG, PRE_COMMIT] = KIT_HOOKS;
+const [COMMIT_MSG, PRE_COMMIT, REFERENCE_TRANSACTION] = KIT_HOOKS;
 const HOOK_MARK = COMMIT_MSG.mark;
 const template = readFileSync(new URL('../templates/project/commit-msg', import.meta.url), 'utf-8');
 const preCommitTemplate = readFileSync(new URL('../templates/project/pre-commit', import.meta.url), 'utf-8');
@@ -115,7 +117,45 @@ test('the notice of the image says that no pre-commit hook was written, why, and
   for (const line of notice.split('\n')) assert.ok(line.length <= 120, line);
 });
 
-// R17
-test('the kit holds a commit-msg hook in the image and no pre-commit hook', () => {
-  assert.deepEqual(KIT_HOOKS.map((hook) => [hook.name, hook.inImage]), [['commit-msg', true], ['pre-commit', false]]);
+// R17; unit 0186, R3
+test('the kit holds in the image its commit-msg and reference-transaction hooks, and no pre-commit hook', () => {
+  assert.deepEqual(
+    KIT_HOOKS.map((hook) => [hook.name, hook.inImage]),
+    [['commit-msg', true], ['pre-commit', false], ['reference-transaction', true]],
+  );
+});
+
+// Unit 0186, R3
+test('the reference-transaction hook holds its mark on its second line', () => {
+  assert.equal(REFERENCE_TRANSACTION.mark, '# agentrite: reference-transaction hook');
+  const text = readFileSync(new URL(`../${REFERENCE_TRANSACTION.template}`, import.meta.url), 'utf-8');
+  assert.equal(text.split('\n')[1], REFERENCE_TRANSACTION.mark);
+});
+
+// Unit 0186, R11
+test('a git before 2.28 gets a notice that it does not run the reference-transaction hook', () => {
+  for (const version of ['git version 2.27.0\n', 'git version 1.9.5\n']) {
+    const notice = oldGitNotice(version);
+    const text = notice.replaceAll('\n', ' ');
+    assert.match(text, /does not run the reference-transaction hook, so only the commit-msg hook checks the trailers/);
+    assert.match(text, /A git of 2\.28 or later runs it\. See "Git hooks" in node_modules\/agentrite\/SETUP\.md/);
+    for (const line of notice.split('\n')) assert.ok(line.length <= 120, line);
+  }
+});
+
+// Unit 0186, R11
+test('a git of 2.28 or later, or a version that cannot be read, gets no notice', () => {
+  for (const version of ['git version 2.28.0\n', 'git version 2.39.3 (Apple Git-145)\n', 'git version 3.0.0', 'what']) {
+    assert.equal(oldGitNotice(version), undefined, version);
+  }
+});
+
+// Unit 0186, R3
+test('the notice of a hook the image lacks names its path, what is then not checked, and what holds it', () => {
+  const notice = missingImageHookNotice('/usr/local/lib/agentrite/hooks/reference-transaction', REFERENCE_TRANSACTION);
+  const text = notice.replaceAll('\n', ' ');
+  assert.match(text, /^No reference-transaction hook was written at \/usr\/local\/lib\/agentrite\/hooks\//);
+  assert.match(text, /the sandbox image's, which cannot be written and holds none\./);
+  assert.match(text, /An image built from this version of the kit holds it\./);
+  for (const line of notice.split('\n')) assert.ok(line.length <= 120, line);
 });
