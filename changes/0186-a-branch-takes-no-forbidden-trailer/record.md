@@ -355,5 +355,13 @@ timestamp: 2026-12-16T14:37:18Z
   and `review-2026-12-16T231940Z-anthropic-claude-fable-5-2.md`. No source review was left out
 - 2026-12-16T23:21:45Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, accepted `C14`, `C15` and `C17` of
   the review of `dab6ba8f` by the definition of the orchestrator, and began their fixes
+- 2026-12-16T23:24:19Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, regression run of `C15` and `C17`:
+  at `f0c111b1`, without the fix, with its tests, `tests/sandbox-unit-run.test.mjs` failed in the four tests of a
+  checked-out branch with a change and in that of a diverged one
+- 2026-12-16T23:24:19Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, regression run of `C14`: none, it
+  is a finding of a document
+- 2026-12-16T23:24:19Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, verified the tree of commit point
+  23, `476747a5`: `npm test` ran 3452 tests, 3411 passed, none failed and 41 were skipped, those that need Docker among
+  them. The status stays `in-progress`
 
 ## Amendments
