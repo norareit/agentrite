@@ -329,6 +329,22 @@ assertions of C35 that commit point 13 had made fail, and commit point 13 added 
 - [x] Take `cp` and `rmdir`, which nothing of the wrapper runs now, out of `tests/wrapper-fixture.mjs`
 - [x] Commit point 17
 
+### The review findings accepted in round 5
+
+- [x] Add failing tests: a checked-out branch is not merged over a staged change where `git merge-base --is-ancestor`
+  fails, nor where the branches diverged; the line on ignored files in the advice; `git check-ref-format` asked once per
+  branch name (S15, C15, C16)
+- [x] Install the kit's hook in the four tests of a checked-out branch with a change (S16)
+- [x] Commit point 18
+- [ ] Look for a change to a tracked file before every merge into the checked-out branch (S15)
+- [ ] Say how to keep the manual merge from overwriting an ignored file (C15)
+- [ ] Ask `git check-ref-format` about each branch name once (C16)
+- [ ] Commit point 19
+- [ ] Correct what `SANDBOX.md` says of untracked files (C14). Name in the plan that commit point 16 also retitled the
+  test of a refused bring-back, whose apostrophe kept `tests/sandbox-unit-run.test.mjs` of commit point 15 from
+  loading (P4)
+- [ ] Commit point 20
+
 ## Verification
 
 - [x] At commit point 1, `node --test tests/check-branch-commits.test.mjs` fails for the missing module, and the tests
@@ -373,3 +389,6 @@ assertions of C35 that commit point 13 had made fail, and commit point 13 added 
 - [x] 16 `feature-0186 Merge into a checked-out branch with no change alone`: the code of round 4
 - [x] 17 `feature-0186 Correct the documents after the third review`: the documents, the plan and the two commands
   taken out of `tests/wrapper-fixture.mjs`
+- [x] 18 `feature-0186 Test the findings of the fourth review`: the tests of round 5
+- [ ] 19 `feature-0186 Look for changes before every merge`: the code of round 5
+- [ ] 20 `feature-0186 Correct the documents after the fourth review`: the documents and the plan

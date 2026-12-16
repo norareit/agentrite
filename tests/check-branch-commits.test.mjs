@@ -2,7 +2,8 @@
 // it reads, in a repository of the test.
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { join } from 'node:path';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { delimiter, join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { temporaryDirectory } from './temporary-directory.mjs';
@@ -37,7 +38,7 @@ function repository(testContext) {
   const short = (id) => git(['rev-parse', '--short', id]);
   const check = (input, args = []) =>
     spawnSync(process.execPath, [checker, ...args], { cwd: root, encoding: 'utf-8', env, input });
-  return { commit, short, check };
+  return { root, env, commit, short, check };
 }
 
 // Unit 0186, R4
@@ -152,6 +153,22 @@ for (const [what, record] of [
     assert.equal(result.stderr, `check-branch-commits: line 2 of standard input is not <branch> <commit>: ${line}\n`);
   });
 }
+
+// Unit 0186: a change of many commits starts git once for the name of their branch.
+test('git is asked about each branch name once', (testContext) => {
+  const { commit, check, root, env } = repository(testContext);
+  const calls = join(root, 'calls');
+  const real = execFileSync('sh', ['-c', 'command -v git'], { encoding: 'utf-8', env }).trim();
+  writeFileSync(join(root, 'git'), `#!/bin/sh\necho "$1" >> '${calls}'\nexec '${real}' "$@"\n`, { mode: 0o755 });
+  const lines = ['main', 'topic', 'main', 'topic'].map((branch) => `${branch} ${commit(`Add ${branch}\n`)}\n`);
+  env.PATH = `${root}${delimiter}${env.PATH}`;
+
+  const result = check(lines.join(''));
+
+  assert.equal(result.status, 0, result.stderr);
+  const asked = readFileSync(calls, 'utf-8').split('\n').filter((called) => called === 'check-ref-format');
+  assert.equal(asked.length, 2);
+});
 
 // Unit 0186, R4: the hook writes no line where it has no commit, and then starts no checker.
 test('one empty line is refused, and no input at all is taken', (testContext) => {

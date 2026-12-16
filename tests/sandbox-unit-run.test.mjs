@@ -3011,6 +3011,7 @@ for (const [change, stage] of [
       const host = setUp(testContext);
       const { root, run, git, agent } = host;
       git('checkout', '--quiet', branch);
+      installBranchHook(host);
       git('config', 'merge.autoStash', String(autostash));
       writeFileSync(join(root, 'unit.md'), 'mine\n');
       stage(git);
@@ -3033,6 +3034,7 @@ for (const [change, stage] of [
         ),
         result.stderr,
       );
+      assert.ok(result.stderr.includes("add '--no-overwrite-ignore'"), result.stderr);
     });
   }
 }
@@ -3059,6 +3061,44 @@ test('a checked-out branch is not merged into where git cannot tell whether it h
 
   assert.equal(git('rev-parse', branch), before, result.stderr);
   assert.ok(result.stderr.includes(`sandbox/${branch}`), result.stderr);
+});
+
+// R8, R10
+test('a staged change holds the merge back where git cannot tell how the branches are related', (testContext) => {
+  const host = setUp(testContext);
+  const { root, run, git, agent } = host;
+  git('checkout', '--quiet', branch);
+  installBranchHook(host);
+  writeFileSync(join(root, 'unit.md'), 'mine\n');
+  git('add', 'unit.md');
+  const before = git('rev-parse', branch);
+  failGit(host, 'merge-base --is-ancestor');
+  agent(commitWithTrailer);
+
+  const result = run([branch, 'echo', 'hi']);
+
+  assert.equal(git('rev-parse', branch), before, result.stderr);
+  assert.equal(git('show', ':unit.md'), 'mine');
+  assert.equal(readFileSync(join(root, 'unit.md'), 'utf-8'), 'mine\n');
+});
+
+// R8
+test('a diverged checked-out branch with a change is said to be merged once that is stashed', (testContext) => {
+  const host = setUp(testContext);
+  const { root, run, git, agent } = host;
+  git('checkout', '--quiet', branch);
+  agent(
+    `${commitWork}\n` +
+      `moved="$(git -C "${root}" commit-tree "${branch}^{tree}" -p ${branch} -m moved)"\n` +
+      `git -C "${root}" update-ref refs/heads/${branch} "$moved"\n` +
+      `echo mine > "${join(root, 'unit.md')}"`,
+  );
+
+  const result = run([branch, 'echo', 'hi']);
+
+  assert.equal(subjectOf(git, branch), 'moved', result.stderr);
+  assert.equal(readFileSync(join(root, 'unit.md'), 'utf-8'), 'mine\n');
+  assert.ok(result.stderr.includes('Once those changes are committed or stashed'), result.stderr);
 });
 
 // R8
