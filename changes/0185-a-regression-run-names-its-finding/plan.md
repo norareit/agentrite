@@ -83,7 +83,7 @@ that file in C6, C7 and C12 are brought to the lines of the commit that adds the
   to 60) to the lines those texts have after the new bullet, found by searching for their text (R4)
 - [x] `S1`: in `CONTRACTS.md`, have the form of C34 say that the labels are those of the last review of the run and are
   never written as a range (R4)
-- [x] `C1`: in `tests/contracts.test.mjs`, type the predicate of the example lookup as returning `boolean`
+- [x] `C1`: in `tests/contracts.test.mjs`, type the predicate of the example lookup as returning `boolean` (R2)
 - [x] `S2` and `S3`: in `roles/implementer.md`, have the bullet hold with or without a `plan.md`, and have the text of
   the entry, not the entry, open with the fixed words; then bring the line numbers of `CONTRACTS.md` along (R1, R2, R3)
 
