@@ -223,5 +223,14 @@ refreshed or resumed, so that no token of the human's was rotated.
   `.reviews/0181-a-run-keeps-its-sessions-to-itself/review-2026-12-16T143616Z-openai-gpt-6.2-sol.md`. Both suites passed
   with 40 tests skipped. Could not verify the Docker end-to-end test, volume reuse, startup on macOS, or live harness
   login, renewal and resume
+- 2026-12-16T14:45:42Z [Claude Code, anthropic/claude-fable-5-2] as the reviewer, reviewed the unit at
+  `ca6b1bef4feb42e04026cb2ebca8c7adb7b7969d` for merging as a delta review from
+  `f5b3dbb82b5f4339fe8d8dc114cbb860217e2444`. Returned `C6`, `C7` and `C8`. The findings are in
+  `.reviews/0181-a-run-keeps-its-sessions-to-itself/review-2026-12-16T144529Z-anthropic-claude-fable-5-2.md`. Ran
+  `npm test`: 3368 tests, 3328 passed, 0 failed, 40 skipped, and `npm run check-changes`, which exited 0. Ran the helper
+  with OpenCode 2.4.5 and made-up API keys, and on login files and settings in scratch directories. Could not verify the
+  end-to-end test of R8 and the removal of the home volume, which need Docker, the start of a variant on macOS, a login
+  of OpenCode by OAuth or of the tables `account` and `control_account`, that a renewal by OpenCode keeps its row's key,
+  and that the keys of `~/.claude.json` spare Claude Code the onboarding
 
 ## Amendments
