@@ -2980,36 +2980,105 @@ test('a refused bring-back to a branch not checked out leaves it and says to mak
   assert.doesNotMatch(result.stderr, /git merge|cannot be fast-forwarded/);
 });
 
-// R8, R10: the developer's changes include a staged file that is the same as one the run adds, which a merge takes, and
-// git's own autostash, when configured, would leave them out of the work tree.
-for (const autostash of [false, true]) {
-  test(
-    `a refused bring-back to a checked-out branch puts its work tree and index back, merge.autoStash ${autostash}`,
-    (testContext) => {
+// R8, R10
+test('a refused bring-back leaves a checked-out branch's index and files as its commit has them', (testContext) => {
+  const host = setUp(testContext);
+  const { root, run, git, agent } = host;
+  git('checkout', '--quiet', branch);
+  installBranchHook(host);
+  writeFileSync(join(root, 'mine.txt'), 'mine\n');
+  const before = git('rev-parse', branch);
+  const status = git('status', '--porcelain');
+  agent(`echo theirs >> unit.md\ngit add unit.md\n${commitWithTrailer}`);
+
+  const result = run([branch, 'echo', 'hi']);
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(git('rev-parse', branch), before);
+  assert.equal(existsSync(join(root, 'work.txt')), false);
+  assert.equal(git('status', '--porcelain'), status);
+  assert.equal(readFileSync(join(root, 'mine.txt'), 'utf-8'), 'mine\n');
+  assert.ok(result.stderr.includes(MADE_AGAIN), result.stderr);
+});
+
+// R8, R10: nothing is merged over a change, staged or not, whatever git would stash.
+for (const [change, stage] of [
+  ['a staged', (git) => git('add', 'unit.md')],
+  ['an unstaged', () => {}],
+]) {
+  for (const autostash of [false, true]) {
+    test(`a checked-out branch with ${change} change is not merged, merge.autoStash ${autostash}`, (testContext) => {
       const host = setUp(testContext);
       const { root, run, git, agent } = host;
       git('checkout', '--quiet', branch);
-      installBranchHook(host);
       git('config', 'merge.autoStash', String(autostash));
-      writeFileSync(join(root, 'unit.md'), 'staged\n');
-      writeFileSync(join(root, 'same.txt'), 'same\n');
-      git('add', 'unit.md', 'same.txt');
-      writeFileSync(join(root, '.gitignore'), 'node_modules\n.reviews\n.env\nunstaged\n');
+      writeFileSync(join(root, 'unit.md'), 'mine\n');
+      stage(git);
       const before = git('rev-parse', branch);
       const state = () => [git('diff'), git('diff', '--cached'), git('status', '--porcelain')];
       const changes = state();
-      agent(`echo same > same.txt\ngit add same.txt\n${commitWithTrailer}`);
+      agent(commitWork);
 
       const result = run([branch, 'echo', 'hi']);
 
       assert.equal(result.status, 0, result.stderr);
       assert.equal(git('rev-parse', branch), before);
-      assert.equal(existsSync(join(root, 'work.txt')), false);
+      assert.equal(subjectOf(git, sandboxRef), 'work');
       assert.deepEqual(state(), changes);
-      assert.ok(result.stderr.includes(MADE_AGAIN), result.stderr);
-    },
-  );
+      assert.equal(existsSync(join(root, 'work.txt')), false);
+      assert.ok(
+        result.stderr.includes(
+          `the commits of this run wait at sandbox/${branch}.\nOnce those changes are committed or stashed, merge ` +
+            `them with 'git merge --ff-only sandbox/${branch}'.`,
+        ),
+        result.stderr,
+      );
+    });
+  }
 }
+
+// Puts first on the wrapper's PATH a git that fails the calls whose arguments hold `failing`.
+function failGit({ bin }, failing) {
+  const real = realpathSync(join(bin, 'git'));
+  rmSync(join(bin, 'git'));
+  writeFileSync(join(bin, 'git'), `#!/bin/sh\ncase " $* " in *" ${failing} "*) exit 1 ;; esac\nexec '${real}' "$@"\n`, {
+    mode: 0o755,
+  });
+}
+
+// R8
+test('a checked-out branch is not merged into where git cannot tell whether it holds a change', (testContext) => {
+  const host = setUp(testContext);
+  const { run, git, agent } = host;
+  git('checkout', '--quiet', branch);
+  failGit(host, 'status --porcelain --untracked-files=no');
+  const before = git('rev-parse', branch);
+  agent(commitWork);
+
+  const result = run([branch, 'echo', 'hi']);
+
+  assert.equal(git('rev-parse', branch), before, result.stderr);
+  assert.ok(result.stderr.includes(`sandbox/${branch}`), result.stderr);
+});
+
+// R8
+test('where the files of a refused merge cannot be put back, the wrapper says how to', (testContext) => {
+  const host = setUp(testContext);
+  const { root, run, git, agent } = host;
+  git('checkout', '--quiet', branch);
+  installBranchHook(host);
+  const status = git('status', '--porcelain');
+  failGit(host, 'read-tree -m -u');
+  agent(commitWithTrailer);
+
+  const result = run([branch, 'echo', 'hi']);
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.ok(existsSync(join(root, 'work.txt')));
+  assert.match(result.stderr, /'git reset --hard' puts them back/);
+  git('reset', '--quiet', '--hard');
+  assert.equal(git('status', '--porcelain'), status);
+});
 
 // R7, R8
 test('a bring-back the hook cannot check says the commits wait, to be merged once it is mended', (testContext) => {
@@ -3046,46 +3115,6 @@ test('a bring-back of commits without a forbidden trailer passes the hook', (tes
 
   assert.equal(result.status, 0, result.stderr);
   assert.equal(subjectOf(git, branch), 'work');
-});
-
-// Unit 0186, R8: work-tree state that no tree of git holds is not touched by a refused bring-back.
-test('a refused bring-back leaves an unstaged deletion and a mode that git ignores as they are', (testContext) => {
-  const host = setUp(testContext);
-  const { root, run, git, agent } = host;
-  git('checkout', '--quiet', branch);
-  installBranchHook(host);
-  git('config', 'core.fileMode', 'false');
-  chmodSync(join(root, 'agentrite.json'), 0o755);
-  rmSync(join(root, 'unit.md'));
-  const before = git('rev-parse', branch);
-  agent(`echo changed >> unit.md\necho >> agentrite.json\ngit add unit.md agentrite.json\n${commitWithTrailer}`);
-
-  const result = run([branch, 'echo', 'hi']);
-
-  assert.equal(result.status, 0, result.stderr);
-  assert.equal(git('rev-parse', branch), before);
-  assert.equal(existsSync(join(root, 'unit.md')), false);
-  assert.equal(statSync(join(root, 'agentrite.json')).mode & 0o100, 0o100);
-  assert.ok(result.stderr.includes(MADE_AGAIN), result.stderr);
-});
-
-// R5, R8: where the hook lets the move through, the merge stashes what git is configured to stash.
-test('a bring-back the hook allows merges with the autostash git is configured for', (testContext) => {
-  const host = setUp(testContext);
-  const { root, run, git, agent } = host;
-  git('checkout', '--quiet', branch);
-  writeFileSync(join(root, 'unit.md'), 'one\ntwo\nthree\nfour\nfive\n');
-  git('commit', '--quiet', '--all', '--message', 'lines');
-  installBranchHook(host);
-  git('config', 'merge.autoStash', 'true');
-  writeFileSync(join(root, 'unit.md'), 'mine\ntwo\nthree\nfour\nfive\n');
-  agent("echo six >> unit.md\ngit commit --quiet --all --message work");
-
-  const result = run([branch, 'echo', 'hi']);
-
-  assert.equal(result.status, 0, result.stderr);
-  assert.equal(subjectOf(git, branch), 'work');
-  assert.equal(readFileSync(join(root, 'unit.md'), 'utf-8'), 'mine\ntwo\nthree\nfour\nfive\nsix\n');
 });
 
 // R7, R8: a check that starts and cannot run to its end is not a refusal of trailers.
@@ -3129,7 +3158,6 @@ test('a bring-back refused only during the merge leaves the work tree and index 
   installBranchHook(host);
   // As a launcher that takes its version from a file of the work tree.
   giveHookNode(host, `[ ! -f work.txt ] || exit 127\nexec '${process.execPath}' "$@"`);
-  writeFileSync(join(root, 'unit.md'), 'mine\n');
   const before = git('rev-parse', branch);
   const status = git('status', '--porcelain');
   agent(commitWork);
@@ -3140,33 +3168,10 @@ test('a bring-back refused only during the merge leaves the work tree and index 
   assert.equal(git('rev-parse', branch), before);
   assert.equal(existsSync(join(root, 'work.txt')), false);
   assert.equal(git('status', '--porcelain'), status);
-  assert.equal(readFileSync(join(root, 'unit.md'), 'utf-8'), 'mine\n');
   assert.ok(result.stderr.includes(`the commits of this run wait at sandbox/${branch}.`), result.stderr);
 });
 
-// Unit 0186, R8
-test('a refused bring-back keeps a change that the merge stashed', (testContext) => {
-  const host = setUp(testContext);
-  const { root, run, git, agent } = host;
-  git('checkout', '--quiet', branch);
-  installBranchHook(host);
-  git('config', 'merge.autoStash', 'true');
-  writeFileSync(join(root, 'unit.md'), 'mine\n');
-  const before = git('rev-parse', branch);
-  agent(`echo theirs >> unit.md\ngit add unit.md\n${commitWithTrailer}`);
-
-  const result = run([branch, 'echo', 'hi']);
-
-  assert.equal(result.status, 0, result.stderr);
-  assert.equal(git('rev-parse', branch), before);
-  assert.equal(readFileSync(join(root, 'unit.md'), 'utf-8'), 'mine\n');
-  assert.equal(git('diff', '--name-only'), 'unit.md');
-  assert.equal(git('diff', '--cached', '--name-only'), '');
-  assert.equal(existsSync(join(root, '.git', 'MERGE_AUTOSTASH')), false);
-  assert.ok(result.stderr.includes(MADE_AGAIN), result.stderr);
-});
-
-// Unit 0186, R8: what is put back is written through no link.
+// Unit 0186, R8: a link that the merge replaced is a link again, and nothing is written through it.
 test('a refused bring-back that replaced a link by a directory writes nothing through the link', (testContext) => {
   const host = setUp(testContext);
   const { home, root, run, git, agent } = host;

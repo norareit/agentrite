@@ -242,5 +242,10 @@ timestamp: 2026-12-16T14:37:18Z
   as getting past the checks, and the limitations say that the commit such a branch is made at may go unchecked, through
   a chain of symbolic refs or on a git before 2.46, for `S6` and `S13`. The spec is 2667 words, against 2279 that the
   human last accepted
+- 2026-12-16T22:43:53Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, as the definition of the
+  orchestrator accepts them, and not as a decision of the human, took up the findings of the merged review of
+  `731d57af`: `S11`, `S12`, `S13`, `P3`, `C1`, `C11`, `C12` and `C13` are accepted, `S11` and `S12` being settled by R8
+  as the specifier corrected it on the human's decisions. `S6` is settled by the same correction, which leaves its case
+  outside the usage, and nothing is proposed to be declined
 
 ## Amendments

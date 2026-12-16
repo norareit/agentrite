@@ -308,6 +308,24 @@ Changes of tests made with the commits of round 2 (P2): commit point 9 changed t
 malformed line expect from 3 to 1, and commit point 11 added two assertions of C35 to `tests/contracts.test.mjs` and
 one to `assertRefused` of `tests/reference-transaction-hook.test.mjs`.
 
+### The review findings accepted in round 4, and the corrected R8
+
+- [x] Add the tests of the corrected R8, R10 and the findings: in `tests/sandbox-unit-run.test.mjs`, a refused
+  bring-back to a checked-out branch with no change, a checked-out branch with a change not merged, a `git status` that
+  fails and files that cannot be put back (C11), in place of the tests that had changes put back; in
+  `tests/check-branch-commits.test.mjs`, names git takes for no branch (C1); drop the test of a symbolic branch made
+  with its target in one transaction, which the corrected `spec.md` leaves outside the usage
+- [x] Commit point 15
+- [ ] In `container/unit-clone.sh`, merge into a checked-out branch only when `git status` shows no change to a tracked
+  file, say so otherwise, and after a refusal set the index and tracked files back by `git read-tree`. Remove the
+  copying (R8, S11, S12)
+- [ ] In the hook, keep no line of the transaction and resolve no target the transaction proposes, since the corrected
+  `spec.md` leaves that outside the usage (C12)
+- [ ] In `check-branch-commits.mjs`, ask `git check-ref-format` about each branch (C1)
+- [ ] Commit point 16
+- [ ] Correct `SANDBOX.md`, `SETUP.md`, `COMMANDS.md` and this plan's Approach (C13, S13, P3)
+- [ ] Commit point 17
+
 ## Verification
 
 - [x] At commit point 1, `node --test tests/check-branch-commits.test.mjs` fails for the missing module, and the tests
@@ -325,6 +343,8 @@ one to `assertRefused` of `tests/reference-transaction-hook.test.mjs`.
 - [x] `npm run check-changes` passes after the last commit of round 2
 - [x] `npm test` passes on the tree of round 3
 - [x] `npm run check-changes` passes after the last commit of round 3
+- [ ] `npm test` passes on the tree of round 4
+- [ ] `npm run check-changes` passes after the last commit of round 4
 
 ## Commit Points
 
@@ -346,3 +366,6 @@ one to `assertRefused` of `tests/reference-transaction-hook.test.mjs`.
 - [x] 12 `feature-0186 Test the findings of the second review`: the tests of the findings
 - [x] 13 `feature-0186 Put a refused merge's files back and prove a refusal`: the code of the findings
 - [x] 14 `feature-0186 Correct the documents after the second review`: the documents and the plan
+- [x] 15 `feature-0186 Test a bring-back that merges into no changed work tree`: the tests of round 4
+- [ ] 16 `feature-0186 Merge into a checked-out branch with no change alone`: the code of round 4
+- [ ] 17 `feature-0186 Correct the documents after the third review`: the documents and the plan

@@ -78,7 +78,7 @@ function repository(testContext) {
     renameSync(`${hook}.away`, hook);
     return made;
   };
-  return { base, root, git, ok, id, write, commit, unhooked, env };
+  return { base, root, git, ok, id, write, commit, unhooked };
 }
 
 // Unit 0186, R6: the refusal names the branch, the commit and its line, and ends with the closing text.
@@ -299,21 +299,6 @@ test('a symbolic branch onto a tag of a commit with the trailer is refused', { s
 
   assertRefused(git(['symbolic-ref', 'refs/heads/copy', 'refs/tags/held']), 'copy');
   assert.notEqual(git(['rev-parse', '--verify', 'refs/heads/copy']).status, 0);
-});
-
-// Unit 0186, R4
-test('a symbolic branch made with its target in one transaction is refused', { skip: noSymrefs }, (testContext) => {
-  const { root, env, git, ok, commit } = repository(testContext);
-  ok(['switch', '--quiet', '--detach']);
-  const detached = commit('one', WITH_TRAILER);
-  ok(['switch', '--quiet', 'main']);
-  const commands = `create refs/tags/held ${detached}\nsymref-create refs/heads/copy refs/tags/held\n`;
-
-  const result = spawnSync('git', ['update-ref', '--stdin'], { cwd: root, encoding: 'utf-8', env, input: commands });
-
-  assertRefused(result, 'copy');
-  assert.notEqual(git(['rev-parse', '--verify', 'refs/heads/copy']).status, 0);
-  assert.notEqual(git(['rev-parse', '--verify', 'refs/tags/held']).status, 0);
 });
 
 // Unit 0186, R4, R5: what a local branch reaches is known, however the branch is stored.

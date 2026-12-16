@@ -134,6 +134,11 @@ for (const [what, record] of [
   ['no commit', () => 'main'],
   ['a tab in the branch', (commit) => `to\tpic ${commit}`],
   ['nothing on it', () => ''],
+  // Names git takes for no branch.
+  ...['topic//review', 'main..topic', 'topic.lock', '.topic', 'topic@{0}'].map((branch) => [
+    `the branch ${branch}`,
+    (commit) => `${branch} ${commit}`,
+  ]),
   ['a commit that is no object id', () => 'main HEAD'],
 ]) {
   test(`a line with ${what} is refused, named with its number on standard input`, (testContext) => {
