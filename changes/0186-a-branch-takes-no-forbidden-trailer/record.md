@@ -1,0 +1,22 @@
+---
+kind: feature
+status: draft
+timestamp: 2026-12-16T14:37:18Z
+---
+
+# 0186 A branch takes no commit with a forbidden trailer
+
+## Log
+
+- 2026-12-16T14:38:02Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, on `master`, wrote `spec.md` on the
+  human's request to keep a harness from committing a forbidden trailer past the `commit-msg` hook, after Junie did so
+  with `--no-verify` in 22 commits of three projects. Made it a feature. Read Junie's sessions of 2026-12-11 and
+  2026-12-12 and the prompt in its jar, "Git hooks" of `SETUP.md`, "Commit messages" and "Getting the work back" of
+  `SANDBOX.md`, C16 of `CONTRACTS.md`, the hooks of the image and the bring-back of the wrapper, and tried the hook in a
+  scratch repository. The human chose the rule in the standards, the refusal message and the `reference-transaction`
+  hook in one unit, commits on a remote-tracking ref as known history, and the host's hook in place of a check of its
+  own at the bring-back, and declined recording the commits elsewhere. The specifier's choices, which the human has not
+  decided: the wording of R1, R2 and R6, the refs under `refs/remotes/sandbox/` as not known, and the commands R4 names.
+  The status is `draft`
+
+## Amendments
