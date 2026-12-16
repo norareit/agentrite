@@ -33,5 +33,10 @@ does not count as the final run. The reviewer still runs the full suites indepen
   or `templates/` pins its text
 - 2026-12-16T23:46:09Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, began the work. The status is
   `in-progress`
+- 2026-12-16T23:47:58Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, replaced the last bullet of
+  "Testing" in `standards.md` by the rule of the record and committed it as `9c917519`.
+  `npx agentrite wrap standards.md` changed nothing. On the tree committed as `9c917519` for `standards.md`, `npm test`
+  reported 3452 tests, 3411 passed, 41 skipped and 0 failed, and on `9c917519` `npm run check-changes` passed. No test
+  was added, since the change adds no logic. The status stays `in-progress`
 
 ## Amendments
