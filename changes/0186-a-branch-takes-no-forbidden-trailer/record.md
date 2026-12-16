@@ -25,5 +25,9 @@ timestamp: 2026-12-16T14:37:18Z
 - 2026-12-16T18:01:41Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, on `master`, moved BTR2 into the
   requirements as R11 on the human's decision: `init` and `refresh` give a notice where git is older than 2.28. The
   status is `draft`
+- 2026-12-16T18:07:01Z [OpenCode, openai/gpt-6.3-astra] as the spec-reviewer, reviewed `spec.md` and `record.md` in full
+  at `4e342136e95e38023907d49d99630f8c7d203c15`. Findings F1, F2, F3, F4, F5 and F6 are in
+  `.reviews/0186-a-branch-takes-no-forbidden-trailer/spec-review-2026-12-16T180557Z-openai-gpt-6.3-astra.md`. Could not
+  verify that no Junie setting disables the trailer or that the hook was installed for each of the 22 commits.
 
 ## Amendments
