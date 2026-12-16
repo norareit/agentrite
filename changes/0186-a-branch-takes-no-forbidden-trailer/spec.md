@@ -82,8 +82,7 @@ which one in the middle holds it, and a rebase that replays one.
   notice that this git does not run the `reference-transaction` hook, so that only the `commit-msg` hook checks the
   trailers, and that a git of 2.28 or later runs it. The notice changes neither what else they write nor their exit
   status, as the other notices of "Git hooks" in `SETUP.md` change neither, and that section describes it. A test shows
-  the notice for a git that
-  gives a version before 2.28, and none for 2.28 (was BTR2)
+  the notice for a git that gives a version before 2.28, and none for 2.28 (was BTR2)
 
 ## Decisions
 
