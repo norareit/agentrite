@@ -959,7 +959,7 @@ A variant shares these with the project's other runs, each a path below the home
   later copy, while the project's login is still that one
 * A new login of OpenCode is added to the project's database, which is made when the project has none. A login that
   OpenCode renews in a variant stays in that variant, until its next start replaces it with the project's
-* `<data>/agentrite/<name>/variant-logins/<branch>.json` keeps what the variant was given of the project: a hash of
+* `<data>/agentrite/<name>/variant-logins/<branch>` keeps what the variant was given of the project: a hash of
   each login file, the keys of the rows of OpenCode's login, the settings, by which a change is told, and the login
   files whose account is still to follow
 * No cache is shared, and the home holds none of the files the image puts in a new home, such as `.bashrc`
@@ -973,7 +973,7 @@ finds the earlier one's. Two Compose projects of one project root share it, as t
 it, with no container of the variant running:
 
 ```sh
-rm -rf <data>/agentrite/<name>/variants/<branch> <data>/agentrite/<name>/variant-logins/<branch>.json
+rm -rf <data>/agentrite/<name>/variants/<branch> <data>/agentrite/<name>/variant-logins/<branch>
 ```
 
 A variant run by an earlier release of the kit left its sessions in the directories of the logs, where they stay.
