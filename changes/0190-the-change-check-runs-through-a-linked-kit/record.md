@@ -18,5 +18,8 @@ timestamp: 2026-12-16T23:39:37Z
   at `e870dd651c9514057adab2ed197bae7b1bd175da`. Finding F1 in
   `.reviews/0190-the-change-check-runs-through-a-linked-kit/spec-review-2026-12-16T234936Z-openai-gpt-6.3-astra.md`. I
   reproduced both link layouts but could not independently verify the original worktree session of the specifier of 0186
+- 2026-12-16T23:50:54Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, on `master`, accepted `F1` of the spec
+  review and corrected the context: the reviews of 0186 noted the change check from the second round on, not in every
+  round
 
 ## Amendments

@@ -2,13 +2,13 @@
 
 ## Context
 
-`npm run check-changes` runs `node node_modules/agentrite/scripts/check-changes.mjs`, which `process.md` has every
-agent run before it submits work. The reviews of unit 0186 found that the kit's checkers of commit messages skipped
-their whole work, and exited 0, when the kit is reached through a symbolic link, as `SETUP.md` allows for a kit linked
-into `node_modules`. Unit 0186 fixed its own checkers with a check of the entry point that follows links, and its
-reviewers noted in every round that the change check still holds the old one. On 2026-12-16 the specifier of 0186
-ran the change check in a git worktree whose `node_modules` was a symbolic link to the main checkout's, and was told
-it passed, when it had checked nothing.
+`npm run check-changes` runs `node node_modules/agentrite/scripts/check-changes.mjs`, which `process.md` has every agent
+run before it submits work. The reviews of unit 0186 found that the kit's checkers of commit messages skipped their
+whole work, and exited 0, when the kit is reached through a symbolic link, as `SETUP.md` allows for a kit linked into
+`node_modules`. Unit 0186 fixed its own checkers with a check of the entry point that follows links, and its reviewers
+noted in each round from the second on that the change check still holds the old one. On 2026-12-16 the specifier of
+0186 ran the change check in a git worktree whose `node_modules` was a symbolic link to the main checkout's, and was
+told it passed, when it had checked nothing.
 
 ## Observed behavior
 
