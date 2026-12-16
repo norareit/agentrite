@@ -198,5 +198,8 @@ timestamp: 2026-12-16T14:37:18Z
   sets out to get past the check, which the first Decision of `spec.md` leaves undefended. The hook cannot follow every
   such move either: at `prepared`, `git for-each-ref` of git 2.47 leaves out a symbolic branch whose target does not
   exist yet. `SETUP.md` says that the move is not checked
+- 2026-12-16T20:10:39Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, verified the work of round 3 in
+  the sandbox at 7a7a006e: `npm test` ran 3443 tests, 3402 passed, none failed and 41 were skipped, those that need
+  Docker among them. No macOS host, no git older than 2.31 and no image build was run. The status is `in-progress`
 
 ## Amendments

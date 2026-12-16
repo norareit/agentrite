@@ -323,8 +323,8 @@ one to `assertRefused` of `tests/reference-transaction-hook.test.mjs`.
 - [x] At commit point 8, the tests it adds for the findings fail
 - [x] `npm test` passes on the tree of round 2
 - [x] `npm run check-changes` passes after the last commit of round 2
-- [ ] `npm test` passes on the tree of round 3
-- [ ] `npm run check-changes` passes after the last commit of round 3
+- [x] `npm test` passes on the tree of round 3
+- [x] `npm run check-changes` passes after the last commit of round 3
 
 ## Commit Points
 
