@@ -203,5 +203,9 @@ timestamp: 2026-12-16T14:37:18Z
   Docker among them. No macOS host, no git older than 2.31 and no image build was run. The status is `in-progress`
 - 2026-12-16T22:14:49Z [human] decided the proposed decline of `S6`: declined, as to its third case, a symbolic branch
   that moves with the ref outside `refs/heads/` it names
+- 2026-12-16T22:15:04Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, corrected `spec.md` after the human
+  declined the third case of `S6` of the review of `6aee1be5`: the first Decision counts making a branch a symbolic ref
+  to a ref outside `refs/heads/` and moving that ref among what an agent does to get past the checks, and the
+  limitations say that such a branch moves unchecked. No requirement changed
 
 ## Amendments

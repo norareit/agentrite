@@ -94,11 +94,12 @@ which one in the middle holds it, and a rebase that replays one.
 - The usage: agents and developers commit in a project with the kit's process, on the host and in the sandbox. The
   unit defends against an agent that puts a forbidden trailer in a commit because its harness asks for one, and that
   skips the `commit-msg` hook by an option of git, and against a git command that makes a commit without running
-  `commit-msg`, as some steps of `cherry-pick`, `revert` and `rebase` do. It does not defend against an agent that
-  sets out to get past the checks: one that gives git a `core.hooksPath`, changes or removes a hook, or writes a ref's
-  file itself. In the sandbox, every commit a unit run brings back is checked by the host's hook, which nothing in the
-  container can change. A repository mounted with `--in-place` has its commits checked only by the image's hooks,
-  which `core.hooksPath` given in the container gets past
+  `commit-msg`, as some steps of `cherry-pick`, `revert` and `rebase` do. It does not defend against an agent that sets
+  out to get past the checks: one that gives git a `core.hooksPath`, changes or removes a hook, writes a ref's file
+  itself, or makes a branch a symbolic ref to a ref outside `refs/heads/` and then moves that ref. In the sandbox, every
+  commit a unit run brings back is checked by the host's hook, which nothing in the container can change. A repository
+  mounted with `--in-place` has its commits checked only by the image's hooks, which `core.hooksPath` given in the
+  container gets past
 - The rule of R1 and the sentences of R2 and R6 answer the reasoning the Junie model gave: that skipping a hook was an
   exception it was allowed to make, and that its harness's trailer outranked the standards. The refusal is the text a
   model reads at the moment it decides, so it says both
@@ -128,7 +129,9 @@ which one in the middle holds it, and a rebase that replays one.
   it. A refused `git merge` outside the bring-back leaves the merged files in the work tree and index as git left them,
   and whoever ran it sees the refusal. A `cherry-pick` or rebase of a commit that holds the trailer is refused, which is
   the rule. A commit that only a deleted branch reached is no longer known, and a branch made at it again, as from a
-  tag, is refused. The commits already made stay in the history
+  tag, is refused. A branch that is a symbolic ref to a ref outside `refs/heads/`, as a tag, moves unchecked when that
+  ref moves, since git gives the hook the change of that ref alone, as the human decided on the proposed decline of `S6`
+  of the review of `6aee1be5`. The commits already made stay in the history
 - The kind is a feature: the request is for checks the kit does not make, and nothing of the kit behaves other than it
   was specified to
 
