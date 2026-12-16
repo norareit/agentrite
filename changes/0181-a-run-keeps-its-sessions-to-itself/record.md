@@ -209,5 +209,7 @@ refreshed or resumed, so that no token of the human's was rotated.
 - 2026-12-16T14:15:29Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, concerns: a logout made in a
   variant does not reach the project. Where the project has no database of OpenCode, the one made for it takes its
   tables from the variant's. `R3` rests for OpenCode on a new login adding a row, as seen for API keys alone
+- 2026-12-16T14:30:19Z [human] decided the proposed decline of `S6`: declined
+- 2026-12-16T14:30:19Z [human] decided the proposed decline of `S8`: declined
 
 ## Amendments
