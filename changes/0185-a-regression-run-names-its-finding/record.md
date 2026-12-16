@@ -47,5 +47,7 @@ timestamp: 2026-12-16T13:16:11Z
   `CONTRACTS.md` to the moved lines. The status stays `approved`
 - 2026-12-16T17:09:01Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, began the work. The status is
   `in-progress`
+- 2026-12-16T17:09:26Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, added the bullet of the regression
+  run of a finding to `roles/implementer.md`. It adds 190 words by `wc -w`, its example entry among them
 
 ## Amendments

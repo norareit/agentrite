@@ -100,7 +100,7 @@ roles it binds, and which test guards it.
 * **Form**: an entry whose text opens with ``proposed to decline `<label>`: `` and then the reason
 * **Written by, relied on by**: written by the implementer, one for each finding it disagrees with. Read by `complete`,
   which refuses while a proposed decline has no decision of the human, and by the human, who decides it
-* **Stated at**: `roles/implementer.md` 66 to 73; `scripts/agentrite-log-forms.mjs` 24 and 118 and
+* **Stated at**: `roles/implementer.md` 80 to 87; `scripts/agentrite-log-forms.mjs` 24 and 118 and
   `scripts/agentrite-complete.mjs` 294 in the code
 * **Breaks**: a proposal in another form is not seen by `complete`, so that the unit is set to implemented with a
   finding that the human has not decided
@@ -114,7 +114,7 @@ roles it binds, and which test guards it.
 * **Written by, relied on by**: written by the human, or by an agent for the human's decision. Read by `complete`, which
   takes a proposed decline as decided by it and, for `to be fixed`, requires a review after it, by the implementer, who
   acts on it, and by the reviewer, who treats a declined finding as settled
-* **Stated at**: `roles/implementer.md` 77 to 90; `scripts/agentrite-log-forms.mjs` 25 and 127 and
+* **Stated at**: `roles/implementer.md` 91 to 104; `scripts/agentrite-log-forms.mjs` 25 and 127 and
   `scripts/agentrite-complete.mjs` 294 in the code
 * **Breaks**: a decision in another form leaves the proposed decline open to `complete`, and an agent entry that is not
   `[human]` is no decision
@@ -199,7 +199,7 @@ roles it binds, and which test guards it.
   nor its frontmatter
 * **Stated at**: `process.md` 147 to 167, `roles/reviewer.md` 111 to 113, `roles/review-merger.md` 56 to 61,
   `roles/spec-reviewer.md` 97 to 98 and `extra-roles/security-reviewer.md` 209 to 215 for the writers, and
-  `roles/implementer.md` 59 to 60, `roles/reviewer.md` 128 to 131, `roles/review-merger.md` 14 to 22 and `AGENTS.md` for
+  `roles/implementer.md` 73 to 74, `roles/reviewer.md` 128 to 131, `roles/review-merger.md` 14 to 22 and `AGENTS.md` for
   the readers, and `spec-review-stats.mjs` 365 to 371 for `reviewOf`, `container/unit-clone.sh` 189 for
   `own_directory_of_branch` and `scripts/agentrite-orchestrate.mjs` 757 for `ownDirectoryName` in the code
 * **Breaks**: a file named otherwise is not found, and one of another variant is taken for the run's
@@ -496,3 +496,17 @@ roles it binds, and which test guards it.
 * **Breaks**: the kit refuses the extension or starts its command otherwise than the extension expects
 * **Binds**: no role
 * **Guarded by**: `C33` of `tests/contracts.test.mjs`
+
+## C34 The implementer's regression run
+
+* **Form**: an entry whose text opens with ``regression run of `<label>`: ``, with one or more labels each in backticks
+  of its own, and then the commit the run used without the fix and what failed, or `none, ` and the reason when no test
+  can show the fix failing
+* **Written by, relied on by**: written by the implementer, one for each review finding it settles by a change to code,
+  or one for several whose tests one run shows failing. Read by the human, or a script of theirs, who counts the
+  findings a test proves
+* **Stated at**: `roles/implementer.md` 46 to 59. No code reads it
+* **Breaks**: a run logged in another form is not found by its opening words, so that its finding counts as one no test
+  proves, and a missing run cannot be told from one that cannot be made
+* **Binds**: the implementer
+* **Guarded by**: no test: no code reads or writes the entry

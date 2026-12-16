@@ -61,12 +61,12 @@ that file in C6, C7 and C12 are brought to the lines of the commit that adds the
   `proposedDecline` reads a label of, and the example of C7 the block whose first entry `declineDecision` reads. Keep
   the failure messages opening with `C6 of CONTRACTS.md` and `C7 of CONTRACTS.md`, and fail with such a message where
   no block is found. Run `node --test tests/contracts.test.mjs` and see it pass on the role file as it is (R2)
-- [ ] In `roles/implementer.md`, add the bullet the Approach describes, directly after the bullet that opens with "Show
+- [x] In `roles/implementer.md`, add the bullet the Approach describes, directly after the bullet that opens with "Show
   a regression test failing without the fix on a commit", with the example entry of R2 of the spec word for word in a
   fenced block marked `markdown`. Leave the existing bullets' text as it is (R1, R2, R3)
-- [ ] Count the words the bullet adds with `wc -w` and log the count in one line of `record.md`, so that the reviewer
+- [x] Count the words the bullet adds with `wc -w` and log the count in one line of `record.md`, so that the reviewer
   can judge the added text by the rule of `AGENTS.md` on the length of the kit's instructions (R1, R2, R3)
-- [ ] In `CONTRACTS.md`, add after C33 the entry `## C34 The implementer's regression run`, under the headings of the
+- [x] In `CONTRACTS.md`, add after C33 the entry `## C34 The implementer's regression run`, under the headings of the
   other entries (R4):
     - **Form**: an entry whose text opens with ``regression run of `<label>`: ``, with one or more labels each in
       backticks of its own, and then the commit the run used without the fix and what failed, or `none, ` and the
@@ -79,21 +79,21 @@ that file in C6, C7 and C12 are brought to the lines of the commit that adds the
       test proves, and a missing run cannot be told from one that cannot be made
     - **Binds**: the implementer
     - **Guarded by**: no test: no code reads or writes the entry
-- [ ] In `CONTRACTS.md`, bring the line numbers of `roles/implementer.md` in C6 (66 to 73), C7 (77 to 90) and C12 (59
+- [x] In `CONTRACTS.md`, bring the line numbers of `roles/implementer.md` in C6 (66 to 73), C7 (77 to 90) and C12 (59
   to 60) to the lines those texts have after the new bullet, found by searching for their text (R4)
 
 ## Verification
 
 - [x] `node --test tests/contracts.test.mjs` passes at the commit of the changed test, before the role file changes
-- [ ] The example entry in `roles/implementer.md` is that of R2 of the spec, word for word, checked by `grep -F` of
+- [x] The example entry in `roles/implementer.md` is that of R2 of the spec, word for word, checked by `grep -F` of
   its two lines
-- [ ] Each line number of `roles/implementer.md` that `CONTRACTS.md` gives in C6, C7, C12 and C34 is checked against
+- [x] Each line number of `roles/implementer.md` that `CONTRACTS.md` gives in C6, C7, C12 and C34 is checked against
   `cat -n roles/implementer.md`
-- [ ] `npx agentrite wrap` leaves the Markdown of each commit unchanged
+- [x] `npx agentrite wrap` leaves the Markdown of each commit unchanged
 - [ ] `npm test` and `npm run check-changes` pass on the final tree
 
 ## Commit Points
 
 - [x] `feature-0185` commit of the changed test of C6 and C7, which passes on the role file as it is
-- [ ] `feature-0185` commit of the bullet of `roles/implementer.md` and of the changes to `CONTRACTS.md`, with the log
+- [x] `feature-0185` commit of the bullet of `roles/implementer.md` and of the changes to `CONTRACTS.md`, with the log
   entry of the word count

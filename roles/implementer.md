@@ -43,6 +43,20 @@ description of the task in its record, and the record is where the work is accou
   point, or afterwards the commit before the fix, with the test and the files it needs taken from a commit for the
   run. Log in `record.md` the commits the run used and what it reported. A regression test never seen to fail proves
   nothing
+* Give a review finding you settle by a change to code, one you agree with or one the human decided to be fixed, a test
+  that fails without the fix and passes with it, seen to fail on a commit as above. A finding settled only in
+  documentation, `plan.md` or the record needs none. The run's entry opens with ``regression run of `<label>`: ``, then
+  names the commit the run used without the fix and what failed, as in this one:
+
+  ```markdown
+  - 2026-12-16T10:20:00Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, regression run of `S1` and
+    `C3`: at `1a2b3c4`, without the fix, `tests/clone.test.mjs` failed in 2 tests
+  ```
+
+  One entry may name several labels, each in backticks of its own and never as a range such as `` `S6` to `S8` ``, when
+  one run shows the tests of all of them failing. The labels are those of the last review of the run, as for a proposed
+  decline. Where no test can show the fix failing, as when the suite cannot reproduce the finding, the entry opens with
+  ``regression run of `<label>`: none, `` and then gives the reason
 * A test found to be needed during the work is welcome at any time, also for code of the unit written before it, and
   is no departure from that order. Add it to `plan.md` where there is one, and log it in one line of `record.md`
 * When necessary work is not in the plan, add it to `plan.md` before doing it and log the reason in `record.md`, so
