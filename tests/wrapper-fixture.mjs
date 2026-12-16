@@ -290,25 +290,33 @@ export const homeMount = (project = 'project-sandbox') => `--volume ${project}_a
 // Unit 0181. The directory of the variant `branch` under the log directory `logs`, and the flag that mounts it as the
 // agent's home.
 export const variantDirectory = (logs, branch) => join(logs, 'variants', branch.replaceAll('/', '~'));
-export const variantMount = (logs, branch) => `--volume ${variantDirectory(logs, branch)}:/home/agent `;
+export const variantMount = (logs, branch) =>
+  `--env SANDBOX_VARIANT_HOME=1 --volume ${variantDirectory(logs, branch)}:/home/agent `;
 
 // The call of Docker that runs the script of a variant's home with `command`, as a recorded call holds it after its
-// variables: in a container of `image` with no network and no capability, which mounts the home volume of `project`,
-// the log directory and the variant's directory alone, and is given what the harnesses named `names` share.
+// variables: in a container of `image` with no network and no capability, which mounts the home volume of `project` and
+// the log directory, and for `copy-in` the variant's directory, and is given what the harnesses named `names` share.
+// `branch` is the variant the run is of, and none for the `copy-back` of a run that is of no variant.
 export function variantHomeCall(command, { logs, branch, names, project = 'project-sandbox', image = 'image' }) {
   const shared = harnessesNamed(names).flatMap(({ sandbox }) => [
     ...sandbox.shared.logins.map((path) => `login=${path}`),
     ...sandbox.shared.settings.map((path) => `settings=${path}`),
     ...sandbox.shared.databaseLogins.map(({ path, tables }) => `database-login=${path}:${tables.join()}`),
+    ...sandbox.shared.loginState.map(({ login, path, keys }) => `login-state=${login}:${path}:${keys.join()}`),
   ]);
   const directories = logDirectoriesOf(names).map((directory) => `log-directory=${directory}`);
+  const key = branch?.replaceAll('/', '~');
+  const copyIn = command === 'copy-in';
+  const roots = copyIn
+    ? ['variant=/variant', `state=/shared/logs/variant-logins/${key}.json`]
+    : ['variants=/shared/logs/variants', 'states=/shared/logs/variant-logins', ...(key ? [`own=${key}`] : [])];
   return (
     'docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges:true ' +
     `--user ${process.getuid()}:${process.getgid()} --entrypoint /usr/local/bin/node ` +
-    `${homeMount(project)}--volume ${logs}:/shared/logs --volume ${variantDirectory(logs, branch)}:/variant ` +
+    `${homeMount(project)}--volume ${logs}:/shared/logs ` +
+    (copyIn ? `--volume ${variantDirectory(logs, branch)}:/variant ` : '') +
     `${image} /usr/local/lib/agentrite/variant-home.mjs ${command} home=/home/agent logs=/shared/logs ` +
-    `variant=/variant state=/shared/logs/variant-logins/${branch.replaceAll('/', '~')}.json ` +
-    [...directories, ...shared].join(' ')
+    [...roots, ...directories, ...shared].join(' ')
   );
 }
 
@@ -801,7 +809,7 @@ if [ "$1" = "run" ]; then
   previous=""
   for argument in "$@"; do
     if [ "$argument" = /usr/local/lib/agentrite/variant-home.mjs ]; then
-      unset 'arguments[-1]'
+      unset "arguments[\$((\${#arguments[@]} - 1))]"
       arguments+=(--volume "${variantHome}:$argument:ro" "${image}")
     fi
     arguments+=("$argument")
@@ -868,6 +876,8 @@ export function containerProject(testContext, prefix, name, harnesses = ['claude
   const image = /^FROM (\S+) AS base$/m.exec(dockerfile)?.[1];
   assert.ok(image, 'the Dockerfile has a base stage');
   const host = containerHost(base, [], image);
+  // A run that is not a variant's mounts the home volume of the project, which would stay behind.
+  testContext.after(() => spawnSync('docker', ['volume', 'rm', '-f', `${name}_agent-home`], { stdio: 'ignore' }));
   // The image holds the harnesses the project names and no other, so that no start has a build due.
   const versions = harnesses.map((harness) => [harness, hostVersions[harness] ?? manifestVersions[harness]]);
   writeFileSync(host.imageLabels, imageLabelsText(Object.fromEntries(versions)));

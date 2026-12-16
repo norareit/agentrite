@@ -23,7 +23,7 @@ import { temporaryDirectory } from './temporary-directory.mjs';
 // runs what follows `--` as the user running the suite. `setprivCalls` is what it recorded.
 //
 // `prepare`, when given, is called with the home after it is made and before the guard runs.
-function runGuard(testContext, agentUid, guard = 'check_home_owner', prepare = () => {}) {
+function runGuard(testContext, agentUid, guard = 'check_home_owner', prepare = () => {}, homeAndKind = []) {
   const base = temporaryDirectory(testContext, 'entrypoint-home-');
   const home = join(base, 'home');
   for (const directory of PARENTS) mkdirSync(join(home, directory), { recursive: true });
@@ -41,7 +41,9 @@ exec "$@"
   writeFileSync(script, `
     set -euo pipefail
     ${entrypointFunctions('die', 'home_volume_recovery', guard)}
-    ${guard} "${agentUid}" "${home}" ${guard === 'check_log_directory_owners' ? PARENTS.join(' ') : ''}
+    ${guard} "${agentUid}" ${homeAndKind.length > 0 ? homeAndKind.join(' ') : `"${home}"`} ${
+      guard === 'check_log_directory_owners' ? PARENTS.join(' ') : ''
+    }
   `);
   chmodSync(script, 0o755);
   prepare(home);
@@ -86,6 +88,31 @@ test('a home owned by another uid is refused, naming both uids and the recovery'
   assert.match(stderr, new RegExp(`${owner}, but the agent is uid ${agentUid}`));
   assert.match(stderr, /cannot write its home/);
   assert.match(stderr, /docker volume rm <project>_agent-home/);
+});
+
+// Docker Desktop shows the top of a bind mount, as a variant's home is, as root's while the agent writes it. `/` stands
+// for such a directory.
+test("a variant's home that shows as root's passes the guard, and a home volume of root's does not", { skip }, (
+  testContext,
+) => {
+  const variant = runGuard(testContext, '1000', 'check_home_owner', () => {}, ['/', '1']);
+  const volume = runGuard(testContext, '1000', 'check_home_owner', () => {}, ['/']);
+
+  assert.equal(variant.status, 0, variant.stderr);
+  assert.equal(volume.status, 1, volume.stderr);
+});
+
+test("a variant's home of another user is refused without advice to remove the home volume", { skip }, (
+  testContext,
+) => {
+  const other = String(process.getuid() + 1);
+  const result = runGuard(testContext, other, 'check_home_owner', () => {}, ['"$(mktemp -d)"', '1']);
+  const own = process.getuid() === 0;
+
+  assert.equal(result.status, own ? 0 : 1, result.stderr);
+  if (own) return;
+  assert.match(result.stderr, /variants\//);
+  assert.doesNotMatch(result.stderr, /docker volume rm/);
 });
 
 test('a home the agent owns passes the guard, including a new one it owns', { skip }, (testContext) => {

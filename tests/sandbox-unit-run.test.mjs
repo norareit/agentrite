@@ -2853,6 +2853,24 @@ for (const [commandStatus, status] of [
   );
 }
 
+// A variant whose container outlived its `run` leaves a login that only the next start can copy back.
+for (const args of [[branch, 'echo', 'hi'], ['--in-place', 'echo', 'hi']]) {
+  test(`${args[0]} copies the variants' logins back before it runs, where the project has a variant`, (testContext) => {
+    const host = setUp(testContext);
+    mkdirSync(variantDirectory(host.logs, variantBranch), { recursive: true });
+    writeFileSync(host.variantHomeFails, 'copy-back');
+
+    const result = host.run(args);
+
+    assert.equal(result.status, 0, result.stderr);
+    assert.match(result.stderr, /sandbox\.sh: the logins of the variants were not copied back/);
+    const call =
+      `AGENTRITE_CONTAINER=${kitPath} ` + variantHomeCall('copy-back', { logs: host.logs, names: PROJECT_HARNESSES });
+    assert.equal(host.dockerCalls()[0], call);
+    assert.ok(host.dockerCalls().some((made) => made.endsWith('sandbox echo hi')), result.stderr);
+  });
+}
+
 test("a variant's directory holds its log directories and the record of its logins is kept", (testContext) => {
   const host = setUp(testContext);
 

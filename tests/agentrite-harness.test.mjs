@@ -110,6 +110,27 @@ function isSharedPath(path) {
 }
 
 /**
+ * Whether `value` is a list of `LoginState`.
+ *
+ * @param {unknown} value
+ * @returns {boolean}
+ */
+function isLoginStates(value) {
+  return (
+    Array.isArray(value) &&
+    value.every(
+      (item) =>
+        Object.keys(item).sort().join() === 'keys,login,path' &&
+        isSharedPath(item.login) &&
+        isSharedPath(item.path) &&
+        Array.isArray(item.keys) &&
+        item.keys.length > 0 &&
+        item.keys.every((key) => /^[A-Za-z_]\w*$/.test(key)),
+    )
+  );
+}
+
+/**
  * True for a list of databases that hold a login: each exactly a `path` and the `tables` of the login, by names that
  * need no quoting.
  *
@@ -143,6 +164,7 @@ function isDatabaseLogins(value) {
 function kindOf(value, fields, expected) {
   if (expected === 'paths' && Array.isArray(value) && value.every(isSharedPath)) return 'paths';
   if (expected === 'database-logins' && isDatabaseLogins(value)) return 'database-logins';
+  if (expected === 'login-states' && isLoginStates(value)) return 'login-states';
   if (isInstall(value)) return 'install';
   if (typeof value === 'string') return 'string';
   if (typeof value === 'function') return 'function';
@@ -318,12 +340,14 @@ test('a harness without what it shares, or with a path in it that is no path bel
     'claude lacks sandbox.shared.logins',
     'claude lacks sandbox.shared.settings',
     'claude lacks sandbox.shared.databaseLogins',
+    'claude lacks sandbox.shared.loginState',
   ]);
   for (const path of ['/etc/passwd', '../other', 'a/../b', 'a//b', '', 'a b', 'a:b']) {
     for (const [member, shared] of [
       ['logins', { ...claude.sandbox.shared, logins: [path] }],
       ['settings', { ...claude.sandbox.shared, settings: [path] }],
       ['databaseLogins', { ...claude.sandbox.shared, databaseLogins: [{ path, tables: ['credential'] }] }],
+      ['loginState', { ...claude.sandbox.shared, loginState: [{ login: path, path: 'a', keys: ['b'] }] }],
     ]) {
       const faults = contractFaults({ ...claude, sandbox: { ...claude.sandbox, shared } }, HARNESS_CONTRACT);
       assert.equal(faults.length, 1, `${member} ${JSON.stringify(path)}`);
@@ -340,6 +364,13 @@ test('each harness shares its logins and its settings with a variant, and nothin
       logins: ['.claude/.credentials.json'],
       settings: ['.claude.json', '.claude/settings.json', '.claude/plugins', '.claude/skills'],
       databaseLogins: [],
+      loginState: [
+        {
+          login: '.claude/.credentials.json',
+          path: '.claude.json',
+          keys: ['oauthAccount', 'hasCompletedOnboarding', 'lastOnboardingVersion'],
+        },
+      ],
     },
     opencode: {
       logins: [],
@@ -350,9 +381,20 @@ test('each harness shares its logins and its settings with a variant, and nothin
           tables: ['credential', 'account', 'account_state', 'control_account'],
         },
       ],
+      loginState: [],
     },
-    codex: { logins: ['.codex/auth.json'], settings: ['.codex/config.toml', '.codex/skills'], databaseLogins: [] },
-    junie: { logins: ['.junie/secure_credentials.json'], settings: ['.junie/settings.json'], databaseLogins: [] },
+    codex: {
+      logins: ['.codex/auth.json'],
+      settings: ['.codex/config.toml', '.codex/skills'],
+      databaseLogins: [],
+      loginState: [],
+    },
+    junie: {
+      logins: ['.junie/secure_credentials.json'],
+      settings: ['.junie/settings.json'],
+      databaseLogins: [],
+      loginState: [],
+    },
     agy: {
       logins: ['.gemini/antigravity-cli/antigravity-oauth-token', '.config/antigravity/credential-user-scope'],
       settings: [
@@ -361,8 +403,9 @@ test('each harness shares its logins and its settings with a variant, and nothin
         '.gemini/config/mcp_config.json',
       ],
       databaseLogins: [],
+      loginState: [],
     },
-    copilot: { logins: [], settings: ['.copilot/config.json'], databaseLogins: [] },
+    copilot: { logins: [], settings: ['.copilot/config.json'], databaseLogins: [], loginState: [] },
   });
 });
 

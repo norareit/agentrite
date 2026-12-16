@@ -93,11 +93,12 @@ const EMPTY_HOME = (name) =>
 
 // Unit 0181: the lines of what a harness shares with a variant.
 function sharedLines({ sandbox }) {
-  const { logins, settings, databaseLogins } = sandbox.shared;
+  const { logins, settings, databaseLogins, loginState } = sandbox.shared;
   return [
     ...logins.map((path) => `shared\tlogin\t${path}`),
     ...settings.map((path) => `shared\tsettings\t${path}`),
     ...databaseLogins.map(({ path, tables }) => `shared\tdatabase-login\t${path}\t${tables.join()}`),
+    ...loginState.map(({ login, path, keys }) => `shared\tlogin-state\t${login}\t${path}\t${keys.join()}`),
   ];
 }
 
@@ -504,7 +505,7 @@ const FAKE_INSTALLER = {
     install: { from: 'installer', shape: '^[0-9]+\\.[0-9]+$', latest: FAKE_LATEST },
     versionArgument: 'FAKE_VERSION',
     logDirectories: [],
-    shared: { logins: [], settings: [], databaseLogins: [] },
+    shared: { logins: [], settings: [], databaseLogins: [], loginState: [] },
     hosts: [],
     updates: { environment: [], mounts: [] },
     bell: { environment: [], mounts: [] },

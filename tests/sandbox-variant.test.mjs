@@ -317,7 +317,15 @@ const OWN_DIRECTORIES = [
     '.copilot/session-state',
     '.local/share/opencode/storage',
     '.local/state/agentrite/.orchestrator-runs',
+    '.local/state/agentrite/.session-trace',
+    '.claude/file-history',
+    '.claude/backups',
+    '.codex/memories',
+    '.codex/shell_snapshots',
+    '.local/share/opencode/snapshot',
 ];
+// The files a run appends to, as the shell's and the harnesses' prompt histories, which it keeps under one name.
+const OWN_FILES = ['.bash_history', '.claude/history.jsonl', '.codex/history.jsonl'];
 // The shared paths that are directories, in which the stand-ins keep a file.
 const SHARED_DIRECTORIES = ['.claude/plugins', '.claude/skills', '.codex/skills', '.config/opencode'];
 
@@ -326,6 +334,7 @@ const sharedPaths = HARNESSES.flatMap(({ sandbox }) => [...sandbox.shared.logins
 );
 const [{ path: database, tables }] = HARNESSES.flatMap(({ sandbox }) => sandbox.shared.databaseLogins);
 const ownFiles = (label) => OWN_DIRECTORIES.map((directory) => join(directory, `note-${label}`)).sort();
+const ownLines = (label) => OWN_FILES.map(() => label);
 
 // A script of node that writes into the database of the logins a row of each login table and a session, both named
 // after the run, when the run is given `write`, and else reports the rows it finds.
@@ -334,8 +343,8 @@ const { DatabaseSync } = require('node:sqlite');
 const [label, write] = process.argv.slice(1);
 const database = new DatabaseSync('/home/agent/${database}');
 const tables = ${JSON.stringify([...tables, 'session'])};
-if (write === 'write') {
-  for (const table of tables) {
+if (write) {
+  for (const table of write === 'session' ? ['session'] : tables) {
     database.exec('CREATE TABLE IF NOT EXISTS ' + table + ' (name TEXT)');
     database.prepare('INSERT INTO ' + table + ' VALUES (?)').run(label);
   }
@@ -347,13 +356,19 @@ for (const table of tables) {
 }
 `;
 
+// The files of its own that a run writes.
+const writeOwn = `
+for directory in ${OWN_DIRECTORIES.join(' ')}; do mkdir -p "$directory"; echo "$1" > "$directory/note-$1"; done
+for file in ${OWN_FILES.join(' ')}; do mkdir -p "$(dirname "$file")"; echo "$1" >> "$file"; done
+`;
+
 // What the unit run does: writes every shared file and every login row, as a developer who logs in and changes the
 // settings there does, and files of its own.
 const unitScript = `
 set -e
 cd /home/agent
 for path in ${sharedPaths.join(' ')}; do mkdir -p "$(dirname "$path")"; echo "$path of $1" > "$path"; done
-for directory in ${OWN_DIRECTORIES.join(' ')}; do mkdir -p "$directory"; echo "$1" > "$directory/note-$1"; done
+${writeOwn}
 node -e "$DATABASE_SCRIPT" "$1" write > /dev/null
 `;
 
@@ -365,7 +380,9 @@ cd /home/agent
 for path in ${sharedPaths.join(' ')}; do cat "$path"; done > "/mnt/gate/shared-$1"
 node -e "$DATABASE_SCRIPT" "$1" > "/mnt/gate/rows-$1"
 find . -name 'note-*' | sed 's|^\\./||' | LC_ALL=C sort > "/mnt/gate/seen-$1"
-for directory in ${OWN_DIRECTORIES.join(' ')}; do mkdir -p "$directory"; echo "$1" > "$directory/note-$1"; done
+for file in ${OWN_FILES.join(' ')}; do [ ! -e "$file" ] || cat "$file"; done > "/mnt/gate/lines-$1"
+${writeOwn}
+node -e "$DATABASE_SCRIPT" "$1" session > /dev/null
 ${after}
 ${held ? 'touch "/mnt/gate/ready-$1"; while [ ! -e "/mnt/gate/release-$1" ]; do sleep 0.1; done' : ''}
 `;
@@ -399,45 +416,58 @@ test(
             assert.equal(result.status, 0, result.stderr);
         };
         const opus = [unitBranch, '--variant', 'opus'];
+        const second = [unitBranch, '--variant', 'gpt-6-1'];
         const report = (file) => readFileSync(join(host.gate, file), 'utf-8').split('\n').filter(Boolean);
         const sharedAs = (label) => sharedPaths.map((path) => `${path} of ${label}`);
-        const loginRows = [...tables.map((table) => `${table} unit`), 'session '];
+        // The login rows are the unit run's, and the sessions are those the variant itself wrote.
+        const rowsAs = (sessions) => [...tables.map((table) => `${table} unit`), `session ${sessions}`];
         const login = '.claude/.credentials.json';
+        const seesNothingOfItsOwnOrOthers = (label) => {
+            assert.deepEqual(report(`rows-${label}`), rowsAs(''));
+            assert.deepEqual(report(`seen-${label}`), []);
+            assert.deepEqual(report(`lines-${label}`), []);
+        };
+        const findsItsOwn = (label, when) => {
+            assert.deepEqual(report(`rows-${label}`), rowsAs(label), when);
+            assert.deepEqual(report(`seen-${label}`), ownFiles(label), when);
+            assert.deepEqual(report(`lines-${label}`), ownLines(label), when);
+        };
 
         await run([unitBranch], 'unit', unitScript);
-        // The untracked file keeps the clone of the first run of the variant.
-        await run(opus, 'opus', variantScript({ after: `: > /work/kept; echo "${login} of opus" > ${login}` }));
+        await run(opus, 'opus', variantScript({ after: `echo "${login} of opus" > ${login}` }));
         assert.deepEqual(report('shared-opus'), sharedAs('unit'));
-        assert.deepEqual(report('rows-opus'), loginRows);
-        assert.deepEqual(report('seen-opus'), []);
-        assert.ok(existsSync(host.clone(`${unitBranch}--opus`)), 'the clone of the variant is kept');
+        seesNothingOfItsOwnOrOthers('opus');
 
         const changed = sharedAs('unit').map((line) => (line === `${login} of unit` ? `${login} of opus` : line));
-        await run([unitBranch, '--variant', 'gpt-6-1'], 'gpt-6-1', variantScript());
+        // The untracked file keeps the clone of the first run of the second variant.
+        await run(second, 'gpt-6-1', variantScript({ after: ': > /work/kept' }));
         assert.deepEqual(report('shared-gpt-6-1'), changed, 'a login a variant changed holds for another');
-        assert.deepEqual(report('seen-gpt-6-1'), []);
+        seesNothingOfItsOwnOrOthers('gpt-6-1');
+        assert.ok(existsSync(host.clone(`${unitBranch}--gpt-6-1`)), 'the clone of the variant is kept');
         await run([unitBranch], 'later', variantScript());
         assert.deepEqual(report('shared-later'), changed, 'and for the unit run');
         assert.deepEqual(report('seen-later'), ownFiles('unit'));
 
-        await run(opus, 'opus', variantScript({ after: 'rm /work/kept' }));
-        assert.deepEqual(report('seen-opus'), ownFiles('opus'), 'with its clone kept');
-        assert.equal(existsSync(host.clone(`${unitBranch}--opus`)), false, 'the clone of the variant is gone');
+        await run(second, 'gpt-6-1', variantScript({ after: 'rm /work/kept' }));
+        findsItsOwn('gpt-6-1', 'with its clone kept');
+        assert.equal(existsSync(host.clone(`${unitBranch}--gpt-6-1`)), false, 'the clone of the variant is gone');
 
-        const held = host.start(opus, 'opus', withDatabaseScript(variantScript({ held: true })));
-        await host.wait('opus');
+        const held = host.start(second, 'gpt-6-1', withDatabaseScript(variantScript({ held: true })));
+        await host.wait('gpt-6-1');
         const connected = spawnSync(
             host.wrapper,
-            [host.root, '--connect', ...opus, 'cat', '/home/agent/.codex/sessions/note-opus'],
+            [host.root, '--connect', ...second, 'cat', '/home/agent/.codex/sessions/note-gpt-6-1'],
             { encoding: 'utf-8', env: host.environment },
         );
-        assert.equal(connected.stdout, 'opus\n', connected.stderr);
-        host.release('opus');
+        assert.equal(connected.stdout, 'gpt-6-1\n', connected.stderr);
+        host.release('gpt-6-1');
         assert.equal((await held).status, 0);
-        assert.deepEqual(report('seen-opus'), ownFiles('opus'), 'with its clone removed');
+        assert.deepEqual(report('seen-gpt-6-1'), ownFiles('gpt-6-1'), 'with its clone removed');
+        assert.deepEqual(report('rows-gpt-6-1'), rowsAs('gpt-6-1,gpt-6-1'), 'with its clone removed');
+        assert.deepEqual(report('lines-gpt-6-1'), [...ownLines('gpt-6-1'), ...ownLines('gpt-6-1')].sort());
 
         const logs = logDirectory(join(host.home, '.local', 'share'), host.root);
-        const inTheProjectLogs = join(logs, '.codex', 'sessions', 'note-opus');
+        const inTheProjectLogs = join(logs, '.codex', 'sessions', 'note-gpt-6-1');
         assert.equal(existsSync(inTheProjectLogs), false, "none of the variant's files is among the project's");
     },
 );

@@ -10,6 +10,7 @@ import {
   rmSync,
   statSync,
   symlinkSync,
+  utimesSync,
   writeFileSync,
 } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -23,7 +24,8 @@ import { temporaryDirectory } from './temporary-directory.mjs';
 const script = fileURLToPath(new URL('../container/variant-home.mjs', import.meta.url));
 
 const DATABASE = '.local/share/opencode/opencode.db';
-const LOGIN_TABLES = 'credential,account';
+const LOGIN_TABLES = 'credential,account,account_state';
+const KEY = 'task-0026-doc--opus';
 
 // What the wrapper gives the script of a project whose harnesses keep their logs in `.codex` and in OpenCode's data
 // directory.
@@ -36,40 +38,44 @@ const SHARED = [
   'settings=.claude/plugins',
   'settings=.codex/config.toml',
   `database-login=${DATABASE}:${LOGIN_TABLES}`,
+  'login-state=.claude/.credentials.json:.claude.json:oauthAccount,hasCompletedOnboarding',
 ];
 
-// A home volume, a project's log directory and a variant's directory, each empty, and the file of the hashes.
-// `home`, `logs` and `variant` write and read a file at a path relative to the directory of that name.
+// A home volume, a project's log directory and the directory of a variant in it, each empty, and the file that keeps
+// what the variant was given. `home`, `logs` and `variant` write and read a file at a path relative to the directory of
+// that name. `run` is of the variant named `KEY`: its copy-in, or the copy-back of every variant, as of its start.
 function setUp(testContext) {
   const base = temporaryDirectory(testContext, 'variant-home-');
-  const roots = { home: join(base, 'home'), logs: join(base, 'logs'), variant: join(base, 'variant') };
-  for (const root of Object.values(roots)) mkdirSync(root);
-  const state = join(base, 'state.json');
+  const variants = join(base, 'logs', 'variants');
+  const states = join(base, 'logs', 'variant-logins');
+  const roots = { home: join(base, 'home'), logs: join(base, 'logs'), variant: join(variants, KEY) };
+  for (const root of [...Object.values(roots), states]) mkdirSync(root, { recursive: true });
+  const state = join(states, `${KEY}.json`);
   const at = (root, path) => join(roots[root], path);
   const write = (root, path, text) => {
     mkdirSync(dirname(at(root, path)), { recursive: true });
     writeFileSync(at(root, path), text);
   };
   const read = (root, path) => readFileSync(at(root, path), 'utf-8');
-  const run = (command, shared = SHARED) =>
-    spawnSync(
-      process.execPath,
-      [
-        script,
-        command,
-        `home=${roots.home}`,
-        `logs=${roots.logs}`,
-        `variant=${roots.variant}`,
-        `state=${state}`,
-        ...shared,
-      ],
-      { encoding: 'utf-8' },
-    );
-  const succeed = (command, shared) => {
-    const result = run(command, shared);
-    assert.equal(result.status, 0, result.stderr);
+  const argumentsOf = (command, key) => {
+    const common = [command, `home=${roots.home}`, `logs=${roots.logs}`];
+    if (command !== 'copy-back') return [...common, `variant=${join(variants, key)}`, `state=${states}/${key}.json`];
+    return [...common, `variants=${variants}`, `states=${states}`, `own=${key}`];
   };
-  return { base, at, write, read, run, succeed };
+  const run = (command, shared = SHARED, { key = KEY, node = [] } = {}) =>
+    spawnSync(process.execPath, [...node, script, ...argumentsOf(command, key), ...shared], { encoding: 'utf-8' });
+  const succeed = (command, shared, options) => {
+    const result = run(command, shared, options);
+    assert.equal(result.status, 0, result.stderr);
+    return result;
+  };
+  return { base, at, write, read, run, succeed, variants, state };
+}
+
+// Sets the time of the last change of `path` to `seconds` after the start of 2030.
+function changedAt(path, seconds) {
+  const time = new Date(Date.UTC(2030, 0, 1) + seconds * 1000);
+  utimesSync(path, time, time);
 }
 
 test('copy-in takes a login and settings from the log directory under a log directory, and from the home otherwise', (
@@ -175,6 +181,143 @@ test('a login removed from the project is not brought back by an unchanged copy 
   assert.equal(existsSync(at('logs', '.codex/auth.json')), false);
 });
 
+test("a change of a variant does not take the place of a later login of the project", (testContext) => {
+  const { at, write, read, succeed } = setUp(testContext);
+  write('logs', '.codex/auth.json', 'codex 1');
+  changedAt(at('logs', '.codex/auth.json'), 0);
+  succeed('copy-in');
+  assert.equal(statSync(at('variant', '.codex/auth.json')).mtimeMs, statSync(at('logs', '.codex/auth.json')).mtimeMs);
+  write('variant', '.codex/auth.json', 'renewed by the variant');
+  changedAt(at('variant', '.codex/auth.json'), 10);
+  write('logs', '.codex/auth.json', 'a later login');
+  changedAt(at('logs', '.codex/auth.json'), 20);
+
+  succeed('copy-back');
+
+  assert.equal(read('logs', '.codex/auth.json'), 'a later login');
+});
+
+test("a login of a variant that is later than the project's takes its place, with its time", (testContext) => {
+  const { at, write, read, succeed } = setUp(testContext);
+  write('logs', '.codex/auth.json', 'codex 1');
+  succeed('copy-in');
+  write('logs', '.codex/auth.json', 'an earlier renewal');
+  changedAt(at('logs', '.codex/auth.json'), 10);
+  write('variant', '.codex/auth.json', 'a later login');
+  changedAt(at('variant', '.codex/auth.json'), 20);
+
+  succeed('copy-back');
+
+  assert.equal(read('logs', '.codex/auth.json'), 'a later login');
+  assert.equal(statSync(at('logs', '.codex/auth.json')).mtimeMs, statSync(at('variant', '.codex/auth.json')).mtimeMs);
+});
+
+// The logins of a variant whose container outlived its `run` are copied back at the next start of any run.
+test('copy-back takes the logins of every variant that was given what the project shares', (testContext) => {
+  const { at, read, succeed, variants } = setUp(testContext);
+  succeed('copy-in');
+  mkdirSync(join(variants, 'unmade'));
+  writeFileSync(join(variants, 'unmade', '.claude.json'), 'no copy-in made this');
+  writeFileSync(join(at('variant', ''), '.claude.json'), '{}');
+  mkdirSync(dirname(at('variant', '.codex/auth.json')), { recursive: true });
+  writeFileSync(at('variant', '.codex/auth.json'), 'made in another variant');
+
+  const result = succeed('copy-back', SHARED, { key: 'task-0026-doc--later' });
+
+  assert.equal(result.stderr, '');
+  assert.equal(read('logs', '.codex/auth.json'), 'made in another variant');
+});
+
+test("another variant that cannot be copied back from is warned of, and the run's own refuses", (testContext) => {
+  const { base, at, write, read, run, succeed } = setUp(testContext);
+  succeed('copy-in');
+  succeed('copy-in', SHARED, { key: 'task-0026-doc--later' });
+  mkdirSync(dirname(at('variant', '.codex/auth.json')), { recursive: true });
+  symlinkSync(join(base, 'outside'), at('variant', '.codex/auth.json'));
+  write('logs', 'variants/task-0026-doc--later/.codex/auth.json', 'made in the later one');
+
+  const other = succeed('copy-back', SHARED, { key: 'task-0026-doc--later' });
+  const own = run('copy-back');
+
+  assert.ok(other.stderr.includes(at('variant', '.codex/auth.json')), other.stderr);
+  assert.equal(read('logs', '.codex/auth.json'), 'made in the later one');
+  assert.equal(own.status, 1, own.stderr);
+});
+
+test('a setting that the project gave a variant and removed is removed from the variant', (testContext) => {
+  const { at, write, read, succeed } = setUp(testContext);
+  write('logs', '.codex/config.toml', 'model');
+  write('home', '.claude/plugins/one.json', 'a plugin');
+  succeed('copy-in');
+  write('variant', '.claude.json', 'made in the variant');
+  rmSync(at('logs', '.codex/config.toml'));
+  rmSync(at('home', '.claude/plugins'), { recursive: true });
+
+  succeed('copy-in');
+  succeed('copy-in');
+
+  assert.equal(existsSync(at('variant', '.codex/config.toml')), false);
+  assert.equal(existsSync(at('variant', '.claude/plugins')), false);
+  assert.equal(read('variant', '.claude.json'), 'made in the variant');
+});
+
+test("a login that a variant made goes to the project with its account and onboarding, and nothing else", (
+  testContext,
+) => {
+  const { write, read, succeed } = setUp(testContext);
+  write('home', '.claude.json', JSON.stringify({ theme: 'dark' }));
+  succeed('copy-in');
+  write('variant', '.claude/.credentials.json', 'made in the variant');
+  const state = { theme: 'light', hasCompletedOnboarding: true, oauthAccount: { id: 'me' }, projects: {} };
+  write('variant', '.claude.json', JSON.stringify(state));
+
+  succeed('copy-back');
+
+  assert.deepEqual(JSON.parse(read('home', '.claude.json')), {
+    theme: 'dark',
+    hasCompletedOnboarding: true,
+    oauthAccount: { id: 'me' },
+  });
+});
+
+test('a link at the file that keeps what a variant was given is refused, naming it', (testContext) => {
+  const { base, run, state } = setUp(testContext);
+  writeFileSync(join(base, 'outside'), '{}');
+  symlinkSync(join(base, 'outside'), state);
+
+  const result = run('copy-in');
+
+  assert.equal(result.status, 1, result.stderr);
+  assert.ok(result.stderr.includes(state), result.stderr);
+});
+
+// The helper's node is process 1 of each container, so its process id keeps no two apart.
+test('two helpers of one process id make what they rename under different names', (testContext) => {
+  const { base, write, succeed } = setUp(testContext);
+  const renamed = join(base, 'renamed');
+  const preload = join(base, 'preload.mjs');
+  writeFileSync(
+    preload,
+    `import fs from 'node:fs';
+import { syncBuiltinESMExports } from 'node:module';
+Object.defineProperty(process, 'pid', { value: 1 });
+const { renameSync, appendFileSync } = fs;
+fs.renameSync = (from, to) => {
+  appendFileSync(${JSON.stringify(renamed)}, from + '\\n');
+  renameSync(from, to);
+};
+syncBuiltinESMExports();
+`,
+  );
+  write('logs', '.codex/auth.json', 'codex 1');
+
+  succeed('copy-in', SHARED, { node: ['--import', preload] });
+  succeed('copy-in', SHARED, { node: ['--import', preload] });
+
+  const names = readFileSync(renamed, 'utf-8').split('\n').filter(Boolean);
+  assert.equal(new Set(names).size, names.length, names.join('\n'));
+});
+
 test("copy-back writes no settings, whatever the variant did to them", (testContext) => {
   const { at, write, read, succeed } = setUp(testContext);
   write('home', '.claude.json', 'project');
@@ -242,7 +385,12 @@ function makeDatabase(path, rows = {}) {
   database.exec('CREATE TABLE IF NOT EXISTS account (id text PRIMARY KEY)');
   database.exec(
     'CREATE TABLE IF NOT EXISTS credential (id text PRIMARY KEY, ' +
-      'account_id text REFERENCES account(id) ON DELETE CASCADE)',
+      'account_id text REFERENCES account(id) ON DELETE CASCADE, ' +
+      'integration_id text, value text, active integer, time_updated integer)',
+  );
+  database.exec(
+    'CREATE TABLE IF NOT EXISTS account_state (id integer PRIMARY KEY, ' +
+      'active_account_id text REFERENCES account(id) ON DELETE SET NULL)',
   );
   database.exec(
     'CREATE TABLE IF NOT EXISTS session (id text PRIMARY KEY, ' +
@@ -258,6 +406,13 @@ function makeDatabase(path, rows = {}) {
 function ids(path, table) {
   const database = new DatabaseSync(path);
   const found = database.prepare(`SELECT id FROM ${table} ORDER BY id`).all().map(({ id }) => id);
+  database.close();
+  return found;
+}
+
+function rows(path, statement) {
+  const database = new DatabaseSync(path);
+  const found = database.prepare(statement).all().map((row) => Object.values(row));
   database.close();
   return found;
 }
@@ -292,7 +447,7 @@ test("copy-in makes a variant's database with every table, the login and the mig
   succeed('copy-in');
 
   const made = at('variant', DATABASE);
-  assert.deepEqual(schemaNames(made), ['account', 'credential', 'migration', 'session', 'session_account']);
+  assert.deepEqual(schemaNames(made), ['account', 'account_state', 'credential', 'migration', 'session', 'session_account']);
   assert.deepEqual(ids(made, 'migration'), ['m1', 'm2']);
   assert.deepEqual(ids(made, 'credential'), ['key']);
   assert.deepEqual(ids(made, 'account'), ['me']);
@@ -343,14 +498,118 @@ test('a project whose database holds no login leaves the login of the variant', 
   assert.deepEqual(ids(at('variant', DATABASE), 'credential'), ['made in the variant']);
 });
 
-test("a login in a variant's database is never copied back", (testContext) => {
+test("a renewal of a login in a variant's database, which keeps its row's key, stays in the variant", (
+  testContext,
+) => {
   const { at, succeed } = setUp(testContext);
   const project = at('logs', DATABASE);
   makeDatabase(project, { credential: ['project'] });
   succeed('copy-in');
-  execute(at('variant', DATABASE), "UPDATE credential SET id = 'renewed'");
+  execute(at('variant', DATABASE), "UPDATE credential SET value = 'renewed'");
   succeed('copy-back');
-  assert.deepEqual(ids(project, 'credential'), ['project']);
+  assert.deepEqual(rows(project, 'SELECT id, value FROM credential'), [['project', null]]);
+});
+
+// A new login of OpenCode is a row of its own, which takes the place of the active one of its integration.
+const login = (id, { integration = 'openai', active = 1, updated }) =>
+  `INSERT INTO credential (id, integration_id, value, active, time_updated) ` +
+  `VALUES ('${id}', '${integration}', '${id}', ${active}, ${updated})`;
+const logins = (path) => rows(path, 'SELECT id, active FROM credential ORDER BY id');
+
+test('copy-back adds a new login of a variant to the project, active where it is the latest of its integration', (
+  testContext,
+) => {
+  const { at, succeed } = setUp(testContext);
+  const project = at('logs', DATABASE);
+  const made = at('variant', DATABASE);
+  makeDatabase(project, { session: ['of the project'] });
+  execute(project, login('first', { updated: 1 }));
+  execute(project, login('other', { integration: 'anthropic', updated: 1 }));
+  succeed('copy-in');
+  execute(made, 'UPDATE credential SET active = 0');
+  execute(made, login('second', { updated: 2 }));
+  execute(made, "INSERT INTO session (id) VALUES ('of the variant')");
+
+  succeed('copy-back');
+
+  assert.deepEqual(logins(project), [['first', 0], ['other', 1], ['second', 1]]);
+  assert.deepEqual(ids(project, 'session'), ['of the project']);
+});
+
+test("a new login of a variant that is older than the project's active one is added inactive", (testContext) => {
+  const { at, succeed } = setUp(testContext);
+  const project = at('logs', DATABASE);
+  makeDatabase(project);
+  execute(project, login('first', { updated: 1 }));
+  succeed('copy-in');
+  execute(at('variant', DATABASE), login('second', { updated: 2 }));
+  execute(project, `UPDATE credential SET active = 0; ${login('third', { updated: 3 })}`);
+
+  succeed('copy-back');
+
+  assert.deepEqual(logins(project), [['first', 0], ['second', 0], ['third', 1]]);
+});
+
+test('a login that the project removed is not brought back from the database of a variant', (testContext) => {
+  const { at, succeed } = setUp(testContext);
+  const project = at('logs', DATABASE);
+  makeDatabase(project, { credential: ['given'] });
+  succeed('copy-in');
+  execute(at('variant', DATABASE), "INSERT INTO credential (id) VALUES ('made')");
+  succeed('copy-back');
+  execute(project, 'DELETE FROM credential');
+  succeed('copy-back');
+  succeed('copy-in');
+  succeed('copy-back');
+  assert.deepEqual(ids(project, 'credential'), []);
+});
+
+test('a first login in a variant makes the database of the project, with no session, readable by its owner', (
+  testContext,
+) => {
+  const { at, succeed } = setUp(testContext);
+  makeDatabase(at('variant', DATABASE), { migration: ['m1'], session: ['secret session'] });
+  execute(at('variant', DATABASE), "INSERT INTO account (id) VALUES ('me')");
+  execute(at('variant', DATABASE), "INSERT INTO account_state VALUES (1, 'me')");
+
+  succeed('copy-back');
+
+  const project = at('logs', DATABASE);
+  assert.deepEqual(ids(project, 'migration'), ['m1']);
+  assert.deepEqual(ids(project, 'account'), ['me']);
+  assert.deepEqual(rows(project, 'SELECT active_account_id FROM account_state'), [['me']]);
+  assert.deepEqual(ids(project, 'session'), []);
+  assert.equal(statSync(project).mode & 0o777, 0o600);
+});
+
+test('a new account that a variant logs in to is the active one of the project', (testContext) => {
+  const { at, succeed } = setUp(testContext);
+  const project = at('logs', DATABASE);
+  const made = at('variant', DATABASE);
+  makeDatabase(project, { account: ['first'] });
+  execute(project, "INSERT INTO account_state VALUES (1, 'first')");
+  succeed('copy-in');
+  execute(made, "INSERT INTO account (id) VALUES ('second'); UPDATE account_state SET active_account_id = 'second'");
+
+  succeed('copy-back');
+
+  assert.deepEqual(ids(project, 'account'), ['first', 'second']);
+  assert.deepEqual(rows(project, 'SELECT active_account_id FROM account_state'), [['second']]);
+});
+
+test("the database a variant gets is readable by its owner alone", (testContext) => {
+  const { at, succeed } = setUp(testContext);
+  makeDatabase(at('logs', DATABASE), { credential: ['key'] });
+  succeed('copy-in');
+  assert.equal(statSync(at('variant', DATABASE)).mode & 0o777, 0o600);
+});
+
+test('a database that cannot be opened is named', (testContext) => {
+  const { at, run } = setUp(testContext);
+  mkdirSync(at('logs', DATABASE), { recursive: true });
+  const result = run('copy-in');
+  assert.equal(result.status, 1, result.stderr);
+  assert.ok(result.stderr.includes(at('logs', DATABASE)), result.stderr);
 });
 
 test('a project without the database makes none in the variant, and one the variant made is left', (testContext) => {
