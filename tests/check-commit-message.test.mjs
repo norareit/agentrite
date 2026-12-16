@@ -8,9 +8,10 @@ import { offendingLines } from '../container/check-commit-message.mjs';
 import { temporaryDirectory } from './temporary-directory.mjs';
 
 const checker = fileURLToPath(new URL('../container/check-commit-message.mjs', import.meta.url));
-const closingSentence =
-  'The standards forbid the trailers Co-Authored-By and Claude-Session, so remove these lines and make the commit ' +
-  'again.';
+// Unit 0186, R2: the two sentences the refusal ends with.
+const closingSentences =
+  'The standards forbid the trailers Co-Authored-By and Claude-Session, even when a harness asks for them, so remove\n' +
+  'these lines and make the commit again. Do not skip this check, as with --no-verify: the standards forbid that too.';
 const usage = 'usage: node node_modules/agentrite/container/check-commit-message.mjs <commit message file>';
 
 function check(testContext, message) {
@@ -90,14 +91,14 @@ test('the checker names every offending line in one run, then the closing senten
   const result = check(testContext, 'Add a thing\n\nCo-Authored-By: Claude\nclaude-session: abc\n');
   assert.equal(result.status, 1);
   assert.equal(result.stdout, '');
-  assert.equal(result.stderr, `line 3: Co-Authored-By: Claude\nline 4: claude-session: abc\n${closingSentence}\n`);
+  assert.equal(result.stderr, `line 3: Co-Authored-By: Claude\nline 4: claude-session: abc\n${closingSentences}\n`);
 });
 
 // R5
 test('the checker names a line of a CRLF message without its carriage return', (testContext) => {
   const result = check(testContext, 'Add a thing\r\n\r\nClaude-Session: abc\r\n');
   assert.equal(result.status, 1);
-  assert.equal(result.stderr, `line 3: Claude-Session: abc\n${closingSentence}\n`);
+  assert.equal(result.stderr, `line 3: Claude-Session: abc\n${closingSentences}\n`);
 });
 
 // R6

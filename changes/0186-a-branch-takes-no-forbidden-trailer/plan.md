@@ -104,17 +104,17 @@ and the wrapper, which gets an entry in `CONTRACTS.md`, C35, and C16 adds the ne
 
 ### The refusals and the checker
 
-- [ ] In the tests that match the closing sentence of the `commit-msg` refusal, as `REFUSED` of
+- [x] In the tests that match the closing sentence of the `commit-msg` refusal, as `REFUSED` of
   `tests/commit-msg-hook.test.mjs`, the tests of `check-commit-message.mjs` and `tests/sandbox-commit-msg.test.mjs`,
   expect the two sentences of R2 in its place, and assert in one test that the refusal ends with them exactly. Find
   them all with `grep -rn "so remove these lines" tests` (R2, R10)
-- [ ] Add `tests/check-branch-commits.test.mjs`, which runs the checker in a scratch repository with lines on stdin.
+- [x] Add `tests/check-branch-commits.test.mjs`, which runs the checker in a scratch repository with lines on stdin.
   Cover: a commit without a forbidden trailer gives no output and status 0; a commit with `Co-authored-by` and one with
   `Claude-Session` give the refusal above, with the branch, the abbreviated id, the subject and each offending line
   with its number in the message, and status 1; a line beginning with `#` is not taken; two offending commits of one
   branch come oldest first under one block; two branches give two blocks; the refusal ends with the closing text of R6
   with the branch put in, word for word (R4, R6, R10)
-- [ ] Commit point 1
+- [x] Commit point 1
 - [ ] In `container/check-commit-message.mjs`, export the opening of the closing sentence, up to and with
   `even when a harness asks for them, so`, and the sentence
   `Do not skip this check, as with --no-verify: the standards forbid that too.`, and build the closing text of R2 from
@@ -244,7 +244,7 @@ and the wrapper, which gets an entry in `CONTRACTS.md`, C35, and C16 adds the ne
 
 ## Verification
 
-- [ ] At commit point 1, `node --test tests/check-branch-commits.test.mjs` fails for the missing module, and the tests
+- [x] At commit point 1, `node --test tests/check-branch-commits.test.mjs` fails for the missing module, and the tests
   changed for R2 fail on the old sentence, and no other test fails
 - [ ] At commit points 3 and 5, only the tests those commits add or change fail
 - [ ] In a scratch repository where `npx agentrite init` wrote the hooks, `git commit --no-verify` of a message with
@@ -255,7 +255,7 @@ and the wrapper, which gets an entry in `CONTRACTS.md`, C35, and C16 adds the ne
 
 ## Commit Points
 
-- [ ] 1 `feature-0186 Test the refusals of the trailers on a commit and on a branch`: the tests of the first two tasks
+- [x] 1 `feature-0186 Test the refusals of the trailers on a commit and on a branch`: the tests of the first two tasks
 - [ ] 2 `feature-0186 Check the commits a branch would take`: `check-commit-message.mjs` and
   `check-branch-commits.mjs`
 - [ ] 3 `feature-0186 Test the reference-transaction hook`: the tests of the hook, of `KIT_HOOKS`, of `init` and

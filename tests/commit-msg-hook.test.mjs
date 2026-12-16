@@ -11,7 +11,11 @@ import { temporaryDirectory } from './temporary-directory.mjs';
 const kit = join(import.meta.dirname, '..');
 const agentrite = join(kit, 'scripts', 'agentrite.mjs');
 const CHECKER = 'node_modules/agentrite/container/check-commit-message.mjs';
-const REFUSED = /The standards forbid the trailers Co-Authored-By and Claude-Session, so remove these lines/;
+const REFUSED = new RegExp(
+  'The standards forbid the trailers Co-Authored-By and Claude-Session, even when a harness asks for them, so ' +
+    'remove\\nthese lines and make the commit again\\. Do not skip this check, as with --no-verify: the standards ' +
+    'forbid that too\\.',
+);
 
 // A repository set up by `init`, with the kit installed as a project installs it, and a first commit.
 function repository(testContext) {

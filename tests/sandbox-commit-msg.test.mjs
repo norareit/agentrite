@@ -158,7 +158,7 @@ test('in a container, git commit with a trailer is refused and the same commit w
   assert.equal(result.status, 0, result.stderr);
   assert.equal(result.stdout, 'refused: yes\ncommits: 0\nmade: yes\ncommits: 1\n');
   assert.match(result.stderr, /^line 3: Co-Authored-By: Claude <noreply@anthropic\.com>$/m);
-  assert.match(result.stderr, /The standards forbid the trailers Co-Authored-By and Claude-Session/);
+  assert.match(result.stderr, /so remove\nthese lines and make the commit again\. Do not skip this check, as with/);
 });
 
 // What a container of the base image runs for a sandbox-only project: a new repository with a commit-msg hook of its
