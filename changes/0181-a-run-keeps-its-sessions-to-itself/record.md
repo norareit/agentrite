@@ -261,5 +261,6 @@ refreshed or resumed, so that no token of the human's was rotated.
   a hard link (`C6`) needs a file system that has hard links under the log directory and a variant's directory. It was
   run on the sandbox's own file system and not on a bind mount of Docker Desktop on macOS, which the run on macOS that
   `S2` calls for covers where the project has a login of OpenCode
+- 2026-12-16T15:33:51Z [human] decided the proposed decline of `S4`: declined
 
 ## Amendments
