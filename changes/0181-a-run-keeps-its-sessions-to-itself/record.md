@@ -335,5 +335,11 @@ refreshed or resumed, so that no token of the human's was rotated.
   source reviews `review-2026-12-16T155136Z-openai-gpt-6.3-astra.md`,
   `review-2026-12-16T155218Z-anthropic-claude-fable-5-2.md` and `review-2026-12-16T155152Z-openai-gpt-6.2-sol.md`. None
   of this round was left out
+- 2026-12-16T16:59:23Z [Claude Code, anthropic/claude-opus-5-5] as the implementer, added to `plan.md` the task of the
+  run on a host with Docker: on 5cf45152, `node --test tests/sandbox-variant.test.mjs` on the human's host, which has
+  Docker, failed its test of a variant's home in the removal of its temporary directory, with `EACCES`, and left the
+  test's home volume behind. Its assertions passed, as a run with the error of the removal logged rather than thrown
+  showed on 2fb07bfb. The project of `containerProject` held no `container/harnesses/`, so Docker made OpenCode's
+  `opencode.json` and Codex's `managed_config.toml`, which the wrapper mounts, as directories owned by root
 
 ## Amendments

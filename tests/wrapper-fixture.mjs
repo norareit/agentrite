@@ -865,6 +865,9 @@ export function containerProject(testContext, prefix, name, harnesses = ['claude
     copyFileSync(join(kitContainer, file), join(container, file));
   }
   chmodSync(join(container, 'sandbox.sh'), 0o755);
+  // The files the wrapper mounts for the harnesses. Docker makes a missing source of a mount a directory owned by
+  // root, which the test could not remove.
+  cpSync(join(kitContainer, 'harnesses'), join(container, 'harnesses'), { recursive: true });
   cpSync(kitScripts, join(container, '..', 'scripts'), { recursive: true });
   copyKitInstructions(join(container, '..'));
   copyExitModule(join(container, '..'));

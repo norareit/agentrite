@@ -235,6 +235,15 @@ from it:
 - [x] Correct `SANDBOX.md`, and commit
 - [x] Run `npm test` and `npm run check-changes`
 
+## Task of the run on a host with Docker
+
+`tests/sandbox-variant.test.mjs` failed on a host with Docker: the project of `containerProject` in
+`tests/wrapper-fixture.mjs` holds no `container/harnesses/`, so for a project with OpenCode and Codex, Docker made
+their files that the wrapper mounts as directories owned by root, and the test could not remove its directory.
+
+- [x] Copy `container/harnesses/` into the project of `containerProject`, and commit
+- [ ] Run `tests/sandbox-variant.test.mjs` on a host with Docker, `npm test` and `npm run check-changes`
+
 ## Verification
 
 - [x] `npm test` passes in the sandbox, where the tests that need Docker are skipped
