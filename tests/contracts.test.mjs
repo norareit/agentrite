@@ -115,6 +115,7 @@ function recordWith(/** @type {string[]} */ entries = []) {
 }
 
 /** @typedef {(testContext: import('node:test').TestContext) => void | Promise<void>} Body */
+/** @typedef {import('../scripts/agentrite-log-forms.mjs').LogEntry} LogEntry */
 
 /**
  * A test body whose failure always names the entry: an error thrown by the code under test, which says nothing of the
@@ -403,8 +404,12 @@ contract('C5', 'the example entry of the review-merger is of the form complete r
 
 contract('C6 and C7', 'the example entries of the implementer are read as a proposed decline and its decision', () => {
   const blocks = fencedBlocks(read('roles/implementer.md')).filter((block) => block.info === 'markdown');
-  assert.ok(blocks.length >= 2, because('C6', 'roles/implementer.md gives the two example entries'));
-  const proposal = firstEntry('C6', 'the first example of roles/implementer.md', blocks[0].content);
+  const example = (/** @type {string} */ id, /** @type {(entry: LogEntry) => unknown} */ reads) => {
+    const found = blocks.flatMap((block) => entriesOfBlock(block.content).slice(0, 1)).find(reads);
+    assert.ok(found !== undefined, because(id, 'roles/implementer.md gives an example entry of this form'));
+    return found;
+  };
+  const proposal = example('C6', (entry) => proposedDecline(entry.text) !== null);
   assert.equal(proposedDecline(proposal.text), 'C2', because('C6', 'proposedDecline reads the label of the example'));
   assert.equal(proposal.role, 'implementer', because('C6', 'the proposal is written as the implementer'));
   const undecided = logEntries(recordWith([review('Blocking findings: none.'), proposalEntry('S1')]));
@@ -413,7 +418,7 @@ contract('C6 and C7', 'the example entries of the implementer are read as a prop
     /proposed declines of S1 have no decision/,
     because('C6', 'a proposed decline without a decision of the human holds the unit back'),
   );
-  const decision = firstEntry('C7', 'the second example of roles/implementer.md', blocks[1].content);
+  const decision = example('C7', (entry) => declineDecision(entry) !== null);
   assert.deepEqual(
     declineDecision(decision),
     { label: 'C2', decision: 'to be fixed' },

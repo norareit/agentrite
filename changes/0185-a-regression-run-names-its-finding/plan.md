@@ -56,7 +56,7 @@ that file in C6, C7 and C12 are brought to the lines of the commit that adds the
 
 ## Tasks
 
-- [ ] In `tests/contracts.test.mjs`, in the test `C6 and C7`, replace `blocks[0]` and `blocks[1]` by a lookup among the
+- [x] In `tests/contracts.test.mjs`, in the test `C6 and C7`, replace `blocks[0]` and `blocks[1]` by a lookup among the
   blocks marked `markdown` of `roles/implementer.md`: the example of C6 is the block whose first entry's text
   `proposedDecline` reads a label of, and the example of C7 the block whose first entry `declineDecision` reads. Keep
   the failure messages opening with `C6 of CONTRACTS.md` and `C7 of CONTRACTS.md`, and fail with such a message where
@@ -84,7 +84,7 @@ that file in C6, C7 and C12 are brought to the lines of the commit that adds the
 
 ## Verification
 
-- [ ] `node --test tests/contracts.test.mjs` passes at the commit of the changed test, before the role file changes
+- [x] `node --test tests/contracts.test.mjs` passes at the commit of the changed test, before the role file changes
 - [ ] The example entry in `roles/implementer.md` is that of R2 of the spec, word for word, checked by `grep -F` of
   its two lines
 - [ ] Each line number of `roles/implementer.md` that `CONTRACTS.md` gives in C6, C7, C12 and C34 is checked against
@@ -94,6 +94,6 @@ that file in C6, C7 and C12 are brought to the lines of the commit that adds the
 
 ## Commit Points
 
-- [ ] `feature-0185` commit of the changed test of C6 and C7, which passes on the role file as it is
+- [x] `feature-0185` commit of the changed test of C6 and C7, which passes on the role file as it is
 - [ ] `feature-0185` commit of the bullet of `roles/implementer.md` and of the changes to `CONTRACTS.md`, with the log
   entry of the word count

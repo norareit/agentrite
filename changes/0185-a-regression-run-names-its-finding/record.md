@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: approved
+status: in-progress
 timestamp: 2026-12-16T13:16:11Z
 ---
 
@@ -45,5 +45,7 @@ timestamp: 2026-12-16T13:16:11Z
   new example entry stands before the two that the test of C6 and C7 takes by position, so the plan changes that test
   first to find them by their text, and brings the line numbers of `roles/implementer.md` in C6, C7 and C12 of
   `CONTRACTS.md` to the moved lines. The status stays `approved`
+- 2026-12-16T17:09:01Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, began the work. The status is
+  `in-progress`
 
 ## Amendments
