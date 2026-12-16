@@ -1,6 +1,6 @@
 ---
 kind: bug
-status: draft
+status: approved
 timestamp: 2026-12-16T23:39:37Z
 ---
 
@@ -21,5 +21,6 @@ timestamp: 2026-12-16T23:39:37Z
 - 2026-12-16T23:50:54Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, on `master`, accepted `F1` of the spec
   review and corrected the context: the reviews of 0186 noted the change check from the second round on, not in every
   round
+- 2026-12-16T23:51:08Z [human] approved the spec. The status is `approved`
 
 ## Amendments
