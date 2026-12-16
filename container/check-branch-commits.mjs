@@ -3,17 +3,20 @@
 // commit-msg hook judges it, so that the rule stays written in check-commit-message.mjs alone.
 //
 // Usage: node check-branch-commits.mjs, with a line `<branch> <commit>` on standard input for each commit to check
-// It prints nothing and exits 0 when every message may be used, names each commit and line that may not and exits 1,
-// also when git cannot read a commit, and exits 2 for an argument.
+// It prints nothing and exits 0 when every message may be used, and names each commit and line that may not and exits
+// 3, a status of its own by which the hook tells a refusal from a check that did not run to its end. It exits 1 for a
+// line it cannot take or a commit git cannot read, and 2 for an argument.
 
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
-import { pathToFileURL } from 'node:url';
 import { DO_NOT_SKIP, offendingLines, TRAILERS_FORBIDDEN } from './check-commit-message.mjs';
+import { isEntryPoint } from './entry-point.mjs';
 import { exitAfterOutput } from './exit-after-output.mjs';
 
 const USAGE =
   'usage: node node_modules/agentrite/container/check-branch-commits.mjs, with <branch> <commit> lines on stdin';
+
+const REFUSED_STATUS = 3;
 
 /**
  * @typedef {{ id: string, subject: string, lines: { number: number, line: string }[] }} OffendingCommit
@@ -40,6 +43,15 @@ export function branchRefusal(branch, commits) {
 }
 
 /**
+ * @param {string} record a line of standard input
+ * @returns {{ branch: string, commit: string } | undefined} nothing for a line that is not `<branch> <commit>`
+ */
+function parseRecord(record) {
+  const [, branch, commit] = /^([^ ]+) ([0-9a-f]{40}|[0-9a-f]{64})$/.exec(record) ?? [];
+  return branch === undefined ? undefined : { branch, commit };
+}
+
+/**
  * @param {string[]} args
  * @returns {string}
  */
@@ -61,7 +73,7 @@ function offendingCommit(commit) {
   return { id, subject, lines };
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (isEntryPoint(import.meta.url)) {
   if (process.argv.length > 2) {
     console.error('check-branch-commits: it takes no argument, and reads the commits on standard input.');
     console.error(USAGE);
@@ -69,8 +81,14 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   }
 
   /** @type {Map<string, OffendingCommit[]>} */ const offending = new Map();
-  for (const line of readFileSync(0, 'utf-8').split('\n').filter(Boolean)) {
-    const [branch, commit] = line.split(' ');
+  const records = readFileSync(0, 'utf-8').replace(/\n$/, '');
+  for (const [index, line] of (records === '' ? [] : records.split('\n')).entries()) {
+    const record = parseRecord(line);
+    if (record === undefined) {
+      console.error(`check-branch-commits: line ${index + 1} of standard input is not <branch> <commit>: ${line}`);
+      await exitAfterOutput(1);
+    }
+    const { branch, commit } = record;
     let found;
     try {
       found = offendingCommit(commit);
@@ -84,6 +102,6 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
 
   if (offending.size > 0) {
     console.error([...offending].map(([branch, commits]) => branchRefusal(branch, commits)).join('\n'));
-    await exitAfterOutput(1);
+    await exitAfterOutput(REFUSED_STATUS);
   }
 }

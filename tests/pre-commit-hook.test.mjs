@@ -5,7 +5,7 @@ import { copyFileSync, cpSync, mkdirSync, readFileSync, renameSync, rmSync, syml
 import { delimiter, dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { withoutGitEnvironmentConfiguration } from './git-environment.mjs';
-import { copyExitModule, installKit } from './installed-kit.mjs';
+import { copySharedModules, installKit } from './installed-kit.mjs';
 import { temporaryDirectory } from './temporary-directory.mjs';
 
 const kit = join(import.meta.dirname, '..');
@@ -26,7 +26,7 @@ function repository(testContext) {
   // The commit-msg hook that `init` writes beside the pre-commit one runs the checker.
   mkdirSync(join(root, dirname(CHECKER)), { recursive: true });
   copyFileSync(join(kit, 'container', 'check-commit-message.mjs'), join(root, CHECKER));
-  copyExitModule(join(root, 'node_modules', 'agentrite'));
+  copySharedModules(join(root, 'node_modules', 'agentrite'));
   const home = join(base, 'home');
   mkdirSync(home);
   writeFileSync(join(home, '.gitconfig'), '[user]\n\tname = Tester\n\temail = tester@example.com\n');

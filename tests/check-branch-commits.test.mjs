@@ -138,7 +138,7 @@ for (const [what, record] of [
 
     const result = check(`main ${id}\n${line}\n`);
 
-    assert.equal(result.status, 3);
+    assert.equal(result.status, 1);
     assert.equal(result.stderr, `check-branch-commits: line 2 of standard input is not <branch> <commit>: ${line}\n`);
   });
 }

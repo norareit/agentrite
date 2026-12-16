@@ -16,7 +16,7 @@ import { homedir } from 'node:os';
 import { basename, delimiter, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { HARNESS_NAMES, HARNESSES } from '../scripts/agentrite-harness.mjs';
-import { copyExitModule, copyKitInstructions, kitSettingsText } from './installed-kit.mjs';
+import { copySharedModules, copyKitInstructions, kitSettingsText } from './installed-kit.mjs';
 import { temporaryDirectory } from './temporary-directory.mjs';
 
 // The harnesses whose version a project or the host can hold, which are the ones the tests of the wrapper's versions go
@@ -870,7 +870,7 @@ export function containerProject(testContext, prefix, name, harnesses = ['claude
   cpSync(join(kitContainer, 'harnesses'), join(container, 'harnesses'), { recursive: true });
   cpSync(kitScripts, join(container, '..', 'scripts'), { recursive: true });
   copyKitInstructions(join(container, '..'));
-  copyExitModule(join(container, '..'));
+  copySharedModules(join(container, '..'));
   installKitPackage(join(container, '..'));
   writeFileSync(
     join(root, 'agentrite.json'),

@@ -260,19 +260,19 @@ and the wrapper, which gets an entry in `CONTRACTS.md`, C35, and C16 adds the ne
   `isWrittenHook` (C7, C8). Keep a plain commit and add a failing `reference-transaction` hook in the sandbox-only
   test (C2), rename `t` to `testContext` (C3) and drop the other outcome the `refresh` test accepted (C8)
 - [x] Commit point 8
-- [ ] Add `container/entry-point.mjs`, which tells whether a module is the one node was started with, links resolved,
+- [x] Add `container/entry-point.mjs`, which tells whether a module is the one node was started with, links resolved,
   use it in both checkers, copy it in the Dockerfile and wherever the tests copy the checkers (S4)
-- [ ] In `check-branch-commits.mjs`, exit 3 when it refuses a message and refuse a line that is not
+- [x] In `check-branch-commits.mjs`, exit 3 when it refuses a message and refuse a line that is not
   `<branch> <commit>`. In the hook, print a `reference-transaction:` line when the checker ends with a status other
   than 0 and 3 (S2, C1)
-- [ ] In the hook, check the commit a symbolic branch onto a ref outside `refs/heads/` resolves to, count no symbolic
+- [x] In the hook, check the commit a symbolic branch onto a ref outside `refs/heads/` resolves to, count no symbolic
   branch as making a commit known, and read no field into a one-character variable (S6, C3)
-- [ ] In `fast_forward_branch`, before the merge of a checked-out branch, ask the host's hooks about the move by a
+- [x] In `fast_forward_branch`, before the merge of a checked-out branch, ask the host's hooks about the move by a
   `git update-ref --stdin` transaction that is prepared and aborted, and merge only where they do not refuse, as git
   is configured to. Remove `restore_index` and the two levels of nesting (S1, S3, S5, C4)
-- [ ] In `scripts/agentrite.mjs`, find the hooks directory without `--path-format`, and write by `isWrittenHook` of
+- [x] In `scripts/agentrite.mjs`, find the hooks directory without `--path-format`, and write by `isWrittenHook` of
   `scripts/agentrite-hook.mjs`. Join the notice without a repository by full stops (S7, C7, C8)
-- [ ] Commit point 9
+- [x] Commit point 9
 - [ ] Use `isEntryPoint` in place of `isMain` in `scripts/agentrite.mjs`, as a commit of its own (S4)
 - [ ] Commit point 10
 - [ ] Correct `SANDBOX.md`, `SETUP.md`, `COMMANDS.md`, `CONTRACTS.md`, `README.md` and this plan's Approach (S8, C5,
@@ -307,6 +307,6 @@ and the wrapper, which gets an entry in `CONTRACTS.md`, C35, and C16 adds the ne
 - [x] 7 `feature-0186 Describe the reference-transaction hook and forbid skipping a hook`: `standards.md`, `SETUP.md`,
   `SANDBOX.md`, `COMMANDS.md`, `CONTRACTS.md` and `CONTRIBUTING.md`
 - [x] 8 `feature-0186 Test the accepted findings of the review`: the tests of the findings
-- [ ] 9 `feature-0186 Fix the check of a branch's commits and the bring-back`: the code of the findings
+- [x] 9 `feature-0186 Fix the check of a branch's commits and the bring-back`: the code of the findings
 - [ ] 10 `feature-0186 Tell the entry point of the kit's command in one place`: `scripts/agentrite.mjs`
 - [ ] 11 `feature-0186 Correct the documents after the review`: the documents and the plan

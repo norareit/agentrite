@@ -19,7 +19,7 @@ import { test } from 'node:test';
 import { setTimeout } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { commandWrapperPath } from './entrypoint-drop.mjs';
-import { copyExitModule, copyKitInstructions, kitSettingsText } from './installed-kit.mjs';
+import { copySharedModules, copyKitInstructions, kitSettingsText } from './installed-kit.mjs';
 import { skipReason } from './skip-reason.mjs';
 import {
   assertCloneHolds,
@@ -92,7 +92,7 @@ function setUp(testContext, { imageExists = true, recorded = ['AGENTRITE_CONTAIN
   cpSync(kitScripts, join(container, '..', 'scripts'), { recursive: true });
   // The files agentrite.json names, which the reader checks.
   copyKitInstructions(join(container, '..'));
-  copyExitModule(join(container, '..'));
+  copySharedModules(join(container, '..'));
   installKitPackage(join(container, '..'));
   writeFileSync(join(root, 'agentrite.json'), settingsFor('master'));
   mkdirSync(join(root, 'sandbox'));

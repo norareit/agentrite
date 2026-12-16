@@ -74,6 +74,19 @@ export function isImageHooksDirectory(directory, writable) {
 }
 
 /**
+ * Whether `init` and `refresh` write the hook: every hook of the kit, and in the image's hooks directory only one that
+ * the image holds, which an image of an earlier kit may lack.
+ *
+ * @param {KitHook} hook
+ * @param {boolean} inImage whether the hooks directory is the image's
+ * @param {boolean} present whether a file is at the hook's path
+ * @returns {boolean}
+ */
+export function isWrittenHook(hook, inImage, present) {
+  return !inImage || (hook.inImage && present);
+}
+
+/**
  * The hook's path as `init` and `refresh` print it: relative to the project root under it, and as it is outside it,
  * where a hooks directory that `core.hooksPath` names may be.
  *
@@ -116,10 +129,10 @@ export function foreignHookNotice(printedPath, hook) {
  * @returns {string}
  */
 export function noRepositoryNotice(reason) {
-  const unchecked = KIT_HOOKS.map((hook) => hook.unchecked).join(', and ');
+  const unchecked = KIT_HOOKS.map((hook) => hook.unchecked).join('. ');
   return notice(
-    `No git hook was written, because ${reason}. ${unchecked}, until npx agentrite refresh writes the hooks in a ` +
-      `git repository. ${SECTION}.`,
+    `No git hook was written, because ${reason}. ${unchecked}. That is so until npx agentrite refresh writes the ` +
+      `hooks in a git repository. ${SECTION}.`,
   );
 }
 

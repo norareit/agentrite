@@ -339,56 +339,62 @@ prepare_clone() {
 }
 
 # Moves the host's branch to sandbox/<branch> when that is a fast-forward, and removes
-# sandbox/<branch> then. A branch that is checked out is moved by a merge, because git
-# refuses to fetch into it, and its working tree follows. The merge is told not to
-# overwrite an ignored file of the host with a file the commits add at its path, which
-# git otherwise does without a word. Fails when the branch cannot be fast-forwarded,
-# and leaves both as they are. Where a reference-transaction hook of the host refused
-# the move, leaves what git and the hook printed in hook_refusal, which is empty
-# otherwise.
+# sandbox/<branch> then. Fails when the branch cannot be fast-forwarded, and leaves both
+# as they are. Where a reference-transaction hook of the host refused the move, leaves
+# what git and the hook printed in hook_refusal, which is empty otherwise.
 fast_forward_branch() {
   local root="$1" branch="$2"
   local ref="refs/remotes/sandbox/$branch"
   hook_refusal=""
   if ! git -C "$root" merge-base --is-ancestor "$ref" "refs/heads/$branch"; then
-    local checked_out="" before="" said status=0
-    # LC_ALL=C, since a hook's refusal is told by what git says of it.
-    if [ "$(git -C "$root" symbolic-ref --quiet HEAD || true)" = "refs/heads/$branch" ]; then
-      checked_out=yes
-      # The index as a tree, because the merge writes the commits' files into the index
-      # and the work tree before the hook is asked. No autostash, since a refused merge
-      # would leave the changes it stashed out of the work tree.
-      before="$(git -C "$root" write-tree 2>/dev/null)" || before=""
-      said="$(LC_ALL=C git -C "$root" -c merge.autoStash=false merge --quiet --ff-only --no-overwrite-ignore \
-        "$ref" 2>&1)" || status=$?
-      [ -z "$said" ] || printf '%s\n' "$said" >&2
-    else
-      said="$(LC_ALL=C git -C "$root" fetch --quiet . "$ref:refs/heads/$branch" 2>&1)" || status=$?
-    fi
-    if [ "$status" -ne 0 ]; then
-      [[ "$said" == *"fatal: ref updates aborted by hook"* ]] || return 1
-      hook_refusal="$said"
-      if [ -n "$checked_out" ]; then
-        restore_index "$root" "$before"
-      else
-        printf '%s\n' "$said" >&2
-      fi
-      return 1
-    fi
+    move_branch "$root" "$branch" "$ref" || return 1
     echo "sandbox.sh: $branch is now at $(git -C "$root" rev-parse --short "refs/heads/$branch")." >&2
   fi
   git -C "$root" update-ref -d "$ref"
 }
 
-# Puts the index and the work tree of the host back to the tree the index held before a
-# merge that wrote them and then moved no branch. What differs between the two trees is
-# what the merge wrote, so a change of the developer's own, staged or not, stays as it
-# was. Says how to do it by hand when git cannot.
-restore_index() {
-  local root="$1" before="$2" after
-  after="$(git -C "$root" write-tree)" && git -C "$root" read-tree -m -u "$after" "$before" && return 0
-  echo "sandbox.sh: the work tree and index of the host still hold files of this run's commits, which no branch" >&2
-  echo "took. Put them back with 'git read-tree -m -u ${after:-<the tree git write-tree prints>} $before'." >&2
+# Fast-forwards the branch to the ref. A branch that is checked out is moved by a merge,
+# because git refuses to fetch into it, and its working tree follows. The merge is told
+# not to overwrite an ignored file of the host with a file the commits add at its path,
+# which git otherwise does without a word.
+move_branch() {
+  local root="$1" branch="$2" ref="$3" said status=0
+  if [ "$(git -C "$root" symbolic-ref --quiet HEAD || true)" != "refs/heads/$branch" ]; then
+    said="$(LC_ALL=C git -C "$root" fetch --quiet . "$ref:refs/heads/$branch" 2>&1)" || status=$?
+    note_hook_refusal "$said"
+    # What a fetch says is shown for a hook's refusal alone, since the advice after it says enough.
+    [ -z "$hook_refusal" ] || printf '%s\n' "$hook_refusal" >&2
+    return "$status"
+  fi
+  # A merge writes the work tree and the index before the hooks are asked, and git does
+  # not undo that when they refuse, so they are asked before it. A move that is no
+  # fast-forward is left to the merge to refuse.
+  if git -C "$root" merge-base --is-ancestor "refs/heads/$branch" "$ref"; then
+    ask_hooks "$root" "$branch" "$ref" || return 1
+  fi
+  said="$(LC_ALL=C git -C "$root" merge --quiet --ff-only --no-overwrite-ignore "$ref" 2>&1)" || status=$?
+  [ -z "$said" ] || printf '%s\n' "$said" >&2
+  note_hook_refusal "$said"
+  return "$status"
+}
+
+# Runs the reference-transaction hooks of the host on the move of the branch to the ref,
+# by a transaction that is prepared and then aborted, so that nothing is moved. Fails
+# only where they refuse. A git that knows no such transaction runs no such hook either.
+ask_hooks() {
+  local root="$1" branch="$2" ref="$3" said
+  said="$(printf 'start\nupdate refs/heads/%s %s %s\nprepare\nabort\n' "$branch" \
+    "$(git -C "$root" rev-parse "$ref")" "$(git -C "$root" rev-parse "refs/heads/$branch")" \
+    | LC_ALL=C git -C "$root" update-ref --stdin 2>&1 >/dev/null)" || true
+  note_hook_refusal "$said"
+  [ -n "$hook_refusal" ] || return 0
+  printf '%s\n' "$said" >&2
+  return 1
+}
+
+# Keeps in hook_refusal what git printed, where a hook refused to let a ref move.
+note_hook_refusal() {
+  [[ "$1" != *"fatal: ref updates aborted by hook"* ]] || hook_refusal="$1"
 }
 
 # Says why the host's branch was not moved to the commits of a run, and what to do, by

@@ -74,12 +74,11 @@ export function copyKitInstructions(installed) {
   cpSync(join(KIT_ROOT, 'roles'), join(installed, 'roles'), { recursive: true });
 }
 
-// Copies the module that the kit's scripts and its commit message checker end their commands by into the `container/`
-// of `installed`, a directory that stands for an installed kit, for a test that copies those scripts into one.
-export function copyExitModule(installed) {
+// Copies the modules that the kit's scripts and checkers share, by which they tell that they are run and end, into the
+// `container/` of `installed`, a directory that stands for an installed kit, for a test that copies those into one.
+export function copySharedModules(installed) {
   mkdirSync(join(installed, 'container'), { recursive: true });
-  copyFileSync(
-    join(KIT_ROOT, 'container', 'exit-after-output.mjs'),
-    join(installed, 'container', 'exit-after-output.mjs'),
-  );
+  for (const file of ['entry-point.mjs', 'exit-after-output.mjs']) {
+    copyFileSync(join(KIT_ROOT, 'container', file), join(installed, 'container', file));
+  }
 }

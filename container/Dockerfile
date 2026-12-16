@@ -192,12 +192,13 @@ COPY ${KIT_CONTAINER}/variant-home.mjs /usr/local/lib/agentrite/
 # directory of the two hooks is the one compose.yml names as git's hooks directory in a
 # project with the process. They come from the kit alone, so that the checks need nothing
 # of the project, and a unit run's clone has them before npm ci. The checkers take their
-# end from exit-after-output.mjs beside them. no-hooks is the hooks directory of a
+# end from exit-after-output.mjs beside them, and tell by entry-point.mjs that they are run. no-hooks is the hooks directory of a
 # sandbox-only project, and holds no hook, so that no commit message is checked there and
 # no hook of a mounted repository runs either.
 COPY ${KIT_CONTAINER}/check-commit-message.mjs /usr/local/lib/agentrite/
 COPY ${KIT_CONTAINER}/check-branch-commits.mjs /usr/local/lib/agentrite/
 COPY ${KIT_CONTAINER}/exit-after-output.mjs /usr/local/lib/agentrite/
+COPY ${KIT_CONTAINER}/entry-point.mjs /usr/local/lib/agentrite/
 COPY ${KIT_CONTAINER}/hooks/commit-msg /usr/local/lib/agentrite/hooks/
 COPY ${KIT_CONTAINER}/hooks/reference-transaction /usr/local/lib/agentrite/hooks/
 RUN chmod +x /usr/local/bin/entrypoint.sh /usr/local/bin/known-terminal.sh \

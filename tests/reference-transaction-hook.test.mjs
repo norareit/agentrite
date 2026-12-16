@@ -14,7 +14,7 @@ import {
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { withoutGitEnvironmentConfiguration } from './git-environment.mjs';
-import { copyExitModule, installKit } from './installed-kit.mjs';
+import { copySharedModules, installKit } from './installed-kit.mjs';
 import { temporaryDirectory } from './temporary-directory.mjs';
 
 const kit = join(import.meta.dirname, '..');
@@ -35,7 +35,7 @@ function repository(testContext) {
   for (const file of ['check-branch-commits.mjs', 'check-commit-message.mjs']) {
     copyFileSync(join(kit, 'container', file), join(root, dirname(CHECKER), file));
   }
-  copyExitModule(join(root, 'node_modules', 'agentrite'));
+  copySharedModules(join(root, 'node_modules', 'agentrite'));
   const home = join(base, 'home');
   mkdirSync(home);
   writeFileSync(join(home, '.gitconfig'), '[user]\n\tname = Tester\n\temail = tester@example.com\n');

@@ -18,6 +18,7 @@ const checkerFile = fileURLToPath(new URL('../container/check-commit-message.mjs
 const referenceHookFile = fileURLToPath(new URL('../container/hooks/reference-transaction', import.meta.url));
 const branchCheckerFile = fileURLToPath(new URL('../container/check-branch-commits.mjs', import.meta.url));
 const exitFile = fileURLToPath(new URL('../container/exit-after-output.mjs', import.meta.url));
+const entryFile = fileURLToPath(new URL('../container/entry-point.mjs', import.meta.url));
 
 const dockerLacking = spawnSync('docker', ['info'], { stdio: 'ignore' }).status !== 0;
 const skip = dockerLacking
@@ -100,9 +101,11 @@ test('the image holds the hook, executable, and the checker the hook runs', () =
   assert.notEqual(statSync(hookFile).mode & 0o100, 0);
   const runs = /^exec node (\S+) "\$1"$/m.exec(readFileSync(hookFile, 'utf-8'))?.[1];
   assert.equal(runs, posix.join(checkerDirectory, 'check-commit-message.mjs'));
-  // The checker imports its end from the file beside it.
-  const copiedBeside = lastStage().includes(`COPY \${KIT_CONTAINER}/exit-after-output.mjs ${checkerDirectory}\n`);
-  assert.ok(copiedBeside, `the last stage copies exit-after-output.mjs to ${checkerDirectory}`);
+  // The checker imports from the files beside it.
+  for (const file of ['exit-after-output.mjs', 'entry-point.mjs']) {
+    const copiedBeside = lastStage().includes(`COPY \${KIT_CONTAINER}/${file} ${checkerDirectory}\n`);
+    assert.ok(copiedBeside, `the last stage copies ${file} to ${checkerDirectory}`);
+  }
 });
 
 // What a container of the base image runs: a new repository, a commit with a trailer, then the same without it.
@@ -149,6 +152,8 @@ test('in a container, git commit with a trailer is refused and the same commit w
       `${checkerFile}:${posix.join(checkerDirectory, 'check-commit-message.mjs')}:ro`,
       '--volume',
       `${exitFile}:${posix.join(checkerDirectory, 'exit-after-output.mjs')}:ro`,
+      '--volume',
+      `${entryFile}:${posix.join(checkerDirectory, 'entry-point.mjs')}:ro`,
       image,
       'sh',
       '-c',
@@ -188,6 +193,7 @@ test('in a container, git commit --no-verify with a trailer is refused', { skip 
     [checkerFile, posix.join(checkerDirectory, 'check-commit-message.mjs')],
     [branchCheckerFile, posix.join(checkerDirectory, 'check-branch-commits.mjs')],
     [exitFile, posix.join(checkerDirectory, 'exit-after-output.mjs')],
+    [entryFile, posix.join(checkerDirectory, 'entry-point.mjs')],
   ].flatMap(([from, to]) => ['--volume', `${from}:${to}:ro`]);
   const script = commitScript.replace('commit --quiet -m', 'commit --quiet --no-verify -m');
 

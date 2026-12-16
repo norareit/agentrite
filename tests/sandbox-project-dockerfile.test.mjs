@@ -21,7 +21,7 @@ import {
   writeStartSettings,
   writeUnitRunSettings,
 } from './wrapper-fixture.mjs';
-import { copyExitModule } from './installed-kit.mjs';
+import { copySharedModules } from './installed-kit.mjs';
 import { temporaryDirectory } from './temporary-directory.mjs';
 
 const wrapper = fileURLToPath(new URL('../container/sandbox.sh', import.meta.url));
@@ -116,7 +116,7 @@ function setUp(testContext, layout = 'installed') {
   }
   cpSync(join(kitScripts, 'harnesses'), join(kit, 'scripts', 'harnesses'), { recursive: true });
   installKitPackage(kit);
-  copyExitModule(kit);
+  copySharedModules(kit);
   const home = join(base, 'home');
   mkdirSync(home);
   const host = dockerHost(base, []);

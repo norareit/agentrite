@@ -7,7 +7,7 @@
 // may not, and exits 2 for wrong arguments.
 
 import { readFileSync } from 'node:fs';
-import { pathToFileURL } from 'node:url';
+import { isEntryPoint } from './entry-point.mjs';
 import { exitAfterOutput } from './exit-after-output.mjs';
 
 // Git reads a trailer's name whatever its case, so the names are matched the same way.
@@ -44,7 +44,7 @@ export function refusal(lines) {
   return [...lines.map(({ number, line }) => `line ${number}: ${line}`), CLOSING_SENTENCES].join('\n');
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (isEntryPoint(import.meta.url)) {
   const paths = process.argv.slice(2);
   if (paths.length !== 1) {
     console.error(

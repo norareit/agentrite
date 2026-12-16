@@ -94,6 +94,7 @@ import {
   foreignHookNotice,
   imageHooksNotice,
   isImageHooksDirectory,
+  isWrittenHook,
   isKitHook,
   KIT_HOOKS,
   missingImageHookNotice,
@@ -905,12 +906,13 @@ function writeDockerignore({ path, isNew, content }) {
  * @returns {{ directory: string } | { reason: string }}
  */
 function hooksDirectory(root) {
-  const result = spawnSync('git', ['rev-parse', '--path-format=absolute', '--git-path', 'hooks'], {
+  // Without --path-format, which git 2.31 brought: the path is relative to `root` or absolute.
+  const result = spawnSync('git', ['rev-parse', '--git-path', 'hooks'], {
     cwd: root,
     encoding: 'utf-8',
   });
   if (result.error !== undefined) return { reason: `git could not be run: ${result.error.message}` };
-  if (result.status === 0) return { directory: result.stdout.trimEnd() };
+  if (result.status === 0) return { directory: resolve(root, result.stdout.trimEnd()) };
   if (/not a git repository/i.test(result.stderr)) return { reason: 'the project is not inside a git repository' };
   return { reason: `git could not be run: ${result.stderr.trim()}` };
 }
@@ -949,7 +951,7 @@ function plannedHooks(root, planned) {
   if ('reason' in planned) return { hooks: [], notices: [noRepositoryNotice(planned.reason)] };
   const inImage = isImageHooksDirectory(planned.directory, isWritable(planned.directory));
   const all = KIT_HOOKS.map((hook) => ({ hook, path: join(planned.directory, hook.name) }));
-  const hooks = all.filter(({ hook, path }) => !inImage || (hook.inImage && exists(path)));
+  const hooks = all.filter(({ hook, path }) => isWrittenHook(hook, inImage, exists(path)));
   const notices = all
     .filter((entry) => !hooks.includes(entry))
     .map(({ hook, path }) => {
