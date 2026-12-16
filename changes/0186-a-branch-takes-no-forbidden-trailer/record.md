@@ -50,5 +50,11 @@ timestamp: 2026-12-16T14:37:18Z
   spec review at `ffefdb8b`, on the human's decision: R5 names a known commit, as R4 defines it, in place of restating
   the definition without the refs under `refs/remotes/sandbox/`. The status is `draft`
 - 2026-12-16T18:49:09Z [human] approved the spec. The status is `approved`
+- 2026-12-16T18:54:18Z [Claude Code, anthropic/claude-opus-5-5] as the planner, wrote `plan.md`, in seven commit points,
+  against the tree of the unit's branch, after trying a `reference-transaction` hook with git 2.47 in a scratch
+  repository: it refused `git commit --no-verify`, a fetch into a branch and a fast-forward merge, and
+  `git read-tree -m -u` put back the work tree and index a refused merge had written. One hook file,
+  `container/hooks/reference-transaction`, serves the host and the image. BTR1 is not planned, since it was not taken
+  into the requirements. The status is `approved`
 
 ## Amendments
