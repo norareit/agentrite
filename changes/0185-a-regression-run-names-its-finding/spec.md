@@ -16,9 +16,10 @@ new test and the wrapper before the fix, `tests/sandbox-unit-run.test.mjs` faile
 
 ## Requirements
 
-- R1: `roles/implementer.md` states that a review finding the implementer accepts and settles by a change to code has a
-  test that fails without the fix and passes with it, seen to fail on a commit as the role already says of a regression
-  test. A finding settled only by a change to documentation, to `plan.md` or to the record needs none
+- R1: `roles/implementer.md` states that a review finding the implementer settles by a change to code, one it agreed
+  with or one the human decided to be fixed, has a test that fails without the fix and passes with it, seen to fail on a
+  commit as the role already says of a regression test. A finding settled only by a change to documentation, to
+  `plan.md` or to the record needs none
 - R2: The role file states the entry of such a run: its text opens with ``regression run of `<label>`: `` and then names
   the commit the run used without the fix and what failed, as in this one:
 
@@ -27,14 +28,14 @@ new test and the wrapper before the fix, `tests/sandbox-unit-run.test.mjs` faile
     `C3`: at `1a2b3c4`, without the fix, `tests/clone.test.mjs` failed in 2 tests
   ```
 
-  One entry may name several labels, written as the role writes labels elsewhere, when one run shows the tests of all
-  of them failing. The labels are those of the last review of the run, as for a proposed decline
+  One entry may name several labels, each in backticks of its own and never as a range such as `` `S6` to `S8` ``, when
+  one run shows the tests of all of them failing. The labels are those of the last review of the run, as for a proposed
+  decline
 - R3: The role file states that a finding settled by a change to code whose fix no test can show failing, as one the
   suite cannot reproduce, gets an entry that opens with ``regression run of `<label>`: none, `` and then gives the
   reason, so that a missing run can be told from one that cannot be made
 - R4: `CONTRACTS.md` has an entry for the forms of R2 and R3, with the implementer as their writer, the human as the one
   who relies on them, and no test, since no code of the kit reads them
-- R5: The text the unit adds to `roles/implementer.md` is at most 120 words
 
 ## Decisions
 
@@ -63,9 +64,14 @@ new test and the wrapper before the fix, `tests/sandbox-unit-run.test.mjs` faile
    and raises one that has none as a finding. It costs a sentence in `roles/reviewer.md` and the reviewer as a second
    side of the entry of R4. Without it, an entry left out is seen only when the human counts
 2. An eval of the implementer that checks the rule without a judge: a case with an accepted finding to fix in code, an
-   implementer run on it, and a script that checks that a test was committed before the fix, fails on that commit, and
-   is named in an entry of R2. It costs a feature of its own, which can build on the eval of unit 0184 once that exists.
-   Without it, whether implementers follow the rule shows only in the counts of real runs, which differ by unit
+   implementer run on it, and a script that checks that the run has an entry of R2 and that the test committed for the
+   finding fails at the commit the entry names, also where the test was committed after the fix and taken to that
+   commit for the run, as the role allows, and passes with the fix. It costs a feature of its own, which can build on
+   the eval of unit 0184 once that exists. Without it, whether implementers follow the rule shows only in the counts of
+   real runs, which differ by unit
 3. A command of this repository that counts, per unit or per set of reviewers, the findings an entry of R2 proves, in
    place of the script the human keeps outside the repository. It costs a feature with tests and a section in
    `CONTRIBUTING.md`. Without it, the count stays a script in `.reviews`
+4. The text the unit adds to `roles/implementer.md` is at most 120 words. It costs a bound the reviewer checks by a
+   count. Without it, the rule of `AGENTS.md` on the length of the kit's instructions still holds, and the reviewer
+   judges the added text by that rule rather than by a number

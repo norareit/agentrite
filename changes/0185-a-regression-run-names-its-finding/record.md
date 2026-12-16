@@ -20,5 +20,12 @@ timestamp: 2026-12-16T13:16:11Z
 - 2026-12-16T13:27:30Z [OpenCode, openai/gpt-6.3-astra] as the spec-reviewer, reviewed `spec.md` and `record.md` in full
   at `43d67bfe`. Returned `F1`, `F2`, `F3` and `F4`. The findings are in
   `.reviews/0185-a-regression-run-names-its-finding/spec-review-2026-12-16T132653Z-openai-gpt-6.3-astra.md`
+- 2026-12-16T14:27:12Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, settled the findings of the spec
+  review of `43d67bfe`, on the human's request to process them. F1: fixed, R1 covers a finding the human decided to be
+  fixed after a proposed decline as well as one the implementer agreed with. F2: fixed, R2 has each label of an entry in
+  backticks of its own and never as a range. F3: fixed, the bound of 120 words leaves the requirements and is BTR4, R5
+  being removed, since the request did not ask for it and the length rule of `AGENTS.md` holds without it. F4: fixed,
+  BTR2 accepts a test committed after the fix and taken to the commit before it for the run, as the role allows. The
+  spec grows from 978 to 1067 words. The status stays `draft`
 
 ## Amendments
