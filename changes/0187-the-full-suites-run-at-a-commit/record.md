@@ -33,5 +33,9 @@ timestamp: 2026-12-16T15:12:34Z
   findings. Saved the review in
   `.reviews/0187-the-full-suites-run-at-a-commit/spec-review-2026-12-16T170322Z-openai-gpt-6.3-astra.md`.
 - 2026-12-16T17:03:52Z [human] approved the spec. The status is `approved`
+- 2026-12-16T18:25:26Z [Claude Code, anthropic/claude-opus-5-5] as the planner, wrote `plan.md`: one replacement of the
+  last bullet of "Testing" in `standards.md` by the rule of R1, checked by `npx agentrite wrap` to change nothing, with
+  one commit point gated by `npm test`, and no test added, since the change adds no logic and no test pins the text of
+  the section. The status stays `approved`
 
 ## Amendments
