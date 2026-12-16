@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: draft
+status: cancelled
 timestamp: 2026-12-16T12:49:56Z
 ---
 
@@ -19,5 +19,8 @@ timestamp: 2026-12-16T12:49:56Z
   choices, which the human has not decided: the directory `spec-review/` that the statistics script moves into, a
   project of the eval's own for the sandbox, the judge and its model, the confirmation on a terminal, the 20 cases and
   the limits. The status is `draft`
+- 2026-12-16T19:13:32Z [human] cancelled the unit: The eval of the spec-reviewer moves to the private repository
+  agentrite-evals, which keeps its answer keys unpublished and holds the evals of the other roles too. Nothing of it is
+  built in this repository, and spec-review-stats.mjs stays where it is. The status is `cancelled`
 
 ## Amendments
