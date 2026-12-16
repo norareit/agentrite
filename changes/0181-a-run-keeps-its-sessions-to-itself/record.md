@@ -211,5 +211,11 @@ refreshed or resumed, so that no token of the human's was rotated.
   tables from the variant's. `R3` rests for OpenCode on a new login adding a row, as seen for API keys alone
 - 2026-12-16T14:30:19Z [human] decided the proposed decline of `S6`: declined
 - 2026-12-16T14:30:19Z [human] decided the proposed decline of `S8`: declined
+- 2026-12-16T14:36:54Z [OpenCode, openai/gpt-6.3-astra] as the reviewer, reviewed the unit at
+  `ca6b1bef4feb42e04026cb2ebca8c7adb7b7969d` for merging as a delta review from
+  `f5b3dbb82b5f4339fe8d8dc114cbb860217e2444`. Returned `S7`, `S9`, `C6`, `C7`, `C8` and `C9`. The findings are in
+  `.reviews/0181-a-run-keeps-its-sessions-to-itself/review-2026-12-16T143555Z-openai-gpt-6.3-astra.md`. Ran `npm test`:
+  3328 passed, 40 skipped, 0 failed. The change check passed. Could not verify Docker, Compose, macOS or live harness
+  login, renewal and resume. Did not repeat the historical or stand-in runs.
 
 ## Amendments
