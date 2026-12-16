@@ -63,5 +63,13 @@ timestamp: 2026-12-16T15:12:34Z
   the source reviews `review-2026-12-16T183056Z-openai-gpt-6.2-sol.md`,
   `review-2026-12-16T182959Z-openai-gpt-6.3-astra.md` and `review-2026-12-16T183133Z-anthropic-claude-fable-5-2.md`.
   None was left out
+- 2026-12-16T18:34:17Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, accepted `C1` and `P1` of the
+  merged review of `ca0143c5`, as the definition of the orchestrator accepts, and not as a decision of the human. `C1`:
+  fixed in `23660f58`, the second line of the rule is indented by two spaces, and `diff` finds lines 88 and 89 of
+  `standards.md` equal to the block of R1 without the indentation of its list item. `P1`: fixed, `plan.md` gives two
+  spaces, and has a task for the fix
+- 2026-12-16T18:34:17Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, `npm test`, run on the tree
+  committed as `23660f58` for `standards.md`, reported 3382 tests, 3342 passed, 40 skipped and 0 failed.
+  `npx agentrite wrap standards.md` changed nothing
 
 ## Amendments

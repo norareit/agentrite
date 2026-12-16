@@ -6,7 +6,7 @@ The unit replaces one line of the kit's own `standards.md`, at the root of the r
 outside the unit's directory. The copy of the kit under `node_modules/agentrite`, which this project loads, is left to
 a release, as the spec's non-goals say.
 
-The new rule is the two lines R1 gives, a bullet of "Testing" with its continuation indented by four spaces. They are
+The new rule is the two lines R1 gives, a bullet of "Testing" with its continuation indented by two spaces. They are
 written as R1 gives them and then passed through `npx agentrite wrap`, which must leave them as they are, since R1
 gives them already wrapped at 120 characters. A difference between the two is a disagreement between the plan and the
 tree, and stops the work rather than being corrected by hand.
@@ -23,10 +23,12 @@ the change itself, gated by the full suites as the new rule asks.
 ## Tasks
 
 - [x] In `standards.md`, under "Testing", replace the line `* After every change, run the end-to-end tests` with the
-  two lines of R1, word for word, the second indented by four spaces. Leave the first line of the section and its two
+  two lines of R1, word for word, the second indented by two spaces. Leave the first line of the section and its two
   other bullets as they are (R1, R2)
 - [x] Run `npx agentrite wrap standards.md`, and confirm by `git diff` that it changed nothing the task above wrote
   (R1)
+- [x] Take two of the four spaces before the second line of the rule in `standards.md` off, so that it is indented as
+  R1 gives it (R1, C1)
 
 ## Verification
 
