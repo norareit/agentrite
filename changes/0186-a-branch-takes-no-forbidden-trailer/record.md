@@ -56,5 +56,7 @@ timestamp: 2026-12-16T14:37:18Z
   `git read-tree -m -u` put back the work tree and index a refused merge had written. One hook file,
   `container/hooks/reference-transaction`, serves the host and the image. BTR1 is not planned, since it was not taken
   into the requirements. The status is `approved`
+- 2026-12-16T18:55:38Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, began the work. The status is
+  `in-progress`
 
 ## Amendments
