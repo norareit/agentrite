@@ -14,5 +14,9 @@ timestamp: 2026-12-16T23:39:37Z
   branch that holds 0186. The status is `draft`
 - 2026-12-16T23:47:40Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, on `master`, took in `BTR1` on the
   request of the human, now R3, and dropped the non-goal it replaces
+- 2026-12-16T23:49:54Z [OpenCode, openai/gpt-6.3-astra] as the spec-reviewer, reviewed `spec.md` and `record.md` in full
+  at `e870dd651c9514057adab2ed197bae7b1bd175da`. Finding F1 in
+  `.reviews/0190-the-change-check-runs-through-a-linked-kit/spec-review-2026-12-16T234936Z-openai-gpt-6.3-astra.md`. I
+  reproduced both link layouts but could not independently verify the original worktree session of the specifier of 0186
 
 ## Amendments
