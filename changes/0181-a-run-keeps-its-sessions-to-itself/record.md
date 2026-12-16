@@ -296,5 +296,14 @@ refreshed or resumed, so that no token of the human's was rotated.
   the merged review of `41c0c575`, by the definition of the orchestrator and not by a decision of the human. Their tasks
   are in `plan.md`. `S7`, `C13` and `C15` stay open as findings that do not block, neither fixed nor proposed for
   declining, as the prompt of this step directs
+- 2026-12-16T15:48:56Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, fixed `S10`, `C14` and `C16`. The
+  tests were committed first, at faf81765, where the tests of the helper had 27 failures of 57: the ones of `S10` and
+  `C14`, and those that now name the state file without `.json`. The test of `C16` covers code that held already, and
+  was seen to fail with the throw of that code disabled. A variant run by an earlier commit of this branch, which no
+  release holds, has its record under the old name, which is read no more
+- 2026-12-16T15:48:56Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, at 6c8a1626 `npm test` passed with
+  3382 tests, 3342 passed, 40 skipped and none failed, and `npm run check-changes` exited 0. Without Docker here, the
+  end-to-end test of R8 was run alone against a scratch stand-in for `docker` and passed; the run on a host with Docker
+  is still to be made
 
 ## Amendments

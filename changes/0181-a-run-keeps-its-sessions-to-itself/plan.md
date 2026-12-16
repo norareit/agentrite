@@ -229,11 +229,11 @@ from it:
 * What a new database takes of its source is read before the database is made, so that a failure of the source names the
   source (`C14`)
 
-- [ ] Add the tests of `S10`, `C14` and `C16`, and move the tests of the wrapper and the helper to the new name of the
+- [x] Add the tests of `S10`, `C14` and `C16`, and move the tests of the wrapper and the helper to the new name of the
   state file, and commit
-- [ ] Fix `container/variant-home.mjs` and `container/sandbox.sh`, and commit
-- [ ] Correct `SANDBOX.md`, and commit
-- [ ] Run `npm test` and `npm run check-changes`
+- [x] Fix `container/variant-home.mjs` and `container/sandbox.sh`, and commit
+- [x] Correct `SANDBOX.md`, and commit
+- [x] Run `npm test` and `npm run check-changes`
 
 ## Verification
 
