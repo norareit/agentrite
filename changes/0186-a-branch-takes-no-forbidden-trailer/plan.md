@@ -62,12 +62,13 @@ R11's notice is computed from the output of `git --version` by a pure function o
 `plannedHooks` adds it to the notices wherever it returns hooks, so `init` and `refresh` print it with their other
 notices. A version it cannot parse gives no notice.
 
-The bring-back in `container/unit-clone.sh` keeps its order. Where the branch is checked out and can be
-fast-forwarded, `move_branch` merges only where `git status` shows no change to a tracked file, and otherwise sets
+The bring-back in `container/unit-clone.sh` keeps its order. Where the branch is checked out, `move_branch`
+merges only where `git status` shows no change to a tracked file, and otherwise sets
 `held_back_by_changes`. It reads what the `git merge` and the `git fetch` print, and where that holds
 `fatal: ref updates aborted by hook`, leaves it in `hook_refusal`, and after a failed merge sets the index and tracked
 files back by `git read-tree -m -u <the tree of the index> HEAD`, in `restore_index`. `land_clone` then chooses its
-advice. With changes it says that the commits are merged once those are committed or stashed. A line of the refusal
+advice. With changes it says that the commits are merged once those are committed or stashed, and how to keep that
+merge from overwriting an ignored file. A line of the refusal
 that begins with `<branch> was not moved. Make these commits again` gives the advice to make the commits again before
 the branch is moved to them. A line that begins with `reference-transaction:` gives the advice that the commits wait at
 `sandbox/<branch>` and are merged once what the hook names is mended. Any other failure keeps the advice to merge it
@@ -308,7 +309,9 @@ malformed line expect from 3 to 1, and commit point 11 added two assertions of C
 one to `assertRefused` of `tests/reference-transaction-hook.test.mjs`. In round 3 (P3), commit point 14 changed the two
 assertions of C35 that commit point 13 had made fail, and commit point 13 added `cp` and `rmdir` to
 `tests/wrapper-fixture.mjs`, gave a test of the hook its environment and renamed two tests of
-`tests/sandbox-unit-run.test.mjs`.
+`tests/sandbox-unit-run.test.mjs`. In round 4 (P4), commit point 16 also retitled the test of a refused bring-back,
+whose
+apostrophe kept `tests/sandbox-unit-run.test.mjs` of commit point 15 from loading.
 
 ### The review findings accepted in round 4, and the corrected R8
 
@@ -340,10 +343,10 @@ assertions of C35 that commit point 13 had made fail, and commit point 13 added 
 - [x] Say how to keep the manual merge from overwriting an ignored file (C15)
 - [x] Ask `git check-ref-format` about each branch name once (C16)
 - [x] Commit point 19
-- [ ] Correct what `SANDBOX.md` says of untracked files (C14). Name in the plan that commit point 16 also retitled the
+- [x] Correct what `SANDBOX.md` says of untracked files (C14). Name in the plan that commit point 16 also retitled the
   test of a refused bring-back, whose apostrophe kept `tests/sandbox-unit-run.test.mjs` of commit point 15 from
   loading (P4)
-- [ ] Commit point 20
+- [x] Commit point 20
 
 ## Verification
 
@@ -391,4 +394,4 @@ assertions of C35 that commit point 13 had made fail, and commit point 13 added 
   taken out of `tests/wrapper-fixture.mjs`
 - [x] 18 `feature-0186 Test the findings of the fourth review`: the tests of round 5
 - [x] 19 `feature-0186 Look for changes before every merge`: the code of round 5
-- [ ] 20 `feature-0186 Correct the documents after the fourth review`: the documents and the plan
+- [x] 20 `feature-0186 Correct the documents after the fourth review`: the documents and the plan
