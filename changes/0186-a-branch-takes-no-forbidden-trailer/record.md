@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: draft
+status: approved
 timestamp: 2026-12-16T14:37:18Z
 ---
 
@@ -49,5 +49,6 @@ timestamp: 2026-12-16T14:37:18Z
 - 2026-12-16T18:48:45Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, on `master`, fixed F1 of the delta
   spec review at `ffefdb8b`, on the human's decision: R5 names a known commit, as R4 defines it, in place of restating
   the definition without the refs under `refs/remotes/sandbox/`. The status is `draft`
+- 2026-12-16T18:49:09Z [human] approved the spec. The status is `approved`
 
 ## Amendments
