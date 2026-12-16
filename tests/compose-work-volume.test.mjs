@@ -20,27 +20,29 @@ function serviceVolumeLines(text) {
   return list;
 }
 
-// A long-form line whose target is /work, quoted or not, followed by the end of the line or whitespace.
-const longFormAtWork = /^(?:- )?target:\s*(["']?)\/work\1(?:\s|$)/;
-// A short-form entry, `- source:target[:mode]`, whose target is /work: `:/work` followed by the end of the line, a
-// colon, a quote or whitespace, whatever the source before it holds.
-const shortFormAtWork = /:\/work(?=$|[:\s"'])/;
+// A long-form line whose target is `target`, quoted or not, followed by the end of the line or whitespace.
+const longFormAt = (target) => new RegExp(`^(?:- )?target:\\s*(["']?)${target}\\1(?:\\s|$)`);
+// A short-form entry, `- source:target[:mode]`, whose target is `target`: a colon and the target followed by the end
+// of the line, a colon, a quote or whitespace, whatever the source before it holds.
+const shortFormAt = (target) => new RegExp(`:${target}(?=$|[:\\s"'])`);
 
-// Whether a line of the list mounts at /work. Nothing is read as a quote or a comment, which YAML allows in more
+// Whether a line of the list mounts at `target`. Nothing is read as a quote or a comment, which YAML allows in more
 // ways than a test should parse. So a reading can only take too much: a comment that holds `:/work` fails the test
 // with its line named, where a volume taken for none would pass unseen.
-function mountsAtWork(line) {
+function mountsAt(target, line) {
   const trimmed = line.trim();
-  if (longFormAtWork.test(trimmed)) return true;
-  return line.startsWith('      - ') && shortFormAtWork.test(trimmed);
+  if (longFormAt(target).test(trimmed)) return true;
+  return line.startsWith('      - ') && shortFormAt(target).test(trimmed);
 }
 
-// The lines of the sandbox service's volumes that mount at /work, trimmed.
-function workVolumes(text) {
+// The lines of the sandbox service's volumes that mount at `target`, trimmed.
+function volumesAt(target, text) {
   return serviceVolumeLines(text)
-    .filter(mountsAtWork)
+    .filter((line) => mountsAt(target, line))
     .map((line) => line.trim());
 }
+
+const workVolumes = (text) => volumesAt('/work', text);
 
 // A compose file of the kit's shape, with `entries` as the lines of the sandbox service's volumes list, and a
 // top-level volume named `work` that is no mount at /work.
@@ -60,6 +62,12 @@ test('the base compose file declares no volume of the sandbox at /work', () => {
       "run, and a Compose older than 2.35.0 mounts the file's volume instead, so a unit run would work in the " +
       'project root and not in its clone',
   );
+});
+
+// The wrapper passes the mount at the home directory too: the home volume, or for a variant the variant's own
+// directory, which a volume of the file at the same target would displace as above.
+test('the base compose file declares no volume of the sandbox at /home/agent', () => {
+  assert.deepEqual(volumesAt('/home/agent', compose), []);
 });
 
 test('a short-form volume at /work is found, whatever its source and mode', () => {

@@ -283,6 +283,35 @@ export function logMounts(logs, names = STANDARD_NAMES) {
     .join('');
 }
 
+// The flag of the home volume of the Compose project `project`, which every run that is not a variant's mounts as the
+// agent's home.
+export const homeMount = (project = 'project-sandbox') => `--volume ${project}_agent-home:/home/agent `;
+
+// Unit 0181. The directory of the variant `branch` under the log directory `logs`, and the flag that mounts it as the
+// agent's home.
+export const variantDirectory = (logs, branch) => join(logs, 'variants', branch.replaceAll('/', '~'));
+export const variantMount = (logs, branch) => `--volume ${variantDirectory(logs, branch)}:/home/agent `;
+
+// The call of Docker that runs the script of a variant's home with `command`, as a recorded call holds it after its
+// variables: in a container of `image` with no network and no capability, which mounts the home volume of `project`,
+// the log directory and the variant's directory alone, and is given what the harnesses named `names` share.
+export function variantHomeCall(command, { logs, branch, names, project = 'project-sandbox', image = 'image' }) {
+  const shared = harnessesNamed(names).flatMap(({ sandbox }) => [
+    ...sandbox.shared.logins.map((path) => `login=${path}`),
+    ...sandbox.shared.settings.map((path) => `settings=${path}`),
+    ...sandbox.shared.databaseLogins.map(({ path, tables }) => `database-login=${path}:${tables.join()}`),
+  ]);
+  const directories = logDirectoriesOf(names).map((directory) => `log-directory=${directory}`);
+  return (
+    'docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges:true ' +
+    `--user ${process.getuid()}:${process.getgid()} --entrypoint /usr/local/bin/node ` +
+    `${homeMount(project)}--volume ${logs}:/shared/logs --volume ${variantDirectory(logs, branch)}:/variant ` +
+    `${image} /usr/local/lib/agentrite/variant-home.mjs ${command} home=/home/agent logs=/shared/logs ` +
+    `variant=/variant state=/shared/logs/variant-logins/${branch.replaceAll('/', '~')}.json ` +
+    [...directories, ...shared].join(' ')
+  );
+}
+
 // The commands the wrapper, the dev shim and the fakes below run, besides `docker`, `npm` and the harnesses, and
 // those a unit run and the scripts that play its agent run: `git` and what follows it. A node's own directory
 // cannot be put on the PATH instead, because a harness installed with `npm install -g` sits in it, and so does the
@@ -509,7 +538,9 @@ setTimeout(() => process.exit(0), 20000);
 //   that ends it and leaves its container running, a `SIGTERM` with the status the file holds when it holds one. A
 //   `stop` is recorded, runs the file `stopScript` with `bash` when that is there, which stands for what the command
 //   does before it ends, and then removes `runningContainer`. When the file `oldDocker` is there, which stands for a
-//   Docker before 23.0, a `stop` with `--signal` fails and leaves the container running
+//   Docker before 23.0, a `stop` with `--signal` fails and leaves the container running. A `run` of Docker itself,
+//   which is the script of a variant's home, is recorded and runs nothing, and fails when the command it is given is
+//   the content of the file `variantHomeFails`
 //
 //   `dockerCalls` gives `<run>` in place of what sets apart the name of one run in place from that of another, and
 //   `dockerCallsAsMade` gives the calls as they were made
@@ -539,6 +570,7 @@ export function fakeHost(base, recorded) {
   const outlivedRunProgram = join(base, 'outlived-run.cjs');
   const stopScript = join(base, 'stop-script');
   const oldDocker = join(base, 'old-docker');
+  const variantHomeFails = join(base, 'variant-home-fails');
   writeFileSync(outlivedRunProgram, outlivedRunScript);
   const harnessAllowlist = join(base, 'harness-allowlist');
   const modelServerAdmitted = join(base, 'model-server-admitted');
@@ -575,6 +607,13 @@ if [ "$1" = "stop" ]; then
   rm -f "${runningContainer}"
   exit 0
 fi
+if [ "$1" = "run" ]; then
+  if [ -f "${variantHomeFails}" ] && [[ " $* " == *" $(cat "${variantHomeFails}") "* ]]; then
+    echo "variant-home.mjs: a link is in the way" >&2
+    exit 1
+  fi
+  exit 0
+fi
 if [[ " $* " == *" run "* ]]; then
   if [ -f "${agentScript}" ]; then
     for argument in "$@"; do
@@ -605,6 +644,7 @@ fi`,
     outlivedRun,
     stopScript,
     oldDocker,
+    variantHomeFails,
     harnessAllowlist: () => readFileSync(harnessAllowlist, 'utf-8'),
     modelServerAdmitted: linesOf(modelServerAdmitted),
     dockerCalls,
@@ -712,6 +752,7 @@ export function containerHost(base, recorded, image) {
   const { bin } = host;
   const docker = findOnPath('docker');
   const installDependencies = fileURLToPath(new URL('../container/install-dependencies.sh', import.meta.url));
+  const variantHome = fileURLToPath(new URL('../container/variant-home.mjs', import.meta.url));
 
   const calls = join(base, 'docker-calls');
   const projectBuildArgs = join(base, 'project-build-args.json');
@@ -752,6 +793,21 @@ if [ "$1" = "compose" ]; then
     --volume "${installDependencies}:/usr/local/bin/install-dependencies.sh:ro" \\
     --user "$(id -u):$(id -g)" --workdir /work --env HOME=/tmp "${image}" "$@"
 fi
+# The script of a variant's home: the image of the call is not the kit's, so it runs in \`image\`, with the working
+# tree's script at the path the kit's image holds it at.
+if [ "$1" = "run" ]; then
+  echo "${record} docker $*" >> "${calls}"
+  arguments=()
+  previous=""
+  for argument in "$@"; do
+    if [ "$argument" = /usr/local/lib/agentrite/variant-home.mjs ]; then
+      unset 'arguments[-1]'
+      arguments+=(--volume "${variantHome}:$argument:ro" "${image}")
+    fi
+    arguments+=("$argument")
+  done
+  exec "${docker}" "\${arguments[@]}"
+fi
 if [ "$1" = "exec" ]; then
   echo "${record} docker $*" >> "${calls}"
   shift
@@ -784,8 +840,9 @@ export const containerUnitBranch = 'task-0026-doc';
 // A project under a temporary directory named from `prefix`, whose unit runs start real containers: a git repository
 // on `master`, with `task-0026-doc` one commit ahead, the kit's wrapper installed under its ignored `node_modules`,
 // and the host of `containerHost`, whose containers are of the image the kit's Dockerfile builds on. Its Compose
-// project is `name`, which its containers are named after, and its clones are under `state`.
-export function containerProject(testContext, prefix, name) {
+// project is `name`, which its containers are named after, and its clones are under `state`. Its agentrite.json names
+// `harnesses`, and its image holds them.
+export function containerProject(testContext, prefix, name, harnesses = ['claude']) {
   const base = temporaryDirectory(testContext, prefix);
   const root = join(base, 'project');
   const container = join(root, kitPath);
@@ -800,7 +857,7 @@ export function containerProject(testContext, prefix, name) {
   installKitPackage(join(container, '..'));
   writeFileSync(
     join(root, 'agentrite.json'),
-    kitSettingsText({ defaultBranch: 'master', harnesses: ['claude'], sandbox: true, bell: false }),
+    kitSettingsText({ defaultBranch: 'master', harnesses, sandbox: true, bell: false }),
   );
   mkdirSync(join(root, 'sandbox'));
   writeFileSync(join(root, 'sandbox', 'compose.project.yml'), `name: ${name}\n`);
@@ -811,8 +868,9 @@ export function containerProject(testContext, prefix, name) {
   const image = /^FROM (\S+) AS base$/m.exec(dockerfile)?.[1];
   assert.ok(image, 'the Dockerfile has a base stage');
   const host = containerHost(base, [], image);
-  // The image holds Claude Code alone, the one harness the project names, so that no start has a build due.
-  writeFileSync(host.imageLabels, imageLabelsText({ claude: hostVersions.claude }));
+  // The image holds the harnesses the project names and no other, so that no start has a build due.
+  const versions = harnesses.map((harness) => [harness, hostVersions[harness] ?? manifestVersions[harness]]);
+  writeFileSync(host.imageLabels, imageLabelsText(Object.fromEntries(versions)));
 
   const git = (...args) =>
     execFileSync('git', args, { cwd: root, encoding: 'utf-8', env: { HOME: home, PATH: process.env.PATH } }).trim();

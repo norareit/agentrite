@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: approved
+status: in-progress
 timestamp: 2026-12-15T17:39:33Z
 ---
 
@@ -108,5 +108,7 @@ refreshed or resumed, so that no token of the human's was rotated.
   the changed logins back after it. OpenCode gets only the rows of its login's tables, in a database the kit makes from
   the project's definitions. The home volume leaves `compose.yml` for a `--volume` of the wrapper, so that a Compose
   older than 2.35.0 cannot mount it over a variant's home
+- 2026-12-16T12:59:42Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, began the work. The status is
+  `in-progress`
 
 ## Amendments

@@ -12,6 +12,7 @@ import { temporaryDirectory } from './temporary-directory.mjs';
 import {
   assertCloneHolds,
   fakeHost,
+  homeMount,
   hostVersions,
   imageLabelsText,
   installKitPackage,
@@ -20,6 +21,9 @@ import {
   reportClone,
   updateEnvironment,
   updateMounts,
+  variantDirectory,
+  variantHomeCall,
+  variantMount,
 } from './wrapper-fixture.mjs';
 
 const kitContainer = fileURLToPath(new URL('../container/', import.meta.url));
@@ -102,7 +106,8 @@ function setUp(testContext, { imageExists = true } = {}) {
   const logs = logDirectory(join(home, '.local', 'share'), root);
   // The flags of a run of the project's harnesses: the environment, and the mounts of `logs`, that every run gets.
   const harnessFlags = updateEnvironment(HARNESSES_OF_PROJECT);
-  const runMounts = updateMounts(container, HARNESSES_OF_PROJECT) + logMounts(logs, HARNESSES_OF_PROJECT);
+  const runMounts =
+    updateMounts(container, HARNESSES_OF_PROJECT) + homeMount() + logMounts(logs, HARNESSES_OF_PROJECT);
   // The calls of a run on the clone of the branch `name`, which mounts the clone at /work and nothing of the process.
   const branchRun = (name) => [
     `${recorded} docker rm project-sandbox-${name}`,
@@ -483,4 +488,26 @@ test('a clone holds its branch and the default branch alone, and the objects the
 
   assert.equal(result.status, 0, result.stderr);
   assertCloneHolds(host, seen, branch, ['master'], ['feature-0010-init']);
+});
+
+// Unit 0181: a variant is a branch whose name holds --, in a sandbox-only project too, and a slash of its name does not
+// make its directory lie deeper.
+test('a run on a variant branch named with a slash has a home directory of its own, named with ~', (testContext) => {
+  const host = setUp(testContext);
+  host.git('branch', 'docs/work--opus', branch);
+
+  const result = host.run(['docs/work--opus', 'echo', 'hi']);
+
+  assert.equal(result.status, 0, result.stderr);
+  const home = variantDirectory(host.logs, 'docs/work--opus');
+  assert.equal(home, join(host.logs, 'variants', 'docs~work--opus'));
+  const variantHome = (command) =>
+    `${host.recorded} ` +
+    variantHomeCall(command, { logs: host.logs, branch: 'docs/work--opus', names: HARNESSES_OF_PROJECT });
+  const calls = host.dockerCalls();
+  assert.deepEqual(calls.slice(0, 2), [variantHome('copy-back'), variantHome('copy-in')]);
+  const mounted = ` ${variantMount(host.logs, 'docs/work--opus')}sandbox echo hi`;
+  assert.ok(calls.some((call) => call.includes(mounted)), calls.join('\n'));
+  assert.equal(calls.at(-1), variantHome('copy-back'));
+  assert.ok(existsSync(home));
 });

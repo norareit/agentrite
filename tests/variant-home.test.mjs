@@ -1,0 +1,378 @@
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import {
+  chmodSync,
+  existsSync,
+  lstatSync,
+  mkdirSync,
+  readFileSync,
+  readlinkSync,
+  rmSync,
+  statSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs';
+import { dirname, join } from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
+import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
+import { temporaryDirectory } from './temporary-directory.mjs';
+
+// Unit 0181: the script that carries what a variant shares between the places the project's other runs keep it and the
+// variant's directory. The wrapper runs it in a helper container. Here it runs on directories of the test.
+const script = fileURLToPath(new URL('../container/variant-home.mjs', import.meta.url));
+
+const DATABASE = '.local/share/opencode/opencode.db';
+const LOGIN_TABLES = 'credential,account';
+
+// What the wrapper gives the script of a project whose harnesses keep their logs in `.codex` and in OpenCode's data
+// directory.
+const SHARED = [
+  'log-directory=.codex',
+  'log-directory=.local/share/opencode',
+  'login=.claude/.credentials.json',
+  'login=.codex/auth.json',
+  'settings=.claude.json',
+  'settings=.claude/plugins',
+  'settings=.codex/config.toml',
+  `database-login=${DATABASE}:${LOGIN_TABLES}`,
+];
+
+// A home volume, a project's log directory and a variant's directory, each empty, and the file of the hashes.
+// `home`, `logs` and `variant` write and read a file at a path relative to the directory of that name.
+function setUp(testContext) {
+  const base = temporaryDirectory(testContext, 'variant-home-');
+  const roots = { home: join(base, 'home'), logs: join(base, 'logs'), variant: join(base, 'variant') };
+  for (const root of Object.values(roots)) mkdirSync(root);
+  const state = join(base, 'state.json');
+  const at = (root, path) => join(roots[root], path);
+  const write = (root, path, text) => {
+    mkdirSync(dirname(at(root, path)), { recursive: true });
+    writeFileSync(at(root, path), text);
+  };
+  const read = (root, path) => readFileSync(at(root, path), 'utf-8');
+  const run = (command, shared = SHARED) =>
+    spawnSync(
+      process.execPath,
+      [
+        script,
+        command,
+        `home=${roots.home}`,
+        `logs=${roots.logs}`,
+        `variant=${roots.variant}`,
+        `state=${state}`,
+        ...shared,
+      ],
+      { encoding: 'utf-8' },
+    );
+  const succeed = (command, shared) => {
+    const result = run(command, shared);
+    assert.equal(result.status, 0, result.stderr);
+  };
+  return { base, at, write, read, run, succeed };
+}
+
+test('copy-in takes a login and settings from the log directory under a log directory, and from the home otherwise', (
+  testContext,
+) => {
+  const { at, write, read, succeed } = setUp(testContext);
+  write('home', '.claude/.credentials.json', 'claude login');
+  chmodSync(at('home', '.claude/.credentials.json'), 0o600);
+  write('home', '.claude.json', 'claude state');
+  write('home', '.claude/plugins/one/plugin.json', 'a plugin');
+  symlinkSync('one/plugin.json', at('home', '.claude/plugins/latest'));
+  write('logs', '.codex/auth.json', 'codex login');
+  write('logs', '.codex/config.toml', 'codex settings');
+  // What is in the other place, and what no module lists, is not copied.
+  write('home', '.codex/auth.json', 'the wrong place');
+  write('logs', '.claude/.credentials.json', 'the wrong place');
+  write('logs', '.codex/sessions/one.jsonl', 'a session');
+  write('home', '.claude/history.jsonl', 'a prompt');
+
+  succeed('copy-in');
+
+  assert.equal(read('variant', '.claude/.credentials.json'), 'claude login');
+  assert.equal(statSync(at('variant', '.claude/.credentials.json')).mode & 0o777, 0o600);
+  assert.equal(read('variant', '.claude.json'), 'claude state');
+  assert.equal(read('variant', '.claude/plugins/one/plugin.json'), 'a plugin');
+  // A link below a shared directory is copied as the link it is.
+  assert.equal(readlinkSync(at('variant', '.claude/plugins/latest')), 'one/plugin.json');
+  assert.equal(read('variant', '.codex/auth.json'), 'codex login');
+  assert.equal(read('variant', '.codex/config.toml'), 'codex settings');
+  assert.equal(existsSync(at('variant', '.codex/sessions')), false);
+  assert.equal(existsSync(at('variant', '.claude/history.jsonl')), false);
+  assert.equal(existsSync(at('variant', DATABASE)), false);
+});
+
+test("a second copy-in replaces the variant's copy with the project's, a directory as a whole", (testContext) => {
+  const { at, write, read, succeed } = setUp(testContext);
+  write('home', '.claude.json', 'first');
+  write('home', '.claude/plugins/old.json', 'old');
+  succeed('copy-in');
+  write('variant', '.claude.json', 'changed by the variant');
+  write('variant', '.claude/plugins/variant.json', 'added by the variant');
+  write('home', '.claude.json', 'second');
+  rmSync(at('home', '.claude/plugins/old.json'));
+  write('home', '.claude/plugins/new.json', 'new');
+
+  succeed('copy-in');
+
+  assert.equal(read('variant', '.claude.json'), 'second');
+  assert.equal(read('variant', '.claude/plugins/new.json'), 'new');
+  assert.equal(existsSync(at('variant', '.claude/plugins/old.json')), false);
+  assert.equal(existsSync(at('variant', '.claude/plugins/variant.json')), false);
+});
+
+test("a path the project does not have is left as it is in the variant", (testContext) => {
+  const { write, read, succeed } = setUp(testContext);
+  write('variant', '.codex/auth.json', 'made in the variant');
+  write('variant', '.claude/plugins/own.json', 'own');
+  succeed('copy-in');
+  assert.equal(read('variant', '.codex/auth.json'), 'made in the variant');
+  assert.equal(read('variant', '.claude/plugins/own.json'), 'own');
+});
+
+test("copy-back writes a login the variant changed or made, and leaves the project's when it did not", (
+  testContext,
+) => {
+  const { at, write, read, succeed } = setUp(testContext);
+  write('home', '.claude/.credentials.json', 'login 1');
+  write('logs', '.codex/auth.json', 'codex 1');
+  succeed('copy-in');
+  // The variant renews one login, and another run renews the other.
+  write('variant', '.claude/.credentials.json', 'login 2');
+  chmodSync(at('variant', '.claude/.credentials.json'), 0o600);
+  write('logs', '.codex/auth.json', 'codex 2');
+
+  succeed('copy-back');
+
+  assert.equal(read('home', '.claude/.credentials.json'), 'login 2');
+  assert.equal(statSync(at('home', '.claude/.credentials.json')).mode & 0o777, 0o600);
+  assert.equal(read('logs', '.codex/auth.json'), 'codex 2');
+
+  // What was written once is not written again, so that a later login of another run stays.
+  write('home', '.claude/.credentials.json', 'login 3');
+  succeed('copy-back');
+  assert.equal(read('home', '.claude/.credentials.json'), 'login 3');
+});
+
+test('copy-back writes a login made in a variant of a project that had none, with its directories', (testContext) => {
+  const { write, read, succeed } = setUp(testContext);
+  succeed('copy-in');
+  write('variant', '.codex/auth.json', 'made in the variant');
+  succeed('copy-back');
+  assert.equal(read('logs', '.codex/auth.json'), 'made in the variant');
+});
+
+test('a login removed from the project is not brought back by an unchanged copy of a variant', (testContext) => {
+  const { at, write, succeed } = setUp(testContext);
+  write('logs', '.codex/auth.json', 'codex 1');
+  succeed('copy-in');
+  rmSync(at('logs', '.codex/auth.json'));
+  succeed('copy-back');
+  succeed('copy-in');
+  succeed('copy-back');
+  assert.equal(existsSync(at('logs', '.codex/auth.json')), false);
+});
+
+test("copy-back writes no settings, whatever the variant did to them", (testContext) => {
+  const { at, write, read, succeed } = setUp(testContext);
+  write('home', '.claude.json', 'project');
+  succeed('copy-in');
+  write('variant', '.claude.json', 'variant');
+  write('variant', '.codex/config.toml', 'variant');
+  succeed('copy-back');
+  assert.equal(read('home', '.claude.json'), 'project');
+  assert.equal(existsSync(at('logs', '.codex/config.toml')), false);
+});
+
+// A link at a shared path or above it, on either side, is neither followed nor copied, and the command names it.
+for (const [what, command, root, link, target] of [
+  ["the variant's login", 'copy-back', 'variant', '.codex/auth.json', 'file'],
+  ['a directory above the variant\'s login', 'copy-back', 'variant', '.codex', 'directory'],
+  ["the variant's settings", 'copy-in', 'variant', '.claude.json', 'file'],
+  ["a directory above the variant's settings", 'copy-in', 'variant', '.claude', 'directory'],
+  ["the project's login", 'copy-in', 'logs', '.codex/auth.json', 'file'],
+  ["a directory above the project's login", 'copy-in', 'home', '.claude', 'directory'],
+  ["the project's settings directory", 'copy-in', 'home', '.claude/plugins', 'directory'],
+  ["the place a login is written back to", 'copy-back', 'logs', '.codex/auth.json', 'file'],
+  ["a directory above it", 'copy-back', 'logs', '.codex', 'directory'],
+  ["the project's database", 'copy-in', 'logs', DATABASE, 'file'],
+  ["a file beside the variant's database", 'copy-in', 'variant', `${DATABASE}-wal`, 'file'],
+  ["a file beside the project's database", 'copy-in', 'logs', `${DATABASE}-journal`, 'file'],
+]) {
+  test(`${command} fails naming a link at ${what}, and follows it nowhere`, (testContext) => {
+    const { base, at, write, run, succeed } = setUp(testContext);
+    write('home', '.claude.json', 'project');
+    write('home', '.claude/.credentials.json', 'project');
+    write('logs', '.codex/auth.json', 'project');
+    makeDatabase(at('logs', DATABASE), { credential: ['one'] });
+    succeed('copy-in');
+    write('variant', '.codex/auth.json', 'changed by the variant');
+    const outside = join(base, 'outside');
+    if (target === 'directory') {
+      mkdirSync(outside);
+      writeFileSync(join(outside, 'auth.json'), 'outside');
+      writeFileSync(join(outside, '.credentials.json'), 'outside');
+    } else {
+      writeFileSync(outside, 'outside');
+    }
+    const path = at(root, link);
+    rmSync(path, { recursive: true, force: true });
+    mkdirSync(dirname(path), { recursive: true });
+    symlinkSync(outside, path);
+
+    const result = run(command);
+
+    assert.equal(result.status, 1, result.stderr);
+    assert.ok(result.stderr.includes(path), result.stderr);
+    assert.ok(lstatSync(path).isSymbolicLink(), 'the link is as it was');
+    if (target === 'file') assert.equal(readFileSync(outside, 'utf-8'), 'outside');
+    else assert.equal(readFileSync(join(outside, 'auth.json'), 'utf-8'), 'outside');
+  });
+}
+
+// A database of OpenCode's shape: two tables of the login, a table of sessions with an index, and the table of the
+// migrations, with `rows` of values in each table named.
+function makeDatabase(path, rows = {}) {
+  mkdirSync(dirname(path), { recursive: true });
+  const database = new DatabaseSync(path);
+  database.exec('PRAGMA journal_mode = WAL');
+  database.exec('CREATE TABLE IF NOT EXISTS migration (id text PRIMARY KEY)');
+  database.exec('CREATE TABLE IF NOT EXISTS account (id text PRIMARY KEY)');
+  database.exec(
+    'CREATE TABLE IF NOT EXISTS credential (id text PRIMARY KEY, ' +
+      'account_id text REFERENCES account(id) ON DELETE CASCADE)',
+  );
+  database.exec(
+    'CREATE TABLE IF NOT EXISTS session (id text PRIMARY KEY, ' +
+      'account_id text REFERENCES account(id) ON DELETE CASCADE)',
+  );
+  database.exec('CREATE INDEX IF NOT EXISTS session_account ON session (account_id)');
+  for (const [table, values] of Object.entries(rows)) {
+    for (const value of values) database.prepare(`INSERT INTO ${table} (id) VALUES (?)`).run(value);
+  }
+  database.close();
+}
+
+function ids(path, table) {
+  const database = new DatabaseSync(path);
+  const found = database.prepare(`SELECT id FROM ${table} ORDER BY id`).all().map(({ id }) => id);
+  database.close();
+  return found;
+}
+
+function schemaNames(path) {
+  const database = new DatabaseSync(path);
+  const found = database
+    .prepare("SELECT name FROM sqlite_master WHERE name NOT LIKE 'sqlite_%' ORDER BY name")
+    .all()
+    .map(({ name }) => name);
+  database.close();
+  return found;
+}
+
+function execute(path, statement) {
+  const database = new DatabaseSync(path, { enableForeignKeyConstraints: false });
+  database.exec(statement);
+  database.close();
+}
+
+test("copy-in makes a variant's database with every table, the login and the migrations, and no session", (
+  testContext,
+) => {
+  const { at, succeed } = setUp(testContext);
+  makeDatabase(at('logs', DATABASE), {
+    migration: ['m1', 'm2'],
+    credential: ['key'],
+    account: ['me'],
+    session: ['secret session'],
+  });
+
+  succeed('copy-in');
+
+  const made = at('variant', DATABASE);
+  assert.deepEqual(schemaNames(made), ['account', 'credential', 'migration', 'session', 'session_account']);
+  assert.deepEqual(ids(made, 'migration'), ['m1', 'm2']);
+  assert.deepEqual(ids(made, 'credential'), ['key']);
+  assert.deepEqual(ids(made, 'account'), ['me']);
+  assert.deepEqual(ids(made, 'session'), []);
+  assert.equal(readFileSync(made).includes('secret session'), false);
+});
+
+test("a later copy-in replaces the login's rows and leaves the variant's sessions and migrations", (testContext) => {
+  const { at, succeed } = setUp(testContext);
+  const project = at('logs', DATABASE);
+  const made = at('variant', DATABASE);
+  makeDatabase(project, { migration: ['m1'], credential: ['old'], account: ['me'] });
+  succeed('copy-in');
+  execute(made, "INSERT INTO session (id, account_id) VALUES ('own', 'me')");
+  execute(made, "INSERT INTO migration (id) VALUES ('m2')");
+  execute(project, "DELETE FROM credential; INSERT INTO credential (id) VALUES ('new')");
+
+  succeed('copy-in');
+
+  assert.deepEqual(ids(made, 'credential'), ['new']);
+  assert.deepEqual(ids(made, 'account'), ['me']);
+  assert.deepEqual(ids(made, 'session'), ['own']);
+  assert.deepEqual(ids(made, 'migration'), ['m1', 'm2']);
+});
+
+test('the rows are copied by the columns that both databases have', (testContext) => {
+  const { at, succeed } = setUp(testContext);
+  const project = at('logs', DATABASE);
+  const made = at('variant', DATABASE);
+  makeDatabase(project, { credential: ['key'] });
+  makeDatabase(made);
+  execute(project, 'ALTER TABLE credential ADD COLUMN newer text');
+  execute(made, 'ALTER TABLE account ADD COLUMN newer text');
+  execute(project, "INSERT INTO account (id) VALUES ('me')");
+
+  succeed('copy-in');
+
+  assert.deepEqual(ids(made, 'credential'), ['key']);
+  assert.deepEqual(ids(made, 'account'), ['me']);
+});
+
+test('a project whose database holds no login leaves the login of the variant', (testContext) => {
+  const { at, succeed } = setUp(testContext);
+  makeDatabase(at('logs', DATABASE), { migration: ['m1'] });
+  succeed('copy-in');
+  execute(at('variant', DATABASE), "INSERT INTO credential (id) VALUES ('made in the variant')");
+  succeed('copy-in');
+  assert.deepEqual(ids(at('variant', DATABASE), 'credential'), ['made in the variant']);
+});
+
+test("a login in a variant's database is never copied back", (testContext) => {
+  const { at, succeed } = setUp(testContext);
+  const project = at('logs', DATABASE);
+  makeDatabase(project, { credential: ['project'] });
+  succeed('copy-in');
+  execute(at('variant', DATABASE), "UPDATE credential SET id = 'renewed'");
+  succeed('copy-back');
+  assert.deepEqual(ids(project, 'credential'), ['project']);
+});
+
+test('a project without the database makes none in the variant, and one the variant made is left', (testContext) => {
+  const { at, succeed } = setUp(testContext);
+  succeed('copy-in');
+  assert.equal(existsSync(at('variant', DATABASE)), false);
+  makeDatabase(at('variant', DATABASE), { credential: ['own'] });
+  succeed('copy-in');
+  assert.deepEqual(ids(at('variant', DATABASE), 'credential'), ['own']);
+  assert.equal(existsSync(at('logs', DATABASE)), false);
+});
+
+test('a command or an argument it does not take prints its usage and exits 2', (testContext) => {
+  const { run } = setUp(testContext);
+  for (const result of [run('copy-over'), run('copy-in', ['login'])]) {
+    assert.equal(result.status, 2, result.stderr);
+    assert.match(result.stderr, /^usage: node variant-home\.mjs /);
+  }
+});
+
+test('the image holds the script at the path the wrapper runs it from', () => {
+  const dockerfile = readFileSync(new URL('../container/Dockerfile', import.meta.url), 'utf-8');
+
+  assert.match(dockerfile, /^COPY \$\{KIT_CONTAINER\}\/variant-home\.mjs \/usr\/local\/lib\/agentrite\/$/m);
+});

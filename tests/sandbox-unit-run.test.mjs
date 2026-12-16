@@ -8,6 +8,7 @@ import {
   mkdirSync,
   readdirSync,
   readFileSync,
+  realpathSync,
   rmSync,
   statSync,
   symlinkSync,
@@ -26,12 +27,16 @@ import {
   bellEnvironment,
   bellMounts,
   fakeHost,
+  homeMount,
   hostVersions,
   imageLabelsText,
   installKitPackage,
   logDirectoriesOf,
   logDirectory,
   logMounts,
+  variantDirectory,
+  variantHomeCall,
+  variantMount,
   reportClone,
   updateEnvironment,
   updateMounts,
@@ -137,7 +142,8 @@ function setUp(testContext, { imageExists = true, recorded = ['AGENTRITE_CONTAIN
     `${compose} run --rm --name ${containerName} ${terminal}${updateEnvironment(PROJECT_HARNESSES)}${environment}` +
       `--volume ${mounted}:/work ` +
       `${ownMounts(root, basename(mounted).replace(/^[a-z]+-/, ''))}` +
-      `${updateMounts(container, PROJECT_HARNESSES)}${mounts}${logMounts(logDirectory, PROJECT_HARNESSES)}` +
+      `${updateMounts(container, PROJECT_HARNESSES)}${mounts}${homeMount()}` +
+      `${logMounts(logDirectory, PROJECT_HARNESSES)}` +
       'sandbox echo hi',
   ];
   // The script the stand-in `docker` runs as the agent, in the directory mounted at /work.
@@ -1002,7 +1008,7 @@ test('a run of a variant mounts the two directories of the variant alone', (test
   const result = run([branch, '--variant', 'opus', 'echo', 'hi']);
 
   assert.equal(result.status, 0, result.stderr);
-  const call = dockerCalls().at(-1);
+  const call = dockerCalls().find((line) => line.includes(' compose '));
   assert.ok(call.includes(ownMounts(root, `${own}--opus`)), call);
   assert.equal(call.match(/:\/work\/\.(reviews|orchestrator)/g).length, 2, call);
 });
@@ -2157,9 +2163,27 @@ const variantBranch = `${branch}--opus`;
 const variantContainer = `project-sandbox-${variantBranch}`;
 const nameForm = 'one or more words of the lowercase letters a to z and the digits 0 to 9,';
 
-// The calls of a unit run of `variant`, as `unitRun` gives those of the unit's branch.
-const variantRun = (host, variant, clone) =>
-  host.unitRun(clone).map((call) => call.replaceAll(containerName, `project-sandbox-${variant}`));
+// A call of the script of the home of `variant`, as the stand-in `docker` records it.
+const variantHome = (host, variant, command) =>
+  `AGENTRITE_CONTAINER=${kitPath} ` +
+  variantHomeCall(command, { logs: host.logs, branch: variant, names: PROJECT_HARNESSES });
+
+// The calls of a unit run of `variant`, as `unitRun` gives those of the unit's branch, but with the variant's own
+// directory in the place of the home volume and the log directories, the copies into it before the run and the copy
+// of its logins back after it.
+const variantRun = (host, variant, clone) => {
+  const shared = homeMount() + logMounts(host.logs, PROJECT_HARNESSES);
+  const [remove, run] = host
+    .unitRun(clone)
+    .map((call) => call.replaceAll(containerName, `project-sandbox-${variant}`));
+  return [
+    variantHome(host, variant, 'copy-back'),
+    variantHome(host, variant, 'copy-in'),
+    remove,
+    run.replace(shared, variantMount(host.logs, variant)),
+    variantHome(host, variant, 'copy-back'),
+  ];
+};
 
 // A refusal of the option: status 2, nothing called, nothing made, and no branch cut.
 function assertVariantRefused(host, result, refs) {
@@ -2773,3 +2797,109 @@ test(
     assertCloneHolds(host, seen, branch, ['master']);
   },
 );
+
+// Unit 0181: a variant's home is a directory of its own in the log directory, which a script in a container copies
+// what the project's runs share into, and its logins back out of.
+const cloneOfVariant = (host) => join(host.state, 'agentrite', 'project-sandbox', variantBranch);
+
+for (const [what, script, status] of [
+  ['is still running', (host) => `echo 0123456789ab > "${host.runningContainer}"`, 0],
+  ['may still be running, as Docker cannot say', (host) => `: > "${host.psFails}"`, 1],
+]) {
+  test(`no login is copied back from a variant whose container ${what}`, (testContext) => {
+    const host = setUp(testContext);
+    host.agent(script(host));
+
+    const result = host.run([branch, '--variant', 'opus', 'echo', 'hi']);
+
+    assert.equal(result.status, status, result.stderr);
+    assert.deepEqual(host.dockerCalls(), variantRun(host, variantBranch, cloneOfVariant(host)).slice(0, -1));
+  });
+}
+
+for (const command of ['copy-back', 'copy-in']) {
+  test(`a variant is not started when the ${command} before its run fails, and no clone is made`, (testContext) => {
+    const host = setUp(testContext);
+    writeFileSync(host.variantHomeFails, command);
+
+    const result = host.run([branch, '--variant', 'opus', 'echo', 'hi']);
+
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /variant-home\.mjs: a link is in the way/);
+    assert.ok(result.stderr.includes(variantDirectory(host.logs, variantBranch)), result.stderr);
+    const calls = variantRun(host, variantBranch, cloneOfVariant(host));
+    assert.deepEqual(host.dockerCalls(), calls.slice(0, command === 'copy-back' ? 1 : 2));
+    assert.equal(existsSync(cloneOfVariant(host)), false);
+  });
+}
+
+for (const [commandStatus, status] of [
+  [0, 1],
+  [7, 7],
+]) {
+  test(
+    `a failed copy of the logins after a variant's run of status ${commandStatus} exits ${status}, and still lands it`,
+    (testContext) => {
+      const host = setUp(testContext);
+      host.agent(`${commitWork}\necho copy-back > "${host.variantHomeFails}"\nexit ${commandStatus}`);
+
+      const result = host.run([branch, '--variant', 'opus', 'echo', 'hi']);
+
+      assert.equal(result.status, status, result.stderr);
+      assert.match(result.stderr, /sandbox\.sh: .*logins.*not copied back/);
+      assert.equal(subjectOf(host.git, variantBranch), 'work');
+      assert.equal(existsSync(cloneOfVariant(host)), false);
+    },
+  );
+}
+
+test("a variant's directory holds its log directories and the record of its logins is kept", (testContext) => {
+  const host = setUp(testContext);
+
+  const result = host.run([branch, '--variant', 'opus', 'echo', 'hi']);
+
+  assert.equal(result.status, 0, result.stderr);
+  for (const directory of logDirectories) {
+    assert.ok(statSync(join(variantDirectory(host.logs, variantBranch), directory)).isDirectory(), directory);
+  }
+  assert.ok(statSync(join(host.logs, 'variant-logins')).isDirectory());
+});
+
+for (const path of [
+  'variants',
+  `variants/${variantBranch}`,
+  `variants/${variantBranch}/.claude`,
+  `variants/${variantBranch}/.claude/projects`,
+  'variant-logins',
+]) {
+  test(`a link at the log directory's ${path} refuses the start of a variant`, (testContext) => {
+    const host = setUp(testContext);
+    const target = join(host.base, 'target');
+    mkdirSync(target);
+    mkdirSync(dirname(join(host.logs, path)), { recursive: true });
+    symlinkSync(target, join(host.logs, path));
+
+    const result = host.run([branch, '--variant', 'opus', 'echo', 'hi']);
+
+    assert.equal(result.status, 1);
+    const named = join(realpathSync(dirname(join(host.logs, path))), basename(path));
+    assert.ok(result.stderr.includes(named), result.stderr);
+    assert.deepEqual(host.dockerCalls(), []);
+    assert.deepEqual(readdirSync(target), []);
+  });
+}
+
+// Docker makes a mount point that is missing below a mounted directory as root, on the host.
+test("the file of the kit's that a variant mounts in its home has its mount point made", (testContext) => {
+  const host = setUp(testContext);
+  const settings = kitSettingsText({ defaultBranch: 'master', harnesses: ['copilot'], sandbox: true, bell: true });
+  writeFileSync(join(host.root, 'agentrite.json'), settings);
+  writeFileSync(host.imageLabels, imageLabelsText({ copilot: hostVersions.copilot }));
+
+  const result = host.run([branch, '--variant', 'opus', 'echo', 'hi']);
+
+  assert.equal(result.status, 0, result.stderr);
+  const mountPoint = join(variantDirectory(host.logs, variantBranch), '.copilot', 'hooks', 'agentrite-bell.json');
+  assert.ok(statSync(mountPoint).isFile());
+  assert.equal(existsSync(join(host.logs, '.copilot', 'hooks')), false);
+});

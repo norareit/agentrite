@@ -8,6 +8,7 @@ import {
   bellEnvironment,
   bellMounts,
   fakeHost,
+  homeMount,
   installKitPackage,
   logDirectory,
   logMounts,
@@ -83,8 +84,9 @@ function setUp(testContext) {
     `SANDBOX_PROJECT_NAME=${devName} AGENTRITE_CONTAINER=container docker compose ` +
     `--project-directory ${root} -f ${root}/container/compose.yml -f ${root}/sandbox/compose.project.yml`;
   // The flags of the checkout's log directory, which is named after the checkout and not after the dev name, after
-  // those of the files that turn off the harnesses' updates.
-  const logs = updateMounts(join(root, 'container')) + logMounts(logDirectory(join(home, '.local', 'share'), root));
+  // those of the files that turn off the harnesses' updates, and the home volume's.
+  const logs =
+    updateMounts(join(root, 'container')) + homeMount() + logMounts(logDirectory(join(home, '.local', 'share'), root));
   return { base, root, run, dockerCalls, prefix, logs };
 }
 

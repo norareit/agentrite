@@ -22,6 +22,7 @@ import {
   bellEnvironment,
   bellMounts,
   fakeHost,
+  homeMount,
   harnessInstalls,
   harnessPackages,
   harnessRecord,
@@ -114,7 +115,7 @@ const runCommand = (
 ) =>
   `run --rm --name project-sandbox-run-<run> ${terminal}${updateEnvironment(names)}${environment}` +
   `${secretEnvironment(names)}--volume ${mounted}:/work ` +
-  `${updateMounts(containerOf(root), names)}${mounts}${logMounts(logs, names)}sandbox echo hi`;
+  `${updateMounts(containerOf(root), names)}${mounts}${homeMount()}${logMounts(logs, names)}sandbox echo hi`;
 
 // A project with the kit's wrapper installed at `kitPath` under `root`, the kit's readers of agentrite.json and of the
 // harnesses beside it and nothing else of the kit, an agentrite.json that holds `"bell": false`, `"modelServer":
@@ -1338,7 +1339,7 @@ function opencodeRun(root, container, form, workdir, file, bellMounting = '', be
     `run --rm --name project-sandbox-run-<run> ${updateEnvironment()}${bellEnvironmentFlags}` +
     `${secretEnvironment()}--volume ${mounted}:/work ` +
     `${updateMounts(container, ['claude', 'codex'])}${bellMounting}--volume ${file}:${OPENCODE_TARGET}:ro ` +
-    `${logMounts(homeLogs(root))}sandbox echo hi`;
+    `${homeMount()}${logMounts(homeLogs(root))}sandbox echo hi`;
   return composeCalls(root, container, hostVersions, run);
 }
 
@@ -1900,6 +1901,7 @@ test('the run of a project of claude and opencode, with everything a run can be 
       `--volume ${container}/harnesses/opencode/bell-plugin:/etc/agentrite/bell/opencode-plugin:ro ` +
       `--volume ${logs}/claude-cleanup-period-365.json:` +
       '/etc/claude-code/managed-settings.d/agentrite-cleanup-period.json:ro ' +
+      '--volume project-sandbox_agent-home:/home/agent ' +
       `--volume ${logs}/.claude/projects:/home/agent/.claude/projects ` +
       `--volume ${logs}/.local/share/opencode:/home/agent/.local/share/opencode ` +
       `--volume ${logs}/.local/state/agentrite/.session-trace:/home/agent/.local/state/agentrite/.session-trace ` +

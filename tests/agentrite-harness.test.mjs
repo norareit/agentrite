@@ -98,15 +98,51 @@ function isInstall(value) {
 }
 
 /**
+ * True for a path relative to a home, with no empty part and no `.` or `..`, that the shell and the script of a
+ * variant's home take as one path: no white space, and no `:` or `,`, which part the fields of its arguments.
+ *
+ * @param {unknown} path
+ * @returns {boolean}
+ */
+function isSharedPath(path) {
+  if (typeof path !== 'string' || /[\s:,]/.test(path)) return false;
+  return path.split('/').every((part) => part !== '' && part !== '.' && part !== '..');
+}
+
+/**
+ * True for a list of databases that hold a login: each exactly a `path` and the `tables` of the login, by names that
+ * need no quoting.
+ *
+ * @param {unknown} value
+ * @returns {boolean}
+ */
+function isDatabaseLogins(value) {
+  return (
+    Array.isArray(value) &&
+    value.every(
+      (item) =>
+        Object.keys(item).sort().join() === 'path,tables' &&
+        isSharedPath(item.path) &&
+        Array.isArray(item.tables) &&
+        item.tables.length > 0 &&
+        item.tables.every((table) => /^[A-Za-z_]\w*$/.test(table)),
+    )
+  );
+}
+
+/**
  * The kind of a value as the contract names kinds, or what it is otherwise, for the message of a fault. A list is
  * `records` when `fields` is given and every item holds exactly those fields, each a string, so that an empty list
  * is of either kind of list.
  *
  * @param {unknown} value
  * @param {string[] | undefined} fields
+ * @param {string} expected the kind the contract gives the member, which decides the kinds a list can be
  * @returns {string}
  */
-function kindOf(value, fields) {
+function kindOf(value, fields, expected) {
+  if (expected === 'paths' && Array.isArray(value) && value.every(isSharedPath)) return 'paths';
+  if (expected === 'database-logins' && isDatabaseLogins(value)) return 'database-logins';
   if (isInstall(value)) return 'install';
   if (typeof value === 'string') return 'string';
   if (typeof value === 'function') return 'function';
@@ -154,7 +190,7 @@ function contractFaults(harness, contract) {
   return contract.flatMap((entry) => {
     const value = memberOf(harness, entry.member);
     if (value === undefined) return [`${harness.name} lacks ${entry.member}`];
-    const found = kindOf(value, entry.fields);
+    const found = kindOf(value, entry.fields, entry.kind);
     if (found === entry.kind) return [];
     return [`${harness.name} has ${entry.member} as ${found}, and the contract makes it ${kindNamed(entry)}`];
   });
@@ -275,9 +311,64 @@ test('a harness that lacks a member, or has one of another kind, is named with t
   );
 });
 
+// Unit 0181, R2: what a variant shares is listed by each module.
+test('a harness without what it shares, or with a path in it that is no path below a home, is named', () => {
+  const without = { ...claude, sandbox: { ...claude.sandbox, shared: undefined } };
+  assert.deepEqual(contractFaults(without, HARNESS_CONTRACT), [
+    'claude lacks sandbox.shared.logins',
+    'claude lacks sandbox.shared.settings',
+    'claude lacks sandbox.shared.databaseLogins',
+  ]);
+  for (const path of ['/etc/passwd', '../other', 'a/../b', 'a//b', '', 'a b', 'a:b']) {
+    for (const [member, shared] of [
+      ['logins', { ...claude.sandbox.shared, logins: [path] }],
+      ['settings', { ...claude.sandbox.shared, settings: [path] }],
+      ['databaseLogins', { ...claude.sandbox.shared, databaseLogins: [{ path, tables: ['credential'] }] }],
+    ]) {
+      const faults = contractFaults({ ...claude, sandbox: { ...claude.sandbox, shared } }, HARNESS_CONTRACT);
+      assert.equal(faults.length, 1, `${member} ${JSON.stringify(path)}`);
+      assert.ok(faults[0].includes(`sandbox.shared.${member}`), faults[0]);
+    }
+  }
+});
+
+// Unit 0181, R2, R9, by the table of the unit's record.
+test('each harness shares its logins and its settings with a variant, and nothing of a run', () => {
+  const shared = Object.fromEntries(HARNESSES.map(({ name, sandbox }) => [name, sandbox.shared]));
+  assert.deepEqual(shared, {
+    claude: {
+      logins: ['.claude/.credentials.json'],
+      settings: ['.claude.json', '.claude/settings.json', '.claude/plugins', '.claude/skills'],
+      databaseLogins: [],
+    },
+    opencode: {
+      logins: [],
+      settings: ['.config/opencode', '.local/state/opencode/model.json'],
+      databaseLogins: [
+        {
+          path: '.local/share/opencode/opencode.db',
+          tables: ['credential', 'account', 'account_state', 'control_account'],
+        },
+      ],
+    },
+    codex: { logins: ['.codex/auth.json'], settings: ['.codex/config.toml', '.codex/skills'], databaseLogins: [] },
+    junie: { logins: ['.junie/secure_credentials.json'], settings: ['.junie/settings.json'], databaseLogins: [] },
+    agy: {
+      logins: ['.gemini/antigravity-cli/antigravity-oauth-token', '.config/antigravity/credential-user-scope'],
+      settings: [
+        '.gemini/antigravity-cli/settings.json',
+        '.gemini/config/config.json',
+        '.gemini/config/mcp_config.json',
+      ],
+      databaseLogins: [],
+    },
+    copilot: { logins: [], settings: ['.copilot/config.json'], databaseLogins: [] },
+  });
+});
+
 // R2
 
-test('the contract holds its thirty-nine members, each with a kind and a purpose', () => {
+test('the contract holds its forty-two members, each with a kind and a purpose', () => {
   assert.deepEqual(
     HARNESS_CONTRACT.map(({ member }) => member),
     [
@@ -318,13 +409,16 @@ test('the contract holds its thirty-nine members, each with a kind and a purpose
       'sandbox.bell.environment',
       'sandbox.bell.mounts',
       'sandbox.host',
+      'sandbox.shared.logins',
+      'sandbox.shared.settings',
+      'sandbox.shared.databaseLogins',
       'session.variables',
       'session.read',
     ],
   );
   for (const { member, kind, purpose, fields } of HARNESS_CONTRACT) {
     assert.ok(
-      ['string', 'boolean', 'function', 'strings', 'records', 'install'].includes(kind),
+      ['string', 'boolean', 'function', 'strings', 'records', 'install', 'paths', 'database-logins'].includes(kind),
       `${member} has the kind ${kind}`,
     );
     assert.equal(typeof purpose, 'string', member);

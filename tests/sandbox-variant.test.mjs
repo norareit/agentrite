@@ -3,8 +3,9 @@ import { spawn, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
+import { HARNESS_NAMES, HARNESSES } from '../scripts/agentrite-harness.mjs';
 import { temporaryDirectory } from './temporary-directory.mjs';
-import { containerProject, containerUnitBranch as unitBranch, writeCommand } from './wrapper-fixture.mjs';
+import { containerProject, containerUnitBranch as unitBranch, logDirectory, writeCommand } from './wrapper-fixture.mjs';
 
 const dockerLacking = spawnSync('docker', ['info'], { stdio: 'ignore' }).status !== 0;
 const skip = dockerLacking
@@ -15,6 +16,7 @@ const variantNames = ['opus', 'gpt-6-1'];
 // Named after the process, because Docker's container names are shared by every suite that runs on the host.
 const project = `project-sandbox-${process.pid}`;
 const containerOf = (branch) => `${project}-${branch}`;
+const homeVolume = `${project}_agent-home`;
 // The labels of the file are `unit` and the names of the variants.
 const branchOf = (label) => (label === 'unit' ? unitBranch : `${unitBranch}--${label}`);
 
@@ -66,12 +68,13 @@ async function waitForRun({ label, gate, container, docker = 'docker', timeout =
 // The project of `containerProject`, with a directory `gate` mounted in every run. `start` runs the wrapper for a
 // run named `label` in the background, with `args` before the command, and returns what it ends with; `wait` waits
 // for the run to be in its container and for Docker to list the container, and `release` lets it end. Every
-// container is removed when the test ends.
-function setUp(testContext) {
-    const { base, root, git, state, clone, wrapper, environment } = containerProject(
+// container and the home volume are removed when the test ends.
+function setUp(testContext, harnesses) {
+    const { base, root, home, git, state, clone, wrapper, environment } = containerProject(
         testContext,
         'sandbox-variant-',
         project,
+        harnesses,
     );
     const gate = join(base, 'gate');
     mkdirSync(gate);
@@ -98,8 +101,9 @@ function setUp(testContext) {
         for (const branch of [unitBranch, ...variantNames.map((name) => `${unitBranch}--${name}`)]) {
             spawnSync('docker', ['rm', '-f', containerOf(branch)], { stdio: 'ignore' });
         }
+        spawnSync('docker', ['volume', 'rm', '-f', homeVolume], { stdio: 'ignore' });
     });
-    return { root, git, state, clone, gate, wrapper, environment, start, wait, release, runningNames, added };
+    return { root, home, git, state, clone, gate, wrapper, environment, start, wait, release, runningNames, added };
 }
 
 // Each run of a unit is a unit run of a branch of its own. The unit run of `task-0026-doc` and its variants run in
@@ -299,6 +303,142 @@ test(
             const result = await ended[label];
             assert.equal(result.status, 0, result.stderr);
         }
+    },
+);
+
+// Unit 0181, R8. Where the runs of the stand-ins keep their sessions and what else is their own, below the home: in
+// the log directories, in the home itself, and where the orchestrator keeps its runs.
+const OWN_DIRECTORIES = [
+    '.',
+    '.claude/projects/-work',
+    '.codex/sessions',
+    '.junie/sessions',
+    '.gemini/antigravity-cli/brain',
+    '.copilot/session-state',
+    '.local/share/opencode/storage',
+    '.local/state/agentrite/.orchestrator-runs',
+];
+// The shared paths that are directories, in which the stand-ins keep a file.
+const SHARED_DIRECTORIES = ['.claude/plugins', '.claude/skills', '.codex/skills', '.config/opencode'];
+
+const sharedPaths = HARNESSES.flatMap(({ sandbox }) => [...sandbox.shared.logins, ...sandbox.shared.settings]).map(
+    (path) => (SHARED_DIRECTORIES.includes(path) ? `${path}/kept` : path),
+);
+const [{ path: database, tables }] = HARNESSES.flatMap(({ sandbox }) => sandbox.shared.databaseLogins);
+const ownFiles = (label) => OWN_DIRECTORIES.map((directory) => join(directory, `note-${label}`)).sort();
+
+// A script of node that writes into the database of the logins a row of each login table and a session, both named
+// after the run, when the run is given `write`, and else reports the rows it finds.
+const databaseScript = `
+const { DatabaseSync } = require('node:sqlite');
+const [label, write] = process.argv.slice(1);
+const database = new DatabaseSync('/home/agent/${database}');
+const tables = ${JSON.stringify([...tables, 'session'])};
+if (write === 'write') {
+  for (const table of tables) {
+    database.exec('CREATE TABLE IF NOT EXISTS ' + table + ' (name TEXT)');
+    database.prepare('INSERT INTO ' + table + ' VALUES (?)').run(label);
+  }
+}
+for (const table of tables) {
+  const known = database.prepare('SELECT name FROM sqlite_master WHERE name = ?').get(table);
+  const rows = known ? database.prepare('SELECT name FROM ' + table).all() : [];
+  console.log(table + ' ' + rows.map((row) => row.name).join());
+}
+`;
+
+// What the unit run does: writes every shared file and every login row, as a developer who logs in and changes the
+// settings there does, and files of its own.
+const unitScript = `
+set -e
+cd /home/agent
+for path in ${sharedPaths.join(' ')}; do mkdir -p "$(dirname "$path")"; echo "$path of $1" > "$path"; done
+for directory in ${OWN_DIRECTORIES.join(' ')}; do mkdir -p "$directory"; echo "$1" > "$directory/note-$1"; done
+node -e "$DATABASE_SCRIPT" "$1" write > /dev/null
+`;
+
+// What a variant's run does: reports the shared files it reads, the login rows it finds and the files of runs it
+// sees, then writes files of its own, waits for its release when it is told to, and runs `after`.
+const variantScript = ({ held = false, after = '' } = {}) => `
+set -e
+cd /home/agent
+for path in ${sharedPaths.join(' ')}; do cat "$path"; done > "/mnt/gate/shared-$1"
+node -e "$DATABASE_SCRIPT" "$1" > "/mnt/gate/rows-$1"
+find . -name 'note-*' | sed 's|^\\./||' | LC_ALL=C sort > "/mnt/gate/seen-$1"
+for directory in ${OWN_DIRECTORIES.join(' ')}; do mkdir -p "$directory"; echo "$1" > "$directory/note-$1"; done
+${after}
+${held ? 'touch "/mnt/gate/ready-$1"; while [ ! -e "/mnt/gate/release-$1" ]; do sleep 0.1; done' : ''}
+`;
+
+// The script with DATABASE_SCRIPT set for it, which the flags of a run cannot give the container here.
+const withDatabaseScript = (script) =>
+    `DATABASE_SCRIPT=$(cat <<'DATABASE_SCRIPT_END'\n${databaseScript}\nDATABASE_SCRIPT_END\n)\n${script}`;
+
+// The home volume as the kit's image makes a new one: the agent's, with the directories the logs are mounted at. The
+// image of the tests has no /home/agent, so Docker would make the volume and its mount points as root.
+function makeHomeVolume() {
+    const directories = HARNESSES.flatMap(({ sandbox }) => sandbox.logDirectories);
+    const script =
+        `cd /home/agent && mkdir -p ${directories.join(' ')} .local/state/agentrite/.session-trace ` +
+        `&& chown -R ${process.getuid()}:${process.getgid()} .`;
+    const dockerfile = readFileSync(new URL('../container/Dockerfile', import.meta.url), 'utf-8');
+    const image = /^FROM (\S+) AS base$/m.exec(dockerfile)[1];
+    const volume = `${homeVolume}:/home/agent`;
+    const made = spawnSync('docker', ['run', '--rm', '--volume', volume, image, 'sh', '-c', script]);
+    assert.equal(made.status, 0, String(made.stderr));
+}
+
+test(
+    "a variant reads the project's logins and settings and keeps its sessions to itself, clone or no clone",
+    { skip },
+    async (testContext) => {
+        const host = setUp(testContext, HARNESS_NAMES);
+        makeHomeVolume();
+        const run = async (args, label, script) => {
+            const result = await host.start(args, label, withDatabaseScript(script));
+            assert.equal(result.status, 0, result.stderr);
+        };
+        const opus = [unitBranch, '--variant', 'opus'];
+        const report = (file) => readFileSync(join(host.gate, file), 'utf-8').split('\n').filter(Boolean);
+        const sharedAs = (label) => sharedPaths.map((path) => `${path} of ${label}`);
+        const loginRows = [...tables.map((table) => `${table} unit`), 'session '];
+        const login = '.claude/.credentials.json';
+
+        await run([unitBranch], 'unit', unitScript);
+        // The untracked file keeps the clone of the first run of the variant.
+        await run(opus, 'opus', variantScript({ after: `: > /work/kept; echo "${login} of opus" > ${login}` }));
+        assert.deepEqual(report('shared-opus'), sharedAs('unit'));
+        assert.deepEqual(report('rows-opus'), loginRows);
+        assert.deepEqual(report('seen-opus'), []);
+        assert.ok(existsSync(host.clone(`${unitBranch}--opus`)), 'the clone of the variant is kept');
+
+        const changed = sharedAs('unit').map((line) => (line === `${login} of unit` ? `${login} of opus` : line));
+        await run([unitBranch, '--variant', 'gpt-6-1'], 'gpt-6-1', variantScript());
+        assert.deepEqual(report('shared-gpt-6-1'), changed, 'a login a variant changed holds for another');
+        assert.deepEqual(report('seen-gpt-6-1'), []);
+        await run([unitBranch], 'later', variantScript());
+        assert.deepEqual(report('shared-later'), changed, 'and for the unit run');
+        assert.deepEqual(report('seen-later'), ownFiles('unit'));
+
+        await run(opus, 'opus', variantScript({ after: 'rm /work/kept' }));
+        assert.deepEqual(report('seen-opus'), ownFiles('opus'), 'with its clone kept');
+        assert.equal(existsSync(host.clone(`${unitBranch}--opus`)), false, 'the clone of the variant is gone');
+
+        const held = host.start(opus, 'opus', withDatabaseScript(variantScript({ held: true })));
+        await host.wait('opus');
+        const connected = spawnSync(
+            host.wrapper,
+            [host.root, '--connect', ...opus, 'cat', '/home/agent/.codex/sessions/note-opus'],
+            { encoding: 'utf-8', env: host.environment },
+        );
+        assert.equal(connected.stdout, 'opus\n', connected.stderr);
+        host.release('opus');
+        assert.equal((await held).status, 0);
+        assert.deepEqual(report('seen-opus'), ownFiles('opus'), 'with its clone removed');
+
+        const logs = logDirectory(join(host.home, '.local', 'share'), host.root);
+        const inTheProjectLogs = join(logs, '.codex', 'sessions', 'note-opus');
+        assert.equal(existsSync(inTheProjectLogs), false, "none of the variant's files is among the project's");
     },
 );
 

@@ -91,6 +91,16 @@ const EMPTY_HOME = (name) =>
     startOf(name, false, '/home'),
   );
 
+// Unit 0181: the lines of what a harness shares with a variant.
+function sharedLines({ sandbox }) {
+  const { logins, settings, databaseLogins } = sandbox.shared;
+  return [
+    ...logins.map((path) => `shared\tlogin\t${path}`),
+    ...settings.map((path) => `shared\tsettings\t${path}`),
+    ...databaseLogins.map(({ path, tables }) => `shared\tdatabase-login\t${path}\t${tables.join()}`),
+  ];
+}
+
 // What the helper prints for the harnesses named `names`, built from the list, with what each is given of a home
 // that is `given` of its name, and with `modelServer`. A mount of a harness's updates whose target a file it is given
 // has is left out, for the file.
@@ -107,6 +117,7 @@ function expected(names, bell, given = NOTHING, modelServer = false) {
   }
   for (const { sandbox } of harnesses) lines.push(...sandbox.logDirectories.map((path) => `directory\t${path}`));
   lines.push('directory\t.local/state/agentrite/.session-trace');
+  lines.push(...harnesses.flatMap(sharedLines));
   for (const { sandbox } of harnesses) {
     lines.push(...sandbox.hosts.map(({ host, reason }) => `allow\t${host}\t${reason}`));
   }
@@ -157,6 +168,27 @@ for (const names of subsets(HARNESS_NAMES)) {
     assert.equal(result.stdout, expected(names, true, EMPTY_HOME));
   });
 }
+
+// Unit 0181, R2, R3, R9: written out for two harnesses, in the kit's order of them, whatever order the project names
+// them in, and none for a harness the project does not name.
+test('start prints a line shared for each path of what the harnesses of the project share with a variant', (
+  testContext,
+) => {
+  const { root, home } = setUp(testContext, { bell: false, harnesses: ['codex', 'opencode'] });
+  const result = helper(['start', root, home, LOGS]);
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual(
+    result.stdout.split('\n').filter((line) => line.startsWith('shared\t')),
+    [
+      'shared\tsettings\t.config/opencode',
+      'shared\tsettings\t.local/state/opencode/model.json',
+      'shared\tdatabase-login\t.local/share/opencode/opencode.db\tcredential,account,account_state,control_account',
+      'shared\tlogin\t.codex/auth.json',
+      'shared\tsettings\t.codex/config.toml',
+      'shared\tsettings\t.codex/skills',
+    ],
+  );
+});
 
 // 0104 R4, R7
 for (const modelServer of [true, false]) {
