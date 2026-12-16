@@ -233,5 +233,14 @@ timestamp: 2026-12-16T14:37:18Z
   `.reviews/0186-a-branch-takes-no-forbidden-trailer/merged-2026-12-16T223231Z-anthropic-claude-sonnet-5-5.md`, of the
   source reviews `review-2026-12-16T222202Z-openai-gpt-6.2-sol.md`, `review-2026-12-16T222320Z-openai-gpt-6.3-astra.md`
   and `review-2026-12-16T223023Z-anthropic-claude-fable-5-2.md`. No source review was left out
+- 2026-12-16T22:39:43Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, corrected `spec.md` on the human's
+  decisions after the merged review of `731d57af`, whose open findings `S11`, `S12`, `C11` and `C13` came from putting
+  back a work tree that held the developer's changes. R8 now has the wrapper merge into a checked-out branch only when
+  no tracked file is changed, staged or not, leave the commits at `sandbox/<branch>` with advice otherwise, and after a
+  refusal set the index and tracked files back to the branch's commit. R10 tests that, and the sixth Decision gives the
+  reasons and what was rejected. The first Decision counts making a branch a symbolic ref to a ref outside `refs/heads/`
+  as getting past the checks, and the limitations say that the commit such a branch is made at may go unchecked, through
+  a chain of symbolic refs or on a git before 2.46, for `S6` and `S13`. The spec is 2667 words, against 2279 that the
+  human last accepted
 
 ## Amendments

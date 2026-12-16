@@ -65,10 +65,14 @@ which one in the middle holds it, and a rebase that replays one.
   works with no `node` on the `PATH` and with no kit under `node_modules`. Where the hook has commits to check and
   cannot run the check, it refuses the change as the `commit-msg` hook refuses a commit in that case, with its own name
   before the colon and the same advice
-- R8: When the host's hook refuses the fast-forward that brings a unit run's work back, the host's branch stays where it
-  was and the commits wait at `sandbox/<branch>`, as for a branch that cannot be fast-forwarded. Where the branch is
-  checked out, its work tree and index are then as they were before the bring-back, the developer's own changes, staged
-  or not, kept as they were. The wrapper shows what the hook printed. When the hook named commits with a forbidden
+- R8: Where the host's branch is checked out and its index or work tree holds a change to a tracked file, staged or not,
+  the wrapper does not merge a unit run's work into it: the commits wait at `sandbox/<branch>`, the branch, its index
+  and its work tree stay as they were, and the wrapper says that the commits are merged with
+  `git merge --ff-only sandbox/<branch>` once those changes are committed or stashed. When the host's hook refuses the
+  fast-forward that brings the work back, the host's branch stays where it was and the commits wait at
+  `sandbox/<branch>`, as for a branch that cannot be fast-forwarded. Where the branch is checked out, its index and its
+  tracked files are then those of the branch's commit, as before the bring-back, and a file the merge did not write is
+  kept. The wrapper shows what the hook printed. When the hook named commits with a forbidden
   trailer, the wrapper says, in place of its advice to merge, that those commits are made again without those lines
   before the branch is moved to them. When the hook refused because it could not run the check, as R7 says, the wrapper
   says that the commits wait at `sandbox/<branch>` and are merged once what the hook names is mended
@@ -80,9 +84,11 @@ which one in the middle holds it, and a rebase that replays one.
   `refs/remotes/sandbox/` refused when one in the middle holds the trailer, and to the same commits under
   `refs/remotes/origin/` made; a rebase that replays such a commit refused with the branch unmoved; `git switch`,
   `git reset` and `git stash` working with no `node` on the `PATH`; `git commit --only <path>` with a forbidden trailer
-  refused and the same command without it making the commit; the refusals of R2 and R6; and a refused bring-back as R8
-  says, for a branch that is not checked out and for one that is, with a staged and an unstaged change of the
-  developer's own kept
+  refused and the same command without it making the commit; the refusals of R2 and R6; and a bring-back as R8 says:
+  refused for a branch that is not checked out, and for a checked-out branch with no change to a tracked file, its index
+  and tracked files then those of its commit and an untracked file of the developer's kept; and not merged into a
+  checked-out branch with a staged change, nor into one with an unstaged change, the branch, its index and the change
+  left as they were
 - R11: Where `init` or `refresh` writes or keeps the kit's hooks and the git it runs is older than 2.28, it prints a
   notice that this git does not run the `reference-transaction` hook, so that only the `commit-msg` hook checks the
   trailers, and that a git of 2.28 or later runs it. The notice changes neither what else they write nor their exit
@@ -91,15 +97,15 @@ which one in the middle holds it, and a rebase that replays one.
 
 ## Decisions
 
-- The usage: agents and developers commit in a project with the kit's process, on the host and in the sandbox. The
-  unit defends against an agent that puts a forbidden trailer in a commit because its harness asks for one, and that
-  skips the `commit-msg` hook by an option of git, and against a git command that makes a commit without running
-  `commit-msg`, as some steps of `cherry-pick`, `revert` and `rebase` do. It does not defend against an agent that sets
-  out to get past the checks: one that gives git a `core.hooksPath`, changes or removes a hook, writes a ref's file
-  itself, or makes a branch a symbolic ref to a ref outside `refs/heads/` and then moves that ref. In the sandbox, every
-  commit a unit run brings back is checked by the host's hook, which nothing in the container can change. A repository
-  mounted with `--in-place` has its commits checked only by the image's hooks, which `core.hooksPath` given in the
-  container gets past
+- The usage: agents and developers commit in a project with the kit's process, on the host and in the sandbox. The unit
+  defends against an agent that puts a forbidden trailer in a commit because its harness asks for one, and that skips
+  the `commit-msg` hook by an option of git, and against a git command that makes a commit without running `commit-msg`,
+  as some steps of `cherry-pick`, `revert` and `rebase` do. It does not defend against an agent that sets out to get
+  past the checks: one that gives git a `core.hooksPath`, changes or removes a hook, writes a ref's file itself, or
+  makes a branch a symbolic ref to a ref outside `refs/heads/`, which nothing a harness does to commit makes. In the
+  sandbox, every commit a unit run brings back is checked by the host's hook, which nothing in the container can change.
+  A repository mounted with `--in-place` has its commits checked only by the image's hooks, which `core.hooksPath` given
+  in the container gets past
 - The rule of R1 and the sentences of R2 and R6 answer the reasoning the Junie model gave: that skipping a hook was an
   exception it was allowed to make, and that its harness's trailer outranked the standards. The refusal is the text a
   model reads at the moment it decides, so it says both
@@ -118,8 +124,16 @@ which one in the middle holds it, and a rebase that replays one.
 - The host's hook checks a unit run's work as it is brought back, as the human decided, and the wrapper adds no check of
   its own. It only says why the branch was not moved, since its advice to merge would be refused too. Where the branch
   is checked out, git's merge has written the run's files into the work tree and index before the hook refuses, which
-  the next commit of the host would take in without a word. The wrapper puts them back as they were, as the human
-  decided. Rejected: the wrapper checking the commits itself before it merges, which is a check of its own
+  the next commit of the host would take in without a word. So the wrapper merges into a checked-out branch only when no
+  tracked file is changed, staged or not, and after a refusal sets its index and tracked files back to the branch's
+  commit, which loses nothing of the developer's. With a change, the developer merges once it is committed or stashed. A
+  checked-out branch is the rare case, since the wrapper moves the unit's branch while the developer stays on the branch
+  they have checked out. The human decided this after the reviews of the work, in which putting back a work tree that
+  held the developer's changes kept finding cases it lost or wrote amiss: an executable bit, an unstaged deletion, a
+  directory's mode, an empty directory, and a link through which a copy was written outside the repository. Rejected:
+  putting the developer's changes back, for those cases; asking the hooks before the merge in a change that is then
+  aborted, which a hook can answer otherwise at the merge, and which runs every hook twice; and the wrapper checking the
+  commits itself, which is a check of its own
 - A commit on a detached `HEAD` is let through until a branch is moved to it, as `git merge <commit>` moves one. A push
   of a detached `HEAD`, or of a refspec that names a commit, as `git push origin HEAD:main`, publishes a commit that no
   branch took, unchecked. That is a recorded limitation: the harnesses commit on a branch, and a check of pushes is a
@@ -129,9 +143,12 @@ which one in the middle holds it, and a rebase that replays one.
   it. A refused `git merge` outside the bring-back leaves the merged files in the work tree and index as git left them,
   and whoever ran it sees the refusal. A `cherry-pick` or rebase of a commit that holds the trailer is refused, which is
   the rule. A commit that only a deleted branch reached is no longer known, and a branch made at it again, as from a
-  tag, is refused. A branch that is a symbolic ref to a ref outside `refs/heads/`, as a tag, moves unchecked when that
-  ref moves, since git gives the hook the change of that ref alone, as the human decided on the proposed decline of `S6`
-  of the review of `6aee1be5`. The commits already made stay in the history
+  tag, is refused. A branch that is a symbolic ref to a ref outside `refs/heads/`, as a tag, is outside the usage, as
+  the first Decision says. It moves unchecked when that ref moves, since git gives the hook the change of that ref
+  alone, as the human decided on the proposed decline of `S6` of the review of `6aee1be5`. The commit it is made at may
+  go unchecked too, as through a chain of symbolic refs made in the same change, or on a git before 2.46, which gives
+  the hook no change of a symbolic ref, as the human decided on `S6` and `S13` of the review of `731d57af`. The commits
+  already made stay in the history
 - The kind is a feature: the request is for checks the kit does not make, and nothing of the kit behaves other than it
   was specified to
 
