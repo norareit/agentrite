@@ -38,7 +38,7 @@ the change itself, gated by the full suites as the new rule asks.
 - [x] `grep -n "After every change" standards.md` finds nothing, and `grep -n "the full suites before each commit"
   standards.md` finds the new rule under "Testing" (R1)
 - [x] `npm test` passes on the final tree
-- [ ] `npm run check-changes` passes after the last commit
+- [x] `npm run check-changes` passes after the last commit
 
 ## Commit Points
 
