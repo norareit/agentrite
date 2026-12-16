@@ -245,6 +245,9 @@ and the wrapper, which gets an entry in `CONTRACTS.md`, C35, and C16 adds the ne
   breaks, the roles it binds (none, as the wrapper and the hook are the kit's), and its test. In `CONTRIBUTING.md`,
   add the new test files to the list of the tests of the trailers (R6, R8)
 - [x] Run `npx agentrite wrap` on the changed Markdown files (R9)
+- [x] In `tests/commit-msg-hook.test.mjs` and `tests/pre-commit-hook.test.mjs`, remove the `reference-transaction`
+  hook that `init` writes, as each removes the other hooks it does not test, and in `tests/settings-update.test.mjs`
+  expect the line of the third hook and install its checker (R3)
 - [x] Commit point 7
 
 ## Verification

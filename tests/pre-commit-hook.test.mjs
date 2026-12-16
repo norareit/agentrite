@@ -1,7 +1,7 @@
 // The pre-commit hook end to end on the host: a git repository set up by `init`, and `git commit` in it.
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { copyFileSync, cpSync, mkdirSync, readFileSync, renameSync, symlinkSync, writeFileSync } from 'node:fs';
+import { copyFileSync, cpSync, mkdirSync, readFileSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { delimiter, dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { withoutGitEnvironmentConfiguration } from './git-environment.mjs';
@@ -45,6 +45,8 @@ function repository(testContext) {
   });
   assert.equal(initialized.status, 0, initialized.stderr);
   assert.match(initialized.stdout, /^wrote \.git\/hooks\/pre-commit$/m);
+  // The reference-transaction hook that init writes beside it has its own test, and needs its checker in the project.
+  rmSync(join(root, '.git', 'hooks', 'reference-transaction'));
   ok(['add', '.']);
   ok(['commit', '--quiet', '--no-verify', '--message', 'Set up the project']);
   const head = () => ok(['rev-parse', 'HEAD']);

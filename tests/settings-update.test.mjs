@@ -76,7 +76,8 @@ test('a project with the wrappers, the sandbox and no agentrite.json gets one in
   write('changes/0001-a-unit/record.md', '---\nkind: feature\nstatus: approved\n---\n');
   const installed = join(root, 'node_modules', 'agentrite');
   mkdirSync(join(installed, 'container'), { recursive: true });
-  for (const file of ['sandbox.sh', 'unit-clone.sh', 'check-commit-message.mjs', 'compose.yml']) {
+  const scripts = ['sandbox.sh', 'unit-clone.sh', 'compose.yml'];
+  for (const file of [...scripts, 'check-commit-message.mjs', 'check-branch-commits.mjs']) {
     copyFileSync(join(kit, 'container', file), join(installed, 'container', file));
   }
   chmodSync(join(installed, 'container', 'sandbox.sh'), 0o755);
@@ -133,8 +134,8 @@ test('a project with the wrappers, the sandbox and no agentrite.json gets one in
   const refreshed = command('refresh');
   assert.equal(refreshed.status, 0, refreshed.stderr);
   const wrappers = plannedFiles(['claude', 'opencode'], KIT_ROLES).map((file) => `up to date ${file.path}`);
-  // The project is a git repository, so refresh writes the commit-msg hook of unit 0078 and the pre-commit hook of
-  // unit 0134, which a clone lacks.
+  // The project is a git repository, so refresh writes the commit-msg hook of unit 0078, the pre-commit hook of
+  // unit 0134 and the reference-transaction hook of unit 0186, which a clone lacks.
   assert.deepEqual(linesOf(refreshed), [
     ...wrappers,
     `wrote ${LIST}`,
@@ -142,6 +143,7 @@ test('a project with the wrappers, the sandbox and no agentrite.json gets one in
     'up to date sandbox.sh',
     'wrote .git/hooks/commit-msg',
     'wrote .git/hooks/pre-commit',
+    'wrote .git/hooks/reference-transaction',
   ]);
   // A project set up before the release that loads the kit's instructions has neither file that loads them, nor an
   // AGENTS.md that names the list, and is told so.

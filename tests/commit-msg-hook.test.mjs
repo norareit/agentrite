@@ -46,8 +46,8 @@ function repository(testContext) {
   });
   assert.equal(initialized.status, 0, initialized.stderr);
   assert.match(initialized.stdout, /^wrote \.git\/hooks\/commit-msg$/m);
-  // The pre-commit hook that init writes beside it has its own test, and needs the kit's command in the project.
-  rmSync(join(root, '.git', 'hooks', 'pre-commit'));
+  // The other hooks that init writes beside it have their own tests, and need more of the kit in the project.
+  for (const hook of ['pre-commit', 'reference-transaction']) rmSync(join(root, '.git', 'hooks', hook));
   ok(['add', '.']);
   ok(['commit', '--quiet', '--message', 'Set up the project']);
   const head = () => ok(['rev-parse', 'HEAD']);
