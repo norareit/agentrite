@@ -285,5 +285,12 @@ refreshed or resumed, so that no token of the human's was rotated.
   3340 passed, 40 skipped, 0 failed. The change check passed. Could not verify Docker, Compose volume reuse, hard links
   on Docker Desktop bind mounts, macOS startup or live harness login, renewal, onboarding and resume. Did not repeat the
   stand-in Docker run.
+- 2026-12-16T15:39:22Z [Claude Code, anthropic/claude-sonnet-5-5] as the review-merger, merged the reviews of the unit
+  at `41c0c575b61fd3197f7983e9e3ba957c228cf886` into one. Returned `S7`, `S10` and `C13` to `C16`. Blocking findings:
+  `S10`, `C14`, `C16`. The merged review is
+  `.reviews/0181-a-run-keeps-its-sessions-to-itself/merged-2026-12-16T153922Z-anthropic-claude-sonnet-5-5.md`, of the
+  source reviews `review-2026-12-16T153749Z-anthropic-claude-fable-5-2.md`,
+  `review-2026-12-16T153725Z-openai-gpt-6.2-sol.md` and `review-2026-12-16T153747Z-openai-gpt-6.3-astra.md`. None of
+  this round was left out
 
 ## Amendments
