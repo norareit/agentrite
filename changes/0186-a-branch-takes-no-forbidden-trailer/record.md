@@ -328,5 +328,9 @@ timestamp: 2026-12-16T14:37:18Z
   declined `S11` and `S14` of the review of `ca904a43`: R8 reads a change to a tracked file as one that `git status`
   shows, the sixth Decision says the reset loses no such change, and the limitations name what is no change in that
   sense and what a refused bring-back does not put back. The spec is 2791 words, against 2667 at the last correction
+- 2026-12-16T23:13:32Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, found nothing left to fix after
+  the human's decisions on `S11`, `S14` and `C14` and the correction of `spec.md`, which changed no code, test or
+  document outside this directory. On the tree of `eac2602a`, `npm test` ran 3452 tests, 3411 passed, none failed and 41
+  were skipped, those that need Docker among them, and `npm run check-changes` passed. The status stays `in-progress`
 
 ## Amendments
