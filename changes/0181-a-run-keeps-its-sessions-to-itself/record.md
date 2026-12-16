@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: in-progress
+status: implemented
 timestamp: 2026-12-15T17:39:33Z
 ---
 
@@ -356,5 +356,7 @@ refreshed or resumed, so that no token of the human's was rotated.
 - 2026-12-16T17:05:26Z [Claude Code, anthropic/claude-opus-5-5] as the implementer, applied `P3` of the review of
   95e03c3d: the task of R8 under Verification in `plan.md` now says that the test passes on a host with Docker, and no
   longer names who ran it
+- 2026-12-16T17:06:05Z [human] set the unit to implemented, on the review at `95e03c3d68c2c60eb5df42885611b4c5d1990863`.
+  The status is `implemented`
 
 ## Amendments
