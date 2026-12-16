@@ -94,8 +94,8 @@ See [`agentrite run`](COMMANDS.md#agentrite-run) of `COMMANDS.md`.
 * On the host, the kit depends on no login of OpenCode's: a run on the host uses OpenCode's own
 * In the sandbox, OpenCode is logged in from the sandbox's shell, and the login is kept. It is logged in once per log
   directory, so a new home volume of the project needs no new login of OpenCode. That one login serves every run of the
-  project: a variant takes it at each start, and a login made or renewed in a variant is not the project's, so make it
-  in a run that is not a variant's
+  project: a variant takes it at each start, and a new login made in a variant is added to the project's. A login that
+  OpenCode renews in a variant stays in that variant
 * For OpenAI with a ChatGPT account, run `opencode auth login openai --method chatgpt-headless`, open the address it
   prints in any browser and enter the code there. For a login that needs a callback to `localhost`, see "When
   something goes wrong" of [`SANDBOX.md`](SANDBOX.md#when-something-goes-wrong)

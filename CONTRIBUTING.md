@@ -433,8 +433,9 @@ variable is not set, is empty or is not of the form it has in a session. A harne
 empty list and no id.
 
 `sandbox.shared` lists what of the harness's home a variant of a unit shares with the project's other runs: the files of
-its login, the files and directories of its settings, and the tables of a login it keeps in a SQLite database beside its
-sessions, each path relative to the home. What it does not list is a variant's own, so list no path that holds anything
+its login, the files and directories of its settings, the tables of a login it keeps in a SQLite database beside its
+sessions, and in `loginState` the keys of a JSON file that go back with a login file a variant made, each path relative
+to the home. What it does not list is a variant's own, so list no path that holds anything
 of one session.
 
 How a run starts in a role, and the format of the role wrappers, are the module's too. Of a new harness they ask:

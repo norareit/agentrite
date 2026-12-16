@@ -330,8 +330,8 @@ a unit" says.
   a variant's already
 * `--connect` with `--variant` runs the command in the variant's container, and without it in the unit run's
 * A variant has a home of its own, so that its harnesses keep their sessions, and what else they write there, to
-  themselves. It shares the project's logins and settings, as "A variant's home" says, but a login made or renewed in a
-  variant with OpenCode stays in that variant
+  themselves. It shares the project's logins and settings, as "A variant's home" says, but a login that OpenCode renews
+  in a variant stays in that variant
 
 The reviews and the runs of the orchestrator of each branch are in directories of that branch, and a unit run mounts
 those of its own branch alone: `.reviews/<unit-directory>/` and `.orchestrator/<unit-directory>/` for the run on the
@@ -420,8 +420,7 @@ How each harness is logged in to its model provider is in its section of [`HARNE
 from the sandbox's shell is kept.
 
 A login is made once per project for every run, variants among them, and one made or renewed in a variant holds for the
-later runs too. OpenCode's is the exception: log in to OpenCode in a run that is not a variant's, since a login made in
-a variant stays there.
+later runs too, but for a login that OpenCode renews there, which stays in the variant.
 
 * Junie asks in its first session of a project's log directory whether to import the configuration of Claude Code or
   Codex. Choose `Skip`: the kit's instructions reach Junie through `.junie/AGENTS.md` and its wrappers already, and
@@ -948,19 +947,24 @@ A variant shares these with the project's other runs, each a path below the home
 
 * At each start of a variant they are copied into its home from where the other runs keep them, the log directory for a
   path in a directory of the logs and the home volume for any other. What the project has replaces what the variant had,
-  a directory as a whole, and what the project does not have stays as the variant has it
+  a directory as a whole. A setting that the project gave the variant and no longer has is removed from it, and what the
+  project never had stays as the variant has it
 * A variant's change of a setting is not the project's, and the next start of the variant replaces it where the project
   has that file
-* A login file that the variant made or changed is written back after its run, and again at its next start, so that it
-  holds for the later runs. When two runs renew one login, the one written last stays
-* OpenCode's login is never written back. One made or renewed in a variant stays in that variant, until its next start
-  replaces it with the project's, where the project has one
-* `<data>/agentrite/<name>/variant-logins/<branch>.json` holds a hash of each login file as it was copied in, by which
-  a changed one is told
+* A login that a variant made or renewed is written back after its run, and before every later run of the project,
+  so that one made in a variant whose container outlived its `run` holds for the later runs once another starts. A login
+  file that the project has changed since the variant took it is replaced only by one changed later
+* With Claude Code's login file go the account and the onboarding it went through, from the variant's `.claude.json` to
+  the project's
+* A new login of OpenCode is added to the project's database, which is made when the project has none. A login that
+  OpenCode renews in a variant stays in that variant, until its next start replaces it with the project's
+* `<data>/agentrite/<name>/variant-logins/<branch>.json` keeps what the variant was given of the project: a hash of
+  each login file, the keys of the rows of OpenCode's login, and the settings, by which a change is told
 * No cache is shared, and the home holds none of the files the image puts in a new home, such as `.bashrc`
 
-The copying is done in a container of the sandbox's image of its own, before the variant's container starts and after
-it has ended. It has no network and mounts the home volume, the log directory and the variant's home alone.
+The copying is done in a container of the sandbox's image of its own, before a run's container starts and after a
+variant's has ended. It has no network and mounts the home volume, the log directory and, for the copy into a variant,
+the variant's home alone.
 
 The home stays when the clone is removed and when the branch is deleted, so that a variant made again of the same name
 finds the earlier one's. Two Compose projects of one project root share it, as they share the log directory. To remove
@@ -1093,9 +1097,9 @@ reaches its own project's log directory and no other project's, no directory abo
 the kit that are mounted read-only, and neither the home volume nor the sessions of other runs.
 
 What a variant shares is copied in a container with no network, no capability and a root it cannot write, which mounts
-the home volume, the log directory and the variant's home alone, and the copy follows no link at a shared path or above
-it, so that a link a run made leads to nothing else of the host. A login file that a variant writes is written back to
-the project's, as a run that is not a variant's writes its own.
+the home volume, the log directory and, for the copy into a variant, the variant's home alone, and the copy follows no
+link at a shared path or above it, so that a link a run made leads to nothing else of the host. A login that a variant
+makes is written to the project's, as a run that is not a variant's writes its own.
 
 Docker's own command starts a process in a running container too, and that process is not what `--connect` gives.
 `docker exec <container> bash`, with no user named, is root and holds `NET_ADMIN`, `SETUID`, `SETGID` and `KILL`,
@@ -1137,8 +1141,7 @@ variant cut from such a branch, or a clone kept from an earlier run, which is re
 host's branch. What to do: bring the work of a kept clone back to the host first, merge the default branch into the
 branch the run is on, on the host, and run again.
 
-**A variant is not started, or its run ends saying that its logins were not copied back, after a line of
-`variant-home.mjs`.**
+**A variant is not started, or a run says that logins were not copied back, after a line of `variant-home.mjs`.**
 
 Why: the container that copies what the variant shares could not copy a file, which the line of `variant-home.mjs`
 names, such as a database of OpenCode that cannot be read. The wrapper says what each path of that container is on the
