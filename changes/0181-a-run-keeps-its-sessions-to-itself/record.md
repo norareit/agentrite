@@ -305,5 +305,12 @@ refreshed or resumed, so that no token of the human's was rotated.
   3382 tests, 3342 passed, 40 skipped and none failed, and `npm run check-changes` exited 0. Without Docker here, the
   end-to-end test of R8 was run alone against a scratch stand-in for `docker` and passed; the run on a host with Docker
   is still to be made
+- 2026-12-16T15:52:21Z [OpenCode, openai/gpt-6.3-astra] as the reviewer, reviewed the unit at
+  `f17b50d74701a1c6ea3ed49919c1e14e83fe0b56` for merging as a delta review from
+  `41c0c575b61fd3197f7983e9e3ba957c228cf886`. Returned `S7`, `C13` and `C15`. The findings are in
+  `.reviews/0181-a-run-keeps-its-sessions-to-itself/review-2026-12-16T155136Z-openai-gpt-6.3-astra.md`. Ran `npm test`:
+  3342 passed, 40 skipped, 0 failed. The change check passed. Could not verify Docker, Compose volume reuse, hard links
+  on Docker Desktop bind mounts, macOS startup or live harness login, renewal, onboarding and resume. Did not repeat the
+  stand-in Docker run.
 
 ## Amendments
