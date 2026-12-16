@@ -348,6 +348,16 @@ apostrophe kept `tests/sandbox-unit-run.test.mjs` of commit point 15 from loadin
   loading (P4)
 - [x] Commit point 20
 
+### The review findings accepted in round 6
+
+- [x] Change the tests of a checked-out branch with a change to ask for the two new lines of the advice (C15, C17)
+- [x] Commit point 21
+- [ ] Say in the advice that a branch with commits of its own is merged without `--ff-only` (C17), and that an ignored
+  file the commits add is moved aside before either merge (C15)
+- [ ] Commit point 22
+- [ ] Say in `SANDBOX.md` that the merge stops where it would overwrite or remove an untracked file (C14)
+- [ ] Commit point 23
+
 ## Verification
 
 - [x] At commit point 1, `node --test tests/check-branch-commits.test.mjs` fails for the missing module, and the tests
@@ -395,3 +405,6 @@ apostrophe kept `tests/sandbox-unit-run.test.mjs` of commit point 15 from loadin
 - [x] 18 `feature-0186 Test the findings of the fourth review`: the tests of round 5
 - [x] 19 `feature-0186 Look for changes before every merge`: the code of round 5
 - [x] 20 `feature-0186 Correct the documents after the fourth review`: the documents and the plan
+- [x] 21 `feature-0186 Test the advice for a checked-out branch with a change`: the tests of round 6
+- [ ] 22 `feature-0186 Advise a merge that works and keeps ignored files`: the code of round 6
+- [ ] 23 `feature-0186 Correct the documents after the fifth review`: the documents and the plan

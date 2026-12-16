@@ -3034,7 +3034,7 @@ for (const [change, stage] of [
         ),
         result.stderr,
       );
-      assert.ok(result.stderr.includes("add '--no-overwrite-ignore'"), result.stderr);
+      assert.match(result.stderr, /^Move aside first an ignored file of yours that the commits add, which either/m);
     });
   }
 }
@@ -3083,7 +3083,7 @@ test('a staged change holds the merge back where git cannot tell how the branche
 });
 
 // R8
-test('a diverged checked-out branch with a change is said to be merged once that is stashed', (testContext) => {
+test('a diverged checked-out branch with a change is advised a merge that need not fast-forward', (testContext) => {
   const host = setUp(testContext);
   const { root, run, git, agent } = host;
   git('checkout', '--quiet', branch);
@@ -3098,7 +3098,7 @@ test('a diverged checked-out branch with a change is said to be merged once that
 
   assert.equal(subjectOf(git, branch), 'moved', result.stderr);
   assert.equal(readFileSync(join(root, 'unit.md'), 'utf-8'), 'mine\n');
-  assert.ok(result.stderr.includes('Once those changes are committed or stashed'), result.stderr);
+  assert.ok(result.stderr.includes(`Where ${branch} has commits of its own`), result.stderr);
 });
 
 // R8
