@@ -9,16 +9,17 @@ const NOTICE_WIDTH = 120;
 /**
  * The git hooks the kit writes, in the order `init` and `refresh` write them. `mark` is the line by which `refresh`
  * knows a hook as the kit's: a hook without it is the project's own, which the kit never writes over, since a project
- * may have had one at that path before it took the kit. `unchecked` says what goes unchecked where the hook is not the
- * kit's, `calls` what the hook of the project must call for it to be, and `inImage` whether the sandbox image holds
- * the hook, where the kit writes it nowhere.
+ * may have had one at that path before it took the kit. `template` is the path of the hook's file in the kit,
+ * `unchecked` says what goes unchecked where the hook is not the kit's, `calls` what the hook of the project must call
+ * for it to be, and `inImage` whether the sandbox image holds the hook.
  *
- * @type {{ name: string, mark: string, unchecked: string, calls: string, inImage: boolean }[]}
+ * @type {{ name: string, mark: string, template: string, unchecked: string, calls: string, inImage: boolean }[]}
  */
 export const KIT_HOOKS = [
   {
     name: 'commit-msg',
     mark: '# agentrite: commit-msg hook',
+    template: 'templates/project/commit-msg',
     unchecked: 'Commit messages are not checked for the trailers the standards forbid',
     calls: "the kit's checker",
     inImage: true,
@@ -26,9 +27,21 @@ export const KIT_HOOKS = [
   {
     name: 'pre-commit',
     mark: '# agentrite: pre-commit hook',
+    template: 'templates/project/pre-commit',
     unchecked: 'Markdown is not checked for lines that npx agentrite wrap would change',
     calls: 'npx agentrite wrap --check',
     inImage: false,
+  },
+  {
+    name: 'reference-transaction',
+    mark: '# agentrite: reference-transaction hook',
+    // One file serves the host and the image, whose build reads only container/.
+    template: 'container/hooks/reference-transaction',
+    unchecked:
+      'Git does not check the commits a branch is moved to for the trailers the standards forbid, so that a commit ' +
+      'made with --no-verify is not refused',
+    calls: 'node_modules/agentrite/container/hooks/reference-transaction',
+    inImage: true,
   },
 ];
 
@@ -122,5 +135,38 @@ export function imageHooksNotice(printedPath) {
     `No pre-commit hook was written at ${printedPath}, because git's hooks directory here is the sandbox image's, ` +
       'which cannot be written. The sandbox runs no hook that checks the Markdown that npx agentrite wrap would ' +
       `change, so run npx agentrite wrap before a commit, as process.md says. ${SECTION}.`,
+  );
+}
+
+/**
+ * What `init` and `refresh` tell a project whose git hooks directory is the sandbox image's, for a hook of the image
+ * that an image of an earlier kit lacks.
+ *
+ * @param {string} printedPath where the hook would have been written
+ * @param {KitHook} hook
+ * @returns {string}
+ */
+export function missingImageHookNotice(printedPath, hook) {
+  return notice(
+    `No ${hook.name} hook was written at ${printedPath}, because git's hooks directory here is the sandbox ` +
+      `image's, which cannot be written and holds none. ${hook.unchecked}. An image built from this version of the ` +
+      `kit holds it. ${SECTION}.`,
+  );
+}
+
+/**
+ * What `init` and `refresh` tell a project where git is older than the first version that runs the
+ * `reference-transaction` hook. A version that cannot be read gets no notice.
+ *
+ * @param {string} versionOutput what `git --version` printed
+ * @returns {string | undefined}
+ */
+export function oldGitNotice(versionOutput) {
+  const [, major, minor] = /^git version (\d+)\.(\d+)/.exec(versionOutput) ?? [];
+  if (major === undefined) return undefined;
+  if (Number(major) > 2 || (Number(major) === 2 && Number(minor) >= 28)) return undefined;
+  return notice(
+    'This git does not run the reference-transaction hook, so only the commit-msg hook checks the trailers the ' +
+      `standards forbid. A git of 2.28 or later runs it. ${SECTION}.`,
   );
 }

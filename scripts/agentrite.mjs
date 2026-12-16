@@ -96,7 +96,9 @@ import {
   isImageHooksDirectory,
   isKitHook,
   KIT_HOOKS,
+  missingImageHookNotice,
   noRepositoryNotice,
+  oldGitNotice,
   printedHookPath,
 } from './agentrite-hook.mjs';
 import { formattedLike } from './agentrite-json.mjs';
@@ -918,7 +920,7 @@ function hooksDirectory(root) {
  * @returns {string}
  */
 function readHookTemplate(hook) {
-  return readFileSync(new URL(`../templates/project/${hook.name}`, import.meta.url), 'utf-8');
+  return readFileSync(new URL(`../${hook.template}`, import.meta.url), 'utf-8');
 }
 
 /**
@@ -935,9 +937,9 @@ function isWritable(directory) {
 }
 
 /**
- * The hooks to write or refresh in the hooks directory, each with its path, and the notices that stand for the hooks
- * that are not: the one for a project with no hooks directory, and the one for the image's, which holds the kit's
- * hooks except `pre-commit` and cannot be written.
+ * The hooks to write or refresh in the hooks directory, each with its path, and the notices to print: the one for a
+ * project with no hooks directory, the ones for the image's, which cannot be written and holds the kit's hooks except
+ * `pre-commit`, or fewer when an earlier kit built it, and the one for a git that does not run every hook.
  *
  * @param {string} root
  * @param {ReturnType<typeof hooksDirectory>} planned
@@ -946,16 +948,22 @@ function isWritable(directory) {
 function plannedHooks(root, planned) {
   if ('reason' in planned) return { hooks: [], notices: [noRepositoryNotice(planned.reason)] };
   const inImage = isImageHooksDirectory(planned.directory, isWritable(planned.directory));
-  const written = KIT_HOOKS.filter((hook) => hook.inImage || !inImage);
-  const notices = KIT_HOOKS.filter((hook) => !written.includes(hook)).map((hook) =>
-    imageHooksNotice(printedHookPath(root, join(planned.directory, hook.name))),
-  );
-  return { hooks: written.map((hook) => ({ hook, path: join(planned.directory, hook.name) })), notices };
+  const all = KIT_HOOKS.map((hook) => ({ hook, path: join(planned.directory, hook.name) }));
+  const hooks = all.filter(({ hook, path }) => !inImage || (hook.inImage && exists(path)));
+  const notices = all
+    .filter((entry) => !hooks.includes(entry))
+    .map(({ hook, path }) => {
+      const printed = printedHookPath(root, path);
+      return hook.inImage ? missingImageHookNotice(printed, hook) : imageHooksNotice(printed);
+    });
+  const oldGit = oldGitNotice(spawnSync('git', ['--version'], { cwd: root, encoding: 'utf-8' }).stdout);
+  if (oldGit !== undefined) notices.push(oldGit);
+  return { hooks, notices };
 }
 
 /**
  * Writes each of the kit's hooks at its planned path unless a file is there, prints what it did, and returns the
- * notices to print: the one for a project with no hooks directory, and the one for the image's.
+ * notices to print, those of `plannedHooks`.
  *
  * @param {string} root
  * @param {ReturnType<typeof hooksDirectory>} planned
@@ -1268,8 +1276,9 @@ function refresh(root) {
 
 /**
  * Makes each hook of the kit at the path git uses for the project at `root` the kit's, when nothing is there or what is
- * there carries the kit's mark, prints what it did, and returns the notices to print. Anything else at a path is the
- * project's own and is left as it is. Neither case changes the status of `refresh`.
+ * there carries the kit's mark, prints what it did, and returns the notices to print, those of `plannedHooks` among
+ * them. Anything else at a path is the project's own and is left as it is. Neither case changes the status of
+ * `refresh`.
  *
  * @param {string} root
  * @returns {string[]}

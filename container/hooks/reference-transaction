@@ -1,0 +1,47 @@
+#!/bin/sh
+# agentrite: reference-transaction hook
+# Refuses to move a local branch to a commit whose message holds a trailer the standards forbid, which git commit
+# --no-verify does not skip. The sandbox's image holds this file beside its commit-msg hook.
+# npx agentrite refresh rewrites this file while it holds the line above. See "Git hooks" in
+# node_modules/agentrite/SETUP.md, which also says how to call it from a hook of the project's own.
+
+# Only `prepared` can refuse the change, and no ref is changed yet then, so that --branches and --remotes name the
+# refs as they were. The other states are read to their end, so that git can write them out. Shell builtins and git
+# alone run here until there are commits to check, so that a command that brings none needs no node.
+commits=""
+while read -r _ new ref; do
+  [ "$1" = prepared ] || continue
+  case "$ref" in refs/heads/*) ;; *) continue ;; esac
+  # A symbolic ref is given as ref:<name>, and a deletion as the null id, which holds zeros alone.
+  case "$new" in ref:*) continue ;; *[!0]*) ;; *) continue ;; esac
+  # The wrapper of the sandbox fetches a unit run's commits under refs/remotes/sandbox/ before it moves the branch.
+  unknown=$(git rev-list --reverse "$new" --not --branches --exclude='sandbox/*' --remotes) || exit 1
+  for commit in $unknown; do
+    commits="$commits${ref#refs/heads/} $commit
+"
+  done
+done
+[ -n "$commits" ] || exit 0
+
+# The image's hooks take the checker beside their directory, which needs nothing of the project.
+if [ "${0%/*}" = /usr/local/lib/agentrite/hooks ]; then
+  checker=/usr/local/lib/agentrite/check-branch-commits.mjs
+else
+  top=$(git rev-parse --show-toplevel) || exit 1
+  checker="$top/node_modules/agentrite/container/check-branch-commits.mjs"
+fi
+
+if [ ! -f "$checker" ]; then
+  echo "reference-transaction: the commit message checker is not at $checker." >&2
+  echo "Install the project's dependencies in this work tree, as with npm ci, and commit again." >&2
+  exit 1
+fi
+
+if ! command -v node >/dev/null 2>&1; then
+  echo "reference-transaction: node is not on the PATH that git gives the hook, so the commit message cannot be" \
+    "checked." >&2
+  echo "Make node reachable from git, as by adding its directory to the PATH git is started with, and commit again." >&2
+  exit 1
+fi
+
+printf '%s' "$commits" | node "$checker"

@@ -140,7 +140,8 @@ services:
       #
       # Git's hooks directory, set to one of the image's, which container/sandbox.sh
       # names: for a project with the process the one that holds the kit's commit-msg
-      # hook, which refuses a commit message with a trailer the standards forbid, and for
+      # hook, which refuses a commit message with a trailer the standards forbid, and its
+      # reference-transaction hook, which refuses to move a branch to such a commit, and for
       # a sandbox-only project the empty one, which holds no hook. The directory is the
       # image's and not the clone's, which the agent can write, .git included, and it is
       # set here for the same reason as safe.directory: the environment outranks both

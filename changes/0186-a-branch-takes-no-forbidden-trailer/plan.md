@@ -166,28 +166,32 @@ and the wrapper, which gets an entry in `CONTRACTS.md`, C35, and C16 adds the ne
   trailer and `--no-verify` is refused by the image's `reference-transaction` hook, and that a sandbox-only project
   makes it (R3)
 - [x] Commit point 3
-- [ ] Add `container/hooks/reference-transaction` as the Approach gives it, with the comment lines below the mark
+- [x] Add `container/hooks/reference-transaction` as the Approach gives it, with the comment lines below the mark
   that `templates/project/commit-msg` has: what it refuses, that `refresh` rewrites it while it holds the mark, and
   where "Git hooks" is. It reads all of stdin, acts on `prepared` alone, and refuses where it cannot run the check
   with `reference-transaction:` before the colon and the advice of the `commit-msg` hook, in its two cases (R3, R4, R5,
   R7)
-- [ ] In `scripts/agentrite-hook.mjs`, give each entry of `KIT_HOOKS` its `template`, `templates/project/commit-msg`,
+- [x] In `scripts/agentrite-hook.mjs`, give each entry of `KIT_HOOKS` its `template`, `templates/project/commit-msg`,
   `templates/project/pre-commit` and `container/hooks/reference-transaction`, and add the entry of the new hook with
   its mark, `inImage: true`, an `unchecked` saying that the commits a branch is moved to are not checked for the
   trailers the standards forbid, so that a commit made with `--no-verify` is not refused, and a `calls` naming
   `node_modules/agentrite/container/hooks/reference-transaction`. Update the comment above `KIT_HOOKS` for the new
   field (R3)
-- [ ] In `scripts/agentrite-hook.mjs`, add the exported function that takes the output of `git --version` and returns
+- [x] In `scripts/agentrite-hook.mjs`, add the exported function that takes the output of `git --version` and returns
   the notice of R11, wrapped by `notice`, for a version before 2.28, and nothing otherwise. The notice says that this
   git does not run the `reference-transaction` hook, so only the `commit-msg` hook checks the trailers, that a git of
   2.28 or later runs it, and points to "Git hooks" by `SECTION` (R11)
-- [ ] In `scripts/agentrite.mjs`, make `readHookTemplate` read `hook.template`, and make `plannedHooks` run
+- [x] In `scripts/agentrite.mjs`, make `readHookTemplate` read `hook.template`, and make `plannedHooks` run
   `git --version` where it returns hooks and add the notice of R11 to its notices. Update the comments of
   `plannedHooks`, `writeHooks` and `refreshHooks` for the new notice (R3, R11)
-- [ ] In `container/Dockerfile`, copy `check-branch-commits.mjs` to `/usr/local/lib/agentrite/` and
+- [x] In `container/Dockerfile`, copy `check-branch-commits.mjs` to `/usr/local/lib/agentrite/` and
   `hooks/reference-transaction` to `/usr/local/lib/agentrite/hooks/`, make the hook executable, and name both in the
   comment above. In `container/compose.yml`, name the new hook in the comment on `core.hooksPath` (R3)
-- [ ] Commit point 4
+- [x] In `plannedHooks`, in the image's hooks directory, write no hook of the image that the directory lacks, as an
+  image built by an earlier kit does, and give a notice for it by a new exported function of
+  `scripts/agentrite-hook.mjs`, tested in `tests/agentrite-hook.test.mjs` and in the in-image tests of `init` and
+  `refresh`, so that neither fails on writing there (R3)
+- [x] Commit point 4
 
 ### The bring-back
 
@@ -260,7 +264,7 @@ and the wrapper, which gets an entry in `CONTRACTS.md`, C35, and C16 adds the ne
   `check-branch-commits.mjs`
 - [x] 3 `feature-0186 Test the reference-transaction hook`: the tests of the hook, of `KIT_HOOKS`, of `init` and
   `refresh`, and of the image
-- [ ] 4 `feature-0186 Refuse a branch moved to a commit with a forbidden trailer`: the hook, `agentrite-hook.mjs`,
+- [x] 4 `feature-0186 Refuse a branch moved to a commit with a forbidden trailer`: the hook, `agentrite-hook.mjs`,
   `agentrite.mjs`, the Dockerfile and `compose.yml`
 - [ ] 5 `feature-0186 Test a bring-back the hook refuses`: the tests of the wrapper and of the contracts
 - [ ] 6 `feature-0186 Put the work tree back and say why after a refused bring-back`: `container/unit-clone.sh`

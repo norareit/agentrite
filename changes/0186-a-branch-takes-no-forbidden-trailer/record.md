@@ -58,5 +58,9 @@ timestamp: 2026-12-16T14:37:18Z
   into the requirements. The status is `approved`
 - 2026-12-16T18:55:38Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, began the work. The status is
   `in-progress`
+- 2026-12-16T18:58:23Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, added to `plan.md` the handling of
+  a sandbox image that lacks the new hook: without it `init` and `refresh` failed there on writing into the hooks
+  directory, which belongs to root, as they would have in the image of this session, whose kit is older. Its tests are
+  in the commits of points 3 and 4
 
 ## Amendments
