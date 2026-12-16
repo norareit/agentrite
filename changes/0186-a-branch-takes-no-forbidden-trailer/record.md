@@ -42,5 +42,9 @@ timestamp: 2026-12-16T14:37:18Z
   to what was verified: Junie's prompt has no condition on a setting and its documentation names none, and the hook
   refused the first commit in this repository. Reproduced F2 and F3 with git 2.53 first. The spec is 2279 words, against
   1861 first. The status is `draft`
+- 2026-12-16T18:19:02Z [OpenCode, openai/gpt-6.3-astra] as the spec-reviewer, reviewed `spec.md` and `record.md` at
+  `ffefdb8bf544071ad877451a56d7e97fc190976a` as a delta from `4e342136e95e38023907d49d99630f8c7d203c15`. Finding F1 of
+  this delta is in
+  `.reviews/0186-a-branch-takes-no-forbidden-trailer/spec-review-2026-12-16T181846Z-openai-gpt-6.3-astra.md`.
 
 ## Amendments
