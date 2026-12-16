@@ -214,24 +214,21 @@ When the container exits, whatever its exit code, the wrapper brings the work ba
 1. It fetches the clone's branch into the host's repository as `sandbox/<branch>`. Only that branch is fetched
 2. It fast-forwards the host's branch to it, whether or not that branch is checked out, and removes
    `sandbox/<branch>`. When the host's branch cannot be fast-forwarded, the commits wait at `sandbox/<branch>`. So
-   they do when the host's `reference-transaction` hook refuses the move, as said below
+   they do when the branch is checked out with a change to a tracked file, staged or not, and when the host's
+   `reference-transaction` hook refuses the move, as said below. Untracked files do not hold the move back
 3. It removes the clone when nothing in it would be lost. A clone that holds a file that is not committed, apart
    from ignored files, or a commit on another branch or in a stash, is kept, and the wrapper says where it is and
    what it holds
 
 As the branch is moved, the host's `reference-transaction` hook checks the commits of the run, as "Git hooks" in
 [`SETUP.md`](SETUP.md) says. When it refuses, the host's branch stays where it was, and where the branch is checked
-out, its work tree and index are as they were before, your own changes, staged or not, kept. The wrapper shows what the
-hook printed, and then:
+out, its index and tracked files are set back to those of its commit, and your untracked files are kept. The wrapper
+shows what the hook printed, and then:
 
 * For a commit with a forbidden trailer, that those commits are made again without those lines before the branch is
   moved to them
 * When the hook could not run the check, that the commits wait at `sandbox/<branch>` and are merged once what the hook
   names is mended
-
-Where the branch is checked out, git's merge writes the run's files before your `reference-transaction` hooks are
-asked, so the wrapper copies beforehand the index and the files the merge may write, and puts them back when a hook
-refuses. The merge stashes your changes or not as `merge.autoStash` says.
 
 A unit run without a terminal, as a script or another program starts it, is ended by `SIGINT`, `SIGTERM` or `SIGHUP`
 sent to the process group of the wrapper. When the container still runs after the signal, the wrapper stops it: the
@@ -1240,6 +1237,15 @@ What to do:
 ```sh
 git merge sandbox/<branch>
 ```
+
+**The wrapper says that the work tree and index of the host still hold files of a run's commits.**
+
+Why: a hook of yours refused the merge of the run's commits after git had written their files, and git could not set
+them back, as when another git process holds the index.
+
+What to do: see what `git status` shows before you commit. No tracked file held a change of yours before the merge, so
+`git reset --hard` puts the files back. It also discards what you changed in tracked files since, so stash that first.
+The commits wait at `sandbox/<branch>`.
 
 **In a unit run, git shows the files under `.reviews` as untracked.**
 

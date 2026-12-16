@@ -381,8 +381,9 @@ trailer is not refused, and neither is a branch made at such a commit. A commit 
 branch is moved to it.
 
 A symbolic branch, as `git symbolic-ref refs/heads/<name> <ref>` makes, is a local branch too, and the commits it
-reaches are known. One made onto a ref outside `refs/heads/` is checked, as it is made, by the commit that ref names.
-That ref moving later is not checked, and the commits it then brings are known.
+reaches are known. One made onto a ref outside `refs/heads/` that exists is checked, as it is made, by the commit that
+ref names, with git 2.46 or later, since an older git does not ask the hook about a symbolic ref. One made with its ref
+in one change is not checked, nor is that ref moving later, and the commits it then brings are known.
 
 Its refusal names, for each branch, each commit with its abbreviated id and subject and each offending line with its
 number in the message:

@@ -1533,7 +1533,7 @@ again without them. Do not skip this check, as with --no-verify: the standards f
 ```
 
 A commit git cannot read it refuses with `check-branch-commits: cannot read the commit <commit>: <reason>`, and a
-line that is not `<branch> <commit>`, the commit as its full object id, with
+line that is not `<branch> <commit>`, a branch name that git takes and the commit as its full object id, with
 `check-branch-commits: line <number> of standard input is not <branch> <commit>: <line>`.
 
 It takes no argument, option or environment variable of its own.
