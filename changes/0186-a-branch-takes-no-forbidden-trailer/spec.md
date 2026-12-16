@@ -122,6 +122,10 @@ which one in the middle holds it, and a rebase that replays one.
 - Settings in a harness's permission rules, as a rule that denies `--no-verify`
 - Detecting or refusing an agent that gives git a `core.hooksPath`, changes or removes a hook, or writes a ref's file
 - Checking tags, and checking the trailers the standards forbid besides `Co-Authored-By` and `Claude-Session`
+- Checking, where a branch moves, that the Markdown of a commit is as `npx agentrite wrap` leaves it. `--no-verify`
+  still skips the `pre-commit` hook, which the sandbox does not run at all, and R1 forbids skipping it. A commit's
+  wrapping is mended by a later commit, which the `pre-commit` hook makes mend it, and a trailer only by rewriting the
+  history
 
 ## Beyond the request
 
