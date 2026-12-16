@@ -322,5 +322,11 @@ refreshed or resumed, so that no token of the human's was rotated.
   need Docker, the start of a variant and the hard link of a new database on macOS, a login of OpenCode by OAuth or of
   the tables `account` and `control_account`, that a renewal by OpenCode keeps its row's key, the order in which Claude
   Code writes its credentials and its account, and that the keys of `~/.claude.json` spare it the onboarding
+- 2026-12-16T15:52:30Z [OpenCode, openai/gpt-6.2-sol] as the reviewer, reviewed the unit at
+  `f17b50d74701a1c6ea3ed49919c1e14e83fe0b56` for merging as a delta review from
+  `41c0c575b61fd3197f7983e9e3ba957c228cf886`. Returned `S7`, `C13` and `C15`. The findings are in
+  `.reviews/0181-a-run-keeps-its-sessions-to-itself/review-2026-12-16T155152Z-openai-gpt-6.2-sol.md`. Both suites passed
+  with 40 tests skipped. Could not verify the Docker end-to-end test, volume reuse, hard link publication on Docker
+  Desktop for macOS, or live harness login, renewal, onboarding and resume
 
 ## Amendments
