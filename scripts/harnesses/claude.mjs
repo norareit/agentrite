@@ -223,6 +223,10 @@ function kitStandardsNotices(read, standards, readers) {
 /** The host's status line script, relative to the host's home, and where Claude Code in the sandbox runs it. */
 const STATUS_LINE_SCRIPT = '.claude/statusline-command.sh';
 
+/** Claude Code's login, and its settings file that holds the account of the login, each relative to a home. */
+const LOGIN_FILE = '.claude/.credentials.json';
+const ACCOUNT_FILE = '.claude.json';
+
 /**
  * What Claude Code in the sandbox is given of the host: the developer's own status line, and how long the host keeps
  * its sessions. The status line is the host's script and the kit's managed settings, whose one setting runs it, both
@@ -369,14 +373,14 @@ export const claude = {
     host: claudeHost,
     // Its settings file .claude.json holds its account and its onboarding beside what it keeps of each project.
     shared: {
-      logins: ['.claude/.credentials.json'],
-      settings: ['.claude.json', '.claude/settings.json', '.claude/plugins', '.claude/skills'],
+      logins: [LOGIN_FILE],
+      settings: [ACCOUNT_FILE, '.claude/settings.json', '.claude/plugins', '.claude/skills'],
       databaseLogins: [],
       // The account of a login and the onboarding it went through, without which a run asks for both again.
       loginState: [
         {
-          login: '.claude/.credentials.json',
-          path: '.claude.json',
+          login: LOGIN_FILE,
+          path: ACCOUNT_FILE,
           keys: ['oauthAccount', 'hasCompletedOnboarding', 'lastOnboardingVersion'],
         },
       ],
