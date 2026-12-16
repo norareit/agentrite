@@ -41,5 +41,9 @@ timestamp: 2026-12-16T13:16:11Z
   The human accepted the kind `feature` as well, when the specifier put it to them with the other three choices. The
   status stays `draft`
 - 2026-12-16T14:54:17Z [human] approved the spec. The status is `approved`
+- 2026-12-16T17:08:36Z [Claude Code, anthropic/claude-opus-5-5] as the planner, wrote `plan.md` against `f8e76806`. The
+  new example entry stands before the two that the test of C6 and C7 takes by position, so the plan changes that test
+  first to find them by their text, and brings the line numbers of `roles/implementer.md` in C6, C7 and C12 of
+  `CONTRACTS.md` to the moved lines. The status stays `approved`
 
 ## Amendments
