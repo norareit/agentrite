@@ -49,9 +49,9 @@ checkers of commit messages and for the kit's command, rather than by a comparis
 ## Requirements
 
 - R1: The change check, started as `npm run check-changes` or as
-  `node node_modules/agentrite/scripts/check-changes.mjs`,
-  checks the units and exits as "check-changes" of `COMMANDS.md` says, also where `node_modules` is a symbolic link and
-  where `node_modules/agentrite` is one, as `npm link` makes it
+  `node node_modules/agentrite/scripts/check-changes.mjs`, checks the units and exits as "check-changes" of
+  `COMMANDS.md` says, also where `node_modules` is a symbolic link and where `node_modules/agentrite` is one, as
+  `npm link` makes it
 - R2: Regression tests show, for a project whose `node_modules` is a symbolic link and for one whose
   `node_modules/agentrite` is one: a branch that changes the `spec.md` of an implemented unit makes the check exit 1
   and name it, a branch with no fault makes it exit 0, and two arguments make it print its usage and exit 2
