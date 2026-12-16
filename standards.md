@@ -87,5 +87,4 @@ Follow the commands and test-suite descriptions in the project's own documentati
 
 * Unit test all newly added logic
 * Add end-to-end coverage for new features that can be tested end to end
-* Run the tests that cover a change as you make it, and the full suites before each commit that touches a file
-  outside `changes/`
+* Run the tests that cover a change as you make it, and the full suites on the final tree before handing over the work
