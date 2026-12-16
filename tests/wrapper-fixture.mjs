@@ -308,7 +308,7 @@ export function variantHomeCall(command, { logs, branch, names, project = 'proje
   const key = branch?.replaceAll('/', '~');
   const copyIn = command === 'copy-in';
   const roots = copyIn
-    ? ['variant=/variant', `state=/shared/logs/variant-logins/${key}.json`]
+    ? ['variant=/variant', `state=/shared/logs/variant-logins/${key}`]
     : ['variants=/shared/logs/variants', 'states=/shared/logs/variant-logins', ...(key ? [`own=${key}`] : [])];
   return (
     'docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges:true ' +

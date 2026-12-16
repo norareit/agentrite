@@ -6,6 +6,7 @@ import {
   lstatSync,
   mkdirSync,
   readFileSync,
+  readdirSync,
   readlinkSync,
   rmSync,
   statSync,
@@ -50,7 +51,7 @@ function setUp(testContext) {
   const states = join(base, 'logs', 'variant-logins');
   const roots = { home: join(base, 'home'), logs: join(base, 'logs'), variant: join(variants, KEY) };
   for (const root of [...Object.values(roots), states]) mkdirSync(root, { recursive: true });
-  const state = join(states, `${KEY}.json`);
+  const state = join(states, KEY);
   const at = (root, path) => join(roots[root], path);
   const write = (root, path, text) => {
     mkdirSync(dirname(at(root, path)), { recursive: true });
@@ -59,7 +60,7 @@ function setUp(testContext) {
   const read = (root, path) => readFileSync(at(root, path), 'utf-8');
   const argumentsOf = (command, key) => {
     const common = [command, `home=${roots.home}`, `logs=${roots.logs}`];
-    if (command !== 'copy-back') return [...common, `variant=${join(variants, key)}`, `state=${states}/${key}.json`];
+    if (command !== 'copy-back') return [...common, `variant=${join(variants, key)}`, `state=${states}/${key}`];
     return [...common, `variants=${variants}`, `states=${states}`, `own=${key}`];
   };
   const run = (command, shared = SHARED, { key = KEY, node = [] } = {}) =>
@@ -707,14 +708,25 @@ test("a variant's new login without an integration is active only where the proj
   ]);
 });
 
-// Runs `winner`, a database, into the place of `path` right before the script puts its own there.
-function contending(base, path, winner) {
-  const preload = join(base, 'contending.mjs');
+// The options of a run of the script in which `code` has changed functions of `fs` before it is loaded.
+function preloaded(base, code) {
+  const preload = join(base, 'preload.mjs');
   writeFileSync(
     preload,
     `import fs from 'node:fs';
 import { syncBuiltinESMExports } from 'node:module';
-for (const name of ['linkSync', 'renameSync']) {
+${code}
+syncBuiltinESMExports();
+`,
+  );
+  return { node: ['--import', pathToFileURL(preload).href] };
+}
+
+// Runs `winner`, a database, into the place of `path` right before the script puts its own there.
+function contending(base, path, winner) {
+  return preloaded(
+    base,
+    `for (const name of ['linkSync', 'renameSync']) {
   const real = fs[name];
   fs[name] = (from, to) => {
     if (to === ${JSON.stringify(path)}) {
@@ -722,11 +734,8 @@ for (const name of ['linkSync', 'renameSync']) {
     }
     return real(from, to);
   };
-}
-syncBuiltinESMExports();
-`,
+}`,
   );
-  return { node: ['--import', pathToFileURL(preload).href] };
 }
 
 test('a database that another run makes while a variant makes the project one stays, and gets the login', (
@@ -743,6 +752,38 @@ test('a database that another run makes while a variant makes the project one st
 
   assert.deepEqual(ids(project, 'credential'), ['of the other run', 'of the variant']);
   assert.deepEqual(ids(project, 'session'), ['of the other run']);
+});
+
+// As on a file system that has no hard links, which must not pass for another run's database.
+test('a database that cannot take its place for another reason than being there is named, and none is made', (
+  testContext,
+) => {
+  const { base, at, run, succeed } = setUp(testContext);
+  succeed('copy-in');
+  makeDatabase(at('variant', DATABASE), { credential: ['of the variant'] });
+  const unlinked = preloaded(
+    base,
+    `fs.linkSync = () => {
+  throw Object.assign(new Error('EPERM: operation not permitted, link'), { code: 'EPERM' });
+};`,
+  );
+
+  const result = run('copy-back', SHARED, unlinked);
+
+  assert.equal(result.status, 1, result.stderr);
+  assert.ok(result.stderr.includes(`the database ${at('logs', DATABASE)} could not be made: EPERM`), result.stderr);
+  assert.deepEqual(readdirSync(dirname(at('logs', DATABASE))), []);
+});
+
+test("a project's database that is none is named at a variant's first copy-in, which makes nothing", (testContext) => {
+  const { at, write, run } = setUp(testContext);
+  write('logs', DATABASE, 'no database, and long enough to be read as the header of one, which it is not');
+
+  const result = run('copy-in');
+
+  assert.equal(result.status, 1, result.stderr);
+  assert.ok(result.stderr.includes(`the database ${at('logs', DATABASE)} failed`), result.stderr);
+  assert.ok(!result.stderr.includes('.variant-home-'), result.stderr);
 });
 
 // SQLite would read it into a database made in the place of the one that is gone.
@@ -782,10 +823,11 @@ test('a command or an argument it does not take prints its usage and exits 2', (
   }
 });
 
-// A branch may be as long as a file's name allows, less what `.json` takes of the file that keeps what it was given.
+// A branch may be as long as the name of the directory of its variant's home allows.
 test('a variant of a long branch is given the logins and has its own copied back', (testContext) => {
   const { base, write, read, succeed } = setUp(testContext);
-  const key = `task-0026-${'d'.repeat(230)}--opus`;
+  const key = `task-0026-${'d'.repeat(239)}--opus`;
+  assert.equal(key.length, 255);
   mkdirSync(join(base, 'logs', 'variants', key));
   write('logs', '.codex/auth.json', 'codex 1');
   succeed('copy-in', SHARED, { key });
