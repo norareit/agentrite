@@ -169,6 +169,34 @@ R6's evidence and the human's choices are in `record.md` and `spec.md`. The plan
 - [x] Run `npx agentrite wrap` on the Markdown files changed, `npm test` and `npm run check-changes`, and commit the
   documents
 
+## Tasks of the findings
+
+The findings of the review of `f5b3dbb8`, as the merged review labels them. They change the Approach above where they
+differ from it:
+
+* A copy back runs before every run of the project that has a variant's directory, and after a variant's run, for
+  every variant's directory and not the run's own alone, so that a login made in a variant whose container outlived its
+  `run` reaches later runs. A variant other than the run's own that cannot be copied back from is warned of and passed
+* A copy keeps the file's time of last change, and a login file that the project has changed since the variant took it
+  is written over only by one changed later
+* OpenCode's login is copied back by row: a row the variant's database has whose key the project never gave it, as a new
+  login makes, goes to the project's database, which is made when it is missing. A renewal keeps its row's key and
+  stays in the variant, by the decision of the spec
+* A setting the project gave a variant and no longer has is removed from the variant
+* With Claude Code's login file go the keys of its account and onboarding in `~/.claude.json`, by a new list
+  `sandbox.shared.loginState`
+* The entrypoint takes a variant's home that Docker shows as root's, as Docker Desktop shows a bind mount
+
+- [ ] Add the tests of the findings: `tests/variant-home.test.mjs` (`S1`, `S4`, `S5`, `S7`, `P1`, `P2`, `C1`, `C5`), the
+  wrapper's (`S2`, `S4`), `tests/entrypoint-home-owner.test.mjs` (`S2`), the harness contract's and `start`'s (`S7`,
+  `C4`), and in `tests/sandbox-variant.test.mjs` what R8 asks of the second variant (`S3`), its stand-in for `docker`
+  for Bash 3.2 (`C2`) and the removal of the home volume in `containerProject` (`C3`)
+- [ ] Commit the tests, which fail for the findings
+- [ ] Fix `container/variant-home.mjs`, `container/sandbox.sh`, `container/entrypoint.sh`, the harness modules and
+  `scripts/agentrite-sandbox.mjs`, and commit
+- [ ] Correct `SANDBOX.md`, `HARNESSES.md` and `CONTRIBUTING.md` where the fixes change them, and commit
+- [ ] Run `npm test` and `npm run check-changes`
+
 ## Verification
 
 - [x] `npm test` passes in the sandbox, where the tests that need Docker are skipped

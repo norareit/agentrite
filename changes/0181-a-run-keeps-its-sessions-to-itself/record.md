@@ -165,5 +165,15 @@ refreshed or resumed, so that no token of the human's was rotated.
   `.reviews/0181-a-run-keeps-its-sessions-to-itself/merged-2026-12-16T134852Z-anthropic-claude-sonnet-5-5.md`, of the
   source reviews `review-2026-12-16T133832Z-openai-gpt-6.2-sol.md`, `review-2026-12-16T133907Z-openai-gpt-6.3-astra.md`
   and `review-2026-12-16T134738Z-anthropic-claude-fable-5-2.md`. None was left out
+- 2026-12-16T13:52:26Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, accepted, by the definition of the
+  orchestrator, `S1` to `S5`, `S7`, `P1`, `P2` and `C1` to `C5` of the merged review of f5b3dbb8, and added their tasks
+  to `plan.md`
+- 2026-12-16T13:52:26Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, proposed to decline `S6`: the
+  stale write it names is fixed with `S4`. What is left, whether two variants that renew one login at once log one of
+  them out, needs a login with each provider, which no run of this step has, and the finding does not show it
+- 2026-12-16T13:52:27Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, proposed to decline `S8`: what
+  would show it is a run of the real Compose on a host with Docker, which this step and the Docker tests, which stand in
+  for `docker compose`, do not have. The wrapper tests pin the name `<project>_agent-home`, the one Compose gave the
+  declared volume, and the check on a host is the human's
 
 ## Amendments
