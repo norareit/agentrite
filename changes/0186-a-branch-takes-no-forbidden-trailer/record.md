@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: in-progress
+status: implemented
 timestamp: 2026-12-16T14:37:18Z
 ---
 
@@ -393,5 +393,7 @@ timestamp: 2026-12-16T14:37:18Z
 - 2026-12-16T23:37:40Z [human] decided the proposed decline of `C14`: declined. This is the decision of
   2026-12-16T23:10:53Z on the part on the recovery entry of `SANDBOX.md`, written again in the form that `complete`
   reads
+- 2026-12-16T23:37:42Z [human] set the unit to implemented, on the review at `7bb86c79976fcf41c2652e9d71e5c1ec46b24621`.
+  The status is `implemented`
 
 ## Amendments
