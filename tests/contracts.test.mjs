@@ -404,7 +404,7 @@ contract('C5', 'the example entry of the review-merger is of the form complete r
 
 contract('C6 and C7', 'the example entries of the implementer are read as a proposed decline and its decision', () => {
   const blocks = fencedBlocks(read('roles/implementer.md')).filter((block) => block.info === 'markdown');
-  const example = (/** @type {string} */ id, /** @type {(entry: LogEntry) => unknown} */ reads) => {
+  const example = (/** @type {string} */ id, /** @type {(entry: LogEntry) => boolean} */ reads) => {
     const found = blocks.flatMap((block) => entriesOfBlock(block.content).slice(0, 1)).find(reads);
     assert.ok(found !== undefined, because(id, 'roles/implementer.md gives an example entry of this form'));
     return found;

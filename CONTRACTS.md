@@ -499,9 +499,9 @@ roles it binds, and which test guards it.
 
 ## C34 The implementer's regression run
 
-* **Form**: an entry whose text opens with ``regression run of `<label>`: ``, with one or more labels each in backticks
-  of its own, and then the commit the run used without the fix and what failed, or `none, ` and the reason when no test
-  can show the fix failing
+* **Form**: an entry whose text opens with ``regression run of `<label>`: ``, with one or more labels of the last
+  review of the run, each in backticks of its own and never as a range, and then the commit the run used without the fix
+  and what failed, or `none, ` and the reason when no test can show the fix failing
 * **Written by, relied on by**: written by the implementer, one for each review finding it settles by a change to code,
   or one for several whose tests one run shows failing. Read by the human, or a script of theirs, who counts the
   findings a test proves

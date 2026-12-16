@@ -71,5 +71,22 @@ timestamp: 2026-12-16T13:16:11Z
   `.reviews/0185-a-regression-run-names-its-finding/merged-2026-12-16T172028Z-anthropic-claude-sonnet-5-5.md`, of the
   source reviews `review-2026-12-16T171405Z-openai-gpt-6.3-astra.md`, `review-2026-12-16T171433Z-openai-gpt-6.2-sol.md`
   and `review-2026-12-16T171937Z-anthropic-claude-fable-5-2.md`. None was left out
+- 2026-12-16T17:20:54Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, added to `plan.md` the tasks of
+  the findings `S1`, `S2`, `S3` and `C1` of the merged review of `e4d68261`, each accepted by the definition of the
+  orchestrator
+- 2026-12-16T17:21:06Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, fixed `S1`, accepted by the
+  definition of the orchestrator: C34 of `CONTRACTS.md` says that the labels are those of the last review of the run and
+  are never written as a range
+- 2026-12-16T17:21:06Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, fixed `C1`, accepted by the
+  definition of the orchestrator: the predicate of the example lookup in the test of C6 and C7 is typed as returning
+  `boolean`
+- 2026-12-16T17:21:06Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, regression run of `C1`: none, the
+  fix changes a JSDoc type alone, which no test of the suite checks
+- 2026-12-16T17:21:07Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, fixed `S2`, accepted by the
+  definition of the orchestrator: the new bullet of `roles/implementer.md` says that it holds with or without a
+  `plan.md`
+- 2026-12-16T17:21:07Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, fixed `S3`, accepted by the
+  definition of the orchestrator: the new bullet has the text of the entry open with the fixed words. With `S2`, the
+  unit now adds 199 words to `roles/implementer.md` by `wc -w`
 
 ## Amendments
