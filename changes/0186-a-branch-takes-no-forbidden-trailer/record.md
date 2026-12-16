@@ -201,5 +201,7 @@ timestamp: 2026-12-16T14:37:18Z
 - 2026-12-16T20:10:39Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, verified the work of round 3 in
   the sandbox at 7a7a006e: `npm test` ran 3443 tests, 3402 passed, none failed and 41 were skipped, those that need
   Docker among them. No macOS host, no git older than 2.31 and no image build was run. The status is `in-progress`
+- 2026-12-16T22:14:49Z [human] decided the proposed decline of `S6`: declined, as to its third case, a symbolic branch
+  that moves with the ref outside `refs/heads/` it names
 
 ## Amendments
