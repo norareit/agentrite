@@ -22,25 +22,25 @@ the change itself, gated by the full suites as the new rule asks.
 
 ## Tasks
 
-- [ ] In `standards.md`, under "Testing", replace the line `* After every change, run the end-to-end tests` with the
+- [x] In `standards.md`, under "Testing", replace the line `* After every change, run the end-to-end tests` with the
   two lines of R1, word for word, the second indented by four spaces. Leave the first line of the section and its two
   other bullets as they are (R1, R2)
-- [ ] Run `npx agentrite wrap standards.md`, and confirm by `git diff` that it changed nothing the task above wrote
+- [x] Run `npx agentrite wrap standards.md`, and confirm by `git diff` that it changed nothing the task above wrote
   (R1)
 
 ## Verification
 
-- [ ] `git diff "$(git merge-base HEAD origin/master)" --stat` lists `standards.md` and files under
+- [x] `git diff "$(git merge-base HEAD origin/master)" --stat` lists `standards.md` and files under
   `changes/0187-the-full-suites-run-at-a-commit/` alone, so nothing under `roles/`, `extra-roles/` or `templates/`
   changes (R2)
-- [ ] `git diff "$(git merge-base HEAD origin/master)" -- standards.md` shows one line removed, the rule of before, and
+- [x] `git diff "$(git merge-base HEAD origin/master)" -- standards.md` shows one line removed, the rule of before, and
   the two lines of R1 added, and no other line changed (R1, R2)
-- [ ] `grep -n "After every change" standards.md` finds nothing, and `grep -n "the full suites before each commit"
+- [x] `grep -n "After every change" standards.md` finds nothing, and `grep -n "the full suites before each commit"
   standards.md` finds the new rule under "Testing" (R1)
-- [ ] `npm test` passes on the final tree
+- [x] `npm test` passes on the final tree
 - [ ] `npm run check-changes` passes after the last commit
 
 ## Commit Points
 
-- [ ] `feature-0187 Run the full suites before a commit rather than after every change`: `standards.md`, after
+- [x] `feature-0187 Run the full suites before a commit rather than after every change`: `standards.md`, after
   `npm test` has run on it

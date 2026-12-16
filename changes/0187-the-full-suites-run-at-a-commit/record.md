@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: approved
+status: in-progress
 timestamp: 2026-12-16T15:12:34Z
 ---
 
@@ -37,5 +37,11 @@ timestamp: 2026-12-16T15:12:34Z
   last bullet of "Testing" in `standards.md` by the rule of R1, checked by `npx agentrite wrap` to change nothing, with
   one commit point gated by `npm test`, and no test added, since the change adds no logic and no test pins the text of
   the section. The status stays `approved`
+- 2026-12-16T18:25:45Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, began the work. The status is
+  `in-progress`
+- 2026-12-16T18:27:37Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, replaced the rule in
+  `standards.md` by that of R1 and committed it as `ee50cbfb`. `npx agentrite wrap standards.md` changed nothing. On the
+  tree of `ee50cbfb`, `npm test` reported 3382 tests, 3342 passed, 40 skipped and 0 failed. Against the merge base
+  `77748edd`, the diff touches `standards.md`, one line removed and the two of R1 added, and the unit's directory alone
 
 ## Amendments
