@@ -17,5 +17,8 @@ timestamp: 2026-12-16T13:16:11Z
   are those of task 0172. The specifier's choices, which the human has not decided: the opening words
   `regression run of`, the entry with `none`, the rule in the role file rather than in `process.md`, and the bound of
   120 words. The status is `draft`
+- 2026-12-16T13:27:30Z [OpenCode, openai/gpt-6.3-astra] as the spec-reviewer, reviewed `spec.md` and `record.md` in full
+  at `43d67bfe`. Returned `F1`, `F2`, `F3` and `F4`. The findings are in
+  `.reviews/0185-a-regression-run-names-its-finding/spec-review-2026-12-16T132653Z-openai-gpt-6.3-astra.md`
 
 ## Amendments
