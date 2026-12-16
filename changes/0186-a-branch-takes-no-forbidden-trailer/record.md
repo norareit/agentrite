@@ -207,5 +207,9 @@ timestamp: 2026-12-16T14:37:18Z
   declined the third case of `S6` of the review of `6aee1be5`: the first Decision counts making a branch a symbolic ref
   to a ref outside `refs/heads/` and moving that ref among what an agent does to get past the checks, and the
   limitations say that such a branch moves unchecked. No requirement changed
+- 2026-12-16T22:18:46Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, after the decision on the third
+  case of `S6` and the correction of `spec.md`, found nothing left to apply: the decision declines what no code holds,
+  and `SETUP.md` already says that the move is not checked. At 5e65be14 `npm test` ran 3443 tests, 3402 passed, none
+  failed and 41 were skipped, those that need Docker among them
 
 ## Amendments
