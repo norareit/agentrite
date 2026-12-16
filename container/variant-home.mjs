@@ -183,6 +183,18 @@ function readJsonBelow(root, path) {
   }
 }
 
+// As `readJsonBelow`, but a file that is no JSON is said and has no value: it must not keep a login from going back, or
+// a variant from starting.
+function readJsonOrSay(root, path) {
+  try {
+    return readJsonBelow(root, path);
+  } catch (error) {
+    if (!statBelow(root, path)?.isFile()) throw error;
+    console.error(`variant-home.mjs: ${error.message}. No account of the login was taken from or to it.`);
+    return { value: undefined };
+  }
+}
+
 // The root and the path below it of a file that keeps a state, so that its directory is looked at for a link too.
 const stateFile = (path) => [dirname(dirname(path)), join(basename(dirname(path)), basename(path))];
 
@@ -482,10 +494,10 @@ function copyLoginStateBack(given, variant, login) {
   for (const entry of given['login-state']) {
     const [of, path, keys] = entry.split(':');
     if (of !== login) continue;
-    const made = readJsonBelow(variant, path);
-    if (!made) continue;
     const root = projectRootOf(given, path);
-    const kept = readJsonBelow(root, path);
+    const made = readJsonOrSay(variant, path);
+    const kept = readJsonOrSay(root, path);
+    if (!made?.value || (kept && !kept.value)) continue;
     const carried = keys.split(',').filter((key) => Object.hasOwn(made.value, key));
     const value = { ...kept?.value, ...Object.fromEntries(carried.map((key) => [key, made.value[key]])) };
     writeWhole(join(root, path), `${JSON.stringify(value, null, 2)}\n`, kept?.mode ?? 0o600);

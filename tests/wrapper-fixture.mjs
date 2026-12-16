@@ -1,7 +1,7 @@
 // The host the two wrapper tests run the wrapper on: a `bin` directory that is the whole PATH, so that no test
 // depends on which harnesses the host that runs the suite has, or at which version.
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import {
   chmodSync,
   copyFileSync,

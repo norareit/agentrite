@@ -283,6 +283,24 @@ test("a login that a variant made goes to the project with its account and onboa
   });
 });
 
+// The login is written all the same, since the next copy-in replaces the variant's file anyway.
+for (const side of ['variant', 'home']) {
+  test(`a file of the account in ${side} that is no JSON is named and left, and the login goes`, (testContext) => {
+    const { at, write, read, succeed } = setUp(testContext);
+    write('home', '.claude.json', '{}');
+    succeed('copy-in');
+    write('variant', '.claude/.credentials.json', 'made in the variant');
+    write('variant', '.claude.json', '{"oauthAccount": {}}');
+    write(side, '.claude.json', 'no JSON');
+
+    const result = succeed('copy-back');
+
+    assert.ok(result.stderr.includes(at(side, '.claude.json')), result.stderr);
+    assert.equal(read('home', '.claude/.credentials.json'), 'made in the variant');
+    assert.equal(read(side, '.claude.json'), 'no JSON');
+  });
+}
+
 test('a link at the file that keeps what a variant was given is refused, naming it', (testContext) => {
   const { base, run, state } = setUp(testContext);
   writeFileSync(join(base, 'outside'), '{}');
