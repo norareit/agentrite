@@ -225,27 +225,27 @@ and the wrapper, which gets an entry in `CONTRACTS.md`, C35, and C16 adds the ne
 
 ### The rule and the documents
 
-- [ ] In `standards.md`, add the rule of R1, word for word, as the second bullet of "Commits", and run
+- [x] In `standards.md`, add the rule of R1, word for word, as the second bullet of "Commits", and run
   `npx agentrite wrap standards.md`, which must leave it as R1 gives it (R1)
-- [ ] In `SETUP.md`, "Git hooks": the three hooks in its table and its opening, the mark of the new hook, what it
+- [x] In `SETUP.md`, "Git hooks": the three hooks in its table and its opening, the mark of the new hook, what it
   refuses and lets through, known commits, the refs under `refs/remotes/sandbox/`, that `--no-verify` still skips
   `commit-msg` and `pre-commit` but not it, its refusal, its two refusals when it cannot run the check, how a hook of
   the project's own calls it, the notice of R11, and that git before 2.28 does not run it. Add its row to the table of
   the generated files near the top. Read the section whole first, and keep each statement of `commit-msg` true (R3,
   R9, R11)
-- [ ] In `SANDBOX.md`, "Commit messages": the refusal example with the sentences of R2, the image's
+- [x] In `SANDBOX.md`, "Commit messages": the refusal example with the sentences of R2, the image's
   `reference-transaction` hook beside `commit-msg`, what it refuses and lets through, and what `--no-verify` still
   skips; "Getting the work back": that the host's hook checks the commits of a run as the branch is moved, and what a
   refusal leaves, as R8 says (R2, R3, R8, R9)
-- [ ] In `COMMANDS.md`, add the section `check-branch-commits` and its row in the table at the top, with its stdin,
+- [x] In `COMMANDS.md`, add the section `check-branch-commits` and its row in the table at the top, with its stdin,
   output, and exit statuses by "Exit statuses", and change the refusal `check-commit-message` gives to the sentences
   of R2 (R2, R6)
-- [ ] In `CONTRACTS.md`, update C16 for the new hook and checker, and add C35, "The refusal of the
+- [x] In `CONTRACTS.md`, update C16 for the new hook and checker, and add C35, "The refusal of the
   `reference-transaction` hook that the wrapper reads", with its form, writer and reader, where it is stated, what
   breaks, the roles it binds (none, as the wrapper and the hook are the kit's), and its test. In `CONTRIBUTING.md`,
   add the new test files to the list of the tests of the trailers (R6, R8)
-- [ ] Run `npx agentrite wrap` on the changed Markdown files (R9)
-- [ ] Commit point 7
+- [x] Run `npx agentrite wrap` on the changed Markdown files (R9)
+- [x] Commit point 7
 
 ## Verification
 
@@ -254,7 +254,7 @@ and the wrapper, which gets an entry in `CONTRACTS.md`, C35, and C16 adds the ne
 - [x] At commit points 3 and 5, only the tests those commits add or change fail
 - [ ] In a scratch repository where `npx agentrite init` wrote the hooks, `git commit --no-verify` of a message with
   `Co-authored-by` is refused, and its refusal, read by hand, is as R6 gives it
-- [ ] `grep -n "Skip no git hook" standards.md` finds the rule of R1 under "Commits"
+- [x] `grep -n "Skip no git hook" standards.md` finds the rule of R1 under "Commits"
 - [ ] `npm test` passes on the final tree, in the sandbox, where the tests that need Docker are skipped
 - [ ] `npm run check-changes` passes after the last commit
 
@@ -269,5 +269,5 @@ and the wrapper, which gets an entry in `CONTRACTS.md`, C35, and C16 adds the ne
   `agentrite.mjs`, the Dockerfile and `compose.yml`
 - [x] 5 `feature-0186 Test a bring-back the hook refuses`: the tests of the wrapper and of the contracts
 - [x] 6 `feature-0186 Put the work tree back and say why after a refused bring-back`: `container/unit-clone.sh`
-- [ ] 7 `feature-0186 Describe the reference-transaction hook and forbid skipping a hook`: `standards.md`, `SETUP.md`,
+- [x] 7 `feature-0186 Describe the reference-transaction hook and forbid skipping a hook`: `standards.md`, `SETUP.md`,
   `SANDBOX.md`, `COMMANDS.md`, `CONTRACTS.md` and `CONTRIBUTING.md`

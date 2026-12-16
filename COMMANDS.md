@@ -23,6 +23,7 @@ takes.
 | `npm run check-changes`                                                                                                                                       | Runs the change check, by the project's own command            | [check-changes](#check-changes)                         |
 | `node node_modules/agentrite/scripts/check-changes.mjs [<repository root>]`                                                                                   | Runs the change check, on the repository root given            | [check-changes](#check-changes)                         |
 | `node node_modules/agentrite/container/check-commit-message.mjs <commit message file>`                                                                        | Refuses a commit message with a trailer the standards forbid   | [check-commit-message](#check-commit-message)           |
+| `node node_modules/agentrite/container/check-branch-commits.mjs`                                                                                              | Refuses commits with a forbidden trailer, read from stdin      | [check-branch-commits](#check-branch-commits)           |
 | `./sandbox.sh [--rebuild] [--mount HOST[:ro]]... UNIT [--variant NAME] [COMMAND...]`                                                                          | Sandbox on a unit's branch, cut if approved or in progress     | [sandbox.sh](#sandboxsh)                                |
 | `./sandbox.sh [--rebuild] [--mount HOST[:ro]]... --in-place [COMMAND...]`                                                                                     | Starts the sandbox on the project root as it is                | [sandbox.sh](#sandboxsh)                                |
 | `./sandbox.sh [--rebuild] [--mount HOST[:ro]]... --workdir DIR [COMMAND...]`                                                                                  | Starts the sandbox on a directory as it is                     | [sandbox.sh](#sandboxsh)                                |
@@ -39,8 +40,7 @@ npx agentrite init
 
 Sets a project up, from its root: writes `agentrite.json`, the wrappers of every role `roles` names, the list of the
 instruction files in use, `.reviews/.gitignore`, the project's agent instructions, the sandbox's files and the
-`commit-msg` and `pre-commit`
-hooks, writes or
+`commit-msg`, `pre-commit` and `reference-transaction` hooks, writes or
 amends `opencode.json` with `opencode`, writes a missing `.codex/config.toml` with `codex`, writes a missing
 `.junie/AGENTS.md` with `junie`, writes a missing `.agents/AGENTS.md` with `agy`, and prints each file it wrote, changed
 or skipped. The hooks are written as [Git hooks](SETUP.md#git-hooks) says. The first form is for a project with no
@@ -195,7 +195,8 @@ it writes passes `--sandbox-only` to the kit's wrapper before the project root, 
 as the forms of a sandbox-only project in [sandbox.sh](#sandboxsh) say. It does not write, change or read the role
 wrappers, `.agentrite/instructions.md`, `.reviews/.gitignore`, `AGENTS.md`, `CLAUDE.md` or `opencode.json`, does not add
 the `check-changes`
-script to `package.json`, and does not write the `commit-msg` or the `pre-commit` hook. It reads no role file, prints no
+script to `package.json`, and does not write the `commit-msg`, `pre-commit` or `reference-transaction` hook. It reads no
+role file, prints no
 line and no notice
 for any of them, and leaves one that exists as it is. It still checks that each path of `standards`, `orchestrator`
 and `roles` names a file, and prints the content of the file it wrote and the notice of the default branch, as without
@@ -261,7 +262,8 @@ standard error, still refreshes the other files and exits 1. With `sandbox` `tru
 writes one
 that is missing. With `sandbox` `false`, `sandbox.sh` is not read or written and no line is printed for it: what is at
 its path, a symbolic link or a directory included, changes neither what `refresh` prints nor its exit status. After them
-it writes the `commit-msg` and `pre-commit` hooks where there are none, and rewrites one that carries the kit's mark, as
+it writes the `commit-msg`, `pre-commit` and `reference-transaction` hooks where there are none, and rewrites one that
+carries the kit's mark, as
 [Git hooks](SETUP.md#git-hooks) says. Where git's hooks directory is the sandbox image's, which cannot be written, it
 writes no `pre-commit` hook and prints a notice. A file that lacks `wrapWidth` is refused, as `refresh` refuses any
 file that is not valid.
@@ -1489,7 +1491,8 @@ For a message it does not refuse it prints nothing. For one it refuses it prints
 offending line, `line <number>: <line>`, with the line's number in the file and the line as written, and then:
 
 ```
-The standards forbid the trailers Co-Authored-By and Claude-Session, so remove these lines and make the commit again.
+The standards forbid the trailers Co-Authored-By and Claude-Session, even when a harness asks for them, so remove
+these lines and make the commit again. Do not skip this check, as with --no-verify: the standards forbid that too.
 ```
 
 A file it cannot read it refuses with `check-commit-message: cannot read <path>: <reason>`.
@@ -1501,6 +1504,36 @@ A file it cannot read it refuses with `check-commit-message: cannot read <path>:
 It exits with `0` for a message it does not refuse, `1` for one it refuses or a file it cannot read, and `2` for no
 path or more than one, which it refuses with what is wrong and its usage, reading nothing, as
 [Exit statuses](#exit-statuses) says.
+
+See "Git hooks" in `SETUP.md`.
+
+## check-branch-commits
+
+```sh
+node node_modules/agentrite/container/check-branch-commits.mjs
+```
+
+The check of the commits a branch would take against the trailers the standards forbid, which the
+`reference-transaction` hook of the project and that of the sandbox run. It takes no argument and reads on standard
+input a line `<branch> <commit>` for each commit, and judges each commit's message as
+[check-commit-message](#check-commit-message) judges one.
+
+For messages it does not refuse it prints nothing. Otherwise it prints on standard error, for each branch with a commit
+it refuses, the branch, each such commit with its abbreviated id and subject, in the order read, each offending line
+with its number in the message, and then:
+
+```
+The standards forbid the trailers Co-Authored-By and Claude-Session, even when a harness asks for them, so
+<branch> was not moved. Make these commits again without those lines, a commit just made by running its command
+again without them. Do not skip this check, as with --no-verify: the standards forbid that too.
+```
+
+A commit git cannot read it refuses with `check-branch-commits: cannot read the commit <commit>: <reason>`.
+
+It takes no argument, option or environment variable of its own.
+
+It exits with `0` when it refuses nothing, `1` for a commit it refuses or cannot read, and `2` for an argument, which
+it refuses with what is wrong and its usage, reading nothing, as [Exit statuses](#exit-statuses) says.
 
 See "Git hooks" in `SETUP.md`.
 

@@ -51,6 +51,7 @@ of them:
 | `sandbox/compose.project.yml` | The project's half of the sandbox configuration                                                        | Written                   |
 | `.git/hooks/commit-msg`       | The hook that refuses a commit message the standards forbid. See "Git hooks"                           | Not written               |
 | `.git/hooks/pre-commit`       | The hook that refuses a commit while `npx agentrite wrap` would change a Markdown file. See "Git hooks"| Not written               |
+| `.git/hooks/reference-transaction` | The hook that refuses to move a branch to a commit with a forbidden trailer. See "Git hooks"      | Not written               |
 
 * Every generated file is the project's own once written, and the project may edit any of them, but for the list
   `.agentrite/instructions.md`, which `refresh` writes as `agentrite.json` gives it, and `.reviews/.gitignore`, which
@@ -303,8 +304,8 @@ the sandbox admits the hosts they need itself. See "Reaching more hosts" of `SAN
 runs the wrapper from `node_modules`, though, so a fresh clone needs `npm ci` on the host before its sandbox can
 start.
 
-A clone does not copy git's hooks, so a fresh clone has no `commit-msg` hook and no `pre-commit` hook until
-`npx agentrite refresh` writes them. See [Git hooks](#git-hooks).
+A clone does not copy git's hooks, so a fresh clone has no `commit-msg`, `pre-commit` or `reference-transaction`
+hook until `npx agentrite refresh` writes them. See [Git hooks](#git-hooks).
 
 The kit is a development dependency. An install that leaves those out, as `npm ci --omit=dev` and an `npm ci` with
 `NODE_ENV=production` do, installs no kit, and `npx agentrite` and `npm run check-changes` do not run there. A job
@@ -324,14 +325,16 @@ the orchestrator in the sandbox and `orch 0029 --resume` resumes it.
 
 ## Git hooks
 
-The kit puts two git hooks in a project:
+The kit puts three git hooks in a project:
 
-| Hook         | When git runs it                                              | What it refuses                                                                                                                |
-|--------------|---------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------|
-| `commit-msg` | After a commit message is written, before the commit is made  | A message that holds a trailer the standards forbid, `Co-Authored-By` or `Claude-Session`, by the checker of [check-commit-message](COMMANDS.md#check-commit-message) |
-| `pre-commit` | Before a commit message is asked for                          | A commit while a staged Markdown file would be changed by `npx agentrite wrap`, which the hook runs with `--check`, as [agentrite wrap](COMMANDS.md#agentrite-wrap) says |
+| Hook                    | When git runs it                                             | What it refuses |
+|-------------------------|--------------------------------------------------------------|-----------------|
+| `commit-msg`            | After a commit message is written, before the commit is made | A message that holds a trailer the standards forbid, `Co-Authored-By` or `Claude-Session`, by the checker of [check-commit-message](COMMANDS.md#check-commit-message) |
+| `pre-commit`            | Before a commit message is asked for                         | A commit while a staged Markdown file would be changed by `npx agentrite wrap`, which the hook runs with `--check`, as [agentrite wrap](COMMANDS.md#agentrite-wrap) says |
+| `reference-transaction` | Before a ref is changed, by whatever command                 | A move of a local branch to a commit that holds such a trailer and is not known yet, by the checker of [check-branch-commits](COMMANDS.md#check-branch-commits) |
 
-Git then makes no commit and shows what the hook printed. A refusal of `pre-commit` names each file that would change
+When `commit-msg` or `pre-commit` refuses, git makes no commit and shows what the hook printed. A refusal of
+`pre-commit` names each file that would change
 and says to run `npx agentrite wrap` on them and stage them. The hook judges the files as the index holds them, so it
 checks what the commit would hold. It writes nothing, since a hook that rewrote files would change a commit while git
 makes it, and for a partial commit would write hunks the developer left out. The command wraps at `wrapWidth` of
@@ -347,9 +350,10 @@ A hook is a shell script the owner may execute. Its second line is the kit's mar
 ```sh
 # agentrite: commit-msg hook
 # agentrite: pre-commit hook
+# agentrite: reference-transaction hook
 ```
 
-Each finds the top of the work tree that git runs it in. `commit-msg` runs
+`commit-msg` and `pre-commit` find the top of the work tree that git runs them in. `commit-msg` runs
 `node <top>/node_modules/agentrite/container/check-commit-message.mjs` with the path git gives it, and `pre-commit` runs
 `node <top>/node_modules/agentrite/scripts/agentrite.mjs wrap --check` from the top, so each uses the kit installed in
 that work tree. When it cannot run its command it refuses the commit too, and says which of the two it is and what to
@@ -361,6 +365,48 @@ do, with its own name before the colon:
   commands do
 * `<hook>: node is not on the PATH that git gives the hook, ...`, when git was started with a `PATH` that holds no
   `node`, as a git client outside a terminal may be. `node` is made reachable from git, and the commit is made again
+
+`reference-transaction` checks the branches, the refs under `refs/heads/`, and no commit as it is made. A commit is
+**known** when a local branch or a remote-tracking ref reaches it before the change, the refs under
+`refs/remotes/sandbox/` apart, where the sandbox's wrapper fetches the commits of a unit run. When a command would move
+or create a branch so that it reaches commits that are not known, as `commit`, `commit --amend`, `merge`,
+`cherry-pick`, `revert`, `rebase`, `reset`, `branch`, `update-ref` and a `fetch` into a branch may, the hook checks the
+message of each of them by the rule of `commit-msg`. When one holds a forbidden trailer, no ref of the change is
+changed and the command fails, whatever options it was given, `--no-verify` and `-n` among them.
+
+It refuses nothing else. A deletion of a branch, a change of another ref, as a tag, the stash, a remote-tracking ref or
+a detached `HEAD`, and a move to known commits are let through, so that a pull of a colleague's commit that holds the
+trailer is not refused, and neither is a branch made at such a commit. A commit on a detached `HEAD` is checked when a
+branch is moved to it.
+
+Its refusal names, for each branch, each commit with its abbreviated id and subject and each offending line with its
+number in the message:
+
+```
+main would take commits whose messages hold a trailer the standards forbid:
+  1a2b3c4 Add a thing
+    line 3: Co-Authored-By: Claude <noreply@anthropic.com>
+The standards forbid the trailers Co-Authored-By and Claude-Session, even when a harness asks for them, so
+main was not moved. Make these commits again without those lines, a commit just made by running its command
+again without them. Do not skip this check, as with --no-verify: the standards forbid that too.
+```
+
+A refused command leaves what git wrote before it asked the hook: a refused `git merge` leaves the merged files in the
+work tree and the index, and a refused rebase stays in progress with the branch where it was, until
+`git rebase --abort` ends it.
+
+The hook starts `node` only when there are commits to check, so that a command that brings none works with no `node` on
+the `PATH` and with no kit under `node_modules`. It takes the checker of the kit installed in the work tree. When there
+are commits to check and it cannot run the checker, it refuses the change, as `commit-msg` refuses a commit:
+
+* `reference-transaction: the commit message checker is not at <path>.`, when the work tree has no kit under
+  `node_modules`. Its dependencies are installed there, as with `npm ci`, and the command is run again
+* `reference-transaction: node is not on the PATH that git gives the hook, ...`. `node` is made reachable from git,
+  and the command is run again
+
+Git before 2.28 does not run this hook, and `commit-msg` is then the only check of the trailers. Where `init` or
+`refresh` writes or keeps the kit's hooks and the git it runs is older, it prints a notice that says so and that a git
+of 2.28 or later runs the hook. The notice changes neither what else they write nor their exit status.
 
 What `init` and `refresh` do with each hook:
 
@@ -378,8 +424,11 @@ What `init` and `refresh` do with each hook:
   neither what else they write nor their exit status
 * Where git's hooks directory is the sandbox image's, which belongs to root and cannot be written, neither writes a
   `pre-commit` hook. Each prints a notice that none was written, why, that the sandbox runs no hook that checks the
-  Markdown, and that `process.md` says to run `npx agentrite wrap` before a commit. The `commit-msg` hook is the image's
-  there, and each keeps its behavior for it. The notice changes neither what else they write nor their exit status
+  Markdown, and that `process.md` says to run `npx agentrite wrap` before a commit. The `commit-msg` and
+  `reference-transaction` hooks are the image's there, and each keeps its behavior for them. An image built by a kit
+  that had no `reference-transaction` hook holds none, and each prints a notice that none was written and why, and that
+  an image built from this version of the kit holds it. These notices change neither what else they write nor their
+  exit status
 
 A project with a hook of its own keeps it, and calls the kit from it, from the top of the work tree:
 
@@ -393,17 +442,26 @@ for `commit-msg`, and
 node node_modules/agentrite/scripts/agentrite.mjs wrap --check || exit 1
 ```
 
-for `pre-commit`.
+for `pre-commit`, and
+
+```sh
+node_modules/agentrite/container/hooks/reference-transaction "$@" || exit 1
+```
+
+for `reference-transaction`, as the only command of the hook that reads its standard input, which the kit's hook takes
+the changed refs from.
 
 A project that does not want a hook puts a file of its own at its path, which `refresh` then leaves as it is.
 
 A sandbox-only project gets no hook: neither `init` nor `refresh` writes, reads or notices one there, and a hook a
-project has is left as it is. The trailer check enforces a rule of the kit's standards, and the wrapping one of its
-process, which such a project has not taken on, and the sandbox runs no `commit-msg` hook for it either.
+project has is left as it is. The trailer checks enforce a rule of the kit's standards, and the wrapping one of its
+process, which such a project has not taken on, and the sandbox runs no `commit-msg` and no `reference-transaction`
+hook for it either.
 
-`git commit --no-verify` skips both hooks, and a commit that git makes without running `commit-msg`, as some steps of
-`cherry-pick`, `revert` and `rebase` do, is not checked. The hook in the sandbox is the image's, and the clone's is
-not run there. See "Commit messages" in [`SANDBOX.md`](SANDBOX.md).
+`git commit --no-verify` skips `commit-msg` and `pre-commit`, and not `reference-transaction`. A commit that git makes
+without running `commit-msg`, as some steps of `cherry-pick`, `revert` and `rebase` do, is checked by
+`reference-transaction` alone, when a branch is moved to it. The standards forbid skipping a hook. The hooks in the
+sandbox are the image's, and the clone's are not run there. See "Commit messages" in [`SANDBOX.md`](SANDBOX.md).
 
 ## Using Prettier or another formatter
 
@@ -836,9 +894,9 @@ npx agentrite refresh
 ```
 
 It rewrites the role wrappers of the harnesses that `agentrite.json` names, the list `.agentrite/instructions.md`,
-`.reviews/.gitignore`, `sandbox.sh`, and the `commit-msg` and `pre-commit` hooks when they carry the kit's mark, as the
-new release writes
-them, writes any that are missing, and prints each file as written, refreshed or up to date. A hook of the project's own
+`.reviews/.gitignore`, `sandbox.sh`, and the `commit-msg`, `pre-commit` and `reference-transaction` hooks when they
+carry the kit's mark, as the new release writes them, writes any that are missing, and prints each file as written,
+refreshed or up to date. A hook of the project's own
 is left as it is, with a notice, as [Git hooks](#git-hooks) says. The list and `.reviews/.gitignore` are committed with
 the
 wrappers. In a project whose own `.gitignore` ignores `.reviews/`, and that does not track `.reviews/.gitignore` yet,

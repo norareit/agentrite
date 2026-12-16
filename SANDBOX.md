@@ -213,10 +213,24 @@ When the container exits, whatever its exit code, the wrapper brings the work ba
 
 1. It fetches the clone's branch into the host's repository as `sandbox/<branch>`. Only that branch is fetched
 2. It fast-forwards the host's branch to it, whether or not that branch is checked out, and removes
-   `sandbox/<branch>`. When the host's branch cannot be fast-forwarded, the commits wait at `sandbox/<branch>`
+   `sandbox/<branch>`. When the host's branch cannot be fast-forwarded, the commits wait at `sandbox/<branch>`. So
+   they do when the host's `reference-transaction` hook refuses the move, as said below
 3. It removes the clone when nothing in it would be lost. A clone that holds a file that is not committed, apart
    from ignored files, or a commit on another branch or in a stash, is kept, and the wrapper says where it is and
    what it holds
+
+As the branch is moved, the host's `reference-transaction` hook checks the commits of the run, as "Git hooks" in
+[`SETUP.md`](SETUP.md) says. When it refuses, the host's branch stays where it was, and where the branch is checked
+out, its work tree and index are as they were before, your own changes, staged or not, kept. The wrapper shows what the
+hook printed, and then:
+
+* For a commit with a forbidden trailer, that those commits are made again without those lines before the branch is
+  moved to them
+* When the hook could not run the check, that the commits wait at `sandbox/<branch>` and are merged once what the hook
+  names is mended
+
+The wrapper's merge of a checked-out branch stashes nothing, whatever `merge.autoStash` says: where your uncommitted
+changes are in the way of the run's commits, the branch is not moved.
 
 A unit run without a terminal, as a script or another program starts it, is ended by `SIGINT`, `SIGTERM` or `SIGHUP`
 sent to the process group of the wrapper. When the container still runs after the signal, the wrapper stops it: the
@@ -380,14 +394,21 @@ refused, and git makes no commit. `git commit` prints each offending line and wh
 
 ```
 line 3: Co-Authored-By: Claude <noreply@anthropic.com>
-The standards forbid the trailers Co-Authored-By and Claude-Session, so remove these lines and make the commit again.
+The standards forbid the trailers Co-Authored-By and Claude-Session, even when a harness asks for them, so remove
+these lines and make the commit again. Do not skip this check, as with --no-verify: the standards forbid that too.
 ```
 
 The same commit without those lines is made. It is the rule of the project's own `commit-msg` hook on the host, run
 by the same checker, as "Git hooks" in [`SETUP.md`](SETUP.md) says.
 
-* The hook is the image's, and not the clone's: git in the container runs the hooks of a directory in the image,
-  which the agent cannot write. It holds in a unit run, with `--in-place`, `--workdir` and `--mount`, and in a command
+A `reference-transaction` hook beside it refuses to move or create a local branch so that it reaches a commit with such
+a trailer that no local branch and no remote-tracking ref reached before, by `git commit --no-verify` as by any other
+command, and the command fails. It lets through every other change, as a commit on a detached `HEAD`, a tag, the stash,
+the deletion of a branch and a move to commits that are known that way. `--no-verify` still skips `commit-msg`, and not
+this hook. Its refusal and what it leaves behind are in "Git hooks" of [`SETUP.md`](SETUP.md).
+
+* The hooks are the image's, and not the clone's: git in the container runs the hooks of a directory in the image,
+  which the agent cannot write. They hold in a unit run, with `--in-place`, `--workdir` and `--mount`, and in a command
   of `--connect`, and in a unit run's clone before `npm ci`, since nothing of the project is needed for it
 * Git in the container runs the image's hooks only. The hooks of a repository mounted with `--in-place` or
   `--workdir`, and those of a hooks directory that its configuration names, as `npm ci` may set in a clone, are not
@@ -407,7 +428,7 @@ by the same checker, as "Git hooks" in [`SETUP.md`](SETUP.md) says.
   node_modules/agentrite/SETUP.md.
   ```
 
-* The image holds the hook of the kit it was built from. The first start after an update of the kit builds the image
+* The image holds the hooks of the kit it was built from. The first start after an update of the kit builds the image
   again, and the wrapper says so before it builds:
 
   ```

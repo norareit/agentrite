@@ -65,7 +65,7 @@ roles it binds, and which test guards it.
   commit reviewed, the blocking labels, and the commit of the history that added the entry, which it finds by the
   opening on one line
 * **Stated at**: `roles/reviewer.md` 165 to 175; `scripts/agentrite-log-forms.mjs` 20, 23 and 105,
-  `scripts/agentrite-complete.mjs` 171 and 205, `scripts/agentrite.mjs` 1901 in the code
+  `scripts/agentrite-complete.mjs` 171 and 205, `scripts/agentrite.mjs` 1910 in the code
 * **Breaks**: an entry that is not of the form is refused by `complete` as not of the form it reads, and a wrapped
   opening is refused for the commit search
 * **Binds**: the reviewer
@@ -228,7 +228,7 @@ roles it binds, and which test guards it.
 * **Written by, relied on by**: written in each file of `roles/` and `extra-roles/` and in a project's own role file.
   Read by `roles` and `refresh`, which write the wrappers of the harnesses, and by the orchestrator, which runs in a
   group only a role that says `parallelizable: true`
-* **Stated at**: `SETUP.md` 554 to 589 for a project and `scripts/agentrite-roles.mjs` 26 in the code; the kit's own
+* **Stated at**: `SETUP.md` 612 to 647 for a project and `scripts/agentrite-roles.mjs` 26 in the code; the kit's own
   role files hold the form in their first lines
 * **Breaks**: a role file with another front matter is refused by every command that reads it
 * **Binds**: every role
@@ -250,9 +250,12 @@ roles it binds, and which test guards it.
 
 * **Form**: a commit message holds no line that opens with `Co-Authored-By` or `Claude-Session`, in any letter case
 * **Written by, relied on by**: written by every role in its commits, whatever the harness injects. Refused by the
-  `commit-msg` hooks of the project and of the sandbox
-* **Stated at**: `standards.md` 33 and `container/check-commit-message.mjs` 28
-* **Breaks**: a commit with such a trailer is refused, and a harness that adds it fails the commit
+  `commit-msg` hooks of the project and of the sandbox, and by their `reference-transaction` hooks, which refuse to
+  move a branch to such a commit
+* **Stated at**: `standards.md` 33, `container/check-commit-message.mjs` 32 and `container/check-branch-commits.mjs`
+  in `branchRefusal`
+* **Breaks**: a commit with such a trailer is refused, and a harness that adds it fails the commit, or past
+  `commit-msg` the move of the branch
 * **Binds**: every role that commits
 * **Guarded by**: `C16` of `tests/contracts.test.mjs`
 
@@ -313,7 +316,7 @@ roles it binds, and which test guards it.
 * **Written by, relied on by**: written by the reviewer and the review-merger, in a commit that holds the entry alone.
   Read by `complete`, which refuses without `--force` a unit whose last review is not of the work as it stands
 * **Stated at**: `process.md` 115 to 121 and `roles/reviewer.md` 180 to 183; `scripts/agentrite-complete.mjs` 155 and
-  `scripts/agentrite.mjs` 1947 in the code
+  `scripts/agentrite.mjs` 1956 in the code
 * **Breaks**: a review whose commit holds other work is refused by `complete` without `--force`, and the reviewer
   reviews again
 * **Binds**: the reviewer, the review-merger
@@ -326,7 +329,7 @@ roles it binds, and which test guards it.
 * **Written by, relied on by**: written by the specifier and the planner. Read by `units`, `approve`, `complete` and
   `check-changes.mjs`, and by the sandbox, which finds the unit by its number
 * **Stated at**: `process.md` 53 to 76; `scripts/agentrite-units.mjs` 162, `scripts/agentrite-complete.mjs` 124,
-  `scripts/agentrite.mjs` 1364, `scripts/agentrite-run.mjs` 190, `scripts/check-changes.mjs` 222 and
+  `scripts/agentrite.mjs` 1373, `scripts/agentrite-run.mjs` 190, `scripts/check-changes.mjs` 222 and
   `container/unit-clone.sh` 37 in the code
 * **Breaks**: a directory that does not open with four digits is no unit, and a feature without `plan.md` is not
   completed
@@ -339,7 +342,7 @@ roles it binds, and which test guards it.
   `roles` of `agentrite.json` gives it, each time it works on the unit
 * **Written by, relied on by**: written by the project's extra role, with `npx agentrite log`. Read by the reviewer,
   which reads the file of each extra role that has such an entry and judges the work against it
-* **Stated at**: `SETUP.md` 663 to 666 and `roles/reviewer.md` 24 to 27. No code reads it, so no side of code is stated
+* **Stated at**: `SETUP.md` 721 to 724 and `roles/reviewer.md` 24 to 27. No code reads it, so no side of code is stated
 * **Breaks**: an extra role with no entry is taken to have done no work on the unit, and its file is not read
 * **Binds**: every extra role, the reviewer
 * **Guarded by**: no test: no code reads or writes the entry
@@ -366,9 +369,9 @@ roles it binds, and which test guards it.
 * **Written by, relied on by**: written by the orchestrator. Relied on by the reviewer, which makes a source review as
   C4 gives it, by the review-merger, which gives its findings as above, and by a role that says `parallelizable: true`,
   which does what `SETUP.md` says of it
-* **Stated at**: `scripts/agentrite-outcome.mjs` 121, 126 and 130 to 133, appended at `scripts/agentrite.mjs` 2882 to
-  2888, and read at `scripts/agentrite-orchestrate.mjs` 99 to 101; `roles/reviewer.md` 132 to 145 and `SETUP.md` 584 to
-  589
+* **Stated at**: `scripts/agentrite-outcome.mjs` 121, 126 and 130 to 133, appended at `scripts/agentrite.mjs` 2891 to
+  2897, and read at `scripts/agentrite-orchestrate.mjs` 99 to 101; `roles/reviewer.md` 132 to 145 and `SETUP.md` 642 to
+  647
 * **Breaks**: a reviewer that is not asked for a source review makes a review that the merger does not take, and a role
   in a group that commits breaks the working tree of the group, and a review-merger whose `findings` omit a blocking
   finding ends a repeat with it open
@@ -510,3 +513,17 @@ roles it binds, and which test guards it.
   proves, and a missing run cannot be told from one that cannot be made
 * **Binds**: the implementer
 * **Guarded by**: no test: no code reads or writes the entry
+
+## C35 The refusal of the `reference-transaction` hook that the wrapper reads
+
+* **Form**: a refusal of a forbidden trailer holds a line that opens with
+  `<branch> was not moved. Make these commits again`, and a refusal of the hook that could not run its check holds a
+  line that opens with `reference-transaction:`
+* **Written by, relied on by**: written by `container/check-branch-commits.mjs` and by
+  `container/hooks/reference-transaction`. Read by the sandbox's wrapper, which chooses by them what to say of a
+  bring-back the hook refused
+* **Stated at**: `container/check-branch-commits.mjs`, `container/hooks/reference-transaction` and `say_not_forwarded`
+  of `container/unit-clone.sh`
+* **Breaks**: the wrapper advises the merge of commits that the hook refuses again
+* **Binds**: no role, since the wrapper and the hook are the kit's
+* **Guarded by**: `C35` of `tests/contracts.test.mjs`

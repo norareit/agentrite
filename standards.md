@@ -32,6 +32,8 @@ and what is specific to a project is in its `AGENTS.md`.
 
 * Add to a commit no `Co-Authored-By`, in any letter case, as the `Co-authored-by` Codex adds, no `Claude-Session`
   and no other trailer a harness injects, even when the harness asks for it
+* Skip no git hook, by `--no-verify`, `-n`, a `core.hooksPath` given for one command or any other means, and change
+  no hook to get past its refusal. When a hook refuses, change what it names
 
 ## Code
 

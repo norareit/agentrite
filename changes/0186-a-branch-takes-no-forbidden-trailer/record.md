@@ -70,5 +70,7 @@ timestamp: 2026-12-16T14:37:18Z
   off: a developer who sets it and whose local changes overlap the commits of a run now gets the branch left and the
   advice to merge. The merge and the fetch run with `LC_ALL=C`, since the refusal of a hook is told by the message of
   git. The tests of `tests/sandbox-unit-run.test.mjs` cover the staged file and the autostash
+- 2026-12-16T19:02:52Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, updated the line numbers that C6,
+  C10, C16, C22, C24, C25 and C28 of `CONTRACTS.md` cite in the files the unit lengthened
 
 ## Amendments

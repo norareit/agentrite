@@ -588,7 +588,8 @@ list. Each says what a new harness takes there.
     * the files of its own in the sandbox: `tests/bell.test.mjs` for the hooks, the plugin and the notify command of
       the bell, and
       `tests/claude-managed-settings.test.mjs` for Claude Code's status line
-    * the trailers: `tests/check-commit-message.test.mjs`, `tests/commit-msg-hook.test.mjs` and
+    * the trailers: `tests/check-commit-message.test.mjs`, `tests/commit-msg-hook.test.mjs`,
+      `tests/check-branch-commits.test.mjs`, `tests/reference-transaction-hook.test.mjs` and
       `tests/sandbox-commit-msg.test.mjs`
     * the pointer package: `tests/pointers.test.mjs`
 
