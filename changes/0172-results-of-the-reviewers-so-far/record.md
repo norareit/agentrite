@@ -145,5 +145,14 @@ Decided in writing the record:
   or amendment so far traces back to a unit of either set. Every set's findings are graded by the review-merger and by
   an implementer that accepts every finding of the first round, so 6 of 133 findings of set G and 3 of 63 of set H were
   declined or left as a note, and a share of the pool measures recall, not precision
+- 2026-12-16T12:58:10Z [Claude Code, anthropic/claude-opus-5-5] as the implementer, on the human's request, counts the
+  accepted blocking findings that a test proves, one the implementer logged as failing before the fix, by
+  `.reviews/regression-evidence.py`, in place of a check by hand, which needs a memory of each spec that the human does
+  not keep. Set G: 27 of 82 are proven, and 4 more only by a batch of failing tests that names no finding per test; per
+  reviewer Astra 17 of 52, Sol on OpenCode 15 of 52, Sol on Junie 15 of 47 and Sol on Codex 13 of 49, so 27% to 33%
+  each. Set H: 1 of 32, since the implementers of its units seldom logged a test failing before the fix. A finding
+  without such a test is not shown false: one on a document or on the process has no test, and the implementers log the
+  failure in free words and not always, so the count is a lower bound and differs more between units than between
+  reviewers
 
 ## Amendments
