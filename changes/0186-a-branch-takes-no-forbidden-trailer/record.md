@@ -275,5 +275,11 @@ timestamp: 2026-12-16T14:37:18Z
   `731d57af3323b4865c11dee6effe764a946fa539`. Returned `S14`, `S15`, `S16`, `P4`, `C14` and `C15`. The findings are in
   `.reviews/0186-a-branch-takes-no-forbidden-trailer/review-2026-12-16T225452Z-openai-gpt-6.3-astra.md`. Did not verify
   Docker or the image build, macOS or an actual git older than 2.46.
+- 2026-12-16T22:58:04Z [Claude Code, anthropic/claude-fable-5-2] as the reviewer, reviewed the unit at
+  `ca904a43192023e7e618f9638769c58e323ee4f0` for merging, as a delta review from
+  `731d57af3323b4865c11dee6effe764a946fa539`. Returned `S11`, `P4` and `C14`. The findings are in
+  `.reviews/0186-a-branch-takes-no-forbidden-trailer/review-2026-12-16T225718Z-anthropic-claude-fable-5-2.md`. Did not
+  verify the 41 tests that need Docker, a git before 2.46, or that the human made the decisions the entry of the
+  specifier names for the corrected R8
 
 ## Amendments
