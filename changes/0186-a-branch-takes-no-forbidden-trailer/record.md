@@ -227,5 +227,11 @@ timestamp: 2026-12-16T14:37:18Z
   `.reviews/0186-a-branch-takes-no-forbidden-trailer/review-2026-12-16T223023Z-anthropic-claude-fable-5-2.md`. Did not
   verify the 41 tests that need Docker, a git before 2.46, or the `cp` of macOS, which the bring-back now runs on the
   host
+- 2026-12-16T22:32:31Z [Claude Code, anthropic/claude-sonnet-5-5] as the review-merger, merged the reviews of the unit
+  at `731d57af3323b4865c11dee6effe764a946fa539` into one. Returned `S6`, `S11`, `S12`, `S13`, `P3`, `C1`, `C11`, `C12`
+  and `C13`. Blocking findings: `S6`, `S11`, `S12`, `C1`, `C11`. The merged review is
+  `.reviews/0186-a-branch-takes-no-forbidden-trailer/merged-2026-12-16T223231Z-anthropic-claude-sonnet-5-5.md`, of the
+  source reviews `review-2026-12-16T222202Z-openai-gpt-6.2-sol.md`, `review-2026-12-16T222320Z-openai-gpt-6.3-astra.md`
+  and `review-2026-12-16T223023Z-anthropic-claude-fable-5-2.md`. No source review was left out
 
 ## Amendments
