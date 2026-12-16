@@ -114,5 +114,37 @@ timestamp: 2026-12-16T14:37:18Z
   orchestrator accepts them, and not as a decision of the human, took up the findings of the merged review of
   `ca0826b0`: `S1` to `S8`, `P1` and `C1` to `C8` are accepted, and none is proposed to be declined. Added their tasks
   to `plan.md` before the work
+- 2026-12-16T19:44:01Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, regression run of `S1`, `S3` and
+  `S5`: at `ca0826b0`, without the fix, with the tests of `d3f77d3d`, `tests/sandbox-unit-run.test.mjs` failed in the
+  test of the unstaged deletion and the ignored mode (S1, S5) and in that of the autostash (S3)
+- 2026-12-16T19:44:01Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, regression run of `S2`: at
+  `ca0826b0`, without the fix, with the tests of `d3f77d3d`, `tests/sandbox-unit-run.test.mjs` failed in the two tests
+  of a check that cannot run
+- 2026-12-16T19:44:02Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, regression run of `S4` and `S6`:
+  at `ca0826b0`, without the fix, with the tests of `d3f77d3d` and `container/entry-point.mjs` present for them to copy,
+  `tests/reference-transaction-hook.test.mjs` failed in the test of the linked kit (S4) and in that of the symbolic
+  branch (S6)
+- 2026-12-16T19:44:02Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, regression run of `S7`: at
+  `ca0826b0`, without the fix, with the tests of `d3f77d3d`, `tests/agentrite-init.test.mjs` failed with a git of 2.27.0
+  and of 2.30.0, which a stand-in on the `PATH` imitates
+- 2026-12-16T19:44:02Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, regression run of `C1`: at
+  `ca0826b0`, without the fix, with the tests of `d3f77d3d`, `tests/check-branch-commits.test.mjs` failed in the three
+  tests of a malformed line
+- 2026-12-16T19:44:02Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, regression run of `C7` and `C8`:
+  at `ca0826b0`, without the fix, with the tests of `d3f77d3d`, `tests/agentrite-hook.test.mjs` failed to load, since it
+  imports `isWrittenHook`, and with an empty function of that name added it failed in the tests of the notice without a
+  repository (C7) and of the hooks written (C8)
+- 2026-12-16T19:44:02Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, regression run of `C2`, `C3` and
+  `C4`: none, since C2 is a change to a test that needs Docker, C3 to names and C4 to how code is written, whose
+  behavior the tests of the bring-back hold. The script of the C2 test was run on the host with an empty hooks
+  directory, and made both commits
+- 2026-12-16T19:44:02Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, settled `S1`, `S3` and `S5` by
+  having the wrapper ask the hooks of the host about the move, in a transaction it aborts, before it merges a
+  checked-out branch, in place of merging and putting the files back, which the Decisions of `spec.md` describe. The
+  requirement of R8 reads the same, and the wrapper still judges no commit itself. With nothing to put back,
+  `merge.autoStash` applies again. The decision is left to the human to confirm
+- 2026-12-16T19:44:03Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, for `S6`, a symbolic branch onto a
+  ref outside `refs/heads/` is checked as it is made and makes no commit known. That ref moving later moves the branch
+  with nothing checked, since git reports no change of a branch then
 
 ## Amendments
