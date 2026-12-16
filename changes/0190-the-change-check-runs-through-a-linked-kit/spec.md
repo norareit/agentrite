@@ -44,7 +44,8 @@ status is then 0.
 ## Fix
 
 The change check tells that it is the entry point by the check that follows links, which unit 0186 added for the
-checkers of commit messages and for the kit's command, rather than by a comparison of its own.
+checkers of commit messages and for the kit's command, rather than by a comparison of its own. So do the five other
+scripts that hold a copy of that check of their own.
 
 ## Requirements
 
@@ -55,6 +56,9 @@ checkers of commit messages and for the kit's command, rather than by a comparis
 - R2: Regression tests show, for a project whose `node_modules` is a symbolic link and for one whose
   `node_modules/agentrite` is one: a branch that changes the `spec.md` of an implemented unit makes the check exit 1
   and name it, a branch with no fault makes it exit 0, and two arguments make it print its usage and exit 2
+- R3: The modules of the sandbox and of the settings of the kit, and this repository's own publishing check, statistics
+  of spec reviews and startup context, tell that they are the entry point by the same check as the change check, and
+  hold no check of their own. Each runs as before, through a symbolic link as without one (was BTR1)
 
 ## Decisions
 
@@ -64,22 +68,19 @@ checkers of commit messages and for the kit's command, rather than by a comparis
   checks
 - The kind is a bug: the change check exits 0 without checking, where `COMMANDS.md` says it checks and exits 1 on a
   fault
-- The fix takes the check of the entry point that unit 0186 added, so that the rule of when a script of the kit is run
-  as a command is written once. The unit is built on a default branch that holds 0186. Rejected: resolving the links in
-  the change check itself, which would be a second copy of that rule
+- The fix takes the check of the entry point that unit 0186 added, and R3 has the five scripts that hold a copy of their
+  own take it too, so that the rule of when a script is run as a command is written once, apart from the egress proxy
+  below. Rejected: resolving the links in the change check itself, which would be one more copy of that rule
+- R3 changes how the five scripts are written and not what they do. It takes no test of its own: their tests show that
+  each still runs
 - The egress proxy holds the same comparison and is left as it is: it runs only in the sandbox's image, from a copy
   of the kit at a path with no link, where the comparison holds
 
 ## Non-goals
 
 - The egress proxy's check of its entry point
-- The checks of the entry point that other scripts of the kit hold, which already follow links
 - What the change check checks
 
 ## Beyond the request
 
-1. Five scripts of the kit, the publishing check, the statistics of spec reviews, the startup context, and the
-   modules of the sandbox and of the settings, each hold their own copy of a check of the entry point that follows
-   links. They would take the one of unit 0186 instead. Costs a change of five files and no test, since their
-   behavior stays. Without it the rule stays written six times, each copy right today, and a later change to it has
-   to find them all
+1. BTR1: taken, now R3
