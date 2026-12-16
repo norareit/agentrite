@@ -369,19 +369,21 @@ function publishUnlessThere(made, path) {
 // alone reads, since it is to hold a login. A database that another run made meanwhile stays.
 function makeDatabaseLike(source, path) {
   refuseLeftOfADatabase(path);
+  // Read before the database is made, so that a source that cannot be read is the one named.
+  const schema = source
+    .prepare(
+      "SELECT sql FROM sqlite_master WHERE type IN ('table', 'index') AND sql IS NOT NULL " +
+        "AND name NOT LIKE 'sqlite_%' ORDER BY type = 'index'",
+    )
+    .all();
+  const migrations = hasTable(source, MIGRATIONS) ? rowsOf(source, MIGRATIONS, columnsOf(source, MIGRATIONS)) : [];
   const made = madeBeside(path);
   mkdirSync(dirname(path), { recursive: true });
   withDatabase(made, {}, (database) => {
     chmodSync(made, 0o600);
-    const schema = source
-      .prepare(
-        "SELECT sql FROM sqlite_master WHERE type IN ('table', 'index') AND sql IS NOT NULL " +
-          "AND name NOT LIKE 'sqlite_%' ORDER BY type = 'index'",
-      )
-      .all();
     // One statement each, so that a schema holds no second one.
     for (const { sql } of schema) database.prepare(String(sql)).run();
-    if (hasTable(source, MIGRATIONS)) replaceRows(source, database, MIGRATIONS);
+    for (const row of migrations) insertRow(database, MIGRATIONS, row);
   });
   publishUnlessThere(made, path);
 }
@@ -568,7 +570,7 @@ function copyLoginBack(given, variant, state, path) {
 
 // Takes the logins of the variant `name`, when a copy-in kept what it was given.
 function copyVariantBack(given, name) {
-  const statePath = join(given.states, `${name}.json`);
+  const statePath = join(given.states, name);
   const state = readState(statePath);
   if (!state) return;
   statBelow(given.variants, name);

@@ -1439,7 +1439,7 @@ variant_home_script() {
   local roots=(home=/home/agent logs=/shared/logs)
   if [ "$1" = copy-in ]; then
     mounted+=(--volume "$variant_home:/variant")
-    roots+=(variant=/variant "state=/shared/logs/variant-logins/$variant_key.json")
+    roots+=(variant=/variant "state=/shared/logs/variant-logins/$variant_key")
   else
     roots+=(variants=/shared/logs/variants states=/shared/logs/variant-logins)
     [ -z "$variant_home" ] || roots+=("own=$variant_key")
