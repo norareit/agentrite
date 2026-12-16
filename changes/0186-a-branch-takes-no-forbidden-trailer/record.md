@@ -89,5 +89,9 @@ timestamp: 2026-12-16T14:37:18Z
   refuses again, with its own advice. And in this repository `npx agentrite init` and `refresh` run the working tree, so
   they would write the new hook while `node_modules/agentrite` holds a release without its checker, and every commit
   would then be refused until that release is installed
+- 2026-12-16T19:21:53Z [OpenCode, openai/gpt-6.2-sol] as the reviewer, reviewed the unit at
+  `ca0826b0933b50ae3ec6d28a03d9485c5df7d1a6` for merging as a full review. Returned `S1`, `S2`, `S3`, `C1` and `C2`. The
+  findings are in `.reviews/0186-a-branch-takes-no-forbidden-trailer/review-2026-12-16T192121Z-openai-gpt-6.2-sol.md`.
+  Did not verify the Docker-backed tests or run an actual Git older than 2.28.
 
 ## Amendments
