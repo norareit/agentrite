@@ -955,11 +955,13 @@ A variant shares these with the project's other runs, each a path below the home
   so that one made in a variant whose container outlived its `run` holds for the later runs once another starts. A login
   file that the project has changed since the variant took it is replaced only by one changed later
 * With Claude Code's login file go the account and the onboarding it went through, from the variant's `.claude.json` to
-  the project's
+  the project's. An account that the variant's file does not hold yet, as while a login is under way, follows on a
+  later copy, while the project's login is still that one
 * A new login of OpenCode is added to the project's database, which is made when the project has none. A login that
   OpenCode renews in a variant stays in that variant, until its next start replaces it with the project's
 * `<data>/agentrite/<name>/variant-logins/<branch>.json` keeps what the variant was given of the project: a hash of
-  each login file, the keys of the rows of OpenCode's login, and the settings, by which a change is told
+  each login file, the keys of the rows of OpenCode's login, the settings, by which a change is told, and the login
+  files whose account is still to follow
 * No cache is shared, and the home holds none of the files the image puts in a new home, such as `.bashrc`
 
 The copying is done in a container of the sandbox's image of its own, before a run's container starts and after a

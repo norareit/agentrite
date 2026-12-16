@@ -782,7 +782,7 @@ test('a command or an argument it does not take prints its usage and exits 2', (
   }
 });
 
-// A branch may be as long as the name of a file allows, less what `.json` takes of the file that keeps what it was given.
+// A branch may be as long as a file's name allows, less what `.json` takes of the file that keeps what it was given.
 test('a variant of a long branch is given the logins and has its own copied back', (testContext) => {
   const { base, write, read, succeed } = setUp(testContext);
   const key = `task-0026-${'d'.repeat(230)}--opus`;
