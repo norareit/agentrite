@@ -64,5 +64,8 @@ does not count as the final run. The reviewer still runs the full suites indepen
   outside it, under `roles/`, where R2 of 0187 changed nothing and the specifier kept R2. Removing text there takes the
   approval of the human. The overlap makes nothing go wrong: both texts ask for the same run on the final tree, and the
   role file adds the log entry
+- 2026-12-16T23:54:45Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, on `83477b38`, `npm test` reported
+  3452 tests, 3411 passed, 41 skipped and 0 failed, and `npm run check-changes` passed. Since the review of `24544afe`
+  only the unit's `record.md` changed
 
 ## Amendments
