@@ -141,5 +141,10 @@ refreshed or resumed, so that no token of the human's was rotated.
   variant's. `~/.claude.json` is never copied back, so after a first login of Claude Code made in a variant, other runs
   may show the onboarding again. Of two runs that renew one login at once, the later copy wins. A variant's home starts
   without the files of `/etc/skel`, as `.bashrc`
+- 2026-12-16T13:38:58Z [OpenCode, openai/gpt-6.2-sol] as the reviewer, reviewed the unit at
+  `f5b3dbb82b5f4339fe8d8dc114cbb860217e2444` for merging as a full review. Returned `S1`, `S2` and `S3`. The findings
+  are in `.reviews/0181-a-run-keeps-its-sessions-to-itself/review-2026-12-16T133832Z-openai-gpt-6.2-sol.md`. Both suites
+  passed with 40 tests skipped. Could not verify the real Docker image, reuse of an existing volume, or live harness
+  login and session resume
 
 ## Amendments
