@@ -123,5 +123,14 @@ Decided in writing the record:
   unit to `master`: its branch is merged there, and its later entries and results are made on `master`, as an exception
   to the rule of `process.md` that the work after the approval is done on the unit's branch. The unit stays open for a
   long time while other units of this repository are built, and its log is kept where they all start from
+- 2026-12-16T00:19:56Z [Claude Code, anthropic/claude-opus-5-5] as the implementer, logged the first results of set H,
+  Sol and Astra at high effort on OpenCode beside Fable at high effort on Claude Code, over 4 units, 15 rounds and 32
+  blocking findings: 0179 and 0180 of this repository and 0005 and 0006 of `kurk-club`. Blocking found, found by no
+  other, other findings and cost of the reviews of the rounds: Astra 22, 5, 17, $26.14; Sol 19, 5, 10, $6.30; Fable 16,
+  4, 20, $38.35. Per blocking finding that is $1.19, $0.33 and $2.40. Score per round: Astra 6.73, Sol 5.30 and Fable
+  4.40, Fable's lowered from 5.67 by the 38 minutes the rounds waited on it alone, against 1 on Sol and none on Astra.
+  Of the 32, Sol with Astra found 28, Sol with Fable 27 and Astra with Fable 27. Fable was 44% of the units' Claude Code
+  usage at list price, $42.81 of $96.26 with a review outside the rounds, and the reviewers 57% of the units' whole
+  cost. Counted and totalled as set G was, by `.reviews/total-set-h.py`, without $7.53 of reviews outside the rounds
 
 ## Amendments
