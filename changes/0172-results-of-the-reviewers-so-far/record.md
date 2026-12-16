@@ -177,5 +177,17 @@ reviewers would rank the same under both specifiers.
   45 units in sets A to H. In ten units Opus also logged work as the implementer, and in 0167 it revised the task as the
   specifier. All those entries came after the last merged review of their unit, so they do not change who produced the
   work compared here
+- 2026-12-16T23:58:32Z [Claude Code, anthropic/claude-opus-5-5] as the implementer, logged the results of set H over
+  nine units, 32 rounds and 68 accepted blocking findings: agentrite 0179, 0180, 0181, 0185, 0186 and 0187,
+  harness-telemetry 0026, and kurk-club 0005 and 0006. Astra found 52 (76%), 18 of them alone, for $55.49, $1.07 per
+  blocking finding; Sol 36 (53%), 9 alone, $14.08, $0.39; Fable 30 (44%), 5 alone, $91.38, $3.05, and the human waited
+  89 minutes on it against 1 for each of the others. Sol and Astra together found 63 of the 68. Of Fable's five found
+  alone, three are missing tests, one a sentence of a role file left stale and one a comment line wrapped unlike the
+  rest of its file, none a fault in what the code does. The order is Astra, Fable, Sol under every weight, and Astra is
+  first in 98% of the resamples, Fable in none. A test that failed before the fix proves 12 of the 68: Sol 7 of 36,
+  Astra 9 of 52, Fable 4 of 30. Fable's reviews took 47% of the units' cost on Claude Code, $95.84 of $205.66, more than
+  the specifier, planner and implementer together. The conditions: Opus 5.5 specified and planned every unit, and Sonnet
+  5.5 implemented the work the rounds reviewed; Opus also worked as the implementer in agentrite 0179 and 0181 and
+  kurk-club 0005 and 0006, in entries all after the last merged review of the unit
 
 ## Amendments
