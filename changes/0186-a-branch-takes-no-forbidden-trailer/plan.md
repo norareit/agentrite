@@ -282,6 +282,29 @@ refuses the trailer.
   C6, P1)
 - [x] Commit point 11
 
+### The review findings accepted in round 3
+
+- [x] Add the tests of the findings: in `tests/check-branch-commits.test.mjs`, a refusal that ends with status 1 and
+  says so on standard output, a tab in a branch and an empty line (S2, C1, C10); in
+  `tests/reference-transaction-hook.test.mjs`, a symbolic branch made with its target in one transaction and a commit
+  a symbolic branch reaches (S6); in `tests/sandbox-unit-run.test.mjs`, a `node` that fails with the status of a
+  refusal, a refusal during the merge alone, one with a stashed change and one through a link (S2, S9)
+- [x] Commit point 12
+- [ ] In `check-branch-commits.mjs`, print `check-branch-commits: refused` on standard output with a refusal and end
+  with 1, and validate the branch and an empty line. In the hook, take that line alone for a refusal (S2, C1, C10)
+- [ ] In the hook, count symbolic branches as making a commit known, and check a symbolic branch by what its target
+  holds once the transaction is done (S6)
+- [ ] In `fast_forward_branch`, take out the transaction asked before the merge, and copy the index and the files the
+  merge may write before it, to put them back after a hook's refusal, writing through no link (S9, S10)
+- [ ] Wrap the lines over 120 characters (C9)
+- [ ] Commit point 13
+- [ ] Correct `SANDBOX.md`, `SETUP.md`, `COMMANDS.md`, `CONTRACTS.md` and this plan's Approach (S6, S10, C10)
+- [ ] Commit point 14
+
+Changes of tests made with the commits of round 2 (P2): commit point 9 changed the status the three tests of a
+malformed line expect from 3 to 1, and commit point 11 added two assertions of C35 to `tests/contracts.test.mjs` and
+one to `assertRefused` of `tests/reference-transaction-hook.test.mjs`.
+
 ## Verification
 
 - [x] At commit point 1, `node --test tests/check-branch-commits.test.mjs` fails for the missing module, and the tests
@@ -297,6 +320,8 @@ refuses the trailer.
 - [x] At commit point 8, the tests it adds for the findings fail
 - [x] `npm test` passes on the tree of round 2
 - [x] `npm run check-changes` passes after the last commit of round 2
+- [ ] `npm test` passes on the tree of round 3
+- [ ] `npm run check-changes` passes after the last commit of round 3
 
 ## Commit Points
 
@@ -315,3 +340,6 @@ refuses the trailer.
 - [x] 9 `feature-0186 Fix the check of a branch's commits and the bring-back`: the code of the findings
 - [x] 10 `feature-0186 Tell the entry point of the kit's command in one place`: `scripts/agentrite.mjs`
 - [x] 11 `feature-0186 Correct the documents after the review`: the documents and the plan
+- [x] 12 `feature-0186 Test the findings of the second review`: the tests of the findings
+- [ ] 13 `feature-0186 Put a refused merge's files back and prove a refusal`: the code of the findings
+- [ ] 14 `feature-0186 Correct the documents after the second review`: the documents and the plan

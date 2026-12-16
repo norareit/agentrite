@@ -8,6 +8,7 @@ import {
   mkdirSync,
   readdirSync,
   readFileSync,
+  readlinkSync,
   realpathSync,
   rmSync,
   statSync,
@@ -3088,19 +3089,21 @@ test('a bring-back the hook allows merges with the autostash git is configured f
 });
 
 // R7, R8: a check that starts and cannot run to its end is not a refusal of trailers.
+// Puts a node of the script first on the PATH of the hook alone, since the wrapper runs node too.
+function giveHookNode({ root, home }, script) {
+  const bin = join(home, 'hook-bin');
+  mkdirSync(bin);
+  writeFileSync(join(bin, 'node'), `#!/bin/sh\n${script}\n`, { mode: 0o755 });
+  const hook = join(root, '.git', 'hooks', 'reference-transaction');
+  writeFileSync(hook, readFileSync(hook, 'utf-8').replace('\n', `\nPATH='${bin}':$PATH\n`));
+}
+
 for (const [what, breakCheck] of [
   ['the checker lacks a module it imports', ({ container }) => rmSync(join(container, 'check-commit-message.mjs'))],
-  [
-    'the node the hook finds fails',
-    // Put first on the PATH of the hook alone, since the wrapper runs node too.
-    ({ root, home }) => {
-      const bin = join(home, 'hook-bin');
-      mkdirSync(bin);
-      writeFileSync(join(bin, 'node'), '#!/bin/sh\nexit 127\n', { mode: 0o755 });
-      const hook = join(root, '.git', 'hooks', 'reference-transaction');
-      writeFileSync(hook, readFileSync(hook, 'utf-8').replace('\n', `\nPATH='${bin}':$PATH\n`));
-    },
-  ],
+  ['the node the hook finds fails', (host) => giveHookNode(host, 'exit 127')],
+  // A launcher may end with any status, the checker's of a refusal among them.
+  ['the node the hook finds fails with status 1', (host) => giveHookNode(host, 'echo no version; exit 1')],
+  ['the node the hook finds fails with status 3', (host) => giveHookNode(host, 'exit 3')],
 ]) {
   test(`a bring-back where ${what} says that the commits wait`, (testContext) => {
     const host = setUp(testContext);
@@ -3117,3 +3120,71 @@ for (const [what, breakCheck] of [
     assert.ok(result.stderr.includes(`the commits of this run wait at sandbox/${branch}.`), result.stderr);
   });
 }
+
+// Unit 0186, R8: a check that answers differently once the merge has written the files.
+test('a bring-back the hook refuses only during the merge leaves the work tree and index as they were', (testContext) => {
+  const host = setUp(testContext);
+  const { root, run, git, agent } = host;
+  git('checkout', '--quiet', branch);
+  installBranchHook(host);
+  // As a launcher that takes its version from a file of the work tree.
+  giveHookNode(host, `[ ! -f work.txt ] || exit 127\nexec '${process.execPath}' "$@"`);
+  writeFileSync(join(root, 'unit.md'), 'mine\n');
+  const before = git('rev-parse', branch);
+  const status = git('status', '--porcelain');
+  agent(commitWork);
+
+  const result = run([branch, 'echo', 'hi']);
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(git('rev-parse', branch), before);
+  assert.equal(existsSync(join(root, 'work.txt')), false);
+  assert.equal(git('status', '--porcelain'), status);
+  assert.equal(readFileSync(join(root, 'unit.md'), 'utf-8'), 'mine\n');
+  assert.ok(result.stderr.includes(`the commits of this run wait at sandbox/${branch}.`), result.stderr);
+});
+
+// Unit 0186, R8
+test('a refused bring-back keeps a change that the merge stashed', (testContext) => {
+  const host = setUp(testContext);
+  const { root, run, git, agent } = host;
+  git('checkout', '--quiet', branch);
+  installBranchHook(host);
+  git('config', 'merge.autoStash', 'true');
+  writeFileSync(join(root, 'unit.md'), 'mine\n');
+  const before = git('rev-parse', branch);
+  agent(`echo theirs >> unit.md\ngit add unit.md\n${commitWithTrailer}`);
+
+  const result = run([branch, 'echo', 'hi']);
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(git('rev-parse', branch), before);
+  assert.equal(readFileSync(join(root, 'unit.md'), 'utf-8'), 'mine\n');
+  assert.equal(git('diff', '--name-only'), 'unit.md');
+  assert.equal(git('diff', '--cached', '--name-only'), '');
+  assert.equal(existsSync(join(root, '.git', 'MERGE_AUTOSTASH')), false);
+  assert.ok(result.stderr.includes(MADE_AGAIN), result.stderr);
+});
+
+// Unit 0186, R8: what is put back is written through no link.
+test('a refused bring-back that replaced a link by a directory writes nothing through the link', (testContext) => {
+  const host = setUp(testContext);
+  const { home, root, run, git, agent } = host;
+  git('checkout', '--quiet', branch);
+  const outside = join(home, 'outside');
+  mkdirSync(outside);
+  writeFileSync(join(outside, 'file'), 'kept\n');
+  symlinkSync(outside, join(root, 'link'));
+  git('add', 'link');
+  git('commit', '--quiet', '--message', 'a link');
+  installBranchHook(host);
+  const status = git('status', '--porcelain');
+  agent(`rm link\nmkdir link\necho theirs > link/file\ngit add --all\n${commitWithTrailer}`);
+
+  const result = run([branch, 'echo', 'hi']);
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(readFileSync(join(outside, 'file'), 'utf-8'), 'kept\n');
+  assert.equal(readlinkSync(join(root, 'link')), outside);
+  assert.equal(git('status', '--porcelain'), status);
+});

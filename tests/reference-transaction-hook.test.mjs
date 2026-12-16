@@ -285,9 +285,13 @@ test('the hook init writes is the one the image holds', (testContext) => {
   );
 });
 
-// Unit 0186, R4: a symbolic branch is a local branch too, and makes no commit known.
-test('a symbolic branch onto a tag of a commit with the trailer is refused, and makes it not known', (testContext) => {
-  const { git, ok, id, commit } = repository(testContext);
+// Git before 2.46 has no symref commands of update-ref, and does not ask the hook about a symbolic ref.
+const [gitMajor, gitMinor] = execFileSync('git', ['--version'], { encoding: 'utf-8' }).match(/\d+/g).map(Number);
+const noSymrefs = gitMajor === 2 && gitMinor < 46 ? 'git before 2.46 reports no symbolic ref to the hook' : false;
+
+// Unit 0186, R4: a symbolic branch is a local branch too.
+test('a symbolic branch onto a tag of a commit with the trailer is refused', { skip: noSymrefs }, (testContext) => {
+  const { git, ok, commit } = repository(testContext);
   ok(['switch', '--quiet', '--detach']);
   const detached = commit('one', WITH_TRAILER);
   ok(['switch', '--quiet', 'main']);
@@ -295,12 +299,35 @@ test('a symbolic branch onto a tag of a commit with the trailer is refused, and 
 
   assertRefused(git(['symbolic-ref', 'refs/heads/copy', 'refs/tags/held']), 'copy');
   assert.notEqual(git(['rev-parse', '--verify', 'refs/heads/copy']).status, 0);
+});
 
-  // One made where the hook is not asked, as by an older git, counts for nothing either.
-  writeFileSync(join(ok(['rev-parse', '--absolute-git-dir']), 'refs', 'heads', 'copy'), 'ref: refs/tags/held\n');
-  assertRefused(git(['branch', 'topic', detached]), 'topic');
-  assert.notEqual(git(['rev-parse', '--verify', 'refs/heads/topic']).status, 0);
-  assert.equal(id('held'), detached);
+// Unit 0186, R4
+test('a symbolic branch made with its target in one transaction is refused', { skip: noSymrefs }, (testContext) => {
+  const { root, git, ok, commit } = repository(testContext);
+  ok(['switch', '--quiet', '--detach']);
+  const detached = commit('one', WITH_TRAILER);
+  ok(['switch', '--quiet', 'main']);
+  const commands = `create refs/tags/held ${detached}\nsymref-create refs/heads/copy refs/tags/held\n`;
+
+  const result = spawnSync('git', ['update-ref', '--stdin'], { cwd: root, encoding: 'utf-8', input: commands });
+
+  assertRefused(result, 'copy');
+  assert.notEqual(git(['rev-parse', '--verify', 'refs/heads/copy']).status, 0);
+  assert.notEqual(git(['rev-parse', '--verify', 'refs/tags/held']).status, 0);
+});
+
+// Unit 0186, R4, R5: what a local branch reaches is known, however the branch is stored.
+test('a commit that a symbolic branch reaches is known', (testContext) => {
+  const { git, ok, commit, unhooked } = repository(testContext);
+  ok(['switch', '--quiet', '--detach']);
+  const detached = commit('one', WITH_TRAILER);
+  ok(['switch', '--quiet', 'main']);
+  ok(['tag', 'held', detached]);
+  unhooked(() => ok(['symbolic-ref', 'refs/heads/copy', 'refs/tags/held']));
+
+  const result = git(['branch', 'topic', detached]);
+
+  assert.equal(result.status, 0, result.stderr);
 });
 
 // R4: SETUP.md takes a kit linked into node_modules, as npm link leaves it.
