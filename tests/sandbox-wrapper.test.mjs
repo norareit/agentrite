@@ -816,7 +816,8 @@ test("the wrapper stops with the build's own error when the build fails, and run
 
 test('the wrapper runs with no Dockerfile beside it to read a version from', (testContext) => {
   const { root, container, run, dockerCalls } = setUp(testContext, kitPath);
-  assert.deepEqual(readdirSync(container).sort(), ['compose.yml', 'entry-point.mjs', 'exit-after-output.mjs', 'harnesses', 'sandbox.sh']);
+  const brought = ['compose.yml', 'entry-point.mjs', 'exit-after-output.mjs', 'harnesses', 'sandbox.sh'];
+  assert.deepEqual(readdirSync(container).sort(), brought);
   const result = run(root, '--in-place', 'echo', 'hi');
   assert.equal(result.status, 0, result.stderr);
   assert.deepEqual(dockerCalls(), runOnly(root, container, hostVersions));

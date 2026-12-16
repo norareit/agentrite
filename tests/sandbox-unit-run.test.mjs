@@ -2960,7 +2960,7 @@ function installBranchHook({ root, container }) {
 }
 
 // R8, R10
-test('a refused bring-back to a branch that is not checked out leaves it, and says to make the commits again', (testContext) => {
+test('a refused bring-back to a branch not checked out leaves it, and says to make the commits again', (testContext) => {
   const host = setUp(testContext);
   const { run, git, agent } = host;
   installBranchHook(host);
@@ -3011,7 +3011,7 @@ for (const autostash of [false, true]) {
 }
 
 // R7, R8
-test('a bring-back the hook cannot check says that the commits wait, and are merged once it is mended', (testContext) => {
+test('a bring-back the hook cannot check says the commits wait, to be merged once it is mended', (testContext) => {
   const host = setUp(testContext);
   const { container, run, git, agent } = host;
   installBranchHook(host);

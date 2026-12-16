@@ -94,6 +94,8 @@ function assertRefused(result, branch, subject = 'Add it') {
     ),
     result.stderr,
   );
+  // A refusal is a check that ran to its end.
+  assert.doesNotMatch(result.stderr, /^reference-transaction:/m);
 }
 
 // Unit 0186, R4, R10

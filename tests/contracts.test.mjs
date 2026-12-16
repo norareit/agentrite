@@ -1049,4 +1049,14 @@ contract('C35', 'the wrapper reads the lines the reference-transaction hook refu
     /^ *echo "reference-transaction: /m,
     because('C35', 'the hook prints it'),
   );
+  assert.match(
+    read('container/check-branch-commits.mjs'),
+    /^const REFUSED_STATUS = 3;$/m,
+    because('C35', 'the checker ends a refusal with a status of its own'),
+  );
+  assert.match(
+    read('container/hooks/reference-transaction'),
+    /^ *3\) exit 1 ;;$/m,
+    because('C35', 'the hook takes that status for a refusal'),
+  );
 });

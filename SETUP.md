@@ -370,7 +370,8 @@ do, with its own name before the colon:
 **known** when a local branch or a remote-tracking ref reaches it before the change, the refs under
 `refs/remotes/sandbox/` apart, where the sandbox's wrapper fetches the commits of a unit run. When a command would move
 or create a branch so that it reaches commits that are not known, as `commit`, `commit --amend`, `merge`,
-`cherry-pick`, `revert`, `rebase`, `reset`, `branch`, `update-ref` and a `fetch` into a branch may, the hook checks the
+`cherry-pick`, `revert`, `rebase`, `reset`, `branch`, `update-ref`, `symbolic-ref` and a `fetch` into a branch may, the
+hook checks the
 message of each of them by the rule of `commit-msg`. When one holds a forbidden trailer, no ref of the change is
 changed and the command fails, whatever options it was given, `--no-verify` and `-n` among them.
 
@@ -378,6 +379,9 @@ It refuses nothing else. A deletion of a branch, a change of another ref, as a t
 a detached `HEAD`, and a move to known commits are let through, so that a pull of a colleague's commit that holds the
 trailer is not refused, and neither is a branch made at such a commit. A commit on a detached `HEAD` is checked when a
 branch is moved to it.
+
+A symbolic branch, as `git symbolic-ref refs/heads/<name> <ref>` makes, makes no commit known. One made onto a ref
+outside `refs/heads/` is checked, as it is made, by the commit that ref names, and that ref moving later is not.
 
 Its refusal names, for each branch, each commit with its abbreviated id and subject and each offending line with its
 number in the message:
@@ -403,6 +407,9 @@ are commits to check and it cannot run the checker, it refuses the change, as `c
   `node_modules`. Its dependencies are installed there, as with `npm ci`, and the command is run again
 * `reference-transaction: node is not on the PATH that git gives the hook, ...`. `node` is made reachable from git,
   and the command is run again
+* `reference-transaction: the commit message check could not run to its end: node ended with status <status>.`, when
+  `node` or the checker fails, as where a package of the kit is incomplete. What is printed above it is mended, and the
+  command is run again
 
 Git before 2.28 does not run this hook, and `commit-msg` is then the only check of the trailers. Where `init` or
 `refresh` writes or keeps the kit's hooks and the git it runs is older, it prints a notice that says so and that a git
@@ -418,7 +425,7 @@ What `init` and `refresh` do with each hook:
   `refreshed <path>`, or `up to date <path>` when there was nothing to change. Anything else at the path, a file
   without the mark or a symbolic link among it, is the project's own: it leaves it as it is, prints no line for it,
   and prints a notice that the hook at that path is not the kit's, that what the hook checks is then not checked unless
-  that hook calls the checker or `npx agentrite wrap --check`, and that this section says how
+  that hook calls what the notice names, as below, and that this section says how
 * Outside a git repository neither writes a hook. Each prints one notice that no hook was written and why, that the
   project is not inside a git repository or that git could not be run, with what git said. The notice changes
   neither what else they write nor their exit status

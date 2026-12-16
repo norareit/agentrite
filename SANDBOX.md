@@ -229,8 +229,10 @@ hook printed, and then:
 * When the hook could not run the check, that the commits wait at `sandbox/<branch>` and are merged once what the hook
   names is mended
 
-The wrapper's merge of a checked-out branch stashes nothing, whatever `merge.autoStash` says: where your uncommitted
-changes are in the way of the run's commits, the branch is not moved.
+Where the branch is checked out, the wrapper asks your `reference-transaction` hooks about the move before it merges,
+by a transaction that it aborts, so that a refused move writes nothing in the work tree. A hook of yours sees that
+transaction prepared and aborted before the merge's own. The merge stashes your changes or not as `merge.autoStash`
+says.
 
 A unit run without a terminal, as a script or another program starts it, is ended by `SIGINT`, `SIGTERM` or `SIGHUP`
 sent to the process group of the wrapper. When the container still runs after the signal, the wrapper stops it: the
@@ -402,7 +404,8 @@ The same commit without those lines is made. It is the rule of the project's own
 by the same checker, as "Git hooks" in [`SETUP.md`](SETUP.md) says.
 
 A `reference-transaction` hook beside it refuses to move or create a local branch so that it reaches a commit with such
-a trailer that no local branch and no remote-tracking ref reached before, by `git commit --no-verify` as by any other
+a trailer that no local branch and no remote-tracking ref, those under `refs/remotes/sandbox/` apart, reached before, by
+`git commit --no-verify` as by any other
 command, and the command fails. It lets through every other change, as a commit on a detached `HEAD`, a tag, the stash,
 the deletion of a branch and a move to commits that are known that way. `--no-verify` still skips `commit-msg`, and not
 this hook. Its refusal and what it leaves behind are in "Git hooks" of [`SETUP.md`](SETUP.md).
@@ -1091,8 +1094,8 @@ that agent:
 * nothing reaches the host's repository but the commits of the unit's branch and the files in the run's own
   directories of `.reviews` and `.orchestrator`
 * a git hook, a line in `.git/config` and a file in `node_modules` stay in the clone
-* a commit in the container runs the image's `commit-msg` hook, which the agent cannot write, and not a hook of the
-  clone
+* a commit in the container runs the image's `commit-msg` and `reference-transaction` hooks, which the agent cannot
+  write, and not a hook of the clone
 * the kit's commands on the host follow no link the agent made under `.orchestrator`, write under it only in the
   directory of their own run, and resume only a run made where it is resumed whose files are as that run left them
 * the wrapper compares the clone's files with the branch without running any filter of git
@@ -1105,8 +1108,8 @@ It does not defend against:
 * what a file under `.orchestrator` says, to a human, or a program other than the kit's commands, that reads it on the
   host
 * a run with `--in-place` or `--workdir`, which mounts a directory as it is
-* a commit made with `git commit --no-verify`, which skips the hook, or by a command that sets `core.hooksPath`
-  itself
+* a command that sets `core.hooksPath` itself, which runs neither of those hooks. `git commit --no-verify` skips
+  `commit-msg` alone, as "Commit messages" says
 * a flaw in git's handling of a fetch from a hostile repository, or in Docker
 * the saved logins. Where they are is in "Where things are kept on the host"
 * what is in the project's log directory, which is one more place of the host that such an agent writes, in every

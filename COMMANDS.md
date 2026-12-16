@@ -158,9 +158,10 @@ agents then do not learn from it which role and standards files the project uses
 The notices come in this order: the sections of `AGENTS.md`, the notice of `AGENTS.md` and the list, the lines
 `CLAUDE.md` lacks, the kit's standards in `CLAUDE.md`, an `opencode.json` that cannot be amended, the kit's standards in
 `opencode.json`, the paths `.codex/config.toml` lacks, the kit's standards in it, the paths `.junie/AGENTS.md` lacks,
-the kit's standards in it, the lines `.agents/AGENTS.md` lacks, the kit's standards in it, and last that no hook was
-written, outside a git repository, or that no `pre-commit` hook was written, where git's hooks directory is the sandbox
-image's. With `copilot` and without `claude`, the two notices of `CLAUDE.md` come after those of `.agents/AGENTS.md`
+the kit's standards in it, the lines `.agents/AGENTS.md` lacks, the kit's standards in it, and last the hooks': that
+no hook was written, outside a git repository, or else, where git's hooks directory is the sandbox image's, that no
+`pre-commit` hook was written and that none was written of a hook the image lacks, and then that git is older than
+2.28. With `copilot` and without `claude`, the two notices of `CLAUDE.md` come after those of `.agents/AGENTS.md`
 instead.
 
 With `--no-sandbox`, or with `sandbox` `false` in the file, `init` writes the role wrappers, the list,
@@ -305,8 +306,9 @@ standards files the project uses, that `refresh` does not change `AGENTS.md`, an
 hold. The notices come in this order: the lines `CLAUDE.md` lacks, the kit's standards in it, what `opencode.json`
 lacks, the kit's standards in it, what `.codex/config.toml` lacks, the kit's standards in it, what `.junie/AGENTS.md`
 lacks, the kit's standards in it, what `.agents/AGENTS.md` lacks, the kit's standards in it, `AGENTS.md`, then the
-hooks': a hook of the project's own at its path, none written outside a git repository, or no `pre-commit` hook written
-in the sandbox image's hooks directory. With `copilot` and without `claude`, the two notices of `CLAUDE.md` come after
+hooks': none written outside a git repository, or else, in the sandbox image's hooks directory, no `pre-commit` hook
+written and none written of a hook the image lacks, then a git older than 2.28, and last a hook of the project's own at
+its path. With `copilot` and without `claude`, the two notices of `CLAUDE.md` come after
 those of `.agents/AGENTS.md` instead. None of them changes what `refresh` writes or its exit status.
 
 It exits with `0`, `1` when it refuses or fails, and `2` for an argument, as [Exit statuses](#exit-statuses) says.
@@ -1528,12 +1530,15 @@ The standards forbid the trailers Co-Authored-By and Claude-Session, even when a
 again without them. Do not skip this check, as with --no-verify: the standards forbid that too.
 ```
 
-A commit git cannot read it refuses with `check-branch-commits: cannot read the commit <commit>: <reason>`.
+A commit git cannot read it refuses with `check-branch-commits: cannot read the commit <commit>: <reason>`, and a
+line that is not `<branch> <commit>`, the commit as its full object id, with
+`check-branch-commits: line <number> of standard input is not <branch> <commit>: <line>`.
 
 It takes no argument, option or environment variable of its own.
 
-It exits with `0` when it refuses nothing, `1` for a commit it refuses or cannot read, and `2` for an argument, which
-it refuses with what is wrong and its usage, reading nothing, as [Exit statuses](#exit-statuses) says.
+It exits with `0` when it refuses nothing, `3` when it refuses a message, a status of its own by which the hook tells
+that refusal from a check that did not run, `1` for a line it cannot take or a commit it cannot read, and `2` for an
+argument, which it refuses with what is wrong and its usage, reading nothing, as [Exit statuses](#exit-statuses) says.
 
 See "Git hooks" in `SETUP.md`.
 
@@ -1707,8 +1712,9 @@ Every command of the kit exits with a status that means the same in each:
 * A check that finds something at fault, as the change check does, ends with `1`
 * The arguments are wrong for an option the command does not take, an option without its value, a value not of the
   form the option takes, arguments that do not go together, and one that is missing
-* No two meanings of one command share a status. One command of the kit has a status of its own:
-  `npx agentrite orchestrate` exits `3` for a run that stopped for the human
+* No two meanings of one command share a status. Two commands of the kit have a status of their own:
+  `npx agentrite orchestrate` exits `3` for a run that stopped for the human, and `check-branch-commits` `3` for a
+  message it refuses
 
 A command that runs another program and exits with that program's status passes on whatever that program gave, and
 a caller cannot tell it from the command's own. Before that program started, the command's own statuses hold:
