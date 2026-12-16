@@ -217,5 +217,11 @@ refreshed or resumed, so that no token of the human's was rotated.
   `.reviews/0181-a-run-keeps-its-sessions-to-itself/review-2026-12-16T143555Z-openai-gpt-6.3-astra.md`. Ran `npm test`:
   3328 passed, 40 skipped, 0 failed. The change check passed. Could not verify Docker, Compose, macOS or live harness
   login, renewal and resume. Did not repeat the historical or stand-in runs.
+- 2026-12-16T14:36:55Z [OpenCode, openai/gpt-6.2-sol] as the reviewer, reviewed the unit at
+  `ca6b1bef4feb42e04026cb2ebca8c7adb7b7969d` for merging as a delta review from
+  `f5b3dbb82b5f4339fe8d8dc114cbb860217e2444`. Returned `S4`, `S9` and `C6`. The findings are in
+  `.reviews/0181-a-run-keeps-its-sessions-to-itself/review-2026-12-16T143616Z-openai-gpt-6.2-sol.md`. Both suites passed
+  with 40 tests skipped. Could not verify the Docker end-to-end test, volume reuse, startup on macOS, or live harness
+  login, renewal and resume
 
 ## Amendments
