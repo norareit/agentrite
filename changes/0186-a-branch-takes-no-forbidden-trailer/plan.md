@@ -346,8 +346,8 @@ assertions of C35 that commit point 13 had made fail, and commit point 13 added 
 - [x] `npm run check-changes` passes after the last commit of round 2
 - [x] `npm test` passes on the tree of round 3
 - [x] `npm run check-changes` passes after the last commit of round 3
-- [ ] `npm test` passes on the tree of round 4
-- [ ] `npm run check-changes` passes after the last commit of round 4
+- [x] `npm test` passes on the tree of round 4
+- [x] `npm run check-changes` passes after the last commit of round 4
 
 ## Commit Points
 
