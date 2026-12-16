@@ -312,5 +312,15 @@ refreshed or resumed, so that no token of the human's was rotated.
   3342 passed, 40 skipped, 0 failed. The change check passed. Could not verify Docker, Compose volume reuse, hard links
   on Docker Desktop bind mounts, macOS startup or live harness login, renewal, onboarding and resume. Did not repeat the
   stand-in Docker run.
+- 2026-12-16T15:52:25Z [Claude Code, anthropic/claude-fable-5-2] as the reviewer, reviewed the unit at
+  `f17b50d74701a1c6ea3ed49919c1e14e83fe0b56` for merging as a delta review from
+  `41c0c575b61fd3197f7983e9e3ba957c228cf886`. Returned `S7`, `C13` and `C15`. The findings are in
+  `.reviews/0181-a-run-keeps-its-sessions-to-itself/review-2026-12-16T155218Z-anthropic-claude-fable-5-2.md`. Ran
+  `npm test`: 3382 tests, 3342 passed, 0 failed, 40 skipped, and `npm run check-changes`, which exited 0. Ran the tests
+  of the helper with its coverage, which left no line out, and the helper in a scratch directory with a variant of 255
+  bytes and an awaited account. Could not verify the end-to-end test of R8 and the removal of the home volume, which
+  need Docker, the start of a variant and the hard link of a new database on macOS, a login of OpenCode by OAuth or of
+  the tables `account` and `control_account`, that a renewal by OpenCode keeps its row's key, the order in which Claude
+  Code writes its credentials and its account, and that the keys of `~/.claude.json` spare it the onboarding
 
 ## Amendments
