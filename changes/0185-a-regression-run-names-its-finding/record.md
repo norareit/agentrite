@@ -60,5 +60,10 @@ timestamp: 2026-12-16T13:16:11Z
   `e4d682613c0488ba0aed223e27d1781fd516f85e` for merging as a full review. Returned `S1` and `C1`. The findings are in
   `.reviews/0185-a-regression-run-names-its-finding/review-2026-12-16T171433Z-openai-gpt-6.2-sol.md`. `npm test` and
   `npm run check-changes` passed; 40 tests were skipped.
+- 2026-12-16T17:19:49Z [Claude Code, anthropic/claude-fable-5-2] as the reviewer, reviewed the unit at
+  `e4d682613c0488ba0aed223e27d1781fd516f85e` for merging as a full review. Returned `S1` and `S2`. The findings are in
+  `.reviews/0185-a-regression-run-names-its-finding/review-2026-12-16T171937Z-anthropic-claude-fable-5-2.md`. Did not
+  verify when the implementer ran the suites, only their result, made again on that commit, nor the tests that need
+  Docker, which were skipped
 
 ## Amendments
