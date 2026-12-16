@@ -187,15 +187,17 @@ differ from it:
   `sandbox.shared.loginState`
 * The entrypoint takes a variant's home that Docker shows as root's, as Docker Desktop shows a bind mount
 
-- [ ] Add the tests of the findings: `tests/variant-home.test.mjs` (`S1`, `S4`, `S5`, `S7`, `P1`, `P2`, `C1`, `C5`), the
+- [x] Add the tests of the findings: `tests/variant-home.test.mjs` (`S1`, `S4`, `S5`, `S7`, `P1`, `P2`, `C1`, `C5`), the
   wrapper's (`S2`, `S4`), `tests/entrypoint-home-owner.test.mjs` (`S2`), the harness contract's and `start`'s (`S7`,
   `C4`), and in `tests/sandbox-variant.test.mjs` what R8 asks of the second variant (`S3`), its stand-in for `docker`
   for Bash 3.2 (`C2`) and the removal of the home volume in `containerProject` (`C3`)
-- [ ] Commit the tests, which fail for the findings
-- [ ] Fix `container/variant-home.mjs`, `container/sandbox.sh`, `container/entrypoint.sh`, the harness modules and
+- [x] Commit the tests, which fail for the findings
+- [x] Fix `container/variant-home.mjs`, `container/sandbox.sh`, `container/entrypoint.sh`, the harness modules and
   `scripts/agentrite-sandbox.mjs`, and commit
-- [ ] Correct `SANDBOX.md`, `HARNESSES.md` and `CONTRIBUTING.md` where the fixes change them, and commit
-- [ ] Run `npm test` and `npm run check-changes`
+- [x] Correct `SANDBOX.md`, `HARNESSES.md` and `CONTRIBUTING.md` where the fixes change them, and commit
+- [x] Run `npm test` and `npm run check-changes`
+- [x] Add two tests found needed during the work, to `tests/variant-home.test.mjs`: a pipe at a variant's database is
+  refused and not opened, and a `~/.claude.json` that is no JSON is named and left while the login is written back
 
 ## Verification
 

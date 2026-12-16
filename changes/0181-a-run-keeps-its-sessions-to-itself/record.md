@@ -175,5 +175,39 @@ refreshed or resumed, so that no token of the human's was rotated.
   would show it is a run of the real Compose on a host with Docker, which this step and the Docker tests, which stand in
   for `docker compose`, do not have. The wrapper tests pin the name `<project>_agent-home`, the one Compose gave the
   declared volume, and the check on a host is the human's
+- 2026-12-16T14:15:28Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, applied `S1`: a new login of
+  OpenCode made in a variant now goes to the project's database, told apart by the key of its row, and a renewal stays
+  in the variant, as the spec decides. Two logins with made-up API keys in a scratch directory, with OpenCode 2.4.5,
+  each added a row of its own. A login by OAuth, one of the tables `account` and `control_account`, and that a renewal
+  keeps its row's key were not checked against OpenCode
+- 2026-12-16T14:15:28Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, applied `S2`, `S4`, `S5` and `S7`:
+  the entrypoint takes a variant's home that shows as root's, every run of a project with a variant copies the variants'
+  logins back first and a later login of the project is kept, a setting the project removed is removed from a variant it
+  was given to, and `oauthAccount`, `hasCompletedOnboarding` and `lastOnboardingVersion` go with Claude Code's login
+  file. Not verified: `S2` on macOS, and that these three keys, whose names were read from a `.claude.json` of 2.x,
+  spare a run the onboarding
+- 2026-12-16T14:15:29Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, applied `S3`, `P1`, `P2` and `C1`
+  to `C5`: the end-to-end test now asks of the second variant what R8 says, with sessions, histories, backups, memories,
+  snapshots and the session trace; a database that fails is named; the state file is refused as a link; staged names are
+  random; the Bash of macOS can run the test's stand-in, which was not tried there; `containerProject` removes the home
+  volume; the Antigravity CLI login path is written once; and the databases the helper makes have mode 600
+- 2026-12-16T14:15:29Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, showed the tests of the findings
+  failing: `npm test` on 603aad36, the tests alone, reported 254 failures of 3365. Many of those come from the new
+  arguments, so the tests of `tests/variant-home.test.mjs` on 603aad36 were also run against the helper of f5b3dbb8
+  behind a scratch script that drops them, where 14 of 42 failed. The fix in 311faeb8 also updates the list of the
+  contract's members and kinds in `tests/agentrite-harness.test.mjs`, which 603aad36 missed
+- 2026-12-16T14:15:29Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, found two more during the work,
+  and added them to `plan.md`. A pipe at a variant's database would hang every run of the project now that all copy
+  back: refused in 311faeb8, and its test failed with the check taken out of the working tree. A `~/.claude.json` that
+  is no JSON failed the whole copy back, which a run of the end-to-end test on 311faeb8 against the stand-in showed:
+  fixed in 2f9f612b with its test
+- 2026-12-16T14:15:29Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, ran, on fd2085ea, `npm test`: 3368
+  tests, 3328 passed, 0 failed, 40 skipped, and `npm run check-changes`, which exited 0. Docker was not available. The
+  end-to-end test of a variant's home passed on the tree of 2f9f612b against the stand-in for `docker`, alone and after
+  another test of its file, and failed in one run of three test files at once against the one stand-in, which was not
+  examined
+- 2026-12-16T14:15:29Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, concerns: a logout made in a
+  variant does not reach the project. Where the project has no database of OpenCode, the one made for it takes its
+  tables from the variant's. `R3` rests for OpenCode on a new login adding a row, as seen for API keys alone
 
 ## Amendments
