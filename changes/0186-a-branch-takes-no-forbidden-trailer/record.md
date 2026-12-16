@@ -373,5 +373,10 @@ timestamp: 2026-12-16T14:37:18Z
   `dab6ba8fab76614f43b28c3897efcad8b0fc5733`. Returned no finding. The findings file is
   `.reviews/0186-a-branch-takes-no-forbidden-trailer/review-2026-12-16T232752Z-anthropic-claude-fable-5-2.md`. Did not
   verify the 41 tests that need Docker, a git before 2.46, or macOS
+- 2026-12-16T23:28:24Z [OpenCode, openai/gpt-6.3-astra] as the reviewer, reviewed the unit at
+  `7bb86c79976fcf41c2652e9d71e5c1ec46b24621` for merging as a delta review from
+  `dab6ba8fab76614f43b28c3897efcad8b0fc5733`. Returned `C15` and `C18`. The findings are in
+  `.reviews/0186-a-branch-takes-no-forbidden-trailer/review-2026-12-16T232631Z-openai-gpt-6.3-astra.md`. Did not verify
+  Docker or the image build, macOS or an actual git older than 2.46.
 
 ## Amendments
