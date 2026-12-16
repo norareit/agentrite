@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: draft
+status: approved
 timestamp: 2026-12-16T13:16:11Z
 ---
 
@@ -40,5 +40,6 @@ timestamp: 2026-12-16T13:16:11Z
   undecided, and the first entry gave instead the bound of 120 words. That bound became BTR4, which the human left out.
   The human accepted the kind `feature` as well, when the specifier put it to them with the other three choices. The
   status stays `draft`
+- 2026-12-16T14:54:17Z [human] approved the spec. The status is `approved`
 
 ## Amendments
