@@ -289,5 +289,36 @@ timestamp: 2026-12-16T14:37:18Z
   and `review-2026-12-16T225718Z-anthropic-claude-fable-5-2.md`. No source review was left out
 - 2026-12-16T23:05:02Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, accepted `S15`, `S16`, `P4`,
   `C15`, `C16` and, of `C14`, the sentence on untracked files, by the definition of the orchestrator. Began their fixes
+- 2026-12-16T23:07:56Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, regression run of `S15`: at
+  `fcf7f966`, without the fix, with its tests, `tests/sandbox-unit-run.test.mjs` failed in the test of a staged change
+  where `git merge-base --is-ancestor` fails and in that of a diverged branch with a change
+- 2026-12-16T23:07:56Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, regression run of `C15`: at
+  `fcf7f966`, without the fix, with its tests, `tests/sandbox-unit-run.test.mjs` failed in the four tests of a
+  checked-out branch with a change, on the missing line about ignored files
+- 2026-12-16T23:07:56Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, regression run of `C16`: at
+  `fcf7f966`, without the fix, with its test, `tests/check-branch-commits.test.mjs` failed in the test that git is asked
+  about each branch name once
+- 2026-12-16T23:07:57Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, regression run of `S16`, `P4` and
+  `C14`: none, they are findings of the tests as written, of the record and of a document
+- 2026-12-16T23:07:57Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, on `P4`: the tests of commit point
+  15, `0ac7077e`, held an apostrophe that kept their file from loading, so they were seen to fail only on the code of
+  `731d57af` with the file as `d2a55fd1` holds it, which commit point 16 retitled. The task that took `cp` and `rmdir`
+  out of `tests/wrapper-fixture.mjs` was added with commit point 17 because the copying that ran them was gone
+- 2026-12-16T23:07:57Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, proposed to decline `S11`: R8 is
+  true, since the index and tracked files are those of the commit. Directories and their modes are not tracked content,
+  and keeping them needs the copying of the work tree that the sixth Decision rejects. What is left is the wording of
+  that Decision, that the way taken loses nothing of the developer's, which is for the specifier to qualify or keep on
+  the human's decision
+- 2026-12-16T23:07:57Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, proposed to decline `S14`: a file
+  marked `assume-unchanged` or `skip-worktree`, and a mode under `core.filemode=false`, are changes the developer told
+  git not to see. Tried with git 2.47.3: the merge refuses to overwrite such an edited file that the commits change, and
+  a plain fast-forward under `core.filemode=false` resets the mode too. A guard would hold back every merge in a sparse
+  checkout, whose files are marked `skip-worktree`, or would read and compare every tracked file
+- 2026-12-16T23:07:57Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, proposed to decline `C14`: the
+  part asking that the recovery entry of `SANDBOX.md` cover a change to commit or stash. The wrapper's message names why
+  it held the merge back and what to do, and `AGENTS.md` keeps such a refusal out of `SANDBOX.md`
+- 2026-12-16T23:07:57Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, verified the tree of commit point
+  20, `c1e459ed`: `npm test` ran 3452 tests, 3411 passed, none failed and 41 were skipped, those that need Docker among
+  them. The status stays `in-progress`
 
 ## Amendments
