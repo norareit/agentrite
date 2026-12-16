@@ -132,5 +132,18 @@ Decided in writing the record:
   Of the 32, Sol with Astra found 28, Sol with Fable 27 and Astra with Fable 27. Fable was 44% of the units' Claude Code
   usage at list price, $42.81 of $96.26 with a review outside the rounds, and the reviewers 57% of the units' whole
   cost. Counted and totalled as set G was, by `.reviews/total-set-h.py`, without $7.53 of reviews outside the rounds
+- 2026-12-16T12:44:50Z [Claude Code, anthropic/claude-opus-5-5] as the implementer, on the human's request, measures the
+  sets from now on by `.reviews/reviewer-stats.py`, in place of the score per round: the share of the pool of valid
+  blocking findings each reviewer found, what it found alone, cost and minutes waited side by side, an estimate of the
+  blocking findings there were from each pair (capture-recapture, Chapman), the order under blocking weights of 2, 3 and
+  5 and declined penalties of 1, 2 and 3, and a bootstrap over the units of how often each reviewer comes first. Set G:
+  Sol on OpenCode and Astra 63% each, Sol on Codex 60%, Sol on Junie 57%; Sol on OpenCode first in 48% of the resamples
+  and Astra in 42%; the pairs estimate 66 to 79 blocking findings against the 82 found, so the estimates are too low to
+  read as more than lower bounds; Astra, Sol on OpenCode, Sol on Codex and Sol on Junie under all weights. Set H, 4
+  units: Astra 69%, Sol 59%, Fable 50%; Astra first in 83% of the resamples, Fable in 1%; the pairs estimate 32 to 37
+  against 32 found; Astra first under all weights, Fable and Sol changing places between weights 3 and 5. No bugfix unit
+  or amendment so far traces back to a unit of either set. Every set's findings are graded by the review-merger and by
+  an implementer that accepts every finding of the first round, so 6 of 133 findings of set G and 3 of 63 of set H were
+  declined or left as a note, and a share of the pool measures recall, not precision
 
 ## Amendments
