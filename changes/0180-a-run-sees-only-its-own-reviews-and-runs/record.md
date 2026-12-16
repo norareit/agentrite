@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: in-progress
+status: implemented
 timestamp: 2026-12-15T17:28:38Z
 ---
 
@@ -194,5 +194,7 @@ timestamp: 2026-12-15T17:28:38Z
 - 2026-12-16T00:03:39Z [Claude Code, anthropic/claude-opus-5-5] the human decided to leave `C9` and `P3` of the reviews
   of round 3 open. Neither blocks: `C9` needs a run that commits a file at the path of the list of accepted risks while
   the host has none, and `P3` asks only that the record name a commit the reviewer reproduced the failure on, `8fc2d65f`
+- 2026-12-16T00:05:25Z [human] set the unit to implemented, on the review at `eb41cc08302338955554c43a4a3270f3424c0694`.
+  The status is `implemented`
 
 ## Amendments
