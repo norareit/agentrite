@@ -216,7 +216,7 @@ When the container exits, whatever its exit code, the wrapper brings the work ba
    `sandbox/<branch>`. When the host's branch cannot be fast-forwarded, the commits wait at `sandbox/<branch>`. So
    they do when the branch is checked out with a change to a tracked file, staged or not, and when the host's
    `reference-transaction` hook refuses the move, as said below. An untracked file holds it
-   back only where the commits add a file at its path
+   back only where the merge would overwrite or remove it
 3. It removes the clone when nothing in it would be lost. A clone that holds a file that is not committed, apart
    from ignored files, or a commit on another branch or in a stash, is kept, and the wrapper says where it is and
    what it holds

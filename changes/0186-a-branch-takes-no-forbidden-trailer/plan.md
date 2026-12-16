@@ -356,8 +356,8 @@ apostrophe kept `tests/sandbox-unit-run.test.mjs` of commit point 15 from loadin
 - [x] Say in the advice that a branch with commits of its own is merged without `--ff-only` (C17), and that an ignored
   file the commits add is moved aside before either merge (C15)
 - [x] Commit point 22
-- [ ] Say in `SANDBOX.md` that the merge stops where it would overwrite or remove an untracked file (C14)
-- [ ] Commit point 23
+- [x] Say in `SANDBOX.md` that the merge stops where it would overwrite or remove an untracked file (C14)
+- [x] Commit point 23
 
 ## Verification
 
@@ -408,4 +408,4 @@ apostrophe kept `tests/sandbox-unit-run.test.mjs` of commit point 15 from loadin
 - [x] 20 `feature-0186 Correct the documents after the fourth review`: the documents and the plan
 - [x] 21 `feature-0186 Test the advice for a checked-out branch with a change`: the tests of round 6
 - [x] 22 `feature-0186 Advise a merge that works and keeps ignored files`: the code of round 6
-- [ ] 23 `feature-0186 Correct the documents after the fifth review`: the documents and the plan
+- [x] 23 `feature-0186 Correct the documents after the fifth review`: the documents and the plan
