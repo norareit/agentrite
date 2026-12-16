@@ -238,7 +238,7 @@ Review round 2, the merged review of 62386f7a:
 ## Verification
 
 - [x] `npm test` passes in the sandbox, with the tests that need Docker skipped
-- [ ] `npm test` passes on a host with Docker, among them the tests of `tests/sandbox-variant.test.mjs`,
+- [x] `npm test` passes on a host with Docker, among them the tests of `tests/sandbox-variant.test.mjs`,
   `tests/sandbox-orchestrator-mount.test.mjs` and `tests/sandbox-unit-run.test.mjs`. Where the implementer has no such
   host, its log entry says so, and the run on such a host is left for the human
 - [x] `npm run check-changes` passes

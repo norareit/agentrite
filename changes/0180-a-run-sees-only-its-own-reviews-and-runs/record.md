@@ -185,5 +185,14 @@ timestamp: 2026-12-15T17:28:38Z
   not read the two source reviews of `6bb04dc426f45a7a45800493261035ff15a72b3f`, which are not merged. Did not verify
   the tests that need Docker, the end-to-end test of R8 among them, since the sandbox has none, nor the changed shell
   scripts with `shellcheck`, which is not installed here
+- 2026-12-16T00:03:39Z [Claude Code, anthropic/claude-opus-5-5] on the human's request, ran `npm test` on the host, with
+  Docker 28.4.0, on the tree of `355b8aac`: 3300 tests, 3296 passing, 0 failing and 4 skipped, the skipped ones being of
+  pre-release versions of Junie. The tests that need Docker ran, those of `tests/sandbox-variant.test.mjs`,
+  `tests/sandbox-orchestrator-mount.test.mjs` and `tests/sandbox-unit-run.test.mjs` among them, with the end-to-end test
+  of R8. Ticked the task of `plan.md` for it. `shellcheck` is not installed on the host either, so the changed shell
+  scripts have still not been run through it
+- 2026-12-16T00:03:39Z [Claude Code, anthropic/claude-opus-5-5] the human decided to leave `C9` and `P3` of the reviews
+  of round 3 open. Neither blocks: `C9` needs a run that commits a file at the path of the list of accepted risks while
+  the host has none, and `P3` asks only that the record name a commit the reviewer reproduced the failure on, `8fc2d65f`
 
 ## Amendments
