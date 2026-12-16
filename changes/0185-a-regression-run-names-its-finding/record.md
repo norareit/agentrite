@@ -35,5 +35,10 @@ timestamp: 2026-12-16T13:16:11Z
 - 2026-12-16T14:40:09Z [OpenCode, openai/gpt-6.3-astra] as the spec-reviewer, reviewed `spec.md` and `record.md` at
   `9c668899` as a delta from `43d67bfe`. Checked `F1` through `F4`. Returned `F5`. The findings are in
   `.reviews/0185-a-regression-run-names-its-finding/spec-review-2026-12-16T143946Z-openai-gpt-6.3-astra.md`
+- 2026-12-16T14:52:45Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, settled `F5` of the delta spec review
+  of `9c668899`: fixed. The entry of 14:39:00Z named the kind `feature` among the choices the first entry gave as
+  undecided, and the first entry gave instead the bound of 120 words. That bound became BTR4, which the human left out.
+  The human accepted the kind `feature` as well, when the specifier put it to them with the other three choices. The
+  status stays `draft`
 
 ## Amendments
