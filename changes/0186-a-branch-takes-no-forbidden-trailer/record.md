@@ -384,5 +384,9 @@ timestamp: 2026-12-16T14:37:18Z
   `.reviews/0186-a-branch-takes-no-forbidden-trailer/merged-2026-12-16T233336Z-anthropic-claude-sonnet-5-5.md`, of the
   source reviews `review-2026-12-16T232556Z-openai-gpt-6.2-sol.md`, `review-2026-12-16T232631Z-openai-gpt-6.3-astra.md`
   and `review-2026-12-16T232752Z-anthropic-claude-fable-5-2.md`. No source review was left out
+- 2026-12-16T23:37:22Z [human] ended the run after the merged review of `7bb86c79`, which holds no blocking finding, and
+  left `C15` and `C18` open: neither makes a requirement false, `C15` asks for advice on what git does to ignored files
+  at any merge of the branch, and `C18` for an assertion of a line the code prints. A task takes both up after the unit
+  is merged
 
 ## Amendments
