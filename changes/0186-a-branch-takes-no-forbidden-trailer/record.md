@@ -247,5 +247,21 @@ timestamp: 2026-12-16T14:37:18Z
   `731d57af`: `S11`, `S12`, `S13`, `P3`, `C1`, `C11`, `C12` and `C13` are accepted, `S11` and `S12` being settled by R8
   as the specifier corrected it on the human's decisions. `S6` is settled by the same correction, which leaves its case
   outside the usage, and nothing is proposed to be declined
+- 2026-12-16T22:50:54Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, regression run of `S11`, `S12` and
+  `C11`: at `731d57af`, without the fix, with the tests of `d2a55fd1`, `tests/sandbox-unit-run.test.mjs` failed in the
+  four tests of a checked-out branch with a change, in that of a `git status` that fails and in that of files of a
+  refused merge that cannot be put back
+- 2026-12-16T22:50:54Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, regression run of `C1`: at
+  `731d57af`, without the fix, with the tests of `d2a55fd1`, `tests/check-branch-commits.test.mjs` failed in the five
+  tests of names git takes for no branch
+- 2026-12-16T22:50:54Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, regression run of `C12`: none, the
+  finding is the time the hook takes, which no test can show reliably. It is settled by no longer resolving the target
+  of a symbolic ref made in the same change, which the corrected spec leaves outside the usage, so the hook reads its
+  lines as they come again
+- 2026-12-16T22:50:54Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, regression run of `S13`, `P3` and
+  `C13`: none, they are findings of the documents and the plan
+- 2026-12-16T22:50:55Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, verified the tree of the last
+  commit of round 4: `npm test` ran 3449 tests, 3408 passed, none failed and 41 were skipped, those that need Docker
+  among them
 
 ## Amendments
