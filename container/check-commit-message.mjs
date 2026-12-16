@@ -13,9 +13,13 @@ import { exitAfterOutput } from './exit-after-output.mjs';
 // Git reads a trailer's name whatever its case, so the names are matched the same way.
 const FORBIDDEN_TRAILER = /^(?:co-authored-by|claude-session):/i;
 
-const CLOSING_SENTENCE =
-  'The standards forbid the trailers Co-Authored-By and Claude-Session, so remove these lines and make the commit ' +
-  'again.';
+// The opening and the end of what a refusal of a forbidden trailer closes with, which the checker of the commits a branch
+// would take shares.
+export const TRAILERS_FORBIDDEN =
+  'The standards forbid the trailers Co-Authored-By and Claude-Session, even when a harness asks for them, so';
+export const DO_NOT_SKIP = 'Do not skip this check, as with --no-verify: the standards forbid that too.';
+
+const CLOSING_SENTENCES = `${TRAILERS_FORBIDDEN} remove\nthese lines and make the commit again. ${DO_NOT_SKIP}`;
 
 const USAGE = 'usage: node node_modules/agentrite/container/check-commit-message.mjs <commit message file>';
 
@@ -37,7 +41,7 @@ export function offendingLines(text) {
  * @returns {string}
  */
 export function refusal(lines) {
-  return [...lines.map(({ number, line }) => `line ${number}: ${line}`), CLOSING_SENTENCE].join('\n');
+  return [...lines.map(({ number, line }) => `line ${number}: ${line}`), CLOSING_SENTENCES].join('\n');
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {

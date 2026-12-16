@@ -115,17 +115,17 @@ and the wrapper, which gets an entry in `CONTRACTS.md`, C35, and C16 adds the ne
   branch come oldest first under one block; two branches give two blocks; the refusal ends with the closing text of R6
   with the branch put in, word for word (R4, R6, R10)
 - [x] Commit point 1
-- [ ] In `container/check-commit-message.mjs`, export the opening of the closing sentence, up to and with
+- [x] In `container/check-commit-message.mjs`, export the opening of the closing sentence, up to and with
   `even when a harness asks for them, so`, and the sentence
   `Do not skip this check, as with --no-verify: the standards forbid that too.`, and build the closing text of R2 from
   them, so that it reads as R2 gives it (R2)
-- [ ] Add `container/check-branch-commits.mjs`, with a comment at its top on what it checks, who runs it and its usage,
+- [x] Add `container/check-branch-commits.mjs`, with a comment at its top on what it checks, who runs it and its usage,
   as `check-commit-message.mjs` has. It reads `<branch> <commit>` lines on stdin, groups them by branch in the order
   they come, reads each message by `git cat-file commit`, judges it by `offendingLines`, builds the refusal as above
   from the exported constants, and ends by `exitAfterOutput`. It exits 2, with a usage line, when it is given an
   argument, and 1, naming the commit, when git cannot read one. Keep the building of the refusal a pure function of
   the commits and their messages, exported, and the reading of git at the entry point (R4, R6)
-- [ ] Commit point 2
+- [x] Commit point 2
 
 ### The hook
 
@@ -256,7 +256,7 @@ and the wrapper, which gets an entry in `CONTRACTS.md`, C35, and C16 adds the ne
 ## Commit Points
 
 - [x] 1 `feature-0186 Test the refusals of the trailers on a commit and on a branch`: the tests of the first two tasks
-- [ ] 2 `feature-0186 Check the commits a branch would take`: `check-commit-message.mjs` and
+- [x] 2 `feature-0186 Check the commits a branch would take`: `check-commit-message.mjs` and
   `check-branch-commits.mjs`
 - [ ] 3 `feature-0186 Test the reference-transaction hook`: the tests of the hook, of `KIT_HOOKS`, of `init` and
   `refresh`, and of the image
