@@ -332,5 +332,10 @@ timestamp: 2026-12-16T14:37:18Z
   the human's decisions on `S11`, `S14` and `C14` and the correction of `spec.md`, which changed no code, test or
   document outside this directory. On the tree of `eac2602a`, `npm test` ran 3452 tests, 3411 passed, none failed and 41
   were skipped, those that need Docker among them, and `npm run check-changes` passed. The status stays `in-progress`
+- 2026-12-16T23:16:57Z [OpenCode, openai/gpt-6.2-sol] as the reviewer, reviewed the unit at
+  `dab6ba8fab76614f43b28c3897efcad8b0fc5733` for merging as a delta review from
+  `ca904a43192023e7e618f9638769c58e323ee4f0`. Returned `C14`, `C15` and `C17`. The findings are in
+  `.reviews/0186-a-branch-takes-no-forbidden-trailer/review-2026-12-16T231518Z-openai-gpt-6.2-sol.md`. Did not verify
+  the Docker cases, a macOS host, or an actual Git older than 2.46.
 
 ## Amendments
