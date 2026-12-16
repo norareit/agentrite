@@ -346,6 +346,7 @@ fast_forward_branch() {
   local root="$1" branch="$2"
   local ref="refs/remotes/sandbox/$branch"
   hook_refusal=""
+  held_back_by_changes=""
   if ! git -C "$root" merge-base --is-ancestor "$ref" "refs/heads/$branch"; then
     move_branch "$root" "$branch" "$ref" || return 1
     echo "sandbox.sh: $branch is now at $(git -C "$root" rev-parse --short "refs/heads/$branch")." >&2
@@ -356,9 +357,10 @@ fast_forward_branch() {
 # Fast-forwards the branch to the ref. A branch that is checked out is moved by a merge,
 # because git refuses to fetch into it, and its working tree follows. The merge is told
 # not to overwrite an ignored file of the host with a file the commits add at its path,
-# which git otherwise does without a word.
+# which git otherwise does without a word. It is not run over a change to a tracked file:
+# held_back_by_changes is then set.
 move_branch() {
-  local root="$1" branch="$2" ref="$3" said status=0 saved
+  local root="$1" branch="$2" ref="$3" said status=0 changes
   if [ "$(git -C "$root" symbolic-ref --quiet HEAD || true)" != "refs/heads/$branch" ]; then
     said="$(LC_ALL=C git -C "$root" fetch --quiet . "$ref:refs/heads/$branch" 2>&1)" || status=$?
     note_hook_refusal "$said"
@@ -367,81 +369,31 @@ move_branch() {
     return "$status"
   fi
   # A merge writes the work tree and the index before the hooks are asked, and git does
-  # not undo that when they refuse, so what it may write is copied first.
-  saved="$(mktemp -d)" || return 1
-  save_work_tree "$root" "$ref" "$saved" || { rm -rf "$saved"; return 1; }
+  # not undo that when they refuse. With no change to a tracked file, the branch's commit
+  # holds all there is to put back. A branch that cannot be fast-forwarded is left to the
+  # merge to refuse, which writes nothing.
+  if git -C "$root" merge-base --is-ancestor "refs/heads/$branch" "$ref"; then
+    changes="$(git -C "$root" status --porcelain --untracked-files=no)" || return 1
+    if [ -n "$changes" ]; then
+      held_back_by_changes=yes
+      return 1
+    fi
+  fi
   said="$(LC_ALL=C git -C "$root" merge --quiet --ff-only --no-overwrite-ignore "$ref" 2>&1)" || status=$?
   [ -z "$said" ] || printf '%s\n' "$said" >&2
   note_hook_refusal "$said"
-  if [ "$status" -ne 0 ] && [ -n "$hook_refusal" ] && ! restore_work_tree "$root" "$saved"; then
-    echo "sandbox.sh: the work tree and index of the host could not all be put back after the refused merge." >&2
-    echo "Copies of what they held are in $saved: see 'git status' before the next commit." >&2
-    return "$status"
-  fi
-  rm -rf "$saved"
+  [ "$status" -eq 0 ] || [ -z "$hook_refusal" ] || restore_index "$root"
   return "$status"
 }
 
-# Copies into $3 the index of the host and each file that a merge of $2 may write: those
-# the commits change, and those the developer changed, which an autostash takes out of
-# the work tree. A file is copied as it is, its mode and a link included, and one that is
-# not there, or is there only through a link, is listed alone.
-save_work_tree() {
-  local root="$1" ref="$2" saved="$3" path
-  cp -p "$(git_file "$root" index)" "$saved/index" || return 1
-  {
-    git -C "$root" diff --name-only --no-renames -z HEAD "$ref" -- &&
-      git -C "$root" diff --name-only --no-renames -z HEAD --
-  } >"$saved/paths" || return 1
-  while IFS= read -r -d '' path; do
-    file_at "$root" "$path" || continue
-    mkdir -p "$(dirname "$saved/files/$path")" && cp -pPR "$root/$path" "$saved/files/$path" || return 1
-  done <"$saved/paths"
-}
-
-# Puts back what save_work_tree copied into $2: first takes away the file at each listed
-# path, with the directories that leaves empty, then copies the files back, so that
-# nothing is written through a link the merge made. The autostash a refused merge leaves
-# behind goes too, since the work tree holds its changes again.
-restore_work_tree() {
-  local root="$1" saved="$2" path status=0
-  while IFS= read -r -d '' path; do
-    ! file_at "$root" "$path" || remove_file "$root" "$path" || status=1
-  done <"$saved/paths"
-  while IFS= read -r -d '' path; do
-    ! file_at "$saved/files" "$path" || copy_back "$saved" "$root" "$path" || status=1
-  done <"$saved/paths"
-  cp -p "$saved/index" "$(git_file "$root" index)" || status=1
-  rm -f "$(git_file "$root" MERGE_AUTOSTASH)" || status=1
-  return "$status"
-}
-
-# True when a file or a link is at the path $2 of $1, reached through no link.
-file_at() {
-  ! clone_path_unreachable "$1" "$2" && { [ -L "$1/$2" ] || [ -f "$1/$2" ]; }
-}
-
-# Removes the file at the path $2 of $1, and each directory above it that this empties.
-remove_file() {
-  local above="$2"
-  rm -f "$1/$2" || return 1
-  while [[ "$above" == */* ]]; do
-    above="${above%/*}"
-    rmdir "$1/$above" 2>/dev/null || return 0
-  done
-}
-
-# Copies the file save_work_tree kept at the path $3 in $1 back into $2.
-copy_back() {
-  mkdir -p "$(dirname "$2/$3")" && ! clone_path_unreachable "$2" "$3" && cp -pPR "$1/files/$3" "$2/$3"
-}
-
-# Prints the path of a file of the git directory of the host.
-git_file() {
-  local path
-  path="$(git -C "$1" rev-parse --git-path "$2")" || return 1
-  [[ "$path" == /* ]] || path="$1/$path"
-  printf '%s\n' "$path"
+# Puts the index and the tracked files of the host back to the commit checked out, after
+# a merge that wrote them and then moved no branch. Only what differs between the two is
+# written, which is what the merge wrote. Says how to do it by hand when git cannot.
+restore_index() {
+  local root="$1" merged
+  merged="$(git -C "$root" write-tree)" && git -C "$root" read-tree -m -u "$merged" HEAD && return 0
+  echo "sandbox.sh: the work tree and index of the host still hold files of this run's commits, which no branch" >&2
+  echo "took. No tracked file held a change of yours before the merge, so 'git reset --hard' puts them back." >&2
 }
 
 # Keeps in hook_refusal what git printed, where a hook refused to let a ref move.
@@ -453,7 +405,12 @@ note_hook_refusal() {
 # what a hook printed in refusing the move, when one did.
 say_not_forwarded() {
   local branch="$1" refusal=$'\n'"$2"
-  if [[ "$refusal" == *$'\n'"$branch was not moved. Make these commits again"* ]]; then
+  if [ -n "$held_back_by_changes" ]; then
+    echo "sandbox.sh: $branch was not moved, since it is checked out with changes to tracked files:" >&2
+    echo "the commits of this run wait at sandbox/$branch." >&2
+    echo "Once those changes are committed or stashed, merge them with 'git merge --ff-only sandbox/$branch'." >&2
+    echo "After a commit on $branch, 'git merge sandbox/$branch' merges both." >&2
+  elif [[ "$refusal" == *$'\n'"$branch was not moved. Make these commits again"* ]]; then
     echo "sandbox.sh: $branch was not moved, and the commits of this run are at sandbox/$branch." >&2
     echo "Make those commits again without those lines before $branch is moved to them." >&2
   elif [[ "$refusal" == *$'\n'"reference-transaction:"* ]]; then

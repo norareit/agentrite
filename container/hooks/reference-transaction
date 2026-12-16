@@ -5,37 +5,18 @@
 # npx agentrite refresh rewrites this file while it holds the line above. See "Git hooks" in
 # node_modules/agentrite/SETUP.md, which also says how to call it from a hook of the project's own.
 
-# What the ref of $1 names once the transaction is done: what the transaction gives it, and itself otherwise.
-proposed_value() {
-  while read -r proposed name; do
-    if [ "$name" = "$1" ]; then
-      echo "$proposed"
-      return
-    fi
-  done <<EOF
-$updates
-EOF
-  echo "$1"
-}
-
 # Only `prepared` can refuse the change, and no ref is changed yet then, so that --branches and --remotes name the
 # refs as they were. The other states are read to their end, so that git can write them out. Shell builtins and git
 # alone run here until there are commits to check, so that a command that brings none needs no node.
-updates=""
-while read -r old new ref; do
-  updates="$updates$new $ref
-"
-done
-[ "$1" = prepared ] || exit 0
-
 commits=""
-while read -r new ref; do
+while read -r old new ref; do
+  [ "$1" = prepared ] || continue
   case "$ref" in refs/heads/*) ;; *) continue ;; esac
   case "$new" in
     # A symbolic ref is given as ref:<name>. A symbolic branch onto a branch brings no commit, and one onto another
     # ref brings the commit of that ref.
     ref:refs/heads/*) continue ;;
-    ref:*) new=$(git rev-parse --verify --quiet "$(proposed_value "${new#ref:}")^{commit}") || continue ;;
+    ref:*) new=$(git rev-parse --verify --quiet "${new#ref:}^{commit}") || continue ;;
     *[!0]*) ;;
     # A deletion is the null id, which holds zeros alone.
     *) continue ;;
@@ -46,9 +27,7 @@ while read -r new ref; do
     commits="$commits${ref#refs/heads/} $commit
 "
   done
-done <<EOF
-$updates
-EOF
+done
 [ -n "$commits" ] || exit 0
 
 # The image's hooks take the checker beside their directory, which needs nothing of the project.

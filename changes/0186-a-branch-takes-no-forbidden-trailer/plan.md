@@ -316,13 +316,13 @@ one to `assertRefused` of `tests/reference-transaction-hook.test.mjs`.
   `tests/check-branch-commits.test.mjs`, names git takes for no branch (C1); drop the test of a symbolic branch made
   with its target in one transaction, which the corrected `spec.md` leaves outside the usage
 - [x] Commit point 15
-- [ ] In `container/unit-clone.sh`, merge into a checked-out branch only when `git status` shows no change to a tracked
+- [x] In `container/unit-clone.sh`, merge into a checked-out branch only when `git status` shows no change to a tracked
   file, say so otherwise, and after a refusal set the index and tracked files back by `git read-tree`. Remove the
   copying (R8, S11, S12)
-- [ ] In the hook, keep no line of the transaction and resolve no target the transaction proposes, since the corrected
+- [x] In the hook, keep no line of the transaction and resolve no target the transaction proposes, since the corrected
   `spec.md` leaves that outside the usage (C12)
-- [ ] In `check-branch-commits.mjs`, ask `git check-ref-format` about each branch (C1)
-- [ ] Commit point 16
+- [x] In `check-branch-commits.mjs`, ask `git check-ref-format` about each branch (C1)
+- [x] Commit point 16
 - [ ] Correct `SANDBOX.md`, `SETUP.md`, `COMMANDS.md` and this plan's Approach (C13, S13, P3)
 - [ ] Commit point 17
 
@@ -367,5 +367,5 @@ one to `assertRefused` of `tests/reference-transaction-hook.test.mjs`.
 - [x] 13 `feature-0186 Put a refused merge's files back and prove a refusal`: the code of the findings
 - [x] 14 `feature-0186 Correct the documents after the second review`: the documents and the plan
 - [x] 15 `feature-0186 Test a bring-back that merges into no changed work tree`: the tests of round 4
-- [ ] 16 `feature-0186 Merge into a checked-out branch with no change alone`: the code of round 4
+- [x] 16 `feature-0186 Merge into a checked-out branch with no change alone`: the code of round 4
 - [ ] 17 `feature-0186 Correct the documents after the third review`: the documents and the plan

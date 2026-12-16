@@ -2981,7 +2981,7 @@ test('a refused bring-back to a branch not checked out leaves it and says to mak
 });
 
 // R8, R10
-test('a refused bring-back leaves a checked-out branch's index and files as its commit has them', (testContext) => {
+test('a refused bring-back leaves the index and files of a checked-out branch as committed', (testContext) => {
   const host = setUp(testContext);
   const { root, run, git, agent } = host;
   git('checkout', '--quiet', branch);

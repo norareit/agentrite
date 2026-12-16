@@ -45,11 +45,11 @@ export function branchRefusal(branch, commits) {
 
 /**
  * @param {string} record a line of standard input
- * @returns {{ branch: string, commit: string } | undefined} nothing for a line that is not `<branch> <commit>`
+ * @returns {{ branch: string, commit: string } | undefined} nothing for a line that is not two fields, the second an
+ *   object id
  */
 function parseRecord(record) {
-  // No branch name holds a space, a control character or a character of a pattern.
-  const [, branch, commit] = /^([^\x00-\x20\x7f~^:?*[\\]+) ([0-9a-f]{40}|[0-9a-f]{64})$/.exec(record) ?? [];
+  const [, branch, commit] = /^([^ ]+) ([0-9a-f]{40}|[0-9a-f]{64})$/.exec(record) ?? [];
   return branch === undefined ? undefined : { branch, commit };
 }
 
@@ -59,6 +59,21 @@ function parseRecord(record) {
  */
 function git(args) {
   return execFileSync('git', args, { encoding: 'utf-8', maxBuffer: Infinity, stdio: ['ignore', 'pipe', 'pipe'] });
+}
+
+/**
+ * Git says which names are a branch's, so that its rules are not repeated here.
+ *
+ * @param {string} branch
+ * @returns {boolean}
+ */
+function isBranchName(branch) {
+  try {
+    git(['check-ref-format', `refs/heads/${branch}`]);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 /**
@@ -86,7 +101,7 @@ if (isEntryPoint(import.meta.url)) {
   const input = readFileSync(0, 'utf-8');
   for (const [index, line] of (input === '' ? [] : input.replace(/\n$/, '').split('\n')).entries()) {
     const record = parseRecord(line);
-    if (record === undefined) {
+    if (record === undefined || !isBranchName(record.branch)) {
       console.error(`check-branch-commits: line ${index + 1} of standard input is not <branch> <commit>: ${line}`);
       await exitAfterOutput(1);
     }
