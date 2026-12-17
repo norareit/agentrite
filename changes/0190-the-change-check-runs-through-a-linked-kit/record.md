@@ -28,5 +28,16 @@ timestamp: 2026-12-16T23:39:37Z
   committed first
 - 2026-12-17T00:11:41Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, began the work. The status is
   `in-progress`
+- 2026-12-17T00:14:19Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, saw the regression tests fail
+  without the fix: on `066b1f3e`, `node --test tests/check-changes.test.mjs` reported 50 passing and 4 failing, the
+  tests of a fault and of two arguments where `node_modules` and where `node_modules/agentrite` is a link. With the fix
+  of the change check, committed as `6fe4c238`, the same file reported 54 passing
+- 2026-12-17T00:14:19Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, verified `9cf9f761`: `npm test`
+  reported 3417 passing, 0 failing and 41 skipped; the test files of the five scripts of R3 reported 388 passing;
+  through a directory link to the repository, `scripts/agentrite-settings.mjs .`, `spec-review-stats.mjs`,
+  `startup-context.mjs --help`, `publish-check.mjs` and `scripts/agentrite-sandbox.mjs` with no arguments each gave the
+  output and exit status they gave without it. `npm run check-changes` and `node scripts/check-changes.mjs` exited 0,
+  with no link on `node_modules/agentrite`. `npm run check-changes` runs the installed release, 9.5.1, which does not
+  hold the fix
 
 ## Amendments

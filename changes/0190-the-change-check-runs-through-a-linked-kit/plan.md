@@ -80,17 +80,17 @@ nothing. The tests of a branch with no fault pass before and after.
 
 ## Verification
 
-- [ ] `node --test tests/check-changes.test.mjs` passes, after the fix, with the six new tests among it
-- [ ] `node --test tests/publish-check.test.mjs tests/startup-context.test.mjs tests/spec-review-stats.test.mjs
+- [x] `node --test tests/check-changes.test.mjs` passes, after the fix, with the six new tests among it
+- [x] `node --test tests/publish-check.test.mjs tests/startup-context.test.mjs tests/spec-review-stats.test.mjs
   tests/agentrite-settings.test.mjs tests/agentrite-sandbox.test.mjs` passes, which shows that the five scripts still
   run as commands (R3)
-- [ ] Through a directory link to the repository, as `ln -s "$PWD" /tmp/linked-kit`, each of
+- [x] Through a directory link to the repository, as `ln -s "$PWD" /tmp/linked-kit`, each of
   `node /tmp/linked-kit/scripts/agentrite-settings.mjs .`, `node /tmp/linked-kit/spec-review-stats.mjs`,
   `node /tmp/linked-kit/startup-context.mjs --help` and `node /tmp/linked-kit/publish-check.mjs` prints what it prints
   when started by `node <script>` from the repository, and `node /tmp/linked-kit/scripts/agentrite-sandbox.mjs` with no
   arguments exits with the status it exits with when started without the link. Remove the link afterwards (R3)
-- [ ] `npm test` passes, the tests that need Docker apart in the sandbox
-- [ ] `npm run check-changes` exits 0
+- [x] `npm test` passes, the tests that need Docker apart in the sandbox
+- [x] `npm run check-changes` exits 0
 
 ## Commit Points
 
