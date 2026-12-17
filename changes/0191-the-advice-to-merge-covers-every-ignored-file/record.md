@@ -1,6 +1,6 @@
 ---
 kind: task
-status: in-progress
+status: implemented
 timestamp: 2026-12-16T23:39:54Z
 ---
 
@@ -58,5 +58,7 @@ is missing or names `--ff-only`.
   `.reviews/0191-the-advice-to-merge-covers-every-ignored-file/merged-2026-12-17T130222Z-anthropic-claude-sonnet-5-5.md`,
   of the source reviews `review-2026-12-17T13:02:00Z-openai-gpt-6.2-sol.md` and
   `review-2026-12-17T130137Z-openai-gpt-6.3-astra.md`. None was left out
+- 2026-12-17T13:04:22Z [human] set the unit to implemented, on the review at `ef7da07161f31162a9a7248d8cd2e5a0e028915f`.
+  The status is `implemented`
 
 ## Amendments
