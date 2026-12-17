@@ -1,6 +1,6 @@
 ---
 kind: bug
-status: draft
+status: approved
 timestamp: 2026-12-17T00:34:22Z
 ---
 
@@ -36,5 +36,6 @@ timestamp: 2026-12-17T00:34:22Z
   some tests of the suite start git without git's environment configuration, by the suite's helper, and not that all the
   others do. `F7` fixed: by `wordCount` of `spec-review-stats.mjs` the spec had 885 words and the revision 1030, not the
   1023 of the entry above, which counted with `wc`; it now has 1038. The status stays `draft`
+- 2026-12-17T00:46:26Z [human] approved the spec. The status is `approved`
 
 ## Amendments
