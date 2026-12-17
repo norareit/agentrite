@@ -88,5 +88,11 @@ does not count as the final run. The reviewer still runs the full suites indepen
   `.reviews/0189-the-full-suites-before-handover/review-2026-12-17T000749Z-anthropic-claude-fable-5-2.md`. The full
   suite reported 3452 tests, 3411 passed, 41 skipped and 0 failed, and the change check passed. Could not verify where
   the decision on `C1` came from, nor that the implementer ran `npm test` on `83477b38`
+- 2026-12-17T00:08:15Z [Claude Code, anthropic/claude-sonnet-5-5] as the review-merger, merged the reviews of the unit
+  at `408a7bf` into one. Returned no findings, with `C1` settled by the human's decision. Blocking findings: none. The
+  merged review is
+  `.reviews/0189-the-full-suites-before-handover/merged-2026-12-17T000815Z-anthropic-claude-sonnet-5-5.md`, of the
+  source reviews `review-2026-12-17T000731Z-openai-gpt-6.3-astra.md`, `review-2026-12-17T000734Z-openai-gpt-6.2-sol.md`
+  and `review-2026-12-17T000749Z-anthropic-claude-fable-5-2.md`. No source review was left out
 
 ## Amendments
