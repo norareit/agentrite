@@ -3034,7 +3034,13 @@ for (const [change, stage] of [
         ),
         result.stderr,
       );
-      assert.match(result.stderr, /^Move aside first an ignored file of yours that the commits add, which either/m);
+      assert.ok(
+        result.stderr.includes(
+          'Move aside first any ignored file or directory of yours that either merge would overwrite or remove, ' +
+            'whatever its path.',
+        ),
+        result.stderr,
+      );
     });
   }
 }
@@ -3098,7 +3104,13 @@ test('a diverged checked-out branch with a change is advised a merge that need n
 
   assert.equal(subjectOf(git, branch), 'moved', result.stderr);
   assert.equal(readFileSync(join(root, 'unit.md'), 'utf-8'), 'mine\n');
-  assert.ok(result.stderr.includes(`Where ${branch} has commits of its own`), result.stderr);
+  assert.ok(
+    result.stderr.includes(
+      `Where ${branch} has commits of its own, as once the changes are committed, merge with\n` +
+        `'git merge sandbox/${branch}'.\n`,
+    ),
+    result.stderr,
+  );
 });
 
 // R8
