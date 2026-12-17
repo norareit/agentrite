@@ -66,4 +66,9 @@ run.
 - 2026-12-17T21:38:10Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, moved the checks that need Docker to
   the host and added the times measured under the limits of the sandbox, after the human asked how the unit fares there.
   The status is `draft`
+- 2026-12-17T21:50:43Z [OpenCode, openai/gpt-6.3-astra] as the spec-reviewer, reviewed `record.md` in full at
+  `24744e42`. Findings F1 through F4 are in
+  `.reviews/0196-split-the-longest-test-files/spec-review-2026-12-17T215005Z-openai-gpt-6.3-astra.md`. Could not
+  independently verify the original per-file timings, thread use, split trial, simulated six-CPU runs or the
+  intermittent Docker failure.
 
