@@ -27,5 +27,9 @@ timestamp: 2026-12-17T00:34:22Z
   `commit-msg` hook, which `--no-verify` skips. `F5` settled by the existing helper of the suite: R2 leaves out
   `safe.directory` as well, for the repositories a test made, a decision with its reason. The spec grew from 885 to 1023
   words. The status stays `draft`
+- 2026-12-17T00:44:38Z [OpenCode, openai/gpt-6.3-astra] as the spec-reviewer, reviewed `spec.md` and `record.md` as a
+  delta from `4c50a3f4a24eace08e1e5a4644f6b4c367da5403` at `416568ea6e58812ca31a918acb8f3cc0ae54d3cb`. Findings F6 and
+  F7 are in
+  `.reviews/0193-the-suite-runs-the-same-git-hooks-in-the-sandbox/spec-review-2026-12-17T004407Z-openai-gpt-6.3-astra.md`
 
 ## Amendments
