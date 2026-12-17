@@ -28,5 +28,8 @@ timestamp: 2026-12-16T23:44:31Z
   changes the process rule on the contents of the record, without granting a waiver for the case. Checked `git log -S`
   against 0121 (`e4c9fc03`) and the reflow in 0180 (`b70b909a`). F3 fixed: the term agent-accepted risk distinguishes
   the judgement from the human acceptance of C24. The spec grew from 1371 to 1423 words. The status stays `draft`
+- 2026-12-17T00:05:34Z [OpenCode, openai/gpt-6.3-astra] as the specifier, settled F1 on the human’s decision. R5
+  requires the implementer to fix a case or propose declining it once a later review rejects its acceptance and reports
+  it again. The implementer cannot accept that case again in the same run. The status stays `draft`
 
 ## Amendments

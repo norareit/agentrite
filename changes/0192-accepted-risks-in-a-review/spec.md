@@ -41,9 +41,10 @@ The human chose to record the limitation and go back to the single command.
   judges no case, drops no finding and keeps the blocking judgement of any source that reports it open.
 - R5: Before taking up a finding the implementer applies R1 and R2 independently, including to a case labelled blocking.
   For a qualifying case the implementer logs the finding's label, the case and the reasoning of R3 as an agent-accepted
-  risk, without a fix, a proposed decline or a request to the human. This does not clear a blocking review
-  entry. A proposal already made still needs the human's decision. In a finding with several cases the outcome of each
-  is explicit and acceptance of one settles no other.
+  risk, without a fix, a proposed decline or a request to the human. This does not clear a blocking review entry. If a
+  later review of the run rejects that acceptance under R7 and reports the case again, the implementer must fix it or
+  propose declining it and may not accept it again in that run. A proposal already made still needs the human's
+  decision. In a finding with several cases the outcome of each is explicit and acceptance of one settles no other.
 - R6: Before adding machinery out of proportion to the failure, especially when a fix has brought a still rarer case,
   the implementer weighs the harm avoided against the cost and new failure modes of the fix. Where meeting the approved
   requirement would take such a change, the implementer puts the trade-off and a cheaper limitation to the human and
@@ -78,9 +79,10 @@ The human chose to record the limitation and go back to the single command.
   this judgement from a security risk accepted by the human. Recording it grants no waiver of a requirement, process
   rule or standard. Other notes and the rules on what is never a note are unchanged.
 - R5 and R7 extend the outcomes of 0117 and 0125. A reviewer can misclassify a case, so an implementer needs a way to
-  push back without stopping the run. Only a later review can remove a blocker from the last review. A non-blocking
-  finding alone would still consume rounds, and letting the merger choose between reviewers would lose independent
-  findings.
+  push back without stopping the run. Allowing the implementer to repeat a rejected acceptance could exhaust the
+  remaining rounds over the same disagreement. Only a later review can remove a blocker from the last review. A
+  non-blocking finding alone would still consume rounds, and letting the merger choose between reviewers would lose
+  independent findings.
 - The runtime cost of omitting R8 is that the prompt still directs the implementer to propose declining all other
   findings, stopping the run even when the roles say to record a risk. Projects with their own prompts decide whether to
   adopt the wording.
