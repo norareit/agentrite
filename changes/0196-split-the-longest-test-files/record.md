@@ -8,8 +8,7 @@ timestamp: 2026-12-17T21:33:03Z
 
 Split the five test files that take longest, so that `npm test` takes less time. Node runs the files of the suite in
 parallel and the tests of a file one after another, so the suite ends no sooner than its longest file. At 9.6.0, on a
-host
-of 16 cores and 32 threads with Docker, it took 90 seconds and kept about four threads busy:
+host of 16 cores and 32 threads with Docker, it took 90 seconds and kept about four threads busy:
 
 | File | Seconds |
 |---|---|
