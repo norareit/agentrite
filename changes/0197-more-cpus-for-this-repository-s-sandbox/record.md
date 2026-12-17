@@ -1,6 +1,6 @@
 ---
 kind: task
-status: draft
+status: approved
 timestamp: 2026-12-17T21:45:02Z
 ---
 
@@ -31,4 +31,5 @@ split of unit 0196 it would take about 70 seconds where the host takes 27.
 
 - 2026-12-17T21:45:02Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, drafted the task after the human chose
   to raise the limit in this repository's compose file and not in their environment. The status is `draft`
+- 2026-12-17T21:45:36Z [human] approved the record. The status is `approved`
 
