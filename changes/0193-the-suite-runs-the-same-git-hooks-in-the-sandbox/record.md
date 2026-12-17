@@ -31,5 +31,10 @@ timestamp: 2026-12-17T00:34:22Z
   delta from `4c50a3f4a24eace08e1e5a4644f6b4c367da5403` at `416568ea6e58812ca31a918acb8f3cc0ae54d3cb`. Findings F6 and
   F7 are in
   `.reviews/0193-the-suite-runs-the-same-git-hooks-in-the-sandbox/spec-review-2026-12-17T004407Z-openai-gpt-6.3-astra.md`
+- 2026-12-17T00:45:25Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, revised `spec.md` after the delta spec
+  review at `416568ea`. `F6` fixed: the root cause, the fix description and the decision on `safe.directory` say that
+  some tests of the suite start git without git's environment configuration, by the suite's helper, and not that all the
+  others do. `F7` fixed: by `wordCount` of `spec-review-stats.mjs` the spec had 885 words and the revision 1030, not the
+  1023 of the entry above, which counted with `wc`; it now has 1038. The status stays `draft`
 
 ## Amendments

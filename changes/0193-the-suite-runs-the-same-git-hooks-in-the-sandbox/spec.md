@@ -42,13 +42,14 @@ Reproduced by the steps above. Two causes meet:
   none of these, but run their `git commit` with the environment of the suite, which in the sandbox holds them. So that
   commit runs the hooks of the image's directory and not those `refresh` installed in the project's `.git/hooks`. The
   image of this repository's sandbox is built from the installed kit, 9.5.1, whose directory holds only a `commit-msg`
-  hook, which `--no-verify` skips, so no hook refuses the commit there. Other tests already start git without git's
-  environment configuration, by a helper of the suite that removes all of it, and these two do not
+  hook, which `--no-verify` skips, so no hook refuses the commit there. Some tests of the suite already start git
+  without git's environment configuration, by a helper of the suite that removes all of it, and others, these two among
+  them, start it with the suite's environment
 
 ## Fix description
 
 The two tests commit in a project whose hooks can run, or whose commits do not depend on the project's hooks. The git
-processes that the tests start take none of git's environment configuration that the sandbox gives, as the other tests
+processes that the tests start take none of git's environment configuration that the sandbox gives, as some tests
 already do, so that in the sandbox they run the hooks of the test's repository as on the host.
 
 ## Requirements
@@ -71,7 +72,7 @@ already do, so that in the sandbox they run the hooks of the test's repository a
   and the tests' own repositories are temporary
 - The fix is on the side of the tests and not of the hook: the hook refuses, as unit 0186 specified, when its checker is
   missing, and a real project that ran `refresh` has its dependencies installed
-- R2 leaves out `safe.directory` too, as the suite's helper already does for the other tests that start git, since a
+- R2 leaves out `safe.directory` too, as the suite's helper already does for the tests that use it, since a
   test owns the repository it made and needs it there in neither place, and one rule for every test is simpler to keep
   than two
 - R2 is part of the unit and not only the two tests, since without it the next test that depends on a project's hooks
