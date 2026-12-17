@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import { resolve } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { isEntryPoint } from '../container/entry-point.mjs';
 import { exitAfterOutput } from '../container/exit-after-output.mjs';
 import { readSettings, SETTINGS_FILE } from './agentrite-settings.mjs';
 
@@ -283,7 +283,7 @@ export function run(root = process.cwd()) {
   }
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (isEntryPoint(import.meta.url)) {
   const [root, ...rest] = process.argv.slice(2);
   if (rest.length > 0) {
     console.error('check-changes takes one argument, the repository root.');

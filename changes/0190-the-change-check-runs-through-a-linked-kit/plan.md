@@ -66,7 +66,7 @@ nothing. The tests of a branch with no fault pass before and after.
   arguments, the project twice, make it exit 2, print `takes one argument, the repository root` and the line
   `usage: node check-changes.mjs [<repository root>]` on stderr, and print nothing on stdout. Run the file and see that
   the tests of a fault and of two arguments fail in both layouts, and those of no fault pass (R2)
-- [ ] In `scripts/check-changes.mjs`, import `isEntryPoint` from `../container/entry-point.mjs`, replace the condition
+- [x] In `scripts/check-changes.mjs`, import `isEntryPoint` from `../container/entry-point.mjs`, replace the condition
   of the `if` at the end with `isEntryPoint(import.meta.url)`, and drop the import of `pathToFileURL`. Run the file of
   tests and see every test of it pass (R1, R2)
 - [ ] In each of `scripts/agentrite-settings.mjs`, `scripts/agentrite-sandbox.mjs`, `publish-check.mjs`,
@@ -96,6 +96,6 @@ nothing. The tests of a branch with no fault pass before and after.
 
 - [x] `bugfix-0190 Test the change check through a linked kit`: the first two tasks, at which the tests of a fault and
   of two arguments fail
-- [ ] `bugfix-0190 Tell the entry point of the change check through links`: the third task
+- [x] `bugfix-0190 Tell the entry point of the change check through links`: the third task
 - [ ] `bugfix-0190 Have the scripts tell their entry point by the shared check`: the fourth task, a change of how the
   five scripts are written and not of what they do
