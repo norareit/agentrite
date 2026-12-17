@@ -4,7 +4,7 @@ status: draft
 timestamp: 2026-12-16T23:44:31Z
 ---
 
-# 0192 Accepted risks in a review
+# 0192 Agent-accepted risks in a review
 
 ## Log
 
@@ -22,5 +22,11 @@ timestamp: 2026-12-16T23:44:31Z
   in full at `1f5b8e8cc3c87520a1eb689446a1d2147c26fa30`, the documents being unchanged since `cc924c2a`. Findings F1, F2
   and F3 are in `.reviews/0192-accepted-risks-in-a-review/spec-review-2026-12-16T235743Z-anthropic-claude-opus-5-5.md`.
   Could not check scope, since neither document states the request
+- 2026-12-17T00:00:49Z [OpenCode, openai/gpt-6.3-astra] as the specifier, processed the spec review of `1f5b8e8c` and
+  stated the request in the Context. F1 awaits the human: recommend that once a review rejects the acceptance of a case,
+  the implementer may not accept it again in that run, to avoid repeating the disagreement. F2 fixed: R4 explicitly
+  changes the process rule on the contents of the record, without granting a waiver for the case. Checked `git log -S`
+  against 0121 (`e4c9fc03`) and the reflow in 0180 (`b70b909a`). F3 fixed: the term agent-accepted risk distinguishes
+  the judgement from the human acceptance of C24. The spec grew from 1371 to 1423 words. The status stays `draft`
 
 ## Amendments
