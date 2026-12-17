@@ -52,5 +52,11 @@ is missing or names `--ff-only`.
   `ef7da07161f31162a9a7248d8cd2e5a0e028915f` for merging as a full review. Returned no findings. The review is in
   `.reviews/0191-the-advice-to-merge-covers-every-ignored-file/review-2026-12-17T130137Z-openai-gpt-6.3-astra.md`. Did
   not verify the 41 skipped tests or when the working tree first showed `in-progress`.
+- 2026-12-17T13:02:25Z [Claude Code, anthropic/claude-sonnet-5-5] as the review-merger, merged the reviews of the unit
+  at `ef7da07161f31162a9a7248d8cd2e5a0e028915f` into one. Returned no findings. Blocking findings: none. The merged
+  review is
+  `.reviews/0191-the-advice-to-merge-covers-every-ignored-file/merged-2026-12-17T130222Z-anthropic-claude-sonnet-5-5.md`,
+  of the source reviews `review-2026-12-17T13:02:00Z-openai-gpt-6.2-sol.md` and
+  `review-2026-12-17T130137Z-openai-gpt-6.3-astra.md`. None was left out
 
 ## Amendments
