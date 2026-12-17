@@ -189,5 +189,11 @@ reviewers would rank the same under both specifiers.
   the specifier, planner and implementer together. The conditions: Opus 5.5 specified and planned every unit, and Sonnet
   5.5 implemented the work the rounds reviewed; Opus also worked as the implementer in agentrite 0179 and 0181 and
   kurk-club 0005 and 0006, in entries all after the last merged review of the unit
+- 2026-12-17T00:27:21Z [Claude Code, anthropic/claude-opus-5-5] as the implementer, added agentrite 0189 and 0190 to set
+  H, which makes it 11 units and 35 rounds. Neither unit had a blocking finding, so the counts of the last entry hold;
+  Fable's rounds cost $93.86 and the human waited 92 minutes on it, without the reviews of 0190, which harness-usage had
+  not synced yet. On the human's decision Fable is taken out for the usage of the Claude plan it took, which its five
+  blocking findings found alone do not outweigh: set I reviews with Sol and Astra on OpenCode alone, in the six projects
+  with a definition of their own, from `8d3f39c7` in this repository
 
 ## Amendments
