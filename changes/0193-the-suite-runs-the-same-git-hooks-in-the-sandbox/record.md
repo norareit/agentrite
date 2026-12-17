@@ -37,5 +37,12 @@ timestamp: 2026-12-17T00:34:22Z
   others do. `F7` fixed: by `wordCount` of `spec-review-stats.mjs` the spec had 885 words and the revision 1030, not the
   1023 of the entry above, which counted with `wc`; it now has 1038. The status stays `draft`
 - 2026-12-17T00:46:26Z [human] approved the spec. The status is `approved`
+- 2026-12-17T10:57:25Z [Claude Code, anthropic/claude-opus-5-5] as the planner, wrote `plan.md`. Git's environment
+  configuration is taken out of the environment of the test process once, by the module that makes every temporary
+  directory, and the two tests of R1 commit without the project's hooks. Reproduced the failure of the two tests in the
+  sandbox with `GIT_CONFIG_COUNT` unset, and tried the approach in a copy of the repository. R2 is read as not applying
+  to the git that the tests of `tests/sandbox-commit-msg.test.mjs` run in a container of their own, which test the hooks
+  of the sandbox: the process those tests start is `docker`. The `git ls-files` that a test runs in this repository,
+  which no test made, is given `safe.directory` by the test. The status stays `approved`
 
 ## Amendments
