@@ -43,5 +43,13 @@ line references in `CONTRACTS.md`.
   full review. Returned `S1`. Blocking findings: none. The findings are in
   `.reviews/0195-the-implementer-weighs-the-smallest-fix/review-2026-12-17T190026Z-anthropic-claude-opus-5-5.md`. Did
   not verify whether the new text changes what an implementer does in a run
+- 2026-12-17T19:00:46Z [OpenCode, openai/gpt-6.3-astra] as the implementer, accepted `S1` of the review of `2337a71f`.
+  The human chose the wording after seeing these results. In `agentrite-evals` at `08d0b54`, the first two pairs of
+  `impact` answers and ten repeats gave 33 of 48 intended decisions. Nine pairs got three of four right, three got two
+  and none got all four. On 0165, none chose the shared lock, 11 of 12 asked the human about the short-write limitation
+  and all 12 chose to fix writing to a write-only file. On 0179, 10 of 12 chose to correct the alias assertion, but all
+  12 chose to replace `git clone` rather than ask first. The trial therefore failed its joint test. The one `plain` pair
+  also got three of four right, missing only the clone case. Without comparable repetitions of `plain`, the trial
+  establishes no improvement over it. It measured decisions without tools, not work or review rounds saved
 
 ## Amendments
