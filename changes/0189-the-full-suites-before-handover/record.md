@@ -1,6 +1,6 @@
 ---
 kind: task
-status: in-progress
+status: implemented
 timestamp: 2026-12-16T19:28:23Z
 supersedes: 0187-the-full-suites-run-at-a-commit
 ---
@@ -94,5 +94,6 @@ does not count as the final run. The reviewer still runs the full suites indepen
   `.reviews/0189-the-full-suites-before-handover/merged-2026-12-17T000815Z-anthropic-claude-sonnet-5-5.md`, of the
   source reviews `review-2026-12-17T000731Z-openai-gpt-6.3-astra.md`, `review-2026-12-17T000734Z-openai-gpt-6.2-sol.md`
   and `review-2026-12-17T000749Z-anthropic-claude-fable-5-2.md`. No source review was left out
+- 2026-12-17T00:08:38Z [human] set the unit to implemented, on the review at `408a7bf`. The status is `implemented`
 
 ## Amendments
