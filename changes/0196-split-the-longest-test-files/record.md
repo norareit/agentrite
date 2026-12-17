@@ -1,6 +1,6 @@
 ---
 kind: task
-status: draft
+status: approved
 timestamp: 2026-12-17T21:33:03Z
 ---
 
@@ -81,4 +81,5 @@ measured. Task 0197 raised it to 15, and the times under 15 were not measured.
   delta from `24744e42`. No findings. Saved the review in
   `.reviews/0196-split-the-longest-test-files/spec-review-2026-12-17T215251Z-openai-gpt-6.3-astra.md`. Could not
   independently verify which historical timing runs were made.
+- 2026-12-17T22:16:23Z [human] approved the record. The status is `approved`
 
