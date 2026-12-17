@@ -39,5 +39,9 @@ line references in `CONTRACTS.md`.
   the two passages from `agentrite-evals` at `c8a3ba9`: the text matched after normalising whitespace. `wc -w` rose from
   1354 to 1482, including two bullet markers. At `15a5e6a6`, `npm test` passed 3457, failed 0 and skipped 4.
   `npm run check-changes` passed. The status stays `in-progress`
+- 2026-12-17T19:00:27Z [Claude Code, anthropic/claude-opus-5-5] as the reviewer, reviewed the unit at `2337a71f` as a
+  full review. Returned `S1`. Blocking findings: none. The findings are in
+  `.reviews/0195-the-implementer-weighs-the-smallest-fix/review-2026-12-17T190026Z-anthropic-claude-opus-5-5.md`. Did
+  not verify whether the new text changes what an implementer does in a run
 
 ## Amendments
