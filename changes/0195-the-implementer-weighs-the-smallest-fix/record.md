@@ -1,6 +1,6 @@
 ---
 kind: task
-status: in-progress
+status: implemented
 timestamp: 2026-12-17T18:48:21Z
 ---
 
@@ -51,5 +51,6 @@ line references in `CONTRACTS.md`.
   12 chose to replace `git clone` rather than ask first. The trial therefore failed its joint test. The one `plain` pair
   also got three of four right, missing only the clone case. Without comparable repetitions of `plain`, the trial
   establishes no improvement over it. It measured decisions without tools, not work or review rounds saved
+- 2026-12-17T19:11:02Z [human] set the unit to implemented, on the review at `2337a71f`. The status is `implemented`
 
 ## Amendments
