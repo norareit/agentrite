@@ -5,6 +5,92 @@ The numbers in parentheses are change units. Each is a directory under `changes/
 holds the reasoning and is not in the package. The changelog begins at 2.3.0, and first shipped in the release after
 it.
 
+## 9.6.0
+
+### What changed
+
+* A third git hook, `reference-transaction`, refuses to move or create a local branch so that it takes a commit whose
+  message holds `Co-Authored-By` or `Claude-Session`. Git runs it for every command that moves a branch, as `commit`,
+  `merge`, `rebase`, `cherry-pick` and a fetch into a branch, and `--no-verify` does not skip it, as it skips
+  `commit-msg`. A commit that a local branch or a remote-tracking ref reaches already is let through, so a pull of a
+  colleague's commit with such a trailer is not refused. `init` and `refresh` write the hook beside the two others, and
+  the sandbox's image holds it. `check-branch-commits`, new in `COMMANDS.md`, is the checker it runs, and "Git hooks" of
+  `SETUP.md` says what it refuses and how to call it from a hook of the project's own (0186)
+* The standards forbid skipping a git hook, by `--no-verify` or any other means, and changing a hook to get past its
+  refusal. The refusal of `commit-msg` says so too (0186)
+* When a unit run ends, the host's `reference-transaction` hook checks its commits as the branch is moved to them. When
+  it refuses, the branch stays where it was, the commits wait at `sandbox/<branch>`, and the wrapper says what to do.
+  Where the branch is checked out with a change to a tracked file, staged or not, the wrapper no longer merges the run's
+  commits into it. They wait at `sandbox/<branch>` too, with the commands that merge them once the change is committed
+  or stashed (0186, 0191)
+* The clone of a unit run holds its own branch and the host's local default branch, and no other branch, no tag and no
+  object that only those reach. Before, it held every branch of the host, so that a variant could read the work of
+  another (0179)
+* A unit run mounts, of the host's `.reviews` and `.orchestrator`, only the directories of its own branch, and
+  `.reviews/security-accepted.md` read-only where the host has it. A variant's are now directories of their own,
+  `.reviews/<unit-directory>--<name>/` and `.orchestrator/<unit-directory>--<name>/`, and the names of its review files
+  and of its runs no longer end in `--<name>`. `npx agentrite runs` on the host still lists the runs of all of them. Git
+  in a unit run no longer shows `.reviews/.gitignore` as deleted where the host's checkout lacks it (0180)
+* A variant has a home of its own in the sandbox, `variants/<branch>` in the project's log directory, so that it does
+  not see the sessions, the prompt history or the memories of other runs, and they do not see its own. It shares the
+  project's logins and settings: they are copied in at each start, and a login made in a variant is copied back. A run
+  that is not a variant's keeps the home volume and the log directory as before. "A variant's home" of `SANDBOX.md` says
+  what is shared and how the home is removed (0181)
+* The implementer gives each review finding it fixes in code a test that is seen to fail without the fix, and logs that
+  run in one form, which opens with ``regression run of `<label>`: ``, or says there why no test can show it (0185)
+* The implementer weighs the smallest fix of a finding before it acts. Where a marginal benefit needs new machinery on
+  every run, it stops and puts a cheaper limitation to the human and the specifier (0195)
+* The standards ask for the tests that cover a change as it is made, and for the full suites on the final tree before
+  the work is handed over, in the place of the end-to-end tests after every change (0187, 0189)
+* The change check runs where `node_modules` or `node_modules/agentrite` is a symbolic link, as `npm link` makes one.
+  Before, it checked nothing there, printed nothing and exited 0 (0190)
+* Not in the package: the tests of this repository run the same git hooks in the sandbox as on the host (0193)
+
+### Worth knowing when you update
+
+* Run `npx agentrite refresh` after the update. It writes the `reference-transaction` hook. Git's hooks are not
+  committed, so each clone of the project needs its own `refresh`
+* Once the hook is written, a work tree whose `node_modules` holds an earlier release of the kit, as on a branch cut
+  before the update after `npm ci`, refuses every new commit, with `--no-verify` too. The hook says that the checker is
+  not there and advises `npm ci`, which does not help while that branch's `package-lock.json` names the earlier release.
+  Merging the branch that holds the update brings commits that are known, and is let through where it is a fast-forward.
+  Otherwise install this release in that work tree first, and then merge. The worktrees of one repository share their
+  hooks, so this holds for each of them. A project that goes back to an earlier release removes `reference-transaction`
+  from its hooks directory
+* A fetch that writes straight into a local branch, as `git fetch origin pull/<number>/head:<branch>`, is refused when
+  it brings a commit with such a trailer that no remote-tracking ref reaches yet. Fetch into a remote-tracking ref
+  first, as with `git fetch origin pull/<number>/head:refs/remotes/origin/pull/<number>`, and make the branch from that
+* A git older than 2.28 does not run the hook, and `init` and `refresh` then print a notice. With one, only `commit-msg`
+  checks the trailers. The hook was not run with a git older than 2.47
+* A hook of the project's own at `reference-transaction` is left as it is, with a notice
+* A project with variants under way finishes them before it updates. A variant's earlier reviews and runs of the
+  orchestrator stay where they are, where a run of the variant does not see them, `npx agentrite runs` does not list
+  them and `--resume` does not find them. A variant whose branch holds the earlier release writes its reviews and runs
+  into its clone alone, where they are lost with the clone
+* A unit run on a branch that is not named `<kind>-<unit-directory>`, with `--<name>` for a variant, gets neither
+  `.reviews` nor `.orchestrator`, and says so as it starts. What it writes there is lost when its clone is removed.
+  Before, such a run got both whole
+* A build or a script that reads tags or another branch, as `git describe` does, no longer finds them in the clone of a
+  unit run. A clone that an earlier release left is resumed with all it holds
+* A unit run that makes a new clone now reads the whole `agentrite.json`, also where the branch exists already, and is
+  refused where the file lacks a required key
+* A tool on the host that reads the harnesses' sessions from the project's log directory finds those of a variant under
+  `variants/<branch>/` there, in the layout of a home. The sessions of variants run before the update stay where they
+  were, and runs that are not variants still see them
+* A variant's home stays when its clone and its branch are removed, so that a variant made again under the same name
+  finds the earlier one's sessions. No cache is shared with it, so that each variant downloads its own, as npm's
+* A login that OpenCode renews in a variant stays in that variant. A logout in a variant does not reach the project
+* The homes of variants were tested with Docker on Linux, with stand-ins for the harnesses and for Compose. Not tested:
+  macOS, the login, the renewal and the resumed session of a real harness in a variant, two variants that renew one
+  login at once, and that the home volume an earlier release made is taken up with the real Compose. The volume keeps
+  its name, `<project>_agent-home`
+* A project whose change check runs through a linked kit may now see faults that the check passed over before
+* How well a harness follows the new text of the implementer was not established. A trial of the text on the smallest
+  fix, without tools, gave 33 of 48 intended decisions, and did not show that it does better than a plainer wording. A
+  project whose `roles` names a file of its own for the implementer, or whose `standards` is its own, keeps working by
+  that file
+* The first start of the sandbox after the update builds the image again, as after every update of the kit
+
 ## 9.5.1
 
 ### What changed
