@@ -1,6 +1,6 @@
-import { lstatSync, readFileSync, realpathSync, statSync } from 'node:fs';
+import { lstatSync, readFileSync, statSync } from 'node:fs';
 import { isAbsolute, posix, resolve } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { isEntryPoint } from '../container/entry-point.mjs';
 import { exitAfterOutput } from '../container/exit-after-output.mjs';
 import { HARNESS_NAMES, harnessesWithAgent } from './agentrite-harness.mjs';
 import { ROLE_NAMES } from './agentrite-roles.mjs';
@@ -497,20 +497,9 @@ export function readStart(root) {
   return parseStart(text);
 }
 
-/**
- * True when this file is the entry point, which it is for the sandbox's wrapper: a shell script cannot import, so
- * it runs this file with `node` and reads the default branch from what is printed.
- *
- * @returns {boolean}
- */
-function isMain() {
-  if (process.argv[1] === undefined) return false;
-  const self = pathToFileURL(realpathSync(fileURLToPath(import.meta.url))).href;
-  const invoked = pathToFileURL(realpathSync(process.argv[1])).href;
-  return self === invoked;
-}
-
-if (isMain()) {
+// The sandbox's wrapper is a shell script, which cannot import: it runs this file with `node` and reads the default
+// branch from what is printed.
+if (isEntryPoint(import.meta.url)) {
   const [root, ...rest] = process.argv.slice(2);
   if (root === undefined || rest.length > 0) {
     console.error('usage: node agentrite-settings.mjs <project root>');

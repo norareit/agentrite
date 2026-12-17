@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync, realpathSync } from 'node:fs';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { existsSync, readFileSync } from 'node:fs';
+import { isEntryPoint } from './container/entry-point.mjs';
 
 /**
  * What `npm publish` says of a version whose release notes are missing, or `undefined` when a line of the changelog
@@ -65,19 +65,7 @@ function refusal() {
   return missingReleaseNotes(changelog, version) ?? uncommittedChanges(trackedFileStatus());
 }
 
-/**
- * True when this file is the entry point, and false when a test imports it.
- *
- * @returns {boolean}
- */
-function isMain() {
-  if (process.argv[1] === undefined) return false;
-  const self = pathToFileURL(realpathSync(fileURLToPath(import.meta.url))).href;
-  const invoked = pathToFileURL(realpathSync(process.argv[1])).href;
-  return self === invoked;
-}
-
-if (isMain()) {
+if (isEntryPoint(import.meta.url)) {
   let message;
   try {
     message = refusal();

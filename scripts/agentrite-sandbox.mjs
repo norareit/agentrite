@@ -1,6 +1,7 @@
-import { lstatSync, readFileSync, realpathSync, statSync } from 'node:fs';
+import { lstatSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
+import { isEntryPoint } from '../container/entry-point.mjs';
 import { exitAfterOutput } from '../container/exit-after-output.mjs';
 import { HARNESS_NAMES, HARNESSES, harnessNamed } from './agentrite-harness.mjs';
 import { messageOf } from './agentrite-instructions.mjs';
@@ -260,20 +261,9 @@ function startText(root, home, logs) {
   return linesText(startLines(bell, modelServer, chosen, given));
 }
 
-/**
- * True when this file is the entry point, which it is for the sandbox's wrapper: a shell script cannot import, so
- * it runs this file with `node` and reads what is printed.
- *
- * @returns {boolean}
- */
-function isMain() {
-  if (process.argv[1] === undefined) return false;
-  const self = pathToFileURL(realpathSync(fileURLToPath(import.meta.url))).href;
-  const invoked = pathToFileURL(realpathSync(process.argv[1])).href;
-  return self === invoked;
-}
-
-if (isMain()) {
+// The sandbox's wrapper is a shell script, which cannot import: it runs this file with `node` and reads what is
+// printed.
+if (isEntryPoint(import.meta.url)) {
   const [form, ...rest] = process.argv.slice(2);
   const isStart = form === 'start' && rest.length === 3;
   const isVersion = form === 'version' && rest.length === 1 && HARNESS_NAMES.includes(rest[0]);

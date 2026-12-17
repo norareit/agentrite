@@ -2,8 +2,8 @@
 import { spawnSync } from 'node:child_process';
 import { accessSync, constants, existsSync, readFileSync, realpathSync, statSync } from 'node:fs';
 import { delimiter, join } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
+import { isEntryPoint } from './container/entry-point.mjs';
 import { optionError } from './scripts/agentrite-run.mjs';
 import { HARNESSES } from './scripts/agentrite-harness.mjs';
 import { parseRoleFrontMatter } from './scripts/agentrite-roles.mjs';
@@ -726,18 +726,6 @@ function harnessUsageInstalled() {
 }
 
 /**
- * True when this file is the entry point, and false when a test imports it.
- *
- * @returns {boolean}
- */
-function isMain() {
-  if (process.argv[1] === undefined) return false;
-  const self = pathToFileURL(realpathSync(fileURLToPath(import.meta.url))).href;
-  const invoked = pathToFileURL(realpathSync(process.argv[1])).href;
-  return self === invoked;
-}
-
-/**
  * @param {string[]} args
  * @returns {number} the exit status
  */
@@ -774,4 +762,4 @@ function main(args) {
   return 0;
 }
 
-if (isMain()) process.exitCode = main(process.argv.slice(2));
+if (isEntryPoint(import.meta.url)) process.exitCode = main(process.argv.slice(2));

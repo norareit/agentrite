@@ -2,8 +2,8 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, lstatSync, readdirSync, readFileSync, realpathSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
+import { isEntryPoint } from './container/entry-point.mjs';
 import { optionError } from './scripts/agentrite-run.mjs';
 import { logEntries } from './scripts/agentrite-log-forms.mjs';
 import { isUnitDirectory } from './scripts/agentrite-units.mjs';
@@ -431,19 +431,7 @@ function statistics(splits) {
   return [units.map(unitLine).join('\n'), ...blocks].filter((part) => part !== '').join('\n\n');
 }
 
-/**
- * True when this file is the entry point, and false when a test imports it.
- *
- * @returns {boolean}
- */
-function isMain() {
-  if (process.argv[1] === undefined) return false;
-  const self = pathToFileURL(realpathSync(fileURLToPath(import.meta.url))).href;
-  const invoked = pathToFileURL(realpathSync(process.argv[1])).href;
-  return self === invoked;
-}
-
-if (isMain()) {
+if (isEntryPoint(import.meta.url)) {
   let splits;
   try {
     ({ splits } = parseStatsArgs(process.argv.slice(2)));

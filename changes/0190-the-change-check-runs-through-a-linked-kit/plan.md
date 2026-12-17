@@ -69,7 +69,7 @@ nothing. The tests of a branch with no fault pass before and after.
 - [x] In `scripts/check-changes.mjs`, import `isEntryPoint` from `../container/entry-point.mjs`, replace the condition
   of the `if` at the end with `isEntryPoint(import.meta.url)`, and drop the import of `pathToFileURL`. Run the file of
   tests and see every test of it pass (R1, R2)
-- [ ] In each of `scripts/agentrite-settings.mjs`, `scripts/agentrite-sandbox.mjs`, `publish-check.mjs`,
+- [x] In each of `scripts/agentrite-settings.mjs`, `scripts/agentrite-sandbox.mjs`, `publish-check.mjs`,
   `startup-context.mjs` and `spec-review-stats.mjs`, import `isEntryPoint` from the `container/entry-point.mjs` of the
   repository by the relative path that reaches it, remove `isMain()` and its doc comment, call
   `isEntryPoint(import.meta.url)` where `isMain()` was called, and remove the imports the Files section names. In
@@ -97,5 +97,5 @@ nothing. The tests of a branch with no fault pass before and after.
 - [x] `bugfix-0190 Test the change check through a linked kit`: the first two tasks, at which the tests of a fault and
   of two arguments fail
 - [x] `bugfix-0190 Tell the entry point of the change check through links`: the third task
-- [ ] `bugfix-0190 Have the scripts tell their entry point by the shared check`: the fourth task, a change of how the
+- [x] `bugfix-0190 Have the scripts tell their entry point by the shared check`: the fourth task, a change of how the
   five scripts are written and not of what they do
