@@ -1,6 +1,6 @@
 ---
 kind: task
-status: draft
+status: approved
 timestamp: 2026-12-17T18:48:21Z
 ---
 
@@ -32,5 +32,6 @@ line references in `CONTRACTS.md`.
 
 - 2026-12-17T18:48:36Z [OpenCode, openai/gpt-6.3-astra] as the specifier, drafted the task with the two passages from
   the impact trial the human selected. The status is `draft`
+- 2026-12-17T18:49:06Z [human] approved the record. The status is `approved`
 
 ## Amendments
