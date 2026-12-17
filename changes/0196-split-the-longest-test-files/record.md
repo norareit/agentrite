@@ -7,7 +7,8 @@ timestamp: 2026-12-17T21:33:03Z
 # 0196 Split the longest test files
 
 Split the five test files that take longest, so that `npm test` takes less time. Node runs the files of the suite in
-parallel and the tests of a file one after another, so the suite takes as long as its longest file. At 9.6.0, on a host
+parallel and the tests of a file one after another, so the suite ends no sooner than its longest file. At 9.6.0, on a
+host
 of 16 cores and 32 threads with Docker, it took 90 seconds and kept about four threads busy:
 
 | File | Seconds |
@@ -34,8 +35,8 @@ In a trial that divided the tests of these files mechanically over 5, 5, 4, 3 an
 * The images that the tests of a project's `sandbox/Dockerfile` build carry a label whose value is the test process's
   own, and a test prunes only the unnamed images with that value
 * The places outside `changes/` that name one of the five files name the file that now holds what they refer to:
-  `CONTRACTS.md`, `CONTRIBUTING.md`, `tests/contracts.test.mjs`, and the comments in `tests/known-terminal.test.mjs` and
-  `tests/sandbox-wrapper.test.mjs`
+  `CONTRACTS.md`, `CONTRIBUTING.md`, `tests/contracts.test.mjs`, and the comments in `container/sandbox.sh`,
+  `tests/known-terminal.test.mjs` and `tests/sandbox-wrapper.test.mjs`
 
 ## How it is checked
 
@@ -46,9 +47,9 @@ In a trial that divided the tests of these files mechanically over 5, 5, 4, 3 an
   so a unit run in the sandbox leaves this check to the host
 
 What the split gains depends on the cores. In the trial, on the host above, the suite went from 90 to 27 seconds. Under
-the sandbox's default limit of 6 CPUs and without Docker, imitated on that host, it went from 102 to 70 seconds, and the
-CPU limit, not the longest file, set the time. The split does not lessen the work. `SANDBOX_CPUS` raises the limit for a
-run.
+a limit of 6 CPUs and without Docker, imitated on that host, it went from 102 to 70 seconds, and the CPU limit, not the
+longest file, set the time. The split does not lessen the work. 6 was the limit of this repository's sandbox when it was
+measured. Task 0197 raised it to 15, and the times under 15 were not measured.
 
 ## Decisions
 
@@ -58,6 +59,8 @@ run.
 * The waits of 10 seconds stay as they are. Making them shorter in a test would take a setting in the kit that only the
   tests use
 * The code of the kit does not change
+* It is a task and not a feature: the split and the label each have one reading that works, and the other decisions
+  above rule work out rather than choose between ways to do it
 
 ## Log
 
@@ -71,4 +74,8 @@ run.
   `.reviews/0196-split-the-longest-test-files/spec-review-2026-12-17T215005Z-openai-gpt-6.3-astra.md`. Could not
   independently verify the original per-file timings, thread use, split trial, simulated six-CPU runs or the
   intermittent Docker failure.
+- 2026-12-17T21:52:17Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, settled F1 to F4 of the spec review as
+  the human decided: recorded why it stays a task, added `container/sandbox.sh` to the places that name the files, dated
+  the times under 6 CPUs to the limit of then, which task 0197 raised to 15, and called the longest file a lower bound
+  of the suite's time. The status is `draft`
 
