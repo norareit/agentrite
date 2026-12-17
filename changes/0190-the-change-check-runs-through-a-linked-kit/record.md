@@ -22,5 +22,9 @@ timestamp: 2026-12-16T23:39:37Z
   review and corrected the context: the reviews of 0186 noted the change check from the second round on, not in every
   round
 - 2026-12-16T23:51:08Z [human] approved the spec. The status is `approved`
+- 2026-12-17T00:11:14Z [Claude Code, anthropic/claude-opus-5-5] as the planner, wrote `plan.md` against the tree at
+  `10a986f7`: the change check and the five scripts of R3 tell their entry point by `isEntryPoint` of
+  `container/entry-point.mjs`, with regression tests for a linked `node_modules` and a linked `node_modules/agentrite`
+  committed first
 
 ## Amendments
