@@ -47,5 +47,10 @@ timestamp: 2026-12-16T23:39:37Z
   `7dd27971c27d319b9ceba6c58fb334a81fd926a4` for merging in full. Returned no findings. The review is in
   `.reviews/0190-the-change-check-runs-through-a-linked-kit/review-2026-12-17T001821Z-openai-gpt-6.3-astra.md`. The
   suite skipped 39 tests that need Docker and two npm prerelease cases that do not apply to Junie.
+- 2026-12-17T00:20:20Z [Claude Code, anthropic/claude-fable-5-2] as the reviewer, reviewed the unit at
+  `7dd27971c27d319b9ceba6c58fb334a81fd926a4` for merging as a full review. Returned no findings. The review is in
+  `.reviews/0190-the-change-check-runs-through-a-linked-kit/review-2026-12-17T001955Z-anthropic-claude-fable-5-2.md`.
+  Did not verify the 41 tests the suite skipped, those that need Docker among them, nor `npm run check-changes` of this
+  repository in a linked worktree, since it runs the installed release without the fix
 
 ## Amendments
