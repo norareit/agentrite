@@ -19,5 +19,13 @@ timestamp: 2026-12-17T00:34:22Z
   at `4c50a3f4a24eace08e1e5a4644f6b4c367da5403`. Findings F1 to F5 are in
   `.reviews/0193-the-suite-runs-the-same-git-hooks-in-the-sandbox/spec-review-2026-12-17T003831Z-openai-gpt-6.3-astra.md`.
   Could not verify every historical sandbox run individually
+- 2026-12-17T00:41:12Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, revised `spec.md` after the spec
+  review at `4c50a3f4`, having checked each finding against the code and the installed kit. `F1` fixed: the usage names
+  the host's git and the git of the sandbox's image, 2.47.3, in place of 2.53.0 alone. `F2`, `F3` and `F4` fixed in the
+  root cause: the test project holds a `node_modules/agentrite` without the checker, `refresh` runs with an environment
+  of its own and only the test's `git commit` inherits the sandbox's, and the image built from 9.5.1 holds only a
+  `commit-msg` hook, which `--no-verify` skips. `F5` settled by the existing helper of the suite: R2 leaves out
+  `safe.directory` as well, for the repositories a test made, a decision with its reason. The spec grew from 885 to 1023
+  words. The status stays `draft`
 
 ## Amendments
