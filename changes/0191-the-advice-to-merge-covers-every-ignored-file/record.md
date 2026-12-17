@@ -1,6 +1,6 @@
 ---
 kind: task
-status: approved
+status: in-progress
 timestamp: 2026-12-16T23:39:54Z
 ---
 
@@ -36,5 +36,13 @@ is missing or names `--ff-only`.
   branch with a change. It passes on the tree as it is, so it is shown to fail with that line removed and with
   `--ff-only` in it. `SANDBOX.md` does not quote the warning, and "Getting the work back" there already says overwrite
   or remove, so no document changes
+- 2026-12-17T12:59:00Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, began the work. The status is
+  `in-progress`
+- 2026-12-17T12:59:00Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, changed the warning in the first
+  branch of `say_not_forwarded` to ask to move aside any ignored file or directory that either merge would overwrite or
+  remove, whatever its path, and the two assertions of `tests/sandbox-unit-run.test.mjs`. On `a3708e7a` the warning
+  assertion failed and the line assertion passed. With the line after the condition naming `--ff-only` on the fix tree,
+  the line assertion failed. On `ea62d08a`, `npm test` reported 3420 passed and 0 failed. No document changes, as the
+  planner found
 
 ## Amendments
