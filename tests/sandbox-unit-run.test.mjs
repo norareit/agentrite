@@ -3036,8 +3036,8 @@ for (const [change, stage] of [
       );
       assert.ok(
         result.stderr.includes(
-          'Move aside first any ignored file or directory of yours that either merge would overwrite or remove, ' +
-            'whatever its path.',
+          'Move aside first any ignored file or directory of yours that either merge would overwrite or remove,\n' +
+            'whatever its path.\n',
         ),
         result.stderr,
       );
