@@ -34,5 +34,10 @@ line references in `CONTRACTS.md`.
   the impact trial the human selected. The status is `draft`
 - 2026-12-17T18:49:06Z [human] approved the record. The status is `approved`
 - 2026-12-17T18:49:25Z [OpenCode, openai/gpt-6.3-astra] as the implementer, began the work. The status is `in-progress`
+- 2026-12-17T18:51:58Z [OpenCode, openai/gpt-6.3-astra] as the implementer, in `15a5e6a6`, added the two passages to
+  `roles/implementer.md` and updated the three line references in `CONTRACTS.md`. Compared the role with `master` plus
+  the two passages from `agentrite-evals` at `c8a3ba9`: the text matched after normalising whitespace. `wc -w` rose from
+  1354 to 1482, including two bullet markers. At `15a5e6a6`, `npm test` passed 3457, failed 0 and skipped 4.
+  `npm run check-changes` passed. The status stays `in-progress`
 
 ## Amendments
