@@ -81,5 +81,12 @@ does not count as the final run. The reviewer still runs the full suites indepen
   `.reviews/0189-the-full-suites-before-handover/review-2026-12-17T000734Z-openai-gpt-6.2-sol.md`. `npm test` reported
   3411 passed, 41 skipped and no failures; `npm run check-changes` passed. Did not verify behavior covered only by the
   skipped tests.
+- 2026-12-17T00:07:54Z [Claude Code, anthropic/claude-fable-5-2] as the reviewer, reviewed the unit at
+  `408a7bf3ee1a88f1fc045d85b6cb440505f36a2f` for merging as a delta review from
+  `24544afe16cc538521f2bfacd7ce2ef689c36061`. Returned no findings, and saw `C1` of the merged review settled by the
+  decision on its proposed decline. The findings are in
+  `.reviews/0189-the-full-suites-before-handover/review-2026-12-17T000749Z-anthropic-claude-fable-5-2.md`. The full
+  suite reported 3452 tests, 3411 passed, 41 skipped and 0 failed, and the change check passed. Could not verify where
+  the decision on `C1` came from, nor that the implementer ran `npm test` on `83477b38`
 
 ## Amendments
