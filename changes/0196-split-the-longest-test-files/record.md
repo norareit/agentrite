@@ -40,10 +40,15 @@ In a trial that divided the tests of these files mechanically over 5, 5, 4, 3 an
 ## How it is checked
 
 * The names of the tests that run before and after are compared, and are the same
-* The files split from `tests/sandbox-project-dockerfile.test.mjs` are run together ten times on a host with Docker, and
-  no test fails
-* The full suite passes, and its time before and after on the same host is recorded here. The aim is about 30 seconds on
-  the host above. A host with fewer cores gains less, since the split does not lessen the work
+* The full suite passes, and its time before and after is recorded here, on each host it was run on
+* On a host with Docker, the files split from `tests/sandbox-project-dockerfile.test.mjs` are run together ten times,
+  and no test fails, and the full suite runs with its tests of Docker. The sandbox has no Docker and skips those tests,
+  so a unit run in the sandbox leaves this check to the host
+
+What the split gains depends on the cores. In the trial, on the host above, the suite went from 90 to 27 seconds. Under
+the sandbox's default limit of 6 CPUs and without Docker, imitated on that host, it went from 102 to 70 seconds, and the
+CPU limit, not the longest file, set the time. The split does not lessen the work. `SANDBOX_CPUS` raises the limit for a
+run.
 
 ## Decisions
 
@@ -58,4 +63,7 @@ In a trial that divided the tests of these files mechanically over 5, 5, 4, 3 an
 
 - 2026-12-17T21:33:04Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, drafted the task from a measurement of
   the suite and a trial of the split, which the human asked to have written down. The status is `draft`
+- 2026-12-17T21:38:10Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, moved the checks that need Docker to
+  the host and added the times measured under the limits of the sandbox, after the human asked how the unit fares there.
+  The status is `draft`
 
