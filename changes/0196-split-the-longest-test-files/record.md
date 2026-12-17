@@ -1,0 +1,61 @@
+---
+kind: task
+status: draft
+timestamp: 2026-12-17T21:33:03Z
+---
+
+# 0196 Split the longest test files
+
+Split the five test files that take longest, so that `npm test` takes less time. Node runs the files of the suite in
+parallel and the tests of a file one after another, so the suite takes as long as its longest file. At 9.6.0, on a host
+of 16 cores and 32 threads with Docker, it took 90 seconds and kept about four threads busy:
+
+| File | Seconds |
+|---|---|
+| `tests/agentrite-orchestrate.test.mjs` | 90 |
+| `tests/sandbox-wrapper.test.mjs` | 79 |
+| `tests/sandbox-unit-run.test.mjs` | 56 |
+| `tests/sandbox-project-dockerfile.test.mjs` | 42 |
+| `tests/sandbox-variant.test.mjs` | 27 |
+
+In a trial that divided the tests of these files mechanically over 5, 5, 4, 3 and 3 files, the suite took 27 seconds.
+
+## What will be true
+
+* The tests of each of the five files are divided over several files by subject, along the sections the file has. Each
+  file is named for its subject and begins with the name of the file it was split from, as
+  `tests/agentrite-orchestrate-resume.test.mjs`
+* The suite holds the same tests as before, by name and number, with the same assertions. No test is removed, skipped or
+  shortened
+* What several of the new files need is in a module they share and is not copied into each
+* The test of the heartbeat that moves on, the test of the step ended by SIGKILL after 10 seconds, and the pair of tests
+  of a step that ignores SIGTERM in a run whose directory is replaced by a link are in three different files. Together
+  they wait about 44 seconds
+* The images that the tests of a project's `sandbox/Dockerfile` build carry a label whose value is the test process's
+  own, and a test prunes only the unnamed images with that value
+* The places outside `changes/` that name one of the five files name the file that now holds what they refer to:
+  `CONTRACTS.md`, `CONTRIBUTING.md`, `tests/contracts.test.mjs`, and the comments in `tests/known-terminal.test.mjs` and
+  `tests/sandbox-wrapper.test.mjs`
+
+## How it is checked
+
+* The names of the tests that run before and after are compared, and are the same
+* The files split from `tests/sandbox-project-dockerfile.test.mjs` are run together ten times on a host with Docker, and
+  no test fails
+* The full suite passes, and its time before and after on the same host is recorded here. The aim is about 30 seconds on
+  the host above. A host with fewer cores gains less, since the split does not lessen the work
+
+## Decisions
+
+* The label comes with the split because the tests now prune every unnamed image with one label they all share. In the
+  trial, one test of a project's `sandbox/Dockerfile` failed once, and passed in three runs of those files alone. That
+  one file pruned an image another was using is the likely cause and is not confirmed
+* The waits of 10 seconds stay as they are. Making them shorter in a test would take a setting in the kit that only the
+  tests use
+* The code of the kit does not change
+
+## Log
+
+- 2026-12-17T21:33:04Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, drafted the task from a measurement of
+  the suite and a trial of the split, which the human asked to have written down. The status is `draft`
+
