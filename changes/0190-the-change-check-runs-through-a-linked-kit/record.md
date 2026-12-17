@@ -39,5 +39,9 @@ timestamp: 2026-12-16T23:39:37Z
   output and exit status they gave without it. `npm run check-changes` and `node scripts/check-changes.mjs` exited 0,
   with no link on `node_modules/agentrite`. `npm run check-changes` runs the installed release, 9.5.1, which does not
   hold the fix
+- 2026-12-17T00:18:09Z [OpenCode, openai/gpt-6.2-sol] as the reviewer, reviewed the unit at
+  `7dd27971c27d319b9ceba6c58fb334a81fd926a4` for merging as a full review. Returned no findings. The review is in
+  `.reviews/0190-the-change-check-runs-through-a-linked-kit/review-2026-12-17T001809Z-openai-gpt-6.2-sol.md`. Could not
+  run the Docker-dependent tests; two Junie prerelease tests were also skipped.
 
 ## Amendments
