@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import {
@@ -11,7 +11,7 @@ import {
   statusFrom,
   untickedTaskCount,
 } from '../scripts/check-changes.mjs';
-import { installKit, kitSettingsText } from './installed-kit.mjs';
+import { copyKitInstructions, copySharedModules, installKit, kitSettingsText } from './installed-kit.mjs';
 import { temporaryDirectory } from './temporary-directory.mjs';
 
 test('findFrozenViolations reports a changed frozen spec', () => {
@@ -591,3 +591,78 @@ test('statusFrom still refuses a status of more than one word, as before', () =>
     message: 'changes/0001-a/record.md is missing a status field',
   });
 });
+
+/** A copy of the working tree's kit in a directory of its own, removed when the test ends. */
+function copyOfKit(testContext) {
+  const kit = temporaryDirectory(testContext, 'check-changes-kit-');
+  cpSync(join(import.meta.dirname, '..', 'scripts'), join(kit, 'scripts'), { recursive: true });
+  copySharedModules(kit);
+  copyKitInstructions(kit);
+  return kit;
+}
+
+// The ways a project reaches the kit through a symbolic link, by the name of what is the link. Each puts `kit` at
+// `node_modules/agentrite` of the project.
+const linkedLayouts = {
+  // As a git worktree that shares the main checkout's `node_modules`.
+  node_modules(testContext, repository, kit) {
+    const shared = temporaryDirectory(testContext, 'check-changes-modules-');
+    cpSync(kit, join(shared, 'agentrite'), { recursive: true });
+    symlinkSync(shared, join(repository, 'node_modules'), 'dir');
+  },
+  // As `npm link` makes it.
+  agentrite(testContext, repository, kit) {
+    mkdirSync(join(repository, 'node_modules'));
+    symlinkSync(kit, join(repository, 'node_modules', 'agentrite'), 'dir');
+  },
+};
+
+function repositoryWithLinkedKit(testContext, layout) {
+  const repository = repositoryWithFrozenUnit(testContext);
+  rmSync(join(repository, 'node_modules'), { recursive: true });
+  linkedLayouts[layout](testContext, repository, copyOfKit(testContext));
+  return repository;
+}
+
+/** Runs the check as `npm run check-changes` does, by the path that leads through the link. */
+function runLinkedChecker(repository, ...args) {
+  const script = join('node_modules', 'agentrite', 'scripts', 'check-changes.mjs');
+  return spawnSync(process.execPath, [script, ...args], { cwd: repository, encoding: 'utf8' });
+}
+
+// Unit 0190, R1 and R2.
+for (const layout of Object.keys(linkedLayouts)) {
+  test(`check-changes rejects a changed frozen spec where ${layout} is a symbolic link`, (testContext) => {
+    const repository = repositoryWithLinkedKit(testContext, layout);
+    changeFrozenSpec(repository);
+
+    const result = runLinkedChecker(repository);
+
+    assert.equal(result.status, 1, result.stderr);
+    assert.match(result.stderr, /^- 0001-example: spec\.md$/m);
+  });
+
+  test(`check-changes passes a branch with no fault where ${layout} is a symbolic link`, (testContext) => {
+    const repository = repositoryWithLinkedKit(testContext, layout);
+    git(repository, 'checkout', '-b', 'change');
+    writeFileSync(join(repository, 'notes.md'), 'a note\n');
+    git(repository, 'add', '.');
+    git(repository, 'commit', '-m', 'add a note');
+
+    const result = runLinkedChecker(repository);
+
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(result.stderr, '');
+  });
+
+  test(`check-changes given two arguments prints its usage where ${layout} is a symbolic link`, (testContext) => {
+    const repository = repositoryWithLinkedKit(testContext, layout);
+
+    const result = runLinkedChecker(repository, repository, repository);
+
+    assert.equal(result.status, 2);
+    assert.equal(result.stdout, '');
+    assert.match(result.stderr, /takes one argument, the repository root/);
+    assert.match(result.stderr, /^usage: node check-changes\.mjs \[<repository root>\]$/m);
+  });
+}

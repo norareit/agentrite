@@ -54,13 +54,13 @@ nothing. The tests of a branch with no fault pass before and after.
 
 ## Tasks
 
-- [ ] In `tests/check-changes.test.mjs`, add a helper that makes a copy of the kit in a new directory from
+- [x] In `tests/check-changes.test.mjs`, add a helper that makes a copy of the kit in a new directory from
   `temporaryDirectory`: the working tree's `scripts/` copied whole with `cpSync`, `copySharedModules` and
   `copyKitInstructions` of `tests/installed-kit.mjs`. Add a helper that takes `repositoryWithFrozenUnit`, removes its
   `node_modules`, and lays out the kit in one of the two layouts of the approach, given by name, as `'node_modules'` and
   `'agentrite'`. Add a helper that runs `node node_modules/agentrite/scripts/check-changes.mjs` with the given
   arguments, with the project as `cwd` and by that relative path, by `spawnSync(process.execPath, ...)` (R2)
-- [ ] For each of the two layouts, add three tests, each with the layout in its name: a branch that changes the
+- [x] For each of the two layouts, add three tests, each with the layout in its name: a branch that changes the
   `spec.md` of the implemented unit, by `changeFrozenSpec`, makes the check exit 1 and print `- 0001-example: spec.md`
   on a line of stderr; a branch that adds `notes.md` and touches no unit makes it exit 0 with empty stderr; two
   arguments, the project twice, make it exit 2, print `takes one argument, the repository root` and the line
@@ -94,7 +94,7 @@ nothing. The tests of a branch with no fault pass before and after.
 
 ## Commit Points
 
-- [ ] `bugfix-0190 Test the change check through a linked kit`: the first two tasks, at which the tests of a fault and
+- [x] `bugfix-0190 Test the change check through a linked kit`: the first two tasks, at which the tests of a fault and
   of two arguments fail
 - [ ] `bugfix-0190 Tell the entry point of the change check through links`: the third task
 - [ ] `bugfix-0190 Have the scripts tell their entry point by the shared check`: the fourth task, a change of how the

@@ -1,6 +1,6 @@
 ---
 kind: bug
-status: approved
+status: in-progress
 timestamp: 2026-12-16T23:39:37Z
 ---
 
@@ -26,5 +26,7 @@ timestamp: 2026-12-16T23:39:37Z
   `10a986f7`: the change check and the five scripts of R3 tell their entry point by `isEntryPoint` of
   `container/entry-point.mjs`, with regression tests for a linked `node_modules` and a linked `node_modules/agentrite`
   committed first
+- 2026-12-17T00:11:41Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, began the work. The status is
+  `in-progress`
 
 ## Amendments
