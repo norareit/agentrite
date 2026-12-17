@@ -77,4 +77,8 @@ measured. Task 0197 raised it to 15, and the times under 15 were not measured.
   the human decided: recorded why it stays a task, added `container/sandbox.sh` to the places that name the files, dated
   the times under 6 CPUs to the limit of then, which task 0197 raised to 15, and called the longest file a lower bound
   of the suite's time. The status is `draft`
+- 2026-12-17T21:53:03Z [OpenCode, openai/gpt-6.3-astra] as the spec-reviewer, reviewed `record.md` at `5b828697` as a
+  delta from `24744e42`. No findings. Saved the review in
+  `.reviews/0196-split-the-longest-test-files/spec-review-2026-12-17T215251Z-openai-gpt-6.3-astra.md`. Could not
+  independently verify which historical timing runs were made.
 
