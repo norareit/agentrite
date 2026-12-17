@@ -1,6 +1,6 @@
 ---
 kind: bug
-status: approved
+status: in-progress
 timestamp: 2026-12-17T00:34:22Z
 ---
 
@@ -44,5 +44,14 @@ timestamp: 2026-12-17T00:34:22Z
   to the git that the tests of `tests/sandbox-commit-msg.test.mjs` run in a container of their own, which test the hooks
   of the sandbox: the process those tests start is `docker`. The `git ls-files` that a test runs in this repository,
   which no test made, is given `safe.directory` by the test. The status stays `approved`
+- 2026-12-17T11:02:03Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, built the unit. Before any change,
+  `env -u GIT_CONFIG_COUNT node --test tests/agentrite-orchestrate-group.test.mjs` gave 46 pass and 2 fail. At
+  `621f5f1c` the two new tests of `tests/git-environment.test.mjs` fail in the sandbox, and the new test of
+  `tests/sandbox-git-environment.test.mjs` fails there and with `env -u GIT_CONFIG_COUNT`. At `ce4a67c9`: `npm test`
+  3420 pass, 0 fail, 41 skipped; `env -u GIT_CONFIG_COUNT npm test` 3420 pass, 0 fail;
+  `GIT_TEST_ASSUME_DIFFERENT_OWNER=1 node --test tests/repository-own-files.test.mjs` 10 pass, 0 fail;
+  `git rev-parse --git-path hooks` prints `/usr/local/lib/agentrite/hooks`; nothing under `container`, `scripts` or
+  `templates` changed. The two tests of R1 failed on the host before the fix and are not run on the host by this run.
+  The status is `in-progress`
 
 ## Amendments

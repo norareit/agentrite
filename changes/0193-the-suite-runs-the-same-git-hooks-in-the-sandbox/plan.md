@@ -51,53 +51,53 @@ Nothing under `container/`, `scripts/` or `templates/` changes.
 
 ## Tasks
 
-- [ ] See the two tests of R1 fail before any change: run
+- [x] See the two tests of R1 fail before any change: run
   `env -u GIT_CONFIG_COUNT node --test tests/agentrite-orchestrate-group.test.mjs` in the sandbox, which gives git the
   configuration it has on the host. 46 pass and 2 fail. Log the result in `record.md` (R1, R4)
-- [ ] In `tests/git-environment.test.mjs`, add a test that makes a repository in a `temporaryDirectory`, writes an
+- [x] In `tests/git-environment.test.mjs`, add a test that makes a repository in a `temporaryDirectory`, writes an
   executable `pre-commit` hook to its `.git/hooks` that prints a line on standard error and exits 1, and runs
   `git commit --allow-empty` there with no `env` option, its identity given by `-c`. It asserts that the commit fails
   and that standard error holds the line of the hook (R2, R4)
-- [ ] In the same file, add a test that runs `git config --show-scope --list` in such a repository with no `env` option,
+- [x] In the same file, add a test that runs `git config --show-scope --list` in such a repository with no `env` option,
   and asserts that no line of the scope `command` sets `safe.directory` or `core.hookspath` (R2)
-- [ ] In `tests/sandbox-git-environment.test.mjs`, extract the making of the environment into a function, and add a test
+- [x] In `tests/sandbox-git-environment.test.mjs`, extract the making of the environment into a function, and add a test
   that runs `git-environment.test.mjs` by `assertTestFilesPass` with it, so that the two tests above are judged under
   the sandbox's configuration on the host too (R2, R4)
-- [ ] See the two new tests of `tests/git-environment.test.mjs` fail in the sandbox, and the new test of
+- [x] See the two new tests of `tests/git-environment.test.mjs` fail in the sandbox, and the new test of
   `tests/sandbox-git-environment.test.mjs` fail also when started with `env -u GIT_CONFIG_COUNT`, as on the host. Log
   the result in `record.md` (R4)
-- [ ] Add `tests/own-git-environment.mjs`, which deletes from `process.env` each name that
+- [x] Add `tests/own-git-environment.mjs`, which deletes from `process.env` each name that
   `withoutGitEnvironmentConfiguration(process.env)` leaves out, and import it in `tests/temporary-directory.mjs`. Its
   comment says that the tests' git runs the hooks of the test's repository in the sandbox as on the host. The comment at
   the import says that every repository of a test is in a directory of this module (R2)
-- [ ] In `tests/repository-own-files.test.mjs`, start the `git ls-files` of `copyOfRepository` with
+- [x] In `tests/repository-own-files.test.mjs`, start the `git ls-files` of `copyOfRepository` with
   `-c safe.directory=*`, with a comment that this repository may be shown as another user's in the sandbox, where the
   suite leaves out the setting that admits it (R2)
-- [ ] In `tests/agentrite-orchestrate-group.test.mjs`, start git in the `git` helper of `inRepository` with
+- [x] In `tests/agentrite-orchestrate-group.test.mjs`, start git in the `git` helper of `inRepository` with
   `-c core.hooksPath=/dev/null` before its arguments, with a comment that the project holds no checker for the hooks
   that `refresh` installs (R1)
-- [ ] In "The kit's own tests" of `CONTRIBUTING.md`, add a bullet: the git processes that the tests start take none of
+- [x] In "The kit's own tests" of `CONTRIBUTING.md`, add a bullet: the git processes that the tests start take none of
   the git configuration that the sandbox sets in the environment, so a test's repository runs its own hooks in the
   sandbox as on the host, and a test that commits after `init` or `refresh` gives the project what its hooks need or
   commits without them (R2)
-- [ ] Check that the unit's branch changes nothing under `container/`, `scripts/` and `templates/`, and that
+- [x] Check that the unit's branch changes nothing under `container/`, `scripts/` and `templates/`, and that
   `git rev-parse --git-path hooks` at `/work` in the sandbox, outside the suite, still prints
   `/usr/local/lib/agentrite/hooks` (R3)
 
 ## Verification
 
-- [ ] `npm test` in the sandbox: no test fails
-- [ ] `env -u GIT_CONFIG_COUNT npm test` in the sandbox, for the host: no test fails
-- [ ] `GIT_TEST_ASSUME_DIFFERENT_OWNER=1 node --test tests/repository-own-files.test.mjs` in the sandbox: no test fails
-- [ ] `git diff --stat origin/master...HEAD -- container scripts templates` prints nothing
-- [ ] `npm run check-changes` passes
+- [x] `npm test` in the sandbox: no test fails
+- [x] `env -u GIT_CONFIG_COUNT npm test` in the sandbox, for the host: no test fails
+- [x] `GIT_TEST_ASSUME_DIFFERENT_OWNER=1 node --test tests/repository-own-files.test.mjs` in the sandbox: no test fails
+- [x] `git diff --stat origin/master...HEAD -- container scripts templates` prints nothing
+- [x] `npm run check-changes` passes
 
 `npm test` on the host itself, where the tests that need Docker run too, is the human's to run after the run. The
 implementer names it as such in its final response.
 
 ## Commit Points
 
-- [ ] The new tests in `tests/git-environment.test.mjs` and `tests/sandbox-git-environment.test.mjs`. In the sandbox
+- [x] The new tests in `tests/git-environment.test.mjs` and `tests/sandbox-git-environment.test.mjs`. In the sandbox
   only these fail, and on the host the new one of `tests/sandbox-git-environment.test.mjs` with the two of R1, which
   fail there already
-- [ ] The changes of the suite that make them pass, with the two tests of R1, and `CONTRIBUTING.md`
+- [x] The changes of the suite that make them pass, with the two tests of R1, and `CONTRIBUTING.md`
