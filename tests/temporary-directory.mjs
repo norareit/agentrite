@@ -1,6 +1,9 @@
 import { mkdtempSync, realpathSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+// Every repository of a test is in a directory of this module, so importing it here puts the whole suite's git on its
+// own environment, also for a file run alone.
+import './own-git-environment.mjs';
 
 // The names that make a temporary directory. The test of this helper fails for every other file of the suite that
 // holds one, so they are written here and nowhere else.

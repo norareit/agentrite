@@ -596,7 +596,11 @@ const OPENING = `!!!! agentrite warning ${'!'.repeat(80 - '!!!! agentrite warnin
 function inRepository(testContext) {
   const control = groupProject(testContext);
   const git = (...args) => {
-    const result = spawnSync('git', args, { cwd: control.base, encoding: 'utf-8' });
+    // The project holds no checker for the hooks that `refresh` installs, and no hook matters to these tests.
+    const result = spawnSync('git', ['-c', 'core.hooksPath=/dev/null', ...args], {
+      cwd: control.base,
+      encoding: 'utf-8',
+    });
     assert.equal(result.status, 0, result.stderr);
     return result.stdout;
   };

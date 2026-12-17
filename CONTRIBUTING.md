@@ -317,6 +317,10 @@ npm test
   "The kit's own copy of the kit" says, fail, naming `npm ci`, when `node_modules/agentrite` is missing. The test of the
   wrapping of Markdown, `tests/agentrite-wrap-judge.test.mjs`, imports `markdown-it`, a devDependency that the package
   does not ship, so it needs `npm ci` too. The other tests need no install
+* The git processes that the tests start take none of the git configuration that the sandbox sets in the environment, so
+  a
+  test's repository runs its own hooks in the sandbox as on the host. A test that commits after `init` or `refresh`
+  gives the project what its hooks need, or commits without them
 
 A host other than Linux skips some of the tests. Each is skipped for what it needs and the host lacks:
 

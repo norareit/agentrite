@@ -45,7 +45,10 @@ function installedRelease() {
 // A directory with the files git tracks here, and the release linked where the project installs it.
 function copyOfRepository(testContext, release) {
   const copy = temporaryDirectory(testContext, 'repository-own-files-');
-  const tracked = execFileSync('git', ['ls-files', '-z'], { cwd: root, encoding: 'utf-8' }).split('\0');
+  // This repository may be shown as another user's in the sandbox, where the suite leaves out the setting that admits
+  // it.
+  const listing = execFileSync('git', ['-c', 'safe.directory=*', 'ls-files', '-z'], { cwd: root, encoding: 'utf-8' });
+  const tracked = listing.split('\0');
   const files = tracked.filter((path) => path !== '' && existsSync(join(root, path)));
   for (const path of files) {
     mkdirSync(dirname(join(copy, path)), { recursive: true });
