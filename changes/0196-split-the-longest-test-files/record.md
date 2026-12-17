@@ -82,4 +82,7 @@ measured. Task 0197 raised it to 15, and the times under 15 were not measured.
   `.reviews/0196-split-the-longest-test-files/spec-review-2026-12-17T215251Z-openai-gpt-6.3-astra.md`. Could not
   independently verify which historical timing runs were made.
 - 2026-12-17T22:16:23Z [human] approved the record. The status is `approved`
+- 2026-12-17T23:58:04Z [Claude Code, anthropic/claude-opus-5-5] as the planner, wrote the plan against `f6e3b353`: the
+  five files split by section into 32 files with a shared module each, the label of the stand-in valued with the test
+  process first, and the times of the sections measured here, without Docker. The status is `approved`
 
