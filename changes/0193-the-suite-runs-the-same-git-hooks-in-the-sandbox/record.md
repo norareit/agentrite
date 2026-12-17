@@ -1,6 +1,6 @@
 ---
 kind: bug
-status: in-progress
+status: implemented
 timestamp: 2026-12-17T00:34:22Z
 ---
 
@@ -67,5 +67,7 @@ timestamp: 2026-12-17T00:34:22Z
   `.reviews/0193-the-suite-runs-the-same-git-hooks-in-the-sandbox/merged-2026-12-17T110611Z-anthropic-claude-sonnet-5-5.md`,
   of the source reviews `review-2026-12-17T110530Z-openai-gpt-6.3-astra.md` and
   `review-2026-12-17T110544Z-openai-gpt-6.2-sol.md`
+- 2026-12-17T12:52:34Z [human] set the unit to implemented, on the review at `1058727724e37e961f8820746b91c9845336e11f`.
+  The status is `implemented`
 
 ## Amendments
