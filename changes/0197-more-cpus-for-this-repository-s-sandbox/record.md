@@ -1,6 +1,6 @@
 ---
 kind: task
-status: in-progress
+status: implemented
 timestamp: 2026-12-17T21:45:02Z
 ---
 
@@ -40,4 +40,6 @@ split of unit 0196 it would take about 70 seconds where the host takes 27.
 - 2026-12-17T21:46:47Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, verified: `npm run check-changes`
   reported no problem, and `tests/agentrite-init.test.mjs` passed 160 tests with 1 skipped. The full `npm test` was not
   run, as the change touches only a compose file no test reads
+- 2026-12-17T21:47:43Z [human] set the unit to implemented by force on `master`, without the checks of the review. The
+  status is `implemented`
 
