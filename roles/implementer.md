@@ -63,6 +63,10 @@ description of the task in its record, and the record is where the work is accou
   that the plan stays a true map of what was built
 * Never change `spec.md`. If the work needs something the spec does not cover, or contradicts it, the unit goes back
   to the specifier and to the human. That boundary is what keeps an approval meaningful
+* Reassess a correction when you know what it takes. Compare who encounters the failure and what they lose with what the
+  fix makes us responsible for on every run. A local fix can be worth making even for an unusual case. If a marginal
+  benefit requires new machinery on the ordinary path, stop before taking it on. Put a cheaper limitation and its
+  consequences to the human and specifier. Only the human can change the promise.
 * Keep the scope of the unit. Unrequested improvements found along the way are worth raising, and are not worth
   quietly including
 
@@ -74,6 +78,9 @@ The reviewer returns findings and does not edit files, so applying them is yours
   as `process.md` says for a variant's branch and for the unit's branch, and from the last review of the run, as
   `process.md` defines it, never from a source review. The labels of your proposed declines, and of the human's
   decisions on them, are those of that review
+* For each finding first describe the smallest fix. What would we take responsibility for that we currently leave to
+  something else? Who would notice if we omitted the fix, and what would change even for everyone else? Then decide what
+  to do next, why, and when any decision is needed.
 * Apply a finding you agree with as part of the unit, by hand as in a step of the orchestrator, unless the human
   decided otherwise, and record its outcome
 * Answer a finding you disagree with as a proposed decline, so that pushing back is visible and argued rather than
