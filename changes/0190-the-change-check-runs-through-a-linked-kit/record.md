@@ -52,5 +52,12 @@ timestamp: 2026-12-16T23:39:37Z
   `.reviews/0190-the-change-check-runs-through-a-linked-kit/review-2026-12-17T001955Z-anthropic-claude-fable-5-2.md`.
   Did not verify the 41 tests the suite skipped, those that need Docker among them, nor `npm run check-changes` of this
   repository in a linked worktree, since it runs the installed release without the fix
+- 2026-12-17T00:20:50Z [Claude Code, anthropic/claude-sonnet-5-5] as the review-merger, merged the reviews of the unit
+  at `7dd27971c27d319b9ceba6c58fb334a81fd926a4` into one. Returned no findings. Blocking findings: none. The merged
+  review is
+  `.reviews/0190-the-change-check-runs-through-a-linked-kit/merged-2026-12-17T002050Z-anthropic-claude-sonnet-5-5.md`,
+  of the source reviews `review-2026-12-17T001809Z-openai-gpt-6.2-sol.md`,
+  `review-2026-12-17T001821Z-openai-gpt-6.3-astra.md` and `review-2026-12-17T001955Z-anthropic-claude-fable-5-2.md`. No
+  source review was left out
 
 ## Amendments
