@@ -17,9 +17,17 @@ const ENTRIES = ['GIT_CONFIG_COUNT', 'GIT_CONFIG_KEY_0', 'GIT_CONFIG_VALUE_0', '
 // The compose file takes the hooks directory from the wrapper, which names this one in a project with the process.
 const HOOKS_WITH_PROCESS = '/usr/local/lib/agentrite/hooks';
 
-test("the tests that start init and refresh pass with the sandbox's git environment configuration", () => {
+function environmentOfTheSandbox() {
   const environment = { ...process.env };
   for (const key of ENTRIES) environment[key] = environmentEntry(key);
   environment.GIT_CONFIG_VALUE_1 = HOOKS_WITH_PROCESS;
-  assertTestFilesPass(FILES, environment);
+  return environment;
+}
+
+test("the tests that start init and refresh pass with the sandbox's git environment configuration", () => {
+  assertTestFilesPass(FILES, environmentOfTheSandbox());
+});
+
+test("the tests of a git process of a test pass with the sandbox's git environment configuration", () => {
+  assertTestFilesPass([join(import.meta.dirname, 'git-environment.test.mjs')], environmentOfTheSandbox());
 });
