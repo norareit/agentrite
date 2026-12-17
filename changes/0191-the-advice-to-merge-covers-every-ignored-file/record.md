@@ -26,5 +26,15 @@ is missing or names `--ff-only`.
 - 2026-12-16T23:39:54Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, on `master`, drafted the task on the
   request of the human to take up `C15` and `C18`, which 0186 left open. The status is `draft`
 - 2026-12-16T23:51:31Z [human] approved the record. The status is `approved`
+- 2026-12-17T12:55:16Z [Claude Code, anthropic/claude-opus-5-5] as the planner, found that the task needs no plan: it is
+  the last line of the advice in the first branch of `say_not_forwarded`, in `container/unit-clone.sh`, and two
+  assertions in `tests/sandbox-unit-run.test.mjs`, and the record describes them in full. In a scratch repository,
+  `git merge --ff-only` and a true merge each removed an ignored directory `cache/` where the commits add a file
+  `cache`, and an ignored file `cache` where they add `cache/output`, as the record says. The assertion of the warning
+  is in the test of a checked-out branch with a staged or an unstaged change, is changed and committed before the line
+  it covers, and fails there. The assertion of the line after the condition is in the test of a diverged checked-out
+  branch with a change. It passes on the tree as it is, so it is shown to fail with that line removed and with
+  `--ff-only` in it. `SANDBOX.md` does not quote the warning, and "Getting the work back" there already says overwrite
+  or remove, so no document changes
 
 ## Amendments
