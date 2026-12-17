@@ -67,5 +67,8 @@ does not count as the final run. The reviewer still runs the full suites indepen
 - 2026-12-16T23:54:45Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, on `83477b38`, `npm test` reported
   3452 tests, 3411 passed, 41 skipped and 0 failed, and `npm run check-changes` passed. Since the review of `24544afe`
   only the unit's `record.md` changed
+- 2026-12-17T00:02:51Z [human] decided the proposed decline of `C1`: declined. The standards state the run on the final
+  tree for work in no role, which reads no role file, and "Finishing" of `roles/implementer.md` keeps that run together
+  with its log entry
 
 ## Amendments
