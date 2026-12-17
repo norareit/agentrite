@@ -1,6 +1,6 @@
 ---
 kind: task
-status: approved
+status: in-progress
 timestamp: 2026-12-17T21:45:02Z
 ---
 
@@ -32,4 +32,12 @@ split of unit 0196 it would take about 70 seconds where the host takes 27.
 - 2026-12-17T21:45:02Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, drafted the task after the human chose
   to raise the limit in this repository's compose file and not in their environment. The status is `draft`
 - 2026-12-17T21:45:36Z [human] approved the record. The status is `approved`
+- 2026-12-17T21:46:23Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, began the work on `master` at the
+  human's request. The status is `in-progress`
+- 2026-12-17T21:46:23Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, set `cpus` in
+  `sandbox/compose.project.yml` to `${SANDBOX_CPUS:-15}` with the comment on smaller hosts. The template keeps 6.
+  `npm run check-changes` result is logged below
+- 2026-12-17T21:46:47Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, verified: `npm run check-changes`
+  reported no problem, and `tests/agentrite-init.test.mjs` passed 160 tests with 1 skipped. The full `npm test` was not
+  run, as the change touches only a compose file no test reads
 

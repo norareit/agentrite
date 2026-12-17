@@ -18,9 +18,10 @@ services:
   sandbox:
     image: ${SANDBOX_PROJECT_NAME:-ritenoar-agentrite-sandbox}
 
-    # Leave the host usable. Overridable from the environment for a heavier run.
+    # Leave the host usable. Overridable from the environment for a heavier run. A host of
+    # fewer than 15 CPUs sets SANDBOX_CPUS to at most its own count, as Docker refuses more.
     mem_limit: ${SANDBOX_MEM_LIMIT:-8g}
-    cpus: ${SANDBOX_CPUS:-6}
+    cpus: ${SANDBOX_CPUS:-15}
 
     environment:
       # Reachable hosts, over HTTPS on port 443 only, besides those the kit admits
