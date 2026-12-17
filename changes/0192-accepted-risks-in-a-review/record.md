@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: draft
+status: approved
 timestamp: 2026-12-16T23:44:31Z
 ---
 
@@ -35,5 +35,6 @@ timestamp: 2026-12-16T23:44:31Z
   at `10a986f7814d17c09f8f490953e87d58f18ddf26` as a delta review from `1f5b8e8cc3c87520a1eb689446a1d2147c26fa30`. No
   findings. The review is in
   `.reviews/0192-accepted-risks-in-a-review/spec-review-2026-12-17T001256Z-anthropic-claude-opus-5-5.md`
+- 2026-12-17T00:11:02Z [human] approved the spec. The status is `approved`
 
 ## Amendments
