@@ -129,7 +129,7 @@ export const resumeLine = (skipPermissions) =>
   `npx agentrite orchestrate 0029-x --resume${skipPermissions ? ' --skip-permissions' : ''}`;
 
 export const USAGE_FORM =
-  'usage: agentrite orchestrate <unit> [--definition <file>] [--resume [--prompt <text>]] ' +
+  'usage: agentrite orchestrate <unit> [--definition <file>] [--resume [--stale] [--prompt <text>]] ' +
   '[--role <name>=<harness>/<model>[,<effort>]] [--rounds <name>=<count>] [--skip-permissions] [--follow]';
 
 // What Claude Code prints for a final response in a turn in which it refused the calls of `denials`, which its result
@@ -349,7 +349,16 @@ export function writeRecord(stateHome, runPath, definitionText, stateText) {
   );
 }
 
-export function resumeRefused(testContext, prepare, args, message, branch = TRY_BRANCH) {
+// Makes the run the command wrote at `run` a stale one, as a crash leaves it: no end and no group, with the keys of
+// `changes` replaced, its record of that, and the heartbeat the run wrote.
+export function turnStale(context, run, changes = {}) {
+  const state = { ...stateOf(context, run), ended: null, group: null, ...changes };
+  const text = `${JSON.stringify(state, null, 2)}\n`;
+  context.write(`${run.directory}/state.json`, text);
+  writeRecord(context.state, join(context.base, run.directory), context.read(`${run.directory}/definition.json`), text);
+}
+
+export function resumeRefused(testContext, prepare, args, message, branch = TRY_BRANCH, minutes = 1) {
   const context = project(testContext);
   onBranch(context.base, branch);
   prepare(context);
@@ -357,7 +366,7 @@ export function resumeRefused(testContext, prepare, args, message, branch = TRY_
     existsSync(join(context.base, '.orchestrator')) ? snapshot(context.base, '.orchestrator') : null;
   const before = orchestrator();
 
-  const result = resume(context, 1, ...args);
+  const result = resume(context, minutes, ...args);
 
   assert.equal(result.status, 1, `${message}: ${result.stdout}${result.stderr}`);
   assert.equal(result.stdout, '');

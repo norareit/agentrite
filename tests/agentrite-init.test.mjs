@@ -269,7 +269,7 @@ test('parseArgs gives the usage of every command for no command and for one that
     '       agentrite complete <unit> [--force]\n' +
     '       agentrite run <role> <harness> <unit> [--prompt <text>] [--model <id>] [--effort <level>]\n' +
     '                     [--headless] [--skip-permissions] [-- <harness arguments...>]\n' +
-    '       agentrite orchestrate <unit> [--definition <file>] [--resume [--prompt <text>]] ' +
+    '       agentrite orchestrate <unit> [--definition <file>] [--resume [--stale] [--prompt <text>]] ' +
     '[--role <name>=<harness>/<model>[,<effort>]] [--rounds <name>=<count>] [--skip-permissions] [--follow]\n' +
     '       agentrite runs [<number>] [--limit <count>] [--json]';
   assert.throws(() => parseArgs([]), { message: usage });

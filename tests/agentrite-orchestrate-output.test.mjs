@@ -624,6 +624,7 @@ const PARSED = {
   skipPermissions: false,
   follow: false,
   resume: false,
+  stale: false,
   prompt: undefined,
   overrides: {},
   rounds: {},
@@ -677,6 +678,40 @@ test('parseOrchestrateArgs takes --resume and --prompt <text>, at any place, and
     follow: true,
     resume: true,
   });
+});
+
+// Unit 0199, R1, R9
+test('parseOrchestrateArgs takes --stale with --resume alone, and orchestrateUsage says what it does', () => {
+  assert.deepEqual(parseOrchestrateArgs(['0029', '--resume', '--stale']), {
+    unit: '0029',
+    ...PARSED,
+    resume: true,
+    stale: true,
+  });
+  assert.deepEqual(parseOrchestrateArgs(['--stale', '0029', '--prompt=Go.', '--rounds', 'review=5', '--resume']), {
+    unit: '0029',
+    ...PARSED,
+    resume: true,
+    stale: true,
+    prompt: 'Go.',
+    rounds: { review: 5 },
+  });
+  for (const [args, line] of [
+    [['0029', '--stale'], '--stale is taken only with --resume'],
+    [['0029', '--resume', '--stale=yes'], '--stale takes no value'],
+  ]) {
+    assert.throws(
+      () => parseOrchestrateArgs(args),
+      (error) => error.message.startsWith(`${line}\n${USAGE_FORM}`),
+      args.join(' '),
+    );
+  }
+  assert.ok(
+    orchestrateUsage()
+      .split('\n')
+      .some((usage) => usage.startsWith('  --stale              with --resume, ')),
+    orchestrateUsage(),
+  );
 });
 
 test('orchestrateUsage says what --resume and --prompt do', () => {

@@ -608,7 +608,19 @@ test('a resume refuses a unit with no run on the variant, and a latest run that 
     [
       (context) =>
         writeRun(context, 0, { state: { ended: null }, texts: { heartbeat: heartbeatText(minutesLater(-3)) } }),
-      notStopped('stale', `no sign of life since 2026-10-21T09:57:00Z, at ${REVIEWER_ROUND_1}`),
+      `${notStopped('stale', `no sign of life since 2026-10-21T09:57:00Z, at ${REVIEWER_ROUND_1}`)}\n` +
+        `npx agentrite orchestrate ${UNIT} --resume --stale resumes it, once you have made sure that neither the ` +
+        'command of that run nor the harness of a step of it still runs',
+    ],
+    [
+      (context) =>
+        writeRun(context, 0, {
+          state: { ended: null, at: null },
+          texts: { heartbeat: heartbeatText(minutesLater(-3)) },
+        }),
+      `the latest run, ${STARTED_RUN}/, is stale: no sign of life since 2026-10-21T09:57:00Z, before its first ` +
+        'step\nIt was at no step yet, so there is nothing of it to resume. Once its directory is removed, the run ' +
+        `before it, when there is one, is the latest of the unit ${UNIT} without a variant`,
     ],
     [
       (context) => writeRun(context, 0, { state: { ended: { status: 0, line: 'The run ran every item.' } } }),
