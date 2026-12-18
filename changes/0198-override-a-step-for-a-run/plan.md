@@ -72,7 +72,7 @@ gives `Prepared` the run's overrides, which `runPrepared` writes into the resume
 
 ### Part 1: the name of a step
 
-- [ ] Tests in `tests/agentrite-definition.test.mjs`, which fail until the code of part 1: a step with `name` is read
+- [x] Tests in `tests/agentrite-definition.test.mjs`, which fail until the code of part 1: a step with `name` is read
   with it, at the top level, in a group, in a repeat and in a group of a repeat, and one without has no `name` key; a
   step whose `name` is not a string, is empty, holds an uppercase letter, an underscore, a space, a leading, trailing
   or doubled hyphen is refused at its path, as `steps[1].repeat.steps[0].name`, with the must `a name of ${NAME_WORDS}`
@@ -82,33 +82,33 @@ gives `Prepared` the run's overrides, which `runPrepared` writes into the resume
   and inside it, is refused at the later of the two; a definition a run kept refuses the same; the message of a second
   repeat of one name says that no other step or repeat holds the name. The existing tests of the repeat's name change
   to that message (R1, R10)
-- [ ] Tests, which fail until the code of part 1: `DEFAULT_DEFINITION` of `tests/package-documents.test.mjs` with
+- [x] Tests, which fail until the code of part 1: `DEFAULT_DEFINITION` of `tests/package-documents.test.mjs` with
   `"name": "planner"`, `"name": "implementer"` and `"name": "reviewer"` as the first key of each step, for
   `orchestrator.json` and the block of `ORCHESTRATOR.md`; that `orchestrator.project.json` still parses and holds no
   step with a name (R2)
-- [ ] Commit point: the tests of part 1
-- [ ] `agentrite-definition.mjs`: `Step` gains `name?: string`. `PLACES.step.keys` opens with `name`, and its `holds`
+- [x] Commit point: the tests of part 1
+- [x] `agentrite-definition.mjs`: `Step` gains `name?: string`. `PLACES.step.keys` opens with `name`, and its `holds`
   reads "A step holds role, harness and model, and may hold name, effort, prompt, stopWhen and timeoutMinutes".
   `parseStep` reads `name` first when the step holds it, by `valueAt` with the check of `NAME_FORM` and the must
   `a name of ${NAME_WORDS}`, and the step it returns holds `name` first. The typedef of `Repeat` keeps its comment (R1)
-- [ ] `checkDistinctNames(items)` walks every name in the order of the text, with its path, through a generator
+- [x] `checkDistinctNames(items)` walks every name in the order of the text, with its path, through a generator
   `namedPlaces(items)` that yields `[name, path]` for a step at the top level, for each step of a group, for a repeat's
   `name` and then for the steps of the repeat and of its groups, and refuses the first name an earlier one holds at its
   path with the must "a name that no other step or repeat of the definition holds, as <earlier path> does", by
   `jsonFault`. `parseItems` calls it where it does today (R1)
-- [ ] `orchestrator.json`, and the default definition of "The definition" in `ORCHESTRATOR.md`: `"name": "planner"`,
+- [x] `orchestrator.json`, and the default definition of "The definition" in `ORCHESTRATOR.md`: `"name": "planner"`,
   `"name": "implementer"` and `"name": "reviewer"` as the first key of each step, on the one line of the planner (R2)
-- [ ] `ORCHESTRATOR.md`, "The definition": the bullet of a step says that it may hold `name`, of the form of a
+- [x] `ORCHESTRATOR.md`, "The definition": the bullet of a step says that it may hold `name`, of the form of a
   repeat's `name`, by which `--role` names the step, and that a step without it is not named by `--role`; the bullet of
   a repeat says that its `name` is held by no other repeat or step of the definition; the bullet of refusals of a key
   or value of another form covers a step's `name` not of the form and two names alike of steps and repeats, with the
   path `steps[1].repeat.steps[0].name`. Search the document for a sentence that says the default's steps hold no name,
   or lists the keys of a step, and keep it true (R1, R9)
-- [ ] `COMMANDS.md`, "agentrite orchestrate": the refusal of a definition not of the form names a step's `name` not of
+- [x] `COMMANDS.md`, "agentrite orchestrate": the refusal of a definition not of the form names a step's `name` not of
   the form and a name that another step or repeat holds (R1, R9)
-- [ ] Run `npm test`, fix what fails, including a test that compares a step of the kit's default with a literal
+- [x] Run `npm test`, fix what fails, including a test that compares a step of the kit's default with a literal
   without `name`, which takes the `name`
-- [ ] Commit point: the code and documents of part 1
+- [x] Commit point: the code and documents of part 1
 
 ### Part 2: `--role`
 
@@ -243,7 +243,7 @@ gives `Prepared` the run's overrides, which `runPrepared` writes into the resume
 
 ## Commit Points
 
-- [ ] `feature-0198 Test the name of a step`: the tests of part 1
-- [ ] `feature-0198 Name the steps`: the code and documents of part 1
+- [x] `feature-0198 Test the name of a step`: the tests of part 1
+- [x] `feature-0198 Name the steps`: the code and documents of part 1
 - [ ] `feature-0198 Test the override of a step`: the tests of part 2
 - [ ] `feature-0198 Override a step for a run`: the code and documents of part 2

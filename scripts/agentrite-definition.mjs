@@ -3,6 +3,7 @@ import { isObject, jsonFault, jsonKeyFault, jsonPath, shownValue } from './agent
 
 /**
  * @typedef {{
+ *   name?: string,
  *   role: string,
  *   harness: string,
  *   model: string,
@@ -72,8 +73,8 @@ const PLACES = {
   definition: { name: 'a definition', keys: ['steps'], holds: 'A definition holds one key, steps' },
   step: {
     name: 'a step',
-    keys: ['role', 'harness', 'model', 'effort', 'prompt', 'stopWhen', 'timeoutMinutes'],
-    holds: 'A step holds role, harness and model, and may hold effort, prompt, stopWhen and timeoutMinutes',
+    keys: ['name', 'role', 'harness', 'model', 'effort', 'prompt', 'stopWhen', 'timeoutMinutes'],
+    holds: 'A step holds role, harness and model, and may hold name, effort, prompt, stopWhen and timeoutMinutes',
   },
   item: { name: 'a repeat', keys: ['repeat'], holds: 'A repeat holds one key, repeat' },
   group: { name: 'a group', keys: ['parallel'], holds: 'A group holds one key, parallel' },
@@ -241,6 +242,18 @@ function valueAt(object, path, key, holds, must) {
 }
 
 /**
+ * The name `object` holds at its key `name`, or a throw of its fault.
+ *
+ * @param {Record<string, unknown>} object
+ * @param {string} path
+ * @returns {string}
+ */
+function nameAt(object, path) {
+  const isName = (/** @type {unknown} */ name) => typeof name === 'string' && NAME_FORM.test(name);
+  return /** @type {string} */ (valueAt(object, path, 'name', isName, `a name of ${NAME_WORDS}`));
+}
+
+/**
  * The step `value` at `path` holds, with only the keys it was given.
  *
  * @param {Record<string, unknown>} value
@@ -250,6 +263,7 @@ function valueAt(object, path, key, holds, must) {
  */
 function parseStep(value, path, { roles, harnesses }) {
   checkKeys(value, path, PLACES.step);
+  const name = Object.hasOwn(value, 'name') ? nameAt(value, path) : undefined;
   const named = (/** @type {string[] | undefined} */ names, /** @type {string} */ key, /** @type {string} */ list) =>
     names === undefined
       ? { holds: isFilledString, must: 'a string that is not empty' }
@@ -260,6 +274,7 @@ function parseStep(value, path, { roles, harnesses }) {
   const [roleCheck, harnessCheck] = [named(roles, 'role', 'roles'), named(harnesses, 'harness', 'harnesses')];
   const modelMust = "the harness's own id of a model, as a string that is not empty";
   /** @type {Step} */ const step = {
+    ...(name === undefined ? {} : { name }),
     role: /** @type {string} */ (valueAt(value, path, 'role', roleCheck.holds, roleCheck.must)),
     harness: /** @type {string} */ (valueAt(value, path, 'harness', harnessCheck.holds, harnessCheck.must)),
     model: /** @type {string} */ (valueAt(value, path, 'model', isFilledString, modelMust)),
@@ -323,22 +338,62 @@ function checkDistinct(steps, stepsPath) {
 }
 
 /**
- * Throws, naming where, for the first repeat of the items whose name an earlier repeat holds.
+ * The steps of the list `members` at `path`, those of a group among them, each with its path, in the order of the
+ * text.
+ *
+ * @param {Item[]} members
+ * @param {string} path
+ * @param {number} [first] the place in its list of the first of `members`
+ * @returns {Generator<[Step, string]>}
+ */
+function* placedSteps(members, path, first = 0) {
+  for (const [place, member] of members.entries()) {
+    const memberPath = jsonPath(path, first + place);
+    if (isStepOf(member)) yield [member, memberPath];
+    if (!isGroupOf(member)) continue;
+    const stepsPath = jsonPath(jsonPath(memberPath, 'parallel'), 'steps');
+    for (const [index, step] of member.parallel.steps.entries()) yield [step, jsonPath(stepsPath, index)];
+  }
+}
+
+/**
+ * Every name the items hold, of their steps and of their repeats, each with the path of its key, in the order of the
+ * text.
+ *
+ * @param {Item[]} items
+ * @returns {Generator<[string, string]>}
+ */
+function* namedPlaces(items) {
+  for (const [place, item] of items.entries()) {
+    const path = jsonPath('steps', place);
+    if (!('repeat' in item)) {
+      for (const [step, stepPath] of placedSteps([item], 'steps', place)) {
+        if (step.name !== undefined) yield [step.name, jsonPath(stepPath, 'name')];
+      }
+      continue;
+    }
+    const repeatPath = jsonPath(path, 'repeat');
+    if (item.repeat.name !== undefined) yield [item.repeat.name, jsonPath(repeatPath, 'name')];
+    for (const [step, stepPath] of placedSteps(item.repeat.steps, jsonPath(repeatPath, 'steps'))) {
+      if (step.name !== undefined) yield [step.name, jsonPath(stepPath, 'name')];
+    }
+  }
+}
+
+/**
+ * Throws, naming where, for the first name of the items that an earlier step or repeat holds.
  *
  * @param {Item[]} items
  */
 function checkDistinctNames(items) {
-  const namePath = (/** @type {number} */ place) => jsonPath(jsonPath(jsonPath('steps', place), 'repeat'), 'name');
-  /** @type {Map<string, number>} */ const places = new Map();
-  for (const [place, item] of items.entries()) {
-    if (!('repeat' in item) || item.repeat.name === undefined) continue;
-    const earlier = places.get(item.repeat.name);
-    if (earlier === undefined) {
-      places.set(item.repeat.name, place);
-      continue;
+  /** @type {Map<string, string>} */ const paths = new Map();
+  for (const [name, path] of namedPlaces(items)) {
+    const earlier = paths.get(name);
+    if (earlier !== undefined) {
+      const must = `a name that no other step or repeat of the definition holds, as ${earlier} does`;
+      throw new Error(jsonFault(path, name, must));
     }
-    const must = `a name that no other repeat of the definition holds, as ${namePath(earlier)} does`;
-    throw new Error(jsonFault(namePath(place), item.repeat.name, must));
+    paths.set(name, path);
   }
 }
 
@@ -391,12 +446,7 @@ function parseRepeat(item, itemPath, names, kept) {
   const value = /** @type {Record<string, unknown>} */ (object);
   const path = jsonPath(itemPath, 'repeat');
   checkKeys(value, path, PLACES.repeat);
-  const nameMust = `a name of ${NAME_WORDS}`;
-  const isName = (/** @type {unknown} */ name) => typeof name === 'string' && NAME_FORM.test(name);
-  const name =
-    kept && !Object.hasOwn(value, 'name')
-      ? undefined
-      : /** @type {string} */ (valueAt(value, path, 'name', isName, nameMust));
+  const name = kept && !Object.hasOwn(value, 'name') ? undefined : nameAt(value, path);
   const isCount = (/** @type {unknown} */ count) => Number.isInteger(count) && Number(count) >= 1;
   const times = /** @type {number} */ (valueAt(value, path, 'times', isCount, 'a whole number of one or more'));
   const list = /** @type {unknown[]} */ (
