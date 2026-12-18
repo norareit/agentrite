@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: in-progress
+status: implemented
 timestamp: 2026-12-18T10:40:54Z
 ---
 
@@ -139,5 +139,6 @@ timestamp: 2026-12-18T10:40:54Z
   review is `.reviews/0198-override-a-step-for-a-run/merged-2026-12-18T114829Z-anthropic-claude-sonnet-5-5.md`, of the
   source reviews `review-2026-12-18T114752Z-openai-gpt-6.2-sol.md` and
   `review-2026-12-18T114754Z-openai-gpt-6.3-astra.md`, and none was left out
+- 2026-12-18T12:50:58Z [human] set the unit to implemented, on the review at `b1bcde4c`. The status is `implemented`
 
 ## Amendments
