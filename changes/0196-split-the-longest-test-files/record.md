@@ -161,4 +161,15 @@ measured. Task 0197 raised it to 15, and the times under 15 were not measured.
   at `9d7eea8b` into one. Returned `P1`. Blocking findings: none. The merged review is
   `.reviews/0196-split-the-longest-test-files/merged-2026-12-18T003435Z-anthropic-claude-sonnet-5-5.md`, of the source
   reviews `review-2026-12-18T003341Z-openai-gpt-6.3-astra.md` and `review-2026-12-18T003358Z-openai-gpt-6.2-sol.md`
+- 2026-12-18T00:36:29Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, accepted `P1` of the merged review
+  of `9d7eea8b`, as the definition of the orchestrator has it, and fixed it in `46251789`: the split had put the
+  constants and helpers of each new file before its tests, so the statements of the new test files are in their original
+  order again, and each section comment opens its section. The commit moves lines alone, as the sorted non-blank lines
+  of each file it touches are the same before and after it
+- 2026-12-18T00:36:30Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, regression run of `P1`: none, the
+  finding is on where comments stand, which changes nothing the suite does
+- 2026-12-18T00:36:30Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, checked at `46251789` on a host of
+  32 CPUs without Docker: `npm test` took 39.6 seconds (3461 tests, 3420 passed, 41 skipped, none failed), and the
+  sorted names of the 911 tests of the new files match those of the five old files. `npm run check-changes` passes. The
+  checks that need Docker are still left to the host
 
