@@ -111,7 +111,8 @@ name, as every repeat got one for `--rounds`.
   effort, since what follows its last `,` would be read as the effort. Such a model is run by a definition
 - The harness, the model and the effort are overridden together, and the effort of the step is not kept when the option
   gives none. An effort is the harness's own level for the model, so the level a definition gives for one model says
-  nothing of another, and may be one the other harness refuses. A variant that is to run at its harness's default must
+  nothing of another, and may be one the other harness does not know. A variant that is to run at its harness's default
+  must
   also be able to say so, as the definition of a local model in the first series did by holding no `effort`
 - A step's `prompt`, `stopWhen` and `timeoutMinutes` are kept, R3. The `prompt` of the default's implementer says what
   the definition does with findings, which holds whatever model runs it
@@ -120,7 +121,9 @@ name, as every repeat got one for `--rounds`.
   of one role, harness and model continue one session, as a definition that names them so does today, and are not
   refused
 - An effort given to `--role` is not judged against the harness when the run starts, as the `effort` of a definition's
-  step is not: the step's `agentrite run` refuses an effort its harness cannot take, and the run stops there
+  step is not. The kit knows the levels of no harness: the step's `agentrite run` gives the level to the harness as it
+  is written, and what a harness does with a level it does not know is the harness's own, for an override as for a
+  definition
 - The definition is never altered, and the overrides are kept in `state.json`, as unit 0149 decided for `--rounds`:
   `definition.json` stays the definition as it was read, and the override is the developer's input to the run. Each
   step's own harness, model and effort are in `steps` of `state.json` already, so `agentrite runs --json` shows what a

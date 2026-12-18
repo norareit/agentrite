@@ -43,5 +43,9 @@ timestamp: 2026-12-18T10:40:54Z
   at `acafe881`. Reported `F1` in
   `.reviews/0198-override-a-step-for-a-run/spec-review-2026-12-18T111638Z-openai-gpt-6.3-astra.md`. Checked the
   arguments for all six harnesses but could not verify how each live harness handles an unknown effort level.
+- 2026-12-18T11:17:51Z [Claude Code, anthropic/claude-fable-5-2] as the specifier, fixed `F1` of the spec review at
+  `acafe881` on the human's request: the decision on an effort given to `--role` said that `agentrite run` refuses an
+  effort its harness cannot take, which it does not. It now says that the kit knows the levels of no harness and gives
+  the level to the harness as written. No requirement changed. The status stays `draft`
 
 ## Amendments
