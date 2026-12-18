@@ -36,5 +36,9 @@ timestamp: 2026-12-18T15:48:52Z
   delta from `6f6fb1554b6cec97cceee27ac5962405b3fe531c` at `de0b1a03102cdcc1b229f52caf9a2bc4660e4f4b`. Finding F9 is in
   `.reviews/0199-a-stale-run-can-be-resumed/spec-review-2026-12-18T233952Z-openai-gpt-6.3-astra.md`. Could not
   independently verify what live harnesses persist of an interrupted turn.
+- 2026-12-18T23:46:37Z [Claude Code, anthropic/claude-fable-5-2] as the specifier, revised `spec.md` for the minor
+  finding F9 of the delta spec review, on the human's request: the sentences of R4 now hold for a step of a group that
+  the stale run had not started too, saying that the run ended at this step or at a step of the same group, and that
+  what the run did may stand in the tree. The spec is 2752 words, from 2744
 
 ## Amendments

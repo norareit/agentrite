@@ -36,8 +36,8 @@ decides which outcomes of the group it keeps, is written only at the end of a ru
   had ended, and the opening line names every step of the group
 - R4: The prompt of each step it reruns is built as that of a resume's rerun, with the words of `--prompt` when given.
   Without `--prompt`, two sentences stand in their place, on one line: "The human resumed the run of AgentRite's
-  orchestrator after the run ended at this step without an end of its own. What the step did until then may stand in the
-  tree."
+  orchestrator after the run ended without an end of its own, at this step or at a step of the same group. What the run
+  did until then may stand in the tree."
 - R5: `--rounds` is taken with `--resume --stale` as with `--resume`, and raises the limit of a repeat for the resume
   and every later one. The step the stale run was at is rerun with it as without it
 - R6: In everything else it is a resume: a run of its own in a directory of its own, whose `state.json` names the stale
