@@ -273,18 +273,15 @@ test('the steps of the group of a stale resume run at the same time', async (tes
   // A command started here runs by the machine's clock, so the heartbeat is one no clock takes for recent.
   context.write(`${runOf(0).directory}/heartbeat`, heartbeatText(0));
   context.answers();
-  context.waits('a', 2);
-  context.waits('b', 2);
+  // Longer than `pidOf` waits, so that both ids are there only when neither step waited for the other.
+  context.waits('a', 60);
+  context.waits('b', 60);
 
-  const { ended } = context.started('orchestrate', '0029', '--resume', '--stale');
-  const pids = await Promise.all([context.pidOf('a'), context.pidOf('b')]);
+  const { child, exited } = context.started('orchestrate', '0029', '--resume', '--stale');
+  await Promise.all([context.pidOf('a'), context.pidOf('b')]);
+  process.kill(child.pid, 'SIGTERM');
 
-  assert.ok(
-    pids.every((pid) => pid > 0),
-    pids.join(' '),
-  );
-  const result = await ended;
-  assert.equal(result.status, 0, result.stderr);
+  assert.equal((await exited).signal, 'SIGTERM');
 });
 
 test('a stale run at the ask again of a step of a group reruns both under the numbers they had', (testContext) => {
@@ -475,7 +472,7 @@ test('--resume --stale refuses what --resume refuses of all but the state of the
         `${TRY_BRANCH}. A resume runs on the branch of the run it resumes`,
     ],
     [noRecord, [], new RegExp(`^agentrite: the latest run, ${STARTED_RUN}/, .*record`)],
-    [changed, [], new RegExp(`^agentrite: the latest run, ${STARTED_RUN}/, .*record`)],
+    [changed, [], new RegExp(`^agentrite: the latest run, ${STARTED_RUN}/, has a state.json that is not as`)],
     [
       (context) => staleRun(context, { texts: { state: '{' } }),
       [],
