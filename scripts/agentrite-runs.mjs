@@ -1,5 +1,12 @@
 import { parseArgs } from 'node:util';
-import { NAME_PATTERN, NAME_WORDS, parseDefinition } from './agentrite-definition.mjs';
+import {
+  inWords,
+  NAME_PATTERN,
+  NAME_WORDS,
+  overriddenDefinition,
+  parseDefinition,
+  stepNamesOf,
+} from './agentrite-definition.mjs';
 import { isObject, jsonFault, jsonKeyFault, jsonPath, shownValue } from './agentrite-json.mjs';
 import {
   INSTANT_PATTERN,
@@ -12,6 +19,7 @@ import {
 } from './agentrite-orchestrate.mjs';
 import { readOutcomeText } from './agentrite-outcome.mjs';
 import { optionError } from './agentrite-run.mjs';
+import { SETTINGS_FILE } from './agentrite-settings.mjs';
 import { DEFAULT_LIMIT, limitError, numberError } from './agentrite-units.mjs';
 
 /** @typedef {import('./agentrite-orchestrate.mjs').Rounds} Rounds */
@@ -223,6 +231,7 @@ const STATE_PLACE = {
     'unit',
     'definition',
     'rounds',
+    'overrides',
     'branch',
     'resumes',
     'at',
@@ -234,8 +243,8 @@ const STATE_PLACE = {
     'ended',
   ],
   holds:
-    'state.json holds unit, definition, rounds, branch, resumes, at, running, steps, warnings, group, sessions and ' +
-    'ended',
+    'state.json holds unit, definition, rounds, overrides, branch, resumes, at, running, steps, warnings, group, ' +
+    'sessions and ended',
 };
 
 /**
@@ -464,13 +473,43 @@ function roundsFault(value, path) {
   return undefined;
 }
 
+const OVERRIDE_PLACE = {
+  name: 'an override',
+  keys: ['harness', 'model', 'effort'],
+  holds: 'An override holds harness, model and effort',
+};
+
+/**
+ * @param {unknown} value
+ * @param {string} path
+ * @returns {string | undefined}
+ */
+function overridesFault(value, path) {
+  if (value === undefined) return undefined;
+  if (!isObject(value)) {
+    return jsonFault(path, value, 'an object from the name of a step to its harness, model and effort');
+  }
+  for (const [name, override] of Object.entries(value)) {
+    const overridePath = jsonPath(path, name);
+    if (!NAME_FORM.test(name)) return jsonFault(overridePath, override, `a key of ${NAME_WORDS}, the name of a step`);
+    const fault = objectFault(override, overridePath, OVERRIDE_PLACE, {
+      harness: filledAt,
+      model: filledAt,
+      effort: (effort, effortPath) => (effort === null ? undefined : filledAt(effort, effortPath)),
+    });
+    if (fault !== undefined) return fault;
+  }
+  return undefined;
+}
+
 /**
  * The first fault of the `state.json` the orchestrator writes, in the order of its keys, or `undefined`. A `branch`
  * that is missing is no fault, since a run from before unit 0081 has none, and neither is a `resumes` or an `asked` of
  * `at` that is missing, since a run from before unit 0089 has neither, nor an `error` of `ended`, since an end from
  * before unit 0110 has none, nor a `running`, a `warnings`, a `group` or a `place` of `at`, since a run from before
  * groups has none, nor a `steps`, since a run from before unit 0142 has none, nor a `rounds` or a `ranOut` of
- * `ended`, since a run from before unit 0149 has neither.
+ * `ended`, since a run from before unit 0149 has neither, nor an `overrides`, since a run from before unit 0198 has
+ * none.
  *
  * @param {unknown} state
  * @returns {string | undefined}
@@ -480,6 +519,7 @@ function stateFault(state) {
     unit: filledAt,
     definition: filledAt,
     rounds: roundsFault,
+    overrides: overridesFault,
     branch: nullableFilledAt,
     resumes: resumesFault,
     at: atFault,
@@ -558,13 +598,14 @@ function heartbeatInstant(text) {
 
 /**
  * The `state.json` of a run, with every key the orchestrator reads of it. `branch` is missing in a run from before
- * unit 0081, `resumes` and `asked` of `at` in a run from before unit 0089, `steps` in one from before unit 0142, and
- * `rounds` and `ranOut` of `ended` in one from before unit 0149.
+ * unit 0081, `resumes` and `asked` of `at` in a run from before unit 0089, `steps` in one from before unit 0142,
+ * `rounds` and `ranOut` of `ended` in one from before unit 0149, and `overrides` in one from before unit 0198.
  *
  * @typedef {{
  *   unit: string,
  *   definition: string,
  *   rounds?: Rounds,
+ *   overrides?: import('./agentrite-definition.mjs').Overrides,
  *   branch?: string | null,
  *   resumes?: string | null,
  *   at: {
@@ -598,10 +639,34 @@ function parseRunDefinition(text, options) {
 }
 
 /**
+ * Throws a `RunFault` for an override of a step the definition does not name, or of a harness that `harnesses` does
+ * not name, when they are given.
+ *
+ * @param {import('./agentrite-definition.mjs').Definition} definition
+ * @param {import('./agentrite-definition.mjs').Overrides} overrides
+ * @param {{ state: string, definition: string }} files
+ * @param {string[] | undefined} harnesses
+ */
+function checkRunOverrides(definition, overrides, files, harnesses) {
+  const names = stepNamesOf(definition);
+  for (const [name, { harness }] of Object.entries(overrides)) {
+    if (!names.includes(name)) {
+      throw new RunFault(`${files.state}: overrides names the step ${name}, which ${files.definition} does not have`);
+    }
+    if (harnesses !== undefined && !harnesses.includes(harness)) {
+      const must = `a harness that harnesses in ${SETTINGS_FILE} names: ${inWords(harnesses)}`;
+      const path = jsonPath(jsonPath('overrides', name), 'harness');
+      throw new RunFault(`${files.state}: ${jsonFault(path, harness, must)}`);
+    }
+  }
+}
+
+/**
  * What the directory `name` of the unit directory `unit` holds, from the text of its `state.json` and of its
- * `definition.json`: the state, the definition, and the step of the definition that `at` names, or `null` for a run
- * before its first step. Throws a `RunFault`, naming the file by its path from the project root, when a file is not of
- * the form the orchestrator writes, or `at` names a step the definition does not have.
+ * `definition.json`: the state, the definition with the run's overrides applied, the overrides, and the step of the
+ * definition that `at` names, or `null` for a run before its first step. Throws a `RunFault`, naming the file by its
+ * path from the project root, when a file is not of the form the orchestrator writes, or `at` or `overrides` names a
+ * step the definition does not have.
  *
  * @param {RunIdentity} identity
  * @param {string} name
@@ -612,6 +677,7 @@ function parseRunDefinition(text, options) {
  *   state: RunState,
  *   definition: import('./agentrite-definition.mjs').Definition,
  *   rounds: Rounds,
+ *   overrides: import('./agentrite-definition.mjs').Overrides,
  *   step: import('./agentrite-definition.mjs').Step | null,
  * }}
  */
@@ -619,13 +685,16 @@ export function parseRun(identity, name, texts, names = {}) {
   const directory = runDirectory(identity, name);
   const [stateFile, definitionFile] = [`${directory}/state.json`, `${directory}/definition.json`];
   const state = /** @type {RunState} */ (parseState(texts.state, stateFile));
-  const definition = parseRunDefinition(texts.definition, { path: definitionFile, kept: true, ...names });
+  const read = parseRunDefinition(texts.definition, { path: definitionFile, kept: true, ...names });
+  const overrides = state.overrides ?? {};
+  checkRunOverrides(read, overrides, { state: stateFile, definition: definitionFile }, names.harnesses);
+  const definition = overriddenDefinition(read, overrides);
   const rounds = state.rounds ?? {};
   const step = state.at === null ? null : (stepNamedBy(definition, rounds, state.at) ?? null);
   if (state.at !== null && step === null) {
     throw new RunFault(`${stateFile}: at names a step that ${definitionFile} does not have`);
   }
-  return { state, definition, rounds, step };
+  return { state, definition, rounds, overrides, step };
 }
 
 /**

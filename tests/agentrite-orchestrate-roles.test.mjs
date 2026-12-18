@@ -56,7 +56,7 @@ const BAD_ROLES = [
   'implementer=claude',
   'Impl=h/m',
   'a_b=h/m',
-  '-a=h/m',
+  'a-=h/m',
   '=h/m',
   'a=/m',
   'a=h/',
@@ -79,6 +79,7 @@ test('parseOrchestrateArgs throws the usage after a line that names the fault of
     assert.ok(lines[0].endsWith(`was given ${value}`), lines[0]);
     assert.equal(lines[1], USAGE_FORM);
   }
+  assert.ok(faults(['--role=-a=h/m'])[0].endsWith('was given -a=h/m'));
   assert.deepEqual(faults(['--role', 'a=h/m', '--role=a=h/n']).slice(0, 2), [
     '--role is given twice for the step a',
     USAGE_FORM,
@@ -122,7 +123,7 @@ function answered(testContext, answers, files = {}) {
 }
 
 const orchestrate = (context, ...args) => context.agentriteAt(minutesLater(0), 'orchestrate', '0029', ...args);
-const modelOf = ({ options }) => options[options.indexOf('--model') + 1];
+const modelOf = ({ options }) => options.find((option) => option.startsWith('--model='))?.slice('--model='.length);
 const stepKeysOf = ({ role, harness, model, effort }) => [role, harness, model, effort];
 
 test('an overridden implementer runs as given in every round, and the other steps as before', (testContext) => {
@@ -148,7 +149,7 @@ test('an overridden implementer runs as given in every round, and the other step
   for (const round of [2, 4, 6]) assert.equal(modelOf(calls[round]), 'openai/gpt-6.2-sol#high');
   assert.ok(!calls[1].options.includes('--session'), calls[1].options.join(' '));
   for (const round of [3, 5]) assert.ok(calls[round].options.includes('--session'), calls[round].options.join(' '));
-  assert.ok(calls[0].options.includes('claude-opus-5-5'), calls[0].options.join(' '));
+  assert.ok(calls[0].options.includes('--model=claude-opus-5-5'), calls[0].options.join(' '));
   const lines = stepLines(result.stdout).filter((line) => line.includes('implementer'));
   assert.ok(lines.length >= 3);
   for (const line of lines) assert.ok(line.includes(`opencode, ${LOCAL}, effort low`), line);
@@ -255,9 +256,8 @@ test('the end report of a run an overridden step stops names the harness and mod
   const result = orchestrate(context, '--role', `implementer=opencode/${LOCAL}`);
 
   assert.equal(result.status, 3, `${result.stdout}${result.stderr}`);
-  const report = result.stdout.slice(result.stdout.indexOf('Step 1 stopped the run'));
-  assert.ok(report.includes('implementer'), report);
-  assert.ok(result.stdout.split('\n').some((line) => line.includes(`opencode | ${LOCAL}`)), result.stdout);
+  const row = result.stdout.split('\n').find((line) => /^1\s+implementer\s/.test(line));
+  assert.ok(row?.includes('opencode') && row.includes(LOCAL), result.stdout);
 });
 
 // R6

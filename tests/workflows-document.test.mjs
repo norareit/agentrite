@@ -135,9 +135,14 @@ test('no link leaves the root of the package', () => {
 
 // R9 of unit 0198
 test('With variants starts two variants of one definition, each with its --role for the implementer', () => {
-  const commands = lines(section('With variants'))
-    .filter(({ line, fence }) => fence === 'sh' && /npx agentrite orchestrate .*--role/.test(line))
-    .map(({ line }) => line.trim());
+  const shell = lines(section('With variants'))
+    .filter(({ fence }) => fence === 'sh')
+    .map(({ line }) => line);
+  const commands = shell
+    .join('\n')
+    .replace(/\\\n\s*/g, '')
+    .split('\n')
+    .filter((line) => /npx agentrite orchestrate .*--role/.test(line));
   assert.equal(commands.length, 2);
   const units = commands.map((line) => /orchestrate (\S+)/.exec(line)?.[1]);
   const roles = commands.map((line) => /--role implementer=(\S+)/.exec(line)?.[1]);

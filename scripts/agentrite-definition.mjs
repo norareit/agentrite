@@ -22,6 +22,9 @@ import { isObject, jsonFault, jsonKeyFault, jsonPath, shownValue } from './agent
  * }} Repeat `name` is missing only in a definition a run kept from before repeats had names
  * @typedef {Member | { repeat: Repeat }} Item
  * @typedef {{ steps: Item[] }} Definition
+ * @typedef {{ harness: string, model: string, effort: string | null }} Override What `--role` gives a step, `effort`
+ * `null` when it gives none
+ * @typedef {Record<string, Override>} Overrides The overrides of a run, by the name of a step
  * @typedef {{
  *   roles?: string[],
  *   harnesses?: string[],
@@ -111,9 +114,9 @@ function isNamed(value, names) {
 
 /**
  * @param {string[]} names
- * @returns {string}
+ * @returns {string} the names as a sentence lists them
  */
-function inWords(names) {
+export function inWords(names) {
   return names.length === 1 ? names[0] : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;
 }
 
@@ -378,6 +381,59 @@ function* namedPlaces(items) {
       if (step.name !== undefined) yield [step.name, jsonPath(stepPath, 'name')];
     }
   }
+}
+
+/**
+ * The names of the steps of a definition, those of its repeats and groups among them, in the order of the text.
+ *
+ * @param {Definition} definition
+ * @returns {string[]}
+ */
+export function stepNamesOf({ steps }) {
+  const members = steps.flatMap((item) => ('repeat' in item ? item.repeat.steps : [item]));
+  return [...placedSteps(members, 'steps')].flatMap(([{ name }]) => (name === undefined ? [] : [name]));
+}
+
+/**
+ * The step as `overrides` gives it, or itself when they hold no override of its name.
+ *
+ * @param {Step} step
+ * @param {Overrides} overrides
+ * @returns {Step}
+ */
+function overriddenStep(step, overrides) {
+  if (step.name === undefined || !Object.hasOwn(overrides, step.name)) return step;
+  const { harness, model, effort } = overrides[step.name];
+  const { effort: replaced, ...kept } = step;
+  return { ...kept, harness, model, ...(effort === null ? {} : { effort }) };
+}
+
+/**
+ * @param {Member} member
+ * @param {Overrides} overrides
+ * @returns {Member}
+ */
+function overriddenMember(member, overrides) {
+  if (!isGroupOf(member)) return overriddenStep(/** @type {Step} */ (member), overrides);
+  return { parallel: { steps: member.parallel.steps.map((step) => overriddenStep(step, overrides)) } };
+}
+
+/**
+ * A copy of the definition in which each step `overrides` names runs on the harness and model they give, at their
+ * effort or at none. Every other key, and every other step, is as the definition gives it.
+ *
+ * @param {Definition} definition
+ * @param {Overrides} overrides
+ * @returns {Definition}
+ */
+export function overriddenDefinition({ steps }, overrides) {
+  return {
+    steps: steps.map((item) =>
+      'repeat' in item
+        ? { repeat: { ...item.repeat, steps: item.repeat.steps.map((member) => overriddenMember(member, overrides)) } }
+        : overriddenMember(item, overrides),
+    ),
+  };
 }
 
 /**

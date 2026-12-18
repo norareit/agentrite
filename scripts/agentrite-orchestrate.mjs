@@ -1478,7 +1478,7 @@ export function framedOutput(write) {
 /** How `orchestrate` is run. */
 export const ORCHESTRATE_FORM =
   'usage: agentrite orchestrate <unit> [--definition <file>] [--resume [--prompt <text>]] ' +
-  '[--rounds <name>=<count>] [--skip-permissions] [--follow]';
+  '[--role <name>=<harness>/<model>[,<effort>]] [--rounds <name>=<count>] [--skip-permissions] [--follow]';
 
 /**
  * @returns {string}
@@ -1496,6 +1496,10 @@ export function orchestrateUsage() {
     '                       ran out, by going on with its next round and rerunning no step',
     '  --prompt <text>      with --resume, the words of the human to every step the resume starts with: the steps',
     '                       it reruns, or the steps of the first item of the new round, when it reruns none',
+    '  --role <name>=<harness>/<model>[,<effort>]',
+    '                       for this run, the step of that name runs on that harness and model, at that effort or',
+    '                       at none, in the place of its own. Once for each step, with a new run, not with',
+    '                       --resume. The resumes of the run keep it',
     '  --rounds <name>=<count>',
     '                       for this run, the repeat of that name runs <count> rounds at most in the place of its',
     '                       times. <count> is greater than its limit. Once for each repeat, with a new run and with',
@@ -1510,12 +1514,18 @@ const ORCHESTRATE_OPTIONS = /** @type {const} */ ({
   definition: { type: 'string' },
   resume: { type: 'boolean' },
   prompt: { type: 'string' },
+  role: { type: 'string', multiple: true },
   rounds: { type: 'string', multiple: true },
   'skip-permissions': { type: 'boolean' },
   follow: { type: 'boolean' },
 });
 
-const ORCHESTRATE_VALUES = { definition: 'a file', prompt: 'a text', rounds: 'a name and a count' };
+const ORCHESTRATE_VALUES = {
+  definition: 'a file',
+  prompt: 'a text',
+  role: 'a name, a harness and a model',
+  rounds: 'a name and a count',
+};
 
 /**
  * The arguments of `orchestrate`. What it throws holds the usage: alone when there is no argument at all, and
@@ -1530,6 +1540,7 @@ const ORCHESTRATE_VALUES = { definition: 'a file', prompt: 'a text', rounds: 'a 
  *   follow: boolean,
  *   resume: boolean,
  *   prompt: string | undefined,
+ *   overrides: import('./agentrite-definition.mjs').Overrides,
  *   rounds: Rounds,
  * }}
  */
@@ -1548,6 +1559,8 @@ export function parseOrchestrateArgs(args) {
     (positionals.length === 0 ? 'no unit given' : undefined) ??
     (values.prompt !== undefined && values.resume !== true ? '--prompt is taken only with --resume' : undefined);
   if (error !== undefined) throw new Error(`${error}\n${orchestrateUsage()}`);
+  const overrides = overridesOf(/** @type {string[] | undefined} */ (values.role) ?? []);
+  if (typeof overrides === 'string') throw new Error(`${overrides}\n${orchestrateUsage()}`);
   const rounds = roundsOf(/** @type {string[] | undefined} */ (values.rounds) ?? []);
   if (typeof rounds === 'string') throw new Error(`${rounds}\n${orchestrateUsage()}`);
   return {
@@ -1557,8 +1570,55 @@ export function parseOrchestrateArgs(args) {
     follow: values.follow === true,
     resume: values.resume === true,
     prompt: /** @type {string | undefined} */ (values.prompt),
+    overrides,
     rounds,
   };
+}
+
+const NAME_FORM = new RegExp(`^${NAME_PATTERN}$`);
+
+/**
+ * The override one value of `--role` gives, with the name of its step, or `undefined` when the value is not of the
+ * form. The first `=` and the first `/` after it split it, since a model's id may hold either, and the effort follows
+ * the last `,`.
+ *
+ * @param {string} value
+ * @returns {[string, import('./agentrite-definition.mjs').Override] | undefined}
+ */
+function overrideOf(value) {
+  const equals = value.indexOf('=');
+  const slash = value.indexOf('/', equals + 1);
+  if (equals === -1 || slash === -1) return undefined;
+  const [name, harness, rest] = [value.slice(0, equals), value.slice(equals + 1, slash), value.slice(slash + 1)];
+  const comma = rest.lastIndexOf(',');
+  const model = comma === -1 ? rest : rest.slice(0, comma);
+  const effort = comma === -1 ? null : rest.slice(comma + 1);
+  if (!NAME_FORM.test(name) || harness === '' || model === '' || effort === '') return undefined;
+  return [name, { harness, model, effort }];
+}
+
+/**
+ * The overrides the values of `--role` give, by the name of a step, in the order given, or what is wrong with the
+ * first of them: a value not of the form, or a name given twice.
+ *
+ * @param {string[]} values
+ * @returns {import('./agentrite-definition.mjs').Overrides | string}
+ */
+function overridesOf(values) {
+  /** @type {import('./agentrite-definition.mjs').Overrides} */ const overrides = {};
+  for (const value of values) {
+    const given = overrideOf(value);
+    if (given === undefined) {
+      return (
+        `--role takes <name>=<harness>/<model>[,<effort>], a name of ${NAME_WORDS}, then =, a harness, /, a model, ` +
+        `and optionally , and an effort, none of them empty, and was given ${value}`
+      );
+    }
+    const [name, override] = given;
+    if (Object.hasOwn(overrides, name)) return `--role is given twice for the step ${name}`;
+    overrides[name] = override;
+  }
+  return overrides;
 }
 
 const ROUNDS_VALUE = new RegExp(`^(${NAME_PATTERN})=(\\d+)$`);

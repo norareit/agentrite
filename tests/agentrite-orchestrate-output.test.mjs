@@ -625,6 +625,7 @@ const PARSED = {
   follow: false,
   resume: false,
   prompt: undefined,
+  overrides: {},
   rounds: {},
 };
 

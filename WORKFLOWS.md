@@ -227,6 +227,16 @@ Set up the sandbox, and nothing beyond it. A variant is a unit run, as in
    ./sandbox.sh 0007 --variant gpt npx agentrite orchestrate 0007 --skip-permissions
    ```
 
+   To have the two built by two models, give each command a `--role` for the implementer. One definition then serves
+   both variants, with no copy of it:
+
+   ```sh
+   ./sandbox.sh 0007 --variant opus npx agentrite orchestrate 0007 --skip-permissions \
+     --role implementer=claude/claude-opus-5-5
+   ./sandbox.sh 0007 --variant gpt npx agentrite orchestrate 0007 --skip-permissions \
+     --role implementer=opencode/openai/gpt-6.2-sol
+   ```
+
 3. Compare the two results with git:
 
    ```sh

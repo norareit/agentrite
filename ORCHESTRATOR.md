@@ -67,9 +67,8 @@ non-blocking findings lets the run end, with those findings listed in the end re
 * A repeat is an object with one key, `repeat`, an object that holds `name`, a string of one or more words of the
   lowercase letters `a` to `z` and the digits `0` to `9`, joined by single hyphens, which no other repeat or step of
   the definition holds and by which `--rounds` names the repeat, `times`, a whole number of one or more, and `steps`, a
-  list
-  of one or more steps or groups, and may hold `until`. It runs its items in order, round after round. A repeat holds
-  no repeat
+  list of one or more steps or groups, and may hold `until`. It runs its items in order, round after round. A repeat
+  holds no repeat
 * A group is an object with one key, `parallel`, an object with one key, `steps`, a list of two or more steps. Its steps
   run at the same time, in the working tree of the run, and the item after the group starts once every step of the group
   has ended. A group stands in `steps` of the definition or of a repeat, and holds no repeat and no group. Its steps may
@@ -185,6 +184,24 @@ npx agentrite orchestrate 0029 --definition trial.json
 ```
 
 A project whose `orchestrator` is `false` is refused also with `--definition`.
+
+`--role <name>=<harness>/<model>[,<effort>]`, also written `--role=<name>=<harness>/<model>[,<effort>]`, gives a step
+another harness, model and effort for one run, so that one definition serves runs that differ in them:
+
+```sh
+npx agentrite orchestrate 0029 --role implementer=opencode/llamacpp/qwen4-35b
+npx agentrite orchestrate 0029 --role reviewer=claude/claude-opus-5-5,high
+```
+
+It addresses the step by its `name`, not by its role, and may be given once for each step, with a new run. In the run
+it starts, that step, in every round when it stands in a repeat, runs on that harness and model in the place of its own,
+and at that effort in the place of its own, or at no effort when the value gives none. Every other key of the step, and
+every other step, is as the definition gives it. The name stands before the first `=`, the harness before the first `/`
+after it, and the effort after the last `,`, so a model whose id holds a `,` can only be given with an effort, and is
+otherwise run by a definition. The definition with every override in it must be one the command takes: a step of a group
+cannot be given the role, harness and model of another step of the group. The command refuses what it cannot take, as
+"agentrite orchestrate" in `COMMANDS.md` gives. `--role` is not taken with `--resume`, which keeps the overrides of the
+run it resumes.
 
 ## The outcome of a step
 
@@ -700,7 +717,11 @@ unit run. A run's directory holds:
   stopped and that reported an error, the first line of that error cut to its first 100 characters, and `null` for
   every other end, and as `ranOut`, `true` for a run that a repeat that ran out ended and `false` for any other end.
   The round limits the run gives in the place of `times` are `rounds`, after the definition's path: an object that maps
-  the name of a repeat to its count, empty for a run without any.
+  the name of a repeat to its count, empty for a run without any. The overrides of `--role` are `overrides`, after
+  `rounds`: an object that maps the name of a step to `{ "harness", "model", "effort" }`, with `null` as the effort of
+  an override that gives none, empty for a run without any. It is missing in a run from before it was written, which is
+  read as one with none. `definition.json` holds the definition as it was read, without them. A resume runs with the
+  overrides of the run it resumes and holds them in its own `state.json`, so they hold through every later resume.
   `resumes` and `asked` are missing in a run from before they were written, and so is `error` of an end from before it
   was written, which is read as `null`, and so are `rounds` and `ranOut`, read as no limit and as `false`. A
   `definition.json` of a run from before repeats had names may hold repeats without a name, which `agentrite runs` and

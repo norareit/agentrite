@@ -86,7 +86,13 @@ import {
   uncommittedRefusal,
   wrappedEntry,
 } from './agentrite-record.mjs';
-import { parseDefinition, REVIEW_MERGER } from './agentrite-definition.mjs';
+import {
+  inWords,
+  overriddenDefinition,
+  parseDefinition,
+  REVIEW_MERGER,
+  stepNamesOf,
+} from './agentrite-definition.mjs';
 import { HARNESS_NAMES, HARNESSES, harnessNamed, plannedFiles, wrapperDirectories } from './agentrite-harness.mjs';
 import { parseWrapArgs, WRAP_FORM } from './agentrite-wrap-command.mjs';
 import { wrapFiles } from './agentrite-wrap-files.mjs';
@@ -2980,6 +2986,7 @@ function passSignalsOn(running, ended) {
  *   text: string,
  *   definition: import('./agentrite-definition.mjs').Definition,
  *   rounds: import('./agentrite-orchestrate.mjs').Rounds,
+ *   overrides: import('./agentrite-definition.mjs').Overrides,
  *   from: import('./agentrite-orchestrate.mjs').Position | undefined,
  *   sessions: { role: string, harness: string, model?: string, session: string }[],
  *   resumes: string | null,
@@ -2994,7 +3001,7 @@ function passSignalsOn(running, ended) {
  * @param {ReturnType<typeof parseOrchestrateArgs>} parsed
  * @returns {Prepared}
  */
-function prepareRun(root, { unit, definition: given, rounds }) {
+function prepareRun(root, { unit, definition: given, rounds, overrides }) {
   const settings = readSettings(root);
   const { path, text, definition } = readDefinition(root, given, settings);
   const directory = resolveUnit(unit, changeDirectories(root));
@@ -3004,13 +3011,15 @@ function prepareRun(root, { unit, definition: given, rounds }) {
   checkOrchestratorPaths(root, ownDirectoryName(directory, variantOf(branch)));
   checkApproved(root, directory);
   checkRounds(definition, path, rounds, {});
+  checkOverrides(definition, path, overrides, definitionNames(root, settings));
   return {
     directory,
     branch,
     path,
     text,
-    definition,
+    definition: overriddenDefinition(definition, overrides),
     rounds,
+    overrides,
     from: undefined,
     sessions: [],
     resumes: null,
@@ -3044,6 +3053,48 @@ function checkRounds(definition, path, given, current) {
     }
   }
 }
+
+/**
+ * Throws for the first override of `--role` that the definition at `path` cannot take: a name no step holds, a
+ * harness the project does not name, or a definition that the command refuses once it and the overrides before it are
+ * applied.
+ *
+ * @param {import('./agentrite-definition.mjs').Definition} definition
+ * @param {string} path
+ * @param {import('./agentrite-definition.mjs').Overrides} overrides
+ * @param {import('./agentrite-definition.mjs').Names} names
+ */
+function checkOverrides(definition, path, overrides, names) {
+  const steps = stepNamesOf(definition);
+  /** @type {import('./agentrite-definition.mjs').Overrides} */ const applied = {};
+  for (const [name, override] of Object.entries(overrides)) {
+    if (!steps.includes(name)) {
+      const held = steps.length === 0 ? 'holds no step with a name' : `holds the steps ${inWords(steps)} by name`;
+      throw new Error(
+        `--role names the step ${name}, and the definition ${path} ${held}. ` +
+          '--role takes the name of a step, which the step holds as name',
+      );
+    }
+    const harnesses = /** @type {string[]} */ (names.harnesses);
+    if (!harnesses.includes(override.harness)) {
+      throw new Error(
+        `--role gives the step ${name} the harness ${override.harness}, which harnesses in ${SETTINGS_FILE} does ` +
+          `not name. The project has ${inWords(harnesses)}`,
+      );
+    }
+    applied[name] = override;
+    try {
+      parseDefinition(JSON.stringify(overriddenDefinition(definition, applied)), { path, ...names });
+    } catch (error) {
+      const { harness, model, effort } = override;
+      const value = `${name}=${harness}/${model}${effort === null ? '' : `,${effort}`}`;
+      throw new Error(`--role ${value} makes the definition one the command refuses: ${messageOf(error)}`);
+    }
+  }
+}
+
+const OVERRIDES_WITH_RESUME =
+  '--role is not taken with --resume, since a resume runs the steps as the run it resumes ran them';
 
 const DEFINITION_WITH_RESUME =
   '--definition is not taken with --resume, since a resume runs the definition of the run it resumes';
@@ -3199,10 +3250,11 @@ function openedRound(definition, state, group, raised, rounds) {
  * @param {ReturnType<typeof parseOrchestrateArgs>} parsed
  * @returns {Prepared}
  */
-function prepareResume(root, { unit, definition: given, rounds: raised }) {
+function prepareResume(root, { unit, definition: given, rounds: raised, overrides: newOverrides }) {
   const settings = readSettings(root);
   if (settings.orchestrator === false) throw new Error(OPTED_OUT);
   if (given !== undefined) throw new Error(DEFINITION_WITH_RESUME);
+  if (Object.keys(newOverrides).length > 0) throw new Error(OVERRIDES_WITH_RESUME);
   const directory = resolveUnit(unit, changeDirectories(root));
   checkResumable(root, directory);
   const branch = checkedOutBranch(root);
@@ -3224,7 +3276,8 @@ function prepareResume(root, { unit, definition: given, rounds: raised }) {
     );
   }
   const texts = { state: read.state.toString('utf-8'), definition: read.definition.toString('utf-8') };
-  const { state, definition, rounds: kept, step } = parseRun(identity, name, texts, definitionNames(root, settings));
+  const parsed = parseRun(identity, name, texts, definitionNames(root, settings));
+  const { state, definition, rounds: kept, overrides, step } = parsed;
   const malformed = state.sessions.find(({ session }) => !isSession(session));
   if (malformed !== undefined) {
     throw new Error(
@@ -3246,7 +3299,8 @@ function prepareResume(root, { unit, definition: given, rounds: raised }) {
   checkRounds(definition, state.definition, raised, kept);
   const rounds = { ...kept, ...raised };
   const resumedGroup = groupResumeOf(root, directory, state, definition);
-  const prepared = { directory, branch, path: state.definition, text: texts.definition, definition, rounds };
+  const text = texts.definition;
+  const prepared = { directory, branch, path: state.definition, text, definition, rounds, overrides };
   const opened = openedRound(definition, state, resumedGroup?.resume, raised, rounds);
   if (opened !== undefined) {
     const { from, starts } = opened;
@@ -3392,7 +3446,7 @@ function commitsSince(root, since) {
  * @returns {Promise<number>}
  */
 async function runPrepared(root, prepared, { skipPermissions, follow, prompt: words }) {
-  const { directory, branch, path, text, definition, rounds, from, resumes, opening } = prepared;
+  const { directory, branch, path, text, definition, rounds, overrides, from, resumes, opening } = prepared;
   const runDirectory = makeRunDirectory(root, directory, variantOf(branch));
   const records = recordDirectory(process.env, homedir());
   const record = join(records, recordName(realpathSync(resolve(root, runDirectory))));
@@ -3457,6 +3511,7 @@ async function runPrepared(root, prepared, { skipPermissions, follow, prompt: wo
       unit: directory,
       definition: path,
       rounds,
+      overrides,
       branch,
       resumes,
       at,

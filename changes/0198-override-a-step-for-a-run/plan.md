@@ -112,13 +112,13 @@ gives `Prepared` the run's overrides, which `runPrepared` writes into the resume
 
 ### Part 2: `--role`
 
-- [ ] Tests of `overriddenDefinition` and `stepNamesOf` in `tests/agentrite-definition.test.mjs`: an override replaces
+- [x] Tests of `overriddenDefinition` and `stepNamesOf` in `tests/agentrite-definition.test.mjs`: an override replaces
   the `harness`, the `model` and the `effort` of the step of its name, at the top level, in a repeat and in a group,
   keeps its `name`, `prompt`, `stopWhen` and `timeoutMinutes`, and leaves every other step equal to the definition's;
   an override with `effort` `null` gives a step that holds no `effort` key, also when the step held one; two overrides
   apply to their two steps; the definition given is unchanged after the call; `stepNamesOf` gives the names of the
   steps in the order of the text, and none for a definition whose steps hold none, never a repeat's name (R3, R10)
-- [ ] Tests of `parseOrchestrateArgs` in `tests/agentrite-orchestrate-roles.test.mjs`: it gives `overrides` `{}`
+- [x] Tests of `parseOrchestrateArgs` in `tests/agentrite-orchestrate-roles.test.mjs`: it gives `overrides` `{}`
   without the option; `{ implementer: { harness: 'opencode', model: 'llamacpp/qwen4-35b', effort: null } }` for
   `--role implementer=opencode/llamacpp/qwen4-35b` and the same for `--role=implementer=opencode/llamacpp/qwen4-35b`;
   effort `high` for `--role reviewer=claude/claude-opus-5-5,high`; a model holding `:` and `@`; for `a=b/c,d,e` the
@@ -126,7 +126,7 @@ gives `Prepared` the run's overrides, which `runPrepared` writes into the resume
   then the usage for: a value without `=`, without `/` after the first `=`, a name not of the form (`Impl`, `a_b`, `-a`,
   empty), an empty harness (`a=/m`), an empty model (`a=h/`, `a=h/,high`), a value ending in `,` (`a=h/m,`), two
   `--role` of one name, and `--role` without a value (R5, R10)
-- [ ] Command tests in `tests/agentrite-orchestrate-roles.test.mjs`, with the fixtures of `orchestrate-helpers.mjs` and
+- [x] Command tests in `tests/agentrite-orchestrate-roles.test.mjs`, with the fixtures of `orchestrate-helpers.mjs` and
   `orchestrate-project.mjs`, whose project names the harnesses `claude` and `opencode`, each failing until the code of
   part 2:
   - a new run of the kit's default with `--role implementer=opencode/llamacpp/qwen4-35b,low`, whose reviewer has
@@ -166,7 +166,7 @@ gives `Prepared` the run's overrides, which `runPrepared` writes into the resume
   - a resume of a run written by `writeRun` whose `state.json` holds `overrides` of a harness `junie` that the project
     does not name is refused by `resumeRefused`, naming `state.json`, `overrides.implementer.harness` and `junie` (R8,
     R10)
-- [ ] Tests in `tests/agentrite-runs.test.mjs`: a `state.json` with `overrides` of the form is read, and one without is
+- [x] Tests in `tests/agentrite-runs.test.mjs`: a `state.json` with `overrides` of the form is read, and one without is
   read as `{}`; one whose `overrides` is no object, has a key not of the form, a value that is no object, a key of a
   value other than `harness`, `model` and `effort`, a `harness` or `model` empty or missing, or an `effort` that is
   empty or a number, is faulty, naming the path; one whose `overrides` names a step that `definition.json` does not
@@ -174,19 +174,19 @@ gives `Prepared` the run's overrides, which `runPrepared` writes into the resume
   `step` with the harness and the model of the override, and holds no `overrides` key; a run whose `definition.json`
   names its steps and one whose `definition.json` holds no names are listed by their state and not as `faulty` (R7,
   R10)
-- [ ] The test of the keys of `state.json` in `tests/agentrite-orchestrate-resume.test.mjs` lists `overrides` after
+- [x] The test of the keys of `state.json` in `tests/agentrite-orchestrate-resume.test.mjs` lists `overrides` after
   `rounds`. `USAGE_FORM` of `tests/orchestrate-helpers.mjs` and the usage lines of `tests/agentrite-init.test.mjs` and
   `tests/agentrite-run.test.mjs` hold `[--role <name>=<harness>/<model>[,<effort>]]` after `[--definition <file>]`
   (R7, R9)
-- [ ] A test in `tests/workflows-document.test.mjs` that "With variants" of `WORKFLOWS.md` holds two commands of
+- [x] A test in `tests/workflows-document.test.mjs` that "With variants" of `WORKFLOWS.md` holds two commands of
   `npx agentrite orchestrate` of one unit that differ in their `--role implementer=` and give no `--definition` (R9)
-- [ ] Commit point: the tests of part 2
-- [ ] `agentrite-definition.mjs`: the typedefs `Override`, `{ harness: string, model: string, effort: string | null }`,
+- [x] Commit point: the tests of part 2
+- [x] `agentrite-definition.mjs`: the typedefs `Override`, `{ harness: string, model: string, effort: string | null }`,
   and `Overrides`, `Record<string, Override>`; `export function stepNamesOf(definition)`, the names of its steps in
   the order of the text, through the walk of part 1 restricted to steps; `export function
   overriddenDefinition(definition, overrides)`, as the approach says, copying only the steps it replaces and the lists
   that hold them, read by `Object.hasOwn` (R3)
-- [ ] `agentrite-orchestrate.mjs`: `role: { type: 'string', multiple: true }` in `ORCHESTRATE_OPTIONS`,
+- [x] `agentrite-orchestrate.mjs`: `role: { type: 'string', multiple: true }` in `ORCHESTRATE_OPTIONS`,
   `role: 'a name, a harness and a model'` in `ORCHESTRATE_VALUES`; `overridesOf(values)` giving `Overrides` or the text
   of the first fault, splitting each value as R5 says by `indexOf('=')`, `indexOf('/', at)` and `lastIndexOf(',')`,
   with the name matched against `NAME_PATTERN`, and the fault naming the value and the form
@@ -195,18 +195,18 @@ gives `Prepared` the run's overrides, which `runPrepared` writes into the resume
   `orchestrateUsage` a line for it: for this run, the step of that name runs on that harness and model, at that effort
   or at none, in the place of its own; once for each step, with a new run, not with `--resume`. Keep every line within
   120 characters (R3, R5, R9)
-- [ ] `agentrite.mjs`: `Prepared` gains `overrides`. `checkOverrides(definition, path, overrides, names)` as the
+- [x] `agentrite.mjs`: `Prepared` gains `overrides`. `checkOverrides(definition, path, overrides, names)` as the
   approach says, its messages: for an unknown name, `--role names the step <name>, and the definition <path> holds the
   steps <names in words> by name` or `holds no step with a name`, followed by `. --role takes the name of a step, which
   the step holds as name`; for an unknown harness, `--role gives the step <name> the harness <harness>, which harnesses
   in agentrite.json does not name. The project has <harnesses in words>`; for a refused definition, `--role <value>
   makes the definition one the command refuses: <the fault of parseDefinition>`. `prepareRun` calls it after
   `checkRounds`, and gives `Prepared` `overriddenDefinition(definition, overrides)` and `overrides` (R6, R3)
-- [ ] `prepareResume`: refuses a non-empty `overrides` after the refusal of `--definition`, with the message
+- [x] `prepareResume`: refuses a non-empty `overrides` after the refusal of `--definition`, with the message
   `--role is not taken with --resume, since a resume runs the steps as the run it resumes ran them`, as
   `DEFINITION_WITH_RESUME` is a constant; takes `overrides` from `parseRun` into `Prepared` (R8)
-- [ ] `runPrepared`: `writeState` writes `overrides` after `rounds` (R7, R8)
-- [ ] `agentrite-runs.mjs`: `STATE_PLACE` takes `overrides` after `rounds`, and its `holds` names it; `overridesFault`
+- [x] `runPrepared`: `writeState` writes `overrides` after `rounds` (R7, R8)
+- [x] `agentrite-runs.mjs`: `STATE_PLACE` takes `overrides` after `rounds`, and its `holds` names it; `overridesFault`
   as the approach says, through `objectFault` with a place of an override whose keys are `harness`, `model` and
   `effort`; `RunState` gains `overrides?`, and the comments of `stateFault` and `RunState` say that it is missing in a
   run from before unit 0198. `parseRun` reads the overrides, the state's or `{}`, refuses a name that `stepNamesOf` of
@@ -214,36 +214,36 @@ gives `Prepared` the run's overrides, which `runPrepared` writes into the resume
   does not have`, and with `names.harnesses` a harness it does not name, by `jsonFault` at `overrides.<name>.harness`
   with the must of a harness of `parseStep`, under the path of `state.json`; it finds `step` in the overridden
   definition and returns it with `overrides` (R7, R8)
-- [ ] `COMMANDS.md`: the row at the top and the usage line of "agentrite orchestrate" with
+- [x] `COMMANDS.md`: the row at the top and the usage line of "agentrite orchestrate" with
   `[--role <name>=<harness>/<model>[,<effort>]]`; a row of the table for `--role <name>=<harness>/<model>[,<effort>]`,
   also `--role=...`, once for each step, with a new run and not with `--resume`, pointing to `ORCHESTRATOR.md`; the
   refusals of R6 among those of a run, the refusal of `--role` with `--resume` and that of an override's harness among
   those of a resume, and the refusals of R5 with the usage beside those of `--rounds` (R9)
-- [ ] `ORCHESTRATOR.md`: beside `--definition`, after its example, `--role` with an example, the step it addresses by
+- [x] `ORCHESTRATOR.md`: beside `--definition`, after its example, `--role` with an example, the step it addresses by
   its `name`, what it replaces, the harness, the model and the effort, the step running at no effort when the value
   gives none, what it leaves, every other key and every other step, that it holds in every round of a repeat, the form
   of its value and the limitation of a model whose id holds a `,`, that the definition with the overrides must be one
   the command takes, and that `--role` is not taken with `--resume`; in "What .orchestrator holds", `overrides` of
   `state.json` after `rounds`, `{}` for a run without any, missing and read as none in a run from before it, and that a
   resume runs with the overrides of the run it resumes and holds them in its own `state.json` (R9)
-- [ ] `WORKFLOWS.md`, "With variants": step 2 shows the two variants started on the definition of the project with a
+- [x] `WORKFLOWS.md`, "With variants": step 2 shows the two variants started on the definition of the project with a
   `--role implementer=` each, of two harnesses and models, in the place of or beside the commands without one, and says
   that one definition serves both. The combination at the end of the document is left as it is (R9)
-- [ ] Run `npm test` and fix what fails; run `npx agentrite wrap` on the Markdown files changed
-- [ ] Commit point: the code and documents of part 2
+- [x] Run `npm test` and fix what fails; run `npx agentrite wrap` on the Markdown files changed
+- [x] Commit point: the code and documents of part 2
 
 ## Verification
 
-- [ ] `npm test` passes at each commit point of code, and at each commit of tests only the tests it adds or changes
+- [x] `npm test` passes at each commit point of code, and at each commit of tests only the tests it adds or changes
   fail
-- [ ] `node scripts/agentrite.mjs orchestrate` prints the usage with `--role`, and `orchestrator.json` and
+- [x] `node scripts/agentrite.mjs orchestrate` prints the usage with `--role`, and `orchestrator.json` and
   `orchestrator.project.json` parse with `parseDefinition`
-- [ ] Every requirement R1 to R10 has a task above, and each test that R10 lists is among the tests of part 1 or part 2
-- [ ] `npm run check-changes` passes
+- [x] Every requirement R1 to R10 has a task above, and each test that R10 lists is among the tests of part 1 or part 2
+- [x] `npm run check-changes` passes
 
 ## Commit Points
 
 - [x] `feature-0198 Test the name of a step`: the tests of part 1
 - [x] `feature-0198 Name the steps`: the code and documents of part 1
-- [ ] `feature-0198 Test the override of a step`: the tests of part 2
-- [ ] `feature-0198 Override a step for a run`: the code and documents of part 2
+- [x] `feature-0198 Test the override of a step`: the tests of part 2
+- [x] `feature-0198 Override a step for a run`: the code and documents of part 2
