@@ -149,4 +149,8 @@ measured. Task 0197 raised it to 15, and the times under 15 were not measured.
   `assert` still match those of the five old files, but for imports, names of helpers and comments. A scope-aware pass
   over the new files, by the parser Node holds, reports no unused import and no unused declaration. The checks that need
   Docker are still left to the host
+- 2026-12-18T00:34:01Z [OpenCode, openai/gpt-6.3-astra] as the reviewer, reviewed the unit at `9d7eea8b` for merging as
+  a delta review from `4e559f20`. No findings. The review is in
+  `.reviews/0196-split-the-longest-test-files/review-2026-12-18T003341Z-openai-gpt-6.3-astra.md`. The suite and change
+  check passed here. Could not run the Docker checks.
 
