@@ -258,8 +258,8 @@ test('a state.json that is not of the form the orchestrator writes is refused, n
   refuses('[]', `${STATE_FILE} holds [], which is no JSON object`);
   refuses(
     JSON.stringify({ ...withKey('extra', 1) }),
-    `${STATE_FILE}: extra is no key of state.json. state.json holds unit, definition, rounds, branch, resumes, at, ` +
-      'running, steps, warnings, group, sessions and ended',
+    `${STATE_FILE}: extra is no key of state.json. state.json holds unit, definition, rounds, overrides, ` +
+      'branch, resumes, at, running, steps, warnings, group, sessions and ended',
   );
   const { unit, ...withoutUnit } = withKey('at', null);
   refuses(JSON.stringify(withoutUnit), `${STATE_FILE}: unit is missing. It must hold a string that is not empty`);
@@ -1578,4 +1578,56 @@ test('a run whose definition.json names no repeat is read, listed by its state a
     () => read({ at }, { definition: bare.replace('"times"', '"name":"Bad","times"') }),
     { message: /repeat\.name is "Bad"\. It must hold a name of one or more words/ },
   );
+});
+
+// Unit 0198, R7: the overrides a run holds.
+
+const OVERRIDE = { harness: 'opencode', model: 'llamacpp/qwen4-35b', effort: null };
+const NAMED_REVIEWER = 'reviewer';
+
+test('overrides of state.json are read as given, and as none when they are missing', () => {
+  for (const overrides of [{}, { [NAMED_REVIEWER]: OVERRIDE }, { [NAMED_REVIEWER]: { ...OVERRIDE, effort: 'low' } }]) {
+    const state = stateText({ overrides });
+    assert.deepEqual(parseRun(identityOf('0029-x'), INSTANT, { state, definition: KIT_DEFAULT }).overrides, overrides);
+  }
+  const missing = { state: stateText(), definition: DEFAULT };
+  assert.deepEqual(parseRun(identityOf('0029-x'), INSTANT, missing).overrides, {});
+});
+
+test('overrides that are not of the form are refused at their place', () => {
+  const refuses = (overrides, message) =>
+    assert.throws(() => read({ overrides }, { definition: KIT_DEFAULT }), { message: `${STATE_FILE}: ${message}` });
+  const object = 'It must hold an object from the name of a step to its harness, model and effort';
+  refuses(5, `overrides is 5. ${object}`);
+  refuses([], `overrides is []. ${object}`);
+  const filled = 'It must hold a string that is not empty';
+  refuses({ reviewer: { ...OVERRIDE, harness: '' } }, `overrides.reviewer.harness is "". ${filled}`);
+  refuses({ reviewer: { harness: 'claude', effort: null } }, `overrides.reviewer.model is missing. ${filled}`);
+  refuses({ reviewer: { ...OVERRIDE, effort: '' } }, `overrides.reviewer.effort is "". ${filled}`);
+  refuses({ reviewer: { ...OVERRIDE, effort: 3 } }, `overrides.reviewer.effort is 3. ${filled}`);
+  assert.throws(() => read({ overrides: { Bad: OVERRIDE } }), {
+    message: /: overrides\.Bad is .*\. It must hold a key/,
+  });
+  assert.throws(() => read({ overrides: { reviewer: 4 } }), { message: /: overrides\.reviewer is 4\. It must hold/ });
+  assert.throws(() => read({ overrides: { reviewer: { ...OVERRIDE, extra: 1 } } }), {
+    message: /: overrides\.reviewer\.extra is no key of an override/,
+  });
+});
+
+test('an override of a step that definition.json does not name is refused, naming both files', () => {
+  assert.throws(() => read({ overrides: { other: OVERRIDE } }, { definition: KIT_DEFAULT }), {
+    message: `${STATE_FILE}: overrides names the step other, which ${DEFINITION_FILE} does not have`,
+  });
+});
+
+test('runs --json gives the step of a run with overrides as it ran, and no overrides key', () => {
+  const run = read({ overrides: { reviewer: OVERRIDE } }, { definition: KIT_DEFAULT });
+  assert.deepEqual([run.step?.harness, run.step?.model, run.step?.effort], ['opencode', OVERRIDE.model, null]);
+  assert.ok(!Object.hasOwn(JSON.parse(runsJson({ runs: [run], total: 1 })).runs[0], 'overrides'));
+});
+
+test('a run whose definition.json names its steps is listed by its state, as one that names none is', () => {
+  for (const definition of [KIT_DEFAULT, DEFAULT.replaceAll(/"name": ?"(planner|implementer|reviewer)",\s*/g, '')]) {
+    assert.equal(read({}, { definition }).step?.role, 'reviewer');
+  }
 });

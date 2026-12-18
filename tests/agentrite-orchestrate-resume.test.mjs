@@ -68,6 +68,7 @@ test('a run writes resumes as null, and at with asked, true at an ask again', (t
     'unit',
     'definition',
     'rounds',
+    'overrides',
     'branch',
     'resumes',
     'at',
@@ -635,8 +636,8 @@ test('a resume refuses a latest run of no branch or another, and files not of th
     [(context) => writeRun(context, 0, { texts: { state: '{' } }), new RegExp(`^agentrite: ${STATE} is not JSON: `)],
     [
       (context) => writeRun(context, 0, { state: { extra: 1 } }),
-      `${STATE}: extra is no key of state.json. state.json holds unit, definition, rounds, branch, resumes, at, ` +
-        'running, steps, warnings, group, sessions and ended',
+      `${STATE}: extra is no key of state.json. state.json holds unit, definition, rounds, overrides, branch, resumes, ` +
+        'at, running, steps, warnings, group, sessions and ended',
     ],
     [
       (context) => writeRun(context, 0, { state: { at: null } }),

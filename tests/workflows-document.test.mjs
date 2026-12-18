@@ -132,3 +132,16 @@ test('no link leaves the root of the package', () => {
     assert.ok(!/^(\.\.\/|\/|https:\/\/github\.com\/norareit\/agentrite\/blob\/)/.test(target), target);
   }
 });
+
+// R9 of unit 0198
+test('With variants starts two variants of one definition, each with its --role for the implementer', () => {
+  const commands = lines(section('With variants'))
+    .filter(({ line, fence }) => fence === 'sh' && /npx agentrite orchestrate .*--role/.test(line))
+    .map(({ line }) => line.trim());
+  assert.equal(commands.length, 2);
+  const units = commands.map((line) => /orchestrate (\S+)/.exec(line)?.[1]);
+  const roles = commands.map((line) => /--role implementer=(\S+)/.exec(line)?.[1]);
+  assert.equal(units[0], units[1]);
+  assert.ok(roles.every((role) => role !== undefined) && roles[0] !== roles[1], commands.join('\n'));
+  assert.ok(commands.every((line) => !line.includes('--definition')));
+});

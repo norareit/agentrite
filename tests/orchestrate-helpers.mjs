@@ -130,7 +130,7 @@ export const resumeLine = (skipPermissions) =>
 
 export const USAGE_FORM =
   'usage: agentrite orchestrate <unit> [--definition <file>] [--resume [--prompt <text>]] ' +
-  '[--rounds <name>=<count>] [--skip-permissions] [--follow]';
+  '[--role <name>=<harness>/<model>[,<effort>]] [--rounds <name>=<count>] [--skip-permissions] [--follow]';
 
 // What Claude Code prints for a final response in a turn in which it refused the calls of `denials`, which its result
 // event lists in permission_denials.

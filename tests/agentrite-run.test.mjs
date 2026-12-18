@@ -1326,7 +1326,7 @@ test(
       '       agentrite run <role> <harness> <unit> [--prompt <text>] [--model <id>] [--effort <level>]\n' +
       '                     [--headless] [--skip-permissions] [-- <harness arguments...>]\n' +
       '       agentrite orchestrate <unit> [--definition <file>] [--resume [--prompt <text>]] ' +
-      '[--rounds <name>=<count>] [--skip-permissions] [--follow]\n' +
+      '[--role <name>=<harness>/<model>[,<effort>]] [--rounds <name>=<count>] [--skip-permissions] [--follow]\n' +
       '       agentrite runs [<number>] [--limit <count>] [--json]\n';
 
     const alone = agentrite([]);

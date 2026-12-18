@@ -1,7 +1,12 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { mergedReviewerSteps, parseDefinition } from '../scripts/agentrite-definition.mjs';
+import {
+  mergedReviewerSteps,
+  overriddenDefinition,
+  parseDefinition,
+  stepNamesOf,
+} from '../scripts/agentrite-definition.mjs';
 import { parseSettings } from '../scripts/agentrite-settings.mjs';
 
 const TEMPLATE = parseSettings(
@@ -604,4 +609,49 @@ test('a definition a run kept refuses a bad or doubled name of a step', () => {
     doubled('steps[1].name', 'steps[0].name', 'one'),
     kept,
   );
+});
+
+// 0198 R3
+
+const full = (name) =>
+  step({ name, effort: 'high', prompt: 'Look.', stopWhen: 'blocking-findings', timeoutMinutes: 5 });
+const elsewhere = { harness: 'opencode', model: 'x', effort: 'low' };
+const overriddenTree = () => ({
+  steps: [
+    full('top'),
+    group(full('grouped'), reviewerBy('a')),
+    repeat({ steps: [full('repeated'), step({ model: 'other' })] }),
+  ],
+});
+
+test('overriddenDefinition replaces harness, model and effort of the named steps alone, and mutates nothing', () => {
+  const definition = overriddenTree();
+  const overrides = { top: elsewhere, grouped: elsewhere, repeated: elsewhere };
+
+  const result = overriddenDefinition(definition, overrides);
+
+  const replaced = (name) => ({ ...full(name), ...elsewhere });
+  assert.deepEqual(result, {
+    steps: [
+      replaced('top'),
+      group(replaced('grouped'), reviewerBy('a')),
+      repeat({ steps: [replaced('repeated'), step({ model: 'other' })] }),
+    ],
+  });
+  assert.deepEqual(definition, overriddenTree());
+});
+
+test('overriddenDefinition gives a step no effort key for an override without an effort', () => {
+  const definition = { steps: [full('one'), full('two')] };
+  const none = { harness: 'claude', model: 'm', effort: null };
+
+  const [one, two] = overriddenDefinition(definition, { one: none }).steps;
+
+  assert.equal(Object.hasOwn(one, 'effort'), false);
+  assert.deepEqual(two, full('two'));
+});
+
+test('stepNamesOf gives the names of the steps in the order of the text, never the name of a repeat', () => {
+  assert.deepEqual(stepNamesOf(overriddenTree()), ['top', 'grouped', 'repeated']);
+  assert.deepEqual(stepNamesOf({ steps: [step(), repeat()] }), []);
 });
