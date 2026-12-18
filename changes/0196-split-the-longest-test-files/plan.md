@@ -129,59 +129,59 @@ lines 1 to 67 that two or more new files use.
 
 ## Tasks
 
-- [ ] Before any change, run `node --test --test-reporter=tap` on the five files and write the sorted names of the
+- [x] Before any change, run `node --test --test-reporter=tap` on the five files and write the sorted names of the
   tests it reports, with `# SKIP` stripped, to a file outside the repository, as the list of C1. Keep the count. (C1,
   R2)
-- [ ] Run `npm test` on the tree as it is and note its time, the number of CPUs and whether Docker was there. (C2)
-- [ ] In `tests/wrapper-fixture.mjs`, write the stand-in's `LABEL ${standInLabel}` with the value `process.pid` in
+- [x] Run `npm test` on the tree as it is and note its time, the number of CPUs and whether Docker was there. (C2)
+- [x] In `tests/wrapper-fixture.mjs`, write the stand-in's `LABEL ${standInLabel}` with the value `process.pid` in
   place of `true`, export `standInFilter`, the string `label=<name>=<pid>`, and say in the comment above it that the
   value keeps the prune of one test process off the images of another. In
   `tests/sandbox-project-dockerfile.test.mjs`, prune by `--filter ${standInFilter}`. Log in `record.md` that the label
   gets no test of its own, since R2 allows none, and is held by the runs of C3. (R5)
-- [ ] Split `tests/sandbox-project-dockerfile.test.mjs` into its three files and `tests/project-dockerfile-project.mjs`,
+- [x] Split `tests/sandbox-project-dockerfile.test.mjs` into its three files and `tests/project-dockerfile-project.mjs`,
   as its table says, and remove the original. (R1, R2, R3)
-- [ ] Split `tests/sandbox-variant.test.mjs` into its four files and `tests/variant-project.mjs`, as its table says,
+- [x] Split `tests/sandbox-variant.test.mjs` into its four files and `tests/variant-project.mjs`, as its table says,
   and remove the original. (R1, R2, R3)
-- [ ] Split `tests/sandbox-wrapper.test.mjs` into its six files and `tests/wrapper-project.mjs`, as its table says,
+- [x] Split `tests/sandbox-wrapper.test.mjs` into its six files and `tests/wrapper-project.mjs`, as its table says,
   and remove the original. Point the comment of what is mounted at `/work` at
   `tests/sandbox-unit-run-clone.test.mjs`, or, if after its split the tests of a unit run's mount of `/work` are in
   another `sandbox-unit-run-` file, at that one. (R1, R2, R3, R6)
-- [ ] Split `tests/sandbox-unit-run.test.mjs` into its seven files and `tests/unit-run-project.mjs`, as its table
+- [x] Split `tests/sandbox-unit-run.test.mjs` into its seven files and `tests/unit-run-project.mjs`, as its table
   says, and remove the original. Point the comments of `container/sandbox.sh` and `tests/known-terminal.test.mjs` at
   `tests/sandbox-unit-run-connect.test.mjs`, which holds the test at line 1848 that reads the CMD and the call of a
   connect. (R1, R2, R3, R6)
-- [ ] Split `tests/agentrite-orchestrate.test.mjs` into its twelve files and `tests/orchestrate-helpers.mjs`, as its
+- [x] Split `tests/agentrite-orchestrate.test.mjs` into its twelve files and `tests/orchestrate-helpers.mjs`, as its
   table says, and remove the original. Check that the heartbeat test, the SIGKILL test and the SIGTERM pair are in
   three files. Point `tests/contracts.test.mjs` and `CONTRACTS.md` at the file that holds the test of C25, and
   `CONTRIBUTING.md` at the files that hold the harness cases. (R1, R2, R3, R4, R6)
-- [ ] After each split, run each new file alone and note its time. Where a new file takes longer than 25 seconds,
+- [x] After each split, run each new file alone and note its time. Where a new file takes longer than 25 seconds,
   divide it further at the start of one of its sections, name each part for its subject, and log the change from the
   plan in `record.md`. (R1)
-- [ ] `grep -rn` the five old names outside `changes/`, `.git` and `node_modules`, and find none. (R6)
-- [ ] Wrap and check every changed line of Markdown and code at 120 characters, and run `npx agentrite wrap` on
+- [x] `grep -rn` the five old names outside `changes/`, `.git` and `node_modules`, and find none. (R6)
+- [x] Wrap and check every changed line of Markdown and code at 120 characters, and run `npx agentrite wrap` on
   `CONTRACTS.md`, `CONTRIBUTING.md` and `record.md`. (R6)
 
 ## Verification
 
-- [ ] Run the names of C1 again over the new files, and compare the sorted list and its count with the one taken
+- [x] Run the names of C1 again over the new files, and compare the sorted list and its count with the one taken
   before: they are the same. Compare the sorted lines that hold `assert` in the five old files, at `f6e3b353`, with
   those of the new files and shared modules: they are the same. (C1, R2)
-- [ ] `npm test` passes, and its time here, the number of CPUs and the absence of Docker are recorded in `record.md`
+- [x] `npm test` passes, and its time here, the number of CPUs and the absence of Docker are recorded in `record.md`
   beside the time before. (C2)
-- [ ] `npm run check-changes` passes. (C2)
-- [ ] Where Docker is there, run the three `tests/sandbox-project-dockerfile-*.test.mjs` together ten times with no
+- [x] `npm run check-changes` passes. (C2)
+- [x] Where Docker is there, run the three `tests/sandbox-project-dockerfile-*.test.mjs` together ten times with no
   failure, and `npm test` with its tests of Docker, and record both. Where it is not, as in the sandbox, log in
   `record.md` that these checks are left to the host, and hand them over. (C3, R5)
 
 ## Commit Points
 
-- [ ] `task-0196 Value the stand-in's label with the test process`: the change of `tests/wrapper-fixture.mjs` and the
+- [x] `task-0196 Value the stand-in's label with the test process`: the change of `tests/wrapper-fixture.mjs` and the
   prune, after the baseline of C1 and C2 is taken
-- [ ] `task-0196 Split the tests of a project's sandbox/Dockerfile`
-- [ ] `task-0196 Split the tests of variants`
-- [ ] `task-0196 Split the tests of the wrapper`
-- [ ] `task-0196 Split the tests of a unit run`, with the comments of `container/sandbox.sh` and
+- [x] `task-0196 Split the tests of a project's sandbox/Dockerfile`
+- [x] `task-0196 Split the tests of variants`
+- [x] `task-0196 Split the tests of the wrapper`
+- [x] `task-0196 Split the tests of a unit run`, with the comments of `container/sandbox.sh` and
   `tests/known-terminal.test.mjs`
-- [ ] `task-0196 Split the tests of the orchestrator`, with `tests/contracts.test.mjs`, `CONTRACTS.md` and
+- [x] `task-0196 Split the tests of the orchestrator`, with `tests/contracts.test.mjs`, `CONTRACTS.md` and
   `CONTRIBUTING.md`
-- [ ] `task-0196 Record the times of the suite`, the record's entries of the checks
+- [x] `task-0196 Record the times of the suite`, the record's entries of the checks

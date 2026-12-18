@@ -90,4 +90,31 @@ measured. Task 0197 raised it to 15, and the times under 15 were not measured.
 - 2026-12-18T00:01:31Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, the label of the stand-in gets no
   test of its own, since the task allows no added test, and is held by the ten runs of the files split from
   `tests/sandbox-project-dockerfile.test.mjs` on a host with Docker
+- 2026-12-18T00:23:32Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, split the five files by script
+  from their top-level statements, each in a commit of its own. Departures from the plan's line numbers: the first test
+  of the wrapper starts at line 197 and the cutting tests of a unit run from line 150, so the ranges of
+  `sandbox-wrapper-start` and `sandbox-unit-run-branch` begin there. A helper used by one new file is in it and one used
+  by two or more is exported from the shared module, so each shared module holds fewer names than the plan listed. The
+  file `tests/agentrite-orchestrate-group.test.mjs` was there before and is not one of the twelve
+- 2026-12-18T00:23:32Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer,
+  `tests/sandbox-wrapper-versions.test.mjs` took 39 seconds alone, so by the plan's limit of 25 seconds it was divided
+  into three: the per-harness cases are in `tests/sandbox-wrapper-versions-harnesses.test.mjs` (23 seconds) and
+  `tests/sandbox-wrapper-versions-harnesses-refused.test.mjs` (13 seconds), each with its own copy of the one-line
+  header of the loop over `STANDARD`, and the rest, with `tests/wrapper-versions-project.mjs` shared, stays in the
+  original name (4 seconds). `CONTRIBUTING.md` names the two files of the loop. No other new file takes more than 23
+  seconds alone (`tests/agentrite-orchestrate-directory.test.mjs`)
+- 2026-12-18T00:23:32Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, checked at `03587b82` on a host of
+  32 CPUs without Docker: the sorted names of the tests of the five files before the split
+  (`node --test --test-reporter=tap`, 911 tests, 31 skipped) and of the new files after it are the same, and so are the
+  sorted lines holding `assert` of the five files at `f6e3b353` and of the new files and shared modules, but for the
+  names of imported and exported helpers. No test of the old files was added, removed or skipped
+- 2026-12-18T00:23:32Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, the full suite at `03587b82`, with
+  no Docker: `npm test` before the split took 87.5 seconds (3461 tests, 3420 passed, 41 skipped, none failed), and after
+  it 39.7 seconds (3461 tests, 3420 passed, 41 skipped, none failed). The five files alone took 85 seconds before.
+  `npm run check-changes` passes. The tests of the three files of `tests/sandbox-project-dockerfile-*.test.mjs` were all
+  skipped here, as the sandbox has no Docker
+- 2026-12-18T00:23:32Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, the checks that need Docker are
+  left to the host: running the three files `tests/sandbox-project-dockerfile-*.test.mjs` together ten times with no
+  failure, and the full suite with its tests of Docker, which also hold the label of the stand-in. None of the times of
+  the five files above was measured under a limit of CPUs
 
