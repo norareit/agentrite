@@ -372,6 +372,20 @@ function* placedSteps(members, path, first = 0) {
 }
 
 /**
+ * The names the steps of the list `members` at `path` hold, each with the path of its key, in the order of the text.
+ *
+ * @param {Item[]} members
+ * @param {string} path
+ * @param {number} [first] the place in its list of the first of `members`
+ * @returns {Generator<[string, string]>}
+ */
+function* namedSteps(members, path, first) {
+  for (const [step, stepPath] of placedSteps(members, path, first)) {
+    if (step.name !== undefined) yield [step.name, jsonPath(stepPath, 'name')];
+  }
+}
+
+/**
  * Every name the items hold, of their steps and of their repeats, each with the path of its key, in the order of the
  * text.
  *
@@ -380,18 +394,13 @@ function* placedSteps(members, path, first = 0) {
  */
 function* namedPlaces(items) {
   for (const [place, item] of items.entries()) {
-    const path = jsonPath('steps', place);
     if (!('repeat' in item)) {
-      for (const [step, stepPath] of placedSteps([item], 'steps', place)) {
-        if (step.name !== undefined) yield [step.name, jsonPath(stepPath, 'name')];
-      }
+      yield* namedSteps([item], 'steps', place);
       continue;
     }
-    const repeatPath = jsonPath(path, 'repeat');
+    const repeatPath = jsonPath(jsonPath('steps', place), 'repeat');
     if (item.repeat.name !== undefined) yield [item.repeat.name, jsonPath(repeatPath, 'name')];
-    for (const [step, stepPath] of placedSteps(item.repeat.steps, jsonPath(repeatPath, 'steps'))) {
-      if (step.name !== undefined) yield [step.name, jsonPath(stepPath, 'name')];
-    }
+    yield* namedSteps(item.repeat.steps, jsonPath(repeatPath, 'steps'));
   }
 }
 
