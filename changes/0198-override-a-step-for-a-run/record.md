@@ -39,5 +39,9 @@ timestamp: 2026-12-18T10:40:54Z
 - 2026-12-18T11:13:10Z [Claude Code, anthropic/claude-fable-5-2] as the specifier, recorded the human's decision to take
   neither item of "Beyond the request": item 1, `--role` with `--resume`, and item 2, a run that prints its overrides at
   its start, are left out of the unit. The status stays `draft`
+- 2026-12-18T11:16:51Z [OpenCode, openai/gpt-6.3-astra] as the spec-reviewer, reviewed `spec.md` and `record.md` in full
+  at `acafe881`. Reported `F1` in
+  `.reviews/0198-override-a-step-for-a-run/spec-review-2026-12-18T111638Z-openai-gpt-6.3-astra.md`. Checked the
+  arguments for all six harnesses but could not verify how each live harness handles an unknown effort level.
 
 ## Amendments
