@@ -130,4 +130,23 @@ measured. Task 0197 raised it to 15, and the times under 15 were not measured.
   at `4e559f20` into one. Returned `S1`, `P1`, `P2`, `P3` and `C1`. Blocking findings: `P1`, `C1`. The merged review is
   `.reviews/0196-split-the-longest-test-files/merged-2026-12-18T002846Z-anthropic-claude-sonnet-5-5.md`, of the source
   reviews `review-2026-12-18T002718Z-openai-gpt-6.3-astra.md` and `review-2026-12-18T002744Z-openai-gpt-6.2-sol.md`
+- 2026-12-18T00:32:10Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, accepted `S1`, `P1`, `P2`, `P3`
+  and `C1` of the merged review of `4e559f20`, as the definition of the orchestrator has it, and fixed them in
+  `08344229`. `S1`: the comment of `default_command` in `container/sandbox.sh` names
+  `tests/sandbox-unit-run-clone.test.mjs`. `P1`: the section comments the split had dropped, those followed by a blank
+  line, are before their sections again. `P2`: the test of the dev shim is in
+  `tests/sandbox-project-dockerfile-builds.test.mjs`. `P3`: `roles`, `followed`, `ranOut`, and also `later`, `planner`,
+  `roundsOfRepeat`, `BLOCK_PRINTED` and `BUILT_PRINTED`, which had one user each, are in the file that uses them, and
+  `asked` is no longer exported. `C1`: the unused imports are removed
+- 2026-12-18T00:32:10Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, regression run of `S1`: none, the
+  finding is a comment that named the wrong file, and no test reads it
+- 2026-12-18T00:32:10Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, regression run of `P1`, `P2`, `P3`
+  and `C1`: none, they concern comments, the file a test is in and unused bindings, none of which changes what the suite
+  does, and the task allows no added test
+- 2026-12-18T00:32:10Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, checked at `08344229` on a host of
+  32 CPUs without Docker: `npm test` took 39.6 seconds (3461 tests, 3420 passed, 41 skipped, none failed) and
+  `npm run check-changes` passes. The sorted names of the 911 tests of the new files and the sorted lines holding
+  `assert` still match those of the five old files, but for imports, names of helpers and comments. A scope-aware pass
+  over the new files, by the parser Node holds, reports no unused import and no unused declaration. The checks that need
+  Docker are still left to the host
 
