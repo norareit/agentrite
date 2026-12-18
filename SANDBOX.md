@@ -1225,7 +1225,10 @@ clone. Then update Docker to 23.0 or later.
 
 Why: after a crash, the clone is still there and nothing has been fetched.
 
-What to do: `./sandbox.sh <unit> true` resumes it, runs nothing of note and brings its commits back.
+What to do: `./sandbox.sh <unit> true` resumes it, runs nothing of note and brings its commits back. A run of the
+orchestrator that the crash cut off is stale in the kept clone. Once `docker ps` lists no container of the run,
+`./sandbox.sh <unit> npx agentrite orchestrate <unit> --resume --stale --skip-permissions` resumes it, as
+["A stale run"](ORCHESTRATOR.md#a-stale-run) of `ORCHESTRATOR.md` gives.
 
 **The host's branch is left as it is, the commits wait at `sandbox/<branch>`, and the wrapper names the command
 that merges them.**

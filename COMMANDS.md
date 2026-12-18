@@ -3,33 +3,33 @@
 Every command a project that installed the kit runs, each with every argument, option and environment variable it
 takes.
 
-| Command                                                                                                                                                                                      | What it does                                                   | Section                                                 |
-|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|----------------------------------------------------------------|---------------------------------------------------------|
-| `npx agentrite init [--sandbox-only] [--no-sandbox] [--no-orchestrator] [--default-branch <name>] <harness>...`                                                                              | Sets a project up, writing `agentrite.json` from its arguments | [agentrite init](#agentrite-init)                       |
-| `npx agentrite init`                                                                                                                                                                         | Sets a project up again from its `agentrite.json`              | [agentrite init](#agentrite-init)                       |
-| `npx agentrite config`                                                                                                                                                                       | Writes the default `agentrite.json` into a project             | [agentrite config](#agentrite-config)                   |
-| `npx agentrite refresh`                                                                                                                                                                      | Brings the kit's files in a project up to date                 | [agentrite refresh](#agentrite-refresh)                 |
-| `npx agentrite wrap [--check] [<file>...]`                                                                                                                                                   | Breaks the lines of Markdown prose that are too long           | [agentrite wrap](#agentrite-wrap)                       |
-| `npx agentrite roles [--json]`                                                                                                                                                               | Lists the roles of the project                                 | [agentrite roles](#agentrite-roles)                     |
-| `npx agentrite units [<number>] [--open \| --status <status>] [--kind <kind>] [--limit <count>] [--json]`                                                                                    | Lists the units of `changes/`, with their status               | [agentrite units](#agentrite-units)                     |
-| `npx agentrite log <unit> --author <author> [--role <role>] --text <text> (--message <subject> \| --no-commit)`                                                                              | Writes an entry of `## Log`, and its line of session trace     | [agentrite log](#agentrite-log)                         |
-| `npx agentrite approve <unit>`                                                                                                                                                               | Approves a unit and commits its `record.md` under the lock     | [agentrite approve](#agentrite-approve)                 |
-| `npx agentrite cancel <unit> --reason <text> [--by <unit>]`                                                                                                                                  | Cancels a unit and commits its `record.md` under the lock      | [agentrite cancel](#agentrite-cancel)                   |
-| `npx agentrite complete <unit> [--force]`                                                                                                                                                    | Sets a unit implemented, committing `record.md` under the lock | [agentrite complete](#agentrite-complete)               |
-| `npx agentrite run <role> <harness> <unit> [--prompt <text>] [--model <id>] [--effort <level>] [--headless] [--skip-permissions] [-- <harness arguments...>]`                                | Starts a harness as a role on a unit, without other sessions   | [agentrite run](#agentrite-run)                         |
-| `npx agentrite orchestrate <unit> [--definition <file>] [--resume [--prompt <text>]] [--role <name>=<harness>/<model>[,<effort>]] [--rounds <name>=<count>] [--skip-permissions] [--follow]` | Takes an approved unit through its roles                       | [agentrite orchestrate](#agentrite-orchestrate)         |
-| `npx agentrite runs [<number>] [--limit <count>] [--json]`                                                                                                                                   | Lists the runs of the orchestrator and their state             | [agentrite runs](#agentrite-runs)                       |
-| `npx agentrite <command> [<argument>...]`                                                                                                                                                    | Runs a command that an extension of the project adds           | [A command of an extension](#a-command-of-an-extension) |
-| `npm run check-changes`                                                                                                                                                                      | Runs the change check, by the project's own command            | [check-changes](#check-changes)                         |
-| `node node_modules/agentrite/scripts/check-changes.mjs [<repository root>]`                                                                                                                  | Runs the change check, on the repository root given            | [check-changes](#check-changes)                         |
-| `node node_modules/agentrite/container/check-commit-message.mjs <commit message file>`                                                                                                       | Refuses a commit message with a trailer the standards forbid   | [check-commit-message](#check-commit-message)           |
-| `node node_modules/agentrite/container/check-branch-commits.mjs`                                                                                                                             | Refuses commits with a forbidden trailer, read from stdin      | [check-branch-commits](#check-branch-commits)           |
-| `./sandbox.sh [--rebuild] [--mount HOST[:ro]]... UNIT [--variant NAME] [COMMAND...]`                                                                                                         | Sandbox on a unit's branch, cut if approved or in progress     | [sandbox.sh](#sandboxsh)                                |
-| `./sandbox.sh [--rebuild] [--mount HOST[:ro]]... --in-place [COMMAND...]`                                                                                                                    | Starts the sandbox on the project root as it is                | [sandbox.sh](#sandboxsh)                                |
-| `./sandbox.sh [--rebuild] [--mount HOST[:ro]]... --workdir DIR [COMMAND...]`                                                                                                                 | Starts the sandbox on a directory as it is                     | [sandbox.sh](#sandboxsh)                                |
-| `./sandbox.sh --connect UNIT [--variant NAME] [COMMAND...]`                                                                                                                                  | Runs a command beside a unit run that is under way             | [sandbox.sh](#sandboxsh)                                |
-| `./sandbox.sh [--rebuild] [--mount HOST[:ro]]... BRANCH [COMMAND...]`                                                                                                                        | In a sandbox-only project, starts the sandbox on a branch      | [sandbox.sh](#sandboxsh)                                |
-| `./sandbox.sh --connect BRANCH [COMMAND...]`                                                                                                                                                 | In a sandbox-only project, runs a command beside a run         | [sandbox.sh](#sandboxsh)                                |
+| Command                                                                                                                                                                                                | What it does                                                   | Section                                                 |
+|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|----------------------------------------------------------------|---------------------------------------------------------|
+| `npx agentrite init [--sandbox-only] [--no-sandbox] [--no-orchestrator] [--default-branch <name>] <harness>...`                                                                                        | Sets a project up, writing `agentrite.json` from its arguments | [agentrite init](#agentrite-init)                       |
+| `npx agentrite init`                                                                                                                                                                                   | Sets a project up again from its `agentrite.json`              | [agentrite init](#agentrite-init)                       |
+| `npx agentrite config`                                                                                                                                                                                 | Writes the default `agentrite.json` into a project             | [agentrite config](#agentrite-config)                   |
+| `npx agentrite refresh`                                                                                                                                                                                | Brings the kit's files in a project up to date                 | [agentrite refresh](#agentrite-refresh)                 |
+| `npx agentrite wrap [--check] [<file>...]`                                                                                                                                                             | Breaks the lines of Markdown prose that are too long           | [agentrite wrap](#agentrite-wrap)                       |
+| `npx agentrite roles [--json]`                                                                                                                                                                         | Lists the roles of the project                                 | [agentrite roles](#agentrite-roles)                     |
+| `npx agentrite units [<number>] [--open \| --status <status>] [--kind <kind>] [--limit <count>] [--json]`                                                                                              | Lists the units of `changes/`, with their status               | [agentrite units](#agentrite-units)                     |
+| `npx agentrite log <unit> --author <author> [--role <role>] --text <text> (--message <subject> \| --no-commit)`                                                                                        | Writes an entry of `## Log`, and its line of session trace     | [agentrite log](#agentrite-log)                         |
+| `npx agentrite approve <unit>`                                                                                                                                                                         | Approves a unit and commits its `record.md` under the lock     | [agentrite approve](#agentrite-approve)                 |
+| `npx agentrite cancel <unit> --reason <text> [--by <unit>]`                                                                                                                                            | Cancels a unit and commits its `record.md` under the lock      | [agentrite cancel](#agentrite-cancel)                   |
+| `npx agentrite complete <unit> [--force]`                                                                                                                                                              | Sets a unit implemented, committing `record.md` under the lock | [agentrite complete](#agentrite-complete)               |
+| `npx agentrite run <role> <harness> <unit> [--prompt <text>] [--model <id>] [--effort <level>] [--headless] [--skip-permissions] [-- <harness arguments...>]`                                          | Starts a harness as a role on a unit, without other sessions   | [agentrite run](#agentrite-run)                         |
+| `npx agentrite orchestrate <unit> [--definition <file>] [--resume [--stale] [--prompt <text>]] [--role <name>=<harness>/<model>[,<effort>]] [--rounds <name>=<count>] [--skip-permissions] [--follow]` | Takes an approved unit through its roles                       | [agentrite orchestrate](#agentrite-orchestrate)         |
+| `npx agentrite runs [<number>] [--limit <count>] [--json]`                                                                                                                                             | Lists the runs of the orchestrator and their state             | [agentrite runs](#agentrite-runs)                       |
+| `npx agentrite <command> [<argument>...]`                                                                                                                                                              | Runs a command that an extension of the project adds           | [A command of an extension](#a-command-of-an-extension) |
+| `npm run check-changes`                                                                                                                                                                                | Runs the change check, by the project's own command            | [check-changes](#check-changes)                         |
+| `node node_modules/agentrite/scripts/check-changes.mjs [<repository root>]`                                                                                                                            | Runs the change check, on the repository root given            | [check-changes](#check-changes)                         |
+| `node node_modules/agentrite/container/check-commit-message.mjs <commit message file>`                                                                                                                 | Refuses a commit message with a trailer the standards forbid   | [check-commit-message](#check-commit-message)           |
+| `node node_modules/agentrite/container/check-branch-commits.mjs`                                                                                                                                       | Refuses commits with a forbidden trailer, read from stdin      | [check-branch-commits](#check-branch-commits)           |
+| `./sandbox.sh [--rebuild] [--mount HOST[:ro]]... UNIT [--variant NAME] [COMMAND...]`                                                                                                                   | Sandbox on a unit's branch, cut if approved or in progress     | [sandbox.sh](#sandboxsh)                                |
+| `./sandbox.sh [--rebuild] [--mount HOST[:ro]]... --in-place [COMMAND...]`                                                                                                                              | Starts the sandbox on the project root as it is                | [sandbox.sh](#sandboxsh)                                |
+| `./sandbox.sh [--rebuild] [--mount HOST[:ro]]... --workdir DIR [COMMAND...]`                                                                                                                           | Starts the sandbox on a directory as it is                     | [sandbox.sh](#sandboxsh)                                |
+| `./sandbox.sh --connect UNIT [--variant NAME] [COMMAND...]`                                                                                                                                            | Runs a command beside a unit run that is under way             | [sandbox.sh](#sandboxsh)                                |
+| `./sandbox.sh [--rebuild] [--mount HOST[:ro]]... BRANCH [COMMAND...]`                                                                                                                                  | In a sandbox-only project, starts the sandbox on a branch      | [sandbox.sh](#sandboxsh)                                |
+| `./sandbox.sh --connect BRANCH [COMMAND...]`                                                                                                                                                           | In a sandbox-only project, runs a command beside a run         | [sandbox.sh](#sandboxsh)                                |
 
 ## agentrite init
 
@@ -1169,7 +1169,7 @@ harness started, it passes on the harness's status, and exits with `1` when a si
 ## agentrite orchestrate
 
 ```sh
-npx agentrite orchestrate <unit> [--definition <file>] [--resume [--prompt <text>]]
+npx agentrite orchestrate <unit> [--definition <file>] [--resume [--stale] [--prompt <text>]]
                           [--role <name>=<harness>/<model>[,<effort>]] [--rounds <name>=<count>]
                           [--skip-permissions] [--follow]
 ```
@@ -1178,7 +1178,8 @@ Takes an approved unit through its roles, from the project root, by the definiti
 `agentrite.json` names: it runs each step as `agentrite run` with `--headless`, one at a time, except the steps of a
 group, which it runs at the same time, and ends when every item of the definition has run or a step stops the run.
 With `--resume`, it resumes the latest run of the unit, which stopped for the human, as "How a run ends" in
-`ORCHESTRATOR.md` gives. Run with no argument, it prints its usage.
+`ORCHESTRATOR.md` gives. With `--resume --stale`, it resumes the latest run when that run is stale, as "A stale run"
+there gives. Run with no argument, it prints its usage.
 
 When its standard output is a terminal, the command reports the status of its run to it and sets the terminal's title
 to its unit and the role of the step that runs, as "How a run ends" in `ORCHESTRATOR.md` gives.
@@ -1188,6 +1189,7 @@ to its unit and the role of the step that runs, as "How a run ends" in `ORCHESTR
 | `<unit>`                                     | A directory of `changes/`, by its name or by the four digits its name opens with                                                                                                                                                                                              |
 | `--definition <file>`                        | Runs this definition, relative to the project root or absolute. Also `--definition=<file>`                                                                                                                                                                                    |
 | `--resume`                                   | Resumes the latest run of the unit, which stopped for the human, by rerunning the step that stopped it, or with `--rounds` for a repeat that ran out by going on with its next round and rerunning no step. See "How a run ends" in `ORCHESTRATOR.md`                         |
+| `--stale`                                    | With `--resume`, resumes the latest run when it is stale, by rerunning the step it was at, or every step of its group. Make sure first that nothing of that run still runs. See "A stale run" in `ORCHESTRATOR.md`                                                            |
 | `--prompt <text>`                            | With `--resume`, the human's words to every step the resume starts with: the steps it reruns, or the steps of the first item of the new round when it reruns none. Also `--prompt="<text>"`                                                                                   |
 | `--role <name>=<harness>/<model>[,<effort>]` | For this run, the step of that name runs on that harness and model, at that effort or at none. Once for each step, with a new run, not with `--resume`. Also `--role=...`. See "The definition" in `ORCHESTRATOR.md`                                                          |
 | `--rounds <name>=<count>`                    | For this run, the repeat of that name runs `<count>` rounds at most in the place of its `times`, and `<count>` is greater than its limit. Once for each repeat, with a new run and with `--resume`. Also `--rounds=<name>=<count>`. See "How a run ends" in `ORCHESTRATOR.md` |
@@ -1248,9 +1250,17 @@ refuses, starts nothing, writes nothing and exits 1 when:
 
 * the unit has no run on the variant of the branch checked out. It names the unit, and the variant or that the runs
   it looked for have none
-* the latest of those runs has not ended, or ended with a status other than 3. It names the run, its state and what
-  `agentrite runs` gives after the state, and says that a resume takes a run that ended with 3, which a run does when
-  it stops for the human
+* without `--stale`, the latest of those runs has not ended, or ended with a status other than 3. It names the run,
+  its state and what `agentrite runs` gives after the state, and says that a resume takes a run that ended with 3,
+  which a run does when it stops for the human. For a stale run that was at a step it also says that
+  `--resume --stale` resumes it, once you have made sure that neither the command of that run nor the harness of a step
+  of it still runs
+* with `--stale`, the latest of those runs has had a sign of life in the last 60 seconds. It names the run and its
+  state, and says that a run is stale once it has had no sign of life for 60 seconds
+* with `--stale`, the latest of those runs has ended. It names the run and what `agentrite runs` gives for it, and for
+  a run that ended with 3 says that `--resume` without `--stale` resumes it
+* the latest of those runs is stale and was at no step yet, with `--stale` and without it. It names the run, and says
+  that once its directory is removed the run before it, when there is one, is the latest of the unit and variant
 * the latest run's `state.json` holds no `branch`, or one other than the branch checked out. It names both
 * the latest run has no record, its record is not of the form the command writes, or its `definition.json` or its
   `state.json` is not as the record holds. It names the run, says that a resume takes a run made where it is resumed
@@ -1271,8 +1281,11 @@ refuses, starts nothing, writes nothing and exits 1 when:
 * the latest run's `state.json` holds a session that is not a letter or a digit followed by up to 127 letters, digits,
   `-` and `_`. It names the session's role and harness and the form a session takes
 
-`--prompt` without `--resume` is refused with the usage, as wrong arguments are. So are a value of `--role` without
-`=` or without `/` after it, with a name that is not of the form of a step's `name`, or with an empty harness, model or
+Every other refusal of `--resume` holds with `--stale` too.
+
+`--prompt` or `--stale` without `--resume` is refused with the usage, as wrong arguments are. So are a value of `--role`
+without `=` or without `/` after it, with a name that is not of the form of a step's `name`, or with an empty harness,
+model or
 effort, the effort being empty when the value ends in `,`, and two `--role` for one name. So is a value of `--rounds`
 that is not a name of the form of a repeat's `name`, `=` and a whole number of one or more in decimal digits, and two
 `--rounds` for one name.

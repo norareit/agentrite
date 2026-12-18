@@ -4,8 +4,8 @@
 the steps of a definition one at a time, except those of a group, which it runs at the same time, each as
 `agentrite run` with `--headless`, and ends when every step has run or a step needs the human. A run starts the work of
 a unit whose `record.md` has the status `approved`, as the human leaves it after approving the spec, and refuses a unit
-of any other status. A resume of a run that stopped takes a unit that is `approved` or `in-progress`, as "How a run
-ends" gives.
+of any other status. A resume of a run that stopped, or of a stale one, takes a unit that is `approved` or
+`in-progress`, as "How a run ends" gives.
 
 ```sh
 npx agentrite orchestrate 0029
@@ -595,8 +595,9 @@ npx agentrite orchestrate 0029 --resume --prompt "Take the second reading of R2.
 A resume takes the latest run of the unit on the variant of the branch checked out, the run that
 `npx agentrite runs` lists first among the runs of that unit and variant. A branch with no `--` resumes the runs with
 no variant. It takes that run only when the run ended with 3 and ran on the branch checked out, and a unit that is
-`approved` or `in-progress`. A run that has not ended, as one a signal ended, which shows as stale, is not resumed,
-and neither is a run other than the latest of its unit and variant: the human takes over from where it stopped.
+`approved` or `in-progress`. A run that has not ended is resumed only once it is stale, with `--resume --stale`, as "A
+stale run" below gives. A run other than the latest of its unit and variant is not resumed: the human takes over from
+where it stopped.
 
 A resume reruns the step that stopped the run, in the round it stopped in, continuing the session the step's role,
 harness and model held in the run, as a later step of the same role, harness and model in a run does. When the run
@@ -681,6 +682,46 @@ A step of a group has, through every resume, the number it had in the run that f
 has its number and its files are named by it. A step the resume keeps runs nothing, prints no line and has no files in
 the resume's directory, and the end report lists it by its number with `kept` in place of its duration. The asks again
 of the rerun steps and the steps after the group are numbered after the highest number of the group.
+
+### A stale run
+
+A run that ended without writing its end, as by a crash of the machine, a power cut or a kill of the command's own
+process, shows as stale, as "What .orchestrator holds" tells the state of a run. It is resumed with:
+
+```sh
+npx agentrite orchestrate 0029 --resume --stale
+```
+
+Before giving `--stale`, make sure that nothing of that run still runs: neither the command nor the harness of a step,
+which can run on after the command was killed. A resume given while one still works has two agents on one tree. The
+command cannot check this.
+
+* On the host, `ps -axww -o pid,command` shows no `agentrite orchestrate` and no `agentrite run` of the unit, and no
+  process of a step's harness that they started. After a restart of the machine nothing of the run is left
+* For a unit run, `docker ps` lists no container of the run. Stop one that is listed with `docker stop <name>`, which
+  ends the command and every harness in it
+
+It resumes the latest run of the unit on the variant of the branch checked out, when that run is stale on the clock of
+the machine the command runs on. It reruns the step the run was at, in the round it was in, also when that step had
+ended, continuing the session the run holds for the step's role, harness and model, or in a new one when it holds none.
+A run that was at an ask again is resumed at the step that was asked. A run that was at a group reruns every step of
+the group, at the same time, under the numbers they had, and keeps no outcome, also of a step that had ended. The first
+line it prints names every step it reruns. `--prompt` gives the words to each of them, as above. Without it, these two
+sentences stand in their place, on one line:
+`The human resumed the run of AgentRite's orchestrator after the run ended without an end of its own, at this
+step or at a step of the same group. What the run did until then may stand in the tree.`
+
+What the step did before the run died may stand in the tree, committed or not, and in `record.md`. When the harness
+cannot continue the session, the run stops as on a failure of the harness, and a later `--resume` meets the same
+session.
+
+`--rounds` is taken as with `--resume`, and the step is rerun with it as without it. In everything else it is a resume,
+as above. The directory of the stale run is not changed, so `npx agentrite runs` still lists it as `stale`. A run made
+with `--resume --stale` that stops with 3 is resumed with `--resume`, and one that turns stale itself with
+`--resume --stale`.
+
+A stale run that was at no step yet is not resumed. Once its directory is removed, the run before it, when there is
+one, is the latest of the unit and variant.
 
 ## What .orchestrator holds
 
@@ -802,6 +843,9 @@ sleeps, which gives signs of life again once it wakes; or one whose clock is beh
 margin, as a container's in a virtual machine can be. The harness of a step can still be running when the command's own
 process was killed, and the run then shows as stale.
 
+A stale run is resumed with `--resume --stale`, once the human has made sure that nothing of it still runs, as ["A stale
+run"](#a-stale-run) gives. It stays listed as `stale`, and the run that resumes it names it as `resumes`.
+
 `npx agentrite runs` lists the runs and tells their state by this rule. See "agentrite runs" in `COMMANDS.md`.
 
 At the start of each run the command makes sure that `.orchestrator/.gitignore` holds `*` and nothing else, and
@@ -815,7 +859,8 @@ every link resolved, followed by `.json`. It holds the SHA-256 of the run's `def
 as the command last wrote each. The command writes it whole each time it writes the run's `state.json`, and makes the
 directory when it is missing.
 
-A resume takes only a run that has its record and whose `definition.json` and `state.json` are as the record holds.
+A resume, of a stale run too, takes only a run that has its record and whose `definition.json` and `state.json` are as
+the record holds.
 A run made before the kit kept records has none, and neither has a run made on another machine, a run made in a unit
 run when it is resumed on the host, nor a run whose project root moved. `npx agentrite orchestrate <unit>` starts a
 new run of the unit instead.
@@ -860,12 +905,16 @@ A run that stopped is resumed where it ran, on the branch it ran on. On the host
 
 ```sh
 npx agentrite orchestrate 0029 --resume
+npx agentrite orchestrate 0029 --resume --stale
 ```
+
+The second is for a stale run, as ["A stale run"](#a-stale-run) gives.
 
 In the sandbox, in a unit run on the clone of the unit's branch:
 
 ```sh
 ./sandbox.sh 0029 npx agentrite orchestrate 0029 --resume --skip-permissions
+./sandbox.sh 0029 npx agentrite orchestrate 0029 --resume --stale --skip-permissions
 ```
 
 The record of a run made in a unit run, which a resume takes, is in the container's `~/.local/state`, in the project's
