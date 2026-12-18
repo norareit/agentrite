@@ -1,0 +1,43 @@
+---
+kind: feature
+status: draft
+timestamp: 2026-12-18T10:40:54Z
+---
+
+# Override a step's harness and model for a run
+
+## Log
+
+- 2026-12-18T10:41:39Z [Claude Code, anthropic/claude-fable-5-2] as the specifier, wrote `spec.md` on the human's
+  request, for one definition that serves variants that differ in the model of one role. Chose one option
+  `--role <role>=<harness>/<model>[,<effort>]` over an option per role, an override of the harness, the model and the
+  effort together that holds for every step of the role, the overrides kept in `state.json` beside a definition that is
+  not altered, as unit 0149 did for `--rounds`, and a resume that keeps them and takes no `--role`. Left at `draft` for
+  the human
+- 2026-12-18T10:57:53Z [Claude Code, anthropic/claude-fable-5-2] as the specifier, revised `spec.md` on the human's
+  decisions: the override is of a step by its name, with `--step <name>=<harness>/<model>[,<effort>]` in the place of
+  `--role`, a step's `name` is optional, and a step without one is not addressed by its role. Named the steps of the
+  kit's two definitions, kept the names of steps and of repeats apart, and renamed the unit's directory from
+  `0198-override-a-role-for-a-run`. The spec went from 1829 to 2345 words. The status stays `draft`
+- 2026-12-18T11:01:08Z [Claude Code, anthropic/claude-fable-5-2] as the specifier, revised `spec.md` on the human's
+  decision that the option is `--role <name>=<harness>/<model>[,<effort>]`, its value still opening with the `name` of a
+  step, since `--step` was read as an option that could also name a repeat or a group. R1 now says that only the item
+  that holds `role` takes the name, and the refusal of an unknown name says that the option takes a step's `name`. The
+  status stays `draft`
+- 2026-12-18T11:02:33Z [Claude Code, anthropic/claude-fable-5-2] as the specifier, revised `spec.md` on the human's
+  decision that no two names of a definition are the same, those of steps and of repeats taken together, in the place of
+  sets apart. The status stays `draft`
+- 2026-12-18T11:04:43Z [Claude Code, anthropic/claude-fable-5-2] as the specifier, revised `spec.md` on the human's
+  decision that only the kit's default definition gets names for its steps, and this repository's own
+  `orchestrator.project.json` none. The status stays `draft`
+- 2026-12-18T11:09:16Z [Claude Code, anthropic/claude-fable-5-2] as the specifier, revised `spec.md` so that R6 says in
+  as many words that `--role` refuses the name of a repeat, with a test for it in R10, after the human asked whether the
+  option takes only a step. The status stays `draft`
+- 2026-12-18T11:11:34Z [Claude Code, anthropic/claude-fable-5-2] as the specifier, reworded item 2 of "Beyond the
+  request" of `spec.md`, which the human found unclear: it now says what a run prints of an override without the item
+  and what the item adds. Its number and what it offers are unchanged. The status stays `draft`
+- 2026-12-18T11:13:10Z [Claude Code, anthropic/claude-fable-5-2] as the specifier, recorded the human's decision to take
+  neither item of "Beyond the request": item 1, `--role` with `--resume`, and item 2, a run that prints its overrides at
+  its start, are left out of the unit. The status stays `draft`
+
+## Amendments
