@@ -63,6 +63,10 @@ const refusedAt = (path, kind, what) =>
   `sandbox.sh: ${path} is a symbolic link or not a ${kind}, and the sandbox ${what} there.\n` +
   'Remove it and start again.\n';
 
+// Unit 0083: a unit run whose clone the wrapper made installs the clone's dependencies before the command, when the
+// clone holds a package-lock.json. The stand-in `docker` runs no command, so these tests read where the wrapper puts
+// the script of the image, and tests/sandbox-install.test.mjs runs it in real containers.
+
 const installScript = '/usr/local/bin/install-dependencies.sh';
 
 // Commits a `package-lock.json` on the unit's branch, as a file, or as a directory that holds one when `directory`
@@ -288,6 +292,8 @@ test(
     }
   },
 );
+
+// Unit 0180: a run sees its own reviews and runs alone.
 
 test('a run of a variant mounts the two directories of the variant alone', (testContext) => {
   const { root, run, dockerCalls } = setUp(testContext);
@@ -609,6 +615,8 @@ test('--connect runs the command alone, though the clone holds a package-lock.js
   assert.deepEqual(host.dockerCalls(), [connectCall('echo hi')]);
 });
 
+// 0165 R9: the trace of a unit run is the log directory's, and the host's own is mounted nowhere
+
 test('a unit run mounts the trace of the log directory, and nothing of the trace of the host home', (testContext) => {
   const { home, root, logs, run, dockerCalls } = setUp(testContext);
   const trace = '.local/state/agentrite/.session-trace';
@@ -628,6 +636,8 @@ test('a unit run mounts the trace of the log directory, and nothing of the trace
     `${root}: ${call}`,
   );
 });
+
+// Unit 0179: a new clone holds its branch and the default branch alone.
 
 test('a variant clone holds its branch and the default branch alone, and the objects they reach', (testContext) => {
   const host = setUp(testContext);

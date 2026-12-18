@@ -1,9 +1,9 @@
-// What the tests of a project's sandbox/Dockerfile share: the project they set up and the calls to Docker.
+// What the tests of a project's sandbox/Dockerfile share: the project they set up and the calls to Docker. The
+// tests build real images, on a stand-in for the kit's image that `dockerHost` builds without the network.
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { chmodSync, copyFileSync, cpSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { dockerHost, installKitPackage, shapedVersion, standInFilter, writeStartSettings } from './wrapper-fixture.mjs';
 import { copySharedModules } from './installed-kit.mjs';

@@ -8,7 +8,18 @@ import {
   stepFileName,
 } from '../scripts/agentrite-orchestrate.mjs';
 import { outcomeRequest } from '../scripts/agentrite-outcome.mjs';
-import { DONE, MINOR, claudePrinted, onBranch, opencodePrinted, project, responseOf } from './orchestrate-project.mjs';
+import {
+  DONE,
+  MINOR,
+  claudePrinted,
+  onBranch,
+  opencodePrinted,
+  project,
+  responseOf,
+  UNIT,
+  BLOCKING,
+  APPROVED,
+} from './orchestrate-project.mjs';
 import {
   DEFAULT,
   done,
@@ -20,7 +31,6 @@ import {
   OTHER_REVIEWER_STEP,
   MERGER_STEP,
   sessionKey,
-  ended,
   USAGE_FORM,
   stepLines,
   IMPLEMENTER_PROMPT,
@@ -39,11 +49,25 @@ import {
   REVIEWER_AT,
   writeRun,
   resumeRefused,
-  BLOCK_PRINTED,
-  BUILT_PRINTED,
-  roundsOfRepeat,
-  ranOut,
 } from './orchestrate-helpers.mjs';
+
+const BUILT_PRINTED = () => claudePrinted(responseOf(DONE));
+
+const BLOCK_PRINTED = () => opencodePrinted(responseOf({ ...DONE, findings: [BLOCKING] }));
+
+const roundsOfRepeat = (rounds) => [
+  claudePrinted(responseOf(DONE)),
+  ...Array.from({ length: rounds }, () => [BUILT_PRINTED(), BLOCK_PRINTED()]).flat(),
+];
+
+// A run of the default definition that ran out at its third round, at step 6, with the unit in progress.
+function ranOut(testContext) {
+  const context = stoppedRun(testContext, roundsOfRepeat(3));
+  context.write(`changes/${UNIT}/record.md`, APPROVED.replace('approved', 'in-progress'));
+  return context;
+}
+
+// Unit 0149, R12: a run kept from before repeats had names.
 
 const UNNAMED_DEFINITION = (context) => {
   const definition = JSON.parse(context.read('node_modules/agentrite/orchestrator.json'));
@@ -51,10 +75,14 @@ const UNNAMED_DEFINITION = (context) => {
   return `${JSON.stringify(definition, null, 2)}\n`;
 };
 
+// Unit 0149: --rounds, with a new run and with a resume.
+
 const DEFINITION_PATH = 'node_modules/agentrite/orchestrator.json';
 const RAISED_IMPLEMENTER = 'implementer, claude, claude-sonnet-5-5, effort medium';
 const RAISED_REVIEWER = 'reviewer, opencode, openai/gpt-6.2-sol, effort high';
 const BAD_ROUNDS = ['review', 'review=', '=5', 'Review=5', 'a_b=5', 'review=0', 'review=-1', 'review=1.5', 'review=5x'];
+
+// Unit 0149: the functions behind --rounds.
 
 const NAMED = { name: 'review', times: 3, steps: [] };
 

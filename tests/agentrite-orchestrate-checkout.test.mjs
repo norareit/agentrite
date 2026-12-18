@@ -17,9 +17,6 @@ import {
   responseOf,
 } from './orchestrate-project.mjs';
 import {
-  summary,
-  ended,
-  followed,
   USAGE_FORM,
   answerDefault,
   runDirectoryOf,
@@ -31,6 +28,8 @@ import {
   snapshot,
   ONE_STEP,
 } from './orchestrate-helpers.mjs';
+
+// R11
 
 // The refusal of a unit that is draft: the message of every status, and what a checkout from before the approval needs.
 const DRAFT_REFUSAL = [
@@ -177,6 +176,8 @@ test('a branch cut before the approval, behind master, is refused with the draft
   assert.equal(git('for-each-ref'), refs);
 });
 
+// R25: the branch and the variant of a run
+
 test('agentrite runs lists a run the orchestrator wrote, with its end, step and followed file', (testContext) => {
   const { base, write, agentrite, answer } = project(testContext);
   write('one.json', JSON.stringify(ONE_STEP));
@@ -297,6 +298,8 @@ test(
   },
 );
 
+// R24
+
 test(
   '.orchestrator/.gitignore is written when missing or holding anything else, and left when it holds *',
   (testContext) => {
@@ -321,6 +324,8 @@ test(
     }
   },
 );
+
+// R22
 
 test('a run writes nothing outside .orchestrator, and leaves the record as it was', (testContext) => {
   const { base, agentrite, answer } = project(testContext);

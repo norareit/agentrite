@@ -23,10 +23,7 @@ import { DONE, LN, MV, UNIT, claudePrinted, opencodePrinted, project, responseOf
 import { temporaryDirectory } from './temporary-directory.mjs';
 import {
   done,
-  summary,
-  ended,
   runDirectoryOf,
-  refused,
   gone,
   ONE_STEP,
   minutesLater,
@@ -42,8 +39,9 @@ import {
   STARTED_RUN,
   NOT_MADE,
   TWO_STEPS,
-  ranOut,
 } from './orchestrate-helpers.mjs';
+
+// Unit 0103, R3, R4, R7, R16: what `agentrite orchestrate` writes under `.orchestrator`, and where.
 
 // What stands at each path under `relative` of `base`, by `lstat`: a link by its target, a file by its text, and a
 // directory by null and then what it holds.
@@ -64,6 +62,8 @@ function isLink(path) {
   }
 }
 
+// Unit 0103, R8, R9, R10, R16: the record of each run, outside `.orchestrator`, and what a resume takes by it.
+
 const sha256 = (bytes) => createHash('sha256').update(bytes).digest('hex');
 const recordOf = (context, runPath) =>
   JSON.parse(
@@ -76,6 +76,8 @@ const recordOf = (context, runPath) =>
 const unvouched = (clause) =>
   `the latest run, ${STARTED_RUN}/, ${clause}. A resume takes a run made where it is resumed whose files are as that ` +
   'run left them. npx agentrite orchestrate 0029 starts a new run';
+
+// Unit 0110, R3, R5, R6, R8, R10: a step whose harness ended it with an error, by the command.
 
 const CLAUDE_ERROR_TEXT =
   'API Error: 500 stub: Internal server error. This is a server-side issue, usually temporary — try again in a ' +
@@ -320,6 +322,8 @@ test('a resume refuses a definition that names a role the project does not have,
     refused.stderr.replace('agentrite: tester.json', `${STARTED_RUN}/definition.json`).slice(0, -1),
   );
 });
+
+// Unit 0103, R11, R16: the form of a session passed to a harness.
 
 test('isSession takes the ids of the three harnesses, and none empty, opening with - or _, or too long', () => {
   for (const session of [

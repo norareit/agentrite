@@ -173,3 +173,15 @@ test("a kit's build that fails ends the start before the project's file is built
   assert.deepEqual(project.tags(), []);
   assert.deepEqual(project.runs(), []);
 });
+
+test('the dev shim builds both images at every start, and --connect builds nothing', { skip }, (testContext) => {
+  const project = setUp(testContext, 'dev');
+  project.writeProjectFile(adding());
+  assertStarted(project, project.start('--in-place', 'echo', 'hi'), builtBoth);
+  assertStarted(project, project.start('--in-place', 'echo', 'hi'), builtBoth);
+  const connect = project.start('--connect', 'task-0001-doc', 'echo', 'hi');
+  assert.notEqual(connect.status, 0);
+  assert.deepEqual(project.kitBuilds(), []);
+  assert.deepEqual(project.projectBuilds(), []);
+  assert.deepEqual(project.tags(), []);
+});

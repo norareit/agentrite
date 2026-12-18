@@ -3,7 +3,9 @@ import assert from 'node:assert/strict';
 import { readdirSync } from 'node:fs';
 import { test } from 'node:test';
 import { DONE, UUID, claudePrinted, opencodePrinted, project, responseOf } from './orchestrate-project.mjs';
-import { summary, ended, runDirectoryOf, stepLines, gone, ONE_STEP, ranOut } from './orchestrate-helpers.mjs';
+import { runDirectoryOf, stepLines, gone, ONE_STEP } from './orchestrate-helpers.mjs';
+
+// R3 to R8 and R12 of unit 0069: a step that runs past its time limit.
 
 // A definition of a step of the implementer with `timeoutMinutes`, and a review after it.
 function limitedTo(timeoutMinutes) {
@@ -16,6 +18,8 @@ function limitedTo(timeoutMinutes) {
 }
 
 const LIMIT_LINE = 'Step 0 stopped the run: it ran past its time limit of 0.02 minutes.';
+
+// R9, R12 of unit 0069: a step in a process group of its own, and the signals the command passes on to it.
 
 test(
   'a signal to the command alone while a step runs ends the step, and the command by that signal',

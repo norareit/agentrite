@@ -22,12 +22,6 @@ import {
 import { temporaryDirectory } from './temporary-directory.mjs';
 import {
   HEARTBEAT_FORM,
-  summary,
-  planner,
-  reviewer,
-  ended,
-  call,
-  followed,
   USAGE_FORM,
   claudeRefusing,
   IMPLEMENTER_PROMPT,
@@ -57,16 +51,24 @@ import {
   resumeRefused,
   STARTED_RUN,
   NOT_MADE,
-  ranOut,
 } from './orchestrate-helpers.mjs';
 
+// Unit 0089: `agentrite orchestrate --resume`, of runs the command wrote, on the unit's branch unless a test checks out
+// another. Each command runs at an instant of its own, minutes after the first run, so that no two of one variant make
+// the same directory.
+
 const VARIANT_BRANCH = `${TRY_BRANCH}--opus`;
+
+// Unit 0142, R8: the steps of a run, its resume and a faulty run, in `runs`.
 
 const listedRuns = (context) => {
   const result = context.agentrite('runs', '--json');
   assert.equal(result.status, 0, result.stderr);
   return JSON.parse(result.stdout).runs;
 };
+
+// R2, R3, R5, R11: a blocking finding of stopWhen, the words of the human on two lines, and the stopped run's
+// definition.
 
 const STOP_WHEN = {
   steps: [
@@ -76,12 +78,16 @@ const STOP_WHEN = {
   ],
 };
 
+// R6: the directory of a resume, on a variant, and an ask again after the rerun.
+
 // Every file under `directory` of the project, with its content.
 function filesUnder(base, directory) {
   return readdirSync(join(base, directory), { recursive: true })
     .sort()
     .map((path) => [path, readFileSync(join(base, directory, path), 'utf-8')]);
 }
+
+// Review finding S1: a run written by unit 0088, before asked, as it leaves its state.json.
 
 function withoutAsked(context, run) {
   const state = stateOf(context, run);
@@ -92,11 +98,15 @@ function withoutAsked(context, run) {
   writeRecord(context.state, join(context.base, run.directory), context.read(`${run.directory}/definition.json`), text);
 }
 
+// R8, R9: the refusals of a resume.
+
 const RESUME_TAKES = 'A resume takes a run that ended with the status 3, which a run does when it stops for the human';
 const notStopped = (state, detail) => `the latest run, ${STARTED_RUN}/, is ${state}: ${detail}\n${RESUME_TAKES}`;
 const otherBranch = (ran, checked) =>
   `the latest run, ${STARTED_RUN}/, ${ran}, and the branch checked out is ${checked}. ` +
   'A resume runs on the branch of the run it resumes';
+
+// R6
 
 test('a run writes resumes as null, and at with asked, true at an ask again', (testContext) => {
   const context = stoppedRun(testContext, NO_OUTCOME());
@@ -193,6 +203,8 @@ test('runs lists a faulty run and a sound run of a project, and exits 0', (testC
   assert.match(lines[1], /  ended   /);
 });
 
+// R2, R3, R6, R10, R11: a missing outcome.
+
 test('a resume after an ask again reruns the step asked, numbered as it, in its session', (testContext) => {
   const context = stoppedRun(testContext, NO_OUTCOME());
   const { answer, calls, stopped } = context;
@@ -251,6 +263,8 @@ test('a resume without --skip-permissions whose rerun is refused a call names ho
     'Summary: The write was refused.',
   ]);
 });
+
+// R2, R3, R4, R11: questions, with the human's words, and the rounds after the rerun.
 
 test('a resume after questions gives the rerun the words of --prompt, and goes on by its rounds', (testContext) => {
   const context = stoppedRun(testContext, [
@@ -340,6 +354,8 @@ test('a resume runs the definition of the run it resumes, and not the one agentr
   assert.equal(stateOf(context, resumed).definition, 'node_modules/agentrite/orchestrator.json');
 });
 
+// R2, R4, R7, R11: a repeat that ran out, and a resume resumed.
+
 test('a resume of a repeat that ran out gets no round more, and is resumed in turn', (testContext) => {
   const block = opencodePrinted(responseOf({ ...DONE, findings: [BLOCKING] }));
   const built = claudePrinted(responseOf(DONE));
@@ -384,6 +400,8 @@ test('a resume of a repeat that ran out gets no round more, and is resumed in tu
   assert.deepEqual(final.sessions, initial.sessions);
   assert.equal(final.sessions.length, 3);
 });
+
+// R2, R11: a rerun with no session to continue.
 
 test('a rerun whose role and harness the stopped run holds no session for starts a new one', (testContext) => {
   const files = {
@@ -437,6 +455,8 @@ test('a resume runs in a directory of its own, numbering on, and leaves the stop
   assert.equal(state.resumes, stopped.name);
   assert.deepEqual(filesUnder(base, stopped.directory), before);
 });
+
+// R1: the run chosen.
 
 test('a resume resumes the latest run of the unit on the variant of the branch checked out', (testContext) => {
   const context = project(testContext);
@@ -515,6 +535,8 @@ test('a run on a variant refuses a link at its own directory of .orchestrator, n
   assert.equal(result.status, 1, `${result.stdout}${result.stderr}`);
   assert.equal(result.stderr, NOT_MADE(path, 'a symbolic link', 'directory'));
 });
+
+// R10
 
 test('a resume with --follow opens its first frame with its opening line, and keeps its files', (testContext) => {
   const context = stoppedRun(testContext, NO_OUTCOME());

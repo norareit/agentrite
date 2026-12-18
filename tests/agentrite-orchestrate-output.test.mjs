@@ -1,7 +1,6 @@
 // What is printed of a step, refused calls, harness errors, the lines of a resume, the usage and the parsing of the
 // arguments.
 import assert from 'node:assert/strict';
-import { join } from 'node:path';
 import { test } from 'node:test';
 import {
   callLabel,
@@ -33,7 +32,6 @@ import {
   done,
   blocked,
   runWith,
-  summary,
   reviewer,
   ended,
   WHERE,
@@ -43,14 +41,15 @@ import {
   dim,
   NO_LABEL,
   call,
-  followed,
   NO_ERROR_LINE,
   resumeLine,
   USAGE_FORM,
-  refused,
-  resume,
-  ranOut,
 } from './orchestrate-helpers.mjs';
+
+// What a harness's follower makes of one line, for a step that starts a session and reads no file of the home.
+const followed = (harness, line) => harness.headless.follower(undefined, () => undefined)(line);
+
+// Unit 0090, R2 to R6: the tool calls the harness refused for lack of permission, in the end report.
 
 const WRITE_PLAN = call({ tool: 'Write', path: '/work/changes/0029-x/plan.md' }, undefined);
 const UNLABELLED = call({ tool: 'Agent' }, undefined);
@@ -64,11 +63,15 @@ const WITHOUT_OPTION_LINES = [
 ];
 const stopsForHuman = (refused) => ({ ...done({ outcome: 'needs-human', summary: 'Stopped.' }), refused });
 
+// Unit 0110, R3 to R5, R7, R11: a harness that ended its step with an error.
+
 const ERROR_PATH = '.orchestrator/0029-x/2026-10-21T10:00:00Z/01-implementer.error.txt';
 const ERROR_WHERE = { ...WHERE, errorPath: ERROR_PATH };
 const numberedLines = (count) => Array.from({ length: count }, (_, index) => `line ${index + 1}`);
 const reportWithError = (errors, where = ERROR_WHERE, status = 1) =>
   reportOf([done(), { status, errors }], DEFAULT, where);
+
+// R5, R6
 
 function runThrough(output) {
   const now = () => Date.UTC(2026, 9, 22, 9, 0, 0);
@@ -84,6 +87,8 @@ function runThrough(output) {
 
 const framed = (...lines) => lines.join('\n');
 
+// R10
+
 const PARSED = {
   definition: undefined,
   skipPermissions: false,
@@ -92,6 +97,8 @@ const PARSED = {
   prompt: undefined,
   rounds: {},
 };
+
+// Unit 0075, R5 to R7: what is printed of a step that is followed.
 
 test('clockTime gives the time in UTC as HH:MM:SS', () => {
   assert.equal(clockTime(Date.UTC(2026, 9, 22, 14, 3, 27, 900)), '14:03:27');
@@ -451,6 +458,8 @@ test('a stop by any other case gives neither the lines of an error nor the resum
   }
 });
 
+// Unit 0110, R8: the error of an end, as state.json holds it.
+
 test('the error of an end is the first line of the errors of a stop by harness, cut to 100 code points', async () => {
   const of = async (errors, status = 1) => endError((await runWith(DEFAULT, [done(), { status, errors }])).end);
   assert.equal(await of(['first\nsecond']), 'first');
@@ -474,6 +483,8 @@ test('plainOutput writes the line of each step and a blank line before the repor
     'step 0: started\nstep 0: done\nstep 1: started\nstep 1: done\n\nThe report.\n',
   );
 });
+
+// Unit 0089, R10: the opening line of a resume.
 
 test('the opening line names the run resumed and the step rerun, by its head', () => {
   const step = { role: 'implementer', harness: 'claude', model: 'claude-sonnet-5-5' };
@@ -507,6 +518,8 @@ test('plainOutput writes the opening line as a line before the line of the first
   output.report('The report.\n');
   assert.equal(written.join(''), 'Resuming the run x/ at step 2\nstep 2: started\nstep 2: done\n\nThe report.\n');
 });
+
+// R4, R8
 
 test('the rules are 80 plain characters, the opening one naming agentrite', () => {
   assert.equal(OPENING_RULE, `==== agentrite ${'='.repeat(65)}`);

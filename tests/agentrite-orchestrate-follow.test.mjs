@@ -7,20 +7,9 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { CLOSING_RULE, OPENING_RULE } from '../scripts/agentrite-orchestrate.mjs';
 import { instantOf } from '../scripts/agentrite.mjs';
 import { DONE, claudePrinted, project, responseOf } from './orchestrate-project.mjs';
-import {
-  HEARTBEAT_FORM,
-  summary,
-  reviewer,
-  ended,
-  dim,
-  call,
-  followed,
-  runDirectoryOf,
-  stepLines,
-  gone,
-  ONE_STEP,
-  resume,
-} from './orchestrate-helpers.mjs';
+import { HEARTBEAT_FORM, dim, runDirectoryOf, stepLines, gone, ONE_STEP } from './orchestrate-helpers.mjs';
+
+// Unit 0075, R3, R4, R9 to R11, R15: a run followed with --follow, and one without it, of a step in each harness.
 
 const FOLLOWED = {
   steps: [

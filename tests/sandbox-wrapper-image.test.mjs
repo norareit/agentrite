@@ -35,7 +35,6 @@ import {
   recordsNoneLine,
   latestLine,
   notFoundLines,
-  asked,
   assertAsked,
   startForms,
 } from './wrapper-project.mjs';
@@ -355,6 +354,10 @@ test("the wrapper takes the project's ALLOWLIST as it is", (testContext) => {
   assert.equal(result.status, 0, result.stderr);
   assert.deepEqual(dockerCalls(), runOnly(root, container, hostVersions));
 });
+
+// 0130 R8, R13, R20: a harness whose vendor publishes only its latest release, and a file mounted under a log
+// directory.
+// The tests go over the harnesses of that kind, which `agy` is, with a project that names it alone.
 
 for (const harness of HARNESSES.filter(({ sandbox }) => sandbox.install.from === 'latest')) {
   const { name, title, start, sandbox } = harness;

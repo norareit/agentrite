@@ -186,7 +186,7 @@ export const notFoundLines = ({ title, sandbox }) =>
 
 // What the wrapper asks of the registry and of the vendors' lists for the harnesses `harnesses`, in their order, as
 // the fake `npm` and the fake `curl` record it.
-export const asked = (...harnesses) => ({
+const asked = (...harnesses) => ({
   npm: harnesses
     .filter(({ sandbox }) => sandbox.install.from === 'npm')
     .map(({ sandbox }) => `npm view ${sandbox.install.package} version --fetch-retries=0`),

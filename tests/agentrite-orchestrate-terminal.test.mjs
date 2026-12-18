@@ -26,20 +26,16 @@ import {
   done,
   blocked,
   runWith,
-  summary,
   reviewer,
-  ended,
   WHERE,
   reportOf,
   TIMED_OUT,
   dim,
   call,
   runDirectoryOf,
-  refused,
   gone,
   ONE_STEP,
   TWO_STEPS,
-  ranOut,
 } from './orchestrate-helpers.mjs';
 
 const UNSEEN = /[\x00-\x09\x0b-\x1f\x7f-\x9f]/;
@@ -85,6 +81,8 @@ function reportingProject(testContext, definition) {
 
 const COMPLETE_LINE = 'The run ran every item of the definition to its end.';
 const IMPLEMENTER_MESSAGE = 'step 0, implementer, claude, claude-sonnet-5-5';
+
+// 0140: the status of a run, reported to its terminal by OSC 7501, and no control character of an agent printed.
 
 test('the state of an end is done, error for a stop outside the step judgement, and blocked otherwise', async () => {
   const stopsAtReview = { steps: [{ ...ONE_STEP.steps[0], stopWhen: 'blocking-findings' }] };

@@ -21,7 +21,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { createFile, followedFile, heartbeatText, startHeartbeat, writeWhole } from '../scripts/agentrite.mjs';
 import { DONE, claudePrinted, project, responseOf } from './orchestrate-project.mjs';
 import { temporaryDirectory } from './temporary-directory.mjs';
-import { HEARTBEAT_FORM, ended, call, runDirectoryOf, ONE_STEP } from './orchestrate-helpers.mjs';
+import { HEARTBEAT_FORM, runDirectoryOf, ONE_STEP } from './orchestrate-helpers.mjs';
 
 const REAL_FILES = { openSync, writeFileSync, closeSync, renameSync, rmSync };
 
@@ -38,6 +38,8 @@ const byPath = (files, calls) =>
       },
     ]),
   );
+
+// R5, R16 of unit 0103: every file under `.orchestrator` is created anew, and a link at its name is replaced.
 
 test('createFile creates a file that is not there, open to write', (testContext) => {
   const directory = temporaryDirectory(testContext, 'agentrite-create-');

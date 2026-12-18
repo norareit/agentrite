@@ -158,7 +158,7 @@ set -euo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 # The command of a run that is given none: the CMD of container/Dockerfile, which a test
-# in tests/sandbox-unit-run-connect.test.mjs holds this against.
+# in tests/sandbox-unit-run-clone.test.mjs holds this against.
 default_command=bash
 
 # The mode, which the project's shim passes as the first argument, before the project

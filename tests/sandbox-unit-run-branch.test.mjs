@@ -246,6 +246,8 @@ for (const unit of ['claude', 'feature-0031-cut-me']) {
   );
 }
 
+// The cutting of a unit's branch: the default branch holds the unit's directory and no branch holds its number.
+
 for (const [kind, prefix] of [
   ['feature', 'feature'],
   ['bug', 'bugfix'],
@@ -413,6 +415,8 @@ for (const { name, unit, arrange, says } of noCut) {
     assert.equal(existsSync(state), false);
   });
 }
+
+// A default branch that is not `master`, in a repository that also has a branch `master`.
 
 test('the wrapper cuts from the default branch agentrite.json names, and not from a branch master', (testContext) => {
   const host = setUp(testContext);

@@ -29,6 +29,11 @@ import {
   startRun,
 } from './wrapper-project.mjs';
 
+// Unit 0106: OpenCode is given the host's local model providers. With "modelServer": true and opencode among the
+// harnesses, a start reads the host's ~/.config/opencode/opencode.json or opencode.jsonc, writes the kit's
+// configuration of OpenCode with the local providers alone into the project's log directory, under a name after its
+// content, and mounts it in the place of the kit's file, at /etc/opencode/opencode.json.
+
 const OPENCODE_TARGET = '/etc/opencode/opencode.json';
 const opencodeDirectory = (home) => join(home, '.config', 'opencode');
 const opencodeFiles = (root) =>
@@ -295,6 +300,8 @@ test("a changed host OpenCode file gives a new file at the next start, with no b
     ...opencodeRun(root, container, '--in-place', root, second),
   ]);
 });
+
+// Unit 0160, R10, R11, R12, R14: the token of Copilot CLI, and the mount point of its bell file.
 
 test('a start gives Copilot CLI its token by the name of the variable alone, never the token', (testContext) => {
   const { root, run, dockerCalls } = setUp(testContext, kitPath);

@@ -24,6 +24,8 @@ import {
   assertNothingRan,
 } from './unit-run-project.mjs';
 
+// Connecting: `--connect` runs a command in the container of the unit run that is under way, and starts nothing.
+
 for (const unit of [branch, '0026']) {
   test(
     `--connect ${unit} runs the command in the container of the run of ${branch}, and nothing else`,

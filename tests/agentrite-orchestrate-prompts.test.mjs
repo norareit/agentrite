@@ -17,16 +17,9 @@ import {
   responseOf,
 } from './orchestrate-project.mjs';
 import {
-  later,
-  summary,
-  roles,
   NOT_JSON,
   LABEL_FOR_FINDING,
   LABEL_FAULT,
-  planner,
-  reviewer,
-  ended,
-  call,
   claudeRefusing,
   answerDefault,
   runDirectoryOf,
@@ -38,7 +31,6 @@ import {
   NEEDS_HUMAN,
   RESUME_LINES,
   reportFromEnd,
-  ranOut,
 } from './orchestrate-helpers.mjs';
 
 const OPENCODE_REFUSAL =
@@ -52,12 +44,16 @@ function opencodeRefused(tool, input) {
   return `${JSON.stringify({ type: 'tool_use', sessionID: 'ses_test', part })}\n`;
 }
 
+// 0125 R13: what the steps of a round with the review-merger are told.
+
 const MERGED_SENTENCE =
   'The review-merger merges your review of this round, so make it a source review, a review made for merging, as ' +
   'your role file says.';
 const FINDINGS_SENTENCE =
   'Give as "findings" the open findings of the merged review, each by its label in the merged review, with whether ' +
   'it blocks.';
+
+// Unit 0088, R1 to R5, R7: a step whose final response holds no block marked json is asked again for its outcome.
 
 const ASK_AGAIN_LINE = 'Your last response held no block marked json';
 
@@ -246,6 +242,8 @@ test('two reviewers on one harness and two models keep their sessions apart, wit
     ['opus', 'sonnet'],
   );
 });
+
+// R7, R10, R11, R14, R17 of unit 0076
 
 test('a run whose steps leave items for after the run exits 0, and gives them grouped by step', (testContext) => {
   const { base, agentrite, answer, calls, read } = project(testContext);
@@ -532,6 +530,8 @@ test('an ask again without a block stops the run, and both responses are kept', 
   assert.equal(read(`${run.name}/02-implementer.response.md`), 'I still give no block.');
 });
 
+// Unit 0152, R1, R2, R7, R10: a step whose block is not of the form is asked again with its fault.
+
 test('a step with a block not of the form is asked again with its fault in a run, and it goes on', (testContext) => {
   const { base, agentrite, answer, calls, read } = project(testContext);
   answer(1, claudePrinted(responseOf({ ...DONE, summary: 'Planned.' })));
@@ -697,6 +697,8 @@ test('each stop of a step exits 3, starts nothing after the step and says what t
     assert.equal(JSON.parse(read(`${run.name}/state.json`)).ended.status, 3);
   }
 });
+
+// Unit 0090, R1 to R6: the tool calls the harness refused for lack of permission, in the end report of the command.
 
 test('a stop with a call Claude Code refused names it and how to resume, and changes nothing else', (testContext) => {
   const refusing = project(testContext);

@@ -1,5 +1,4 @@
-// Unit 0059: the labels a project's sandbox/Dockerfile sets, and a harness of the latest release. The tests build real
-// images, so they need Docker.
+// Unit 0059: the labels a project's sandbox/Dockerfile sets. The tests build real images, so they need Docker.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { HARNESSES } from '../scripts/agentrite-harness.mjs';
@@ -55,15 +54,3 @@ for (const harness of STANDARD) {
     },
   );
 }
-
-test('the dev shim builds both images at every start, and --connect builds nothing', { skip }, (testContext) => {
-  const project = setUp(testContext, 'dev');
-  project.writeProjectFile(adding());
-  assertStarted(project, project.start('--in-place', 'echo', 'hi'), builtBoth);
-  assertStarted(project, project.start('--in-place', 'echo', 'hi'), builtBoth);
-  const connect = project.start('--connect', 'task-0001-doc', 'echo', 'hi');
-  assert.notEqual(connect.status, 0);
-  assert.deepEqual(project.kitBuilds(), []);
-  assert.deepEqual(project.projectBuilds(), []);
-  assert.deepEqual(project.tags(), []);
-});

@@ -12,7 +12,10 @@ import {
   writeStartSettings,
 } from './wrapper-fixture.mjs';
 import { HARNESSES } from '../scripts/agentrite-harness.mjs';
-import { kitPath, setUp, buildAndRun, asked, statusLinePath, startForms, startRun } from './wrapper-project.mjs';
+import { kitPath, setUp, buildAndRun, statusLinePath, startForms, startRun } from './wrapper-project.mjs';
+
+// Unit 0058: the bell. A start reads bell from the project's agentrite.json, with harnesses and judging no other key,
+// and with true mounts the kit's script of the bell and gives each harness what its module names for the bell.
 
 for (const [form, formArgs] of startForms) {
   test(

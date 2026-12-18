@@ -28,6 +28,8 @@ import {
   hasRef,
 } from './unit-run-project.mjs';
 
+// Unit 0103, R13, R14, R16: the comparison of the clone with the commit takes the bytes as they are.
+
 // The ln the agent runs by its path, since the PATH of the stand-in holds none.
 const LN = execFileSync('sh', ['-c', 'command -v ln'], { encoding: 'utf-8' }).trim();
 
@@ -55,6 +57,8 @@ function commitLinkAndScript({ root, git }) {
   git('commit', '--quiet', '--message', 'a link and a script');
   git('checkout', '--quiet', 'master');
 }
+
+// Unit 0186: a bring-back that the host's reference-transaction hook refuses.
 
 const TRAILER = 'Co-authored-by: Junie <junie@jetbrains.com>';
 const commitWithTrailer =
@@ -324,6 +328,8 @@ test("the wrapper leaves the host's configuration, hooks and other branches as t
   assert.equal(subjectOf(git, branch), 'work');
   assert.deepEqual(read(), before);
 });
+
+// What the review of 4da86cd found.
 
 // Git overwrites an ignored file with a tracked one of a merge unless told not to.
 test(

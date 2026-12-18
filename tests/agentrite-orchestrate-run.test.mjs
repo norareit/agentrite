@@ -1,7 +1,6 @@
 // `orchestrate` with fake effects: definitions, repeats, ask again, sessions, positions, the end report and a step out
 // of time.
 import assert from 'node:assert/strict';
-import { join } from 'node:path';
 import { test } from 'node:test';
 import {
   duration,
@@ -28,10 +27,8 @@ import {
   done,
   blocked,
   clean,
-  later,
   runWith,
   summary,
-  roles,
   NOT_JSON,
   LABEL_FOR_FINDING,
   LABEL_FAULT,
@@ -39,7 +36,6 @@ import {
   OTHER_REVIEWER_STEP,
   MERGER_STEP,
   sessionKey,
-  planner,
   reviewer,
   ended,
   WHERE,
@@ -49,6 +45,23 @@ import {
   NO_ERROR_LINE,
   resumeLine,
 } from './orchestrate-helpers.mjs';
+
+const planner = {
+  number: 0,
+  item: 0,
+  round: undefined,
+  index: undefined,
+  step: DEFAULT.steps[0],
+  session: undefined,
+  asked: false,
+};
+
+const roles = (run) => run.planned.map(({ step }) => step.role);
+
+const later = (...afterwards) => done({ afterwards });
+
+// Unit 0087, R2 to R5: the two values of until, in a repeat of 3 rounds of the step of a reviewer, and a planner after
+// it.
 
 function untilRepeat(until) {
   return {
@@ -74,6 +87,8 @@ function assertRanOut(run) {
   assert.deepEqual(run.unfixed, []);
 }
 
+// Unit 0089, R2, R4, R6: a run that starts at the position of the step that stopped a run.
+
 const IMPLEMENTER_SESSION = [
   { role: 'implementer', harness: 'claude', model: 'claude-sonnet-5-5', session: 'implementer-session' },
 ];
@@ -81,6 +96,8 @@ const IMPLEMENTER_SESSION = [
 const positionAt = (at, sessions = []) => resumePosition(at, sessions);
 const REVIEW_ROUND_2 = { number: 4, item: 1, round: { at: 2, of: 3 }, index: 1 };
 const IMPLEMENT_ROUND_2 = { number: 3, item: 1, round: { at: 2, of: 3 }, index: 0 };
+
+// R21
 
 const SPEC_STEPS = [
   [DEFAULT.steps[0], 724000],
@@ -90,7 +107,11 @@ const SPEC_STEPS = [
   [DEFAULT.steps[1].repeat.steps[1], 363000],
 ];
 
+// Unit 0087, R4 and R6: the non-blocking findings a repeat with until no-findings left open, in the end report.
+
 const UNFIXED_LINES = ['Non-blocking findings still open after step 2:', '  C1: A name could be clearer'];
+
+// R12, R19, R20
 
 test('the default with no finding at the first review runs steps 0 to 2 and ends complete', async () => {
   const run = await runWith(DEFAULT, [done(), done(), done()]);
@@ -245,6 +266,8 @@ test('a step whose quoted block is left open before its outcome does not stop th
   assert.deepEqual(run.end, { kind: 'complete' });
 });
 
+// R18, R19: stopWhen, and the step judged before the repeat.
+
 test('stopWhen on a step outside a repeat stops after it at a blocking finding, and not without one', async () => {
   const definition = {
     steps: [
@@ -283,6 +306,8 @@ test('stopWhen on the last step of a repeat with until stops at its first blocki
   assert.equal(run.end.ran.planned.number, 1);
 });
 
+// R18: each case stops at the step it holds for.
+
 test('each case of requirement 18 stops at the step it holds for and runs nothing after it', async () => {
   for (const [result, by] of [
     [{ status: 1, ...done() }, 'harness'],
@@ -304,6 +329,8 @@ test('each case of requirement 18 stops at the step it holds for and runs nothin
     assert.equal(exitStatus(run.end), 3, by);
   }
 });
+
+// Unit 0088, R1 to R3: the ask again.
 
 test('a step without a final response, or without a block, is asked again as itself, numbered next', async () => {
   for (const response of [undefined, 'No block here.']) {
@@ -379,6 +406,8 @@ test('a failed harness, a time limit reached, several blocks and an unknown sess
     assert.equal(run.end.ran.planned.number, 2, by);
   }
 });
+
+// Unit 0152, R1, R3 to R6, R9: a step with a block not of the form is asked again, with the fault of the block.
 
 test('a step with a block not of the form is asked again with its fault, and the run goes on', async () => {
   for (const response of [NOT_JSON, LABEL_FOR_FINDING]) {
@@ -494,6 +523,8 @@ test('of two cases that hold, the first of the order is named', () => {
   assert.equal(judgeStep({ ...step, stopWhen: undefined }, ok, reading({ ...DONE, findings: [BLOCKING] })), undefined);
 });
 
+// R7 to R9 of unit 0076: items for after the run stop no run, and questions of a done outcome do.
+
 test('a run whose steps give done with items in afterwards and no question runs to its end', async () => {
   const run = await runWith(DEFAULT, [later('Read the plan.'), later('Check it in the IDE.'), later('Try macOS.')]);
   assert.equal(run.planned.length, 3);
@@ -507,6 +538,8 @@ test('a harness that exits 1 with an outcome that is done stops by harness, and 
   assert.equal(run.end.by, 'harness');
   assert.equal(run.ran[0].reading.kind, 'outcome');
 });
+
+// R13: the sessions.
 
 test(
   'a later step of one role and harness gets the session the earlier one returned, and another harness none',
@@ -558,6 +591,8 @@ test('started and ended are called once each per step, in order, ended with the 
   assert.equal(ended.result.milliseconds, 1000);
 });
 
+// 0125 R13: the steps whose review the review-merger merges.
+
 test('a planned step is marked merged when the review-merger merges its review, and no other', async () => {
   const implementer = { role: 'implementer', harness: 'claude', model: 'm' };
   const definition = {
@@ -601,6 +636,8 @@ test('until is judged on the outcome of the review-merger step as the last step 
   assert.equal(open.planned.length, 6);
   assert.equal(open.end.kind, 'complete');
 });
+
+// 0125 R20: the sessions of a run are kept by role, harness and model.
 
 test('two steps of one role and harness on two models start two sessions, each continued in its own', async () => {
   const [opus, sonnet] = [REVIEWER_STEP, { ...REVIEWER_STEP, model: 'sonnet' }];
@@ -778,10 +815,14 @@ test('a rerun of the last step of a repeat that ran out ends it when until holds
   assert.equal(out.end.ran.planned.number, 6);
 });
 
+// R14
+
 test('the head of a step gives its number, its round in a repeat, its role, harness and model', () => {
   assert.equal(stepHead(reviewer), 'step 2, round 1 of 3, reviewer, opencode, openai/gpt-6.2-sol');
   assert.equal(stepHead(planner), 'step 0, planner, claude, claude-opus-5-5');
 });
+
+// 0112 R7, R8: the effort of a step, after its model.
 
 test('the head of a step names its effort after its model, and the head of one without has none', () => {
   assert.equal(
@@ -1143,6 +1184,8 @@ test('the report of a repeat with until no-findings that ran out gives the block
   ]);
 });
 
+// R8, R10 to R13 of unit 0076: the items for after the run, from every step, in the end report.
+
 test('the report gives the items for after the run of every step, grouped by step, after the last step', async () => {
   const implementer = later(
     'Check the new action in a running IDE',
@@ -1207,6 +1250,8 @@ test('the report of a stop by a done outcome with questions gives its end line, 
     '',
   ]);
 });
+
+// R5, R6 and R11 of unit 0069: a step that ran out of time.
 
 test('a step that ran out of time is judged so before its status, its signal and every case of its outcome', () => {
   const step = { role: 'reviewer', harness: 'opencode', model: 'm', stopWhen: 'blocking-findings' };

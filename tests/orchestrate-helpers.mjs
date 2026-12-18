@@ -2,7 +2,6 @@
 import assert from 'node:assert/strict';
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { test } from 'node:test';
 import { setTimeout as delay } from 'node:timers/promises';
 import { parseDefinition } from '../scripts/agentrite-definition.mjs';
 import { endReport, judgeStep, orchestrate, ownDirectoryName, variantOf } from '../scripts/agentrite-orchestrate.mjs';
@@ -10,7 +9,6 @@ import { instantOf } from '../scripts/agentrite.mjs';
 import { readOutcome } from '../scripts/agentrite-outcome.mjs';
 import { recordDirectory, recordName, recordText } from '../scripts/agentrite-run-records.mjs';
 import {
-  APPROVED,
   BLOCKING,
   DONE,
   FENCE,
@@ -43,7 +41,6 @@ export const HEARTBEAT_FORM = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z\n$/;
 export const done = (overrides = {}) => ({ response: responseOf({ ...DONE, ...overrides }) });
 export const blocked = () => done({ findings: [BLOCKING, MINOR] });
 export const clean = () => done({ findings: [MINOR] });
-export const later = (...afterwards) => done({ afterwards });
 
 // Runs `definition` with effects whose `run` gives the results listed, in turn, and records what it is given. With
 // `from`, it starts at that position, as a resume does.
@@ -68,8 +65,6 @@ export async function runWith(definition, results, from, rounds) {
 export const summary = (planned) =>
   planned.map(({ number, round, step }) => [number, step.role, round === undefined ? '-' : `${round.at}/${round.of}`]);
 
-export const roles = (run) => run.planned.map(({ step }) => step.role);
-
 export const NOT_JSON = `${FENCE}json\n{not json\n${FENCE}`;
 export const LABEL_FOR_FINDING = responseOf({ ...DONE, declines: [{ label: 'S1', reason: 'It holds.' }] });
 export const LABEL_FAULT = 'declines[0].label is no key of a decline. A decline holds finding and reason';
@@ -80,15 +75,6 @@ export const MERGER_STEP = { role: 'review-merger', harness: 'claude', model: 'o
 
 export const sessionKey = (role, harness, model) => JSON.stringify([role, harness, model]);
 
-export const planner = {
-  number: 0,
-  item: 0,
-  round: undefined,
-  index: undefined,
-  step: DEFAULT.steps[0],
-  session: undefined,
-  asked: false,
-};
 export const reviewer = {
   number: 2,
   item: 1,
@@ -135,9 +121,6 @@ export const call = (fields, time = Date.UTC(2026, 9, 22, 14, 3, 31)) => ({
   ...NO_LABEL,
   ...fields,
 });
-
-// What a harness's follower makes of one line, for a step that starts a session and reads no file of the home.
-export const followed = (harness, line) => harness.headless.follower(undefined, () => undefined)(line);
 
 export const NO_ERROR_LINE =
   'The harness reported no error on its standard output. What it printed on its standard error stood on the terminal.';
@@ -278,6 +261,8 @@ function zombie(pid) {
 
 export const ONE_STEP = { steps: [{ role: 'implementer', harness: 'claude', model: 'claude-sonnet-5-5' }] };
 
+// Each command of a test of a resume runs at an instant of its own, minutes after the first run, so that no two of one
+// variant make the same directory.
 const FIRST_RUN = Date.parse(STARTED_AT);
 export const minutesLater = (minutes) => FIRST_RUN + minutes * 60_000;
 
@@ -394,17 +379,3 @@ export const TWO_STEPS = {
     { role: 'reviewer', harness: 'claude', model: 'claude-sonnet-5-5' },
   ],
 };
-
-export const BLOCK_PRINTED = () => opencodePrinted(responseOf({ ...DONE, findings: [BLOCKING] }));
-export const BUILT_PRINTED = () => claudePrinted(responseOf(DONE));
-export const roundsOfRepeat = (rounds) => [
-  claudePrinted(responseOf(DONE)),
-  ...Array.from({ length: rounds }, () => [BUILT_PRINTED(), BLOCK_PRINTED()]).flat(),
-];
-
-// A run of the default definition that ran out at its third round, at step 6, with the unit in progress.
-export function ranOut(testContext) {
-  const context = stoppedRun(testContext, roundsOfRepeat(3));
-  context.write(`changes/${UNIT}/record.md`, APPROVED.replace('approved', 'in-progress'));
-  return context;
-}

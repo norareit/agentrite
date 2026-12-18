@@ -22,7 +22,7 @@ import {
   juniePrinted,
   copilotPrinted,
 } from './orchestrate-project.mjs';
-import { summary, call, answerDefault, runDirectoryOf, stepLines, REQUEST_LINE } from './orchestrate-helpers.mjs';
+import { answerDefault, runDirectoryOf, stepLines, REQUEST_LINE } from './orchestrate-helpers.mjs';
 
 const script = join(import.meta.dirname, '..', 'scripts', 'agentrite.mjs');
 
@@ -48,6 +48,8 @@ function relayed(testContext, { wholeLines = false, taken = true } = {}) {
   return { stream, writes, waiting, exited, state, turn };
 }
 
+// Unit 0129: a step of Junie, which is given its role by `--agent` and resumes its session by id.
+
 function junieProject(context) {
   const made = project(context);
   made.write('bin/junie', FAKE_HARNESS);
@@ -57,6 +59,9 @@ function junieProject(context) {
   made.write('junie.json', JSON.stringify({ steps: [{ role: 'reviewer', harness: 'junie', model: 'some-model' }] }));
   return made;
 }
+
+// Unit 0130: a step of Antigravity CLI, which starts in its role by the opening words, resumes its conversation by id
+// and is read from the stream of its `--output-format stream-json`.
 
 const AGY_NOT_LOGGED_IN = `${JSON.stringify({
   event: 'result',
@@ -77,6 +82,8 @@ const AGY_OPENING =
   'You act as the reviewer. Read `node_modules/agentrite/roles/reviewer.md` in the project root and follow it: ' +
   'it is the instruction of your role.';
 
+// Unit 0160: a step of Copilot CLI, which is given its role and its session as options.
+
 function copilotProject(context) {
   const made = project(context);
   made.write('bin/copilot', FAKE_HARNESS);
@@ -87,6 +94,8 @@ function copilotProject(context) {
   made.write('copilot.json', JSON.stringify({ steps: [step] }));
   return made;
 }
+
+// Unit 0100, R2, R7, R8: a step of Codex, which is told its role in its prompt and resumes its thread.
 
 test('a step of Codex starts in its role, is followed by its messages, and is asked again in its thread', (context) => {
   const { base, agentrite, answer, calls, write, read } = project(context);
@@ -119,6 +128,8 @@ test('a step of Codex starts in its role, is followed by its messages, and is as
     { role: 'reviewer', harness: 'codex', model: 'gpt-6.1-sol', session: CODEX_THREAD },
   ]);
 });
+
+// 0112 R2, R6, R15: a step of Codex with an effort gives its harness `-c` and the key.
 
 test('a step of Codex with an effort is given -c and model_reasoning_effort after its model', (context) => {
   const { base, agentrite, answer, calls, write } = project(context);
@@ -471,6 +482,8 @@ test('a step of copilot that exits 1 is judged by its exit status, with a result
     assert.ok(result.stdout.includes('its harness exited with 1.'), result.stdout + result.stderr);
   }
 });
+
+// 0165 R12: a step is a start of `run`, which takes the sessions of the other harnesses out
 
 test('each step of a run started inside two sessions gets the variable of its own harness alone', (context) => {
   const { base, state, home, answer, before } = project(context);
