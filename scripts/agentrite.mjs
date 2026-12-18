@@ -3013,13 +3013,13 @@ function prepareRun(root, { unit, definition: given, rounds, overrides }) {
   checkOrchestratorPaths(root, ownDirectoryName(directory, variantOf(branch)));
   checkApproved(root, directory);
   checkRounds(definition, path, rounds, {});
-  checkOverrides(definition, path, overrides, definitionNames(root, settings));
+  const run = definitionToRun(definition, path, overrides, definitionNames(root, settings));
   return {
     directory,
     branch,
     path,
     text,
-    definition: overriddenDefinition(definition, overrides),
+    definition: run,
     rounds,
     overrides,
     from: undefined,
@@ -3058,15 +3058,15 @@ function checkRounds(definition, path, given, current) {
 
 /**
  * Throws for the first override of `--role` whose step or harness the run cannot take: a name no step holds, or a
- * harness the project does not name. Then throws when the definition at `path`, with every override applied, is one
- * the command refuses.
+ * harness the project does not name. Else gives the definition the run runs, as `overriddenOrRefused` does.
  *
  * @param {import('./agentrite-definition.mjs').Definition} definition
  * @param {string} path
  * @param {import('./agentrite-definition.mjs').Overrides} overrides
  * @param {import('./agentrite-definition.mjs').Names} names
+ * @returns {import('./agentrite-definition.mjs').Definition}
  */
-function checkOverrides(definition, path, overrides, names) {
+function definitionToRun(definition, path, overrides, names) {
   const steps = stepNamesOf(definition);
   const harnesses = /** @type {string[]} */ (names.harnesses);
   for (const [name, { harness }] of Object.entries(overrides)) {
@@ -3084,23 +3084,26 @@ function checkOverrides(definition, path, overrides, names) {
       );
     }
   }
-  checkOverriddenDefinition(definition, path, overrides, names);
+  return overriddenOrRefused(definition, path, overrides, names);
 }
 
 /**
- * Throws, naming the `--role` that brought the fault, when the definition with the overrides is one the command
- * refuses. The overrides are judged together, since one may undo what another alone would bring. Of the rules of a
- * definition, only that of a shared session can be broken by a harness and a model that are each taken, and only an
- * override that changes one of the two can have broken it.
+ * The definition with the overrides, which is the definition itself when there are none, since it was judged as it
+ * was read. Throws, naming the `--role` that brought the fault, when the definition with the overrides is one the
+ * command refuses. The overrides are judged together, since one may undo what another alone would bring. Of the rules
+ * of a definition, only that of a shared session can be broken by a harness and a model that are each taken, and only
+ * an override that changes one of the two can have broken it.
  *
  * @param {import('./agentrite-definition.mjs').Definition} definition
  * @param {string} path
  * @param {import('./agentrite-definition.mjs').Overrides} overrides
  * @param {import('./agentrite-definition.mjs').Names} names
+ * @returns {import('./agentrite-definition.mjs').Definition}
  */
-function checkOverriddenDefinition(definition, path, overrides, names) {
+function overriddenOrRefused(definition, path, overrides, names) {
+  if (Object.keys(overrides).length === 0) return definition;
   try {
-    parseDefinition(JSON.stringify(overriddenDefinition(definition, overrides)), { path, ...names });
+    return parseDefinition(JSON.stringify(overriddenDefinition(definition, overrides)), { path, ...names });
   } catch (error) {
     const fault = /** @type {Error} */ (error).cause;
     if (!(fault instanceof SharedSessionFault)) throw error;
