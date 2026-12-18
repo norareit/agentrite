@@ -32,5 +32,9 @@ timestamp: 2026-12-18T15:48:52Z
   outcome, in R3, R11 and a decision, with the context corrected on what a stale run holds of a group, and keeping the
   outcomes of steps that had ended left out as BTR5. The human declined BTR1 to BTR4 and BTR5, and confirmed the rule of
   60 seconds. The spec is 2744 words, from 2535
+- 2026-12-18T23:40:13Z [OpenCode, openai/gpt-6.3-astra] as the spec-reviewer, reviewed `spec.md` and `record.md` as a
+  delta from `6f6fb1554b6cec97cceee27ac5962405b3fe531c` at `de0b1a03102cdcc1b229f52caf9a2bc4660e4f4b`. Finding F9 is in
+  `.reviews/0199-a-stale-run-can-be-resumed/spec-review-2026-12-18T233952Z-openai-gpt-6.3-astra.md`. Could not
+  independently verify what live harnesses persist of an interrupted turn.
 
 ## Amendments
