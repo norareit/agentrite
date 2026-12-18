@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: draft
+status: approved
 timestamp: 2026-12-18T15:48:52Z
 ---
 
@@ -40,5 +40,6 @@ timestamp: 2026-12-18T15:48:52Z
   finding F9 of the delta spec review, on the human's request: the sentences of R4 now hold for a step of a group that
   the stale run had not started too, saying that the run ended at this step or at a step of the same group, and that
   what the run did may stand in the tree. The spec is 2752 words, from 2744
+- 2026-12-18T23:47:33Z [human] approved the spec. The status is `approved`
 
 ## Amendments
