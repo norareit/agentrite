@@ -669,11 +669,14 @@ fi`,
 // The Dockerfile of the stand-in for the kit's image that `dockerHost` builds: an image of one marker file, with the
 // two labels the kit's image has, from the build arguments the kit's image sets them from, and the working directory,
 // the entrypoint and the command of the kit's. It runs nothing, so it builds without the network. The label
-// `standInLabel` marks it, and every image built on it, so that a test can remove the ones its builds left unnamed.
-export const standInLabel = 'com.ritenoar.agentrite.test-stand-in';
+// `standInLabel` marks it, and every image built on it, so that a test can remove the ones its builds left unnamed. The
+// label's value is the test process's own, and `standInFilter` selects it, so that the prune of one test process leaves
+// the images of another alone.
+const standInLabel = 'com.ritenoar.agentrite.test-stand-in';
+export const standInFilter = `label=${standInLabel}=${process.pid}`;
 const standInDockerfile = `FROM scratch
 COPY kit-marker /kit-marker
-LABEL ${standInLabel}=true
+LABEL ${standInLabel}=${process.pid}
 ARG HARNESS_RECORD
 ARG AGENTRITE_VERSION
 LABEL com.ritenoar.agentrite.harnesses="$HARNESS_RECORD"

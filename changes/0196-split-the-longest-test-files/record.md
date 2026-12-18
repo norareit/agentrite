@@ -1,6 +1,6 @@
 ---
 kind: task
-status: approved
+status: in-progress
 timestamp: 2026-12-17T21:33:03Z
 ---
 
@@ -85,4 +85,9 @@ measured. Task 0197 raised it to 15, and the times under 15 were not measured.
 - 2026-12-17T23:58:04Z [Claude Code, anthropic/claude-opus-5-5] as the planner, wrote the plan against `f6e3b353`: the
   five files split by section into 32 files with a shared module each, the label of the stand-in valued with the test
   process first, and the times of the sections measured here, without Docker. The status is `approved`
+- 2026-12-17T23:58:25Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, began the work on the branch
+  `task-0196-split-the-longest-test-files`. The status is `in-progress`
+- 2026-12-18T00:01:31Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, the label of the stand-in gets no
+  test of its own, since the task allows no added test, and is held by the ten runs of the files split from
+  `tests/sandbox-project-dockerfile.test.mjs` on a host with Docker
 

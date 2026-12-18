@@ -15,7 +15,7 @@ import {
   installKitPackage,
   shapedVersion,
   STANDARD,
-  standInLabel,
+  standInFilter,
   versionPrinted,
   writeCommand,
   writeStartSettings,
@@ -81,7 +81,7 @@ function setUp(testContext, layout = 'installed') {
   const image = `agentrite-project-dockerfile-test-${process.pid}-${(images += 1)}`;
   testContext.after(() => {
     spawnSync('docker', ['image', 'rm', '--force', image, `${image}-base`], { stdio: 'ignore' });
-    spawnSync('docker', ['image', 'prune', '--force', '--filter', `label=${standInLabel}`], { stdio: 'ignore' });
+    spawnSync('docker', ['image', 'prune', '--force', '--filter', standInFilter], { stdio: 'ignore' });
   });
   mkdirSync(join(root, 'sandbox'), { recursive: true });
   writeFileSync(join(root, 'sandbox', 'compose.project.yml'), `name: ${image}\n`);
