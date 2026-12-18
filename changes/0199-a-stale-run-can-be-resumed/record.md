@@ -41,5 +41,11 @@ timestamp: 2026-12-18T15:48:52Z
   the stale run had not started too, saying that the run ended at this step or at a step of the same group, and that
   what the run did may stand in the tree. The spec is 2752 words, from 2744
 - 2026-12-18T23:47:33Z [human] approved the spec. The status is `approved`
+- 2026-12-18T23:51:37Z [Claude Code, anthropic/claude-opus-5-5] as the planner, wrote `plan.md` against the tree at
+  `59c56833`: the tests first, then a refactoring of what both kinds of resume share, the code and the documents. One
+  function judges the state of the latest run for `--resume` with and without `--stale`, and the numbers of the steps of
+  a group a stale run was at are worked out from the step it was at, since a stale run holds no `group`. A run of 9.0.0
+  can be at an ask again in a group and hold no `steps`, and its numbers are read from the names of its files. The
+  status stays `approved`
 
 ## Amendments
