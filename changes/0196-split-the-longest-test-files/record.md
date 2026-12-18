@@ -185,4 +185,9 @@ measured. Task 0197 raised it to 15, and the times under 15 were not measured.
   at `e8e0735a` into one. Returned no findings. Blocking findings: none. The merged review is
   `.reviews/0196-split-the-longest-test-files/merged-2026-12-18T003837Z-anthropic-claude-sonnet-5-5.md`, of the source
   reviews `review-2026-12-18T003758Z-openai-gpt-6.3-astra.md` and `review-2026-12-18T003805Z-openai-gpt-6.2-sol.md`
+- 2026-12-18T00:45:01Z [Claude Code, anthropic/claude-opus-5-5] ran the checks of the record that need Docker on the
+  host, at `357bff5c`. The three files split from `tests/sandbox-project-dockerfile.test.mjs` ran together ten times,
+  each run with 22 tests, none skipped and none failed, in 19 to 21 seconds. The human ran the full suite on the same
+  host, with Docker: 3,461 tests, 3,457 passed, 4 skipped and none failed, in 39 seconds, where it took 90 seconds
+  before the split
 
