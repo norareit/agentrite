@@ -574,9 +574,9 @@ list. Each says what a new harness takes there.
   the list has their cases without an edit: `tests/agentrite-sandbox.test.mjs` for the helper,
   `tests/sandbox-harness-names.test.mjs` for the files that name no harness, `tests/harness-versions.test.mjs`,
   `tests/sandbox-wrapper-versions.test.mjs` with `tests/wrapper-fixture.mjs` and
-  `tests/sandbox-project-dockerfile-labels.test.mjs`
-  for the versions, `tests/dockerfile-log-directories.test.mjs` and `tests/entrypoint-home-owner.test.mjs` for the
-  log directories, and `tests/compose-allowlist.test.mjs` for the allowlist. A harness gets cases of its own in:
+  `tests/sandbox-project-dockerfile-labels.test.mjs` for the versions, `tests/dockerfile-log-directories.test.mjs` and
+  `tests/entrypoint-home-owner.test.mjs` for the log directories, and `tests/compose-allowlist.test.mjs` for the
+  allowlist. A harness gets cases of its own in:
     * `tests/agentrite-harness.test.mjs`, for what its module reads of its own, as its `readVersion` and its `host`,
       its start in a role and its command lines, its wrapper as written, recognized and refreshed, and its
       instruction file in `init` and `refresh`. Every harness of the list is checked there, without an edit, for a
@@ -584,11 +584,9 @@ list. Each says what a new harness takes there.
     * `tests/wrapper-fixture.mjs`, whose fake harness prints a version in the forms the modules read. A harness whose
       `readVersion` reads none of them fails the sandbox's tests, naming it, until a form of its own is added
     * the commands: `tests/agentrite-run.test.mjs`, `tests/agentrite-orchestrate-harnesses.test.mjs` with its fake
-      harnesses,
-      `tests/agentrite-outcome.test.mjs` for the headless readings, `tests/agentrite-roles.test.mjs` for the
-      wrappers and the harnesses' own agents, `tests/agentrite-settings.test.mjs`,
-      `tests/agentrite-definition.test.mjs` and `tests/agentrite-config.test.mjs` for the harnesses the settings
-      name
+      harnesses, `tests/agentrite-outcome.test.mjs` for the headless readings, `tests/agentrite-roles.test.mjs` for the
+      wrappers and the harnesses' own agents, `tests/agentrite-settings.test.mjs`, `tests/agentrite-definition.test.mjs`
+      and `tests/agentrite-config.test.mjs` for the harnesses the settings name
     * `init` and `refresh`: `tests/agentrite-init.test.mjs`, `tests/agentrite-refresh.test.mjs` and
       `tests/agentrite-instructions.test.mjs`
     * the files of its own in the sandbox: `tests/bell.test.mjs` for the hooks, the plugin and the notify command of
