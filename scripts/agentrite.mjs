@@ -91,6 +91,7 @@ import {
   overriddenDefinition,
   parseDefinition,
   REVIEW_MERGER,
+  SharedSessionFault,
   stepNamesOf,
 } from './agentrite-definition.mjs';
 import { HARNESS_NAMES, HARNESSES, harnessNamed, plannedFiles, wrapperDirectories } from './agentrite-harness.mjs';
@@ -3055,9 +3056,9 @@ function checkRounds(definition, path, given, current) {
 }
 
 /**
- * Throws for the first override of `--role` that the definition at `path` cannot take: a name no step holds, a
- * harness the project does not name, or a definition that the command refuses once it and the overrides before it are
- * applied.
+ * Throws for the first override of `--role` whose step or harness the run cannot take: a name no step holds, or a
+ * harness the project does not name. Then throws when the definition at `path`, with every override applied, is one
+ * the command refuses.
  *
  * @param {import('./agentrite-definition.mjs').Definition} definition
  * @param {string} path
@@ -3066,8 +3067,8 @@ function checkRounds(definition, path, given, current) {
  */
 function checkOverrides(definition, path, overrides, names) {
   const steps = stepNamesOf(definition);
-  /** @type {import('./agentrite-definition.mjs').Overrides} */ const applied = {};
-  for (const [name, override] of Object.entries(overrides)) {
+  const harnesses = /** @type {string[]} */ (names.harnesses);
+  for (const [name, { harness }] of Object.entries(overrides)) {
     if (!steps.includes(name)) {
       const held = steps.length === 0 ? 'holds no step with a name' : `holds the steps ${inWords(steps)} by name`;
       throw new Error(
@@ -3075,21 +3076,37 @@ function checkOverrides(definition, path, overrides, names) {
           '--role takes the name of a step, which the step holds as name',
       );
     }
-    const harnesses = /** @type {string[]} */ (names.harnesses);
-    if (!harnesses.includes(override.harness)) {
+    if (!harnesses.includes(harness)) {
       throw new Error(
-        `--role gives the step ${name} the harness ${override.harness}, which harnesses in ${SETTINGS_FILE} does ` +
-          `not name. The project has ${inWords(harnesses)}`,
+        `--role gives the step ${name} the harness ${harness}, which harnesses in ${SETTINGS_FILE} does not name. ` +
+          `The project has ${inWords(harnesses)}`,
       );
     }
-    applied[name] = override;
-    try {
-      parseDefinition(JSON.stringify(overriddenDefinition(definition, applied)), { path, ...names });
-    } catch (error) {
-      const { harness, model, effort } = override;
-      const value = `${name}=${harness}/${model}${effort === null ? '' : `,${effort}`}`;
-      throw new Error(`--role ${value} makes the definition one the command refuses: ${messageOf(error)}`);
-    }
+  }
+  checkOverriddenDefinition(definition, path, overrides, names);
+}
+
+/**
+ * Throws, naming the `--role` that brought the fault, when the definition with the overrides is one the command
+ * refuses. The overrides are judged together, since one may undo what another alone would bring. Of the rules of a
+ * definition, only that of a shared session can be broken by a harness and a model that are each taken.
+ *
+ * @param {import('./agentrite-definition.mjs').Definition} definition
+ * @param {string} path
+ * @param {import('./agentrite-definition.mjs').Overrides} overrides
+ * @param {import('./agentrite-definition.mjs').Names} names
+ */
+function checkOverriddenDefinition(definition, path, overrides, names) {
+  try {
+    parseDefinition(JSON.stringify(overriddenDefinition(definition, overrides)), { path, ...names });
+  } catch (error) {
+    const fault = /** @type {Error} */ (error).cause;
+    if (!(fault instanceof SharedSessionFault)) throw error;
+    const [name, { harness, model, effort }] = /** @type {[string, import('./agentrite-definition.mjs').Override]} */ (
+      Object.entries(overrides).findLast(([given]) => fault.names.includes(given))
+    );
+    const value = `${name}=${harness}/${model}${effort === null ? '' : `,${effort}`}`;
+    throw new Error(`--role ${value} makes the definition one the command refuses: ${messageOf(error)}`);
   }
 }
 

@@ -320,6 +320,18 @@ function checkParallelizable(step, path, { roleOf }) {
   throw new Error(jsonFault(jsonPath(path, 'role'), step.role, must));
 }
 
+/** The fault of two steps that would share one session, with the names those of them that have one hold. */
+export class SharedSessionFault extends Error {
+  /**
+   * @param {string} message
+   * @param {Step[]} steps the two that would share the session
+   */
+  constructor(message, steps) {
+    super(message);
+    this.names = steps.flatMap(({ name }) => (name === undefined ? [] : [name]));
+  }
+}
+
 /**
  * Throws, naming where, for the first step of a group that has the role, harness and model of an earlier step of it,
  * since the two would share one session.
@@ -336,7 +348,7 @@ function checkDistinct(steps, stepsPath) {
     const must =
       `a step that differs in role, harness or model from the step at ${jsonPath(stepsPath, earlier)}, since the two ` +
       'would share one session';
-    throw new Error(jsonFault(jsonPath(stepsPath, index), step, must));
+    throw new SharedSessionFault(jsonFault(jsonPath(stepsPath, index), step, must), [steps[earlier], step]);
   }
 }
 
@@ -558,7 +570,7 @@ export function parseDefinition(text, { path, kept = false, ...names }) {
   try {
     return parseItems(parsed, names, kept);
   } catch (error) {
-    throw new Error(`${path}: ${error instanceof Error ? error.message : String(error)}`);
+    throw new Error(`${path}: ${error instanceof Error ? error.message : String(error)}`, { cause: error });
   }
 }
 

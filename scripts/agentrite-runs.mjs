@@ -639,26 +639,34 @@ function parseRunDefinition(text, options) {
 }
 
 /**
- * Throws a `RunFault` for an override of a step the definition does not name, or of a harness that `harnesses` does
- * not name, when they are given.
+ * Throws a `RunFault` for an override of a harness that `harnesses` does not name, when they are given.
+ *
+ * @param {import('./agentrite-definition.mjs').Overrides} overrides
+ * @param {string} stateFile
+ * @param {string[] | undefined} harnesses
+ */
+function checkOverrideHarnesses(overrides, stateFile, harnesses) {
+  if (harnesses === undefined) return;
+  for (const [name, { harness }] of Object.entries(overrides)) {
+    if (harnesses.includes(harness)) continue;
+    const path = jsonPath(jsonPath('overrides', name), 'harness');
+    const must = `a harness that harnesses in ${SETTINGS_FILE} names: ${inWords(harnesses)}`;
+    throw new RunFault(`${stateFile}: ${jsonFault(path, harness, must)}`);
+  }
+}
+
+/**
+ * Throws a `RunFault` for an override of a step the definition does not name.
  *
  * @param {import('./agentrite-definition.mjs').Definition} definition
  * @param {import('./agentrite-definition.mjs').Overrides} overrides
  * @param {{ state: string, definition: string }} files
- * @param {string[] | undefined} harnesses
  */
-function checkRunOverrides(definition, overrides, files, harnesses) {
+function checkOverrideNames(definition, overrides, files) {
   const names = stepNamesOf(definition);
-  for (const [name, { harness }] of Object.entries(overrides)) {
-    if (!names.includes(name)) {
-      throw new RunFault(`${files.state}: overrides names the step ${name}, which ${files.definition} does not have`);
-    }
-    if (harnesses !== undefined && !harnesses.includes(harness)) {
-      const must = `a harness that harnesses in ${SETTINGS_FILE} names: ${inWords(harnesses)}`;
-      const path = jsonPath(jsonPath('overrides', name), 'harness');
-      throw new RunFault(`${files.state}: ${jsonFault(path, harness, must)}`);
-    }
-  }
+  const unknown = Object.keys(overrides).find((name) => !names.includes(name));
+  if (unknown === undefined) return;
+  throw new RunFault(`${files.state}: overrides names the step ${unknown}, which ${files.definition} does not have`);
 }
 
 /**
@@ -685,9 +693,11 @@ export function parseRun(identity, name, texts, names = {}) {
   const directory = runDirectory(identity, name);
   const [stateFile, definitionFile] = [`${directory}/state.json`, `${directory}/definition.json`];
   const state = /** @type {RunState} */ (parseState(texts.state, stateFile));
-  const read = parseRunDefinition(texts.definition, { path: definitionFile, kept: true, ...names });
   const overrides = state.overrides ?? {};
-  checkRunOverrides(read, overrides, { state: stateFile, definition: definitionFile }, names.harnesses);
+  // Before the definition is judged against the project, whose fault would name neither `state.json` nor the step.
+  checkOverrideHarnesses(overrides, stateFile, names.harnesses);
+  const read = parseRunDefinition(texts.definition, { path: definitionFile, kept: true, ...names });
+  checkOverrideNames(read, overrides, { state: stateFile, definition: definitionFile });
   const definition = overriddenDefinition(read, overrides);
   const rounds = state.rounds ?? {};
   const step = state.at === null ? null : (stepNamedBy(definition, rounds, state.at) ?? null);
