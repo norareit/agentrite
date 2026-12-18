@@ -1,6 +1,6 @@
 ---
 kind: task
-status: in-progress
+status: implemented
 timestamp: 2026-12-17T21:33:03Z
 ---
 
@@ -190,4 +190,5 @@ measured. Task 0197 raised it to 15, and the times under 15 were not measured.
   each run with 22 tests, none skipped and none failed, in 19 to 21 seconds. The human ran the full suite on the same
   host, with Docker: 3,461 tests, 3,457 passed, 4 skipped and none failed, in 39 seconds, where it took 90 seconds
   before the split
+- 2026-12-18T00:47:18Z [human] set the unit to implemented, on the review at `e8e0735a`. The status is `implemented`
 
