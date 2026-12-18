@@ -346,6 +346,28 @@ test('a refusal for a shared session names the override that shares it, not one 
   assert.equal(calls().length, 0);
 });
 
+test('a refusal for a shared session never names an override that leaves its harness and model', (testContext) => {
+  const { agentrite, calls, write } = project(testContext);
+  write(DEFINITION_FILE, GROUP_DEFINITION);
+
+  for (const [changing, keeping] of [
+    ['second=claude/opus', 'first=claude/opus,high'],
+    ['first=opencode/gpt', 'second=opencode/gpt,high'],
+  ]) {
+    for (const [one, two] of [
+      [changing, keeping],
+      [keeping, changing],
+    ]) {
+      const roles = ['--role', one, '--role', two];
+      const result = agentrite('orchestrate', '0029', '--definition', DEFINITION_FILE, ...roles);
+
+      assert.equal(result.status, 1, result.stdout);
+      assert.ok(result.stderr.startsWith(`agentrite: --role ${changing} makes the definition`), result.stderr);
+    }
+  }
+  assert.equal(calls().length, 0);
+});
+
 // R7, R8
 
 test('a resume, and a resume of it, run the overridden steps and hold the overrides', (testContext) => {

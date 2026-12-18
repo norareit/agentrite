@@ -257,6 +257,17 @@ The fixes of the findings of the merged review of `f4bce89f`.
 - [x] Correct what this plan says of the order of the refusals, of the exit status of a malformed value and of the
   place of `--role` in the usage (`P1`, `P2`)
 
+The fixes of the findings of the merged review of `b643a966`.
+
+- [ ] A test in `tests/agentrite-orchestrate-roles.test.mjs`, which fails without the fix: the refusal for a shared
+  session does not name an override that leaves its step's harness and model as they were, given before or after the
+  one that changes them (`S3`)
+- [ ] `checkOverriddenDefinition` names the last override, of the two steps that would share a session, that changes
+  its step's harness or model, found through `stepsOf` of `agentrite-definition.mjs` (`S3`)
+- [ ] `prepareRun` takes the definition a run runs from the check of the overrides, which validates nothing again when
+  there is none, in a commit of its own (`C2`)
+- [ ] Say of the order of the refusals only that it is that of `Object.entries` (`P1`)
+
 ## Verification
 
 - [x] `npm test` passes at each commit point of code, and at each commit of tests only the tests it adds or changes
