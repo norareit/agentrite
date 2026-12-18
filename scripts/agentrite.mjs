@@ -152,13 +152,13 @@ import {
   resumeWords,
 } from './agentrite-outcome.mjs';
 import {
-  detailOf,
   faultyRun,
   isAskAgain,
   isRunDirectory,
   listedSteps,
   parseRun,
   parseRunsArgs,
+  resumeRefusal,
   RunFault,
   runFrom,
   runsJson,
@@ -3126,8 +3126,6 @@ const OVERRIDES_WITH_RESUME =
 const DEFINITION_WITH_RESUME =
   '--definition is not taken with --resume, since a resume runs the definition of the run it resumes';
 
-const RESUME_TAKES = 'A resume takes a run that ended with the status 3, which a run does when it stops for the human';
-
 /**
  * The name of the directory of the latest run of the unit and variant. Throws, naming both, when there is none.
  *
@@ -3196,6 +3194,35 @@ function codeChangedSince(root, directory, commit) {
 }
 
 /**
+ * The steps of the group at the item `item` of the definition, and for a repeat at its item `index`, or `undefined`
+ * when no group is there.
+ *
+ * @param {import('./agentrite-definition.mjs').Definition} definition
+ * @param {number} item
+ * @param {number | null} index
+ * @returns {import('./agentrite-definition.mjs').Step[] | undefined}
+ */
+function groupStepsAt(definition, item, index) {
+  const entry = definition.steps[item];
+  const member = 'repeat' in entry ? entry.repeat.steps[index ?? 0] : entry;
+  return 'parallel' in member ? member.parallel.steps : undefined;
+}
+
+/**
+ * The steps of a group that a resume of it reruns, those it does not keep, each with its number, for the opening line.
+ *
+ * @param {import('./agentrite-definition.mjs').Step[]} steps
+ * @param {import('./agentrite-orchestrate.mjs').GroupResume} resume
+ * @param {{ at: number, of: number } | null} round
+ * @returns {Pick<import('./agentrite-orchestrate.mjs').Planned, 'number' | 'round' | 'step'>[]}
+ */
+function groupReruns(steps, resume, round) {
+  return steps.flatMap((step, place) =>
+    resume.kept.has(place) ? [] : [{ number: resume.numbers[place], round: round ?? undefined, step }],
+  );
+}
+
+/**
  * What a resume of a run that stopped at a step of a group reruns, or `undefined` when the run did not stop at one: the
  * group's resume, which steps it keeps and the numbers of all, and the steps it reruns, for the opening line.
  *
@@ -3215,13 +3242,9 @@ function groupResumeOf(root, directory, state, definition) {
   }
   if (group.item !== at.item || group.index !== at.index || group.round?.at !== at.round?.at) return undefined;
   const resume = groupResume(group.steps, codeChangedSince(root, directory, group.commit));
-  const entry = definition.steps[group.item];
-  const member = 'repeat' in entry ? entry.repeat.steps[group.index ?? 0] : entry;
-  if (!('parallel' in member)) return undefined;
-  const reruns = member.parallel.steps.flatMap((step, place) =>
-    resume.kept.has(place) ? [] : [{ number: resume.numbers[place], round: at.round ?? undefined, step }],
-  );
-  return { resume, reruns };
+  const steps = groupStepsAt(definition, group.item, group.index);
+  if (steps === undefined) return undefined;
+  return { resume, reruns: groupReruns(steps, resume, at.round) };
 }
 
 /**
@@ -3318,10 +3341,8 @@ function prepareResume(root, { unit, definition: given, rounds: raised, override
   }
   const listed = runFrom(identity, name, { ...texts, heartbeat: readRunHeartbeat(root, run) });
   const runState = runStateOf(listed, Date.now());
-  if (runState !== 'ended' || state.ended?.status !== 3 || state.at === null || step === null) {
-    const detail = detailOf({ ...listed, state: runState });
-    throw new Error(`the latest run, ${run}/, is ${runState}: ${detail}\n${RESUME_TAKES}`);
-  }
+  const refusal = resumeRefusal({ ...listed, state: runState });
+  if (refusal !== undefined) throw new Error(refusal);
   checkRunBranch(run, state.branch ?? null, branch);
   checkRounds(definition, state.definition, raised, kept);
   const rounds = { ...kept, ...raised };

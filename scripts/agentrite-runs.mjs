@@ -926,6 +926,21 @@ export function detailOf(listed) {
   return `${since}, ${head === null ? at : `at ${at}`}`;
 }
 
+const RESUME_TAKES = 'A resume takes a run that ended with the status 3, which a run does when it stops for the human';
+
+/**
+ * Why a resume does not take the latest run by the state it is in, or `undefined` for a run it takes: one that ended
+ * with the status 3.
+ *
+ * @param {Pick<Run, 'directory' | 'head' | 'heartbeat' | 'ended'> & { state: 'running' | 'stale' | 'ended' }} listed
+ * @returns {string | undefined}
+ */
+export function resumeRefusal(listed) {
+  const { state, ended, directory } = listed;
+  if (state === 'ended' && ended?.status === 3) return undefined;
+  return `the latest run, ${directory}/, is ${state}: ${detailOf(listed)}\n${RESUME_TAKES}`;
+}
+
 /**
  * The unit of a run as its line names it: its four digits, and for a run on a variant `--` and the variant.
  *
