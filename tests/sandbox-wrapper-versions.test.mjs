@@ -20,21 +20,6 @@ import {
 } from './wrapper-project.mjs';
 import { builtBefore, holdsLine, removeAllHarnesses } from './wrapper-versions-project.mjs';
 
-// The caller's environment is no source of the values the wrapper hands Compose for the harnesses.
-const callerEnvironment = {
-  SANDBOX_HARNESS_PACKAGES: 'evil@1.0.0',
-  SANDBOX_HARNESS_RECORD: 'evil@1.0.0',
-  SANDBOX_HARNESS_DIRECTORIES: '.evil',
-  SANDBOX_HARNESS_ALLOWLIST: 'evil.example',
-  SANDBOX_MODEL_SERVER_ADMITTED: 'true',
-  ...Object.fromEntries(HARNESSES.map(({ sandbox }) => [`SANDBOX_${sandbox.versionArgument}`, '0.0.1'])),
-  ...Object.fromEntries(HARNESSES.map(({ sandbox }) => [sandbox.versionArgument, '0.0.2'])),
-};
-
-const allLatestLines = STANDARD.map((harness) =>
-  latestLine(harness.title, latestVersions[harness.name], harness),
-).join('');
-
 test("the wrapper hands Compose the host's versions, in every call, and asks npm nothing", (testContext) => {
   const { root, container, run, dockerCalls, npmCalls } = setUp(testContext, kitPath);
   const result = run(root, '--in-place', '--rebuild', 'echo', 'hi');
@@ -57,6 +42,17 @@ test(
     assert.deepEqual(npmCalls(), []);
   },
 );
+
+// The caller's environment is no source of the values the wrapper hands Compose for the harnesses.
+const callerEnvironment = {
+  SANDBOX_HARNESS_PACKAGES: 'evil@1.0.0',
+  SANDBOX_HARNESS_RECORD: 'evil@1.0.0',
+  SANDBOX_HARNESS_DIRECTORIES: '.evil',
+  SANDBOX_HARNESS_ALLOWLIST: 'evil.example',
+  SANDBOX_MODEL_SERVER_ADMITTED: 'true',
+  ...Object.fromEntries(HARNESSES.map(({ sandbox }) => [`SANDBOX_${sandbox.versionArgument}`, '0.0.1'])),
+  ...Object.fromEntries(HARNESSES.map(({ sandbox }) => [sandbox.versionArgument, '0.0.2'])),
+};
 
 test("the wrapper does not use what the caller's environment holds for the harnesses", (testContext) => {
   const { root, container, home, bin, dockerCalls, harnessAllowlist, modelServerAdmitted } = setUp(
@@ -143,6 +139,10 @@ test(
     assert.deepEqual(npmCalls(), []);
   },
 );
+
+const allLatestLines = STANDARD.map((harness) =>
+  latestLine(harness.title, latestVersions[harness.name], harness),
+).join('');
 
 test(
   'the wrapper builds a missing image with the latest published versions when the host has no harness',

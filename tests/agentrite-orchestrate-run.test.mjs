@@ -46,70 +46,7 @@ import {
   resumeLine,
 } from './orchestrate-helpers.mjs';
 
-const planner = {
-  number: 0,
-  item: 0,
-  round: undefined,
-  index: undefined,
-  step: DEFAULT.steps[0],
-  session: undefined,
-  asked: false,
-};
-
-const roles = (run) => run.planned.map(({ step }) => step.role);
-
 const later = (...afterwards) => done({ afterwards });
-
-// Unit 0087, R2 to R5: the two values of until, in a repeat of 3 rounds of the step of a reviewer, and a planner after
-// it.
-
-function untilRepeat(until) {
-  return {
-    steps: [
-      { repeat: { times: 3, until, steps: [{ role: 'reviewer', harness: 'opencode', model: 'm' }] } },
-      { role: 'planner', harness: 'claude', model: 'm' },
-    ],
-  };
-}
-
-const UNTIL_NO_FINDINGS = untilRepeat('no-findings');
-const UNTIL_NO_BLOCKING = untilRepeat('no-blocking-findings');
-
-const reviewsThenPlanner = (reviews) => [...Array(reviews).fill('reviewer'), 'planner'];
-
-// The run of a repeat of `untilRepeat` whose three reviews each blocked.
-function assertRanOut(run) {
-  assert.deepEqual(roles(run), ['reviewer', 'reviewer', 'reviewer']);
-  assert.equal(run.end.kind, 'ran-out');
-  assert.equal(run.end.rounds, 3);
-  assert.equal(run.end.ran.planned.number, 2);
-  assert.equal(exitStatus(run.end), 3);
-  assert.deepEqual(run.unfixed, []);
-}
-
-// Unit 0089, R2, R4, R6: a run that starts at the position of the step that stopped a run.
-
-const IMPLEMENTER_SESSION = [
-  { role: 'implementer', harness: 'claude', model: 'claude-sonnet-5-5', session: 'implementer-session' },
-];
-
-const positionAt = (at, sessions = []) => resumePosition(at, sessions);
-const REVIEW_ROUND_2 = { number: 4, item: 1, round: { at: 2, of: 3 }, index: 1 };
-const IMPLEMENT_ROUND_2 = { number: 3, item: 1, round: { at: 2, of: 3 }, index: 0 };
-
-// R21
-
-const SPEC_STEPS = [
-  [DEFAULT.steps[0], 724000],
-  [DEFAULT.steps[1].repeat.steps[0], 2497000],
-  [DEFAULT.steps[1].repeat.steps[1], 492000],
-  [DEFAULT.steps[1].repeat.steps[0], 950000],
-  [DEFAULT.steps[1].repeat.steps[1], 363000],
-];
-
-// Unit 0087, R4 and R6: the non-blocking findings a repeat with until no-findings left open, in the end report.
-
-const UNFIXED_LINES = ['Non-blocking findings still open after step 2:', '  C1: A name could be clearer'];
 
 // R12, R19, R20
 
@@ -189,6 +126,34 @@ test('a repeat with until that holds at once goes on with the item after it', as
   ]);
   assert.deepEqual(run.end, { kind: 'complete' });
 });
+
+// Unit 0087, R2 to R5: the two values of until, in a repeat of 3 rounds of the step of a reviewer, and a planner after
+// it.
+
+function untilRepeat(until) {
+  return {
+    steps: [
+      { repeat: { times: 3, until, steps: [{ role: 'reviewer', harness: 'opencode', model: 'm' }] } },
+      { role: 'planner', harness: 'claude', model: 'm' },
+    ],
+  };
+}
+
+const UNTIL_NO_FINDINGS = untilRepeat('no-findings');
+const UNTIL_NO_BLOCKING = untilRepeat('no-blocking-findings');
+
+const roles = (run) => run.planned.map(({ step }) => step.role);
+const reviewsThenPlanner = (reviews) => [...Array(reviews).fill('reviewer'), 'planner'];
+
+// The run of a repeat of `untilRepeat` whose three reviews each blocked.
+function assertRanOut(run) {
+  assert.deepEqual(roles(run), ['reviewer', 'reviewer', 'reviewer']);
+  assert.equal(run.end.kind, 'ran-out');
+  assert.equal(run.end.rounds, 3);
+  assert.equal(run.end.ran.planned.number, 2);
+  assert.equal(exitStatus(run.end), 3);
+  assert.deepEqual(run.unfixed, []);
+}
 
 test('until no-findings ends the repeat at a review with no finding, and goes on with the planner', async () => {
   const run = await runWith(UNTIL_NO_FINDINGS, [done(), done()]);
@@ -672,6 +637,12 @@ test('a resume continues the session of the step role, harness and model, and on
   );
 });
 
+// Unit 0089, R2, R4, R6: a run that starts at the position of the step that stopped a run.
+
+const IMPLEMENTER_SESSION = [
+  { role: 'implementer', harness: 'claude', model: 'claude-sonnet-5-5', session: 'implementer-session' },
+];
+
 test('the position of a resume is the step at names, and for an ask again the step it asked', () => {
   const sessions = [
     { role: 'planner', harness: 'claude', model: 'm1', session: 'p' },
@@ -706,6 +677,10 @@ test('the position of a resume is the step at names, and for an ask again the st
     sessions: new Map(),
   });
 });
+
+const positionAt = (at, sessions = []) => resumePosition(at, sessions);
+const REVIEW_ROUND_2 = { number: 4, item: 1, round: { at: 2, of: 3 }, index: 1 };
+const IMPLEMENT_ROUND_2 = { number: 3, item: 1, round: { at: 2, of: 3 }, index: 0 };
 
 test('a run from a position runs no item before it, and goes on from its round and index', async () => {
   const run = await runWith(DEFAULT, [done(), blocked(), done(), clean()], positionAt(IMPLEMENT_ROUND_2));
@@ -816,6 +791,16 @@ test('a rerun of the last step of a repeat that ran out ends it when until holds
 });
 
 // R14
+
+const planner = {
+  number: 0,
+  item: 0,
+  round: undefined,
+  index: undefined,
+  step: DEFAULT.steps[0],
+  session: undefined,
+  asked: false,
+};
 
 test('the head of a step gives its number, its round in a repeat, its role, harness and model', () => {
   assert.equal(stepHead(reviewer), 'step 2, round 1 of 3, reviewer, opencode, openai/gpt-6.2-sol');
@@ -929,6 +914,16 @@ test('duration rounds to whole seconds, and gives hours from an hour on', () => 
   assert.equal(duration(724000), '12m 04s');
   assert.equal(duration(3723000), '1h 02m 03s');
 });
+
+// R21
+
+const SPEC_STEPS = [
+  [DEFAULT.steps[0], 724000],
+  [DEFAULT.steps[1].repeat.steps[0], 2497000],
+  [DEFAULT.steps[1].repeat.steps[1], 492000],
+  [DEFAULT.steps[1].repeat.steps[0], 950000],
+  [DEFAULT.steps[1].repeat.steps[1], 363000],
+];
 
 test('the table of the steps that ran is the spec example, line for line', () => {
   const ran = SPEC_STEPS.map(([step, milliseconds], number) => {
@@ -1119,6 +1114,10 @@ test('the report of a harness that failed after it gave an outcome gives the out
     'Summary: Half done.',
   ]);
 });
+
+// Unit 0087, R4 and R6: the non-blocking findings a repeat with until no-findings left open, in the end report.
+
+const UNFIXED_LINES = ['Non-blocking findings still open after step 2:', '  C1: A name could be clearer'];
 
 test('the report gives the non-blocking findings still open after the summary of the last step', async () => {
   const lines = await reportOf([clean(), clean(), clean(), done()], UNTIL_NO_FINDINGS);

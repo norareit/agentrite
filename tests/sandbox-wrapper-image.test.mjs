@@ -45,16 +45,6 @@ const kitDiffersLine = (held) =>
   `sandbox.sh: the image was built from the kit ${held} and ${kitVersion} is installed. Rebuilding.\n`;
 const kitRecordsNoneLine = `sandbox.sh: the image records no kit version and ${kitVersion} is installed. Rebuilding.\n`;
 
-// 0097 R18: the image, the allowlist and a run hold only the harnesses the project's agentrite.json names.
-const joinedNames = (names) => names.join(', ').replace(/, ([^,]*)$/, ' and $1');
-const harnessesLine = (held, named) =>
-  `sandbox.sh: the image holds the harnesses ${joinedNames(held)}, and agentrite.json names ` +
-  `${joinedNames(named)}. Rebuilding.\n`;
-
-// The allowlist the wrapper composes for the harnesses `harnesses`: a comment with each host's reason, then the host.
-const allowlistOf = (harnesses) =>
-  harnesses.flatMap(({ sandbox }) => sandbox.hosts.flatMap(({ host, reason }) => [`# ${reason}`, host])).join('\n');
-
 // R16, R24
 test('the wrapper builds an image again that records another version of the kit, and says so first', (testContext) => {
   const { root, container, imageLabels, run, dockerCalls } = setUp(testContext, kitPath);
@@ -115,6 +105,16 @@ for (const [what, content] of [
     assert.deepEqual(dockerCalls(), []);
   });
 }
+
+// 0097 R18: the image, the allowlist and a run hold only the harnesses the project's agentrite.json names.
+const joinedNames = (names) => names.join(', ').replace(/, ([^,]*)$/, ' and $1');
+const harnessesLine = (held, named) =>
+  `sandbox.sh: the image holds the harnesses ${joinedNames(held)}, and agentrite.json names ` +
+  `${joinedNames(named)}. Rebuilding.\n`;
+
+// The allowlist the wrapper composes for the harnesses `harnesses`: a comment with each host's reason, then the host.
+const allowlistOf = (harnesses) =>
+  harnesses.flatMap(({ sandbox }) => sandbox.hosts.flatMap(({ host, reason }) => [`# ${reason}`, host])).join('\n');
 
 for (const harness of STANDARD) {
   const { name, sandbox } = harness;

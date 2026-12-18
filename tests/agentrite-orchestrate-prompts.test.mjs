@@ -44,19 +44,6 @@ function opencodeRefused(tool, input) {
   return `${JSON.stringify({ type: 'tool_use', sessionID: 'ses_test', part })}\n`;
 }
 
-// 0125 R13: what the steps of a round with the review-merger are told.
-
-const MERGED_SENTENCE =
-  'The review-merger merges your review of this round, so make it a source review, a review made for merging, as ' +
-  'your role file says.';
-const FINDINGS_SENTENCE =
-  'Give as "findings" the open findings of the merged review, each by its label in the merged review, with whether ' +
-  'it blocks.';
-
-// Unit 0088, R1 to R5, R7: a step whose final response holds no block marked json is asked again for its outcome.
-
-const ASK_AGAIN_LINE = 'Your last response held no block marked json';
-
 test('a run whose every item ends runs the default definition and exits 0', (testContext) => {
   const { base, agentrite, answer, calls, read } = project(testContext);
   answerDefault(answer, [{ summary: 'Planned.' }, { summary: 'Built.' }, { summary: 'Reviewed.' }]);
@@ -139,6 +126,15 @@ test('a run whose every item ends runs the default definition and exits 0', (tes
   const line = 'The run ran every item of the definition to its end.';
   assert.deepEqual(state.ended, { status: 0, line, error: null, ranOut: false });
 });
+
+// 0125 R13: what the steps of a round with the review-merger are told.
+
+const MERGED_SENTENCE =
+  'The review-merger merges your review of this round, so make it a source review, a review made for merging, as ' +
+  'your role file says.';
+const FINDINGS_SENTENCE =
+  'Give as "findings" the open findings of the merged review, each by its label in the merged review, with whether ' +
+  'it blocks.';
 
 test('the reviewers whose review is merged and the review-merger are told so in their prompts, no other step', (t) => {
   const { write, read, agentrite, answer, calls } = project(t);
@@ -449,6 +445,10 @@ test('stopWhen stops a run outside a repeat, and inside it on the review, exitin
     );
   }
 });
+
+// Unit 0088, R1 to R5, R7: a step whose final response holds no block marked json is asked again for its outcome.
+
+const ASK_AGAIN_LINE = 'Your last response held no block marked json';
 
 test('a step without a block is asked again in its session, and the run goes on by the answer', (testContext) => {
   const { base, agentrite, answer, calls, read } = project(testContext);

@@ -59,53 +59,6 @@ import {
 
 const VARIANT_BRANCH = `${TRY_BRANCH}--opus`;
 
-// Unit 0142, R8: the steps of a run, its resume and a faulty run, in `runs`.
-
-const listedRuns = (context) => {
-  const result = context.agentrite('runs', '--json');
-  assert.equal(result.status, 0, result.stderr);
-  return JSON.parse(result.stdout).runs;
-};
-
-// R2, R3, R5, R11: a blocking finding of stopWhen, the words of the human on two lines, and the stopped run's
-// definition.
-
-const STOP_WHEN = {
-  steps: [
-    { role: 'implementer', harness: 'claude', model: 'claude-sonnet-5-5' },
-    { role: 'reviewer', harness: 'opencode', model: 'openai/gpt-6.1-sol', stopWhen: 'blocking-findings' },
-    { role: 'planner', harness: 'claude', model: 'claude-opus-5-5' },
-  ],
-};
-
-// R6: the directory of a resume, on a variant, and an ask again after the rerun.
-
-// Every file under `directory` of the project, with its content.
-function filesUnder(base, directory) {
-  return readdirSync(join(base, directory), { recursive: true })
-    .sort()
-    .map((path) => [path, readFileSync(join(base, directory, path), 'utf-8')]);
-}
-
-// Review finding S1: a run written by unit 0088, before asked, as it leaves its state.json.
-
-function withoutAsked(context, run) {
-  const state = stateOf(context, run);
-  delete state.at.asked;
-  const text = `${JSON.stringify(state, null, 2)}\n`;
-  context.write(`${run.directory}/state.json`, text);
-  // The run stands for one the command wrote without asked, so its record is of the text written.
-  writeRecord(context.state, join(context.base, run.directory), context.read(`${run.directory}/definition.json`), text);
-}
-
-// R8, R9: the refusals of a resume.
-
-const RESUME_TAKES = 'A resume takes a run that ended with the status 3, which a run does when it stops for the human';
-const notStopped = (state, detail) => `the latest run, ${STARTED_RUN}/, is ${state}: ${detail}\n${RESUME_TAKES}`;
-const otherBranch = (ran, checked) =>
-  `the latest run, ${STARTED_RUN}/, ${ran}, and the branch checked out is ${checked}. ` +
-  'A resume runs on the branch of the run it resumes';
-
 // R6
 
 test('a run writes resumes as null, and at with asked, true at an ask again', (testContext) => {
@@ -137,6 +90,14 @@ test('a run writes resumes as null, and at with asked, true at an ask again', (t
   assert.equal(state.resumes, null);
   assert.deepEqual(state.at, { number: 2, item: 1, round: { at: 1, of: 3 }, index: 0, place: null, asked: true });
 });
+
+// Unit 0142, R8: the steps of a run, its resume and a faulty run, in `runs`.
+
+const listedRuns = (context) => {
+  const result = context.agentrite('runs', '--json');
+  assert.equal(result.status, 0, result.stderr);
+  return JSON.parse(result.stdout).runs;
+};
 
 test('runs --json gives every step of a stopped run and of its resume, with what each left', (testContext) => {
   const context = stoppedRun(testContext, NO_OUTCOME());
@@ -299,6 +260,17 @@ test('a resume after questions gives the rerun the words of --prompt, and goes o
   ]);
 });
 
+// R2, R3, R5, R11: a blocking finding of stopWhen, the words of the human on two lines, and the stopped run's
+// definition.
+
+const STOP_WHEN = {
+  steps: [
+    { role: 'implementer', harness: 'claude', model: 'claude-sonnet-5-5' },
+    { role: 'reviewer', harness: 'opencode', model: 'openai/gpt-6.1-sol', stopWhen: 'blocking-findings' },
+    { role: 'planner', harness: 'claude', model: 'claude-opus-5-5' },
+  ],
+};
+
 test('a resume after stopWhen reruns the review in its session, and goes on when it is clean', (testContext) => {
   const files = { 'stop.json': JSON.stringify(STOP_WHEN) };
   const context = stoppedRun(
@@ -424,6 +396,15 @@ test('a rerun whose role and harness the stopped run holds no session for starts
     'json',
   ]);
 });
+
+// R6: the directory of a resume, on a variant, and an ask again after the rerun.
+
+// Every file under `directory` of the project, with its content.
+function filesUnder(base, directory) {
+  return readdirSync(join(base, directory), { recursive: true })
+    .sort()
+    .map((path) => [path, readFileSync(join(base, directory, path), 'utf-8')]);
+}
 
 test('a resume runs in a directory of its own, numbering on, and leaves the stopped run be', (testContext) => {
   const context = stoppedRun(testContext, NO_OUTCOME(), { branch: VARIANT_BRANCH });
@@ -559,6 +540,17 @@ test('a resume with --follow opens its first frame with its opening line, and ke
   assert.ok(filesOf(context, resumed).includes('01-implementer.followed.jsonl'));
 });
 
+// Review finding S1: a run written by unit 0088, before asked, as it leaves its state.json.
+
+function withoutAsked(context, run) {
+  const state = stateOf(context, run);
+  delete state.at.asked;
+  const text = `${JSON.stringify(state, null, 2)}\n`;
+  context.write(`${run.directory}/state.json`, text);
+  // The run stands for one the command wrote without asked, so its record is of the text written.
+  writeRecord(context.state, join(context.base, run.directory), context.read(`${run.directory}/definition.json`), text);
+}
+
 test('a run without asked that stopped at an ask again is resumed at the step asked, numbered as it', (testContext) => {
   const context = stoppedRun(testContext, NO_OUTCOME());
   const { answer, calls, stopped } = context;
@@ -591,6 +583,14 @@ test('a run without asked that stopped at a step that is no ask again is resumed
   assert.equal(firstLine(result.stdout), `Resuming the run ${stopped.directory}/ at ${IMPLEMENTER_ROUND_1}`);
   assert.deepEqual(startedLines(result.stdout), [`${IMPLEMENTER_ROUND_1}: started`, `${REVIEWER_ROUND_1}: started`]);
 });
+
+// R8, R9: the refusals of a resume.
+
+const RESUME_TAKES = 'A resume takes a run that ended with the status 3, which a run does when it stops for the human';
+const notStopped = (state, detail) => `the latest run, ${STARTED_RUN}/, is ${state}: ${detail}\n${RESUME_TAKES}`;
+const otherBranch = (ran, checked) =>
+  `the latest run, ${STARTED_RUN}/, ${ran}, and the branch checked out is ${checked}. ` +
+  'A resume runs on the branch of the run it resumes';
 
 test('a resume refuses a unit with no run on the variant, and a latest run that did not stop', (testContext) => {
   for (const [prepare, message, branch] of [

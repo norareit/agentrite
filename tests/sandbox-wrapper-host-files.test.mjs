@@ -86,30 +86,6 @@ function onlyOpencodeFile(root) {
 const opencodeProvidersLine = (home, name) =>
   `sandbox.sh: OpenCode is given the local provider "ollama" of ${join(opencodeDirectory(home), name)}\n`;
 
-// The text of `text` for a RegExp that matches it literally.
-function escaped(text) {
-  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}
-
-// Unit 0092: how long Claude Code's sessions are kept. A start reads cleanupPeriodDays from the host's
-// ~/.claude/settings.json, writes the number alone into the project's log directory, and mounts that file in the
-// drop-in directory of Claude Code's managed settings. The file is named after the number, and no start changes or
-// removes it, so that a start cannot change or remove the file that another start is about to mount.
-const cleanupPeriodFile = (root, days = 365) => join(homeLogs(root), `claude-cleanup-period-${days}.json`);
-const cleanupPeriodFiles = (root) =>
-  readdirSync(homeLogs(root)).filter((name) => name.startsWith('claude-cleanup-period'));
-const cleanupPeriodMount = (root, days = 365) =>
-  `--volume ${cleanupPeriodFile(root, days)}:` +
-  '/etc/claude-code/managed-settings.d/agentrite-cleanup-period.json:ro ';
-const hostSettingsPath = (home) => join(home, '.claude', 'settings.json');
-
-function writeHostSettings(home, text) {
-  mkdirSync(join(home, '.claude'), { recursive: true });
-  writeFileSync(hostSettingsPath(home), text);
-}
-
-const hostSettingsWithNumber = (days) => JSON.stringify({ cleanupPeriodDays: days, env: { TOKEN: 'secret' } });
-
 for (const [form, formArgs] of startForms) {
   test(`a start with ${form} gives OpenCode the host's local providers alone, in the place of the kit's file`, (
     testContext,
@@ -301,6 +277,28 @@ test("a changed host OpenCode file gives a new file at the next start, with no b
   ]);
 });
 
+// The text of `text` for a RegExp that matches it literally.
+function escaped(text) {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+// Unit 0092: how long Claude Code's sessions are kept. A start reads cleanupPeriodDays from the host's
+// ~/.claude/settings.json, writes the number alone into the project's log directory, and mounts that file in the
+// drop-in directory of Claude Code's managed settings. The file is named after the number, and no start changes or
+// removes it, so that a start cannot change or remove the file that another start is about to mount.
+const cleanupPeriodFile = (root, days = 365) => join(homeLogs(root), `claude-cleanup-period-${days}.json`);
+const cleanupPeriodFiles = (root) =>
+  readdirSync(homeLogs(root)).filter((name) => name.startsWith('claude-cleanup-period'));
+const cleanupPeriodMount = (root, days = 365) =>
+  `--volume ${cleanupPeriodFile(root, days)}:` +
+  '/etc/claude-code/managed-settings.d/agentrite-cleanup-period.json:ro ';
+const hostSettingsPath = (home) => join(home, '.claude', 'settings.json');
+
+function writeHostSettings(home, text) {
+  mkdirSync(join(home, '.claude'), { recursive: true });
+  writeFileSync(hostSettingsPath(home), text);
+}
+
 // Unit 0160, R10, R11, R12, R14: the token of Copilot CLI, and the mount point of its bell file.
 
 test('a start gives Copilot CLI its token by the name of the variable alone, never the token', (testContext) => {
@@ -337,6 +335,8 @@ test('a start without the token file of Copilot CLI goes on, and says where the 
   assert.ok(dockerCalls().some((call) => call.includes('run --rm ')));
   assert.ok(dockerCalls().every((call) => !call.includes('COPILOT_GITHUB_TOKEN')));
 });
+
+const hostSettingsWithNumber = (days) => JSON.stringify({ cleanupPeriodDays: days, env: { TOKEN: 'secret' } });
 
 for (const [form, formArgs] of startForms) {
   test(`a start with ${form} gives the sandbox the host's cleanupPeriodDays alone`, (testContext) => {

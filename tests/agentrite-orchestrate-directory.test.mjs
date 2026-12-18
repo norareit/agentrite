@@ -62,41 +62,6 @@ function isLink(path) {
   }
 }
 
-// Unit 0103, R8, R9, R10, R16: the record of each run, outside `.orchestrator`, and what a resume takes by it.
-
-const sha256 = (bytes) => createHash('sha256').update(bytes).digest('hex');
-const recordOf = (context, runPath) =>
-  JSON.parse(
-    readFileSync(
-      join(context.state, 'agentrite', '.orchestrator-runs', `${sha256(realpathSync(runPath))}.json`),
-      'utf-8',
-    ),
-  );
-
-const unvouched = (clause) =>
-  `the latest run, ${STARTED_RUN}/, ${clause}. A resume takes a run made where it is resumed whose files are as that ` +
-  'run left them. npx agentrite orchestrate 0029 starts a new run';
-
-// Unit 0110, R3, R5, R6, R8, R10: a step whose harness ended it with an error, by the command.
-
-const CLAUDE_ERROR_TEXT =
-  'API Error: 500 stub: Internal server error. This is a server-side issue, usually temporary — try again in a ' +
-  'moment. If it persists, check your inference gateway (127.0.0.1:18500).';
-const CLAUDE_FAILED = [
-  { type: 'system', subtype: 'init', session_id: 'a3e1b8e1-1542-4c0f-bf7c-d0ab4dae15cd' },
-  { type: 'system', subtype: 'api_retry', attempt: 1, max_retries: 10, error_status: 500 },
-  { type: 'result', subtype: 'success', is_error: true, api_error_status: 500, result: CLAUDE_ERROR_TEXT },
-]
-  .map((event) => `${JSON.stringify(event)}\n`)
-  .join('');
-const OPENCODE_FAILED = [
-  { type: 'error', error: { type: 'provider.no-route', message: 'stub: Internal server error' } },
-  { type: 'error', error: { type: 'provider.rate-limit', message: 'stub: usage limit reached' } },
-]
-  .map((event) => `${JSON.stringify(event)}\n`)
-  .join('');
-const PLANNED = claudePrinted(responseOf({ ...DONE, summary: 'Planned.' }));
-
 test('a run and a resume refuse an entry under .orchestrator that the command does not make, writing nothing', (t) => {
   const unitPath = `.orchestrator/${UNIT}`;
   const cases = [
@@ -235,6 +200,17 @@ for (const [what, prepare, pidFile] of [
   });
 }
 
+// Unit 0103, R8, R9, R10, R16: the record of each run, outside `.orchestrator`, and what a resume takes by it.
+
+const sha256 = (bytes) => createHash('sha256').update(bytes).digest('hex');
+const recordOf = (context, runPath) =>
+  JSON.parse(
+    readFileSync(
+      join(context.state, 'agentrite', '.orchestrator-runs', `${sha256(realpathSync(runPath))}.json`),
+      'utf-8',
+    ),
+  );
+
 test('a run and a resume each write the record of their run, with the digests of its two files', (testContext) => {
   const context = stoppedRun(testContext, [
     claudePrinted(responseOf(DONE)),
@@ -257,6 +233,10 @@ test('a run and a resume each write the record of their run, with the digests of
   assert.deepEqual(recordOf(context, join(base, runOf(1).directory)), digests(runOf(1)));
   assert.deepEqual(recordOf(context, join(base, stopped.directory)), digests(stopped));
 });
+
+const unvouched = (clause) =>
+  `the latest run, ${STARTED_RUN}/, ${clause}. A resume takes a run made where it is resumed whose files are as that ` +
+  'run left them. npx agentrite orchestrate 0029 starts a new run';
 
 test('a resume refuses a run with no record, and one whose definition.json or state.json changed since', (t) => {
   const records = (context) => join(context.state, 'agentrite', '.orchestrator-runs');
@@ -422,6 +402,26 @@ test('orchestrate forgets the session of a role and harness when a step gives nu
 
   assert.deepEqual(planned, [undefined, 'first', undefined]);
 });
+
+// Unit 0110, R3, R5, R6, R8, R10: a step whose harness ended it with an error, by the command.
+
+const CLAUDE_ERROR_TEXT =
+  'API Error: 500 stub: Internal server error. This is a server-side issue, usually temporary — try again in a ' +
+  'moment. If it persists, check your inference gateway (127.0.0.1:18500).';
+const CLAUDE_FAILED = [
+  { type: 'system', subtype: 'init', session_id: 'a3e1b8e1-1542-4c0f-bf7c-d0ab4dae15cd' },
+  { type: 'system', subtype: 'api_retry', attempt: 1, max_retries: 10, error_status: 500 },
+  { type: 'result', subtype: 'success', is_error: true, api_error_status: 500, result: CLAUDE_ERROR_TEXT },
+]
+  .map((event) => `${JSON.stringify(event)}\n`)
+  .join('');
+const OPENCODE_FAILED = [
+  { type: 'error', error: { type: 'provider.no-route', message: 'stub: Internal server error' } },
+  { type: 'error', error: { type: 'provider.rate-limit', message: 'stub: usage limit reached' } },
+]
+  .map((event) => `${JSON.stringify(event)}\n`)
+  .join('');
+const PLANNED = claudePrinted(responseOf({ ...DONE, summary: 'Planned.' }));
 
 test('a step whose harness exits 1 with an error stops the run, keeps the error and the resume', (testContext) => {
   const { base, read, agentrite, answer } = project(testContext);

@@ -51,22 +51,6 @@ import {
   resumeRefused,
 } from './orchestrate-helpers.mjs';
 
-const BUILT_PRINTED = () => claudePrinted(responseOf(DONE));
-
-const BLOCK_PRINTED = () => opencodePrinted(responseOf({ ...DONE, findings: [BLOCKING] }));
-
-const roundsOfRepeat = (rounds) => [
-  claudePrinted(responseOf(DONE)),
-  ...Array.from({ length: rounds }, () => [BUILT_PRINTED(), BLOCK_PRINTED()]).flat(),
-];
-
-// A run of the default definition that ran out at its third round, at step 6, with the unit in progress.
-function ranOut(testContext) {
-  const context = stoppedRun(testContext, roundsOfRepeat(3));
-  context.write(`changes/${UNIT}/record.md`, APPROVED.replace('approved', 'in-progress'));
-  return context;
-}
-
 // Unit 0149, R12: a run kept from before repeats had names.
 
 const UNNAMED_DEFINITION = (context) => {
@@ -74,19 +58,6 @@ const UNNAMED_DEFINITION = (context) => {
   for (const item of definition.steps) if (item.repeat !== undefined) delete item.repeat.name;
   return `${JSON.stringify(definition, null, 2)}\n`;
 };
-
-// Unit 0149: --rounds, with a new run and with a resume.
-
-const DEFINITION_PATH = 'node_modules/agentrite/orchestrator.json';
-const RAISED_IMPLEMENTER = 'implementer, claude, claude-sonnet-5-5, effort medium';
-const RAISED_REVIEWER = 'reviewer, opencode, openai/gpt-6.2-sol, effort high';
-const BAD_ROUNDS = ['review', 'review=', '=5', 'Review=5', 'a_b=5', 'review=0', 'review=-1', 'review=1.5', 'review=5x'];
-
-// Unit 0149: the functions behind --rounds.
-
-const NAMED = { name: 'review', times: 3, steps: [] };
-
-const RAN_OUT_AT = { number: 6, item: 1, round: { at: 3, of: 3 }, index: 1 };
 
 test('a run kept from before repeats had names is listed by its state and resumed as it is', (testContext) => {
   const context = project(testContext);
@@ -105,6 +76,19 @@ test('a run kept from before repeats had names is listed by its state and resume
   const result = resume(context, 1);
   assert.match(firstLine(result.stdout), /^Resuming the run .* at step 2, round 1 of 3, reviewer,/, result.stdout);
 });
+
+// Unit 0149: --rounds, with a new run and with a resume.
+
+const BLOCK_PRINTED = () => opencodePrinted(responseOf({ ...DONE, findings: [BLOCKING] }));
+const BUILT_PRINTED = () => claudePrinted(responseOf(DONE));
+const roundsOfRepeat = (rounds) => [
+  claudePrinted(responseOf(DONE)),
+  ...Array.from({ length: rounds }, () => [BUILT_PRINTED(), BLOCK_PRINTED()]).flat(),
+];
+const DEFINITION_PATH = 'node_modules/agentrite/orchestrator.json';
+const RAISED_IMPLEMENTER = 'implementer, claude, claude-sonnet-5-5, effort medium';
+const RAISED_REVIEWER = 'reviewer, opencode, openai/gpt-6.2-sol, effort high';
+const BAD_ROUNDS = ['review', 'review=', '=5', 'Review=5', 'a_b=5', 'review=0', 'review=-1', 'review=1.5', 'review=5x'];
 
 test('a new run with --rounds runs the raised rounds, and says them in lines, prompts and state', (testContext) => {
   const context = project(testContext);
@@ -169,6 +153,13 @@ test('--rounds takes a name and a count, once for each repeat, and others exit 2
   assert.ok(none.stderr.startsWith('--rounds takes a name and a count, and none was given\n'), none.stderr);
   assert.equal(calls().length, 0);
 });
+
+// A run of the default definition that ran out at its third round, at step 6, with the unit in progress.
+function ranOut(testContext) {
+  const context = stoppedRun(testContext, roundsOfRepeat(3));
+  context.write(`changes/${UNIT}/record.md`, APPROVED.replace('approved', 'in-progress'));
+  return context;
+}
 
 test('a resume with --rounds for a repeat that ran out goes on with its next round, no rerun', (testContext) => {
   const context = ranOut(testContext);
@@ -311,6 +302,10 @@ test('a resume of a run kept from before names refuses --rounds, as the definiti
   );
 });
 
+// Unit 0149: the functions behind --rounds.
+
+const NAMED = { name: 'review', times: 3, steps: [] };
+
 test('roundLimit gives the count of rounds for a named repeat it holds, and else times', () => {
   assert.equal(roundLimit(NAMED, {}), 3);
   assert.equal(roundLimit(NAMED, { other: 9 }), 3);
@@ -351,6 +346,8 @@ test('the names of step files take the digits of the raised limits, whatever rep
   assert.equal(stepFileName(definition, { review: 50 }, 0, 'planner', 'outcome.json'), '000-planner.outcome.json');
   assert.equal(stepFileName(definition, { other: 50 }, 0, 'planner', 'outcome.json'), '00-planner.outcome.json');
 });
+
+const RAN_OUT_AT = { number: 6, item: 1, round: { at: 3, of: 3 }, index: 1 };
 
 test('nextRoundPosition opens the round after the one at is in, at index 0, with the next number', () => {
   const sessions = [{ role: 'implementer', harness: 'claude', model: 'm', session: 'a' }];

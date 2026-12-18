@@ -6,11 +6,6 @@ import { test } from 'node:test';
 import { assertFormsListed, hostVersions, imageLabelsText, kitVersion } from './wrapper-fixture.mjs';
 import { kitPath, composeCalls, homeLogs, runCommand, setUp, runOnly } from './wrapper-project.mjs';
 
-// A project whose compose file still configures the service `agent`, as every project set up before the sandbox was
-// named so does. Compose merges it beside the kit's service `sandbox` without an error, and `sandbox` then has none of
-// what the project configured, so the wrapper refuses before it builds or starts anything.
-const oldServiceFile = 'services:\n  agent:\n    mem_limit: 8g\n';
-
 test('the wrapper refuses to run without a project root, naming the shim', (testContext) => {
   const { run, dockerCalls } = setUp(testContext, kitPath);
   const result = run();
@@ -81,6 +76,11 @@ test("the wrapper stops with Compose's own error when Compose refuses the config
   assert.doesNotMatch(result.stderr, /SyntaxError|JSON/);
   assert.deepEqual(dockerCalls(), []);
 });
+
+// A project whose compose file still configures the service `agent`, as every project set up before the sandbox was
+// named so does. Compose merges it beside the kit's service `sandbox` without an error, and `sandbox` then has none of
+// what the project configured, so the wrapper refuses before it builds or starts anything.
+const oldServiceFile = 'services:\n  agent:\n    mem_limit: 8g\n';
 
 for (const options of [['--in-place'], ['--rebuild', '--in-place']]) {
   test(`the wrapper refuses a project whose service is still agent, given ${options.join(' ')}`, (testContext) => {

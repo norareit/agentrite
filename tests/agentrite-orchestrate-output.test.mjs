@@ -46,58 +46,6 @@ import {
   USAGE_FORM,
 } from './orchestrate-helpers.mjs';
 
-// What a harness's follower makes of one line, for a step that starts a session and reads no file of the home.
-const followed = (harness, line) => harness.headless.follower(undefined, () => undefined)(line);
-
-// Unit 0090, R2 to R6: the tool calls the harness refused for lack of permission, in the end report.
-
-const WRITE_PLAN = call({ tool: 'Write', path: '/work/changes/0029-x/plan.md' }, undefined);
-const UNLABELLED = call({ tool: 'Agent' }, undefined);
-const RUN_TESTS = call({ command: 'npm test' }, undefined);
-const REFUSED_ONE = 'The harness refused 1 tool call for lack of permission:';
-const REFUSED_TWO = 'The harness refused 2 tool calls for lack of permission:';
-const WITHOUT_OPTION_LINES = [
-  'The run was started without --skip-permissions, so a headless step had nobody to ask.',
-  'In the sandbox, resume the run with the option: npx agentrite orchestrate 0029-x --resume --skip-permissions',
-  "On the host, allow the refused calls in the harness's settings instead.",
-];
-const stopsForHuman = (refused) => ({ ...done({ outcome: 'needs-human', summary: 'Stopped.' }), refused });
-
-// Unit 0110, R3 to R5, R7, R11: a harness that ended its step with an error.
-
-const ERROR_PATH = '.orchestrator/0029-x/2026-10-21T10:00:00Z/01-implementer.error.txt';
-const ERROR_WHERE = { ...WHERE, errorPath: ERROR_PATH };
-const numberedLines = (count) => Array.from({ length: count }, (_, index) => `line ${index + 1}`);
-const reportWithError = (errors, where = ERROR_WHERE, status = 1) =>
-  reportOf([done(), { status, errors }], DEFAULT, where);
-
-// R5, R6
-
-function runThrough(output) {
-  const now = () => Date.UTC(2026, 9, 22, 9, 0, 0);
-  const text = (words) => ({ kind: 'text', time: undefined, text: words });
-  output.started('step 0: started');
-  output.items(timedItems([text('First.'), call({ command: 'ls' })], now));
-  output.ended('step 0: done');
-  output.started('step 1: started');
-  output.items(timedItems([call({ command: 'pwd' })], now));
-  output.ended('step 1: done');
-  output.report('The report.\n');
-}
-
-const framed = (...lines) => lines.join('\n');
-
-// R10
-
-const PARSED = {
-  definition: undefined,
-  skipPermissions: false,
-  follow: false,
-  resume: false,
-  prompt: undefined,
-  rounds: {},
-};
-
 // Unit 0075, R5 to R7: what is printed of a step that is followed.
 
 test('clockTime gives the time in UTC as HH:MM:SS', () => {
@@ -128,6 +76,9 @@ test('callText gives the tool and its label after a space, or the tool alone for
   assert.equal(callText(call({ path: '/work/a.mjs' })), 'Bash /work/a.mjs');
   assert.equal(callText(call(NO_LABEL)), 'Bash');
 });
+
+// What a harness's follower makes of one line, for a step that starts a session and reads no file of the home.
+const followed = (harness, line) => harness.headless.follower(undefined, () => undefined)(line);
 
 test('a call with a pattern of two lines is printed on one line, in each harness', () => {
   const claude = JSON.stringify({
@@ -271,6 +222,20 @@ test('followPrinter sets each text apart by one blank line, and the calls on lin
   );
 });
 
+// Unit 0090, R2 to R6: the tool calls the harness refused for lack of permission, in the end report.
+
+const WRITE_PLAN = call({ tool: 'Write', path: '/work/changes/0029-x/plan.md' }, undefined);
+const UNLABELLED = call({ tool: 'Agent' }, undefined);
+const RUN_TESTS = call({ command: 'npm test' }, undefined);
+const REFUSED_ONE = 'The harness refused 1 tool call for lack of permission:';
+const REFUSED_TWO = 'The harness refused 2 tool calls for lack of permission:';
+const WITHOUT_OPTION_LINES = [
+  'The run was started without --skip-permissions, so a headless step had nobody to ask.',
+  'In the sandbox, resume the run with the option: npx agentrite orchestrate 0029-x --resume --skip-permissions',
+  "On the host, allow the refused calls in the harness's settings instead.",
+];
+const stopsForHuman = (refused) => ({ ...done({ outcome: 'needs-human', summary: 'Stopped.' }), refused });
+
 test('the report gives the calls refused of the step that stopped the run after the line of the end', async () => {
   assert.deepEqual((await reportOf([done(), stopsForHuman([WRITE_PLAN, UNLABELLED])])).slice(3), [
     'Step 1 stopped the run: its outcome is needs-human.',
@@ -347,6 +312,14 @@ test('the report gives no refused call of a step that went on, nor of a run that
   assert.deepEqual(await reportOf([done(), went, asks]), await reportOf([done(), done(), asks]));
   assert.deepEqual(await reportOf([done(), went, done()]), await reportOf([done(), done(), done()]));
 });
+
+// Unit 0110, R3 to R5, R7, R11: a harness that ended its step with an error.
+
+const ERROR_PATH = '.orchestrator/0029-x/2026-10-21T10:00:00Z/01-implementer.error.txt';
+const ERROR_WHERE = { ...WHERE, errorPath: ERROR_PATH };
+const numberedLines = (count) => Array.from({ length: count }, (_, index) => `line ${index + 1}`);
+const reportWithError = (errors, where = ERROR_WHERE, status = 1) =>
+  reportOf([done(), { status, errors }], DEFAULT, where);
 
 test('a step whose harness reported an error stops by harness, also at exit 0, and is not asked again', async () => {
   const noBlock = { response: 'API Error: 500', session: 'abc', errors: ['API Error: 500'] };
@@ -475,6 +448,20 @@ test('the error of an end is the first line of the errors of a stop by harness, 
   assert.equal(endError(ranOut.end), null);
 });
 
+// R5, R6
+
+function runThrough(output) {
+  const now = () => Date.UTC(2026, 9, 22, 9, 0, 0);
+  const text = (words) => ({ kind: 'text', time: undefined, text: words });
+  output.started('step 0: started');
+  output.items(timedItems([text('First.'), call({ command: 'ls' })], now));
+  output.ended('step 0: done');
+  output.started('step 1: started');
+  output.items(timedItems([call({ command: 'pwd' })], now));
+  output.ended('step 1: done');
+  output.report('The report.\n');
+}
+
 test('plainOutput writes the line of each step and a blank line before the report, and nothing of the items', () => {
   /** @type {string[]} */ const written = [];
   runThrough(plainOutput((text) => written.push(text)));
@@ -529,6 +516,8 @@ test('the rules are 80 plain characters, the opening one naming agentrite', () =
     assert.ok(!rule.includes('\x1b'));
   }
 });
+
+const framed = (...lines) => lines.join('\n');
 
 test('framedOutput frames a step with no item and the report, no two rules on consecutive lines', () => {
   /** @type {string[]} */ const written = [];
@@ -627,6 +616,17 @@ test('framedOutput leaves no frame open while a step runs', () => {
   output.items(timedItems([call({ command: 'ls' })], Date.now));
   assert.equal(written.join('').split(OPENING_RULE).length, 2);
 });
+
+// R10
+
+const PARSED = {
+  definition: undefined,
+  skipPermissions: false,
+  follow: false,
+  resume: false,
+  prompt: undefined,
+  rounds: {},
+};
 
 test('parseOrchestrateArgs takes the unit, --definition, --skip-permissions and --follow, at any place', () => {
   assert.deepEqual(parseOrchestrateArgs(['0029']), { unit: '0029', ...PARSED });

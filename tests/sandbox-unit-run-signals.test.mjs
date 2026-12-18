@@ -7,6 +7,17 @@ import { test } from 'node:test';
 import { setTimeout } from 'node:timers/promises';
 import { branch, sandboxRef, setUp, commitWork, subjectOf } from './unit-run-project.mjs';
 
+// The signals a terminal sends reach the wrapper as they reach the container. The agent sends them itself: the
+// stand-in is the wrapper's child, as `docker compose run` is.
+test('the wrapper sees the container out and lands its work when it is interrupted meanwhile', (testContext) => {
+  const { clone, run, git, agent } = setUp(testContext);
+  agent(`${commitWork}\nkill -INT $PPID\nkill -TERM $PPID\nkill -HUP $PPID`);
+  const result = run([branch, 'echo', 'hi']);
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(subjectOf(git, branch), 'work');
+  assert.equal(existsSync(clone), false);
+});
+
 // A run without a terminal is ended by a signal to the process group of the wrapper. `docker compose run` then ends at
 // once and leaves the container running, which the stand-in does with `outlivedRun`. The wrapper is started in a group
 // of its own, with `trap` in front of it when `ignoringInt` is true, as a script starts a command in the background,
@@ -60,20 +71,6 @@ const signals = [
   ['SIGINT', 130, { ignoringInt: true }, ', started with it ignored,'],
   ['SIGTERM', 143, { onTerm: 143 }, ', of a Compose that gives 143,'],
 ];
-
-// What the command does between the signal and its end, which the wrapper has to wait for.
-const atStop = ({ stopScript, clone }, script) => writeFileSync(stopScript, `set -e\ncd "${clone}"\n${script}\n`);
-
-// The signals a terminal sends reach the wrapper as they reach the container. The agent sends them itself: the
-// stand-in is the wrapper's child, as `docker compose run` is.
-test('the wrapper sees the container out and lands its work when it is interrupted meanwhile', (testContext) => {
-  const { clone, run, git, agent } = setUp(testContext);
-  agent(`${commitWork}\nkill -INT $PPID\nkill -TERM $PPID\nkill -HUP $PPID`);
-  const result = run([branch, 'echo', 'hi']);
-  assert.equal(result.status, 0, result.stderr);
-  assert.equal(subjectOf(git, branch), 'work');
-  assert.equal(existsSync(clone), false);
-});
 
 for (const [way, argumentsOf] of waysToRun) {
   for (const [signal, status, options, titleQualifier] of signals) {
@@ -129,6 +126,9 @@ for (const [way, argumentsOf] of waysToRun) {
     });
   }
 }
+
+// What the command does between the signal and its end, which the wrapper has to wait for.
+const atStop = ({ stopScript, clone }, script) => writeFileSync(stopScript, `set -e\ncd "${clone}"\n${script}\n`);
 
 test('the wrapper brings back what a unit run committed while its container was stopped', async (testContext) => {
   const host = setUp(testContext);

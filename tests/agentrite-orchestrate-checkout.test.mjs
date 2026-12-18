@@ -41,18 +41,6 @@ const DRAFT_REFUSAL = [
   'A clone the sandbox kept is resumed as it is, so bring its work back to the host first.',
 ].join('\n');
 
-// A git of the test, with an identity, in `base`.
-function gitIdentity(base) {
-  return (...args) => {
-    const identity = ['-c', 'user.name=Test', '-c', 'user.email=test@example.com'];
-    const result = spawnSync('git', [...identity, ...args], { cwd: base, encoding: 'utf-8' });
-    assert.equal(result.status, 0, result.stderr);
-    return result.stdout.trim();
-  };
-}
-
-const ORCHESTRATE_USAGE_FORM = USAGE_FORM;
-
 test('the refusals of requirement 11 exit 1, start nothing and make no .orchestrator', (testContext) => {
   const settings = JSON.parse(SETTINGS);
   const optOut = ({ write }) => write('agentrite.json', JSON.stringify({ ...settings, orchestrator: false }));
@@ -131,6 +119,16 @@ test('the refusals of requirement 11 exit 1, start nothing and make no .orchestr
     refused(testContext, prepare, args, message);
   }
 });
+
+// A git of the test, with an identity, in `base`.
+function gitIdentity(base) {
+  return (...args) => {
+    const identity = ['-c', 'user.name=Test', '-c', 'user.email=test@example.com'];
+    const result = spawnSync('git', [...identity, ...args], { cwd: base, encoding: 'utf-8' });
+    assert.equal(result.status, 0, result.stderr);
+    return result.stdout.trim();
+  };
+}
 
 test('the refusal of a draft unit is the same on a branch, on a detached HEAD and outside git', (testContext) => {
   const draft = ({ write }) => write(`changes/${UNIT}/record.md`, APPROVED.replace('approved', 'draft'));
@@ -276,6 +274,8 @@ test('a run on a branch whose variant is not of the form is refused, writing not
       'z and the digits 0 to 9, joined by single hyphens',
   );
 });
+
+const ORCHESTRATE_USAGE_FORM = USAGE_FORM;
 
 test(
   'no argument, or one it does not take, prints the usage on standard error and exits 2, starting nothing',

@@ -101,39 +101,6 @@ async function followedRun(testContext, ...options) {
   return { result, run, files, contents: files.map((name) => read(`${run.name}/${name}`)) };
 }
 
-// What the command printed after the line after the last step and the blank line below it: the end report.
-function endReportOf(stdout) {
-  const last = stepLines(stdout).at(-1);
-  return stdout.slice(stdout.lastIndexOf(`${last}\n`) + `${last}\n\n`.length).replace(`${CLOSING_RULE}\n`, '');
-}
-
-// Unit 0141: a step that prints `lines` lines of 1000 bytes on standard error, while the reader of that of the command
-// takes nothing for two seconds.
-async function readLate(testContext, lines, step = {}) {
-  const { write, started, answer, before } = project(testContext);
-  write('one.json', JSON.stringify({ steps: [{ ...ONE_STEP.steps[0], ...step }] }));
-  answer(1, claudePrinted(responseOf(DONE)));
-  const loop = `printed=0\nwhile [ $printed -lt ${lines} ]; do echo ${'x'.repeat(999)} >&2; printed=$((printed + 1))`;
-  before(1, `${loop}; done\n`);
-  const { child, ended } = started('orchestrate', '0029', '--definition', 'one.json');
-
-  child.stderr.pause();
-  await delay(2000);
-  child.stderr.resume();
-
-  return ended;
-}
-
-// The lines of a followed file of the run, parsed, after the run ended; each file ends in a line break.
-function followedLinesOf(name, read) {
-  const text = read(name);
-  assert.ok(text.endsWith('\n'), name);
-  return text
-    .slice(0, -1)
-    .split('\n')
-    .map((line) => JSON.parse(line));
-}
-
 test(
   'a run with --follow prints the messages and calls of each step between its lines, the report last',
   async (testContext) => {
@@ -195,6 +162,12 @@ test('a run with --follow frames its step lines and the end report, items betwee
   assert.equal(frames[2], `${REVIEWER_HEAD}: done after TIME\n\n${report}${CLOSING_RULE}\n`);
   assert.ok(result.stdout.endsWith(`${CLOSING_RULE}\n`), result.stdout);
 });
+
+// What the command printed after the line after the last step and the blank line below it: the end report.
+function endReportOf(stdout) {
+  const last = stepLines(stdout).at(-1);
+  return stdout.slice(stdout.lastIndexOf(`${last}\n`) + `${last}\n\n`.length).replace(`${CLOSING_RULE}\n`, '');
+}
 
 test(
   'a run without --follow prints the lines of its steps and the end report, and nothing of the steps',
@@ -311,6 +284,23 @@ test('a step ends though a process it left holds its standard error alone', asyn
   assert.ok((await ended).stderr.includes('last words'), (await ended).stderr);
 });
 
+// Unit 0141: a step that prints `lines` lines of 1000 bytes on standard error, while the reader of that of the command
+// takes nothing for two seconds.
+async function readLate(testContext, lines, step = {}) {
+  const { write, started, answer, before } = project(testContext);
+  write('one.json', JSON.stringify({ steps: [{ ...ONE_STEP.steps[0], ...step }] }));
+  answer(1, claudePrinted(responseOf(DONE)));
+  const loop = `printed=0\nwhile [ $printed -lt ${lines} ]; do echo ${'x'.repeat(999)} >&2; printed=$((printed + 1))`;
+  before(1, `${loop}; done\n`);
+  const { child, ended } = started('orchestrate', '0029', '--definition', 'one.json');
+
+  child.stderr.pause();
+  await delay(2000);
+  child.stderr.resume();
+
+  return ended;
+}
+
 // R2. 300 lines fit in what stands between, so that the step exits before the reader reads, and 1000 do not.
 for (const lines of [300, 1000]) {
   test(`all ${lines} lines of a step on standard error reach a reader that reads late`, async (testContext) => {
@@ -361,6 +351,16 @@ test('what a step prints on standard error reaches that of the command byte for 
   const reached = readFileSync(join(base, 'fakes', 'orchestrator.err'));
   assert.ok(reached.includes(printed), reached.toString('latin1'));
 });
+
+// The lines of a followed file of the run, parsed, after the run ended; each file ends in a line break.
+function followedLinesOf(name, read) {
+  const text = read(name);
+  assert.ok(text.endsWith('\n'), name);
+  return text
+    .slice(0, -1)
+    .split('\n')
+    .map((line) => JSON.parse(line));
+}
 
 test('the followed file of each step holds its messages and calls, with --follow and without', async (testContext) => {
   const implementer = [

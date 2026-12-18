@@ -19,185 +19,6 @@ import {
   moveToMain,
 } from './unit-run-project.mjs';
 
-// What makes the wrapper cut nothing, each with what its message must name.
-const noCut = [
-  {
-    name: 'a unit that is draft on master',
-    unit: '0031',
-    arrange: (host) => commitUnit(host, 'kind: feature\nstatus: draft\ntimestamp: 2026-10-05T13:45:27Z'),
-    says: draftSays,
-  },
-  {
-    name: 'a unit that is implemented on master',
-    unit: '0031',
-    arrange: (host) => {
-      commitUnit(host, 'kind: feature\nstatus: implemented\ntimestamp: 2026-10-05T13:45:27Z');
-    },
-    says: implementedSays,
-  },
-  {
-    name: 'digits master holds no unit of',
-    unit: '0099',
-    arrange: (host) => commitUnit(host, 'kind: feature'),
-    says: [/'0099' names no local branch/, /master holds no unit of that number in changes\//],
-  },
-  {
-    name: 'digits that only open a longer number',
-    unit: '003',
-    arrange: (host) => commitUnit(host, 'kind: feature'),
-    says: [/'003' names no local branch/, /master holds no unit of that number in changes\//],
-  },
-  {
-    name: 'digits that open two directories on master',
-    unit: '0031',
-    arrange: (host) => {
-      mkdirSync(join(host.root, 'changes', `${cutDirectory}-too`), { recursive: true });
-      writeFileSync(join(host.root, 'changes', `${cutDirectory}-too`, 'record.md'), '---\nkind: bug\n---\n');
-      commitUnit(host, 'kind: feature');
-    },
-    says: [
-      /'0031' names no local branch, and master holds more than one unit of that number:/,
-      /^ {2}changes\/0031-cut-me$/m,
-      /^ {2}changes\/0031-cut-me-too$/m,
-    ],
-  },
-  {
-    name: 'a unit that is in the working tree and not on master',
-    unit: '0031',
-    arrange: ({ root }) => {
-      mkdirSync(join(root, 'changes', cutDirectory), { recursive: true });
-      writeFileSync(join(root, 'changes', cutDirectory, 'record.md'), '---\nkind: feature\n---\n');
-    },
-    says: [/master holds no unit of that number in changes\//],
-  },
-  {
-    name: 'a unit with no record',
-    unit: '0031',
-    arrange: (host) => commitUnit(host, '', { 'spec.md': '# Cut me\n' }),
-    says: [/changes\/0031-cut-me\/record\.md/, /cannot be read/],
-  },
-  {
-    name: 'a record with no kind',
-    unit: '0031',
-    arrange: (host) => commitUnit(host, 'status: approved'),
-    says: [/changes\/0031-cut-me\/record\.md/, /names no kind/],
-  },
-  {
-    name: 'a record with a kind the kit does not have',
-    unit: '0031',
-    arrange: (host) => commitUnit(host, 'kind: chore'),
-    says: [/changes\/0031-cut-me\/record\.md/, /names no kind/],
-  },
-  {
-    name: 'a unit cancelled on master',
-    unit: '0031',
-    arrange: (host) => commitUnit(host, 'kind: feature\nstatus: cancelled\ntimestamp: 2026-10-05T13:45:27Z'),
-    says: [
-      /^sandbox\.sh: changes\/0031-cut-me is cancelled on master, so no branch is cut for it\.$/m,
-      /^Taking its idea up again is a new unit that names 0031-cut-me in supersedes\.$/m,
-    ],
-  },
-  {
-    name: 'a repository with no branch master',
-    unit: '0031',
-    arrange: (host) => {
-      commitUnit(host, 'kind: feature');
-      host.git('branch', '--move', 'master', 'main');
-    },
-    says: [
-      /'0031' names no local branch, and there is no local branch master to cut one from\./,
-      /^agentrite\.json names master as the default branch\.$/m,
-    ],
-  },
-  {
-    name: 'a default branch that is a tag and no branch',
-    unit: '0031',
-    arrange: (host) => {
-      commitUnit(host, 'kind: feature');
-      host.git('tag', 'released');
-      writeFileSync(join(host.root, 'agentrite.json'), settingsFor('released'));
-    },
-    says: [/no local branch released to cut one from/, /^agentrite\.json names released as the default branch\.$/m],
-  },
-  {
-    name: 'a project with no agentrite.json',
-    unit: '0031',
-    arrange: (host) => {
-      commitUnit(host, 'kind: feature');
-      // The file stays committed on master: it is the one of the working tree that is read.
-      rmSync(join(host.root, 'agentrite.json'));
-    },
-    // Unit 0058, R7: the start reads bell before a branch is cut, and is refused for it.
-    says: [
-      new RegExp(
-        '^agentrite: the project has no agentrite\\.json, so bell is missing\\. It must hold true or false\\. ' +
-          'Run: npx agentrite config, which writes one$',
-        'm',
-      ),
-    ],
-  },
-  {
-    name: 'an agentrite.json that is not JSON',
-    unit: '0031',
-    arrange: (host) => {
-      commitUnit(host, 'kind: feature');
-      writeFileSync(join(host.root, 'agentrite.json'), 'not json');
-    },
-    says: [/^agentrite: agentrite\.json is not JSON: .*, so bell cannot be read\. It must hold true or false$/m],
-  },
-  // Unit 0058, R7
-  {
-    name: 'an agentrite.json that lacks bell',
-    unit: '0031',
-    arrange: (host) => {
-      commitUnit(host, 'kind: feature');
-      writeFileSync(join(host.root, 'agentrite.json'), settingsFor('master').replace('  "bell": false,\n', ''));
-    },
-    says: [/^agentrite: agentrite\.json: bell is missing\. It must hold true or false$/m],
-  },
-  {
-    name: 'an agentrite.json that is not valid in a key the wrapper does not use',
-    unit: '0031',
-    arrange: (host) => {
-      commitUnit(host, 'kind: feature');
-      const text = settingsFor('master').replace('"sandbox": true', '"sandbox": "yes"');
-      writeFileSync(join(host.root, 'agentrite.json'), text);
-    },
-    says: [
-      /^agentrite: agentrite\.json: sandbox is "yes"\. It must hold true or false$/m,
-      /^sandbox\.sh: so no branch is cut for '0031'\.$/m,
-    ],
-  },
-  // Unit 0092, R4: the start reads the host's cleanupPeriodDays before a branch is cut, and is refused for it.
-  {
-    name: "a host's ~/.claude/settings.json that is not JSON",
-    unit: '0031',
-    arrange: (host) => {
-      commitUnit(host, 'kind: feature');
-      mkdirSync(join(host.home, '.claude'));
-      writeFileSync(join(host.home, '.claude', 'settings.json'), 'not json');
-    },
-    says: [/^agentrite: .*\/\.claude\/settings\.json is not a JSON object: .*, so cleanupPeriodDays cannot be read\./m],
-  },
-  // Unit 0054, R4
-  {
-    name: 'an agentrite.json whose standards names no file',
-    unit: '0031',
-    arrange: (host) => {
-      commitUnit(host, 'kind: feature');
-      rmSync(join(host.root, 'node_modules', 'agentrite', 'standards.md'));
-    },
-    says: [
-      new RegExp(
-        '^agentrite: agentrite\\.json: standards is "node_modules/agentrite/standards\\.md", and there is no file ' +
-          "at it\\. It must name a file in the project's working tree$",
-        'm',
-      ),
-      /^sandbox\.sh: so no branch is cut for '0031'\.$/m,
-    ],
-  },
-];
-
 for (const unit of [branch, '0026']) {
   test(`the wrapper runs the branch ${branch} for the unit ${unit}`, (testContext) => {
     const { clone, run, dockerCalls, unitRun } = setUp(testContext);
@@ -396,6 +217,185 @@ test('a second run of a unit whose branch was cut runs that branch, and cuts not
   assert.doesNotMatch(result.stderr, /cut /);
   assert.equal(git('for-each-ref'), refs);
 });
+
+// What makes the wrapper cut nothing, each with what its message must name.
+const noCut = [
+  {
+    name: 'a unit that is draft on master',
+    unit: '0031',
+    arrange: (host) => commitUnit(host, 'kind: feature\nstatus: draft\ntimestamp: 2026-10-05T13:45:27Z'),
+    says: draftSays,
+  },
+  {
+    name: 'a unit that is implemented on master',
+    unit: '0031',
+    arrange: (host) => {
+      commitUnit(host, 'kind: feature\nstatus: implemented\ntimestamp: 2026-10-05T13:45:27Z');
+    },
+    says: implementedSays,
+  },
+  {
+    name: 'digits master holds no unit of',
+    unit: '0099',
+    arrange: (host) => commitUnit(host, 'kind: feature'),
+    says: [/'0099' names no local branch/, /master holds no unit of that number in changes\//],
+  },
+  {
+    name: 'digits that only open a longer number',
+    unit: '003',
+    arrange: (host) => commitUnit(host, 'kind: feature'),
+    says: [/'003' names no local branch/, /master holds no unit of that number in changes\//],
+  },
+  {
+    name: 'digits that open two directories on master',
+    unit: '0031',
+    arrange: (host) => {
+      mkdirSync(join(host.root, 'changes', `${cutDirectory}-too`), { recursive: true });
+      writeFileSync(join(host.root, 'changes', `${cutDirectory}-too`, 'record.md'), '---\nkind: bug\n---\n');
+      commitUnit(host, 'kind: feature');
+    },
+    says: [
+      /'0031' names no local branch, and master holds more than one unit of that number:/,
+      /^ {2}changes\/0031-cut-me$/m,
+      /^ {2}changes\/0031-cut-me-too$/m,
+    ],
+  },
+  {
+    name: 'a unit that is in the working tree and not on master',
+    unit: '0031',
+    arrange: ({ root }) => {
+      mkdirSync(join(root, 'changes', cutDirectory), { recursive: true });
+      writeFileSync(join(root, 'changes', cutDirectory, 'record.md'), '---\nkind: feature\n---\n');
+    },
+    says: [/master holds no unit of that number in changes\//],
+  },
+  {
+    name: 'a unit with no record',
+    unit: '0031',
+    arrange: (host) => commitUnit(host, '', { 'spec.md': '# Cut me\n' }),
+    says: [/changes\/0031-cut-me\/record\.md/, /cannot be read/],
+  },
+  {
+    name: 'a record with no kind',
+    unit: '0031',
+    arrange: (host) => commitUnit(host, 'status: approved'),
+    says: [/changes\/0031-cut-me\/record\.md/, /names no kind/],
+  },
+  {
+    name: 'a record with a kind the kit does not have',
+    unit: '0031',
+    arrange: (host) => commitUnit(host, 'kind: chore'),
+    says: [/changes\/0031-cut-me\/record\.md/, /names no kind/],
+  },
+  {
+    name: 'a unit cancelled on master',
+    unit: '0031',
+    arrange: (host) => commitUnit(host, 'kind: feature\nstatus: cancelled\ntimestamp: 2026-10-05T13:45:27Z'),
+    says: [
+      /^sandbox\.sh: changes\/0031-cut-me is cancelled on master, so no branch is cut for it\.$/m,
+      /^Taking its idea up again is a new unit that names 0031-cut-me in supersedes\.$/m,
+    ],
+  },
+  {
+    name: 'a repository with no branch master',
+    unit: '0031',
+    arrange: (host) => {
+      commitUnit(host, 'kind: feature');
+      host.git('branch', '--move', 'master', 'main');
+    },
+    says: [
+      /'0031' names no local branch, and there is no local branch master to cut one from\./,
+      /^agentrite\.json names master as the default branch\.$/m,
+    ],
+  },
+  {
+    name: 'a default branch that is a tag and no branch',
+    unit: '0031',
+    arrange: (host) => {
+      commitUnit(host, 'kind: feature');
+      host.git('tag', 'released');
+      writeFileSync(join(host.root, 'agentrite.json'), settingsFor('released'));
+    },
+    says: [/no local branch released to cut one from/, /^agentrite\.json names released as the default branch\.$/m],
+  },
+  {
+    name: 'a project with no agentrite.json',
+    unit: '0031',
+    arrange: (host) => {
+      commitUnit(host, 'kind: feature');
+      // The file stays committed on master: it is the one of the working tree that is read.
+      rmSync(join(host.root, 'agentrite.json'));
+    },
+    // Unit 0058, R7: the start reads bell before a branch is cut, and is refused for it.
+    says: [
+      new RegExp(
+        '^agentrite: the project has no agentrite\\.json, so bell is missing\\. It must hold true or false\\. ' +
+          'Run: npx agentrite config, which writes one$',
+        'm',
+      ),
+    ],
+  },
+  {
+    name: 'an agentrite.json that is not JSON',
+    unit: '0031',
+    arrange: (host) => {
+      commitUnit(host, 'kind: feature');
+      writeFileSync(join(host.root, 'agentrite.json'), 'not json');
+    },
+    says: [/^agentrite: agentrite\.json is not JSON: .*, so bell cannot be read\. It must hold true or false$/m],
+  },
+  // Unit 0058, R7
+  {
+    name: 'an agentrite.json that lacks bell',
+    unit: '0031',
+    arrange: (host) => {
+      commitUnit(host, 'kind: feature');
+      writeFileSync(join(host.root, 'agentrite.json'), settingsFor('master').replace('  "bell": false,\n', ''));
+    },
+    says: [/^agentrite: agentrite\.json: bell is missing\. It must hold true or false$/m],
+  },
+  {
+    name: 'an agentrite.json that is not valid in a key the wrapper does not use',
+    unit: '0031',
+    arrange: (host) => {
+      commitUnit(host, 'kind: feature');
+      const text = settingsFor('master').replace('"sandbox": true', '"sandbox": "yes"');
+      writeFileSync(join(host.root, 'agentrite.json'), text);
+    },
+    says: [
+      /^agentrite: agentrite\.json: sandbox is "yes"\. It must hold true or false$/m,
+      /^sandbox\.sh: so no branch is cut for '0031'\.$/m,
+    ],
+  },
+  // Unit 0092, R4: the start reads the host's cleanupPeriodDays before a branch is cut, and is refused for it.
+  {
+    name: "a host's ~/.claude/settings.json that is not JSON",
+    unit: '0031',
+    arrange: (host) => {
+      commitUnit(host, 'kind: feature');
+      mkdirSync(join(host.home, '.claude'));
+      writeFileSync(join(host.home, '.claude', 'settings.json'), 'not json');
+    },
+    says: [/^agentrite: .*\/\.claude\/settings\.json is not a JSON object: .*, so cleanupPeriodDays cannot be read\./m],
+  },
+  // Unit 0054, R4
+  {
+    name: 'an agentrite.json whose standards names no file',
+    unit: '0031',
+    arrange: (host) => {
+      commitUnit(host, 'kind: feature');
+      rmSync(join(host.root, 'node_modules', 'agentrite', 'standards.md'));
+    },
+    says: [
+      new RegExp(
+        '^agentrite: agentrite\\.json: standards is "node_modules/agentrite/standards\\.md", and there is no file ' +
+          "at it\\. It must name a file in the project's working tree$",
+        'm',
+      ),
+      /^sandbox\.sh: so no branch is cut for '0031'\.$/m,
+    ],
+  },
+];
 
 for (const { name, unit, arrange, says } of noCut) {
   test(`the wrapper cuts no branch for ${name}, says why, and starts nothing`, (testContext) => {

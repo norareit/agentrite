@@ -53,12 +53,6 @@ function assertVariantRefused(host, result, refs) {
   assert.equal(host.git('for-each-ref'), refs);
 }
 
-const variantConnectCall = (command) => connectCall(command).replace(containerName, variantContainer);
-
-// Unit 0181: a variant's home is a directory of its own in the log directory, which a script in a container copies
-// what the project's runs share into, and its logins back out of.
-const cloneOfVariant = (host) => join(host.state, 'agentrite', 'project-sandbox', variantBranch);
-
 for (const name of ['Opus', 'opus--x', '-opus', 'opus-', 'op_us', 'opus.1', '']) {
   for (const [form, args] of [
     ['--variant NAME before the unit', ['--variant', name, '0026', 'echo', 'hi']],
@@ -307,6 +301,8 @@ test("--variant with a unit given by a variant's branch is refused, naming the b
   assert.ok(result.stderr.includes(`${variantBranch} is the branch of a variant`), result.stderr);
 });
 
+const variantConnectCall = (command) => connectCall(command).replace(containerName, variantContainer);
+
 for (const args of [
   ['--connect', '0026', '--variant', 'opus'],
   ['--connect', branch, '--variant=opus'],
@@ -393,6 +389,10 @@ test('the forms the wrapper lists when nothing to mount is given show --variant 
   assert.ok(result.stderr.includes('sandbox.sh UNIT [--variant NAME] [COMMAND...]'), result.stderr);
   assert.ok(result.stderr.includes('sandbox.sh --connect UNIT [--variant NAME] [COMMAND...]'), result.stderr);
 });
+
+// Unit 0181: a variant's home is a directory of its own in the log directory, which a script in a container copies
+// what the project's runs share into, and its logins back out of.
+const cloneOfVariant = (host) => join(host.state, 'agentrite', 'project-sandbox', variantBranch);
 
 for (const [what, script, status] of [
   ['is still running', (host) => `echo 0123456789ab > "${host.runningContainer}"`, 0],

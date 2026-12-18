@@ -26,75 +26,6 @@ import { answerDefault, runDirectoryOf, stepLines, REQUEST_LINE } from './orches
 
 const script = join(import.meta.dirname, '..', 'scripts', 'agentrite.mjs');
 
-// Unit 0141: a stream that stands for the standard error of a step, relayed with the timers of the test. `taken` says
-// whether `write` keeps up and calls back at once, as a standard error that is read does.
-function relayed(testContext, { wholeLines = false, taken = true } = {}) {
-  testContext.mock.timers.enable({ apis: ['setTimeout'] });
-  const stream = Object.assign(new PassThrough(), { unref: testContext.mock.fn() });
-  const writes = [];
-  const waiting = [];
-  const write = (bytes, written) => {
-    if (bytes.length > 0) writes.push(bytes.toString('latin1'));
-    if (written !== undefined) {
-      if (taken) written();
-      else waiting.push(written);
-    }
-    return taken;
-  };
-  const drained = relayStandardError(stream, write, wholeLines);
-  const state = { settled: false };
-  const exited = () => drained().then(() => (state.settled = true));
-  const turn = () => new Promise((resolve) => setImmediate(resolve));
-  return { stream, writes, waiting, exited, state, turn };
-}
-
-// Unit 0129: a step of Junie, which is given its role by `--agent` and resumes its session by id.
-
-function junieProject(context) {
-  const made = project(context);
-  made.write('bin/junie', FAKE_HARNESS);
-  chmodSync(join(made.base, 'bin', 'junie'), 0o755);
-  made.write('agentrite.json', SETTINGS.replace('["claude", "opencode"]', '["claude", "opencode", "junie"]'));
-  assert.equal(made.agentrite('refresh').status, 0);
-  made.write('junie.json', JSON.stringify({ steps: [{ role: 'reviewer', harness: 'junie', model: 'some-model' }] }));
-  return made;
-}
-
-// Unit 0130: a step of Antigravity CLI, which starts in its role by the opening words, resumes its conversation by id
-// and is read from the stream of its `--output-format stream-json`.
-
-const AGY_NOT_LOGGED_IN = `${JSON.stringify({
-  event: 'result',
-  result: { status: 'ERROR', response: '', error: 'authentication failed or timed out' },
-})}\n`;
-
-function agyProject(context) {
-  const made = project(context);
-  made.write('bin/agy', FAKE_HARNESS);
-  chmodSync(join(made.base, 'bin', 'agy'), 0o755);
-  made.write('agentrite.json', SETTINGS.replace('["claude", "opencode"]', '["claude", "opencode", "agy"]'));
-  assert.equal(made.agentrite('refresh').status, 0);
-  made.write('agy.json', JSON.stringify({ steps: [{ role: 'reviewer', harness: 'agy', model: 'gemini-4-hydrogen' }] }));
-  return made;
-}
-
-const AGY_OPENING =
-  'You act as the reviewer. Read `node_modules/agentrite/roles/reviewer.md` in the project root and follow it: ' +
-  'it is the instruction of your role.';
-
-// Unit 0160: a step of Copilot CLI, which is given its role and its session as options.
-
-function copilotProject(context) {
-  const made = project(context);
-  made.write('bin/copilot', FAKE_HARNESS);
-  chmodSync(join(made.base, 'bin', 'copilot'), 0o755);
-  made.write('agentrite.json', SETTINGS.replace('["claude", "opencode"]', '["claude", "opencode", "copilot"]'));
-  assert.equal(made.agentrite('refresh').status, 0);
-  const step = { role: 'reviewer', harness: 'copilot', model: 'some-model' };
-  made.write('copilot.json', JSON.stringify({ steps: [step] }));
-  return made;
-}
-
 // Unit 0100, R2, R7, R8: a step of Codex, which is told its role in its prompt and resumes its thread.
 
 test('a step of Codex starts in its role, is followed by its messages, and is asked again in its thread', (context) => {
@@ -162,6 +93,28 @@ test('lineSplitter gives each complete line once and whole, and end returns the 
   assert.deepEqual(lines, ['one line', 'two', '', 'four']);
   assert.equal(splitter.end(), '');
 });
+
+// Unit 0141: a stream that stands for the standard error of a step, relayed with the timers of the test. `taken` says
+// whether `write` keeps up and calls back at once, as a standard error that is read does.
+function relayed(testContext, { wholeLines = false, taken = true } = {}) {
+  testContext.mock.timers.enable({ apis: ['setTimeout'] });
+  const stream = Object.assign(new PassThrough(), { unref: testContext.mock.fn() });
+  const writes = [];
+  const waiting = [];
+  const write = (bytes, written) => {
+    if (bytes.length > 0) writes.push(bytes.toString('latin1'));
+    if (written !== undefined) {
+      if (taken) written();
+      else waiting.push(written);
+    }
+    return taken;
+  };
+  const drained = relayStandardError(stream, write, wholeLines);
+  const state = { settled: false };
+  const exited = () => drained().then(() => (state.settled = true));
+  const turn = () => new Promise((resolve) => setImmediate(resolve));
+  return { stream, writes, waiting, exited, state, turn };
+}
 
 test('relayStandardError writes the bytes as they arrive, a line break or not', async (testContext) => {
   const { stream, writes, turn } = relayed(testContext);
@@ -262,6 +215,18 @@ test('relayStandardError does not give up on a stream it holds back', async (tes
   assert.equal(stream.unref.mock.callCount(), 1);
   assert.equal(state.settled, true);
 });
+
+// Unit 0129: a step of Junie, which is given its role by `--agent` and resumes its session by id.
+
+function junieProject(context) {
+  const made = project(context);
+  made.write('bin/junie', FAKE_HARNESS);
+  chmodSync(join(made.base, 'bin', 'junie'), 0o755);
+  made.write('agentrite.json', SETTINGS.replace('["claude", "opencode"]', '["claude", "opencode", "junie"]'));
+  assert.equal(made.agentrite('refresh').status, 0);
+  made.write('junie.json', JSON.stringify({ steps: [{ role: 'reviewer', harness: 'junie', model: 'some-model' }] }));
+  return made;
+}
 
 // Unit 0141, R1, R3 and R5: the fake stands for Junie, which keeps its lines off standard output when its standard
 // error is the orchestrator's terminal.
@@ -381,6 +346,28 @@ test('a step of Junie that exits 0 with an error line fails with the message Jun
   assert.ok(`${result.stdout}${result.stderr}`.includes('Not logged in.'), result.stdout + result.stderr);
 });
 
+// Unit 0130: a step of Antigravity CLI, which starts in its role by the opening words, resumes its conversation by id
+// and is read from the stream of its `--output-format stream-json`.
+
+const AGY_NOT_LOGGED_IN = `${JSON.stringify({
+  event: 'result',
+  result: { status: 'ERROR', response: '', error: 'authentication failed or timed out' },
+})}\n`;
+
+function agyProject(context) {
+  const made = project(context);
+  made.write('bin/agy', FAKE_HARNESS);
+  chmodSync(join(made.base, 'bin', 'agy'), 0o755);
+  made.write('agentrite.json', SETTINGS.replace('["claude", "opencode"]', '["claude", "opencode", "agy"]'));
+  assert.equal(made.agentrite('refresh').status, 0);
+  made.write('agy.json', JSON.stringify({ steps: [{ role: 'reviewer', harness: 'agy', model: 'gemini-4-hydrogen' }] }));
+  return made;
+}
+
+const AGY_OPENING =
+  'You act as the reviewer. Read `node_modules/agentrite/roles/reviewer.md` in the project root and follow it: ' +
+  'it is the instruction of your role.';
+
 test('a step of agy starts in its role, shows its tools, and is asked again in its conversation', (context) => {
   const { base, agentrite, answer, calls, read } = agyProject(context);
   answer(1, agyPrinted('No block.'));
@@ -448,6 +435,19 @@ test('a step of agy that exits 2 with nothing on standard output is judged by it
   assert.notEqual(result.status, 0);
   assert.ok(`${result.stdout}${result.stderr}`.includes('the harness exited with 2'), result.stdout + result.stderr);
 });
+
+// Unit 0160: a step of Copilot CLI, which is given its role and its session as options.
+
+function copilotProject(context) {
+  const made = project(context);
+  made.write('bin/copilot', FAKE_HARNESS);
+  chmodSync(join(made.base, 'bin', 'copilot'), 0o755);
+  made.write('agentrite.json', SETTINGS.replace('["claude", "opencode"]', '["claude", "opencode", "copilot"]'));
+  assert.equal(made.agentrite('refresh').status, 0);
+  const step = { role: 'reviewer', harness: 'copilot', model: 'some-model' };
+  made.write('copilot.json', JSON.stringify({ steps: [step] }));
+  return made;
+}
 
 test('a step of copilot starts in its role, is followed, and is asked again in its session', (context) => {
   const { agentrite, answer, calls } = copilotProject(context);

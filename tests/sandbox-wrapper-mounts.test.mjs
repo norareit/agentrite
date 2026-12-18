@@ -6,25 +6,6 @@ import { test } from 'node:test';
 import { hostVersions, logDirectories, logMounts } from './wrapper-fixture.mjs';
 import { kitPath, composeCalls, homeLogs, runCommand, setUp, statusLinePath, expectedRun } from './wrapper-project.mjs';
 
-// The harnesses' logs. The wrapper mounts two directories of the host over the two in the agent's home that hold
-// them, from one log directory for each project root, and makes them itself, because Docker would make them as
-// root. The stand-in mounts nothing, so that what a harness writes there is the developer's is left to the check on
-// a host with Docker.
-const everythingIn = (directory) => readdirSync(directory, { recursive: true }).sort();
-const logDirectoryHolds = [
-  '.claude',
-  '.claude/projects',
-  '.codex',
-  '.copilot',
-  '.junie',
-  '.local',
-  '.local/share',
-  '.local/share/opencode',
-  '.local/state',
-  '.local/state/agentrite',
-  '.local/state/agentrite/.session-trace',
-];
-
 test("the wrapper mounts the host's status line script and the settings that run it, read-only", (testContext) => {
   const { root, container, home, run, dockerCalls } = setUp(testContext, kitPath);
   mkdirSync(join(home, '.claude'));
@@ -56,6 +37,25 @@ test('the wrapper mounts neither when a directory is where the status line scrip
   assert.deepEqual(dockerCalls(), expectedRun(root, container));
   assert.deepEqual(readdirSync(statusLinePath(home)), []);
 });
+
+// The harnesses' logs. The wrapper mounts two directories of the host over the two in the agent's home that hold
+// them, from one log directory for each project root, and makes them itself, because Docker would make them as
+// root. The stand-in mounts nothing, so that what a harness writes there is the developer's is left to the check on
+// a host with Docker.
+const everythingIn = (directory) => readdirSync(directory, { recursive: true }).sort();
+const logDirectoryHolds = [
+  '.claude',
+  '.claude/projects',
+  '.codex',
+  '.copilot',
+  '.junie',
+  '.local',
+  '.local/share',
+  '.local/share/opencode',
+  '.local/state',
+  '.local/state/agentrite',
+  '.local/state/agentrite/.session-trace',
+];
 
 for (const [form, formArgs] of [
   ['--in-place', () => ['--in-place']],

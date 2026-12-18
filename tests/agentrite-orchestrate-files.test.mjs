@@ -25,20 +25,6 @@ import { HEARTBEAT_FORM, runDirectoryOf, ONE_STEP } from './orchestrate-helpers.
 
 const REAL_FILES = { openSync, writeFileSync, closeSync, renameSync, rmSync };
 
-const FOLLOWED_FILES = { openSync, writeSync, ftruncateSync, closeSync, rmSync };
-
-// The functions of `files` that are given a path, which a followed file calls only while it is made.
-const byPath = (files, calls) =>
-  Object.fromEntries(
-    Object.entries(files).map(([name, call]) => [
-      name,
-      (...args) => {
-        if (typeof args[0] === 'string') calls.push(name);
-        return call(...args);
-      },
-    ]),
-  );
-
 // R5, R16 of unit 0103: every file under `.orchestrator` is created anew, and a link at its name is replaced.
 
 test('createFile creates a file that is not there, open to write', (testContext) => {
@@ -278,6 +264,20 @@ test('a run keeps a heartbeat that moves on while a step runs and is left at its
   ]);
   assert.equal(JSON.parse(read(`${run.name}/state.json`)).ended.status, 0);
 });
+
+const FOLLOWED_FILES = { openSync, writeSync, ftruncateSync, closeSync, rmSync };
+
+// The functions of `files` that are given a path, which a followed file calls only while it is made.
+const byPath = (files, calls) =>
+  Object.fromEntries(
+    Object.entries(files).map(([name, call]) => [
+      name,
+      (...args) => {
+        if (typeof args[0] === 'string') calls.push(name);
+        return call(...args);
+      },
+    ]),
+  );
 
 test('followedFile makes the file empty and adds each line whole, in order, leaving no other file', (testContext) => {
   const directory = temporaryDirectory(testContext, 'agentrite-followed-');

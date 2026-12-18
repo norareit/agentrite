@@ -28,74 +28,6 @@ import {
   hasRef,
 } from './unit-run-project.mjs';
 
-// Unit 0103, R13, R14, R16: the comparison of the clone with the commit takes the bytes as they are.
-
-// The ln the agent runs by its path, since the PATH of the stand-in holds none.
-const LN = execFileSync('sh', ['-c', 'command -v ln'], { encoding: 'utf-8' }).trim();
-
-// The paths the wrapper listed as not committed, in its order.
-function listedFiles(stderr) {
-  const lines = stderr.split('\n');
-  const from = lines.indexOf(`Files that are not committed on ${branch}:`);
-  if (from === -1) return [];
-  const listed = [];
-  for (const line of lines.slice(from + 1)) {
-    if (!line.startsWith('  ')) break;
-    listed.push(line.slice(2));
-  }
-  return listed;
-}
-
-// Adds to the unit's branch a link, `link.md` to `unit.md`, and an executable file, `run.sh`, and checks out
-// `master` again.
-function commitLinkAndScript({ root, git }) {
-  git('checkout', '--quiet', branch);
-  symlinkSync('unit.md', join(root, 'link.md'));
-  writeFileSync(join(root, 'run.sh'), '#!/bin/sh\n');
-  chmodSync(join(root, 'run.sh'), 0o755);
-  git('add', 'link.md', 'run.sh');
-  git('commit', '--quiet', '--message', 'a link and a script');
-  git('checkout', '--quiet', 'master');
-}
-
-// Unit 0186: a bring-back that the host's reference-transaction hook refuses.
-
-const TRAILER = 'Co-authored-by: Junie <junie@jetbrains.com>';
-const commitWithTrailer =
-  `echo work > work.txt\ngit add work.txt\ngit commit --quiet --message work --message '${TRAILER}'`;
-const MADE_AGAIN = `Make those commits again without those lines before ${branch} is moved to them.`;
-
-// Installs in the repository of `setUp` the kit's reference-transaction hook and the checkers it runs, after the
-// project's commits are made.
-function installBranchHook({ root, container }) {
-  for (const file of ['check-branch-commits.mjs', 'check-commit-message.mjs']) {
-    copyFileSync(join(kitContainer, file), join(container, file));
-  }
-  const hook = join(root, '.git', 'hooks', 'reference-transaction');
-  mkdirSync(dirname(hook), { recursive: true });
-  copyFileSync(join(kitContainer, 'hooks', 'reference-transaction'), hook);
-  chmodSync(hook, 0o755);
-}
-
-// Puts first on the wrapper's PATH a git that fails the calls whose arguments hold `failing`.
-function failGit({ bin }, failing) {
-  const real = realpathSync(join(bin, 'git'));
-  rmSync(join(bin, 'git'));
-  writeFileSync(join(bin, 'git'), `#!/bin/sh\ncase " $* " in *" ${failing} "*) exit 1 ;; esac\nexec '${real}' "$@"\n`, {
-    mode: 0o755,
-  });
-}
-
-// R7, R8: a check that starts and cannot run to its end is not a refusal of trailers.
-// Puts a node of the script first on the PATH of the hook alone, since the wrapper runs node too.
-function giveHookNode({ root, home }, script) {
-  const bin = join(home, 'hook-bin');
-  mkdirSync(bin);
-  writeFileSync(join(bin, 'node'), `#!/bin/sh\n${script}\n`, { mode: 0o755 });
-  const hook = join(root, '.git', 'hooks', 'reference-transaction');
-  writeFileSync(hook, readFileSync(hook, 'utf-8').replace('\n', `\nPATH='${bin}':$PATH\n`));
-}
-
 for (const [what, checkedOut] of [
   ['which is not checked out', false],
   ['which is checked out', true],
@@ -174,6 +106,36 @@ test('the wrapper removes a clone that holds only files the project ignores', (t
   assert.equal(result.status, 0, result.stderr);
   assert.equal(existsSync(clone), false);
 });
+
+// Unit 0103, R13, R14, R16: the comparison of the clone with the commit takes the bytes as they are.
+
+// The ln the agent runs by its path, since the PATH of the stand-in holds none.
+const LN = execFileSync('sh', ['-c', 'command -v ln'], { encoding: 'utf-8' }).trim();
+
+// The paths the wrapper listed as not committed, in its order.
+function listedFiles(stderr) {
+  const lines = stderr.split('\n');
+  const from = lines.indexOf(`Files that are not committed on ${branch}:`);
+  if (from === -1) return [];
+  const listed = [];
+  for (const line of lines.slice(from + 1)) {
+    if (!line.startsWith('  ')) break;
+    listed.push(line.slice(2));
+  }
+  return listed;
+}
+
+// Adds to the unit's branch a link, `link.md` to `unit.md`, and an executable file, `run.sh`, and checks out
+// `master` again.
+function commitLinkAndScript({ root, git }) {
+  git('checkout', '--quiet', branch);
+  symlinkSync('unit.md', join(root, 'link.md'));
+  writeFileSync(join(root, 'run.sh'), '#!/bin/sh\n');
+  chmodSync(join(root, 'run.sh'), 0o755);
+  git('add', 'link.md', 'run.sh');
+  git('commit', '--quiet', '--message', 'a link and a script');
+  git('checkout', '--quiet', 'master');
+}
 
 test('the wrapper runs no filter of git over the clone, whatever its attributes name', (testContext) => {
   const host = setUp(testContext);
@@ -405,6 +367,25 @@ test(
   },
 );
 
+// Unit 0186: a bring-back that the host's reference-transaction hook refuses.
+
+const TRAILER = 'Co-authored-by: Junie <junie@jetbrains.com>';
+const commitWithTrailer =
+  `echo work > work.txt\ngit add work.txt\ngit commit --quiet --message work --message '${TRAILER}'`;
+const MADE_AGAIN = `Make those commits again without those lines before ${branch} is moved to them.`;
+
+// Installs in the repository of `setUp` the kit's reference-transaction hook and the checkers it runs, after the
+// project's commits are made.
+function installBranchHook({ root, container }) {
+  for (const file of ['check-branch-commits.mjs', 'check-commit-message.mjs']) {
+    copyFileSync(join(kitContainer, file), join(container, file));
+  }
+  const hook = join(root, '.git', 'hooks', 'reference-transaction');
+  mkdirSync(dirname(hook), { recursive: true });
+  copyFileSync(join(kitContainer, 'hooks', 'reference-transaction'), hook);
+  chmodSync(hook, 0o755);
+}
+
 // R8, R10
 test('a refused bring-back to a branch not checked out leaves it and says to make the commits again', (testContext) => {
   const host = setUp(testContext);
@@ -488,6 +469,15 @@ for (const [change, stage] of [
       );
     });
   }
+}
+
+// Puts first on the wrapper's PATH a git that fails the calls whose arguments hold `failing`.
+function failGit({ bin }, failing) {
+  const real = realpathSync(join(bin, 'git'));
+  rmSync(join(bin, 'git'));
+  writeFileSync(join(bin, 'git'), `#!/bin/sh\ncase " $* " in *" ${failing} "*) exit 1 ;; esac\nexec '${real}' "$@"\n`, {
+    mode: 0o755,
+  });
 }
 
 // R8
@@ -604,6 +594,16 @@ test('a bring-back of commits without a forbidden trailer passes the hook', (tes
   assert.equal(result.status, 0, result.stderr);
   assert.equal(subjectOf(git, branch), 'work');
 });
+
+// R7, R8: a check that starts and cannot run to its end is not a refusal of trailers.
+// Puts a node of the script first on the PATH of the hook alone, since the wrapper runs node too.
+function giveHookNode({ root, home }, script) {
+  const bin = join(home, 'hook-bin');
+  mkdirSync(bin);
+  writeFileSync(join(bin, 'node'), `#!/bin/sh\n${script}\n`, { mode: 0o755 });
+  const hook = join(root, '.git', 'hooks', 'reference-transaction');
+  writeFileSync(hook, readFileSync(hook, 'utf-8').replace('\n', `\nPATH='${bin}':$PATH\n`));
+}
 
 for (const [what, breakCheck] of [
   ['the checker lacks a module it imports', ({ container }) => rmSync(join(container, 'check-commit-message.mjs'))],

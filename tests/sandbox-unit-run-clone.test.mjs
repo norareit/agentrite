@@ -37,57 +37,6 @@ import {
 // The name of the directory of a run of `branch` in .reviews and .orchestrator.
 const own = '0026-doc';
 
-const LIST = '.reviews/security-accepted.md';
-
-// Writes the host's list of accepted risks.
-function writeList(root) {
-  mkdirSync(join(root, '.reviews'), { recursive: true });
-  writeFileSync(join(root, LIST), '## A risk\n');
-}
-
-// Commits on the unit's branch a .gitignore that does not ignore .reviews, and `files`.
-function commitWithoutIgnore({ root, git }, files = {}) {
-  git('checkout', '--quiet', branch);
-  writeFileSync(join(root, '.gitignore'), 'node_modules\n.env\n');
-  git('add', '.gitignore');
-  for (const [path, content] of Object.entries(files)) {
-    mkdirSync(join(root, '.reviews'), { recursive: true });
-    writeFileSync(join(root, path), content);
-    git('add', '--force', path);
-  }
-  git('commit', '--quiet', '--message', 'do not ignore .reviews');
-  git('checkout', '--quiet', 'master');
-}
-
-const refusedAt = (path, kind, what) =>
-  `sandbox.sh: ${path} is a symbolic link or not a ${kind}, and the sandbox ${what} there.\n` +
-  'Remove it and start again.\n';
-
-// Unit 0083: a unit run whose clone the wrapper made installs the clone's dependencies before the command, when the
-// clone holds a package-lock.json. The stand-in `docker` runs no command, so these tests read where the wrapper puts
-// the script of the image, and tests/sandbox-install.test.mjs runs it in real containers.
-
-const installScript = '/usr/local/bin/install-dependencies.sh';
-
-// Commits a `package-lock.json` on the unit's branch, as a file, or as a directory that holds one when `directory`
-// says so, and checks `master` out again.
-function commitLockfile({ root, git }, { directory = false } = {}) {
-  git('checkout', '--quiet', branch);
-  const lockfile = join(root, 'package-lock.json');
-  if (directory) {
-    mkdirSync(lockfile);
-    writeFileSync(join(lockfile, 'inside'), 'not a lockfile\n');
-  } else {
-    writeFileSync(lockfile, '{}\n');
-  }
-  git('add', '.');
-  git('commit', '--quiet', '--message', 'the lockfile');
-  git('checkout', '--quiet', 'master');
-}
-
-// The calls of a unit run as `calls` holds them, with its command `echo hi` replaced by `command`.
-const withCommand = (calls, command) => calls.map((call) => call.replace(/ sandbox echo hi$/, ` sandbox ${command}`));
-
 // R30: inside the clone the change check reads the clone's own file and finds its base as origin/<default branch>.
 test('the change check inside the clone of a unit run compares with origin/<default branch>', (testContext) => {
   const host = setUp(testContext);
@@ -326,6 +275,14 @@ test('a run on a branch that names no unit mounts neither directory, and says so
   assert.equal(existsSync(join(root, '.orchestrator')), false);
 });
 
+const LIST = '.reviews/security-accepted.md';
+
+// Writes the host's list of accepted risks.
+function writeList(root) {
+  mkdirSync(join(root, '.reviews'), { recursive: true });
+  writeFileSync(join(root, LIST), '## A risk\n');
+}
+
 test("a run mounts the host's list of accepted risks read-only, and only when there is one", (testContext) => {
   const { base, root, clone, run, agent, dockerCalls } = setUp(testContext);
   assert.equal(run([branch, 'echo', 'hi']).status, 0);
@@ -341,6 +298,20 @@ test("a run mounts the host's list of accepted risks read-only, and only when th
   assert.equal(readFileSync(seen, 'utf-8'), 'made\n');
   assert.equal(existsSync(clone), false);
 });
+
+// Commits on the unit's branch a .gitignore that does not ignore .reviews, and `files`.
+function commitWithoutIgnore({ root, git }, files = {}) {
+  git('checkout', '--quiet', branch);
+  writeFileSync(join(root, '.gitignore'), 'node_modules\n.env\n');
+  git('add', '.gitignore');
+  for (const [path, content] of Object.entries(files)) {
+    mkdirSync(join(root, '.reviews'), { recursive: true });
+    writeFileSync(join(root, path), content);
+    git('add', '--force', path);
+  }
+  git('commit', '--quiet', '--message', 'do not ignore .reviews');
+  git('checkout', '--quiet', 'master');
+}
 
 for (const [what, files] of [
   ['the empty mount point of the list taken out', {}],
@@ -389,6 +360,10 @@ test("a run with no list mounted leaves an empty file at the list's path, which 
   assert.equal(existsSync(join(clone, LIST)), true, result.stderr);
   assert.ok(result.stderr.includes(LIST), result.stderr);
 });
+
+const refusedAt = (path, kind, what) =>
+  `sandbox.sh: ${path} is a symbolic link or not a ${kind}, and the sandbox ${what} there.\n` +
+  'Remove it and start again.\n';
 
 for (const [path, kind, what] of [
   ['.reviews', 'directory', "mounts a directory of the run's"],
@@ -523,6 +498,31 @@ test(
     assert.ok(dockerCalls()[1].includes(ownMounts(root, cutDirectory)));
   },
 );
+
+// Unit 0083: a unit run whose clone the wrapper made installs the clone's dependencies before the command, when the
+// clone holds a package-lock.json. The stand-in `docker` runs no command, so these tests read where the wrapper puts
+// the script of the image, and tests/sandbox-install.test.mjs runs it in real containers.
+
+const installScript = '/usr/local/bin/install-dependencies.sh';
+
+// Commits a `package-lock.json` on the unit's branch, as a file, or as a directory that holds one when `directory`
+// says so, and checks `master` out again.
+function commitLockfile({ root, git }, { directory = false } = {}) {
+  git('checkout', '--quiet', branch);
+  const lockfile = join(root, 'package-lock.json');
+  if (directory) {
+    mkdirSync(lockfile);
+    writeFileSync(join(lockfile, 'inside'), 'not a lockfile\n');
+  } else {
+    writeFileSync(lockfile, '{}\n');
+  }
+  git('add', '.');
+  git('commit', '--quiet', '--message', 'the lockfile');
+  git('checkout', '--quiet', 'master');
+}
+
+// The calls of a unit run as `calls` holds them, with its command `echo hi` replaced by `command`.
+const withCommand = (calls, command) => calls.map((call) => call.replace(/ sandbox echo hi$/, ` sandbox ${command}`));
 
 test('a new clone that holds a package-lock.json runs the command through the install', (testContext) => {
   const host = setUp(testContext);

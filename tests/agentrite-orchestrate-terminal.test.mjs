@@ -38,50 +38,6 @@ import {
   TWO_STEPS,
 } from './orchestrate-helpers.mjs';
 
-const UNSEEN = /[\x00-\x09\x0b-\x1f\x7f-\x9f]/;
-
-const REPORT = /\x1b\]7501;state=([a-z]+):app=([^:]*):title=([A-Za-z0-9+/=]*):msg=([A-Za-z0-9+/=]*)\x1b\\/g;
-
-// The reports in what a terminal got, in their order, each with where it stood.
-function reportsIn(output) {
-  const text = (encoded) => Buffer.from(encoded, 'base64').toString('utf-8');
-  return [...output.matchAll(REPORT)].map(({ 1: state, 2: app, 3: title, 4: msg, index }) => ({
-    state,
-    app,
-    title: text(title),
-    msg: text(msg),
-    index,
-  }));
-}
-
-const TITLE = /\x1b\]2;([^\x1b]*)\x1b\\/g;
-
-// The titles in what a terminal got, in their order, each with where it stood and where it ended.
-const titlesIn = (output) =>
-  [...output.matchAll(TITLE)].map(({ 0: sequence, 1: text, index }) => ({ text, index, end: index + sequence.length }));
-
-// For each report of working, the title that ends where the report starts, or null.
-const titledWorking = (output) => {
-  const titles = titlesIn(output);
-  return reportsIn(output)
-    .filter(({ state }) => state === 'working')
-    .map(({ index }) => titles.find(({ end }) => end === index)?.text ?? null);
-};
-
-const statesAndMessages = (output) => reportsIn(output).map(({ state, msg }) => [state, msg]);
-const lastReport = (output) => statesAndMessages(output).at(-1);
-const endedLineOf = (base, name) => JSON.parse(readFileSync(join(base, name, 'state.json'), 'utf-8')).ended.line;
-
-// A project with the definition `definition` in `run.json`, and the command that runs it.
-function reportingProject(testContext, definition) {
-  const context = project(testContext);
-  context.write('run.json', JSON.stringify(definition));
-  return { ...context, args: ['orchestrate', '0029', '--definition', 'run.json'] };
-}
-
-const COMPLETE_LINE = 'The run ran every item of the definition to its end.';
-const IMPLEMENTER_MESSAGE = 'step 0, implementer, claude, claude-sonnet-5-5';
-
 // 0140: the status of a run, reported to its terminal by OSC 7501, and no control character of an agent printed.
 
 test('the state of an end is done, error for a stop outside the step judgement, and blocked otherwise', async () => {
@@ -148,6 +104,8 @@ test('a followed message and call are printed with their control characters writ
   });
 });
 
+const UNSEEN = /[\x00-\x09\x0b-\x1f\x7f-\x9f]/;
+
 test('the report writes out the control characters of every part of an outcome', async () => {
   const bad = (word) => `${word}\x1b\u009b`;
   const written = (word) => `${word}\\x1b\\x9b`;
@@ -193,6 +151,48 @@ test('the report writes out the fault of an outcome, which the line state.json h
   assert.doesNotMatch(report, UNSEEN);
   assert.ok(endLine(run.end).includes('key\u009b'), endLine(run.end));
 });
+
+const REPORT = /\x1b\]7501;state=([a-z]+):app=([^:]*):title=([A-Za-z0-9+/=]*):msg=([A-Za-z0-9+/=]*)\x1b\\/g;
+
+// The reports in what a terminal got, in their order, each with where it stood.
+function reportsIn(output) {
+  const text = (encoded) => Buffer.from(encoded, 'base64').toString('utf-8');
+  return [...output.matchAll(REPORT)].map(({ 1: state, 2: app, 3: title, 4: msg, index }) => ({
+    state,
+    app,
+    title: text(title),
+    msg: text(msg),
+    index,
+  }));
+}
+
+const TITLE = /\x1b\]2;([^\x1b]*)\x1b\\/g;
+
+// The titles in what a terminal got, in their order, each with where it stood and where it ended.
+const titlesIn = (output) =>
+  [...output.matchAll(TITLE)].map(({ 0: sequence, 1: text, index }) => ({ text, index, end: index + sequence.length }));
+
+// For each report of working, the title that ends where the report starts, or null.
+const titledWorking = (output) => {
+  const titles = titlesIn(output);
+  return reportsIn(output)
+    .filter(({ state }) => state === 'working')
+    .map(({ index }) => titles.find(({ end }) => end === index)?.text ?? null);
+};
+
+const statesAndMessages = (output) => reportsIn(output).map(({ state, msg }) => [state, msg]);
+const lastReport = (output) => statesAndMessages(output).at(-1);
+const endedLineOf = (base, name) => JSON.parse(readFileSync(join(base, name, 'state.json'), 'utf-8')).ended.line;
+
+// A project with the definition `definition` in `run.json`, and the command that runs it.
+function reportingProject(testContext, definition) {
+  const context = project(testContext);
+  context.write('run.json', JSON.stringify(definition));
+  return { ...context, args: ['orchestrate', '0029', '--definition', 'run.json'] };
+}
+
+const COMPLETE_LINE = 'The run ran every item of the definition to its end.';
+const IMPLEMENTER_MESSAGE = 'step 0, implementer, claude, claude-sonnet-5-5';
 
 test(
   'a run on a terminal reports working at each step and done before its report',
