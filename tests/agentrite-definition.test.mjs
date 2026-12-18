@@ -17,7 +17,8 @@ const ROLES_MUST =
 const HARNESS_MUST = 'a harness that harnesses in agentrite.json names: claude and opencode';
 const MODEL_MUST = "the harness's own id of a model, as a string that is not empty";
 const OBJECT_MUST = 'It must hold a JSON object with one key, steps';
-const STEP_KEYS = 'A step holds role, harness and model, and may hold effort, prompt, stopWhen and timeoutMinutes';
+const STEP_KEYS =
+  'A step holds role, harness and model, and may hold name, effort, prompt, stopWhen and timeoutMinutes';
 
 function parse(definition, context = CONTEXT) {
   return parseDefinition(typeof definition === 'string' ? definition : JSON.stringify(definition), context);
@@ -35,7 +36,7 @@ const repeat = (overrides = {}) => ({ repeat: { name: 'review', times: 2, steps:
 test('the default definition is taken with the roles and harnesses of the default file, as typed', () => {
   assert.deepEqual(parse(DEFAULT), {
     steps: [
-      { role: 'planner', harness: 'claude', model: 'claude-opus-5-5', effort: 'medium' },
+      { name: 'planner', role: 'planner', harness: 'claude', model: 'claude-opus-5-5', effort: 'medium' },
       {
         repeat: {
           name: 'review',
@@ -43,6 +44,7 @@ test('the default definition is taken with the roles and harnesses of the defaul
           until: 'no-findings',
           steps: [
             {
+              name: 'implementer',
               role: 'implementer',
               harness: 'claude',
               model: 'claude-sonnet-5-5',
@@ -50,7 +52,7 @@ test('the default definition is taken with the roles and harnesses of the defaul
               prompt:
                 "From round 2, this definition accepts review findings you agree with. Propose declining others.",
             },
-            { role: 'reviewer', harness: 'opencode', model: 'openai/gpt-6.2-sol', effort: 'high' },
+            { name: 'reviewer', role: 'reviewer', harness: 'opencode', model: 'openai/gpt-6.2-sol', effort: 'high' },
           ],
         },
       },
@@ -510,8 +512,8 @@ test('the key name is judged first among the keys of repeat, in the order of the
 test('a second repeat with the name of the first is refused, naming its place and the first', () => {
   refuses(
     { steps: [repeat(), step(), repeat()] },
-    'steps[2].repeat.name is "review". It must hold a name that no other repeat of the definition holds, as ' +
-      'steps[0].repeat.name does',
+    'steps[2].repeat.name is "review". It must hold a name that no other step or repeat of the definition holds, ' +
+      'as steps[0].repeat.name does',
   );
   assert.ok(parse({ steps: [repeat(), step(), repeat({ name: 'again' })] }));
 });
@@ -523,14 +525,83 @@ test('a definition a run kept reads a repeat without name, and still refuses a b
   refuses({ steps: [repeat({ name: 'Bad' })] }, `steps[0].repeat.name is "Bad". ${NAME_MUST}`, kept);
   refuses(
     { steps: [repeat(), repeat()] },
-    'steps[1].repeat.name is "review". It must hold a name that no other repeat of the definition holds, as ' +
-      'steps[0].repeat.name does',
+    'steps[1].repeat.name is "review". It must hold a name that no other step or repeat of the definition holds, ' +
+      'as steps[0].repeat.name does',
     kept,
   );
   refuses(
     { steps: [bare, repeat(), repeat()] },
-    'steps[2].repeat.name is "review". It must hold a name that no other repeat of the definition holds, as ' +
-      'steps[1].repeat.name does',
+    'steps[2].repeat.name is "review". It must hold a name that no other step or repeat of the definition holds, ' +
+      'as steps[1].repeat.name does',
+    kept,
+  );
+});
+
+// 0198 R1
+
+test('a step with a name is taken with it, at the top level, in a group and in a repeat and its group', () => {
+  const named = (name, overrides = {}) => step({ name, ...overrides });
+  const steps = [
+    named('top'),
+    group(named('grouped', { role: 'qa-checker' }), reviewerBy('a')),
+    repeat({ steps: [named('repeated'), group(named('deep', { role: 'qa-checker' }), reviewerBy('b'))] }),
+  ];
+  assert.deepEqual(parse({ steps }, GROUP_CONTEXT), { steps });
+  assert.equal(Object.hasOwn(parse({ steps: [step()] }).steps[0], 'name'), false);
+});
+
+test('a step name that is not a string or not of the form is refused at its place, naming the definition', () => {
+  for (const name of [5, null, [], '', 'Implementer', 'a_b', 'a b', '-a', 'a-', 'a--b']) {
+    refuses(
+      { steps: [step(), repeat({ steps: [step({ name })] })] },
+      `steps[1].repeat.steps[0].name is ${JSON.stringify(name)}. ${NAME_MUST}`,
+    );
+  }
+});
+
+test('the name of a step is judged first among its values', () => {
+  refuses({ steps: [step({ role: 'x', name: 'Bad' })] }, `steps[0].name is "Bad". ${NAME_MUST}`);
+});
+
+test('a group takes no name', () => {
+  refuses(
+    { steps: [{ ...group(qa(), reviewerBy('a')), name: 'x' }] },
+    'steps[0].name is no key of a group. A group holds one key, parallel',
+    GROUP_CONTEXT,
+  );
+});
+
+const doubled = (path, earlier, name) =>
+  `${path} is "${name}". It must hold a name that no other step or repeat of the definition holds, as ${earlier} does`;
+
+test('two steps of one name are refused at the later one, naming the earlier', () => {
+  const one = step({ name: 'one' });
+  refuses(
+    { steps: [repeat({ steps: [one] }), one] },
+    doubled('steps[1].name', 'steps[0].repeat.steps[0].name', 'one'),
+  );
+  refuses(
+    { steps: [group(qa({ name: 'one' }), qa({ name: 'one', model: 'n' }))] },
+    doubled('steps[0].parallel.steps[1].name', 'steps[0].parallel.steps[0].name', 'one'),
+    GROUP_CONTEXT,
+  );
+});
+
+test('a step of the name of a repeat is refused at the later of the two', () => {
+  const taken = step({ name: 'review' });
+  refuses({ steps: [taken, repeat()] }, doubled('steps[1].repeat.name', 'steps[0].name', 'review'));
+  refuses(
+    { steps: [repeat({ steps: [taken] })] },
+    doubled('steps[0].repeat.steps[0].name', 'steps[0].repeat.name', 'review'),
+  );
+});
+
+test('a definition a run kept refuses a bad or doubled name of a step', () => {
+  const kept = { ...CONTEXT, kept: true };
+  refuses({ steps: [step({ name: 'Bad' })] }, `steps[0].name is "Bad". ${NAME_MUST}`, kept);
+  refuses(
+    { steps: [step({ name: 'one' }), step({ name: 'one' })] },
+    doubled('steps[1].name', 'steps[0].name', 'one'),
     kept,
   );
 });

@@ -162,7 +162,7 @@ test('the package ships the default agentrite.json, as a template', () => {
 // R4 of unit 0065: the default definition, as the spec writes it.
 const DEFAULT_DEFINITION = `{
   "steps": [
-    { "role": "planner", "harness": "claude", "model": "claude-opus-5-5", "effort": "medium" },
+    { "name": "planner", "role": "planner", "harness": "claude", "model": "claude-opus-5-5", "effort": "medium" },
     {
       "repeat": {
         "name": "review",
@@ -170,6 +170,7 @@ const DEFAULT_DEFINITION = `{
         "until": "no-findings",
         "steps": [
           {
+            "name": "implementer",
             "role": "implementer",
             "harness": "claude",
             "model": "claude-sonnet-5-5",
@@ -177,6 +178,7 @@ const DEFAULT_DEFINITION = `{
             "prompt": "From round 2, this definition accepts review findings you agree with. Propose declining others."
           },
           {
+            "name": "reviewer",
             "role": "reviewer",
             "harness": "opencode",
             "model": "openai/gpt-6.2-sol",
@@ -192,6 +194,14 @@ const DEFAULT_DEFINITION = `{
 test('the package ships the default definition of the orchestrator, as the spec writes it', () => {
   assert.ok(packageJson.files.includes('orchestrator.json'), `files holds ${packageJson.files.join(', ')}`);
   assert.equal(readDocument('orchestrator.json'), DEFAULT_DEFINITION);
+});
+
+// R2 of unit 0198: this repository's own definition gets no names.
+test('orchestrator.project.json parses and names no step', () => {
+  const { steps } = parseDefinition(readDocument('orchestrator.project.json'), { path: 'orchestrator.project.json' });
+  const members = steps.flatMap((item) => ('repeat' in item ? item.repeat.steps : [item]));
+  const all = members.flatMap((item) => ('parallel' in item ? item.parallel.steps : [item]));
+  assert.deepEqual(all.filter((step) => Object.hasOwn(step, 'name')), []);
 });
 
 // R26 of unit 0065: the reference of the orchestrator gives the default definition as its example, as it ships. It
