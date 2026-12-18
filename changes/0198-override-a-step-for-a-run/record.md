@@ -48,5 +48,10 @@ timestamp: 2026-12-18T10:40:54Z
   effort its harness cannot take, which it does not. It now says that the kit knows the levels of no harness and gives
   the level to the harness as written. No requirement changed. The status stays `draft`
 - 2026-12-18T11:18:21Z [human] approved the spec. The status is `approved`
+- 2026-12-18T11:22:16Z [Claude Code, anthropic/claude-opus-5-5] as the planner, wrote `plan.md` against the tree at
+  `6950bfb7`: part 1 names the steps, with one set of names for steps and repeats, and part 2 adds `--role`, applied to
+  a copy of the definition that every step after the refusals runs on, with `overrides` in `state.json` that `parseRun`
+  applies for `agentrite runs` and a resume. Each part has its tests committed before its code. The status stays
+  `approved`
 
 ## Amendments
