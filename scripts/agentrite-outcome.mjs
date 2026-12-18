@@ -127,6 +127,11 @@ export function askAgainRequest(round, fault) {
 /** What a rerun is told in the place of the human's words, when the human gave none with `--prompt`. */
 export const RESUMED = "The human resumed the run of AgentRite's orchestrator after it stopped at this step.";
 
+/** What a rerun of a stale run is told in the place of the human's words, when the human gave none with `--prompt`. */
+export const STALE_RESUMED =
+  "The human resumed the run of AgentRite's orchestrator after the run ended without an end of its own, at this " +
+  'step or at a step of the same group. What the run did until then may stand in the tree.';
+
 /** What a reviewer step whose review the review-merger merges is told, after the step's own prompt. */
 export const MERGED_REVIEW_REQUEST =
   'The review-merger merges your review of this round, so make it a source review, a review made for merging, as ' +

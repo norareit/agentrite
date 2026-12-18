@@ -1477,7 +1477,7 @@ export function framedOutput(write) {
 
 /** How `orchestrate` is run. */
 export const ORCHESTRATE_FORM =
-  'usage: agentrite orchestrate <unit> [--definition <file>] [--resume [--prompt <text>]] ' +
+  'usage: agentrite orchestrate <unit> [--definition <file>] [--resume [--stale] [--prompt <text>]] ' +
   '[--role <name>=<harness>/<model>[,<effort>]] [--rounds <name>=<count>] [--skip-permissions] [--follow]';
 
 /**
@@ -1494,6 +1494,9 @@ export function orchestrateUsage() {
     '  --resume             resume the latest run of the unit on the branch checked out, which stopped for the',
     '                       human, by running again the step that stopped it, or, with --rounds for a repeat that',
     '                       ran out, by going on with its next round and rerunning no step',
+    '  --stale              with --resume, resume the latest run when it is stale, one that ended without writing',
+    '                       its end, by running again the step it was at, or every step of its group. Make sure',
+    '                       first that neither the command of that run nor the harness of a step of it still runs',
     '  --prompt <text>      with --resume, the words of the human to every step the resume starts with: the steps',
     '                       it reruns, or the steps of the first item of the new round, when it reruns none',
     '  --role <name>=<harness>/<model>[,<effort>]',
@@ -1513,6 +1516,7 @@ export function orchestrateUsage() {
 const ORCHESTRATE_OPTIONS = /** @type {const} */ ({
   definition: { type: 'string' },
   resume: { type: 'boolean' },
+  stale: { type: 'boolean' },
   prompt: { type: 'string' },
   role: { type: 'string', multiple: true },
   rounds: { type: 'string', multiple: true },
@@ -1530,7 +1534,7 @@ const ORCHESTRATE_VALUES = {
 /**
  * The arguments of `orchestrate`. What it throws holds the usage: alone when there is no argument at all, and
  * otherwise after a line that names the first argument the command does not take. It takes no `--`, since it passes
- * nothing on to a harness. `--prompt` is taken only with `--resume`.
+ * nothing on to a harness. `--stale` and `--prompt` are taken only with `--resume`.
  *
  * @param {string[]} args
  * @returns {{
@@ -1539,6 +1543,7 @@ const ORCHESTRATE_VALUES = {
  *   skipPermissions: boolean,
  *   follow: boolean,
  *   resume: boolean,
+ *   stale: boolean,
  *   prompt: string | undefined,
  *   overrides: import('./agentrite-definition.mjs').Overrides,
  *   rounds: Rounds,
@@ -1557,6 +1562,7 @@ export function parseOrchestrateArgs(args) {
   const error =
     tokensError(tokens) ??
     (positionals.length === 0 ? 'no unit given' : undefined) ??
+    (values.stale !== undefined && values.resume !== true ? '--stale is taken only with --resume' : undefined) ??
     (values.prompt !== undefined && values.resume !== true ? '--prompt is taken only with --resume' : undefined);
   if (error !== undefined) throw new Error(`${error}\n${orchestrateUsage()}`);
   const overrides = overridesOf(/** @type {string[] | undefined} */ (values.role) ?? []);
@@ -1569,6 +1575,7 @@ export function parseOrchestrateArgs(args) {
     skipPermissions: values['skip-permissions'] === true,
     follow: values.follow === true,
     resume: values.resume === true,
+    stale: values.stale === true,
     prompt: /** @type {string | undefined} */ (values.prompt),
     overrides,
     rounds,

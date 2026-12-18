@@ -927,18 +927,107 @@ export function detailOf(listed) {
 }
 
 const RESUME_TAKES = 'A resume takes a run that ended with the status 3, which a run does when it stops for the human';
+const STALE_TAKES =
+  '--resume --stale takes a stale run, and a run is stale once it has had no sign of life for 60 seconds';
+const ENDED_TAKES = '--resume --stale takes a stale run, and this one has ended';
 
 /**
- * Why a resume does not take the latest run by the state it is in, or `undefined` for a run it takes: one that ended
- * with the status 3.
+ * Why a resume does not take the latest run by the state it is in, or `undefined` for a run it takes: without
+ * `--stale` one that ended with the status 3, and with it a stale one that was at a step.
  *
- * @param {Pick<Run, 'directory' | 'head' | 'heartbeat' | 'ended'> & { state: 'running' | 'stale' | 'ended' }} listed
+ * @param {Pick<Run, 'directory' | 'unit' | 'variant' | 'head' | 'heartbeat' | 'ended'> &
+ *   { state: 'running' | 'stale' | 'ended' }} listed
+ * @param {boolean} stale whether `--stale` was given
  * @returns {string | undefined}
  */
-export function resumeRefusal(listed) {
-  const { state, ended, directory } = listed;
-  if (state === 'ended' && ended?.status === 3) return undefined;
-  return `the latest run, ${directory}/, is ${state}: ${detailOf(listed)}\n${RESUME_TAKES}`;
+export function resumeRefusal(listed, stale) {
+  const { state, head, ended, directory } = listed;
+  const taken = stale ? state === 'stale' && head !== null : state === 'ended' && ended?.status === 3;
+  if (taken) return undefined;
+  const refused = `the latest run, ${directory}/, is ${state}: ${detailOf(listed)}`;
+  return [refused, ...resumeAdvice(listed, stale)].join('\n');
+}
+
+/**
+ * The lines of a refusal of `resumeRefusal` that say what a resume takes and what to do.
+ *
+ * @param {Parameters<typeof resumeRefusal>[0]} listed
+ * @param {boolean} stale
+ * @returns {string[]}
+ */
+function resumeAdvice({ state, head, ended, unit, variant }, stale) {
+  if (state === 'stale' && head === null) {
+    const which = variant === null ? 'without a variant' : `on the variant ${variant}`;
+    return [
+      'It was at no step yet, so there is nothing of it to resume. Once its directory is removed, the run before it, ' +
+        `when there is one, is the latest of the unit ${unit} ${which}`,
+    ];
+  }
+  const command = `npx agentrite orchestrate ${unit} --resume`;
+  if (!stale) {
+    const hint =
+      `${command} --stale resumes it, once you have made sure that neither the command of that run nor the harness ` +
+      'of a step of it still runs';
+    return state === 'stale' ? [RESUME_TAKES, hint] : [RESUME_TAKES];
+  }
+  if (state === 'running') return [STALE_TAKES];
+  return ended?.status === 3 ? [ENDED_TAKES, `${command}, without --stale, resumes it`] : [ENDED_TAKES];
+}
+
+/**
+ * The numbers of the steps of the group a stale run was at, in the order of the group. Such a run holds no `group`,
+ * and the steps of a group have consecutive numbers in every run and resume, so the number of the first gives all.
+ *
+ * @param {Pick<RunState, 'at' | 'steps'>} state of a run whose `at` is at a step of a group
+ * @param {import('./agentrite-definition.mjs').Step[]} steps the steps of that group
+ * @param {string[]} names the names of the files in the run's directory
+ * @returns {number[]}
+ */
+export function staleGroupNumbers(state, steps, names) {
+  const at = /** @type {{ number: number, place: number, asked?: boolean }} */ (state.at);
+  const first = at.asked === true ? firstNumberAtAskAgain(at, state.steps, steps, names) : at.number - at.place;
+  return steps.map((step, place) => first + place);
+}
+
+/**
+ * The number of the first step of the group, for a run that was at an ask again, whose number follows the group and
+ * the asks again before it. The step asked is the last of `entries` before it that is no ask again and is of the
+ * role, harness and model of its place, which no other step of the group has. A run of 9.0.0 holds no steps: there
+ * the places asked again before it are those with a followed file and no outcome file, and the count of them that
+ * agrees with the files is the least, since a smaller one counts the step that was asked among them.
+ *
+ * @param {{ number: number, place: number }} at
+ * @param {import('./agentrite-orchestrate.mjs').StepEntry[] | undefined} entries
+ * @param {import('./agentrite-definition.mjs').Step[]} steps
+ * @param {string[]} names
+ * @returns {number}
+ */
+function firstNumberAtAskAgain({ number, place }, entries, steps, names) {
+  if (entries !== undefined) {
+    const { role, harness, model } = steps[place];
+    const asked = entries.findLast(
+      (entry) =>
+        !entry.asked &&
+        entry.number < number &&
+        entry.role === role &&
+        entry.harness === harness &&
+        entry.model === model,
+    );
+    return /** @type {import('./agentrite-orchestrate.mjs').StepEntry} */ (asked).number - place;
+  }
+  const numbersOf = (/** @type {string} */ kind) => {
+    const form = new RegExp(`^(\\d+)-.*\\.${kind}$`);
+    return new Set(names.flatMap((name) => form.exec(name)?.slice(1).map(Number) ?? []));
+  };
+  const [followed, outcomes] = [numbersOf('followed\\.jsonl'), numbersOf('outcome\\.json')];
+  const askedFrom = (/** @type {number} */ first) =>
+    Array.from({ length: place }, (_, before) => first + before).filter(
+      (one) => followed.has(one) && !outcomes.has(one),
+    ).length;
+  const earlier = Array.from({ length: place + 1 }, (_, count) => count).find(
+    (count) => askedFrom(number - steps.length - count) === count,
+  );
+  return number - steps.length - (earlier ?? 0);
 }
 
 /**

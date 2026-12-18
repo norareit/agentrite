@@ -150,6 +150,7 @@ import {
   MERGER_FINDINGS_REQUEST,
   outcomeRequest,
   resumeWords,
+  STALE_RESUMED,
 } from './agentrite-outcome.mjs';
 import {
   faultyRun,
@@ -166,6 +167,7 @@ import {
   RUNS_FORM,
   runStateOf,
   selectRuns,
+  staleGroupNumbers,
 } from './agentrite-runs.mjs';
 import { readRoles } from './agentrite-roles.mjs';
 import { judgeRecord, recordDirectory, recordName, recordText } from './agentrite-run-records.mjs';
@@ -2315,7 +2317,7 @@ function checkApproved(root, directory) {
 
 /**
  * Throws unless the unit's record says that it is approved or in progress, the statuses a unit has while a run of it
- * is stopped for the human.
+ * is stopped for the human, or has ended without an end of its own.
  *
  * @param {string} root
  * @param {string} directory
@@ -2993,7 +2995,8 @@ function passSignalsOn(running, ended) {
  *   sessions: { role: string, harness: string, model?: string, session: string }[],
  *   resumes: string | null,
  *   opening: string | undefined,
- * }} Prepared
+ * }} Prepared What a run is started with: a new one, or the resume of one that stopped for the human or, with
+ *   `--stale`, of a stale one
  */
 
 /**
@@ -3248,6 +3251,24 @@ function groupResumeOf(root, directory, state, definition) {
 }
 
 /**
+ * What `groupResumeOf` gives, for a stale run that was at a step of a group, or `undefined` when it was at none. Such a
+ * run keeps no outcome, so every step of the group is rerun.
+ *
+ * @param {import('./agentrite-runs.mjs').RunState} state
+ * @param {import('./agentrite-definition.mjs').Definition} definition
+ * @param {string[]} names the names of the files in the run's directory
+ * @returns {ReturnType<typeof groupResumeOf>}
+ */
+function staleGroupResumeOf(state, definition, names) {
+  const at = /** @type {NonNullable<import('./agentrite-runs.mjs').RunState['at']>} */ (state.at);
+  if (at.place === undefined || at.place === null) return undefined;
+  const steps = groupStepsAt(definition, at.item, at.index);
+  if (steps === undefined) return undefined;
+  const resume = { numbers: staleGroupNumbers(state, steps, names), kept: new Map() };
+  return { resume, reruns: groupReruns(steps, resume, at.round) };
+}
+
+/**
  * The round `round` of the item `item` with the limit the resume runs the repeat under, which `rounds` holds in the
  * place of the `of` the stopped run wrote, or `round` for a step outside a repeat.
  *
@@ -3293,14 +3314,14 @@ function openedRound(definition, state, group, raised, rounds) {
 
 /**
  * Prepares the resume of the latest run of the unit on the variant of the branch checked out, which must have
- * stopped for the human, refusing what a resume refuses, and writing nothing. The resume runs the stopped run's
- * definition from the step that stopped it, with its sessions.
+ * stopped for the human, or with `--stale` be stale, refusing what a resume refuses, and writing nothing. The resume
+ * runs that run's definition from the step that stopped it, or that it was at, with its sessions.
  *
  * @param {string} root
  * @param {ReturnType<typeof parseOrchestrateArgs>} parsed
  * @returns {Prepared}
  */
-function prepareResume(root, { unit, definition: given, rounds: raised, overrides: newOverrides }) {
+function prepareResume(root, { unit, definition: given, rounds: raised, overrides: newOverrides, stale }) {
   const settings = readSettings(root);
   if (settings.orchestrator === false) throw new Error(OPTED_OUT);
   if (given !== undefined) throw new Error(DEFINITION_WITH_RESUME);
@@ -3341,12 +3362,15 @@ function prepareResume(root, { unit, definition: given, rounds: raised, override
   }
   const listed = runFrom(identity, name, { ...texts, heartbeat: readRunHeartbeat(root, run) });
   const runState = runStateOf(listed, Date.now());
-  const refusal = resumeRefusal({ ...listed, state: runState });
+  const refusal = resumeRefusal({ ...listed, state: runState }, stale);
   if (refusal !== undefined) throw new Error(refusal);
   checkRunBranch(run, state.branch ?? null, branch);
   checkRounds(definition, state.definition, raised, kept);
   const rounds = { ...kept, ...raised };
-  const resumedGroup = groupResumeOf(root, directory, state, definition);
+  const names = readdirSync(resolve(root, run));
+  const resumedGroup = stale
+    ? staleGroupResumeOf(state, definition, names)
+    : groupResumeOf(root, directory, state, definition);
   const text = texts.definition;
   const prepared = { directory, branch, path: state.definition, text, definition, rounds, overrides };
   const opened = openedRound(definition, state, resumedGroup?.resume, raised, rounds);
@@ -3367,7 +3391,7 @@ function prepareResume(root, { unit, definition: given, rounds: raised, override
       opening: openingLine(run, reruns),
     };
   }
-  const asked = isAskAgain(definition, kept, state.at, step.role, readdirSync(resolve(root, run)));
+  const asked = isAskAgain(definition, kept, state.at, step.role, names);
   const from = resumePosition({ ...state.at, asked }, state.sessions);
   const round = limitedRound(definition, state.at.item, from.round, rounds);
   return {
@@ -3381,12 +3405,13 @@ function prepareResume(root, { unit, definition: given, rounds: raised, override
 
 /**
  * Runs the definition on an approved unit, one step at a time, or with `--resume` resumes the latest run of the unit
- * that stopped for the human, keeping the run in its directory under `.orchestrator/`, prints a line before and after
- * each step and what the human needs at the end, and returns the exit status. With `follow`, the messages and tool
- * calls of each step are printed between its two lines as it runs and its own lines and the end report stand in
- * frames. With or without it the messages and tool calls are added to the step's followed file. Nothing is written
- * before every refusal has been ruled out, and nothing outside `.orchestrator/`. The run's directory holds a
- * `heartbeat` while the run lasts, and every file of it but the followed files, which are added to, is written whole.
+ * that stopped for the human, or with `--stale` that is stale, keeping the run in its directory under
+ * `.orchestrator/`, prints a line before and after each step and what the human needs at the end, and returns the exit
+ * status. With `follow`, the messages and tool calls of each step are printed between its two lines as it runs and its
+ * own lines and the end report stand in frames. With or without it the messages and tool calls are added to the step's
+ * followed file. Nothing is written before every refusal has been ruled out, and nothing outside `.orchestrator/`. The
+ * run's directory holds a `heartbeat` while the run lasts, and every file of it but the followed files, which are
+ * added to, is written whole.
  *
  * @param {string} root
  * @param {ReturnType<typeof parseOrchestrateArgs>} parsed
@@ -3395,7 +3420,9 @@ function prepareResume(root, { unit, definition: given, rounds: raised, override
 async function orchestrateCommand(root, parsed) {
   try {
     const prepared = parsed.resume ? prepareResume(root, parsed) : prepareRun(root, parsed);
-    return await runPrepared(root, prepared, parsed);
+    // Every step a stale resume starts with is a rerun, which is given these words.
+    const prompt = parsed.stale ? (parsed.prompt ?? STALE_RESUMED) : parsed.prompt;
+    return await runPrepared(root, prepared, { ...parsed, prompt });
   } catch (error) {
     // A message may name a path or hold a value that an agent wrote.
     throw new Error(visibleText(messageOf(error)));
