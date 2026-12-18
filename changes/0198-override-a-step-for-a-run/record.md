@@ -77,5 +77,10 @@ timestamp: 2026-12-18T10:40:54Z
   full. Returned `S1`, `S2`, `P1`, `P2` and `C1`. The findings are in
   `.reviews/0198-override-a-step-for-a-run/review-2026-12-18T113509Z-openai-gpt-6.3-astra.md`. Did not verify the 41
   skipped tests, live harnesses or the exact failure counts of the test commits.
+- 2026-12-18T11:36:30Z [Claude Code, anthropic/claude-sonnet-5-5] as the review-merger, merged the reviews of the unit
+  at `f4bce89f` into one. Returned `S1`, `S2`, `P1`, `P2` and `C1`. Blocking findings: `S1`, `S2`, `C1`. The merged
+  review is `.reviews/0198-override-a-step-for-a-run/merged-2026-12-18T113630Z-anthropic-claude-sonnet-5-5.md`, of the
+  source reviews `review-2026-12-18T113458Z-openai-gpt-6.2-sol.md` and
+  `review-2026-12-18T113509Z-openai-gpt-6.3-astra.md`, and none was left out
 
 ## Amendments
