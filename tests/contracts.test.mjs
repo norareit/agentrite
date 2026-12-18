@@ -830,7 +830,7 @@ contract('C25', 'what the orchestrator adds to a prompt matches what the role fi
   // Delivery of the selected request into the prompt is guarded, by this contract, by the orchestrate end-to-end test
   // that opens with the same words, which names C25.
   assert.match(
-    read('tests/agentrite-orchestrate.test.mjs'),
+    read('tests/agentrite-orchestrate-prompts.test.mjs'),
     /C25 of CONTRACTS\.md: the review-merger is given the request of its findings in its prompt/,
     because('C25', 'the end-to-end test of the delivery names this contract'),
   );

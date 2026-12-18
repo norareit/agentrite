@@ -378,9 +378,9 @@ roles it binds, and which test guards it.
 * **Binds**: the reviewer, the review-merger, every role that says `parallelizable: true`
 * **Guarded by**: `C25` of `tests/contracts.test.mjs`, which pins the requests and the labelled assertion of the
   end-to-end tests, and those tests: "the reviewers whose review is merged and the review-merger are told so in their
-  prompts, no other step" of `tests/agentrite-orchestrate.test.mjs`, which pins that the prompts of the reviewers and
-  the review-merger carry their requests, and the one of `tests/agentrite-orchestrate-group.test.mjs` that opens with
-  `C25 of CONTRACTS.md`, which pins that the prompt of a step of a group carries the request of a group
+  prompts, no other step" of `tests/agentrite-orchestrate-prompts.test.mjs`, which pins that the prompts of the
+  reviewers and the review-merger carry their requests, and the one of `tests/agentrite-orchestrate-group.test.mjs` that
+  opens with `C25 of CONTRACTS.md`, which pins that the prompt of a step of a group carries the request of a group
 
 ## C26 The list of the instruction files
 
