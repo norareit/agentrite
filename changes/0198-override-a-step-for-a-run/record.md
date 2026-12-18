@@ -126,5 +126,9 @@ timestamp: 2026-12-18T10:40:54Z
 - 2026-12-18T11:46:28Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, on the tree of `56f43bf0`,
   `npm test` passed with 3455 tests, 0 failures and 41 skipped, and `npm run check-changes` passed. The tests use fake
   harnesses, and no live harness was run. The status stays `in-progress`
+- 2026-12-18T11:48:09Z [OpenCode, openai/gpt-6.2-sol] as the reviewer, reviewed the unit at `b1bcde4c` for merging as a
+  delta review from `b643a966`. Returned no findings. The review is in
+  `.reviews/0198-override-a-step-for-a-run/review-2026-12-18T114752Z-openai-gpt-6.2-sol.md`. Did not verify live harness
+  behavior or run the checks that need Docker.
 
 ## Amendments
