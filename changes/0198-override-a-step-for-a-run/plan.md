@@ -24,17 +24,20 @@ read, R7.
 
 `parseOrchestrateArgs` reads `--role` into `overrides`, an object from the name of a step to
 `{ harness, model, effort }`, `effort` `null` when the value gives none, read only by `Object.hasOwn`, as `rounds` is.
-Its insertion order is the order the options were given. The value is split as R5 says, by a function `overridesOf`
+Its keys keep the order the options were given, but for names that are whole numbers, which an object lists first, in
+numeric order. The spec chooses no order for the refusals of several options. The value is split as R5 says, by a
+function `overridesOf`
 beside `roundsOf`, each fault a line before the usage.
 
 `prepareRun` makes the refusals of R6 after `checkRounds`, by a function `checkOverrides(definition, path, overrides,
-names)` that, for each override in the order given, refuses a name that no step of the definition holds, then a harness
-that `harnesses` does not name, and then applies the override to the definition with those before it and parses the
-result again with `parseDefinition`, under the definition's path and the project's names, so that every rule of a
-definition holds for it as it is run. The first override whose application makes the definition refused is the one the
-message names, written back as `<name>=<harness>/<model>[,<effort>]`, which is the value as given, followed by the
-fault `parseDefinition` gives, which opens with the path and names the place and what is wrong. `prepareRun` gives
-`Prepared` the overridden definition, the text as read and the overrides.
+names)` that, for each override in the order of `overrides`, refuses a name that no step of the definition holds, then
+a harness that `harnesses` does not name, and then applies all of them to the definition and parses the result with
+`parseDefinition`, under the definition's path and the project's names, so that every rule of a definition holds for it
+as it is run. They are judged together, since one override may undo what another alone would bring, as two steps of a
+group that swap. The only rule they can then break is that of a shared session, whose fault carries the names of the two
+steps, and the message names the last override of those, written back as `<name>=<harness>/<model>[,<effort>]`,
+followed by the fault `parseDefinition` gives, which opens with the path and names the place and what is wrong.
+`prepareRun` gives `Prepared` the overridden definition, the text as read and the overrides.
 
 `state.json` holds `overrides` after `rounds`: `{}` for a run without any. `stateFault` of `agentrite-runs.mjs` takes a
 missing `overrides`, from a run before this unit, and judges one that is there: an object whose keys are of the form of
@@ -42,7 +45,8 @@ a name and whose values each hold `harness` and `model`, strings that are not em
 `null`. `parseRun`, which `agentrite runs` and a resume read a run by, refuses as a fault of the form a name of
 `overrides` that no step of the run's `definition.json` holds, and when it is given the project's names, as a resume
 gives them, refuses a harness of an override that `harnesses` does not name, at `overrides.<name>.harness` of
-`state.json`, so the message names the file, the step and the harness, R8. It returns the definition with the run's
+`state.json`, so the message names the file, the step and the harness, R8. It judges those harnesses before it reads
+`definition.json` against the project, whose fault would name neither. It returns the definition with the run's
 overrides applied, and the overrides, `{}` when missing. So `agentrite runs` gives the step a run is at with what it ran
 on, and a resume plans its steps, continues their sessions and prints its opening line by the overridden steps.
 `prepareResume` refuses `--role` beside `--definition`, before any other refusal of a resume that reads the run, and
@@ -156,7 +160,7 @@ gives `Prepared` the run's overrides, which `runPrepared` writes into the resume
     `claude` and `opencode`, an override that gives the second the harness and the model of the first, the message
     naming the `--role` value as given, the definition's path, `steps[...].parallel.steps[1]` and that the two would
     share one session (R6, R10)
-  - the refusals of R5 by the command, with exit 1 and the usage on standard error, for one value of each kind (R5)
+  - the refusals of R5 by the command, with exit 2 and the usage on standard error, for one value of each kind (R5)
   - a run stopped by the questions of its overridden implementer in round 1, resumed: the rerun runs on the override
     and continues the session of the override's harness and model, the opening line names the override's harness and
     model, and the resume's `state.json` holds the same `overrides`; it stops again, and a resume of that resume runs
@@ -176,7 +180,8 @@ gives `Prepared` the run's overrides, which `runPrepared` writes into the resume
   R10)
 - [x] The test of the keys of `state.json` in `tests/agentrite-orchestrate-resume.test.mjs` lists `overrides` after
   `rounds`. `USAGE_FORM` of `tests/orchestrate-helpers.mjs` and the usage lines of `tests/agentrite-init.test.mjs` and
-  `tests/agentrite-run.test.mjs` hold `[--role <name>=<harness>/<model>[,<effort>]]` after `[--definition <file>]`
+  `tests/agentrite-run.test.mjs` hold `[--role <name>=<harness>/<model>[,<effort>]]` after
+  `[--resume [--prompt <text>]]`
   (R7, R9)
 - [x] A test in `tests/workflows-document.test.mjs` that "With variants" of `WORKFLOWS.md` holds two commands of
   `npx agentrite orchestrate` of one unit that differ in their `--role implementer=` and give no `--definition` (R9)
@@ -191,8 +196,9 @@ gives `Prepared` the run's overrides, which `runPrepared` writes into the resume
   of the first fault, splitting each value as R5 says by `indexOf('=')`, `indexOf('/', at)` and `lastIndexOf(',')`,
   with the name matched against `NAME_PATTERN`, and the fault naming the value and the form
   `<name>=<harness>/<model>[,<effort>]`, or the name given twice; `parseOrchestrateArgs` gives `overrides`.
-  `ORCHESTRATE_FORM` gains `[--role <name>=<harness>/<model>[,<effort>]]` after `[--definition <file>]`, and
-  `orchestrateUsage` a line for it: for this run, the step of that name runs on that harness and model, at that effort
+  `ORCHESTRATE_FORM` gains `[--role <name>=<harness>/<model>[,<effort>]]` after
+  `[--resume [--prompt <text>]]`, and `orchestrateUsage` a line for it: for this run, the step of that name runs on that
+  harness and model, at that effort
   or at none, in the place of its own; once for each step, with a new run, not with `--resume`. Keep every line within
   120 characters (R3, R5, R9)
 - [x] `agentrite.mjs`: `Prepared` gains `overrides`. `checkOverrides(definition, path, overrides, names)` as the
@@ -238,18 +244,17 @@ gives `Prepared` the run's overrides, which `runPrepared` writes into the resume
 
 The fixes of the findings of the merged review of `f4bce89f`.
 
-- [ ] Tests in `tests/agentrite-orchestrate-roles.test.mjs`, which fail without the fixes: two reviewers of a group
-  that swap their harnesses and models both run; of the overrides of a definition refused for a shared session, the
-  message names the one that shares it and not an unrelated one given later; a resume of a run whose override and
-  `definition.json` both name a harness that `harnesses` no longer names is refused naming `state.json` and the step
-  (`S1`, `S2`)
-- [ ] `checkOverrides` judges names and harnesses one override at a time, then the definition with all of them, and
+- [x] Tests in `tests/agentrite-orchestrate-roles.test.mjs`: two reviewers of a group that swap their harnesses and
+  models both run, and a resume of a run whose override and `definition.json` both name a harness that `harnesses` no
+  longer names is refused naming `state.json` and the step, both failing without the fixes (`S1`, `S2`). One that pins
+  that the refusal for a shared session names the override that shares it, and not an unrelated one given later (`S1`)
+- [x] `checkOverrides` judges names and harnesses one override at a time, then the definition with all of them, and
   names the last of the overrides of the two steps that would share a session, which the fault of `parseDefinition`
   carries in its `cause` (`S1`)
-- [ ] `parseRun` judges the harnesses of the overrides before it reads `definition.json` against the project (`S2`)
-- [ ] `namedPlaces` takes the named steps and their paths from one generator, in a commit of its own that changes no
+- [x] `parseRun` judges the harnesses of the overrides before it reads `definition.json` against the project (`S2`)
+- [x] `namedPlaces` takes the named steps and their paths from one generator, in a commit of its own that changes no
   behavior (`C1`)
-- [ ] Correct what this plan says of the order of the refusals, of the exit status of a malformed value and of the
+- [x] Correct what this plan says of the order of the refusals, of the exit status of a malformed value and of the
   place of `--role` in the usage (`P1`, `P2`)
 
 ## Verification

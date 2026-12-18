@@ -84,5 +84,21 @@ timestamp: 2026-12-18T10:40:54Z
   `review-2026-12-18T113509Z-openai-gpt-6.3-astra.md`, and none was left out
 - 2026-12-18T11:37:18Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, accepted `S1`, `S2`, `P1`, `P2`
   and `C1` of the merged review of `f4bce89f`, by the definition of the orchestrator and not by a decision of the human
+- 2026-12-18T11:40:45Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, regression run of `S1`: at
+  `3ea845d8`, without the fix, with `tests/agentrite-orchestrate-roles.test.mjs` as `25c9696c` holds it, the test of two
+  steps of a group that swap their harnesses and models failed
+- 2026-12-18T11:40:45Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, regression run of `S2`: at
+  `3ea845d8`, without the fix, with the same file, the test of a resume whose project no longer has the harness of an
+  override failed, naming `definition.json` alone
+- 2026-12-18T11:40:45Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, regression run of `C1`: none, it
+  asks for a change of structure that changes no behavior, which the tests of the distinct names cover
+- 2026-12-18T11:40:45Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, fixed `S1`, `S2` and `C1`, and
+  corrected `plan.md` for `P1` and `P2`. The overrides of a run are now judged against the definition together, so two
+  steps of a group may swap. The commit of `C1`, `c48c9d00`, went in with that test of the swap failing now and then: it
+  answered the two steps by the order they started in, which `25c9696c` corrects, after which the file passed 15 times
+  in a row
+- 2026-12-18T11:40:46Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, on the tree of `25c9696c`,
+  `npm test` passed 3454 tests with none failing and 41 skipped, and `npm run check-changes` passed. No live harness was
+  run. The status stays `in-progress`
 
 ## Amendments
