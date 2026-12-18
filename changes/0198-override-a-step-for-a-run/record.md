@@ -115,5 +115,16 @@ timestamp: 2026-12-18T10:40:54Z
   none was left out
 - 2026-12-18T11:43:29Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, accepted `S3`, `C2` and `P1` of
   the merged review of `b643a966`, by the definition of the orchestrator and not by a decision of the human
+- 2026-12-18T11:46:28Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, regression run of `S3`: at
+  `ff11a696`, without the fix, `tests/agentrite-orchestrate-roles.test.mjs` failed in its test of a refusal for a shared
+  session never naming an override that leaves its harness and model, which saw `first=claude/opus,high` named
+- 2026-12-18T11:46:28Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, regression run of `C2`: none, it
+  asks for work not to be done twice, which changes nothing a run prints, writes or refuses
+- 2026-12-18T11:46:28Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, fixed `S3` in `7f4f83ae`, a shared
+  session now being attributed only to an override that changes the harness or model of a colliding step; `C2` in
+  `56f43bf0`, a definition without overrides not being judged again; and `P1` by correcting the wording in `plan.md`
+- 2026-12-18T11:46:28Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, on the tree of `56f43bf0`,
+  `npm test` passed with 3455 tests, 0 failures and 41 skipped, and `npm run check-changes` passed. The tests use fake
+  harnesses, and no live harness was run. The status stays `in-progress`
 
 ## Amendments
