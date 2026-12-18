@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: approved
+status: in-progress
 timestamp: 2026-12-18T15:48:52Z
 ---
 
@@ -47,5 +47,7 @@ timestamp: 2026-12-18T15:48:52Z
   a group a stale run was at are worked out from the step it was at, since a stale run holds no `group`. A run of 9.0.0
   can be at an ask again in a group and hold no `steps`, and its numbers are read from the names of its files. The
   status stays `approved`
+- 2026-12-18T23:54:36Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, began the work. The status is
+  `in-progress`
 
 ## Amendments
