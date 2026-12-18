@@ -405,14 +405,24 @@ function* namedPlaces(items) {
 }
 
 /**
- * The names of the steps of a definition, those of its repeats and groups among them, in the order of the text.
+ * The steps of a definition, those of its repeats and groups among them, in the order of the text.
+ *
+ * @param {Definition} definition
+ * @returns {Step[]}
+ */
+export function stepsOf({ steps }) {
+  const members = steps.flatMap((item) => ('repeat' in item ? item.repeat.steps : [item]));
+  return [...placedSteps(members, 'steps')].map(([step]) => step);
+}
+
+/**
+ * The names of the steps of a definition, in the order of the text.
  *
  * @param {Definition} definition
  * @returns {string[]}
  */
-export function stepNamesOf({ steps }) {
-  const members = steps.flatMap((item) => ('repeat' in item ? item.repeat.steps : [item]));
-  return [...placedSteps(members, 'steps')].flatMap(([{ name }]) => (name === undefined ? [] : [name]));
+export function stepNamesOf(definition) {
+  return stepsOf(definition).flatMap(({ name }) => (name === undefined ? [] : [name]));
 }
 
 /**

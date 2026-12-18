@@ -93,6 +93,7 @@ import {
   REVIEW_MERGER,
   SharedSessionFault,
   stepNamesOf,
+  stepsOf,
 } from './agentrite-definition.mjs';
 import { HARNESS_NAMES, HARNESSES, harnessNamed, plannedFiles, wrapperDirectories } from './agentrite-harness.mjs';
 import { parseWrapArgs, WRAP_FORM } from './agentrite-wrap-command.mjs';
@@ -3089,7 +3090,8 @@ function checkOverrides(definition, path, overrides, names) {
 /**
  * Throws, naming the `--role` that brought the fault, when the definition with the overrides is one the command
  * refuses. The overrides are judged together, since one may undo what another alone would bring. Of the rules of a
- * definition, only that of a shared session can be broken by a harness and a model that are each taken.
+ * definition, only that of a shared session can be broken by a harness and a model that are each taken, and only an
+ * override that changes one of the two can have broken it.
  *
  * @param {import('./agentrite-definition.mjs').Definition} definition
  * @param {string} path
@@ -3102,8 +3104,13 @@ function checkOverriddenDefinition(definition, path, overrides, names) {
   } catch (error) {
     const fault = /** @type {Error} */ (error).cause;
     if (!(fault instanceof SharedSessionFault)) throw error;
+    const colliding = stepsOf(definition).filter(({ name }) => name !== undefined && fault.names.includes(name));
+    const changes = (/** @type {[string, import('./agentrite-definition.mjs').Override]} */ [given, override]) =>
+      colliding.some(
+        (step) => step.name === given && (step.harness !== override.harness || step.model !== override.model),
+      );
     const [name, { harness, model, effort }] = /** @type {[string, import('./agentrite-definition.mjs').Override]} */ (
-      Object.entries(overrides).findLast(([given]) => fault.names.includes(given))
+      Object.entries(overrides).findLast(changes)
     );
     const value = `${name}=${harness}/${model}${effort === null ? '' : `,${effort}`}`;
     throw new Error(`--role ${value} makes the definition one the command refuses: ${messageOf(error)}`);
