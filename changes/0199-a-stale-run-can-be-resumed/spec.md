@@ -18,8 +18,9 @@ one that still runs elsewhere. On 2026-12-15 it happened: the developer's machin
 of unit 0002 of agentrite-variants, at its implementer in round 7 of 7, hours into the run, and the run could only be
 finished by hand.
 
-`state.json` of a stale run holds what a resume needs. The command writes it whole when each step starts, with the
-step the run is at, the steps of a group that run, and the sessions of the steps that ended.
+`state.json` of a stale run holds the step to rerun. The command writes it whole when each step starts and ends, with
+the step the run is at and the sessions of the steps that ended. The commit a group started on, by which a resume
+decides which outcomes of the group it keeps, is written only at the end of a run, so a stale run holds none.
 
 ## Requirements
 
@@ -30,11 +31,9 @@ step the run is at, the steps of a group that run, and the sessions of the steps
   the rerun continues the session the stale run's `state.json` holds for the step's role, harness and model, and starts
   a new one when it holds none. A stale run that was at an ask again is resumed at the step that was asked. The rerun
   is judged as any step, and the run goes on from it by the definition
-- R3: A stale run that was at a group is resumed at the group. It reruns each step of the group that had not ended
-  when the stale run last wrote its `state.json`, and keeps the outcomes of the others, as a resume of a run that
-  stopped at a group keeps outcomes. It reruns every step of the group under the conditions a resume does: when the
-  commit checked out has another tree than the commit the group started on in any file outside the unit's directory
-  under `changes/`, and when that commit is not known
+- R3: A stale run that was at a group is resumed at the group, and reruns every step of it, each as a first run of
+  the group runs it, at the same time, with the number it had. It keeps no outcome of the group, also of a step that
+  had ended, and the opening line names every step of the group
 - R4: The prompt of each step it reruns is built as that of a resume's rerun, with the words of `--prompt` when given.
   Without `--prompt`, two sentences stand in their place, on one line: "The human resumed the run of AgentRite's
   orchestrator after the run ended at this step without an end of its own. What the step did until then may stand in the
@@ -61,7 +60,8 @@ step the run is at, the steps of a group that run, and the sessions of the steps
   `--resume --stale` resumes it, once the human has made sure that neither the command of that run nor the harness of a
   step of it still runs. For a stale run that was at no step it says what the refusal of R8 for such a run says
 - R11: Tests cover each case of R1 to R10: a stale run at a step outside a repeat, in a round of a repeat and at an ask
-  again, with the session continued and with none held; a stale run at a group of which one step had ended; the prompt
+  again, with the session continued and with none held; a stale run at a group of which one step had ended and of which
+  all had, every step rerun; the prompt
   with and without `--prompt`; `--rounds` with it; the new run's directory and its `resumes`, with the stale run's
   directory unchanged; a run made with `--resume --stale` resumed after a stop, and after turning stale; and each
   refusal of R8 to R10
@@ -98,6 +98,11 @@ step the run is at, the steps of a group that run, and the sessions of the steps
   next step starts. A step that had ended when the run died has its session and its outcome in the run, and its rerun
   continues that session and gives its outcome again. That costs a turn, in a window of at most a few seconds between
   two steps, and keeps one rule. See BTR1
+- **A stale run at a group reruns the whole group.** The human decided so on the spec review. A step of the group
+  that had ended is rerun with the others, which costs its turn again, for a reviewer a review, and only when a run
+  dies during a group. Keeping its outcome would need what a stale run does not hold, the commit the group started
+  on, and rules for an outcome that stops the run or awaits an ask again, which a kept outcome would pass over.
+  Rejected for that, and left as BTR5
 - **The rerun continues the session the run holds.** The command writes a step's session into `state.json` when the
   step ends. A step that died while it continued a session of its role, harness and model has that session in the
   run, and its rerun continues it. Whether the session then holds the turn that was cut off is the harness's, and was
@@ -151,3 +156,8 @@ step the run is at, the steps of a group that run, and the sessions of the steps
 4. **An end written into the stale run.** The resume would mark the stale run as taken over, so that it is no longer
    listed as `stale`. It costs a state of a new kind for every reader of `.orchestrator/`, and a record written for a
    run the command did not make. Without it the listing shows the stale run below the run that resumed it
+5. **Keeping the outcomes of a group's steps that had ended.** A run would write the commit a group starts on when the
+   group starts, and a resume of a stale run would keep the outcome of each step of the group that had ended on an
+   unchanged tree, stopping again for a kept outcome that stops a run. It costs a write of `state.json` at the start
+   of a group, rules for a kept stop, for a step that awaits an ask again and for a group whose steps had all ended,
+   and their tests. Without it a review that had ended when the run died is made again

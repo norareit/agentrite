@@ -27,5 +27,10 @@ timestamp: 2026-12-18T15:48:52Z
   step no longer assume a stopped run before it (F7), and the context says that a run that died before a step set the
   status leaves the unit `approved` (F8). F1 to F3, on a stale run at a group, wait for the human's decision. The spec
   is 2535 words, from 2411
+- 2026-12-18T23:24:21Z [Claude Code, anthropic/claude-fable-5-2] as the specifier, revised `spec.md` on the human's
+  decisions. For F1 to F3 of the spec review, a stale run at a group reruns every step of the group and keeps no
+  outcome, in R3, R11 and a decision, with the context corrected on what a stale run holds of a group, and keeping the
+  outcomes of steps that had ended left out as BTR5. The human declined BTR1 to BTR4 and BTR5, and confirmed the rule of
+  60 seconds. The spec is 2744 words, from 2535
 
 ## Amendments
