@@ -573,7 +573,8 @@ list. Each says what a new harness takes there.
 * **The tests**. Those of the sandbox that hold a case for each harness go over `HARNESSES`, and a harness added to
   the list has their cases without an edit: `tests/agentrite-sandbox.test.mjs` for the helper,
   `tests/sandbox-harness-names.test.mjs` for the files that name no harness, `tests/harness-versions.test.mjs`,
-  `tests/sandbox-wrapper-versions.test.mjs` with `tests/wrapper-fixture.mjs` and
+  `tests/sandbox-wrapper-versions-harnesses.test.mjs` and
+  `tests/sandbox-wrapper-versions-harnesses-refused.test.mjs` with `tests/wrapper-fixture.mjs` and
   `tests/sandbox-project-dockerfile-labels.test.mjs` for the versions, `tests/dockerfile-log-directories.test.mjs` and
   `tests/entrypoint-home-owner.test.mjs` for the log directories, and `tests/compose-allowlist.test.mjs` for the
   allowlist. A harness gets cases of its own in:
