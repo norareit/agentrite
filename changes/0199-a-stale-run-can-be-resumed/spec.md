@@ -7,7 +7,8 @@ kill of the command's own process, holds no end in its `state.json` and is liste
 over 60 seconds old. Nothing takes such a run further:
 
 * `--resume` takes only a run that ended with the status 3, and refuses a stale one
-* A new run refuses the unit, whose status is `in-progress` by then
+* A new run refuses the unit once a step of the run set its status to `in-progress`. A run that died before that
+  leaves the unit `approved`, and a new run takes it
 * The human starts each remaining step by hand with `agentrite run`, keeping track of the rounds and the sessions the
   run held. Those steps are in no run of the orchestrator, so whatever reads the runs, as a measure of the time a unit
   took, misses them
@@ -36,7 +37,7 @@ step the run is at, the steps of a group that run, and the sessions of the steps
   under `changes/`, and when that commit is not known
 - R4: The prompt of each step it reruns is built as that of a resume's rerun, with the words of `--prompt` when given.
   Without `--prompt`, two sentences stand in their place, on one line: "The human resumed the run of AgentRite's
-  orchestrator after it ended while this step ran, before the step ended. What the step did until then may stand in the
+  orchestrator after the run ended at this step without an end of its own. What the step did until then may stand in the
   tree."
 - R5: `--rounds` is taken with `--resume --stale` as with `--resume`, and raises the limit of a repeat for the resume
   and every later one. The step the stale run was at is rerun with it as without it
@@ -54,10 +55,11 @@ step the run is at, the steps of a group that run, and the sessions of the steps
     - the run has ended. It names the run and what `agentrite runs` gives for it, and for a run that ended with 3 says
       that `--resume` without `--stale` resumes it
     - the run is stale and was at no step yet. It names the run, and says that once its directory is removed the run
-      before it is the latest of the unit and variant
+      before it, when there is one, is the latest of the unit and variant
 - R9: `--stale` without `--resume` is refused with the usage and exits 2, as `--prompt` without `--resume` is
-- R10: The refusal of `--resume` without `--stale` for a stale run also says that `--resume --stale` resumes it, once
-  the human has made sure that neither the command of that run nor the harness of a step of it still runs
+- R10: The refusal of `--resume` without `--stale` for a stale run that was at a step also says that
+  `--resume --stale` resumes it, once the human has made sure that neither the command of that run nor the harness of a
+  step of it still runs. For a stale run that was at no step it says what the refusal of R8 for such a run says
 - R11: Tests cover each case of R1 to R10: a stale run at a step outside a repeat, in a round of a repeat and at an ask
   again, with the session continued and with none held; a stale run at a group of which one step had ended; the prompt
   with and without `--prompt`; `--rounds` with it; the new run's directory and its `resumes`, with the stale run's
@@ -96,18 +98,21 @@ step the run is at, the steps of a group that run, and the sessions of the steps
   next step starts. A step that had ended when the run died has its session and its outcome in the run, and its rerun
   continues that session and gives its outcome again. That costs a turn, in a window of at most a few seconds between
   two steps, and keeps one rule. See BTR1
-- **The step that died starts from the session before it.** The command learns a step's session when the step ends,
-  so the session of the step that died is in no file of the run. The rerun continues the session of the last step of
-  its role, harness and model that ended, which holds the earlier rounds, or starts a new one. What the step did
-  before the run died is not in that session, and may stand in the tree, committed or not, and in `record.md`. The
-  sentences of R4 tell the step so, and with `--prompt` the human does
+- **The rerun continues the session the run holds.** The command writes a step's session into `state.json` when the
+  step ends. A step that died while it continued a session of its role, harness and model has that session in the
+  run, and its rerun continues it. Whether the session then holds the turn that was cut off is the harness's, and was
+  not checked for any harness. A step that died as the first of its role, harness and model has no session in the
+  run, and its rerun starts a new one. Either way, what the step did may stand in the tree, committed or not, and in
+  `record.md`. The sentences of R4 tell the step so, and with `--prompt` the human does
 - **A harness that cannot continue the session is a limitation.** When the harness refuses or fails on the session the
   run holds, the rerun ends as a failure of its harness, the run stops with 3, and a `--resume` meets the same
   session. This unit gives no way to start the rerun in a new session
 - **A stale run at no step is refused.** Between making its directory and starting its first step a run does nothing
   for well under a second. A stale run that is no resume has then done nothing, and one that is a resume has done
-  nothing since the run it resumes. Removing its directory leaves that run as the latest, which `--resume` takes, and
-  the refusal says so. Rejected: working out where such a run was to start, for a window this small
+  nothing since the run it resumes. Removing its directory leaves the run before it as the latest, to be resumed as
+  its own state allows, with `--resume` after a stop with 3, and the refusal says so. With no run before it, a new
+  run takes a unit that is `approved`, and a unit that is `in-progress` is taken over by hand, as before this unit.
+  Rejected: working out where such a run was to start, for a window this small
 - **A run whose record does not match is refused, as a resume refuses it.** The command writes the record after
   `state.json`, so a machine that goes down between the two writes leaves a run that no resume takes. The human then
   takes over by hand, as before this unit. The record is what lets the command trust `state.json`, which an agent in
@@ -123,7 +128,7 @@ step the run is at, the steps of a group that run, and the sessions of the steps
 - Telling whether the command or a harness of a stale run still runs, or ending one that does
 - Writing an end into a stale run, or changing how `agentrite runs` lists it
 - Resuming a stale run other than the latest of its unit and variant, or from another branch or machine
-- Recovering the session or the unfinished turn of the step that died
+- Recovering the unfinished turn of the step that died, or its session when the run holds none
 - Starting the rerun in a new session when the run holds one
 - Resuming a stale run by itself, without the human's command
 - Changing `CHANGELOG.md`, which is written when a release is made
