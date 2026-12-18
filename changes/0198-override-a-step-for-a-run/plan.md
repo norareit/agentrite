@@ -229,6 +229,8 @@ gives `Prepared` the run's overrides, which `runPrepared` writes into the resume
 - [x] `WORKFLOWS.md`, "With variants": step 2 shows the two variants started on the definition of the project with a
   `--role implementer=` each, of two harnesses and models, in the place of or beside the commands without one, and says
   that one definition serves both. The combination at the end of the document is left as it is (R9)
+- [x] Found during the work: `PARSED` of `tests/agentrite-orchestrate-output.test.mjs` holds `overrides: {}`, and the
+  test of "With variants" joins the lines of a command that a `\` continues
 - [x] Run `npm test` and fix what fails; run `npx agentrite wrap` on the Markdown files changed
 - [x] Commit point: the code and documents of part 2
 

@@ -55,5 +55,19 @@ timestamp: 2026-12-18T10:40:54Z
   `approved`
 - 2026-12-18T11:22:31Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, began the work. The status is
   `in-progress`
+- 2026-12-18T11:32:46Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, built both parts of `plan.md`,
+  with `--role` as the spec gives it. Added to the plan the change of `PARSED` in
+  `tests/agentrite-orchestrate-output.test.mjs` and the joining of continued lines in the test of "With variants", both
+  committed with the code, as were corrections of errors in `tests/agentrite-orchestrate-roles.test.mjs` itself: how a
+  call gives its model, a bad name that opened with `-`, and where the end report names a step's harness
+- 2026-12-18T11:32:46Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, ran the suite on the commits of
+  tests: at `f8fec649` 13 tests failed, those of step names and of the default definition. At `6518bdbc` 32 failed: the
+  new and changed tests of `--role`, and with them the whole of `tests/agentrite-definition.test.mjs`, which imports
+  functions not yet written, the tests that read the changed usage, and the test that runs the tests of `init` and
+  `refresh` again
+- 2026-12-18T11:32:46Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, on the tree of `8207bfab`,
+  `npm test` passed 3451 tests with none failing and 41 skipped, and `npm run check-changes` passed. The skipped tests,
+  those that need Docker among them, did not run here. No live harness was run with `--role`: the tests use fakes of
+  `claude` and `opencode`. The status stays `in-progress`
 
 ## Amendments
