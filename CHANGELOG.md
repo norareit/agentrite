@@ -5,6 +5,38 @@ The numbers in parentheses are change units. Each is a directory under `changes/
 holds the reasoning and is not in the package. The changelog begins at 2.3.0, and first shipped in the release after
 it.
 
+## 9.7.0
+
+### What changed
+
+* `npx agentrite orchestrate` takes `--role <name>=<harness>/<model>[,<effort>]` with a new run, once for each step.
+  The step of that name runs on that harness, model and effort for that run alone, in every round when it stands in a
+  repeat. With no effort given, it runs at no effort, not at the step's own. Its `prompt`, `stopWhen` and
+  `timeoutMinutes` stay as the definition gives them, and so does every other step. The definition is not altered. The
+  run's `state.json` keeps the overrides as `overrides`, and a resume runs with them. `--role` with `--resume` is
+  refused. The command refuses, before anything runs, a name that is no step's, also when it is a repeat's, a harness
+  that `harnesses` in `agentrite.json` does not name, and overrides that break a rule of the definition, as two steps of
+  a group on one role, harness and model. So one definition serves variants that differ only in the model of one step,
+  as "With variants" of `WORKFLOWS.md` now shows (0198)
+* A step of a definition may hold `name`, of the form a repeat's `name` takes. Names are optional, and only a named
+  step can be given to `--role`. The names of a definition's steps and repeats must all differ. The steps of the kit's
+  default definition are named `planner`, `implementer` and `reviewer` (0198)
+* Not in the package: 0196, which splits the five slowest test files of the kit's suite, and in the package changes
+  only the names of test files in two comments of `container/sandbox.sh` and in `CONTRACTS.md`, and 0197, which raises
+  the CPU limit of the kit's own sandbox from 6 to 15
+
+### Worth knowing when you update
+
+* A project's own definition, the one `agentrite.json` names, has no step names until the project adds them, so
+  `--role` refuses every name for it and lists no step it can take. A project that runs the kit's default can use
+  `--role planner=...`, `--role implementer=...` and `--role reviewer=...` at once
+* A run started before the update resumes as before: a `state.json` without `overrides` is read as a run with none,
+  and `npx agentrite runs` lists runs with and without it. A program that reads `state.json` of a new run finds the new
+  key `overrides`, and one that reads `definition.json` of a run of the default finds `name` on its steps
+* What a live harness does with an effort given to `--role` that it does not know is the harness's own. The kit passes
+  it on as it does the `effort` of a definition. No live harness was run with `--role`: its tests use stand-ins for
+  `claude` and `opencode`
+
 ## 9.6.0
 
 ### What changed
