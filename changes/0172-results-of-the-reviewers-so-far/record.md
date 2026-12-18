@@ -195,5 +195,18 @@ reviewers would rank the same under both specifiers.
   not synced yet. On the human's decision Fable is taken out for the usage of the Claude plan it took, which its five
   blocking findings found alone do not outweigh: set I reviews with Sol and Astra on OpenCode alone, in the six projects
   with a definition of their own, from `8d3f39c7` in this repository
+- 2026-12-18T12:56:47Z [Claude Code, anthropic/claude-opus-5-5] as the implementer, logged the first results of set I,
+  Sol and Astra on OpenCode: 8 units, 21 rounds and 20 accepted blocking findings, agentrite 0192, 0193, 0196 and 0198,
+  agentrite-variants 0003, 0004 and 0005, and kurk-club 0007, three of which had no blocking finding. Sol found 16
+  (80%), 7 of them alone, for $6.07, $0.38 per blocking finding; Astra 13 (65%), 4 alone, for $24.33, $1.87. Sol is
+  first under every weight and in 89% of the resamples, with the 90% interval of Astra's share from 43% to 79%, so the
+  order is not settled on 20 findings. Together with sets G and H, where Astra found as many as Sol or more, Astra still
+  finds more over all units, at three to five times the cost per blocking finding. A test that failed before the fix
+  proves 11 of the 20: Sol 9 of 16, Astra 6 of 13, more than in set H, since the implementers now log their regression
+  runs in the form of unit 0185. The conditions: Opus 5.5 planned every unit and Sonnet 5.5 implemented the work the
+  rounds reviewed; Opus 5.5 specified five, Fable 5.2 specified agentrite 0198 and agentrite-variants 0005, and Astra
+  specified agentrite 0192, which had no blocking finding. Sol is ahead in both the units Opus specified, 10 to 9 of 13,
+  and those Fable specified, 6 to 4 of 7. Astra's work as the implementer of 0192 and Haiku's in kurk-club 0007 came
+  after the last merged review or cost nothing
 
 ## Amendments
