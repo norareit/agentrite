@@ -309,6 +309,38 @@ test('--role is refused when the definition with the overrides is one the comman
   assert.ok(!existsSync(join(base, '.orchestrator')));
 });
 
+// R6: the definition is judged with every override in place.
+
+test('two steps of a group that swap their harnesses and models run', (testContext) => {
+  const done = [['claude', {}], ['claude', {}], ['claude', {}]];
+  const context = answered(testContext, done, { [DEFINITION_FILE]: GROUP_DEFINITION });
+  context.answer(1, opencodePrinted(responseOf(DONE)));
+  context.answer(2, claudePrinted(responseOf(DONE)));
+
+  const roles = ['--role', 'first=opencode/gpt', '--role', 'second=claude/opus'];
+  const result = orchestrate(context, '--definition', DEFINITION_FILE, ...roles);
+
+  assert.equal(result.status, 0, `${result.stdout}${result.stderr}`);
+  assert.deepEqual(stateOf(context, runOf(0)).steps.map(stepKeysOf).slice(0, 2), [
+    ['reviewer', 'opencode', 'gpt', null],
+    ['reviewer', 'claude', 'opus', null],
+  ]);
+});
+
+test('a refusal for a shared session names the override that shares it, not one given after it', (testContext) => {
+  const { agentrite, calls, write } = project(testContext);
+  const definition = groupDefinition([{ name: 'first' }, { name: 'second' }]);
+  definition.steps[1] = { ...MERGER_STEP, name: 'merger' };
+  write(DEFINITION_FILE, JSON.stringify(definition));
+  const roles = ['--role', 'second=claude/opus', '--role', 'merger=claude/haiku'];
+
+  const result = agentrite('orchestrate', '0029', '--definition', DEFINITION_FILE, ...roles);
+
+  assert.equal(result.status, 1, result.stdout);
+  assert.ok(result.stderr.startsWith('agentrite: --role second=claude/opus makes the definition'), result.stderr);
+  assert.equal(calls().length, 0);
+});
+
 // R7, R8
 
 test('a resume, and a resume of it, run the overridden steps and hold the overrides', (testContext) => {
@@ -353,5 +385,19 @@ test('a resume refuses an override whose harness agentrite.json does not name', 
     (context) => writeRun(context, 0, { state: { overrides } }),
     [],
     /state\.json: overrides\.implementer\.harness is "junie"\. It must hold a harness that harnesses/,
+  );
+});
+
+test('a resume names state.json and the step of an override whose harness the project no longer has', (testContext) => {
+  const overrides = { reviewer: { harness: 'opencode', model: 'm', effort: null } };
+  resumeRefused(
+    testContext,
+    (context) => {
+      writeRun(context, 0, { state: { overrides } });
+      const settings = JSON.parse(context.read('agentrite.json'));
+      context.write('agentrite.json', JSON.stringify({ ...settings, harnesses: ['claude'] }));
+    },
+    [],
+    /state\.json: overrides\.reviewer\.harness is "opencode"\. It must hold a harness that harnesses/,
   );
 });
