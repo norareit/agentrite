@@ -234,6 +234,24 @@ gives `Prepared` the run's overrides, which `runPrepared` writes into the resume
 - [x] Run `npm test` and fix what fails; run `npx agentrite wrap` on the Markdown files changed
 - [x] Commit point: the code and documents of part 2
 
+### Review fixes
+
+The fixes of the findings of the merged review of `f4bce89f`.
+
+- [ ] Tests in `tests/agentrite-orchestrate-roles.test.mjs`, which fail without the fixes: two reviewers of a group
+  that swap their harnesses and models both run; of the overrides of a definition refused for a shared session, the
+  message names the one that shares it and not an unrelated one given later; a resume of a run whose override and
+  `definition.json` both name a harness that `harnesses` no longer names is refused naming `state.json` and the step
+  (`S1`, `S2`)
+- [ ] `checkOverrides` judges names and harnesses one override at a time, then the definition with all of them, and
+  names the last of the overrides of the two steps that would share a session, which the fault of `parseDefinition`
+  carries in its `cause` (`S1`)
+- [ ] `parseRun` judges the harnesses of the overrides before it reads `definition.json` against the project (`S2`)
+- [ ] `namedPlaces` takes the named steps and their paths from one generator, in a commit of its own that changes no
+  behavior (`C1`)
+- [ ] Correct what this plan says of the order of the refusals, of the exit status of a malformed value and of the
+  place of `--role` in the usage (`P1`, `P2`)
+
 ## Verification
 
 - [x] `npm test` passes at each commit point of code, and at each commit of tests only the tests it adds or changes
