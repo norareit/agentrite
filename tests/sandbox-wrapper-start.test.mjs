@@ -99,7 +99,7 @@ for (const options of [['--in-place'], ['--rebuild', '--in-place']]) {
 }
 
 // What is mounted at /work. The wrapper has no default: a run names a unit, whose branch it clones, or says
-// --in-place or --workdir. The unit run is in tests/sandbox-unit-run.test.mjs.
+// --in-place or --workdir. The unit run is in tests/sandbox-unit-run-clone.test.mjs.
 for (const [what, args] of [
   ['the project root alone', () => []],
   ['--rebuild alone', () => ['--rebuild']],

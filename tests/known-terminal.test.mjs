@@ -97,8 +97,8 @@ test('the script exits with the status of the command', (testContext) => {
 });
 
 // The entrypoint runs the first command through the script, and `--connect` runs its command through it too, which
-// a test of tests/sandbox-unit-run.test.mjs holds. Both name it by the path it has in the image, which is where the
-// Dockerfile has to put it.
+// a test of tests/sandbox-unit-run-connect.test.mjs holds. Both name it by the path it has in the image, which is
+// where the Dockerfile has to put it.
 test('the image holds the script at the path the entrypoint runs the command through', () => {
   const path = commandWrapperPath(entrypoint);
   assert.match(dockerfile, new RegExp(`^COPY \\$\\{KIT_CONTAINER\\}/known-terminal\\.sh ${path}$`, 'm'));
