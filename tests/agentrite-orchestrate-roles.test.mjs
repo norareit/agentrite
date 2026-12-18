@@ -312,10 +312,15 @@ test('--role is refused when the definition with the overrides is one the comman
 // R6: the definition is judged with every override in place.
 
 test('two steps of a group that swap their harnesses and models run', (testContext) => {
-  const done = [['claude', {}], ['claude', {}], ['claude', {}]];
-  const context = answered(testContext, done, { [DEFINITION_FILE]: GROUP_DEFINITION });
-  context.answer(1, opencodePrinted(responseOf(DONE)));
-  context.answer(2, claudePrinted(responseOf(DONE)));
+  // The steps of a group start in no fixed order, so each prompt names the answer of its step.
+  const definition = groupDefinition([
+    { name: 'first', prompt: 'slot=one' },
+    { name: 'second', prompt: 'slot=two' },
+  ]);
+  const context = answered(testContext, [], { [DEFINITION_FILE]: JSON.stringify(definition) });
+  context.answer('one', opencodePrinted(responseOf(DONE)));
+  context.answer('two', claudePrinted(responseOf(DONE)));
+  context.answer(3, claudePrinted(responseOf(DONE)));
 
   const roles = ['--role', 'first=opencode/gpt', '--role', 'second=claude/opus'];
   const result = orchestrate(context, '--definition', DEFINITION_FILE, ...roles);
