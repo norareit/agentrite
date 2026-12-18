@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: approved
+status: in-progress
 timestamp: 2026-12-18T10:40:54Z
 ---
 
@@ -53,5 +53,7 @@ timestamp: 2026-12-18T10:40:54Z
   a copy of the definition that every step after the refusals runs on, with `overrides` in `state.json` that `parseRun`
   applies for `agentrite runs` and a resume. Each part has its tests committed before its code. The status stays
   `approved`
+- 2026-12-18T11:22:31Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, began the work. The status is
+  `in-progress`
 
 ## Amendments
