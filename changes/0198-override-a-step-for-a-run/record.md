@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: draft
+status: approved
 timestamp: 2026-12-18T10:40:54Z
 ---
 
@@ -47,5 +47,6 @@ timestamp: 2026-12-18T10:40:54Z
   `acafe881` on the human's request: the decision on an effort given to `--role` said that `agentrite run` refuses an
   effort its harness cannot take, which it does not. It now says that the kit knows the levels of no harness and gives
   the level to the harness as written. No requirement changed. The status stays `draft`
+- 2026-12-18T11:18:21Z [human] approved the spec. The status is `approved`
 
 ## Amendments
