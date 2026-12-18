@@ -69,5 +69,9 @@ timestamp: 2026-12-18T10:40:54Z
   `npm test` passed 3451 tests with none failing and 41 skipped, and `npm run check-changes` passed. The skipped tests,
   those that need Docker among them, did not run here. No live harness was run with `--role`: the tests use fakes of
   `claude` and `opencode`. The status stays `in-progress`
+- 2026-12-18T11:35:23Z [OpenCode, openai/gpt-6.2-sol] as the reviewer, reviewed the unit at `f4bce89f` for merging as a
+  full review. Returned `S1`, `P1` and `C1`. The findings are in
+  `.reviews/0198-override-a-step-for-a-run/review-2026-12-18T113458Z-openai-gpt-6.2-sol.md`. Did not verify live harness
+  behavior or run the checks that need Docker.
 
 ## Amendments
