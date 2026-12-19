@@ -106,5 +106,19 @@ timestamp: 2026-12-18T15:48:52Z
   `.reviews/0199-a-stale-run-can-be-resumed/merged-2026-12-19T001310Z-anthropic-claude-sonnet-5-5.md`, of the source
   reviews `review-2026-12-19T001223Z-openai-gpt-6.2-sol.md` and `review-2026-12-19T001224Z-openai-gpt-6.3-astra.md`, and
   none was left out
+- 2026-12-19T00:14:34Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, `S1` of the merged review of
+  `ff6e4f25` is accepted by the definition of the orchestrator, which accepts findings the implementer agrees with from
+  round 2, and is settled in `8bf7de09`: the step asked again must have no outcome, and the first number of the group is
+  at least the count of items before it. `plan.md` holds the changed count
+- 2026-12-19T00:14:34Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, regression run of `S1`: at
+  `33311443`, without the fix, `tests/agentrite-stale-run.test.mjs` failed in 2 tests
+- 2026-12-19T00:14:34Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, limit of the fix of `S1`, for the
+  human, in the place of the one logged for the first round, which was too wide, since the definition and the files do
+  settle the case of a group with one item before it and one number before its own: a stale run of 9.0.0, which holds no
+  `steps`, at an ask again in a group of which another step failed with no outcome, can still be resumed under wrong
+  numbers when more numbers come before the group than the definition has items before it, as after an earlier group or
+  in a later round, and the number before the group's holds a step of the role of its first, or nothing. Called with
+  such names, `staleGroupNumbers` gave 1, 2 and 3 where one history of them has 2, 3 and 4. Left as it is, which I
+  recommend, rather than refusing such a run, which would be a change to what the spec promises
 
 ## Amendments
