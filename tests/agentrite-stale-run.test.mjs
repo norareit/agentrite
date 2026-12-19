@@ -107,7 +107,7 @@ test('the numbers of a group of a run that holds no steps are read from the name
     ['one of them asked', 8, files([4, 6, 8], [4, 5, 6, 7, 8])],
     ['both asked', 9, files([4, 5, 6, 9], [4, 5, 6, 7, 8, 9])],
   ]) {
-    const given = { at: { number, place: 2, asked: true } };
+    const given = { at: { number, item: 1, place: 2, asked: true } };
     assert.deepEqual(staleGroupNumbers(given, GROUP, names), [4, 5, 6], name);
   }
 });
@@ -117,8 +117,8 @@ test('a step of a group that failed with no outcome, and was not asked again, do
     ['the first failed, the group at the start of the run', 4, files([0, 1, 2, 4], [0, 1, 2, 3, 4])],
     ['the second failed, after a step with an outcome', 8, files([4, 5, 6, 8], [3, 4, 5, 6, 7, 8])],
   ]) {
-    const given = { at: { number, place: 2, asked: true } };
     const first = name.startsWith('the first') ? 0 : 4;
+    const given = { at: { number, item: first === 0 ? 0 : 1, place: 2, asked: true } };
     assert.deepEqual(staleGroupNumbers(given, GROUP, names), [first, first + 1, first + 2], name);
   }
 });
@@ -126,5 +126,17 @@ test('a step of a group that failed with no outcome, and was not asked again, do
 test('a step before the group of another role is not counted among its steps', () => {
   const names = ['00-planner.followed.jsonl', '00-planner.outcome.json', ...files([1, 2, 3, 4], [1, 2, 3, 4])];
 
-  assert.deepEqual(staleGroupNumbers({ at: { number: 4, place: 2, asked: true } }, GROUP, names), [1, 2, 3]);
+  assert.deepEqual(staleGroupNumbers({ at: { number: 4, item: 1, place: 2, asked: true } }, GROUP, names), [1, 2, 3]);
+});
+
+test('the step a stale run asked again is one with no outcome, so a step with one does not shift the group', () => {
+  const given = { at: { number: 4, item: 1, place: 2, asked: true } };
+
+  assert.deepEqual(staleGroupNumbers(given, GROUP, files([1, 3, 4], [0, 1, 2, 3, 4])), [1, 2, 3]);
+});
+
+test('the numbers of a group leave one for each item of the definition before it', () => {
+  const given = { at: { number: 4, item: 1, place: 2, asked: true } };
+
+  assert.deepEqual(staleGroupNumbers(given, GROUP, files([1, 2, 3, 4], [0, 1, 2, 3, 4])), [1, 2, 3]);
 });
