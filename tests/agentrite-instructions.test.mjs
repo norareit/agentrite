@@ -659,3 +659,26 @@ test('holdsWholePath looks at every occurrence', () => {
   assert.equal(holdsWholePath('node_modules/agentrite/standards.md and standards.md', 'standards.md'), true);
   assert.equal(holdsWholePath('standards.md.bak, standards.md', 'standards.md'), true);
 });
+
+// Unit 0200, R7: a longer path may hold a space or the `@` of a scoped package.
+
+test('holdsWholePath does not take the path of a package behind its scope', () => {
+  assert.equal(holdsWholePath('- node_modules/@team/standards.md', 'team/standards.md'), false);
+  assert.equal(holdsWholePath('- team@standards.md', 'standards.md'), false);
+  assert.equal(holdsWholePath('@standards.md', 'standards.md'), true);
+  assert.equal(holdsWholePath('read @standards.md', 'standards.md'), true);
+});
+
+test('pathsLacked does not take a path inside a longer path of the list for named', () => {
+  for (const [longer, shorter] of [
+    ['node_modules/@team/standards.md', 'team/standards.md'],
+    ['Team Standards.md', 'Standards.md'],
+    ['team@Standards.md', 'Standards.md'],
+    ['docs/a @b.md', 'b.md'],
+  ]) {
+    const read = found(`- ${PROCESS_PATH}\n- ${longer}\n`);
+    assert.deepEqual(pathsLacked(read, [longer, shorter], holdsWholePath), [shorter], longer);
+    const both = found(`- ${PROCESS_PATH}\n- ${longer}\n- ${shorter}\n`);
+    assert.deepEqual(pathsLacked(both, [longer, shorter], holdsWholePath), [], longer);
+  }
+});

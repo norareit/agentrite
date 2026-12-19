@@ -2092,3 +2092,21 @@ test('a .codex/config.toml names paths that stand between escaped line breaks an
     assert.deepEqual(codex.instructions.refresh(read, [STANDARDS]), [], value);
   }
 });
+
+// Unit 0200, R7: the tail of a longer path of the list does not name the shorter one.
+
+test('the files of Codex and Junie do not name a path by the tail of a longer path of the list', () => {
+  const longer = 'node_modules/@team/standards.md';
+  const shorter = 'team/standards.md';
+  const listed = `- ${PROCESS}\n- ${longer}\n`;
+  for (const [harness, text] of [
+    [codex, `developer_instructions = """\n${listed}"""\n`],
+    [junie, listed],
+  ]) {
+    const [notice, ...rest] = harness.instructions.refresh(found(text), [longer, shorter]);
+    assert.deepEqual(rest, []);
+    assert.ok(notice.includes(`does not name ${shorter}`), notice);
+    const initialised = harness.instructions.init(found(text), [longer, shorter]);
+    assert.ok(initialised.line.includes('does not name'), initialised.line);
+  }
+});
