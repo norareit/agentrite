@@ -34,5 +34,15 @@ timestamp: 2026-12-19T12:37:39Z
   section name the file it is in. `F1` awaits the human's decision, and nothing was changed for it. Also had R17 correct
   the sentence of "Installing it into a project" of `SETUP.md` that gives house style and code rules as what the marked
   section of `AGENTS.md` is for, which R13 would leave untrue. The spec is 3782 words, from 3445
+- 2026-12-19T13:42:27Z [Claude Code, anthropic/claude-fable-5-2] as the specifier, revised `spec.md` for `F1` of the
+  spec review of `50310ad`, as the human decided: fixed. R25 has this repository's `.agents/AGENTS.md` keep its two
+  imports and name `standards.project.md` in a sentence that says to read it and follow it, by a link and not an import,
+  so that `agy` cuts nothing of it at its limit of 24,000 bytes. R7 says that such a link names the path, as the
+  judgement before this unit takes it, so the file draws no notice. R20 has the line of `HARNESSES.md` give the room the
+  kit's instructions leave and what a project past it does. Two decisions are added: the one for this repository, and
+  the limit as a limitation for every other project, with the kit writing such a sentence and a check of the bytes
+  rejected. The decision that the sections move whole no longer says that the file is loaded into every session. The
+  spec is 4137 words, from the 3445 of the first version, and was 3783 after the revision before, where the entry above
+  gives 3782
 
 ## Amendments

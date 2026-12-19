@@ -68,7 +68,8 @@ repository moves its own checkable rules into a standards file of its own. This 
   `CLAUDE.md`. A notice for a file that does not names every line or path it lacks, and a line
   `skipped <file>, which loads ...` names every path. A file names a path only where the path stands whole, and not
   where it is the end of a longer path, so a file that names `node_modules/agentrite/standards.md` alone does not
-  name a `standards.md` at the project's root
+  name a `standards.md` at the project's root. A `.agents/AGENTS.md` names a path where it holds it as the target
+  of a link from the file, as before this unit, whether the link is an import or stands in a sentence
 - R8: The notice that a file loads the kit's `standards.md` beside the project's own is printed, by `init` and by
   `refresh`, for each of the five files, of the project's harnesses as before this unit, that names
   `node_modules/agentrite/standards.md` while no path of the list is the kit's file, and names the files of the list.
@@ -128,7 +129,9 @@ repository moves its own checkable rules into a standards file of its own. This 
   cites a line this unit moves cites the line it is at
 - R20: `README.md` says, where it says that a project can replace the standards, that a project names its standards
   files in `agentrite.json`, the kit's, its own or both. The line of `HARNESSES.md` on the limit `agy` documents for
-  an instruction file stays true of a list of files
+  an instruction file stays true of a list of files. It says how many bytes the kit's instructions, as this unit
+  ships them, leave under the limit for standards of a project's own, and that a project past it names the file in
+  `.agents/AGENTS.md` in a sentence that says to read it and follow it, with a link and no import
 
 ### This repository
 
@@ -145,9 +148,12 @@ repository moves its own checkable rules into a standards file of its own. This 
   working"
 - R24: The files in scope of "The length of the kit's instructions" hold `standards.project.md` and still hold
   `AGENTS.md`
-- R25: `CLAUDE.md`, `opencode.json`, `.codex/config.toml`, `.junie/AGENTS.md` and `.agents/AGENTS.md` of this
-  repository each name `standards.project.md` after the kit's `standards.md`, in the form R5 gives for that file, so
-  that every session loads it. `CLAUDE.md` says where instructions live with the new file among them
+- R25: `CLAUDE.md`, `opencode.json`, `.codex/config.toml` and `.junie/AGENTS.md` of this repository each name
+  `standards.project.md` after the kit's `standards.md`, in the form R5 gives for that file. `.agents/AGENTS.md`
+  keeps its two imports and does not import the file: after them it names it in a sentence that says to read it and
+  follow it, as `.junie/AGENTS.md` says of its files, by a link that R7 takes as naming it. So a session of every
+  harness loads the file or is told to read it. `CLAUDE.md` says where instructions live with the new file among
+  them
 - R26: The root's `agentrite.json` and `.agentrite/instructions.md` are not changed by this unit, and the suite's
   check that the `refresh` of the installed release finds every file up to date still passes
 - R27: "What the repository holds besides the package" of `CONTRIBUTING.md` holds a row for `standards.project.md`,
@@ -211,14 +217,26 @@ repository moves its own checkable rules into a standards file of its own. This 
   on behaviour: "The documents" asks that the parts a change touches are read first, and "The length of the kit's
   instructions" says what the specifier does before a finding is settled by text in a file in scope. Each stays
   with its section, since taking it out would reword both files and leave a rule apart from what it refers to. The
-  standards are loaded into every session as `AGENTS.md` is, so nothing is read less
+  file reaches every session, by R25: loaded as `AGENTS.md` is, but under Codex and Junie, which read it on the
+  instruction of their file as they read the kit's, and under `agy`, which reads it on the sentence of R25
+- **`agy` is told to read `standards.project.md`, and does not import it.** The human decided it on the spec
+  review. `agy` reads the root `AGENTS.md` and `.agents/AGENTS.md` as rules files of their own, cuts each at 24,000
+  bytes and inlines an import into the file that names it. This repository's `.agents/AGENTS.md` with `process.md`
+  and the kit's `standards.md` is 18,736 bytes, and the five sections are about 10,128, so an import would have
+  the end of the file cut. Told to read it, `agy` reads it whole, and whether it does is the model's, as it is for
+  Codex and Junie. `agy` runs no role here
+- **For every other project the limit of `agy` stays a limitation.** `init` writes `.agents/AGENTS.md` with an
+  import for every file of the list, by R5, and the kit does not check the sum, as before this unit. Rejected: the
+  kit writing a sentence to read in place of an import, and a check of the bytes. Nobody but this repository has
+  met the limit, `HARNESSES.md` describes the failure, and a project mends it by hand in a file it keeps by hand,
+  as R20 has that line say
 - **"Security findings" and "Releasing" stay in `AGENTS.md`.** The human named them as behaviour. Some of their
   rules can be seen in the commits. See BTR2
 - **The file is `standards.project.md`.** The root holds the kit's `standards.md`, which ships, so the repository's
   own file needs another name, and `orchestrator.project.json` is the name of the repository's own definition
 - **The root's `agentrite.json` names the file only after the release.** The root is a project of the installed
   release, which refuses a list, and its files are judged against that release. Until the repository moves to the
-  release that holds this unit, every session loads `standards.project.md`, by R25, and the list
+  release that holds this unit, every session gets `standards.project.md` by R25, and the list
   `.agentrite/instructions.md` does not name it. In that time the roles work under the installed release's
   `process.md` too, so the contradiction this unit removes holds here until that move, whatever this unit did.
   Naming the file in `standards`, and the `refresh` that follows, is a unit of its own after the release, since
