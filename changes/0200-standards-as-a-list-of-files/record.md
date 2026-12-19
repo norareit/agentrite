@@ -208,5 +208,10 @@ timestamp: 2026-12-19T12:37:39Z
   is. It settles as outside the supported usage `S1`, a longer path in a file that holds a space or begins with `@`, and
   `S6`, a list that holds `- rules.md` beside `rules.md`, with the case `S6` names of an only path that begins with
   `- `. The code is not touched. The spec is 4415 words
+- 2026-12-19T19:11:22Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, changed no code for `S6` of the
+  merged review of `bad5156d`: by the decision "The paths R7 supports" of `spec.md`, added in `f9ab28d7`, it is outside
+  the supported usage, both of its cases taking a path of the list that begins with `-`, so what it describes is a
+  limitation and no failure of R7 or R8. It is not proposed for declining. On `f9ab28d7`, whose code is that of
+  `52cb9334`, `npm test` reported 3571 tests, 3530 pass, 0 fail, 41 skipped, and `npm run check-changes` passed
 
 ## Amendments
