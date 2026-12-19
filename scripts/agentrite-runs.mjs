@@ -992,9 +992,8 @@ export function staleGroupNumbers(state, steps, names) {
 /**
  * The number of the first step of the group, for a run that was at an ask again, whose number follows the group and
  * the asks again before it. The step asked is the last of `entries` before it that is no ask again and is of the
- * role, harness and model of its place, which no other step of the group has. A run of 9.0.0 holds no steps: there
- * the places asked again before it are those with a followed file and no outcome file, and the count of them that
- * agrees with the files is the least, since a smaller one counts the step that was asked among them.
+ * role, harness and model of its place, which no other step of the group has. A run of 9.0.0 holds no steps, and its
+ * number is read from the names of its files.
  *
  * @param {{ number: number, place: number }} at
  * @param {import('./agentrite-orchestrate.mjs').StepEntry[] | undefined} entries
@@ -1002,32 +1001,51 @@ export function staleGroupNumbers(state, steps, names) {
  * @param {string[]} names
  * @returns {number}
  */
-function firstNumberAtAskAgain({ number, place }, entries, steps, names) {
-  if (entries !== undefined) {
-    const { role, harness, model } = steps[place];
-    const asked = entries.findLast(
-      (entry) =>
-        !entry.asked &&
-        entry.number < number &&
-        entry.role === role &&
-        entry.harness === harness &&
-        entry.model === model,
-    );
-    return /** @type {import('./agentrite-orchestrate.mjs').StepEntry} */ (asked).number - place;
-  }
-  const numbersOf = (/** @type {string} */ kind) => {
-    const form = new RegExp(`^(\\d+)-.*\\.${kind}$`);
-    return new Set(names.flatMap((name) => form.exec(name)?.slice(1).map(Number) ?? []));
-  };
-  const [followed, outcomes] = [numbersOf('followed\\.jsonl'), numbersOf('outcome\\.json')];
-  const askedFrom = (/** @type {number} */ first) =>
-    Array.from({ length: place }, (_, before) => first + before).filter(
-      (one) => followed.has(one) && !outcomes.has(one),
-    ).length;
-  const earlier = Array.from({ length: place + 1 }, (_, count) => count).find(
-    (count) => askedFrom(number - steps.length - count) === count,
+function firstNumberAtAskAgain(at, entries, steps, names) {
+  if (entries === undefined) return firstNumberByNames(at, steps, names);
+  const { number, place } = at;
+  const { role, harness, model } = steps[place];
+  const asked = entries.findLast(
+    (entry) =>
+      !entry.asked &&
+      entry.number < number &&
+      entry.role === role &&
+      entry.harness === harness &&
+      entry.model === model,
   );
-  return number - steps.length - (earlier ?? 0);
+  return /** @type {import('./agentrite-orchestrate.mjs').StepEntry} */ (asked).number - place;
+}
+
+/**
+ * The first number of the group by the count of places asked again before the one asked: the greatest count for which
+ * the numbers of the group hold no file of another role than that of their place, and at least that many of the places
+ * before it have a followed file and no outcome file. A step that failed has no outcome file and was not asked, so
+ * there may be more such places than asks. The files of a group with a failed step can then fit two counts, as after a
+ * step of the same role as its first, and no file says which holds.
+ *
+ * @param {{ number: number, place: number }} at
+ * @param {import('./agentrite-definition.mjs').Step[]} steps
+ * @param {string[]} names
+ * @returns {number}
+ */
+function firstNumberByNames({ number, place }, steps, names) {
+  const rolesOf = (/** @type {string} */ kind) => {
+    const form = new RegExp(`^(\\d+)-(.*)\\.${kind}$`);
+    const found = names.map((name) => form.exec(name)).filter((match) => match !== null);
+    return new Map(found.map(([, digits, role]) => [Number(digits), role]));
+  };
+  const [followed, outcomes] = [rolesOf('followed\\.jsonl'), rolesOf('outcome\\.json')];
+  const firstAfter = (/** @type {number} */ asks) => number - steps.length - asks;
+  const fits = (/** @type {number} */ asks) => {
+    const first = firstAfter(asks);
+    const ofItsRole = steps.every(({ role }, index) => (followed.get(first + index) ?? role) === role);
+    const unanswered = steps
+      .slice(0, place)
+      .filter((_, index) => followed.has(first + index) && !outcomes.has(first + index));
+    return first >= 0 && ofItsRole && unanswered.length >= asks;
+  };
+  const most = Array.from({ length: place + 1 }, (_, index) => place - index).find(fits);
+  return firstAfter(most ?? 0);
 }
 
 /**
