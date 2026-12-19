@@ -148,27 +148,27 @@ says what the file is. It stands at the root as `AGENTS.md` does, so every relat
 
 ### This repository's standards
 
-- [ ] Write `standards.project.md` with the five sections of `AGENTS.md`, each whole, "Line limit" under "General
+- [x] Write `standards.project.md` with the five sections of `AGENTS.md`, each whole, "Line limit" under "General
   guidelines", and remove them from `AGENTS.md` (R21, R22, R23)
-- [ ] In "The length of the kit's instructions", have the files in scope name this `standards.project.md` and
+- [x] In "The length of the kit's instructions", have the files in scope name this `standards.project.md` and
   `AGENTS.md`. In "Ways of working" of `AGENTS.md`, have the pointer to the line limit name `standards.project.md`. Look
   through both files for any other sentence that names its own file or points at a section now in the other, and change
   only those (R23, R24)
-- [ ] Name `standards.project.md` after the kit's `standards.md` in `CLAUDE.md`, as a line `@standards.project.md`, in
+- [x] Name `standards.project.md` after the kit's `standards.md` in `CLAUDE.md`, as a line `@standards.project.md`, in
   `opencode.json`, `.codex/config.toml` and `.junie/AGENTS.md`. In `CLAUDE.md`, have the opening sentence and the list
   of where instructions live name the new file, and the count of places follow (R25)
-- [ ] Below the two imports of `.agents/AGENTS.md`, add a sentence that says to read `standards.project.md`, linked to
+- [x] Below the two imports of `.agents/AGENTS.md`, add a sentence that says to read `standards.project.md`, linked to
   `../standards.project.md`, before anything else and to follow it, with no `@` before the link (R25)
-- [ ] Have "The length of the kit's instructions" in step 3 of `RELEASING.md` be of `standards.project.md`. Search every
+- [x] Have "The length of the kit's instructions" in step 3 of `RELEASING.md` be of `standards.project.md`. Search every
   document, script, test and `.claude/` for another pointer to one of the five sections, and leave those to sections
   that stay (R29)
-- [ ] In `CONTRIBUTING.md`, add the row of `standards.project.md` to "What the repository holds besides the package",
+- [x] In `CONTRIBUTING.md`, add the row of `standards.project.md` to "What the repository holds besides the package",
   and have the rows of `CLAUDE.md`, `opencode.json`, `.codex/`, `.junie/` and `.agents/` stay true. In "The kit's own
   copy of the kit", say that these files name it already, and that `standards` of the root's `agentrite.json` names it
   once the repository moves to the release that holds this unit (R27, R29)
-- [ ] Log in `record.md`, section by section, where each moved section is, and each sentence whose words changed with
+- [x] Log in `record.md`, section by section, where each moved section is, and each sentence whose words changed with
   why (R28)
-- [ ] Run the full suite, and commit
+- [x] Run the full suite, and commit
 
 ### The documents
 
@@ -226,5 +226,5 @@ says what the file is. It stands at the root as `AGENTS.md` does, so every relat
 - [x] The tests of the setting, of the files and of `startup-context`, before the code they cover
 - [x] The setting and the files: the code and the default `agentrite.json`
 - [x] What agents read: `process.md`, `standards.md`, the role files, the two templates and their log entry
-- [ ] This repository's standards: the move, the files that load it, the pointers and the account in `record.md`
+- [x] This repository's standards: the move, the files that load it, the pointers and the account in `record.md`
 - [ ] The documents

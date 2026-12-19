@@ -5,3 +5,4 @@ its standards.
 
 - node_modules/agentrite/process.md
 - node_modules/agentrite/standards.md
+- standards.project.md

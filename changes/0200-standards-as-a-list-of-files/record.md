@@ -76,5 +76,26 @@ timestamp: 2026-12-19T12:37:39Z
   `AGENTS.md`, of 0052, gives way to R12. The role files: 0054 R13 to R15, 0121 and 0153;
   `extra-roles/security-reviewer.md`: 0086. `templates/project/CLAUDE.md` and `templates/project/AGENTS.md`: 0010
   requirement 3, whose marked place stays and whose house style and code rules give way to R13, and 0054
+- 2026-12-19T17:28:33Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, moved this repository's rules on
+  the committed result. Now in `standards.project.md`, each whole under its heading and in the order `AGENTS.md` had
+  them: "General guidelines" with "Line limit", "The documents", "Exit statuses", "Code on the host and what a unit run
+  brings back" and "The length of the kit's instructions". Still in `AGENTS.md`: the opening, "The kit's command", "The
+  suites", "Ways of working", "Security findings" and "Releasing". The new file opens with a title and one sentence of
+  its own
+- 2026-12-19T17:28:33Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, the sentences whose words changed
+  in the move: in "The length of the kit's instructions", "this `AGENTS.md`" among the files in scope is now "this
+  `standards.project.md`, `AGENTS.md`", since the section is in the new file and both are in scope; in "Ways of
+  working", "as for the line limit" is now "as for the line limit of `standards.project.md`", since the section it
+  points at moved. `CLAUDE.md` names the new file in its opening sentence and its list, has three places for
+  instructions, and gives `AGENTS.md` by the dividing line of R11 in place of anything specific to this repository,
+  which is no longer true. `RELEASING.md` names `standards.project.md` for the files in scope. Checked against 0122,
+  which wrote "The length of the kit's instructions", task 0071, which wrote "Ways of working", and 0121, which wrote
+  the sentences of `CLAUDE.md`. Searched the Markdown files, scripts and tests outside `changes/` and `CHANGELOG.md`,
+  and `.claude/`, for other pointers to the moved sections and found none
+- 2026-12-19T17:28:33Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, on the tree of this commit,
+  `npm run kit -- refresh` printed `up to date` for every file it writes under git and no notice of an instruction file.
+  It wrote the ignored `.reviews/.gitignore`, which this clone lacked, and said that the sandbox's git hooks are not
+  ones it writes. `refresh` of the `instructions` of each harness of the working tree, given this repository's files and
+  the list of the kit's standards and `standards.project.md`, returned no notice
 
 ## Amendments

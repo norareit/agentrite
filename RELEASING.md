@@ -84,11 +84,11 @@ Stop there. Commit nothing before the human's word. In your answer:
 * Ask whether a unit of the release fixes a finding of the security reviewer, unless the human has said so already.
   Step 2 names such a unit as a security fix, and step 8, which creates and publishes its advisory, follows the push
 * Give the words of the instructions, for each file in scope as "The length of the kit's instructions" of
-  `AGENTS.md` names them: `wc -w` of the file at the release, from `git show HEAD:<path> | wc -w`, and at the last
-  version tag of step 2, from `git show <tag>:<path> | wc -w`, and the total of each column. A file under a
-  directory in scope is taken from `git ls-tree -r --name-only` of `HEAD` and of `<tag>`, and a file not there at
-  one of them counts 0 there. When the total at the release is larger than at the tag, ask whether to release or to
-  trim the instructions first. Otherwise give the counts and ask nothing about them
+  `standards.project.md` names them: `wc -w` of the file at the release, from `git show HEAD:<path> | wc -w`, and at the
+  last version tag of step 2, from `git show <tag>:<path> | wc -w`, and the total of each column. A file under a
+  directory in scope is taken from `git ls-tree -r --name-only` of `HEAD` and of `<tag>`, and a file not there at one of
+  them counts 0 there. When the total at the release is larger than at the tag, ask whether to release or to trim the
+  instructions first. Otherwise give the counts and ask nothing about them
 * Give the context the kit takes at start-up, per role and harness: the output of
   `npm run startup-context -- HEAD --since "$(git for-each-ref --format='%(creatordate:iso-strict)' refs/tags/<tag>)"`
   and of

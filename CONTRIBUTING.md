@@ -25,14 +25,15 @@ What the package holds is in "What is here" of `README.md`. The repository holds
 | `pointers/`                   | The package that holds the name `agentrite-roles`                                                 |
 | `ANOMALIES.md`                | The anomalies of harnesses and models that were seen, counted by kind                             |
 | `AGENTS.md`                   | This repository's own instructions for agents                                                     |
-| `CLAUDE.md`                   | The bridge that imports the kit's instruction files and `AGENTS.md` into Claude Code              |
-| `opencode.json`               | The configuration that loads the kit's instruction files into OpenCode                            |
+| `standards.project.md`        | This repository's own standards, beside the kit's                                                 |
+| `CLAUDE.md`                   | The bridge that imports the instruction files, `standards.project.md` and `AGENTS.md`             |
+| `opencode.json`               | The configuration that loads the kit's files and `standards.project.md` into OpenCode             |
 | `.agentrite/`                 | The list of the instruction files in use, which `refresh` writes                                  |
 | `.claude/`                    | The role wrappers for Claude Code, the `/release` skill and the project's settings of Claude Code |
 | `.opencode/`                  | The role wrappers for OpenCode                                                                    |
-| `.codex/`                     | The role wrappers for Codex, and the configuration that loads the kit's instructions              |
-| `.junie/`                     | The role wrappers for Junie, and the file that loads the kit's instructions into Junie            |
-| `.agents/`                    | The role wrappers for Antigravity CLI, and the file that loads the kit's instructions into it     |
+| `.codex/`                     | The role wrappers for Codex, and the configuration that loads the standards and the process       |
+| `.junie/`                     | The role wrappers for Junie, and the file that loads the standards and process into Junie         |
+| `.agents/`                    | The role wrappers for Antigravity CLI, and the file that loads the instructions into it           |
 | `.github/`                    | The role wrappers for Copilot CLI                                                                 |
 | `extra-roles/`                | The security reviewer, a role of this repository's own, which is not in the package               |
 | `agentrite.json`              | This repository's own settings, which the kit's commands read                                     |
@@ -360,6 +361,9 @@ The kit is also a devDependency of itself, installed from the npm registry at on
 * `AGENTS.md` sends agents to the process and roles there, so work on the kit follows the released instructions
   rather than the working copy it may be changing
 * Changes are made at the repository root, never under `node_modules`
+* The repository's own standards are in `standards.project.md`. `CLAUDE.md`, `opencode.json`, `.codex/config.toml` and
+  `.junie/AGENTS.md` load it, and `.agents/AGENTS.md` tells Antigravity CLI to read it. `standards` of the root's
+  `agentrite.json` names it once the repository moves to the release that takes `standards` as a list
 * The installed copy moves to a newer release only by a deliberate update, as "Updating a project to a newer kit"
   of `SETUP.md` has it. A release makes that update as one of its own steps, which [`RELEASING.md`](RELEASING.md)
   gives
