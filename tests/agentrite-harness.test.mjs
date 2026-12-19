@@ -548,7 +548,8 @@ test("OpenCode's init changes an opencode.json it can amend", () => {
 });
 
 test("OpenCode's init leaves an opencode.json that loads the instructions", () => {
-  assert.deepEqual(opencode.instructions.init(found(`{ "instructions": ["${PROCESS}", "${STANDARDS}"] }`), [STANDARDS]), {
+  const loading = found(`{ "instructions": ["${PROCESS}", "${STANDARDS}"] }`);
+  assert.deepEqual(opencode.instructions.init(loading, [STANDARDS]), {
     content: undefined,
     line: `skipped opencode.json, which loads ${PROCESS} and ${STANDARDS}`,
     notices: [],

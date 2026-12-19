@@ -196,7 +196,8 @@ export function claudeKitStandardsNotice(standards, readers) {
   // Two names make the first line too long, so the second sentence then stands on a line of its own.
   const separator = readers.length === 1 ? ' ' : '\n';
   return (
-    `CLAUDE.md imports the kit's standards.md, and the project's standards are ${standards.join(' and ')}.${separator}` +
+    "CLAUDE.md imports the kit's standards.md, and the project's standards are " +
+    `${standards.join(' and ')}.${separator}` +
     `${subjectOf(readers, 'then loads', 'then load')}\n` +
     'both sets of rules. Remove this line, which init and refresh do not remove:\n\n' +
     `@${STANDARDS_PATH}\n\n${INSTRUCTIONS_SECTION}\n`

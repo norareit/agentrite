@@ -689,7 +689,11 @@ function readKitSettings() {
   if (!Array.isArray(files) || !files.every((file) => typeof file === 'string')) {
     throw new Error('package.json has no list of strings `files`');
   }
-  return { standards: standardsPaths(standards), roles: /** @type {Record<string, string>} */ (roles), packageFiles: files };
+  return {
+    standards: standardsPaths(standards),
+    roles: /** @type {Record<string, string>} */ (roles),
+    packageFiles: files,
+  };
 }
 
 /**

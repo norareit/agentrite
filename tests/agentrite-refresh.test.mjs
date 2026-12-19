@@ -1192,10 +1192,8 @@ test(
     const result = refreshOwn(made, { standards: HOUSE });
 
     assert.equal(result.status, 0, result.stderr);
-    assert.equal(
-      noticesOf(result),
-      withNoRepository(`${claudeKitStandardsNotice([HOUSE], CLAUDE_READERS)}\n\n${opencodeKitStandardsNotice([HOUSE])}\n`),
-    );
+    const claudes = claudeKitStandardsNotice([HOUSE], CLAUDE_READERS);
+    assert.equal(noticesOf(result), withNoRepository(`${claudes}\n\n${opencodeKitStandardsNotice([HOUSE])}\n`));
     assert.equal(made.read('CLAUDE.md'), claude);
     assert.equal(made.read('opencode.json'), opencode);
   },

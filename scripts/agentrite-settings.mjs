@@ -28,6 +28,8 @@ export const NO_SETTINGS_FILE_MESSAGE =
  *   extensions: Record<string, Record<string, unknown>>,
  *   wrapWidth: number,
  * }} Settings
+ * @typedef {Omit<Settings, 'standards'> & { standards: string | string[] }} SettingsFile The settings as the file
+ *   holds them, once its keys are judged, where `standards` may be one path as a string.
  */
 
 /**
@@ -120,9 +122,7 @@ const KEYS = [
   {
     name: 'standards',
     holds: areStandards,
-    must:
-      'a list of one or more paths, each the path of a file, relative to the project root, that does not lead ' +
-      'outside the project, or one such path as a string',
+    must: `a list of one or more paths, each ${PATH_MUST}, or one such path as a string`,
   },
   {
     name: 'orchestrator',
@@ -199,7 +199,7 @@ export function parseSettings(text) {
   const values = /** @type {Record<string, unknown>} */ (parsed);
   for (const key of KEYS) checkKey(values, key);
 
-  const settings = /** @type {Settings} */ (parsed);
+  const settings = /** @type {SettingsFile} */ (parsed);
   const { defaultBranch, harnesses, process, sandbox, bell, modelServer, standards, orchestrator, wrapWidth } =
     settings;
   const roles = parseRoles(/** @type {Record<string, unknown>} */ (values.roles));

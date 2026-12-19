@@ -388,7 +388,8 @@ test('the list is planned after the wrappers and before AGENTS.md, with what the
       'AGENTS.md',
       'CLAUDE.md',
     ]);
-    assert.equal(fileAt(planned, LIST).content, instructionsList({ standards: [STANDARDS], roles: KIT_SETTINGS.roles }));
+    const list = instructionsList({ standards: [STANDARDS], roles: KIT_SETTINGS.roles });
+    assert.equal(fileAt(planned, LIST).content, list);
   }
   const own = files(['claude'], { standards: ['rules/house.md'] });
   assert.equal(
@@ -1649,6 +1650,14 @@ test('init opencode does not notice an existing CLAUDE.md that lacks the lines',
 const HOUSE = 'rules/house.md';
 const OWN_PLANNER = '---\ndescription: Plans as this project does.\n---\n\n# Our planner\n';
 
+// A file at each path of `standards` that is the project's own, under rules/.
+function writeOwnStandards(base, standards) {
+  mkdirSync(join(base, 'rules'), { recursive: true });
+  for (const path of [standards].flat().filter((each) => each.startsWith('rules/'))) {
+    writeFileSync(join(base, path), '# Our standards\n');
+  }
+}
+
 // A project with both harnesses and no sandbox, whose agentrite.json names `standards` and the planner's file
 // `planner`, with a file at each.
 function ownProject(testContext, { standards = HOUSE, planner = KIT_SETTINGS.roles.planner }) {
@@ -1656,10 +1665,7 @@ function ownProject(testContext, { standards = HOUSE, planner = KIT_SETTINGS.rol
   const settings = { ...KIT_SETTINGS, roles: { ...KIT_SETTINGS.roles, planner } };
   const text = kitSettingsText({ defaultBranch: 'main', harnesses: ['claude', 'opencode'], sandbox: false });
   writeFileSync(join(made.base, 'agentrite.json'), JSON.stringify({ ...JSON.parse(text), ...settings, standards }));
-  mkdirSync(join(made.base, 'rules'), { recursive: true });
-  for (const path of [standards].flat().filter((each) => each.startsWith('rules/'))) {
-    writeFileSync(join(made.base, path), '# Our standards\n');
-  }
+  writeOwnStandards(made.base, standards);
   if (planner !== KIT_SETTINGS.roles.planner) writeFileSync(join(made.base, planner), OWN_PLANNER);
   return made;
 }
@@ -2817,10 +2823,7 @@ function everyHarness(testContext, standards) {
   const harnesses = ['claude', 'opencode', 'codex', 'junie', 'agy', 'copilot'];
   const text = kitSettingsText({ defaultBranch: 'main', harnesses, sandbox: false });
   writeFileSync(join(made.base, 'agentrite.json'), JSON.stringify({ ...JSON.parse(text), standards }));
-  mkdirSync(join(made.base, 'rules'), { recursive: true });
-  for (const path of [standards].flat().filter((each) => each.startsWith('rules/'))) {
-    writeFileSync(join(made.base, path), '# Our standards\n');
-  }
+  writeOwnStandards(made.base, standards);
   return made;
 }
 
