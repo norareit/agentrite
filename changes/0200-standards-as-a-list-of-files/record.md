@@ -182,5 +182,9 @@ timestamp: 2026-12-19T12:37:39Z
   finding is on what a test checks. At `bbe900f1`, with the line `@unexpected.md` appended to the template of
   `CLAUDE.md` in the working tree, two tests of `tests/agentrite-init.test.mjs` failed, and they pass without it. `P2`
   changed `plan.md` alone
+- 2026-12-19T17:46:29Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, on the tree of `52cb9334`,
+  `npm test` reported 3571 tests, 3530 pass, 0 fail, 41 skipped, `npm run check-changes` passed, the installed release's
+  `refresh` wrote nothing, and the `refresh` of each harness of the working tree, run on `f9ab0b68`, returned no notice
+  for the root's files and the list with `standards.project.md`
 
 ## Amendments
