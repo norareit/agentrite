@@ -101,5 +101,10 @@ timestamp: 2026-12-18T15:48:52Z
   `ff6e4f25b0e65c1389b4c16b22d82b94f89e8f6e` for merging as a delta review from `c9a40eba`. Returned `S1` in
   `.reviews/0199-a-stale-run-can-be-resumed/review-2026-12-19T001224Z-openai-gpt-6.3-astra.md`. `npm test` passed 3480
   and skipped 41, and `npm run check-changes` passed. Did not verify live harness recovery, a physical crash or Docker.
+- 2026-12-19T00:13:11Z [Claude Code, anthropic/claude-sonnet-5-5] as the review-merger, merged the reviews of the unit
+  at `ff6e4f25` into one. Returned `S1`. Blocking findings: `S1`. The merged review is
+  `.reviews/0199-a-stale-run-can-be-resumed/merged-2026-12-19T001310Z-anthropic-claude-sonnet-5-5.md`, of the source
+  reviews `review-2026-12-19T001223Z-openai-gpt-6.2-sol.md` and `review-2026-12-19T001224Z-openai-gpt-6.3-astra.md`, and
+  none was left out
 
 ## Amendments
