@@ -103,7 +103,10 @@ paths are those `standards` names, in the order of the list, which in the defaul
 `node_modules/agentrite/standards.md` alone. A file that `init` writes names `node_modules/agentrite/process.md` and
 then every standards path, in that order. A file names a path only where the path stands whole, and not where it is the
 end of a longer path: one that names `node_modules/agentrite/standards.md` alone does not name a `standards.md` at the
-project root. Each role's wrappers carry the description of the role file `roles` gives and point at that file, and
+project root. Where a path of `standards`, or a longer path a file holds that ends in it, holds a space or begins with
+`@` or `-`, whether a file names that path is judged as a best effort, by `init` and `refresh` alike: a line or a notice
+that says a file loads or lacks it may be wrong, and a notice may be missing. Each role's wrappers carry the description
+of the role file `roles` gives and point at that file, and
 `init` refuses, writing nothing, a role file that does not open with the front matter that "Replacing a role or the
 standards" in `SETUP.md` gives, naming the file and the form it must have.
 
@@ -310,7 +313,8 @@ that is missing or does not hold `node_modules/agentrite/process.md` and every p
 `instructions` list, judged as `init` judges it, and a `.codex/config.toml` that is missing, cannot be read, or whose
 text does not hold all those paths, and a `.junie/AGENTS.md` that is missing, cannot be read, or whose text does not
 hold all those paths, and a `.agents/AGENTS.md` that is missing, cannot be read, or whose text does not link all those
-paths. A path counts only where it stands whole, as [agentrite init](#agentrite-init) gives. The notice says why the
+paths. A path counts only where it stands whole, as [agentrite init](#agentrite-init) gives. For a path with a space or
+a leading `@` or `-` the notices are a best effort, as given there. The notice says why the
 file does not load them, names every line or path that is missing, and says that `refresh` does not add them. When no
 path of `standards` is the kit's `standards.md`, it prints the notices `init` prints for a `CLAUDE.md`, an
 `opencode.json`, a `.codex/config.toml`, a `.junie/AGENTS.md` and a `.agents/AGENTS.md` that still load the kit's

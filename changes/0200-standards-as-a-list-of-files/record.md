@@ -226,5 +226,9 @@ timestamp: 2026-12-19T12:37:39Z
   `.reviews/0200-standards-as-a-list-of-files/merged-2026-12-19T191337Z-anthropic-claude-sonnet-5-5.md`, of the source
   reviews `review-2026-12-19T191253Z-openai-gpt-6.2-sol.md` and `review-2026-12-19T191242Z-openai-gpt-6.3-astra.md`.
   Left out none
+- 2026-12-19T19:14:02Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, accepted `S7` of the merged review
+  of `cbdf36e3`, as accepted by the definition of the orchestrator. `SETUP.md` and `COMMANDS.md` now say that for a path
+  the decision "The paths R7 supports" leaves out, the judgement is a best effort and a notice may be missing or one too
+  many, and the cited lines of `SETUP.md` in `CONTRACTS.md` moved with them. No code changed, so no regression run
 
 ## Amendments

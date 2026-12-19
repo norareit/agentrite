@@ -302,7 +302,10 @@ and its standards.
   them out on purpose gets that notice on every `refresh`
 * A file names a path only where the path stands whole, and not where it is the end of a longer path: a file that names
   `node_modules/agentrite/standards.md` alone does not name a `standards.md` at the project root. The notice of `init`
-  and `refresh` on a file that lacks a path names every line or path it lacks
+  and `refresh` on a file that lacks a path names every line or path it lacks. Where a path of `standards`, or a longer
+  path a file holds that ends in it, holds a space or begins with `@` or `-`, whether a file names that path is judged
+  as a best effort, for this notice and for the one on the kit's `standards.md`: a notice may be missing, or be one too
+  many
 * Where no path of `standards` is the kit's `standards.md`, `init` and `refresh` print a notice for each of the five
   files that still names it, which names the files of the list. Where the list holds the kit's file, written with or
   without `./`, there is none. Like the other notices on these files, both are printed only for a file of a harness that

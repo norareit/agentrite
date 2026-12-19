@@ -228,7 +228,7 @@ roles it binds, and which test guards it.
 * **Written by, relied on by**: written in each file of `roles/` and `extra-roles/` and in a project's own role file.
   Read by `roles` and `refresh`, which write the wrappers of the harnesses, and by the orchestrator, which runs in a
   group only a role that says `parallelizable: true`
-* **Stated at**: `SETUP.md` 697 to 736 for a project and `scripts/agentrite-roles.mjs` 26 in the code; the kit's own
+* **Stated at**: `SETUP.md` 700 to 739 for a project and `scripts/agentrite-roles.mjs` 26 in the code; the kit's own
   role files hold the form in their first lines
 * **Breaks**: a role file with another front matter is refused by every command that reads it
 * **Binds**: every role
@@ -342,7 +342,7 @@ roles it binds, and which test guards it.
   `roles` of `agentrite.json` gives it, each time it works on the unit
 * **Written by, relied on by**: written by the project's extra role, with `npx agentrite log`. Read by the reviewer,
   which reads the file of each extra role that has such an entry and judges the work against it
-* **Stated at**: `SETUP.md` 806 to 809 and `roles/reviewer.md` 24 to 27. No code reads it, so no side of code is stated
+* **Stated at**: `SETUP.md` 809 to 812 and `roles/reviewer.md` 24 to 27. No code reads it, so no side of code is stated
 * **Breaks**: an extra role with no entry is taken to have done no work on the unit, and its file is not read
 * **Binds**: every extra role, the reviewer
 * **Guarded by**: no test: no code reads or writes the entry
@@ -370,8 +370,8 @@ roles it binds, and which test guards it.
   C4 gives it, by the review-merger, which gives its findings as above, and by a role that says `parallelizable: true`,
   which does what `SETUP.md` says of it
 * **Stated at**: `scripts/agentrite-outcome.mjs` 121, 126 and 130 to 133, appended at `scripts/agentrite.mjs` 2896 to
-  2912, and read at `scripts/agentrite-orchestrate.mjs` 99 to 101; `roles/reviewer.md` 132 to 145 and `SETUP.md` 727 to
-  732
+  2912, and read at `scripts/agentrite-orchestrate.mjs` 99 to 101; `roles/reviewer.md` 132 to 145 and `SETUP.md` 730 to
+  735
 * **Breaks**: a reviewer that is not asked for a source review makes a review that the merger does not take, and a role
   in a group that commits breaks the working tree of the group, and a review-merger whose `findings` omit a blocking
   finding ends a repeat with it open
