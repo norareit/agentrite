@@ -23,5 +23,16 @@ timestamp: 2026-12-19T12:37:39Z
   `.reviews/0200-standards-as-a-list-of-files/spec-review-2026-12-19T132020Z-openai-gpt-6.3-astra.md`. Checked the
   request as recorded in the unit. Could not independently verify the original conversation, live harness loading or
   truncation by `agy`.
+- 2026-12-19T13:29:47Z [Claude Code, anthropic/claude-fable-5-2] as the specifier, revised `spec.md` for the findings of
+  the spec review of `50310ad`, each as the human decided. `F2`: fixed, R7 has a path named only where it stands whole,
+  and R9 tests a `standards.md` at the root beside the kit's. `F3`: fixed, R5 keeps the import lines or paths for a list
+  of the kit's one file, and R12 names the sentence of `templates/project/CLAUDE.md` that changes. `F4`: fixed, R17 has
+  the updating project add its file to the list, whatever the list holds. `F5`: recorded as a limitation among the
+  decisions, an amended `opencode.json` may hold the paths in another order than the list. `F6`: fixed, R7 keeps what
+  else each file had to hold, as `@AGENTS.md`. `F7`: fixed, R5, R7 and R8 hold for the files of the project's harnesses.
+  `F8`: fixed, R8 judges the kit's file as before this unit. `F9`: fixed, the new R29 has every pointer to a moved
+  section name the file it is in. `F1` awaits the human's decision, and nothing was changed for it. Also had R17 correct
+  the sentence of "Installing it into a project" of `SETUP.md` that gives house style and code rules as what the marked
+  section of `AGENTS.md` is for, which R13 would leave untrue. The spec is 3782 words, from 3445
 
 ## Amendments

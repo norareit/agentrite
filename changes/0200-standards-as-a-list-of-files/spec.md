@@ -56,20 +56,30 @@ repository moves its own checkable rules into a standards file of its own. This 
 ### The files that load the standards
 
 - R5: `init` writes a missing `CLAUDE.md`, `opencode.json`, `.codex/config.toml`, `.junie/AGENTS.md` and
-  `.agents/AGENTS.md` so that it names `node_modules/agentrite/process.md` and then every file of `standards`, in the
-  order of the list, each in the form the file gives the one standards path before this unit. For a `standards` of
-  the kit's one file, each is what `init` writes before this unit
+  `.agents/AGENTS.md`, each for the harnesses it is written for before this unit, so that it names
+  `node_modules/agentrite/process.md` and then every file of `standards`, in the order of the list, each in the form
+  the file gives the one standards path before this unit. For a `standards` of the kit's one file, the import lines
+  or the paths each holds are those `init` writes before this unit
 - R6: An `opencode.json` that `init` amends gains each of those paths its `instructions` list lacks, at the end of
   the list, in that order
-- R7: Where `init` or `refresh` judges whether one of the five files loads the kit's instructions, the file loads
-  them when it names `process.md` and every file of `standards`. A notice for a file that does not names every line
-  or path it lacks, and a line `skipped <file>, which loads ...` names every path
+- R7: Where `init` or `refresh` judges whether one of the five files loads the kit's instructions, which it does
+  for the files of the project's harnesses as before this unit, the file loads them when it names `process.md` and
+  every file of `standards`, and holds what else it had to hold before this unit, as the line `@AGENTS.md` of
+  `CLAUDE.md`. A notice for a file that does not names every line or path it lacks, and a line
+  `skipped <file>, which loads ...` names every path. A file names a path only where the path stands whole, and not
+  where it is the end of a longer path, so a file that names `node_modules/agentrite/standards.md` alone does not
+  name a `standards.md` at the project's root
 - R8: The notice that a file loads the kit's `standards.md` beside the project's own is printed, by `init` and by
-  `refresh`, for each of the five files that names `node_modules/agentrite/standards.md` while the list does not hold
-  that path, and names the files of the list. It is not printed in a project whose list holds that path
+  `refresh`, for each of the five files, of the project's harnesses as before this unit, that names
+  `node_modules/agentrite/standards.md` while no path of the list is the kit's file, and names the files of the list.
+  It is not printed in a project whose list holds the kit's file. Whether a path of the list is the kit's file is
+  judged as before this unit, so `./node_modules/agentrite/standards.md` is
 - R9: Tests cover R1 to R8: a list of one, of two and a string; each refusal of R3; the list of R4; each of the five
   files as `init` writes it for a list of two; an `opencode.json` amended that lacks one of two; the notices of R7
-  for each of the five files lacking one of two; and the notice of R8 printed and not printed
+  for each of the five files lacking one of two, and for each lacking a `standards.md` at the root while it names the
+  kit's; a `CLAUDE.md` that lacks `@AGENTS.md` alone; a file of a harness the project does not use, neither written
+  nor judged; and the notice of R8 printed, and not printed for a list that holds the kit's file, written with and
+  without `./`
 
 ### What the kit's instructions say
 
@@ -82,7 +92,9 @@ repository moves its own checkable rules into a standards file of its own. This 
 - R12: No file of the kit that an agent loads calls the project's standards one file, or says that all that is
   specific to a project is in its `AGENTS.md`: `process.md`, `standards.md`, the six files under `roles/`,
   `templates/project/AGENTS.md` and `templates/project/CLAUDE.md`. Each says the files `.agentrite/instructions.md`
-  names where it said the file. This repository's `extra-roles/security-reviewer.md` says the same
+  names where it said the file. In `templates/project/CLAUDE.md` the sentence that gives `AGENTS.md` as the place
+  for anything specific to the project is the one that changes, by R11. This repository's
+  `extra-roles/security-reviewer.md` says the files where it said the file
 - R13: The comment under "Specific to this project" of `templates/project/AGENTS.md` no longer gives house style and
   the rules the code follows as what goes there. It says what goes there by R11, and that a rule on the committed
   result goes in a standards file that `standards` names
@@ -104,11 +116,12 @@ repository moves its own checkable rules into a standards file of its own. This 
       sentence that with a standards file of the project's own the kit's no longer holds is true only of a list
       without the kit's file, and says so
     - "Installing it into a project" and "How the kit's instructions reach an agent" give what each of the five
-      files holds for a list of more than one file, and the notices of R7 and R8
+      files holds for a list of more than one file, and the notices of R7 and R8. The first no longer gives house
+      style and code rules as what the marked section of `AGENTS.md` is for
     - "Updating a project to a newer kit" says that a `standards` written as a string stays valid and asks nothing,
       and that a project that keeps rules on the committed result in its `AGENTS.md` moves them into a standards
-      file of its own, names it in the list after the kit's, adds it to the files that load the standards, and runs
-      `npx agentrite refresh`
+      file of its own, adds it to the list, whatever the list holds, adds it to the files that load the standards,
+      and runs `npx agentrite refresh`
 - R18: "agentrite init", "agentrite refresh" and "agentrite config" of `COMMANDS.md` give R1 to R8 where they
   describe `standards`, the files written, the lines printed and the notices
 - R19: `CONTRACTS.md` gives the form of R4 in the entry of the list of the instruction files, and every entry that
@@ -143,6 +156,9 @@ repository moves its own checkable rules into a standards file of its own. This 
 - R28: `record.md` accounts for the move, section by section: where each moved section is, and each sentence whose
   words changed with why. It names the units and commits that the reworded text of each file in scope was checked
   against, as "The length of the kit's instructions" asks
+- R29: Every pointer in a document of this repository to a moved section names the file the section is in, as the
+  one of `RELEASING.md` to the files in scope of "The length of the kit's instructions". What `CONTRIBUTING.md` says
+  `CLAUDE.md` imports stays true. A pointer to a section that stays, as those to "Security findings", is not changed
 
 ## Decisions
 
@@ -171,7 +187,10 @@ repository moves its own checkable rules into a standards file of its own. This 
   and a notice for the string, which would be printed in every project for as long as it stays. See BTR3
 - **The kit settles no contradiction between two files of the list.** Both are the project's standards, and a rule
   of either that is broken blocks. A project whose files contradict each other changes one of them. The order of
-  the list is the order the files are named and loaded in, and gives no file precedence
+  the list is the order the kit names the files in where it writes them, and gives no file precedence
+- **An amended `opencode.json` may hold the paths in another order than the list.** A path it lacks is added at
+  the end, as before this unit, so a file that held the second path of the list gets the first after it. The order
+  gives no precedence, so nothing follows from it, and `init` reorders nothing in a file the project keeps
 - **One item per file in the list of the instruction files.** The item of a standards file keeps the form it has,
   so a reader of the list that finds the one item finds each. Rejected: one item that names several files, which
   changes the form for every project
