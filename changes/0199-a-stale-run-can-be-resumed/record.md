@@ -132,5 +132,10 @@ timestamp: 2026-12-18T15:48:52Z
   delta review from `ff6e4f25`. Returned `S1`. The findings are in
   `.reviews/0199-a-stale-run-can-be-resumed/review-2026-12-19T001705Z-openai-gpt-6.2-sol.md`. Did not verify real
   machine crash recovery, live harness session persistence or the documented Docker recovery commands.
+- 2026-12-19T00:17:53Z [Claude Code, anthropic/claude-sonnet-5-5] as the review-merger, merged the reviews of the unit
+  at `3b650809` into one. Returned `S1` and `C3`. Blocking findings: `S1`, `C3`. The merged review is
+  `.reviews/0199-a-stale-run-can-be-resumed/merged-2026-12-19T001753Z-anthropic-claude-sonnet-5-5.md`, of the source
+  reviews `review-2026-12-19T001652Z-openai-gpt-6.3-astra.md` and `review-2026-12-19T001705Z-openai-gpt-6.2-sol.md`, and
+  none was left out
 
 ## Amendments
