@@ -166,5 +166,14 @@ timestamp: 2026-12-19T12:37:39Z
   `.reviews/0200-standards-as-a-list-of-files/merged-2026-12-19T174347Z-anthropic-claude-sonnet-5-5.md`, of the source
   reviews `review-2026-12-19T174253Z-openai-gpt-6.2-sol.md` and `review-2026-12-19T174242Z-openai-gpt-6.3-astra.md`.
   Left out none
+- 2026-12-19T17:44:25Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, accepted `S5`, `P1` and `P2` of
+  the merged review of `90eae27f`, as accepted by the definition of the orchestrator
+- 2026-12-19T17:44:25Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, proposed to decline `S1`: what is
+  left of it takes a standards path that holds a space or starts with `@`, whose tail is a path of the list while the
+  longer one is not in it, and it costs a missing notice. The text of a file cannot settle it: the list item
+  `- Team Standards.md` has the form of `- Read Standards.md`, a backticked `cat Standards.md` that of a backticked path
+  with a space, and `- @team/standards.md` that of an import of `team/standards.md`. Reading each list item or quoted
+  text as one path would warn of files that do name the path. The recommendation is to decline it, which keeps it as a
+  limitation of R7
 
 ## Amendments

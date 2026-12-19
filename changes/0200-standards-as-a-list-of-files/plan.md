@@ -26,18 +26,22 @@ throws for a placeholder without a value, so a renamed placeholder would break `
 **A path stands whole.** Only `.codex/config.toml` and `.junie/AGENTS.md` are judged by a path anywhere in a text.
 `CLAUDE.md` is judged by whole lines, `opencode.json` by the entries of its list or by the path in quotes, and
 `.agents/AGENTS.md` by `](../<path>)`, closed at both ends. In `pathsLacked` and `namesKitStandards` the parameter
-`written` is replaced by `names: (text: string, path: string) => boolean`, which each module gives:
+`written` is replaced by `names: (text: string, path: string, paths: string[]) => boolean`, which each module gives.
+`paths` are those the file is judged for, since a space or an `@` may stand within a path, which the text alone cannot
+show:
 
 * `agy.mjs`: the text holds `](../<path>)`, as today, so an import and a link in a sentence both name the path
-* `junie.mjs`: `holdsWholePath(text, path)`, a new export of `scripts/agentrite-instructions.mjs`
-* `codex.mjs`: `holdsWholePath(tomlUnescaped(text), path)`. `tomlUnescaped` gives `\b`, `\t`, `\n`, `\f` and `\r` as
-  white space, `\uXXXX` as its character, and any other escaped character as itself. Without it the `n` of an escaped
+* `junie.mjs`: `holdsWholePath(text, path, paths)`, a new export of `scripts/agentrite-instructions.mjs`
+* `codex.mjs`: `holdsWholePath(tomlUnescaped(text), path, paths)`. `tomlUnescaped` gives `\b`, `\t`, `\n`, `\f` and `\r`
+  as white space, `\uXXXX` as its character, and any other escaped character as itself. Without it the `n` of an escaped
   line break, or the backslash of `\"`, would count as part of the path beside it
 
 `holdsWholePath` looks at every occurrence, by `indexOf`. One counts when the character before it is none of a letter, a
 mark, a digit and `_ - . / \ ~ + % # $ &`, and what follows it is neither one of these other than `.`, nor a `.`
-followed by one of them. So a path that ends a sentence counts, and `standards.md.bak` does not hold `standards.md`. By
-the words of R7, `./docs/rules.md` and `../docs/rules.md` in a file are longer paths and do not name `docs/rules.md`.
+followed by one of them. An `@` before it goes on the path only where one of these stands before the `@`, and an
+occurrence within one of `paths` does not count, but for one that is the path behind the `- ` of a list item. So a path
+that ends a sentence counts, and `standards.md.bak` does not hold `standards.md`. By the words of R7, `./docs/rules.md`
+and `../docs/rules.md` in a file are longer paths and do not name `docs/rules.md`.
 
 **`npm run startup-context`** reads `standards` with its own check. It takes both forms through `areStandards` and
 `standardsPaths`, and counts each file as an item of its own.
@@ -209,6 +213,12 @@ says what the file is. It stands at the root as `AGENTS.md` does, so every relat
 - [x] Compare `CLAUDE.md` whole, and have the kit's literal path stand in the test of the notice with `./` (P1, C5)
 - [x] Give the default `standards` in "agentrite config" of `COMMANDS.md`, name the commits of R28 in `record.md`, and
   correct the citations of `CONTRACTS.md` (S2, S3, S4)
+
+### The findings of the review of 90eae27f
+
+- [ ] Test, then fix, that a listed path which is another path behind `- ` does not hide the list item of that path (S5)
+- [ ] Pin the import lines of `CLAUDE.md` in the test apart from the template (P1)
+- [ ] Say in this plan that `names` is given the paths the file is judged for, and why (P2)
 
 ## Verification
 
