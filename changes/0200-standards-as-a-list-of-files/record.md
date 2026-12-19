@@ -161,5 +161,10 @@ timestamp: 2026-12-19T12:37:39Z
   a delta review from `8aa19140`. Returned `S1`, `S5` and `P2`. The findings are in
   `.reviews/0200-standards-as-a-list-of-files/review-2026-12-19T174242Z-openai-gpt-6.3-astra.md`. Did not verify live
   harness loading, the 41 skipped tests or the temporary test mutations.
+- 2026-12-19T17:43:47Z [Claude Code, anthropic/claude-sonnet-5-5] as the review-merger, merged the reviews of the unit
+  at `90eae27f` into one. Returned `S1`, `S5`, `P1` and `P2`. Blocking findings: `S1`, `S5`. The merged review is
+  `.reviews/0200-standards-as-a-list-of-files/merged-2026-12-19T174347Z-anthropic-claude-sonnet-5-5.md`, of the source
+  reviews `review-2026-12-19T174253Z-openai-gpt-6.2-sol.md` and `review-2026-12-19T174242Z-openai-gpt-6.3-astra.md`.
+  Left out none
 
 ## Amendments
