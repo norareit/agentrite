@@ -63,5 +63,7 @@ timestamp: 2026-12-19T12:37:39Z
   `.codex/config.toml` or `.junie/AGENTS.md` is a longer path and does not name `docs/rules.md`. It has
   `npm run startup-context` take both forms of `standards`, by R2, and keeps the placeholder of
   `templates/project/CLAUDE.md`, since that command fills the templates of older revisions
+- 2026-12-19T17:21:50Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, began the work. The status is
+  `in-progress`
 
 ## Amendments
