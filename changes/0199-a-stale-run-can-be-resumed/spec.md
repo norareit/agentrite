@@ -55,10 +55,13 @@ decides which outcomes of the group it keeps, is written only at the end of a ru
       that `--resume` without `--stale` resumes it
     - the run is stale and was at no step yet. It names the run, and says that once its directory is removed the run
       before it, when there is one, is the latest of the unit and variant
+    - the run is stale, was at a group, and its `state.json` holds no `steps`. It names the run, and says that the run
+      was made before the kit kept the steps of a run, and that the human takes over from where it was
 - R9: `--stale` without `--resume` is refused with the usage and exits 2, as `--prompt` without `--resume` is
 - R10: The refusal of `--resume` without `--stale` for a stale run that was at a step also says that
   `--resume --stale` resumes it, once the human has made sure that neither the command of that run nor the harness of a
-  step of it still runs. For a stale run that was at no step it says what the refusal of R8 for such a run says
+  step of it still runs. For a stale run that was at no step, and for one at a group whose `state.json` holds no
+  `steps`, it says what the refusal of R8 for such a run says
 - R11: Tests cover each case of R1 to R10: a stale run at a step outside a repeat, in a round of a repeat and at an ask
   again, with the session continued and with none held; a stale run at a group of which one step had ended and of which
   all had, every step rerun; the prompt
@@ -112,6 +115,13 @@ decides which outcomes of the group it keeps, is written only at the end of a ru
 - **A harness that cannot continue the session is a limitation.** When the harness refuses or fails on the session the
   run holds, the rerun ends as a failure of its harness, the run stops with 3, and a `--resume` meets the same
   session. This unit gives no way to start the rerun in a new session
+- **A stale run at a group that holds no `steps` is refused.** The human decided so after three rounds of review on
+  one finding. The numbers the steps of a group had are in `steps` of `state.json`, which a run holds since 9.1.0. A
+  run of 9.0.0, the one release with groups and without `steps`, holds them nowhere, and the names of its files do
+  not always tell them, as when a step of the group failed and another was asked again. Nobody has such a run to
+  resume, so it is refused, and the numbers of a group are never worked out from the names of files. Rejected:
+  working them out where the files allow it, which is code and tests for a run of one old release. A stale run
+  without `steps` at a step outside a group is resumed, since its number is the one the run was at
 - **A stale run at no step is refused.** Between making its directory and starting its first step a run does nothing
   for well under a second. A stale run that is no resume has then done nothing, and one that is a resume has done
   nothing since the run it resumes. Removing its directory leaves the run before it as the latest, to be resumed as

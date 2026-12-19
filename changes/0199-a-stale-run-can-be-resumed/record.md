@@ -137,5 +137,11 @@ timestamp: 2026-12-18T15:48:52Z
   `.reviews/0199-a-stale-run-can-be-resumed/merged-2026-12-19T001753Z-anthropic-claude-sonnet-5-5.md`, of the source
   reviews `review-2026-12-19T001652Z-openai-gpt-6.3-astra.md` and `review-2026-12-19T001705Z-openai-gpt-6.2-sol.md`, and
   none was left out
+- 2026-12-19T00:37:25Z [Claude Code, anthropic/claude-fable-5-2] as the specifier, corrected `spec.md` on the human's
+  decision on `S1` of the merged review of `3b650809`, which three rounds did not settle: `--resume --stale` refuses a
+  stale run that was at a group and whose `state.json` holds no `steps`, a run of 9.0.0, in R8 and R10 with a decision,
+  so that the numbers of a group are never worked out from the names of files. The limit the implementer proposed for
+  such a run is not taken. `plan.md` and the code still hold that reading, for the implementer to remove, which takes
+  `C3` with it. The spec is 2961 words, from 2752
 
 ## Amendments
