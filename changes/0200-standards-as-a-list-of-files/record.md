@@ -148,5 +148,10 @@ timestamp: 2026-12-19T12:37:39Z
   `eb120221` (0121); `extra-roles/security-reviewer.md`, `76fa6c33` (0086) and `a33c49db` (0121); the two templates,
   `ca50eda4` (0010) and `b0483a84` (0054); `CLAUDE.md`, `0f6de103` (0121); "The length of the kit's instructions",
   `dc4eb550` (0122); "Ways of working", `3fc9bc53` (task 0071), rewrapped by `cb4937e5` (0134)
+- 2026-12-19T17:40:49Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, on the code of `135c27a2`, with
+  the plan and the record as at `a769ed2c`, `npm test` reported 3570 tests, 3529 pass, 0 fail, 41 skipped, and
+  `npm run check-changes` passed at `a769ed2c`. The installed release's `refresh` found every file up to date and
+  printed only its two notices on the git hooks of the sandbox image, and the `refresh` of each harness of the working
+  tree returned no notice for the root's files and the list with `standards.project.md`
 
 ## Amendments
