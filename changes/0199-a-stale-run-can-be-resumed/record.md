@@ -128,5 +128,9 @@ timestamp: 2026-12-18T15:48:52Z
   `.reviews/0199-a-stale-run-can-be-resumed/review-2026-12-19T001652Z-openai-gpt-6.3-astra.md`. `npm test` passed 3482
   and skipped 41, and `npm run check-changes` passed. Did not verify physical crash recovery, live harness sessions or
   Docker.
+- 2026-12-19T00:17:26Z [OpenCode, openai/gpt-6.2-sol] as the reviewer, reviewed the unit at `3b650809` for merging as a
+  delta review from `ff6e4f25`. Returned `S1`. The findings are in
+  `.reviews/0199-a-stale-run-can-be-resumed/review-2026-12-19T001705Z-openai-gpt-6.2-sol.md`. Did not verify real
+  machine crash recovery, live harness session persistence or the documented Docker recovery commands.
 
 ## Amendments
