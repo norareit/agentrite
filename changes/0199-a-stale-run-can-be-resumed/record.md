@@ -90,5 +90,8 @@ timestamp: 2026-12-18T15:48:52Z
   step of the same role as its first, or nothing, as for a step a resume kept. The files of two different runs are then
   the same, so no reading of them settles it. Left as it is, which I recommend, rather than refusing such a run, which
   would be a change to what the spec promises
+- 2026-12-19T00:10:54Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, final tree `3803df87`: `npm test`
+  passed, 3480 of 3521 tests with 41 skipped and none failed. The skipped ones include those that need Docker, and no
+  real harness was resumed
 
 ## Amendments
