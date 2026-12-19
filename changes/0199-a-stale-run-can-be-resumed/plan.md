@@ -15,13 +15,14 @@ gives at `Date.now()`, so `agentrite runs` and the command judge by one rule. `c
 as today. The messages, each after `the latest run, <run>/, is <state>: <detail>` and a line break, with `<detail>` from
 `detailOf` and `<unit>` the unit's directory name:
 
-| State of the latest run     | `--resume`                                    | `--resume --stale`                              |
-|-----------------------------|-----------------------------------------------|-------------------------------------------------|
-| `running`                   | `RESUME_TAKES`, as today                      | `STALE_TAKES`                                   |
-| `stale`, at a step          | `RESUME_TAKES`, a line break and `STALE_HINT` | taken                                           |
-| `stale`, at no step         | `NO_STEP`                                     | `NO_STEP`                                       |
-| `ended` with 3              | taken                                         | `ENDED_TAKES`, a line break and `WITHOUT_STALE` |
-| `ended` with another status | `RESUME_TAKES`, as today                      | `ENDED_TAKES`                                   |
+| State of the latest run             | `--resume`                                    | `--resume --stale`                              |
+|-------------------------------------|-----------------------------------------------|-------------------------------------------------|
+| `running`                           | `RESUME_TAKES`, as today                      | `STALE_TAKES`                                   |
+| `stale`, at a step                  | `RESUME_TAKES`, a line break and `STALE_HINT` | taken                                           |
+| `stale`, at a group with no `steps` | `NO_STEPS_HELD`                               | `NO_STEPS_HELD`                                 |
+| `stale`, at no step                 | `NO_STEP`                                     | `NO_STEP`                                       |
+| `ended` with 3                      | taken                                         | `ENDED_TAKES`, a line break and `WITHOUT_STALE` |
+| `ended` with another status         | `RESUME_TAKES`, as today                      | `ENDED_TAKES`                                   |
 
 * `RESUME_TAKES`: the text it has today, moved from `agentrite.mjs`
 * `STALE_TAKES`: `--resume --stale takes a stale run, and a run is stale once it has had no sign of life for 60 seconds`
@@ -30,6 +31,8 @@ as today. The messages, each after `the latest run, <run>/, is <state>: <detail>
 * `NO_STEP`: `It was at no step yet, so there is nothing of it to resume. Once its directory is removed, the run before
   it, when there is one, is the latest of the unit <unit> <which>`, on one line, with `<which>` `without a variant` or
   `on the variant <variant>`, the words `latestRunName` uses
+* `NO_STEPS_HELD`: `It was made before the kit kept the steps of a run, so it is not resumed. Take over from where it
+  was`, on one line
 * `ENDED_TAKES`: `--resume --stale takes a stale run, and this one has ended`
 * `WITHOUT_STALE`: `npx agentrite orchestrate <unit> --resume, without --stale, resumes it`
 
@@ -40,21 +43,16 @@ A run whose `state.json` holds an end and no step stays refused before this, as 
 raises the limit and the step is rerun.
 
 **A group.** A stale run is at a group when `at.place` is a number. Its `group` is `null`, so the numbers of the
-group's steps come from a new pure function of `agentrite-runs.mjs`, `staleGroupNumbers(state, steps, names)`, with the
-steps of the group and the names of the files in the run's directory. The steps of a group have consecutive numbers in
-every run and every resume, so the number of one place gives them all:
+group's steps come from a new pure function of `agentrite-runs.mjs`, `staleGroupNumbers(state, steps)`, with the
+steps of the group. The steps of a group have consecutive numbers in every run and every resume, so the number of one
+place gives them all:
 
 * When `at` is no ask again, the first number is `at.number - at.place`
 * When `at` is an ask again, the step it asked is the last entry of `state.steps` before it that is no ask again and
   has the role, harness and model of `steps[at.place]`, which no other step of the group has. The first number is that
   entry's number less `at.place`
-* A run of 9.0.0 can be at an ask again in a group and hold no `steps`. Its first number is
-  `at.number - steps.length - earlier`, where `earlier` counts the places before `at.place` that were asked again. It is
-  the greatest number from 0 to `at.place` for which the group's numbers from that first number on hold no file of
-  another role than that of their place, the one at `at.place` has a followed file and no outcome file, at least that
-  many of the `at.place` first ones do too, and the first number is at least `at.item`, each item before having taken
-  one. A step that failed has no outcome file and was not asked again, so there can be more such places than asks. The
-  files of such a group can fit two counts, which no file of the run tells apart
+* A run of 9.0.0 holds no `steps`, and `resumeRefusal` refuses it when it is stale and at a group, so the numbers
+  are never read from the names of files
 
 The resume is `{ numbers, kept: new Map() }`, with every step of the group as a rerun for the opening line.
 `orchestrate` then starts all of them at the same time under their numbers, each marked `rerun`, with the session
@@ -103,10 +101,8 @@ minutes, so a resume of a stale run runs at least 2 minutes after the run it res
   message in full, and `undefined` for the two runs that are taken (R8, R10, R11)
 - [x] `tests/agentrite-stale-run.test.mjs`: `staleGroupNumbers` for a group of three whose first number is 4: `at` the
   first, and the last, of its steps; `at` an ask again of the second when the first was asked too, and when it was not;
-  a
-  `steps` that holds the same role, harness and model in an earlier round; a resume that kept the first step, so that
-  `steps` does not hold it; and, with `steps` missing, an ask again of the third with none, one and both of the places
-  before it asked, from the names of the files (R3, R11)
+  a `steps` that holds the same role, harness and model in an earlier round; a resume that kept the first step, so that
+  `steps` does not hold it (R3, R11)
 - [x] `tests/agentrite-orchestrate-stale.test.mjs`, a run killed: `started` runs a definition of one step whose harness
   `waits`, the test sends the command `SIGKILL` and ends the harness by its `pidOf`, `agentrite runs` two minutes later
   lists the run as `stale` at the step, and `--resume --stale` reruns the step, exits 0 and leaves the killed run's
@@ -199,17 +195,17 @@ minutes, so a resume of a stale run runs at least 2 minutes after the run it res
 
 ### After the review
 
-- [x] `tests/agentrite-stale-run.test.mjs`: the numbers of a group with a step that failed, and after a step of another
-  role (R3, R11)
-- [x] `scripts/agentrite-runs.mjs`: the count of the asks before, as above (R3, R6)
 - [x] The same test file: the table of refusals with and without a variant (R8, R11)
 - [x] `tests/agentrite-orchestrate-stale.test.mjs`: a run made with `--resume --stale` that turned stale, resumed with
   `--resume --stale` (R7, R11), and bindings named by harness
 - [x] `tests/agentrite-orchestrate-resume.test.mjs`: the command exits 2 for `--stale` without `--resume` (R9, R11)
 - [x] `tests/orchestrate-group-project.mjs`: the group's definition and repository, shared by the tests of the group and
   of the stale resume
-- [x] The test file and `scripts/agentrite-runs.mjs` again: the step asked has no outcome, and the first number is at
-  least the group's item (R3, R6)
+- [x] After the spec's correction: the tests of the refusal of a stale run at a group with no `steps`, and of the
+  resume of one at a step outside a group, in the place of those of the reading of file names (R8, R10, R11)
+- [x] `scripts/agentrite-runs.mjs` and `scripts/agentrite.mjs`: that refusal, and the reading of file names removed
+  (R3, R8, R10)
+- [x] `COMMANDS.md` and `ORCHESTRATOR.md`: the refusal (R12)
 
 ## Verification
 

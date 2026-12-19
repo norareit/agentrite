@@ -3256,15 +3256,14 @@ function groupResumeOf(root, directory, state, definition) {
  *
  * @param {import('./agentrite-runs.mjs').RunState} state
  * @param {import('./agentrite-definition.mjs').Definition} definition
- * @param {string[]} names the names of the files in the run's directory
  * @returns {ReturnType<typeof groupResumeOf>}
  */
-function staleGroupResumeOf(state, definition, names) {
+function staleGroupResumeOf(state, definition) {
   const at = /** @type {NonNullable<import('./agentrite-runs.mjs').RunState['at']>} */ (state.at);
   if (at.place === undefined || at.place === null) return undefined;
   const steps = groupStepsAt(definition, at.item, at.index);
   if (steps === undefined) return undefined;
-  const resume = { numbers: staleGroupNumbers(state, steps, names), kept: new Map() };
+  const resume = { numbers: staleGroupNumbers(state, steps), kept: new Map() };
   return { resume, reruns: groupReruns(steps, resume, at.round) };
 }
 
@@ -3362,14 +3361,13 @@ function prepareResume(root, { unit, definition: given, rounds: raised, override
   }
   const listed = runFrom(identity, name, { ...texts, heartbeat: readRunHeartbeat(root, run) });
   const runState = runStateOf(listed, Date.now());
-  const refusal = resumeRefusal({ ...listed, state: runState }, stale);
+  const refusal = resumeRefusal({ ...listed, state: runState }, state, stale);
   if (refusal !== undefined) throw new Error(refusal);
   checkRunBranch(run, state.branch ?? null, branch);
   checkRounds(definition, state.definition, raised, kept);
   const rounds = { ...kept, ...raised };
-  const names = readdirSync(resolve(root, run));
   const resumedGroup = stale
-    ? staleGroupResumeOf(state, definition, names)
+    ? staleGroupResumeOf(state, definition)
     : groupResumeOf(root, directory, state, definition);
   const text = texts.definition;
   const prepared = { directory, branch, path: state.definition, text, definition, rounds, overrides };
@@ -3391,6 +3389,7 @@ function prepareResume(root, { unit, definition: given, rounds: raised, override
       opening: openingLine(run, reruns),
     };
   }
+  const names = readdirSync(resolve(root, run));
   const asked = isAskAgain(definition, kept, state.at, step.role, names);
   const from = resumePosition({ ...state.at, asked }, state.sessions);
   const round = limitedRound(definition, state.at.item, from.round, rounds);

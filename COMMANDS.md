@@ -1261,6 +1261,9 @@ refuses, starts nothing, writes nothing and exits 1 when:
   a run that ended with 3 says that `--resume` without `--stale` resumes it
 * the latest of those runs is stale and was at no step yet, with `--stale` and without it. It names the run, and says
   that once its directory is removed the run before it, when there is one, is the latest of the unit and variant
+* the latest of those runs is stale, was at a group, and its `state.json` holds no `steps`, with `--stale` and without
+  it. It names the run, and says that the run was made before the kit kept the steps of a run, and that you take over
+  from where it was
 * the latest run's `state.json` holds no `branch`, or one other than the branch checked out. It names both
 * the latest run has no record, its record is not of the form the command writes, or its `definition.json` or its
   `state.json` is not as the record holds. It names the run, says that a resume takes a run made where it is resumed

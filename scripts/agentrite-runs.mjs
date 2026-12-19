@@ -930,22 +930,28 @@ const RESUME_TAKES = 'A resume takes a run that ended with the status 3, which a
 const STALE_TAKES =
   '--resume --stale takes a stale run, and a run is stale once it has had no sign of life for 60 seconds';
 const ENDED_TAKES = '--resume --stale takes a stale run, and this one has ended';
+const NO_STEPS_HELD =
+  'It was made before the kit kept the steps of a run, so it is not resumed. Take over from where it was';
 
 /**
  * Why a resume does not take the latest run by the state it is in, or `undefined` for a run it takes: without
- * `--stale` one that ended with the status 3, and with it a stale one that was at a step.
+ * `--stale` one that ended with the status 3, and with it a stale one that was at a step, but for one at a group
+ * that holds no `steps`, whose numbers nothing it holds gives.
  *
  * @param {Pick<Run, 'directory' | 'unit' | 'variant' | 'head' | 'heartbeat' | 'ended'> &
  *   { state: 'running' | 'stale' | 'ended' }} listed
+ * @param {Pick<RunState, 'at' | 'steps'>} held what its `state.json` holds
  * @param {boolean} stale whether `--stale` was given
  * @returns {string | undefined}
  */
-export function resumeRefusal(listed, stale) {
+export function resumeRefusal(listed, { at, steps }, stale) {
   const { state, head, ended, directory } = listed;
-  const taken = stale ? state === 'stale' && head !== null : state === 'ended' && ended?.status === 3;
+  const unnumbered = state === 'stale' && typeof at?.place === 'number' && steps === undefined;
+  const taken = stale ? state === 'stale' && head !== null && !unnumbered : state === 'ended' && ended?.status === 3;
   if (taken) return undefined;
   const refused = `the latest run, ${directory}/, is ${state}: ${detailOf(listed)}`;
-  return [refused, ...resumeAdvice(listed, stale)].join('\n');
+  const advice = unnumbered ? [NO_STEPS_HELD] : resumeAdvice(listed, stale);
+  return [refused, ...advice].join('\n');
 }
 
 /**
@@ -978,32 +984,29 @@ function resumeAdvice({ state, head, ended, unit, variant }, stale) {
  * The numbers of the steps of the group a stale run was at, in the order of the group. Such a run holds no `group`,
  * and the steps of a group have consecutive numbers in every run and resume, so the number of the first gives all.
  *
- * @param {Pick<RunState, 'at' | 'steps'>} state of a run whose `at` is at a step of a group
+ * @param {Pick<RunState, 'at' | 'steps'>} state of a run whose `at` is at a step of a group, and which
+ *   `resumeRefusal` does not refuse, so that it holds `steps`
  * @param {import('./agentrite-definition.mjs').Step[]} steps the steps of that group
- * @param {string[]} names the names of the files in the run's directory
  * @returns {number[]}
  */
-export function staleGroupNumbers(state, steps, names) {
-  const at = /** @type {{ number: number, item: number, place: number, asked?: boolean }} */ (state.at);
-  const first = at.asked === true ? firstNumberAtAskAgain(at, state.steps, steps, names) : at.number - at.place;
-  return steps.map((step, place) => first + place);
+export function staleGroupNumbers(state, steps) {
+  const at = /** @type {{ number: number, place: number, asked?: boolean }} */ (state.at);
+  const entries = /** @type {import('./agentrite-orchestrate.mjs').StepEntry[]} */ (state.steps);
+  const asked = at.asked === true ? numberAsked(at, entries, steps) : at.number;
+  return steps.map((step, place) => asked - at.place + place);
 }
 
 /**
- * The number of the first step of the group, for a run that was at an ask again, whose number follows the group and
- * the asks again before it. The step asked is the last of `entries` before it that is no ask again and is of the
- * role, harness and model of its place, which no other step of the group has. A run of 9.0.0 holds no steps, and its
- * number is read from the names of its files.
+ * The number of the step of a group that an ask again asks, whose own number follows the group and the asks again
+ * before it. The step asked is the last of `entries` before it that is no ask again and is of the role, harness and
+ * model of its place, which no other step of the group has.
  *
- * @param {{ number: number, item: number, place: number }} at
- * @param {import('./agentrite-orchestrate.mjs').StepEntry[] | undefined} entries
+ * @param {{ number: number, place: number }} at
+ * @param {import('./agentrite-orchestrate.mjs').StepEntry[]} entries
  * @param {import('./agentrite-definition.mjs').Step[]} steps
- * @param {string[]} names
  * @returns {number}
  */
-function firstNumberAtAskAgain(at, entries, steps, names) {
-  if (entries === undefined) return firstNumberByNames(at, steps, names);
-  const { number, place } = at;
+function numberAsked({ number, place }, entries, steps) {
   const { role, harness, model } = steps[place];
   const asked = entries.findLast(
     (entry) =>
@@ -1013,39 +1016,7 @@ function firstNumberAtAskAgain(at, entries, steps, names) {
       entry.harness === harness &&
       entry.model === model,
   );
-  return /** @type {import('./agentrite-orchestrate.mjs').StepEntry} */ (asked).number - place;
-}
-
-/**
- * The first number of the group by the count of places asked again before the one asked: the greatest count for which
- * the numbers of the group hold no file of another role than that of their place, the step asked has a followed file
- * and no outcome file, and at least that many of the places before it do. Each item of the definition before the group
- * took a number, so the first is at least `item`. A step that failed has no outcome file and was not asked, so there
- * may be more such places than asks. The files of a group with a failed step can then fit two counts, and no file says
- * which holds.
- *
- * @param {{ number: number, item: number, place: number }} at
- * @param {import('./agentrite-definition.mjs').Step[]} steps
- * @param {string[]} names
- * @returns {number}
- */
-function firstNumberByNames({ number, item, place }, steps, names) {
-  const rolesOf = (/** @type {string} */ kind) => {
-    const form = new RegExp(`^(\\d+)-(.*)\\.${kind}$`);
-    const found = names.map((name) => form.exec(name)).filter((match) => match !== null);
-    return new Map(found.map(([, digits, role]) => [Number(digits), role]));
-  };
-  const [followed, outcomes] = [rolesOf('followed\\.jsonl'), rolesOf('outcome\\.json')];
-  const firstAfter = (/** @type {number} */ asks) => number - steps.length - asks;
-  const fits = (/** @type {number} */ asks) => {
-    const first = firstAfter(asks);
-    const ofItsRole = steps.every(({ role }, index) => (followed.get(first + index) ?? role) === role);
-    const isUnanswered = (/** @type {number} */ index) => followed.has(first + index) && !outcomes.has(first + index);
-    const unanswered = steps.slice(0, place).filter((_, index) => isUnanswered(index));
-    return first >= item && ofItsRole && isUnanswered(place) && unanswered.length >= asks;
-  };
-  const most = Array.from({ length: place + 1 }, (_, index) => place - index).find(fits);
-  return firstAfter(most ?? 0);
+  return /** @type {import('./agentrite-orchestrate.mjs').StepEntry} */ (asked).number;
 }
 
 /**

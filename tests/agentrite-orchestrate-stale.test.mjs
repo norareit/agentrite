@@ -539,8 +539,8 @@ test('a stale run at a group that holds no steps is refused, and nothing is writ
   const before = snapshot(context.base, '.orchestrator');
   const refused =
     `agentrite: the latest run, ${runOf(0).directory}/, is stale: no sign of life since ${STARTED_AT}, at ` +
-    `${REVIEWER_HEAD}\nIt was made before the kit kept the steps of a run, so it is not resumed. Take over from ` +
-    'where it was\n';
+    'step 1, reviewer, opencode, gpt\nIt was made before the kit kept the steps of a run, so it is not resumed. ' +
+    'Take over from where it was\n';
 
   for (const result of [resumeStale(context, 2), resume(context, 2)]) {
     assert.equal(result.status, 1, result.stdout);

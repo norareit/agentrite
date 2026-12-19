@@ -723,6 +723,9 @@ with `--resume --stale` that stops with 3 is resumed with `--resume`, and one th
 A stale run that was at no step yet is not resumed. Once its directory is removed, the run before it, when there is
 one, is the latest of the unit and variant.
 
+A stale run that was at a group and was made before the kit kept the steps of a run in `state.json` is not resumed
+either: take over from where it was.
+
 ## What .orchestrator holds
 
 The command keeps each run in `.orchestrator/<unit-directory>/<run>/` of the project root, and a run on a variant's
