@@ -143,5 +143,19 @@ timestamp: 2026-12-18T15:48:52Z
   so that the numbers of a group are never worked out from the names of files. The limit the implementer proposed for
   such a run is not taken. `plan.md` and the code still hold that reading, for the implementer to remove, which takes
   `C3` with it. The spec is 2961 words, from 2752
+- 2026-12-19T00:44:43Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, `S1` and `C3` of the merged review
+  of `3b650809` are accepted by the definition of the orchestrator and settled in `ae199bdb` by the spec corrected in
+  `b2badb85`: a stale run at a group with no `steps` is refused, and the reading of a group's numbers from file names is
+  removed, with the check `C3` found no test for. `plan.md`, `COMMANDS.md` and `ORCHESTRATOR.md` say the same, the last
+  as R12 has it describe the resume of a stale run. The limit logged for `S1` before no longer applies
+- 2026-12-19T00:44:43Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, regression run of `S1`: at
+  `2589d128`, without the code, the three tests of the refusal in `tests/agentrite-stale-run.test.mjs` and
+  `tests/agentrite-orchestrate-stale.test.mjs`, and the table of refusals, which takes the new argument, failed. The
+  end-to-end one also expected a wrong step line there, corrected in `ae199bdb`
+- 2026-12-19T00:44:43Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, regression run of `C3`: none, the
+  check it names is removed with the code that held it
+- 2026-12-19T00:44:43Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, final tree `ae199bdb`: `npm test`
+  passed, 3481 of 3522 tests with 41 skipped and none failed. The skipped ones include those that need Docker, and no
+  real harness was resumed
 
 ## Amendments
