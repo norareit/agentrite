@@ -200,5 +200,13 @@ timestamp: 2026-12-19T12:37:39Z
   `.reviews/0200-standards-as-a-list-of-files/merged-2026-12-19T181744Z-anthropic-claude-sonnet-5-5.md`, of the source
   reviews `review-2026-12-19T181652Z-openai-gpt-6.3-astra.md` and `review-2026-12-19T181727Z-openai-gpt-6.2-sol.md`.
   Left out none
+- 2026-12-19T18:59:11Z [Claude Code, anthropic/claude-fable-5-2] as the specifier, corrected `spec.md` as the human
+  decided on the stop of the run: a decision, "The paths R7 supports", says that R7, and R8 where it judges whether a
+  file names a path, hold where neither the path of the list nor a longer path a file holds, of which it is the end,
+  holds a space or begins with `@` or `-`, and that the judgement is a best effort and a wrong one a limitation
+  elsewhere. R7 points to the decision, no other requirement changed, and what R1 and R3 accept as a path stays as it
+  is. It settles as outside the supported usage `S1`, a longer path in a file that holds a space or begins with `@`, and
+  `S6`, a list that holds `- rules.md` beside `rules.md`, with the case `S6` names of an only path that begins with
+  `- `. The code is not touched. The spec is 4415 words
 
 ## Amendments

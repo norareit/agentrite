@@ -69,7 +69,9 @@ repository moves its own checkable rules into a standards file of its own. This 
   `skipped <file>, which loads ...` names every path. A file names a path only where the path stands whole, and not
   where it is the end of a longer path, so a file that names `node_modules/agentrite/standards.md` alone does not
   name a `standards.md` at the project's root. A `.agents/AGENTS.md` names a path where it holds it as the target
-  of a link from the file, as before this unit, whether the link is an import or stands in a sentence
+  of a link from the file, as before this unit, whether the link is an import or stands in a sentence. The decision on
+  the paths R7 supports gives the paths this
+  holds for
 - R8: The notice that a file loads the kit's `standards.md` beside the project's own is printed, by `init` and by
   `refresh`, for each of the five files, of the project's harnesses as before this unit, that names
   `node_modules/agentrite/standards.md` while no path of the list is the kit's file, and names the files of the list.
@@ -173,6 +175,18 @@ repository moves its own checkable rules into a standards file of its own. This 
   `.agents/AGENTS.md` are kept by hand once they exist, as before this unit. Its roles, the reviewer first, read
   from `process.md` what blocks. The requirements on the setting hold for a file a developer edits by hand, for a
   list in the order they wrote it, and for projects set up by any release that had `standards`
+- **The paths R7 supports.** The human decided it, on a stop of the unit's run. R7, and R8 where it judges whether
+  a file names a path, hold where neither the path of the list nor a longer path a file holds, of which it is the
+  end, holds a space or begins with `@` or `-`. Where either does, whether the file names the path is judged as a
+  best effort, and a wrong judgement is a limitation and no failure of R7 or R8: a notice that is missing, or one
+  too many. So a file that holds `Team Standards.md` or `@team/standards.md` may be taken to name `Standards.md` or
+  `team/standards.md`, and a list that holds `- rules.md`, the dash and the space being of the name, may be judged
+  wrongly, beside `rules.md` and as the only path of the list alike. A file of prose kept by hand cannot show
+  where such a path begins or ends, as the list item `- Team Standards.md` has the form of `- Read Standards.md`,
+  and each fix of one such case in review opened another. This limits what R7 and R8 promise and not what R1 and
+  R3 accept: the form of a path of `standards` stays what it is. Rejected: refusing such a path in
+  `agentrite.json`, which would refuse a file a project may have for the sake of a notice, and going on fixing each
+  case
 - **The dividing line is by what a rule is on.** The human decided it. The standards hold what the committed result
   must look like, rules that the diff and the commits show kept or broken, and a broken one blocks. `AGENTS.md`
   holds orientation and behaviour: where things are, which command to run, how an agent acts. A rule there never
