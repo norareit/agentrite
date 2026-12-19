@@ -120,5 +120,8 @@ timestamp: 2026-12-18T15:48:52Z
   in a later round, and the number before the group's holds a step of the role of its first, or nothing. Called with
   such names, `staleGroupNumbers` gave 1, 2 and 3 where one history of them has 2, 3 and 4. Left as it is, which I
   recommend, rather than refusing such a run, which would be a change to what the spec promises
+- 2026-12-19T00:15:17Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, final tree `eb35de39`: `npm test`
+  passed, 3482 of 3523 tests with 41 skipped and none failed. The skipped ones include those that need Docker, and no
+  real harness was resumed
 
 ## Amendments
