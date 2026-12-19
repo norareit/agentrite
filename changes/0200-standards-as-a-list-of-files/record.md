@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: draft
+status: approved
 timestamp: 2026-12-19T12:37:39Z
 ---
 
@@ -57,5 +57,6 @@ timestamp: 2026-12-19T12:37:39Z
   repository, so that an import that is cut would reach a role, and rejects importing the file and recording the cut for
   that. No requirement changed, and no other place of `spec.md` and no entry of this record held the claim. The spec is
   4164 words
+- 2026-12-19T13:51:30Z [human] approved the spec. The status is `approved`
 
 ## Amendments
