@@ -75,5 +75,20 @@ timestamp: 2026-12-18T15:48:52Z
   merged review is `.reviews/0199-a-stale-run-can-be-resumed/merged-2026-12-19T000506Z-anthropic-claude-sonnet-5-5.md`,
   of the source reviews `review-2026-12-19T000309Z-openai-gpt-6.3-astra.md` and
   `review-2026-12-19T000356Z-openai-gpt-6.2-sol.md`, and none was left out
+- 2026-12-19T00:09:36Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, `S1`, `S2`, `P1`, `C1` and `C2` of
+  the merged review are accepted by the definition of the orchestrator, which accepts findings the implementer agrees
+  with from round 2, and are settled. `plan.md` holds the changed count for `S1` and the tasks added, among them the
+  module `tests/orchestrate-group-project.mjs`
+- 2026-12-19T00:09:36Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, regression run of `S1`: at
+  `9427ffcb`, without the fix, `tests/agentrite-stale-run.test.mjs` failed in 2 tests
+- 2026-12-19T00:09:36Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, regression run of `S2`, `P1`, `C1`
+  and `C2`: none, each is a gap or a fault of the tests themselves, settled in the tests with no change to the code they
+  cover
+- 2026-12-19T00:09:36Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, limit of the fix of `S1`, for the
+  human: a stale run of 9.0.0, which holds no `steps`, at an ask again in a group, of which another step failed with no
+  outcome, can be resumed under numbers that are not those the group had, when the numbers before the group's hold a
+  step of the same role as its first, or nothing, as for a step a resume kept. The files of two different runs are then
+  the same, so no reading of them settles it. Left as it is, which I recommend, rather than refusing such a run, which
+  would be a change to what the spec promises
 
 ## Amendments

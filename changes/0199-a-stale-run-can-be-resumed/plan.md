@@ -49,10 +49,12 @@ every run and every resume, so the number of one place gives them all:
   has the role, harness and model of `steps[at.place]`, which no other step of the group has. The first number is that
   entry's number less `at.place`
 * A run of 9.0.0 can be at an ask again in a group and hold no `steps`. Its first number is
-  `at.number - steps.length - earlier`, where `earlier` is how many places before `at.place` were asked again. It is the
-  least number from 0 to `at.place` for which that many of the `at.place` numbers from that first number on have a
-  followed file and no outcome file, whatever role the name gives. A smaller number never fits, since the step that was
-  asked, which has no outcome file, then counts as one of them
+  `at.number - steps.length - earlier`, where `earlier` counts the places before `at.place` that were asked again. It is
+  the greatest number from 0 to `at.place` for which the group's numbers from that first number on hold no file of
+  another role than that of their place, and at least that many of the `at.place` first ones have a followed file and no
+  outcome file. A step that failed has no outcome file and was not asked again, so there can be more such places than
+  asks. The files of such a group can fit two counts, as after a step of the same role as its first, which no file of
+  the run tells apart
 
 The resume is `{ numbers, kept: new Map() }`, with every step of the group as a rerun for the opening line.
 `orchestrate` then starts all of them at the same time under their numbers, each marked `rerun`, with the session
@@ -194,6 +196,18 @@ minutes, so a resume of a stale run runs at least 2 minutes after the run it res
   `./sandbox.sh <unit> true` stays (R12)
 - [x] Run `npx agentrite wrap` on the changed documents, and `npm test`
 - [x] Commit point: the documents
+
+### After the review
+
+- [x] `tests/agentrite-stale-run.test.mjs`: the numbers of a group with a step that failed, and after a step of another
+  role (R3, R11)
+- [x] `scripts/agentrite-runs.mjs`: the count of the asks before, as above (R3, R6)
+- [x] The same test file: the table of refusals with and without a variant (R8, R11)
+- [x] `tests/agentrite-orchestrate-stale.test.mjs`: a run made with `--resume --stale` that turned stale, resumed with
+  `--resume --stale` (R7, R11), and bindings named by harness
+- [x] `tests/agentrite-orchestrate-resume.test.mjs`: the command exits 2 for `--stale` without `--resume` (R9, R11)
+- [x] `tests/orchestrate-group-project.mjs`: the group's definition and repository, shared by the tests of the group and
+  of the stale resume
 
 ## Verification
 
