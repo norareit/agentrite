@@ -61,5 +61,10 @@ timestamp: 2026-12-18T15:48:52Z
   machine or of a unit run, what a real harness keeps of a turn cut off, and the commands of "A stale run" of
   `ORCHESTRATOR.md` on a host or with Docker. The end-to-end tests kill the command with `SIGKILL` once, with a fake
   harness
+- 2026-12-19T00:03:40Z [OpenCode, openai/gpt-6.3-astra] as the reviewer, reviewed the unit at
+  `c9a40ebaff4cdd6280789c8c5104c71f3c632457` for merging as a full review. Returned `S1`, `S2`, `P1`, `C1` and `C2` in
+  `.reviews/0199-a-stale-run-can-be-resumed/review-2026-12-19T000309Z-openai-gpt-6.3-astra.md`. `npm test` passed 3476
+  and skipped 41, and `npm run check-changes` passed. Did not rerun the historical failing suites or verify a machine
+  crash, live harness session recovery or Docker.
 
 ## Amendments
