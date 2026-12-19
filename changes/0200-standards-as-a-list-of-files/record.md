@@ -97,5 +97,17 @@ timestamp: 2026-12-19T12:37:39Z
   It wrote the ignored `.reviews/.gitignore`, which this clone lacked, and said that the sandbox's git hooks are not
   ones it writes. `refresh` of the `instructions` of each harness of the working tree, given this repository's files and
   the list of the kit's standards and `standards.project.md`, returned no notice
+- 2026-12-19T17:32:08Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, described the list of standards
+  files in `SETUP.md`, `COMMANDS.md`, `README.md`, `CONTRIBUTING.md`, `HARNESSES.md` and `CONTRACTS.md`. The bytes of
+  the `agy` line are 24,000 less the 13,127 of `process.md`, the 5,858 of `standards.md` and the 134 of the
+  `.agents/AGENTS.md` that `init` writes, rounded down to 4,800. In `CONTRACTS.md` the cited lines of changed files
+  moved with their text. The three citations of `SETUP.md`, in C14, C23 and C25, already named other text before this
+  unit, and now cite the passages their entries describe
+- 2026-12-19T17:32:08Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, ran the verification of the plan
+  on b01fb887. `npm test`: 3567 tests, 3526 pass, 0 fail, 41 skipped. `npm run check-changes` passed. The installed
+  release's `refresh` found every file up to date and printed no instruction notice, only the two on the git hooks of
+  the sandbox image. The `refresh` of each harness of the working tree, given the root's files and the list with
+  `standards.project.md`, returned no notice. The root's `agentrite.json`, `.agentrite/instructions.md`,
+  `roles/review-merger.md` and `package.json` are as they were
 
 ## Amendments

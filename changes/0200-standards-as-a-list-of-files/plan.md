@@ -172,54 +172,54 @@ says what the file is. It stands at the root as `AGENTS.md` does, so every relat
 
 ### The documents
 
-- [ ] In "The project's settings" of `SETUP.md`, change the row of `standards`, the default file, the bullet on
+- [x] In "The project's settings" of `SETUP.md`, change the row of `standards`, the default file, the bullet on
   `standards` and `roles`, the bullet on the form of a path, with a string read as the list of one, and the bullet on
   what to run after a change of the list (R17)
-- [ ] In "Replacing a role or the standards" of `SETUP.md`, write the three uses of the list, the dividing line of R11,
+- [x] In "Replacing a role or the standards" of `SETUP.md`, write the three uses of the list, the dividing line of R11,
   what blocks and what does not, that nothing is merged or overridden and what a project that disagrees with one rule
   does, that the kit settles no contradiction, and that the kit's file no longer holds only with a list without it. Have
   the sentence on what the kit's role files say give the files. Keep every other rule of the section (R17)
-- [ ] In "Installing it into a project" and "How the kit's instructions reach an agent" of `SETUP.md`, give what each of
+- [x] In "Installing it into a project" and "How the kit's instructions reach an agent" of `SETUP.md`, give what each of
   the five files holds for a list of more than one, the notices of R7 and R8, that a path counts only where it stands
   whole, and what the marked section of `AGENTS.md` is for by R11 (R17)
-- [ ] In "Updating a project to a newer kit" of `SETUP.md`, say that a string stays valid and asks nothing, and give the
+- [x] In "Updating a project to a newer kit" of `SETUP.md`, say that a string stays valid and asks nothing, and give the
   steps that move rules on the committed result out of `AGENTS.md`. Change the two keys shown there to the default
   file's (R17)
-- [ ] In `COMMANDS.md`, change "agentrite init", "agentrite refresh" and "agentrite config" wherever they speak of one
+- [x] In `COMMANDS.md`, change "agentrite init", "agentrite refresh" and "agentrite config" wherever they speak of one
   standards path: the default written, the files, the `skipped` lines, what counts as naming a path, the notices, the
   refusals (R18)
-- [ ] In `README.md`, change the sentence on replacing the standards. Read "How it works" and the paragraph on the rules
+- [x] In `README.md`, change the sentence on replacing the standards. Read "How it works" and the paragraph on the rules
   each role works by, and leave them unless they are no longer true. The label of `diagrams/components.mmd` stays true
   of both, so no SVG is generated (R20)
-- [ ] In the output described under `npm run startup-context` of `CONTRIBUTING.md`, have the standards be each file of
+- [x] In the output described under `npm run startup-context` of `CONTRIBUTING.md`, have the standards be each file of
   them (R2)
-- [ ] In the line of `HARNESSES.md` on the limit of `agy`, speak of standards files, give the bytes left, and say what a
+- [x] In the line of `HARNESSES.md` on the limit of `agy`, speak of standards files, give the bytes left, and say what a
   project past the limit does, as R20 has it. The bytes are 24,000 less those of `process.md`, `standards.md` and the
   `.agents/AGENTS.md` that `init` writes, measured on the final tree and rounded down to a hundred (R20)
-- [ ] In `CONTRACTS.md`, give the form of R4 in C26. For every `Stated at` that cites a line of a file this unit
+- [x] In `CONTRACTS.md`, give the form of R4 in C26. For every `Stated at` that cites a line of a file this unit
   changed, compare the line at `master` with the working tree, and cite where the text now is. This is the last edit of
   the unit to any cited file (R19)
-- [ ] Run the checks of "Verification", and commit
+- [x] Run the checks of "Verification", and commit
 
 ## Verification
 
-- [ ] `npm test` passes on the final tree, the check that the installed release's `refresh` finds every file up to date
+- [x] `npm test` passes on the final tree, the check that the installed release's `refresh` finds every file up to date
   among it (R26)
-- [ ] `npm run check-changes` passes
-- [ ] `git diff master -- agentrite.json .agentrite/instructions.md roles/review-merger.md package.json` prints nothing
+- [x] `npm run check-changes` passes
+- [x] `git diff master -- agentrite.json .agentrite/instructions.md roles/review-merger.md package.json` prints nothing
   (R15, R21, R26)
-- [ ] `npm run kit -- refresh` at the root prints `up to date` for every file and no notice (R25, R26)
-- [ ] `refresh` of the `instructions` of each harness of the working tree's `HARNESSES`, given the root's own file and
+- [x] `npm run kit -- refresh` at the root prints `up to date` for every file and no notice (R25, R26)
+- [x] `refresh` of the `instructions` of each harness of the working tree's `HARNESSES`, given the root's own file and
   the list `["node_modules/agentrite/standards.md", "standards.project.md"]`, returns no notice (R25)
-- [ ] The lines of `AGENTS.md` at `master`, sorted, compared with the sorted lines of `AGENTS.md` and
+- [x] The lines of `AGENTS.md` at `master`, sorted, compared with the sorted lines of `AGENTS.md` and
   `standards.project.md`, differ only in the sentences the account in `record.md` names, and in the title and the
   sentence that open the new file (R22, R23)
-- [ ] Every relative link of `standards.project.md`, and the link of `.agents/AGENTS.md`, leads to a file and a heading
+- [x] Every relative link of `standards.project.md`, and the link of `.agents/AGENTS.md`, leads to a file and a heading
   that exist (R23, R25)
-- [ ] `grep -rn "standards are the file \`\|anything specific to\|specific to a project" process.md standards.md roles
+- [x] `grep -rn "standards are the file \`\|anything specific to\|specific to a project" process.md standards.md roles
   extra-roles templates/project` shows no sentence R12 rules out (R12)
-- [ ] The diffs of `process.md`, `standards.md` and the role files hold nothing but what R10 to R12 ask (R16)
-- [ ] Nothing of `SETUP.md` or `COMMANDS.md` is lost: each removed line of their diffs is accounted for by a new one
+- [x] The diffs of `process.md`, `standards.md` and the role files hold nothing but what R10 to R12 ask (R16)
+- [x] Nothing of `SETUP.md` or `COMMANDS.md` is lost: each removed line of their diffs is accounted for by a new one
 
 ## Commit Points
 
@@ -227,4 +227,4 @@ says what the file is. It stands at the root as `AGENTS.md` does, so every relat
 - [x] The setting and the files: the code and the default `agentrite.json`
 - [x] What agents read: `process.md`, `standards.md`, the role files, the two templates and their log entry
 - [x] This repository's standards: the move, the files that load it, the pointers and the account in `record.md`
-- [ ] The documents
+- [x] The documents
