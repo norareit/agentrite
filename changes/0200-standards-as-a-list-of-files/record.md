@@ -127,5 +127,26 @@ timestamp: 2026-12-19T12:37:39Z
 - 2026-12-19T17:37:39Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, accepted `S1`, `S2`, `S3`, `S4`,
   `P1`, `C1`, `C2`, `C3`, `C4` and `C5` of the merged review of `8aa19140`, as accepted by the definition of the
   orchestrator, and added their tasks to `plan.md`. None is proposed for declining
+- 2026-12-19T17:40:03Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, regression run of `S1`: at
+  `c1396788`, without the fix, the three tests added there failed, one in `tests/agentrite-harness.test.mjs` and two in
+  `tests/agentrite-instructions.test.mjs`. They pass at `d7f4eee1`, which fixes it. A limitation stays: a path with a
+  space that the list does not hold cannot be told from words before a shorter path, so a file of Codex or Junie that
+  names `Team Standards.md` alone, unlisted, still names a listed `Standards.md`
+- 2026-12-19T17:40:03Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, regression run of `C1`, `C2`, `C3`
+  and `C4`: none, they change how code and tests are written and not what they do. The message of `standards` is the
+  same text built from the path's, and no type check was run for `C2`, the repository having none
+- 2026-12-19T17:40:03Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, regression run of `P1` and `C5`:
+  none, each finding is on what a test checks. At `2b30e1d4` the tests pass. With a second import written into
+  `CLAUDE.md` by `scripts/agentrite.mjs` in the working tree, six tests of `tests/agentrite-init.test.mjs` failed, the
+  one of the list of two among them, and with `isOwnStandards` comparing without normalizing, five tests of
+  `tests/agentrite-harness.test.mjs` failed, one for each of the five files
+- 2026-12-19T17:40:03Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, for `S3`, the commits that wrote
+  the reworded text, found by `git blame` and `git log -S`, checked by unit: `process.md`, `e4c9fc03` (0121) for the
+  opening, after `128f725e` and `b2b30b85` (0052), and `128f725e` (0052) for the sentence of what does not block,
+  rewrapped by `cb4937e5` (0134); `standards.md`, `77629ad1` (0121); the role files, `60a1c2d2` (0054) and `50f5d0f6`,
+  `0630c3b7`, `4f5fd90a` and `f2647005` (0121), and `cd43ff94` (0153) for `roles/spec-reviewer.md`, whose line is from
+  `eb120221` (0121); `extra-roles/security-reviewer.md`, `76fa6c33` (0086) and `a33c49db` (0121); the two templates,
+  `ca50eda4` (0010) and `b0483a84` (0054); `CLAUDE.md`, `0f6de103` (0121); "The length of the kit's instructions",
+  `dc4eb550` (0122); "Ways of working", `3fc9bc53` (task 0071), rewrapped by `cb4937e5` (0134)
 
 ## Amendments
