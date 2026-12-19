@@ -63,13 +63,14 @@ In a project with no `agentrite.json`:
   `orchestrator` as `false` when `--no-orchestrator` is given and as the kit's default definition,
   `node_modules/agentrite/orchestrator.json`, when it is not, with `bell` as `true`, `modelServer` as `false`,
   `extensions` as `{}` and `wrapWidth` as `120`, and with `standards` and `roles` naming the kit's own files, as the
-  default file does. `roles`
-  holds the four roles and, after them, the review-merger and the spec-reviewer, with the paths of the kit's
+  default file does, `standards` as the list of the one path `node_modules/agentrite/standards.md`. `roles` holds the
+  four roles and, after them, the review-merger and the spec-reviewer, with the paths of the kit's
   `roles/review-merger.md` and `roles/spec-reviewer.md`. No command requires either there, and a project may take either
   out
-* Before it writes anything, it checks that each path of `standards`, `orchestrator` and `roles` names a file. In a
-  project where the kit is not installed under `node_modules`, it refuses as a command that reads an `agentrite.json`
-  whose path names no file does, writes nothing and exits 1
+* Before it writes anything, it checks that each path of `standards`, `orchestrator` and `roles` names a file, the paths
+  of `standards` in the order of the list and before the others. In a project where the kit is not installed under
+  `node_modules`, it refuses as a command that reads an `agentrite.json` whose path names no file does, writes nothing
+  and exits 1
 * It prints `wrote agentrite.json` first and, at the end, after its notices, the content of the file as it wrote it.
   When `--default-branch` was not given it then prints a notice that `master` was written as the default branch, and
   that a project whose default branch is another changes `defaultBranch` in `agentrite.json`
@@ -81,6 +82,10 @@ In a project with no `agentrite.json`:
 
 In a project with an `agentrite.json`:
 
+* A `standards` that holds one path as a string is read as the list of that one path, and `init` neither rewrites it nor
+  prints a notice for it. One that is neither a string nor a list, a list that is empty, and a list with an entry that
+  is no path is refused, as every command that reads the whole file refuses it: `init` names the file, the key, what is
+  wrong and what the key must hold, writes nothing and exits 1. See "The project's settings" in `SETUP.md`
 * With no argument, `init` writes what is missing for the harnesses the file names, and with `sandbox` `true` for the
   sandbox, prints `skipped agentrite.json, which exists`, and leaves the file as it is
 * Given a harness, `--no-sandbox`, `--no-orchestrator` or `--default-branch`, also when the arguments say what the file
@@ -93,61 +98,67 @@ the roles save their review findings, but that file. The project commits it, unl
 `wrote .reviews/.gitignore` or `skipped .reviews/.gitignore, which exists`.
 
 The wrappers, the list `.agentrite/instructions.md`, `CLAUDE.md`, `opencode.json`, `.codex/config.toml` and
-`.junie/AGENTS.md` and `.agents/AGENTS.md` follow `standards` and `roles` in `agentrite.json`. Below, the standards path
-is the one `standards` names, which in the default file is `node_modules/agentrite/standards.md`. Each role's wrappers
-carry the description of the role file `roles` gives and point at that file, and `init` refuses, writing nothing, a role
-file that does not open with the front matter that "Replacing a role or the standards" in `SETUP.md` gives, naming the
-file and the form it must have.
+`.junie/AGENTS.md` and `.agents/AGENTS.md` follow `standards` and `roles` in `agentrite.json`. Below, the standards
+paths are those `standards` names, in the order of the list, which in the default file is
+`node_modules/agentrite/standards.md` alone. A file that `init` writes names `node_modules/agentrite/process.md` and
+then every standards path, in that order. A file names a path only where the path stands whole, and not where it is the
+end of a longer path: one that names `node_modules/agentrite/standards.md` alone does not name a `standards.md` at the
+project root. Each role's wrappers carry the description of the role file `roles` gives and point at that file, and
+`init` refuses, writing nothing, a role file that does not open with the front matter that "Replacing a role or the
+standards" in `SETUP.md` gives, naming the file and the form it must have.
 
-With `opencode` among the harnesses, `init` writes `opencode.json` when nothing is at its path, naming OpenCode's
-schema `https://opencode.ai/config.json` and holding both paths in its `instructions` list, and prints
+With `opencode` among the harnesses, `init` writes `opencode.json` when nothing is at its path, naming OpenCode's schema
+`https://opencode.ai/config.json` and holding all those paths in its `instructions` list, and prints
 `wrote opencode.json`. One that is a JSON object it amends, keeping every other key, their order, the indentation and
 whether it ends in a line break, and adding no `$schema`: it adds whichever of `node_modules/agentrite/process.md` and
-the standards path its `instructions` list lacks at the end of the list, in that order, or adds the list with both,
-and prints `changed opencode.json`. One whose list holds both paths already, or that is not JSON and whose text holds
-each of the two paths in quotes, as one with a comment in it can, it leaves as it is, and prints
-`skipped opencode.json, which loads node_modules/agentrite/process.md and <standards path>`. Any other it leaves as it
-is, and prints `skipped opencode.json, which cannot be amended` and a notice that says why and names the paths to add
-by hand: one that cannot be read, is not JSON, is not a JSON object, or has an `instructions` that is not a list. No
-state of the file makes `init` refuse, and it writes everything else as it would have. Without `opencode`, `init`
-does not read `opencode.json` and prints nothing of it.
+the standards paths its `instructions` list lacks at the end of the list, `process.md` first and the standards in the
+order of `standards`, or adds the list with all of them, and prints `changed opencode.json`. One whose list holds all
+those paths already, or that is not JSON and whose text holds each of them in quotes, as one with a comment in it can,
+it leaves as it is, and prints
+`skipped opencode.json, which loads node_modules/agentrite/process.md and <standards paths>`, the paths joined by
+` and `. Any other it leaves as it is, and prints `skipped opencode.json, which cannot be amended` and a notice that
+says why and names the paths to add by hand: one that cannot be read, is not JSON, is not a JSON object, or has an
+`instructions` that is not a list. No state of the file makes `init` refuse, and it writes everything else as it would
+have. Without `opencode`, `init` does not read `opencode.json` and prints nothing of it.
 
 With `codex` among the harnesses, `init` writes `.codex/config.toml` when nothing is at its path, with a
-`developer_instructions` that tells Codex to read `node_modules/agentrite/process.md` and the standards path before
+`developer_instructions` that tells Codex to read `node_modules/agentrite/process.md` and every standards path before
 anything else, and prints `wrote .codex/config.toml`. One that exists it never changes, since it judges a TOML file by
-its text and does not amend it. When its text holds both paths it prints
-`skipped .codex/config.toml, which loads node_modules/agentrite/process.md and <standards path>`. Otherwise, also for
-one that cannot be read, it prints `skipped .codex/config.toml, which does not name the kit's instructions` and a
-notice that names the paths to add to its `developer_instructions` by hand. Without `codex`, `init` does not read
+its text and does not amend it. When its text holds all those paths it prints
+`skipped .codex/config.toml, which loads node_modules/agentrite/process.md and <standards paths>`. Otherwise, also for
+one that cannot be read, it prints `skipped .codex/config.toml, which does not name the kit's instructions` and a notice
+that names the paths to add to its `developer_instructions` by hand. Without `codex`, `init` does not read
 `.codex/config.toml` and prints nothing of it.
 
 With `junie` among the harnesses, `init` writes `.junie/AGENTS.md` when nothing is at its path, a Markdown file that
-tells Junie to read `node_modules/agentrite/process.md` and the standards path before anything else, and prints
+tells Junie to read `node_modules/agentrite/process.md` and every standards path before anything else, and prints
 `wrote .junie/AGENTS.md`. One that exists it never changes, since the developer may keep their own text in it. When its
-text holds both paths it prints
-`skipped .junie/AGENTS.md, which loads node_modules/agentrite/process.md and <standards path>`. Otherwise, also for one
+text holds all those paths it prints
+`skipped .junie/AGENTS.md, which loads node_modules/agentrite/process.md and <standards paths>`. Otherwise, also for one
 that cannot be read, it prints `skipped .junie/AGENTS.md, which does not name the kit's instructions` and a notice that
 names the paths to add by hand. Without `junie`, `init` does not read `.junie/AGENTS.md` and prints nothing of it.
 
 With `agy` among the harnesses, `init` writes `.agents/AGENTS.md` when nothing is at its path, a Markdown file that
-imports `node_modules/agentrite/process.md` and the standards path, each with a line `@[<file name>](../<path>)`, which
-Antigravity CLI inlines, and prints `wrote .agents/AGENTS.md`. One that exists it never changes, since the developer may
-keep their own text in it. When its text imports both paths it prints
-`skipped .agents/AGENTS.md, which loads node_modules/agentrite/process.md and <standards path>`. Otherwise, also for one
-that cannot be read, it prints `skipped .agents/AGENTS.md, which does not name the kit's instructions` and a notice that
-names the lines to add by hand. Without `agy`, `init` does not read `.agents/AGENTS.md` and prints nothing of it.
+imports `node_modules/agentrite/process.md` and every standards path, each with a line `@[<file name>](../<path>)`,
+which Antigravity CLI inlines, and prints `wrote .agents/AGENTS.md`. One that exists it never changes, since the
+developer may keep their own text in it. When its text holds each of those paths as the target of a link from the file,
+an import or a link in a sentence, it prints
+`skipped .agents/AGENTS.md, which loads node_modules/agentrite/process.md and <standards paths>`. Otherwise, also for
+one that cannot be read, it prints `skipped .agents/AGENTS.md, which does not name the kit's instructions` and a notice
+that names the lines to add by hand. Without `agy`, `init` does not read `.agents/AGENTS.md` and prints nothing of it.
 
 `CLAUDE.md` that exists is left as it is. With `claude` or `copilot` among the harnesses, which both read it, and only
-when it lacks one of the lines `@node_modules/agentrite/process.md`, `@<standards path>` and `@AGENTS.md`, `init` prints
-a notice that names the lines it lacks, once also with both. A line counts when it is exactly that text, ending in LF or
-CRLF.
+when it lacks one of the lines `@node_modules/agentrite/process.md`, `@<standards path>` of each standards path and
+`@AGENTS.md`, `init` prints a notice that names the lines it lacks, once also with both. A line counts when it is
+exactly that text, ending in LF or CRLF.
 
-When `standards` names another file than `node_modules/agentrite/standards.md`, `init` also prints a notice for a
+When no path of `standards` is the kit's `standards.md`, written with or without `./`, `init` also prints a notice for a
 `CLAUDE.md` that still holds the line `@node_modules/agentrite/standards.md`, with `claude` or `copilot` among the
 harnesses, and for an `opencode.json` that still holds `node_modules/agentrite/standards.md` in its `instructions` list,
 or in quotes in a file that is not JSON, with `opencode`, and for a `.codex/config.toml`, a `.junie/AGENTS.md` or a
 `.agents/AGENTS.md` whose text still holds it, with `codex`, `junie` or `agy`. The harness then loads both sets of
-rules. The notice names the line or the entry to remove, and `init` removes neither.
+rules. The notice names the files of `standards` and the line or the entry to remove, and `init` removes neither. With
+the kit's file in the list there is no such notice.
 
 An `AGENTS.md` that exists is left as it is, and `init` prints the sections it would have written, as "Installing it
 into a project" says. When that `AGENTS.md` does not hold the text `.agentrite/instructions.md`, a notice follows: that
@@ -286,19 +297,24 @@ whatever the path. A model pinned in the front matter, or before that line, does
 `removed <path>` for each file it removes. A file with another body, such as an agent of the project's own, a symbolic
 link and a directory are left as they are, and `refresh` says nothing of them. `init` removes nothing.
 
+A `standards` that holds one path as a string is read as the list of that one path, and `refresh` neither rewrites it
+nor prints a notice for it. A list that is at fault is refused as [agentrite init](#agentrite-init) gives. The list
+`.agentrite/instructions.md` holds one item `* Standards: ...` for each file of `standards`, in the order of the list.
+
 It reads `CLAUDE.md` with `claude` or `copilot` among the harnesses, `opencode.json` with `opencode`, and
 `.codex/config.toml` with `codex`, `.junie/AGENTS.md` with `junie` and `.agents/AGENTS.md` with `agy`, and never writes
 or creates any of them. After the lines of the files, it prints a notice, after an empty line, for each that does not
 load the kit's instructions: a `CLAUDE.md` that is missing or lacks one of the lines
-`@node_modules/agentrite/process.md`, `@` and the path that `standards` names, and `@AGENTS.md`, and an `opencode.json`
-that is missing or does not hold both `node_modules/agentrite/process.md` and the path that `standards` names in its
+`@node_modules/agentrite/process.md`, `@` and each path that `standards` names, and `@AGENTS.md`, and an `opencode.json`
+that is missing or does not hold `node_modules/agentrite/process.md` and every path that `standards` names in its
 `instructions` list, judged as `init` judges it, and a `.codex/config.toml` that is missing, cannot be read, or whose
-text does not hold both paths, and a `.junie/AGENTS.md` that is missing, cannot be read, or whose text does not hold
-both paths, and a `.agents/AGENTS.md` that is missing, cannot be read, or whose text does not import both paths. The
-notice says why the file does not load them, names the lines or paths that are missing, and says that `refresh` does not
-add them. When `standards` names another file than `node_modules/agentrite/standards.md`, it prints the notices `init`
-prints for a `CLAUDE.md`, an `opencode.json`, a `.codex/config.toml`, a `.junie/AGENTS.md` and a `.agents/AGENTS.md`
-that still load the kit's `standards.md`.
+text does not hold all those paths, and a `.junie/AGENTS.md` that is missing, cannot be read, or whose text does not
+hold all those paths, and a `.agents/AGENTS.md` that is missing, cannot be read, or whose text does not link all those
+paths. A path counts only where it stands whole, as [agentrite init](#agentrite-init) gives. The notice says why the
+file does not load them, names every line or path that is missing, and says that `refresh` does not add them. When no
+path of `standards` is the kit's `standards.md`, it prints the notices `init` prints for a `CLAUDE.md`, an
+`opencode.json`, a `.codex/config.toml`, a `.junie/AGENTS.md` and a `.agents/AGENTS.md` that still load the kit's
+`standards.md`.
 
 It reads `AGENTS.md` too, whatever the harnesses, and never writes it. For one that is missing, or does not hold the
 text `.agentrite/instructions.md`, it prints a notice: that agents then do not learn from `AGENTS.md` which role and

@@ -361,8 +361,10 @@ See [`agentrite run`](COMMANDS.md#agentrite-run) of `COMMANDS.md`.
   [`SANDBOX.md`](SANDBOX.md#when-something-goes-wrong)
 * The role wrappers list tools by the names of `agy`'s documentation. A release that does not know a name may make a
   subagent hang, when a session hands work to a role
-* `agy` documents a limit of 24,000 bytes for an instruction file. Standards of your own that take the kit's
-  instructions past it would have them cut, which the kit does not check
+* `agy` documents a limit of 24,000 bytes for an instruction file. The kit's `process.md`, its `standards.md` and the
+  `.agents/AGENTS.md` that `init` writes leave 4,800 bytes of it for standards files of your own. Files that take the
+  instructions past the limit would have them cut, which the kit does not check. A project past it names the file in
+  `.agents/AGENTS.md` in a sentence that says to read it and follow it, with a link and no import
 * `agy` documents a limit of 20,000 tokens for all rules together, which the kit does not check either
 * It has no status line of yours in the sandbox
 

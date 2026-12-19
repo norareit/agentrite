@@ -93,11 +93,11 @@ of them:
 The files a project is expected to edit are these:
 
 * `agentrite.json`, where a setting is not what the project has. See "The project's settings"
-* `AGENTS.md` has a marked section for what is specific to the project, such as its house style, its code rules and
-  how its tests run, and keeps only that: what holds for every project is in the files the list names. The three
-  sections above it,
-  Development Guidelines, Roles and Changes in this project, are what make the kit's instructions reach an agent, and
-  are best kept. See "How the kit's instructions reach an agent"
+* `AGENTS.md` has a marked section for where things are, which command to run and how an agent acts in the project, such
+  as how its tests run, and keeps only that: a rule on what the committed result must look like goes in a standards
+  file, as "Replacing a role or the standards" says, and what holds for every project is in the files the list names.
+  The three sections above it, Development Guidelines, Roles and Changes in this project, are what make the kit's
+  instructions reach an agent, and are best kept. See "How the kit's instructions reach an agent"
 * `sandbox/compose.project.yml` holds the Compose project and image names, both derived from the `name` in
   `package.json`, the `PLAYWRIGHT_VERSION` build argument when the project has Playwright, the memory and CPU limits,
   and the project's `ALLOWLIST`. The allowlist lists only what the project needs beyond what the kit admits itself.
@@ -116,20 +116,20 @@ A file that already exists:
   in whichever it lacks. When the file does not name `.agentrite/instructions.md`, `init` says so in a notice after
   the sections. See "How the kit's instructions reach an agent"
 * When `CLAUDE.md` already exists, it is left untouched too, and must hold the lines
-  `@node_modules/agentrite/process.md`, `@` and the path of the project's standards, and `@AGENTS.md`. With `claude` or
-  `copilot` among the harnesses, `init` prints a notice that names the ones it lacks. See "How the kit's instructions
-  reach an agent"
+  `@node_modules/agentrite/process.md`, `@` and the path of each file of the project's standards, and `@AGENTS.md`. With
+  `claude` or `copilot` among the harnesses, `init` prints a notice that names the ones it lacks. See "How the kit's
+  instructions reach an agent"
 * When `opencode.json` already exists, with `opencode` among the harnesses, `init` amends it as said below, or leaves
   it with a notice when it cannot
-* When `.codex/config.toml` already exists, with `codex` among the harnesses, it is left untouched, and `init` prints
-  a notice when its text does not name `node_modules/agentrite/process.md` and the path of the project's standards.
-  See "How the kit's instructions reach an agent"
+* When `.codex/config.toml` already exists, with `codex` among the harnesses, it is left untouched, and `init` prints a
+  notice when its text does not name `node_modules/agentrite/process.md` and every path of the project's standards. See
+  "How the kit's instructions reach an agent"
 * When `.junie/AGENTS.md` already exists, with `junie` among the harnesses, it is left untouched, and `init` prints a
-  notice when its text does not name `node_modules/agentrite/process.md` and the path of the project's standards.
-  See "How the kit's instructions reach an agent"
+  notice when its text does not name `node_modules/agentrite/process.md` and every path of the project's standards. See
+  "How the kit's instructions reach an agent"
 * When `.agents/AGENTS.md` already exists, with `agy` among the harnesses, it is left untouched, and `init` prints a
-  notice when its text does not name `node_modules/agentrite/process.md` and the path of the project's standards.
-  See "How the kit's instructions reach an agent"
+  notice when its text does not name `node_modules/agentrite/process.md` and every path of the project's standards. See
+  "How the kit's instructions reach an agent"
 * An existing `sandbox/compose.project.yml` is left as it is
 
 `init` also amends three files, adding only what is missing:
@@ -147,11 +147,11 @@ A file that already exists:
   the build context, whatever its patterns, the exception is appended, so that the image build can reach the kit.
   Otherwise the file is left alone
 * `opencode.json`, with `opencode` among the harnesses, is written when there is none. When it is a JSON object,
-  whichever of `node_modules/agentrite/process.md` and the path of the project's standards its `instructions` list
-  lacks is added at the end of it, in that order, or the list is added with both, keeping every other key, their order
-  and the indentation. When it cannot be amended, because it cannot be read, is not JSON, is not a JSON object, or has
-  an `instructions` that is not a list, it is left with a notice of what to add by hand. One that loads both already is
-  left alone
+  whichever of `node_modules/agentrite/process.md` and the paths of the project's standards its `instructions` list
+  lacks are added at the end of it, `process.md` first and the standards in the order of `standards`, or the list is
+  added with all of them, keeping every other key, their order and the indentation. When it cannot be amended, because
+  it cannot be read, is not JSON, is not a JSON object, or has an `instructions` that is not a list, it is left with a
+  notice of what to add by hand. One that loads all of them already is left alone
 
 A project whose `.dockerignore` excludes `node_modules` must let that one directory's files back in:
 
@@ -180,10 +180,12 @@ files, filling in each `{{placeholder}}` itself.
 
 ### How the kit's instructions reach an agent
 
-A harness loads the kit's `process.md` and the project's standards into every session, and an agent finds the role
-files from `AGENTS.md`, because of what four files of the project hold. The standards are the file that `standards`
-in `agentrite.json` names, which is `node_modules/agentrite/standards.md` unless the project replaced it, and the
-paths below are those of a project that did not. Each file, what it must hold, and the harness that reads it:
+A harness loads the kit's `process.md` and the project's standards into every session, and an agent finds the role files
+from `AGENTS.md`, because of what four files of the project hold. The standards are the files that `standards` in
+`agentrite.json` names, which is `node_modules/agentrite/standards.md` alone unless the project changed the list, and
+the paths below are those of a project that did not. For another list, each of the files below but `AGENTS.md` holds
+every path of it, after `process.md` and in the order of the list, each in the form it gives the kit's `standards.md`.
+Each file, what it must hold, and the harness that reads it:
 
 * `AGENTS.md`, read by Claude Code, OpenCode, Codex, Junie, Antigravity CLI and Copilot CLI: the sections Development
   Guidelines, Roles and Changes in this project, as `init` writes them. They call the files that
@@ -193,19 +195,20 @@ paths below are those of a project that did not. Each file, what it must hold, a
 * `CLAUDE.md`, read by Claude Code and Copilot CLI: the lines `@node_modules/agentrite/process.md`,
   `@node_modules/agentrite/standards.md` and `@AGENTS.md`, each on a line of its own and outside a code span or a fenced
   block. From them both load `process.md`, the standards and `AGENTS.md` into every session, and Copilot CLI reads
-  `AGENTS.md` by itself too. With standards of the project's own, the second line is `@` and their path, and the line
-  `@node_modules/agentrite/standards.md` is removed, since they would load both sets of rules; `init` and `refresh`
-  print a notice for it
+  `AGENTS.md` by itself too. With another list, a line `@` and the path for each file of it stands in the place of the
+  second line. Where the list does not hold the kit's `standards.md`, the line `@node_modules/agentrite/standards.md` is
+  removed, since it would load the kit's rules beside the project's own; `init` and `refresh` print a notice for it
 * `opencode.json` at the project root, read by OpenCode, and needed only with `opencode` among the harnesses:
   `node_modules/agentrite/process.md` and `node_modules/agentrite/standards.md` in its `instructions` list. From it
   OpenCode loads `process.md` and the standards into every session, beside `AGENTS.md`, which it reads by itself. With
-  standards of the project's own, their path stands in the place of the second, and the kit's is removed, as for
-  `CLAUDE.md`
+  another list, its paths stand in the place of the second, as for `CLAUDE.md`, and the kit's is removed where the list
+  does not hold it. A list that `init` amends gains the paths it lacks at its end, so it may hold them in another order
+  than `standards`, which gives no file precedence
 * `.codex/config.toml`, read by Codex, and needed only with `codex` among the harnesses: a `developer_instructions` that
   tells Codex to read `node_modules/agentrite/process.md` and `node_modules/agentrite/standards.md` before anything
   else. Codex reads `AGENTS.md` by itself, and the developer instructions point at the files rather than hold them, as
-  the role wrappers point at the roles. With standards of the project's own, their path stands in the place of the
-  second, and the kit's is removed, as for `CLAUDE.md`. Two things of Codex's own hold for it:
+  the role wrappers point at the roles. With another list, its paths stand in the place of the second, and the kit's is
+  removed where the list does not hold it, as for `CLAUDE.md`. Two things of Codex's own hold for it:
     * Codex loads `.codex/config.toml` and `.codex/agents/` only in a project the developer marked trusted in their own
       configuration of Codex, as Codex asks at its first interactive start in the project. In a project that is not
       trusted it reads `AGENTS.md` alone. The kit does not write the developer's configuration and does not check the
@@ -216,35 +219,39 @@ paths below are those of a project that did not. Each file, what it must hold, a
 * `.junie/AGENTS.md`, read by Junie, and needed only with `junie` among the harnesses: a Markdown file that tells Junie
   to read `node_modules/agentrite/process.md` and `node_modules/agentrite/standards.md` before anything else. Junie
   reads the project's `AGENTS.md` too, and this file points at the files rather than holds them, as the role wrappers
-  point at the roles. With standards of the project's own, their path stands in the place of the second, and the kit's
-  is removed, as for `CLAUDE.md`. The developer may keep their own text in it, so one that exists is judged by its text
-  and never changed. Junie loads `.junie/AGENTS.md`, `AGENTS.md` and `.junie/agents/` only in a project it trusts, which
-  on the host is the developer's to grant. The kit does not check the trust. In the sandbox the project is trusted for
-  every run, as "Logging in" of Junie's section of [`HARNESSES.md`](HARNESSES.md#junie) says
+  point at the roles. With another list, its paths stand in the place of the second, and the kit's is removed where the
+  list does not hold it, as for `CLAUDE.md`. The developer may keep their own text in it, so one that exists is judged
+  by its text and never changed. Junie loads `.junie/AGENTS.md`, `AGENTS.md` and `.junie/agents/` only in a project it
+  trusts, which on the host is the developer's to grant. The kit does not check the trust. In the sandbox the project is
+  trusted for every run, as "Logging in" of Junie's section of [`HARNESSES.md`](HARNESSES.md#junie) says
 
 * `.agents/AGENTS.md`, read by Antigravity CLI, and needed only with `agy` among the harnesses: a Markdown file that
   imports `node_modules/agentrite/process.md` and `node_modules/agentrite/standards.md`, each as `@[label](../path)`,
-  relative to the file. Antigravity CLI reads the project's `AGENTS.md` too. With standards of the project's own, their
-  path stands in the place of the second. One that exists is judged by its text and never changed. How Antigravity CLI
-  is logged in, what Google's terms allow and where its telemetry is turned off are in [its section of
-  `HARNESSES.md`](HARNESSES.md#antigravity-cli)
+  relative to the file. Antigravity CLI reads the project's `AGENTS.md` too. With another list, an import of each file
+  of it stands in the place of the second. A file names a path here where it holds it as the target of a link from the
+  file, whether the link is an import or stands in a sentence. One that exists is judged by its text and never changed.
+  How Antigravity CLI is logged in, what Google's terms allow and where its telemetry is turned off are in [its section
+  of `HARNESSES.md`](HARNESSES.md#antigravity-cli)
 
 The list `.agentrite/instructions.md`, which the kit writes from `agentrite.json` with `init` and `refresh`, names by
-their paths from the project root, each linked: the kit's `process.md`, the standards, and the file of each role, the
-four first and then the roles of the project's own. It says that these are the files whose instructions hold in the
-project, that the standards are the project's whole set of rules on how text, documentation, commits, code and tests are
-written, and that the list is not edited by hand. The harnesses do not load it. It is there for an agent that reads
-files itself, from `AGENTS.md` or from a kit role file, which sends it to the standards and to the other role files by
-the list.
+their paths from the project root, each linked: the kit's `process.md`, each file of the standards in the order of
+`standards`, and the file of each role, the four first and then the roles of the project's own. It says that these are
+the files whose instructions hold in the project, that the standards are the project's whole set of rules on how text,
+documentation, commits, code and tests are written, and that the list is not edited by hand. The harnesses do not load
+it. It is there for an agent that reads files itself, from `AGENTS.md` or from a kit role file, which sends it to the
+standards and to the other role files by the list.
 
-The three lines of `CLAUDE.md` are shown here in a block. In the file they are not in one, since Claude Code does not
-read a line inside a fenced block or a code span:
+The three lines of `CLAUDE.md` with the default list are shown here in a block. In the file they are not in one, since
+Claude Code does not read a line inside a fenced block or a code span:
 
 ```
 @node_modules/agentrite/process.md
 @node_modules/agentrite/standards.md
 @AGENTS.md
 ```
+
+With a standards file of the project's own beside the kit's, as `standards.project.md`, there are four: the line
+`@standards.project.md` follows the line of the kit's `standards.md`.
 
 The `opencode.json` that `init` writes into a project that has none:
 
@@ -270,8 +277,8 @@ its standards.
 - node_modules/agentrite/standards.md
 ```
 
-The `.agents/AGENTS.md` that `init` writes into a project that has none names the same two files, each imported with
-the form `@[label](../path)` that Antigravity CLI reads, as `@[process](../node_modules/agentrite/process.md)`.
+The `.agents/AGENTS.md` that `init` writes into a project that has none names the same files, each imported with the
+form `@[label](../path)` that Antigravity CLI reads, as `@[process](../node_modules/agentrite/process.md)`.
 
 The `.codex/config.toml` that `init` writes into a project that has none:
 
@@ -293,6 +300,13 @@ and its standards.
 * `refresh` never adds them to `CLAUDE.md`, `opencode.json`, `.codex/config.toml`, `.junie/AGENTS.md` or
   `.agents/AGENTS.md`. It prints a notice on each run for as long as one of them lacks them, so a project that leaves
   them out on purpose gets that notice on every `refresh`
+* A file names a path only where the path stands whole, and not where it is the end of a longer path: a file that names
+  `node_modules/agentrite/standards.md` alone does not name a `standards.md` at the project root. The notice of `init`
+  and `refresh` on a file that lacks a path names every line or path it lacks
+* Where no path of `standards` is the kit's `standards.md`, `init` and `refresh` print a notice for each of the five
+  files that still names it, which names the files of the list. Where the list holds the kit's file, written with or
+  without `./`, there is none. Like the other notices on these files, both are printed only for a file of a harness that
+  `harnesses` names
 
 ### On a fresh clone
 
@@ -511,7 +525,7 @@ A project's settings are in `agentrite.json` at the project root, a JSON object 
 | `sandbox`       | `true` with the sandbox, `false` without it           | `init` and `refresh`                 |
 | `bell`          | `true` for a sandbox that rings, `false` for none     | `./sandbox.sh`, at each start        |
 | `modelServer`   | `true` to admit the local model server, `false` not   | `./sandbox.sh`, at each start        |
-| `standards`     | The path of the standards file the project uses       | `init` and `refresh`                 |
+| `standards`     | A list of the paths of the project's standards files  | `init` and `refresh`                 |
 | `orchestrator`  | The path of the orchestrator's definition, or `false` | `orchestrate`                        |
 | `roles`         | Each role's name, with the path of its file in use    | `init`, `refresh`, `roles` and `run` |
 | `extensions`    | The npm packages that extend the kit in the project   | `refresh` and their commands         |
@@ -527,7 +541,7 @@ The default file, which `npx agentrite config` writes, and `npx agentrite init c
   "sandbox": true,
   "bell": true,
   "modelServer": false,
-  "standards": "node_modules/agentrite/standards.md",
+  "standards": ["node_modules/agentrite/standards.md"],
   "orchestrator": "node_modules/agentrite/orchestrator.json",
   "roles": {
     "specifier": "node_modules/agentrite/roles/specifier.md",
@@ -575,13 +589,13 @@ The default file, which `npx agentrite config` writes, and `npx agentrite init c
   use the orchestrator, which `init --no-orchestrator` writes. It is `false` or a path, not a string that says
   `false`. The file `config` and `init` write names the kit's default definition, and a project that wants another
   copies it and names the copy, as "The orchestrator" in `ORCHESTRATOR.md` says
-* `standards` and `roles` name the kit's own files in the file `config` and `init` write. A project uses another file
-  by naming its path instead, as "Replacing a role or the standards" says. `roles` holds the four names
-  `specifier`, `planner`, `implementer` and `reviewer`, each with the path of its file, and the file `config` and
-  `init` write holds the review-merger and then the spec-reviewer after them, neither of which any command requires, so
-  that a project may take either out. It may hold roles of the project's own
-  besides, as "Adding a role" says. Two or more roles may name the same file, each role then getting its
-  wrappers, with that file's description, and its line in the list
+* `standards` and `roles` name the kit's own files in the file `config` and `init` write. A project uses another file by
+  naming its path instead, or more than one standards file by naming each in `standards`, as "Replacing a role or the
+  standards" says. `roles` holds the four names `specifier`, `planner`, `implementer` and `reviewer`, each with the path
+  of its file, and the file `config` and `init` write holds the review-merger and then the spec-reviewer after them,
+  neither of which any command requires, so that a project may take either out. It may hold roles of the project's own
+  besides, as "Adding a role" says. Two or more roles may name the same file, each role then getting its wrappers, with
+  that file's description, and its line in the list
 * `extensions` is an object from the name of an npm package, of the form `name` or `@scope/name`, to an object, whose
   keys the kit ignores. It is `{}` in a project without an extension, and in the file `config` and `init` write. What
   an extension is, and what it takes to be one, [EXTENSIONS.md](EXTENSIONS.md) says
@@ -601,6 +615,9 @@ The default file, which `npx agentrite config` writes, and `npx agentrite init c
 
   The message names the name and the harness. `agentrite roles` and the list `.agentrite/instructions.md` give the
   four first and then the roles of the project's own, in the order of the file
+* `standards` is a list of one or more paths, and the project's standards are the files it names, in the order of the
+  list. A string that holds one path is read as the list of that one path: no command rewrites it, and none prints a
+  notice for it. A list that is empty, or that has an entry which is no path, is refused
 * A path in `standards`, `orchestrator` or `roles` is a string that is not empty, relative to the project root, that
   does not lead outside the project, and that names a regular file in the project's working tree. Whether it leads
   outside is judged on the path as it is written, with no symbolic link followed. Whether it names a file is judged with
@@ -649,10 +666,10 @@ A setting is changed by editing the file by hand. What to run afterwards:
   removed by hand. Until `refresh` is run, the sandbox runs as the shim it has says
 * `process` set to `true`: `npx agentrite init` with no argument writes the files of the process that are missing, and
   `npx agentrite refresh` then rewrites `sandbox.sh` as the shim of a project with the process
-* `standards` or a file in `roles` changed: `npx agentrite refresh` rewrites the wrappers and the list, and prints the
-  notices of "agentrite refresh" on a `CLAUDE.md`, an `opencode.json`, a `.codex/config.toml`, a `.junie/AGENTS.md` and
-  a `.agents/AGENTS.md` that do not load the new standards, or still load the kit's beside them. The project changes
-  those files by hand
+* The list of `standards`, a path of it or a file in `roles` changed: `npx agentrite refresh` rewrites the wrappers and
+  the list, and prints the notices of "agentrite refresh" on a `CLAUDE.md`, an `opencode.json`, a `.codex/config.toml`,
+  a `.junie/AGENTS.md` and a `.agents/AGENTS.md` that do not load every file of the new list, or still load the kit's
+  `standards.md` though the list no longer holds it. The project changes those files by hand
 
 ## Replacing a role or the standards
 
@@ -660,6 +677,22 @@ A project can use a file of its own in the place of the kit's `standards.md`, an
 four role files, and keep everything else the kit wires up. It names the file's path, from the project root, in
 `standards` or in the role's entry of `roles` in `agentrite.json`, commits the file, and runs `npx agentrite refresh`.
 The process in `process.md` is the same in every project and is not replaced.
+
+The list of `standards` also takes standards files of the project's own beside the kit's. It says which of three the
+project uses:
+
+* the kit's standards as shipped: `["node_modules/agentrite/standards.md"]`
+* standards of the project's own in their place, as `["docs/standards.md"]`
+* the kit's with the project's own beside them, as `["node_modules/agentrite/standards.md", "standards.project.md"]`
+
+A rule of the project's own goes where what it is about puts it: one on what the committed result must look like, which
+the diff and the commits show, in a standards file, and where things are, which command to run and how an agent acts in
+`AGENTS.md`. A broken rule of any file of the list blocks `implemented` as a broken rule of the kit's `standards.md`
+does, and a rule of `AGENTS.md` does not block.
+
+The kit merges no files and overrides no single rule: a project that disagrees with a rule of the kit's file replaces
+that file with its own. The kit settles no contradiction between two files of the list, and the order of the list gives
+no file precedence, so a project whose files contradict each other changes one of them.
 
 A role file opens with front matter that holds its description, which is what a harness dispatches the role on and
 what `agentrite roles` lists. The front matter opens and closes with a line `---`, and holds the description, and after
@@ -704,7 +737,7 @@ writes nothing. After the front matter, a role file holds:
 
 * first, an instruction to read `process.md` and the project's standards, with a link to `process.md` that works from
   where the file is, such as `node_modules/agentrite/process.md` from the project root. The kit's role files say that
-  the standards are the file `.agentrite/instructions.md` names, and a project's can name its own file directly
+  the standards are the files `.agentrite/instructions.md` names, and a project's can name its own files directly
 * what the role is given, what it produces and the status it sets, in terms of the documents of `changes/` and the
   statuses that `process.md` gives: a spec the human approves, a plan where the kind needs one, the work, and a review
   whose blocking findings still open hold back `implemented`. Each role covers one of these, and none is left out
@@ -713,9 +746,9 @@ A project's own role file follows the entries of [CONTRACTS.md](CONTRACTS.md) th
 entries that bind every role that writes or relies on a form, for each form it writes or relies on. It may point to an
 entry rather than restate it.
 
-A standards file is the project's whole set of rules on how text, documentation, commits, code and tests are written:
-with it, the kit's `standards.md` no longer holds in the project. A broken rule in it blocks `implemented` as a broken
-rule of the kit's does.
+The standards files of the list are together the project's whole set of rules on how text, documentation, commits, code
+and tests are written: with a list that does not hold the kit's file, the kit's `standards.md` no longer holds in the
+project. A broken rule in one of them blocks `implemented` as a broken rule of the kit's does.
 
 * A replaced file gets none of the kit's later improvements to the file it replaces. A new release changes the kit's
   files under `node_modules`, and not the project's
@@ -816,7 +849,7 @@ command that reads the file runs again: until then every such command refuses th
 `sandbox`:
 
 ```json
-  "standards": "node_modules/agentrite/standards.md",
+  "standards": ["node_modules/agentrite/standards.md"],
   "roles": {
     "specifier": "node_modules/agentrite/roles/specifier.md",
     "planner": "node_modules/agentrite/roles/planner.md",
@@ -824,6 +857,20 @@ command that reads the file runs again: until then every such command refuses th
     "reviewer": "node_modules/agentrite/roles/reviewer.md"
   }
 ```
+
+A `standards` that holds one path as a string stays valid and asks nothing of the project.
+
+A project that keeps rules on what the committed result must look like in its `AGENTS.md`, where a broken one does not
+block, moves them into a standards file of its own:
+
+1. Write the file, move those rules into it out of `AGENTS.md`, and commit it
+2. Add its path to `standards` in `agentrite.json`, whatever the list holds, after what it holds. A string becomes the
+   list of its path and the new one
+3. Add the path to the files that load the standards, `CLAUDE.md`, `opencode.json`, `.codex/config.toml`,
+   `.junie/AGENTS.md` and `.agents/AGENTS.md`, those the project has, in the form "How the kit's instructions reach an
+   agent" gives
+4. Run `npx agentrite refresh`, which rewrites the list of the instruction files and names a file of step 3 that does
+   not load the new one
 
 A project whose `agentrite.json` lacks the review-merger, which merges the reviews of several reviewers into one, adds
 it to `roles` after the four if it wants it, with the file committed and `npx agentrite refresh` run after:

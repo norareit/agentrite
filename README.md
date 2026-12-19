@@ -19,9 +19,10 @@ By default the kit holds:
 * the sandbox, a container that an agent runs in
 * the standards, in `standards.md`: the rules on how text, documentation, commits, code and tests are written
 
-The process is the same in every project. A project can replace the standards, and each of the roles, with a file of its
-own, named in its `agentrite.json`. See [Replacing a role or the standards](SETUP.md#replacing-a-role-or-the-standards).
-A project can add roles of its own as well. See [Adding a role](SETUP.md#adding-a-role).
+The process is the same in every project. A project names its standards files in its `agentrite.json`, the kit's, its
+own or both. It can replace each of the roles with a file of its own, named there too. See [Replacing a role or the
+standards](SETUP.md#replacing-a-role-or-the-standards). A project can add roles of its own as well. See [Adding a
+role](SETUP.md#adding-a-role).
 
 ## The name
 

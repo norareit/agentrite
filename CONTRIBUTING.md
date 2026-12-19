@@ -168,15 +168,14 @@ The output opens with a statement that the counts from the files and the tokens 
 characters divided by 4, rounded up, that the tokens of a first call are as the harness reported them, and that every
 figure follows one harness over time and does not compare harnesses. Then, for each harness in the order of the kit and
 within it for each role of `agentrite.json` and then for no role, come the tokens of each file or text that a session
-takes in before its work, in the order of the instruction file of the harness, `process.md`, the standards, `AGENTS.md`
-as a fresh project gets it from `init`, for a role the wrapper or the opening words that `agentrite run` starts it
-with, and the role file, and the total. A harness whose start gives opening words has the total of a start as a
-subagent, with the wrapper, beside it. The files are read as they stand at the revision, while the roles listed, the
+takes in before its work, in the order of the instruction file of the harness, `process.md`, each file of the standards,
+`AGENTS.md` as a fresh project gets it from `init`, for a role the wrapper or the opening words that `agentrite run`
+starts it with, and the role file, and the total. A harness whose start gives opening words has the total of a start as
+a subagent, with the wrapper, beside it. The files are read as they stand at the revision, while the roles listed, the
 harnesses and how a harness loads them are those of the working tree. A role's file is the one the revision's
 `agentrite.json` names, or the one checked out names at a revision whose `agentrite.json` has no `roles` or that has no
 `agentrite.json`. A role that the `roles` of the revision's `agentrite.json` do not name, or whose file is not there, is
-shown as not in the kit there, and another file that is
-not there as not there, with 0 tokens.
+shown as not in the kit there, and another file that is not there as not there, with 0 tokens.
 
 With `--since`, the command runs `harness-usage reads --since <time>`, which it finds on the `PATH` and which takes no
 setting. A run of `claude-code` is shown under `claude` and one of `antigravity` under `agy`, and a run of another name

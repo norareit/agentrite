@@ -28,7 +28,7 @@ roles it binds, and which test guards it.
   `approve`, `cancel`, `complete` and the implementer. Read by `recordFields`, `fieldFrom` and `statusFrom` for every
   command that reads a record, by `unitFrom` for `units`, by `check-changes.mjs` for the frozen statuses, and by the
   loop of `container/unit-clone.sh` that finds `kind` and `status` on the default branch
-* **Stated at**: `process.md` 76 and 79, `templates/changes/record.md` 1 to 8 for the writer;
+* **Stated at**: `process.md` 80 and 83, `templates/changes/record.md` 1 to 8 for the writer;
   `scripts/agentrite-record.mjs` 28, `scripts/check-changes.mjs` 198 and 211 and `scripts/agentrite-units.mjs` 174 to
   188 for the readers, and `container/unit-clone.sh` 56 to 65. No code reads `timestamp` or `supersedes`: they are
   implied
@@ -48,7 +48,7 @@ roles it binds, and which test guards it.
 * **Written by, relied on by**: written by every role and the human with `npx agentrite log`, and by hand under
   `## Amendments`. Read by `logEntries` for `complete`, and by `findSplitEntries` of `check-changes.mjs`, which refuses
   an entry after a blank line that the branch adds
-* **Stated at**: `process.md` 79 to 106, and `scripts/agentrite-log-forms.mjs` 17 to 19 and 35,
+* **Stated at**: `process.md` 83 to 110, and `scripts/agentrite-log-forms.mjs` 17 to 19 and 35,
   `scripts/agentrite-log.mjs` 108 and `scripts/check-changes.mjs` 95 and 144 in the code
 * **Breaks**: an entry that `logEntries` cannot read is missing to `complete`, which then finds no review, no proposed
   decline and no decision. An entry after a blank line fails the change check
@@ -65,7 +65,7 @@ roles it binds, and which test guards it.
   commit reviewed, the blocking labels, and the commit of the history that added the entry, which it finds by the
   opening on one line
 * **Stated at**: `roles/reviewer.md` 165 to 175; `scripts/agentrite-log-forms.mjs` 20, 23 and 105,
-  `scripts/agentrite-complete.mjs` 171 and 205, `scripts/agentrite.mjs` 1913 in the code
+  `scripts/agentrite-complete.mjs` 171 and 205, `scripts/agentrite.mjs` 1915 in the code
 * **Breaks**: an entry that is not of the form is refused by `complete` as not of the form it reads, and a wrapped
   opening is refused for the commit search
 * **Binds**: the reviewer
@@ -172,7 +172,7 @@ roles it binds, and which test guards it.
   `**Needed from you**`, and nothing after it. Its items are those of `questions` and `afterwards` of C10, each in
   exactly one
 * **Written by, relied on by**: written by every role in a message. Read by the human. No code reads it
-* **Stated at**: `process.md` 33 to 40 and `scripts/agentrite-outcome.mjs` 37 and 63, which tells the role. No code
+* **Stated at**: `process.md` 37 to 44 and `scripts/agentrite-outcome.mjs` 37 and 63, which tells the role. No code
   reads the list, so the side of the reader is only implied
 * **Breaks**: an item that the list leaves out, or an item that is in neither of `questions` and `afterwards`, is not
   seen by the human or the orchestrator
@@ -197,7 +197,7 @@ roles it binds, and which test guards it.
   no other, and the orchestrator names it in its end report. The record entries of the reviewers name the files.
   `npm run spec-review-stats` reads the file of a spec review that such an entry names, and relies on neither its name
   nor its frontmatter
-* **Stated at**: `process.md` 147 to 167, `roles/reviewer.md` 111 to 113, `roles/review-merger.md` 56 to 61,
+* **Stated at**: `process.md` 152 to 172, `roles/reviewer.md` 111 to 113, `roles/review-merger.md` 56 to 61,
   `roles/spec-reviewer.md` 97 to 98 and `extra-roles/security-reviewer.md` 209 to 215 for the writers, and
   `roles/implementer.md` 77 to 78, `roles/reviewer.md` 128 to 131, `roles/review-merger.md` 14 to 22 and `AGENTS.md` for
   the readers, and `spec-review-stats.mjs` 365 to 371 for `reviewOf`, `container/unit-clone.sh` 189 for
@@ -215,7 +215,7 @@ roles it binds, and which test guards it.
   `BTR<n>`
 * **Written by, relied on by**: written by the specifier, from `templates/changes/spec.md`. Read by the human, and by
   the spec-reviewer, which does not report a taken item
-* **Stated at**: `process.md` 71 to 73, `roles/specifier.md` 55 to 58, `templates/changes/spec.md` 19 to 23 and
+* **Stated at**: `process.md` 75 to 77, `roles/specifier.md` 55 to 58, `templates/changes/spec.md` 19 to 23 and
   `roles/spec-reviewer.md` 68 to 70
 * **Breaks**: a renumbered item names another item to the human's `BTR<n>`
 * **Binds**: the specifier, the spec-reviewer
@@ -228,7 +228,7 @@ roles it binds, and which test guards it.
 * **Written by, relied on by**: written in each file of `roles/` and `extra-roles/` and in a project's own role file.
   Read by `roles` and `refresh`, which write the wrappers of the harnesses, and by the orchestrator, which runs in a
   group only a role that says `parallelizable: true`
-* **Stated at**: `SETUP.md` 612 to 647 for a project and `scripts/agentrite-roles.mjs` 26 in the code; the kit's own
+* **Stated at**: `SETUP.md` 697 to 736 for a project and `scripts/agentrite-roles.mjs` 26 in the code; the kit's own
   role files hold the form in their first lines
 * **Breaks**: a role file with another front matter is refused by every command that reads it
 * **Binds**: every role
@@ -241,7 +241,7 @@ roles it binds, and which test guards it.
   its kind, and the number is that of its directory
 * **Written by, relied on by**: written by every role in its commits. Read by `log`, which adds the prefix to a subject
   and refuses another prefix, and by `complete`, which finds the branch of the unit by it
-* **Stated at**: `process.md` 45; `scripts/agentrite-record.mjs` 16 and `scripts/agentrite-log.mjs` 136 in the code
+* **Stated at**: `process.md` 49; `scripts/agentrite-record.mjs` 16 and `scripts/agentrite-log.mjs` 136 in the code
 * **Breaks**: a prefix that differs from the kind's is refused by `log`, and the branch of C20 is not found
 * **Binds**: every role that commits
 * **Guarded by**: `C15` of `tests/contracts.test.mjs`
@@ -265,7 +265,7 @@ roles it binds, and which test guards it.
   for each unit, its number, its status, its kind and its title
 * **Written by, relied on by**: written by the command. Read by a role, which `process.md` tells to run it in place of
   reading the records
-* **Stated at**: `process.md` 57 and 58; `scripts/agentrite-units.mjs` 134 and 232 in the code
+* **Stated at**: `process.md` 61 and 62; `scripts/agentrite-units.mjs` 134 and 232 in the code
 * **Breaks**: a listing without the status column leaves a role without the status of a unit
 * **Binds**: every role that asks for the open units or a unit's status
 * **Guarded by**: `C17` of `tests/contracts.test.mjs`
@@ -302,7 +302,7 @@ roles it binds, and which test guards it.
   the variant with, by the wrapper's `own_directory_of_branch` and the orchestrator's `ownDirectoryName`, which name the
   run's own directory of `.reviews` and `.orchestrator` after it, and by each role, which takes its variant from its
   branch
-* **Stated at**: `process.md` 162 to 164 and 180 to 181; `scripts/agentrite-complete.mjs` 69,
+* **Stated at**: `process.md` 167 to 169 and 185 to 186; `scripts/agentrite-complete.mjs` 69,
   `scripts/agentrite-orchestrate.mjs` 738 and 757 and `container/unit-clone.sh` 95, 173 and 189 in the code
 * **Breaks**: a branch of another form is refused by `complete` without `--force`, and a variant's findings are taken
   from the wrong run
@@ -315,8 +315,8 @@ roles it binds, and which test guards it.
   out touches a file outside the unit's directory under `changes/`
 * **Written by, relied on by**: written by the reviewer and the review-merger, in a commit that holds the entry alone.
   Read by `complete`, which refuses without `--force` a unit whose last review is not of the work as it stands
-* **Stated at**: `process.md` 115 to 121 and `roles/reviewer.md` 180 to 183; `scripts/agentrite-complete.mjs` 155 and
-  `scripts/agentrite.mjs` 1959 in the code
+* **Stated at**: `process.md` 119 to 125 and `roles/reviewer.md` 180 to 183; `scripts/agentrite-complete.mjs` 155 and
+  `scripts/agentrite.mjs` 1961 in the code
 * **Breaks**: a review whose commit holds other work is refused by `complete` without `--force`, and the reviewer
   reviews again
 * **Binds**: the reviewer, the review-merger
@@ -328,8 +328,8 @@ roles it binds, and which test guards it.
   its kind needs them. A feature is built by its `plan.md`
 * **Written by, relied on by**: written by the specifier and the planner. Read by `units`, `approve`, `complete` and
   `check-changes.mjs`, and by the sandbox, which finds the unit by its number
-* **Stated at**: `process.md` 53 to 76; `scripts/agentrite-units.mjs` 162, `scripts/agentrite-complete.mjs` 124,
-  `scripts/agentrite.mjs` 1376, `scripts/agentrite-run.mjs` 190, `scripts/check-changes.mjs` 222 and
+* **Stated at**: `process.md` 57 to 80; `scripts/agentrite-units.mjs` 162, `scripts/agentrite-complete.mjs` 124,
+  `scripts/agentrite.mjs` 1378, `scripts/agentrite-run.mjs` 190, `scripts/check-changes.mjs` 222 and
   `container/unit-clone.sh` 37 in the code
 * **Breaks**: a directory that does not open with four digits is no unit, and a feature without `plan.md` is not
   completed
@@ -342,7 +342,7 @@ roles it binds, and which test guards it.
   `roles` of `agentrite.json` gives it, each time it works on the unit
 * **Written by, relied on by**: written by the project's extra role, with `npx agentrite log`. Read by the reviewer,
   which reads the file of each extra role that has such an entry and judges the work against it
-* **Stated at**: `SETUP.md` 721 to 724 and `roles/reviewer.md` 24 to 27. No code reads it, so no side of code is stated
+* **Stated at**: `SETUP.md` 806 to 809 and `roles/reviewer.md` 24 to 27. No code reads it, so no side of code is stated
 * **Breaks**: an extra role with no entry is taken to have done no work on the unit, and its file is not read
 * **Binds**: every extra role, the reviewer
 * **Guarded by**: no test: no code reads or writes the entry
@@ -369,9 +369,9 @@ roles it binds, and which test guards it.
 * **Written by, relied on by**: written by the orchestrator. Relied on by the reviewer, which makes a source review as
   C4 gives it, by the review-merger, which gives its findings as above, and by a role that says `parallelizable: true`,
   which does what `SETUP.md` says of it
-* **Stated at**: `scripts/agentrite-outcome.mjs` 121, 126 and 130 to 133, appended at `scripts/agentrite.mjs` 2894 to
-  2900, and read at `scripts/agentrite-orchestrate.mjs` 99 to 101; `roles/reviewer.md` 132 to 145 and `SETUP.md` 642 to
-  647
+* **Stated at**: `scripts/agentrite-outcome.mjs` 121, 126 and 130 to 133, appended at `scripts/agentrite.mjs` 2896 to
+  2902, and read at `scripts/agentrite-orchestrate.mjs` 99 to 101; `roles/reviewer.md` 132 to 145 and `SETUP.md` 727 to
+  732
 * **Breaks**: a reviewer that is not asked for a source review makes a review that the merger does not take, and a role
   in a group that commits breaks the working tree of the group, and a review-merger whose `findings` omit a blocking
   finding ends a repeat with it open
@@ -384,12 +384,13 @@ roles it binds, and which test guards it.
 
 ## C26 The list of the instruction files
 
-* **Form**: the file `.agentrite/instructions.md`, a list item `* Process: [`<path>`](<link>)` and one
-  `* Standards: ...`, then the heading `## Roles` and an item `* <name>: ...` for each role of `roles`, in its order
+* **Form**: the file `.agentrite/instructions.md`, a list item `* Process: [`<path>`](<link>)`, one `* Standards: ...`
+  for each file of `standards`, in the order of the list, then the heading `## Roles` and an item `* <name>: ...` for
+  each role of `roles`, in its order
 * **Written by, relied on by**: written by the kit, from `agentrite.json`, with `init` and `refresh`. Read by every
   role, which finds the standards and the role files by it, and by `process.md` and the `AGENTS.md` of a project, which
   name it
-* **Stated at**: `scripts/agentrite-instructions.mjs` 118, 127 and 175 for the writer, and `process.md` 5 to 6,
+* **Stated at**: `scripts/agentrite-instructions.mjs` 140, 149 and 197 for the writer, and `process.md` 5 to 7,
   `roles/reviewer.md` 20 to 27 and `templates/project/AGENTS.md` 3 to 6 for the readers
 * **Breaks**: a list without the items or the heading leaves a role without the files it is judged under, and an
   `AGENTS.md` that does not name it is warned of by `init` and `refresh`
@@ -439,7 +440,7 @@ roles it binds, and which test guards it.
 * **Written by, relied on by**: written by the planner, for a bug whose fix needs no plan. Read by the implementer,
   which builds an approved bug without a `plan.md` only where it is there, and by `process.md`'s rule of when an
   approved bug may be built
-* **Stated at**: `roles/planner.md` 28 to 30, `roles/implementer.md` 24 to 26 and `process.md` 108 to 112. No code reads
+* **Stated at**: `roles/planner.md` 28 to 30, `roles/implementer.md` 24 to 26 and `process.md` 112 to 116. No code reads
   it
 * **Breaks**: a bug without a plan and without the entry is not built, or is built by a guess
 * **Binds**: the planner, the implementer
@@ -450,7 +451,7 @@ roles it binds, and which test guards it.
 * **Form**: the Markdown of a commit is as `npx agentrite wrap` leaves it
 * **Written by, relied on by**: written by every role in the Markdown it commits. Refused by the `pre-commit` hook,
   which runs `wrap --check`
-* **Stated at**: `process.md` 48 to 49 and `templates/project/pre-commit` 22
+* **Stated at**: `process.md` 52 to 53 and `templates/project/pre-commit` 22
 * **Breaks**: a commit of Markdown that the command would change is refused
 * **Binds**: every role that commits Markdown
 * **Guarded by**: `C30` of `tests/contracts.test.mjs`
@@ -463,7 +464,7 @@ roles it binds, and which test guards it.
   `junie` or `antigravity`
 * **Written by, relied on by**: written by harness-telemetry's `harness-usage`. Read by `startup-context.mjs`
 * **Stated at**: `changes/0150-the-context-the-kit-takes-at-start-up/spec.md` 79 to 116, `KIT_HARNESS_NAMES` of
-  `startup-context.mjs` 49 and `runFault` and `observedRuns` of it 387 to 448
+  `startup-context.mjs` 50 and `runFault` and `observedRuns` of it 387 to 448
 * **Breaks**: the observed data turns into a line that names the failure, with the counts from the files still
   printed. A `version` the command does not know is refused the same way
 * **Binds**: no role
