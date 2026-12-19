@@ -191,5 +191,9 @@ timestamp: 2026-12-19T12:37:39Z
   a delta review from `90eae27f`. Returned `S6`. The findings are in
   `.reviews/0200-standards-as-a-list-of-files/review-2026-12-19T181652Z-openai-gpt-6.3-astra.md`. Did not verify live
   harness loading, the 41 skipped tests or the temporary template mutation.
+- 2026-12-19T18:17:28Z [OpenCode, openai/gpt-6.2-sol] as the reviewer, reviewed the unit at `bad5156d` for merging as a
+  delta review from `90eae27f`. Returned `S6`. The findings are in
+  `.reviews/0200-standards-as-a-list-of-files/review-2026-12-19T181727Z-openai-gpt-6.2-sol.md`. Both suites passed, with
+  41 tests skipped. Did not verify live harness loading.
 
 ## Amendments
