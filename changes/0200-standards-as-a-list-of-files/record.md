@@ -58,5 +58,10 @@ timestamp: 2026-12-19T12:37:39Z
   that. No requirement changed, and no other place of `spec.md` and no entry of this record held the claim. The spec is
   4164 words
 - 2026-12-19T13:51:30Z [human] approved the spec. The status is `approved`
+- 2026-12-19T17:21:26Z [Claude Code, anthropic/claude-opus-5-5] as the planner, wrote `plan.md` against the tree at
+  `38ab5421`. Every requirement has a task. The plan reads R7 by its words, so that `./docs/rules.md` in
+  `.codex/config.toml` or `.junie/AGENTS.md` is a longer path and does not name `docs/rules.md`. It has
+  `npm run startup-context` take both forms of `standards`, by R2, and keeps the placeholder of
+  `templates/project/CLAUDE.md`, since that command fills the templates of older revisions
 
 ## Amendments
