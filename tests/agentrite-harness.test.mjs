@@ -2063,7 +2063,8 @@ for (const file of FILES_OF_STANDARDS) {
 
   test(`${file.name} is not noticed for the kit's standards where the list holds the kit's file`, () => {
     for (const kit of [STANDARDS, `./${STANDARDS}`]) {
-      const text = file.textOf([PROCESS, kit, FIRST]);
+      // The kit's path as it stands in the kit is in the file too, so that a `./` taken for another file is noticed.
+      const text = file.textOf([...new Set([PROCESS, kit, FIRST, STANDARDS])]);
       assert.deepEqual(refresh(text, [kit, FIRST]), [], kit);
       assert.deepEqual(init(text, [kit, FIRST]).notices, [], kit);
     }

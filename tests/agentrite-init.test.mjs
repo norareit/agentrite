@@ -2850,9 +2850,8 @@ function loadingFiles(paths) {
 function assertWritten(read, standards) {
   const paths = [PROCESS, ...standards];
   for (const [path, content] of Object.entries(loadingFiles(paths))) assert.equal(read(path), content, path);
-  const lines = read('CLAUDE.md').split('\n');
-  const imports = lines.slice(lines.indexOf(`@${PROCESS}`), lines.indexOf('@AGENTS.md') + 1);
-  assert.deepEqual(imports, [...paths.map((path) => `@${path}`), '@AGENTS.md']);
+  const template = readFileSync(new URL('../templates/project/CLAUDE.md', import.meta.url), 'utf-8');
+  assert.equal(read('CLAUDE.md'), template.replace('{{standards}}', standards.join('\n@')), 'CLAUDE.md');
 }
 
 test('init writes each of the five files with every standards file of a list of two, in its order', (testContext) => {
