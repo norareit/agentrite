@@ -185,10 +185,11 @@ function tomlUnescaped(text) {
 /**
  * @param {string} text
  * @param {string} path
+ * @param {string[]} paths those the file is judged for
  * @returns {boolean}
  */
-function namesPath(text, path) {
-  return holdsWholePath(tomlUnescaped(text), path);
+function namesPath(text, path, paths) {
+  return holdsWholePath(tomlUnescaped(text), path, paths);
 }
 
 /**

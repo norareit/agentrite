@@ -76,20 +76,55 @@ export function isOwnStandards(standards) {
 const PATH_CHARACTER = /^[\p{L}\p{M}\p{Nd}_\-./\\~+%#$&]$/u;
 
 /**
- * True when `text` holds `path` where it stands whole, and not as a part of a longer path. A `.` after it ends a
- * sentence, and goes on the path only where a character of a path follows the `.`.
+ * True when no character beside `text.slice(start, end)` makes it a part of a longer path. An `@` before it does
+ * where a character of a path stands before the `@`, as in the scope of a package, and not where it opens an import.
+ * A `.` after it ends a sentence, and goes on the path only where a character of a path follows the `.`.
+ *
+ * @param {string} text
+ * @param {number} start
+ * @param {number} end
+ * @returns {boolean}
+ */
+function standsAlone(text, start, end) {
+  const preceding = Array.from(text.slice(Math.max(0, start - 4), start));
+  const before = preceding.at(-1) ?? '';
+  const scoped = before === '@' && PATH_CHARACTER.test(preceding.at(-2) ?? '');
+  const [after = '', next = ''] = Array.from(text.slice(end, end + 4));
+  const goesOn = after === '.' ? PATH_CHARACTER.test(next) : PATH_CHARACTER.test(after);
+  return !scoped && !PATH_CHARACTER.test(before) && !goesOn;
+}
+
+/**
+ * True when the occurrence of `path` at `start` is a part of an occurrence of `longer`.
+ *
+ * @param {string} text
+ * @param {number} start
+ * @param {string} path
+ * @param {string} longer a path that holds `path`
+ * @returns {boolean}
+ */
+function liesWithin(text, start, path, longer) {
+  for (let offset = longer.indexOf(path); offset !== -1; offset = longer.indexOf(path, offset + 1)) {
+    if (offset <= start && text.startsWith(longer, start - offset)) return true;
+  }
+  return false;
+}
+
+/**
+ * True when `text` holds `path` where it stands whole, and not as a part of a longer path. A space or an `@` may stand
+ * within a path, which the characters beside an occurrence cannot show, so an occurrence within one of `paths`, those
+ * the file is judged for, is that path and not this one.
  *
  * @param {string} text
  * @param {string} path
+ * @param {string[]} [paths]
  * @returns {boolean}
  */
-export function holdsWholePath(text, path) {
+export function holdsWholePath(text, path, paths = []) {
+  const longer = paths.filter((other) => other !== path && other.includes(path));
   for (let start = text.indexOf(path); start !== -1; start = text.indexOf(path, start + 1)) {
-    const end = start + path.length;
-    const [before = ''] = Array.from(text.slice(Math.max(0, start - 2), start)).slice(-1);
-    const [after = '', next = ''] = Array.from(text.slice(end, end + 4));
-    const goesOn = after === '.' ? PATH_CHARACTER.test(next) : PATH_CHARACTER.test(after);
-    if (!PATH_CHARACTER.test(before) && !goesOn) return true;
+    if (!standsAlone(text, start, start + path.length)) continue;
+    if (!longer.some((other) => liesWithin(text, start, path, other))) return true;
   }
   return false;
 }
@@ -101,13 +136,13 @@ export function holdsWholePath(text, path) {
  *
  * @param {ProjectFile} read
  * @param {string[]} standards
- * @param {(text: string, path: string) => boolean} names
+ * @param {(text: string, path: string, paths: string[]) => boolean} names
  * @returns {string[]}
  */
 export function pathsLacked(read, standards, names) {
   const wanted = instructionPaths(standards);
   if (!('text' in read)) return wanted;
-  return wanted.filter((path) => !names(read.text, path));
+  return wanted.filter((path) => !names(read.text, path, wanted));
 }
 
 /**
@@ -129,11 +164,11 @@ export function fileProblem(read, lacks) {
  *
  * @param {ProjectFile} read
  * @param {string[]} standards
- * @param {(text: string, path: string) => boolean} names
+ * @param {(text: string, path: string, paths: string[]) => boolean} names
  * @returns {boolean}
  */
 export function namesKitStandards(read, standards, names) {
-  return isOwnStandards(standards) && 'text' in read && names(read.text, STANDARDS_PATH);
+  return isOwnStandards(standards) && 'text' in read && names(read.text, STANDARDS_PATH, standards);
 }
 
 /** The list of the instruction files a project uses, which the kit writes from `agentrite.json`. */
