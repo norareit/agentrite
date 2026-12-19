@@ -230,5 +230,8 @@ timestamp: 2026-12-19T12:37:39Z
   of `cbdf36e3`, as accepted by the definition of the orchestrator. `SETUP.md` and `COMMANDS.md` now say that for a path
   the decision "The paths R7 supports" leaves out, the judgement is a best effort and a notice may be missing or one too
   many, and the cited lines of `SETUP.md` in `CONTRACTS.md` moved with them. No code changed, so no regression run
+- 2026-12-19T19:15:01Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, on `fa2a8e59`, `npm test` reported
+  3571 tests, 3530 pass, 0 fail, 41 skipped, and `npm run check-changes` passed. The installed release's `refresh`
+  changed no tracked file, writing only the ignored `.reviews/.gitignore`, which this clone lacked
 
 ## Amendments
