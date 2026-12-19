@@ -113,5 +113,10 @@ timestamp: 2026-12-19T12:37:39Z
   full review. Returned `S1`, `S2`, `S3`, `C1` and `C2`. The findings are in
   `.reviews/0200-standards-as-a-list-of-files/review-2026-12-19T173520Z-openai-gpt-6.2-sol.md`. Both suites passed, with
   41 tests skipped. Did not verify live harness loading or Antigravity truncation.
+- 2026-12-19T17:36:03Z [OpenCode, openai/gpt-6.3-astra] as the reviewer, reviewed the unit at `8aa19140` for merging as
+  a full review. Returned `S1`, `S2`, `S3`, `S4`, `P1`, `C1`, `C2`, `C3` and `C4`. The findings are in
+  `.reviews/0200-standards-as-a-list-of-files/review-2026-12-19T173510Z-openai-gpt-6.3-astra.md`. Did not verify live
+  harness loading, the 41 skipped tests or historical command output. Checked the installed refresh in the suite’s copy,
+  not at the shared root.
 
 ## Amendments
