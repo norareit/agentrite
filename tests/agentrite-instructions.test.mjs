@@ -682,3 +682,9 @@ test('pathsLacked does not take a path inside a longer path of the list for name
     assert.deepEqual(pathsLacked(both, [longer, shorter], holdsWholePath), [], longer);
   }
 });
+
+// A path may be spelled as the list item of another, which the file the kit writes then holds twice.
+test('pathsLacked does not let a path behind a list marker hide the list item of the other path', () => {
+  const read = found(`- ${PROCESS_PATH}\n- - rules.md\n- rules.md\n`);
+  assert.deepEqual(pathsLacked(read, ['- rules.md', 'rules.md'], holdsWholePath), []);
+});
