@@ -42,6 +42,8 @@ const WITHOUT_STALE = 'npx agentrite orchestrate 0029-x --resume, without --stal
 const refusal = (state, detail, ...lines) => [`the latest run, ${RUN}/, is ${state}: ${detail}`, ...lines].join('\n');
 const SINCE = 'no sign of life since 2026-10-21T10:00:00Z';
 
+const NOT_AT_A_GROUP = { at: { number: 2, place: null }, steps: [] };
+
 test('the refusal of each state of the latest run, without --stale and with it', () => {
   for (const [variant, which] of [
     [null, 'without a variant'],
@@ -67,9 +69,33 @@ test('the refusal of each state of the latest run, without --stale and with it',
       [ended(1), false, refusal('ended', 'It ended.', RESUME_TAKES)],
       [ended(1), true, refusal('ended', 'It ended.', ENDED_TAKES)],
     ]) {
-      assert.equal(resumeRefusal(given, isStale), expected, `${given.state} ${given.head} ${isStale} ${which}`);
+      const message = resumeRefusal(given, NOT_AT_A_GROUP, isStale);
+      assert.equal(message, expected, `${given.state} ${given.head} ${isStale} ${which}`);
     }
   }
+});
+
+const NO_STEPS_HELD =
+  'It was made before the kit kept the steps of a run, so it is not resumed. Take over from where it was';
+
+test('a stale run at a group that holds no steps is refused, without --stale and with it', () => {
+  const stale = refusal('stale', `${SINCE}, at ${HEAD}`, NO_STEPS_HELD);
+  for (const place of [0, 1]) {
+    for (const asked of [false, true]) {
+      const held = { at: { number: 2, place, asked } };
+      assert.equal(resumeRefusal(listed('stale'), held, false), stale);
+      assert.equal(resumeRefusal(listed('stale'), held, true), stale);
+    }
+  }
+});
+
+test('a run that holds no steps is refused for that only when it is stale and at a group', () => {
+  const atGroup = { at: { number: 2, place: 1 } };
+  const ended = (status) => listed('ended', { ended: { status, line: 'It ended.', error: null } });
+
+  assert.equal(resumeRefusal(listed('stale'), { at: { number: 2, place: null } }, true), undefined);
+  assert.equal(resumeRefusal(ended(3), atGroup, false), undefined);
+  assert.equal(resumeRefusal(listed('running'), atGroup, true), refusal('running', HEAD, STALE_TAKES));
 });
 
 const member = (model) => ({ role: 'reviewer', harness: 'opencode', model });
@@ -91,52 +117,6 @@ test('the numbers of a group are worked out from the step a stale run was at', (
     ['with the first step kept by a resume', state(5, 1, false, [entry(5, 'b')])],
     ['at an ask again with the first step kept', state(7, 1, true, [entry(5, 'b'), entry(7, 'b', true)])],
   ]) {
-    assert.deepEqual(staleGroupNumbers(given, GROUP, []), [4, 5, 6], name);
+    assert.deepEqual(staleGroupNumbers(given, GROUP), [4, 5, 6], name);
   }
-});
-
-const files = (withoutOutcome, numbers) =>
-  numbers.flatMap((number) => [
-    `0${number}-reviewer.followed.jsonl`,
-    ...(withoutOutcome.includes(number) ? [] : [`0${number}-reviewer.outcome.json`]),
-  ]);
-
-test('the numbers of a group of a run that holds no steps are read from the names of its files', () => {
-  for (const [name, number, names] of [
-    ['no place before asked', 7, files([6, 7], [4, 5, 6, 7])],
-    ['one of them asked', 8, files([4, 6, 8], [4, 5, 6, 7, 8])],
-    ['both asked', 9, files([4, 5, 6, 9], [4, 5, 6, 7, 8, 9])],
-  ]) {
-    const given = { at: { number, item: 1, place: 2, asked: true } };
-    assert.deepEqual(staleGroupNumbers(given, GROUP, names), [4, 5, 6], name);
-  }
-});
-
-test('a step of a group that failed with no outcome, and was not asked again, does not shift its numbers', () => {
-  for (const [name, number, names] of [
-    ['the first failed, the group at the start of the run', 4, files([0, 1, 2, 4], [0, 1, 2, 3, 4])],
-    ['the second failed, after a step with an outcome', 8, files([4, 5, 6, 8], [3, 4, 5, 6, 7, 8])],
-  ]) {
-    const first = name.startsWith('the first') ? 0 : 4;
-    const given = { at: { number, item: first === 0 ? 0 : 1, place: 2, asked: true } };
-    assert.deepEqual(staleGroupNumbers(given, GROUP, names), [first, first + 1, first + 2], name);
-  }
-});
-
-test('a step before the group of another role is not counted among its steps', () => {
-  const names = ['00-planner.followed.jsonl', '00-planner.outcome.json', ...files([1, 2, 3, 4], [1, 2, 3, 4])];
-
-  assert.deepEqual(staleGroupNumbers({ at: { number: 4, item: 1, place: 2, asked: true } }, GROUP, names), [1, 2, 3]);
-});
-
-test('the step a stale run asked again is one with no outcome, so a step with one does not shift the group', () => {
-  const given = { at: { number: 4, item: 1, place: 2, asked: true } };
-
-  assert.deepEqual(staleGroupNumbers(given, GROUP, files([1, 3, 4], [0, 1, 2, 3, 4])), [1, 2, 3]);
-});
-
-test('the numbers of a group leave one for each item of the definition before it', () => {
-  const given = { at: { number: 4, item: 1, place: 2, asked: true } };
-
-  assert.deepEqual(staleGroupNumbers(given, GROUP, files([1, 2, 3, 4], [0, 1, 2, 3, 4])), [1, 2, 3]);
 });

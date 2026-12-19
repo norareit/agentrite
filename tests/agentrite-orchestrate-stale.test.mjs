@@ -33,6 +33,7 @@ import {
   resume,
   resumeRefused,
   runOf,
+  snapshot,
   startedLines,
   stateOf,
   stoppedRun,
@@ -528,4 +529,33 @@ test('--resume --stale refuses a run that is running, one that ended and one at 
   ]) {
     resumeRefused(testContext, prepare, ['--stale'], message, TRY_BRANCH, 2);
   }
+});
+
+test('a stale run at a group that holds no steps is refused, and nothing is written', (testContext) => {
+  const context = staleGroupProject(testContext);
+  context.answers({ opencode: QUESTIONS });
+  assert.equal(context.run().status, 3);
+  turnStale(context, runOf(0), { steps: undefined });
+  const before = snapshot(context.base, '.orchestrator');
+  const refused =
+    `agentrite: the latest run, ${runOf(0).directory}/, is stale: no sign of life since ${STARTED_AT}, at ` +
+    `${REVIEWER_HEAD}\nIt was made before the kit kept the steps of a run, so it is not resumed. Take over from ` +
+    'where it was\n';
+
+  for (const result of [resumeStale(context, 2), resume(context, 2)]) {
+    assert.equal(result.status, 1, result.stdout);
+    assert.equal(result.stderr, refused);
+  }
+  assert.equal(context.calls().length, 2, 'no step was started');
+  assert.deepEqual(snapshot(context.base, '.orchestrator'), before);
+});
+
+test('a stale run that holds no steps at a step outside a group is resumed', (testContext) => {
+  const context = project(testContext);
+  onBranch(context.base, TRY_BRANCH);
+  const stopped = staleRun(context, { state: { steps: undefined } });
+
+  const result = resumeStale(context, 2);
+
+  assert.equal(firstLine(result.stdout), resuming(stopped, REVIEWER_HEAD), result.stderr);
 });
