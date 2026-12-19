@@ -148,7 +148,7 @@ test('a role is the file the revision names, and not in the kit where the revisi
   assert.equal(claude.sessions[1].inKit, false, 'own is not named by that revision, though its file is there');
   const unnamed = { ...FILES, 'agentrite.json': JSON.stringify({ roles: {} }) };
   assert.equal(
-    startupCounts({ read: readerOf(unnamed), standards: STANDARDS, roles: ROLES })[0].sessions[0].inKit,
+    startupCounts({ read: readerOf(unnamed), standards: [STANDARDS], roles: ROLES })[0].sessions[0].inKit,
     false,
   );
   const [none] = startupCounts({ read: readerOf(FILES), standards: [STANDARDS], roles: ROLES });
@@ -174,7 +174,7 @@ test('developerInstructions reads the value of the string and its escapes', () =
 });
 
 test('AGENTS.md is the template filled for the one harness, so another harness does not move it', () => {
-  const claude = startupCounts({ read: readerOf(FILES), standards: STANDARDS, roles: ROLES })[0];
+  const claude = startupCounts({ read: readerOf(FILES), standards: [STANDARDS], roles: ROLES })[0];
   const agents = claude.sessions[2].start.items.find((item) => item.label === 'AGENTS.md');
   assert.equal(agents?.tokens, tokens('A* `.claude/agents/`\n'));
 });
@@ -205,7 +205,7 @@ test('a role whose front matter is not of the form is counted with an empty desc
 });
 
 test('the lines name the wrapper in place of the opening words for a subagent', () => {
-  const codex = startupCounts({ read: readerOf(FILES), standards: STANDARDS, roles: ROLES }).find(
+  const codex = startupCounts({ read: readerOf(FILES), standards: [STANDARDS], roles: ROLES }).find(
     (entry) => entry.name === 'codex',
   );
   const lines = startupLines([/** @type {NonNullable<typeof codex>} */ (codex)]);

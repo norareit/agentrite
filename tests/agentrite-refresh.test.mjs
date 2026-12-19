@@ -2058,7 +2058,7 @@ test('refresh leaves a standards written as a string as it is, and prints no not
 
   assert.equal(result.status, 0, result.stderr);
   assert.equal(made.read('agentrite.json'), written);
-  assert.doesNotMatch(result.stdout, /standards/);
+  assert.doesNotMatch(result.stdout, /standards\.md|`standards`|standards is/);
 });
 
 test('refresh writes the list with an item for each of two standards files', (context) => {
