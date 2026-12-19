@@ -28,6 +28,7 @@ import {
   UNIT,
   APPROVED,
 } from './orchestrate-project.mjs';
+import { GROUP_DEFINITION, groupProject, groupRepository } from './orchestrate-group-project.mjs';
 import { GROUP_REQUEST } from '../scripts/agentrite-outcome.mjs';
 
 // 0127 R13 to R17: the steps of a group, with effects whose `run` settles when the test says.
@@ -440,30 +441,6 @@ test('a repeat that ran out after a group gives the blocking findings of each st
 // 0127 R13 to R17 end to end: a group of two reviewers run by the command, each fake told its own slot, because the
 // order in which concurrent steps start is not fixed.
 
-const GROUP_DEFINITION = {
-  steps: [
-    {
-      parallel: {
-        steps: [
-          { role: 'reviewer', harness: 'claude', model: 'opus', prompt: 'Review it, slot=a.' },
-          { role: 'reviewer', harness: 'opencode', model: 'gpt', prompt: 'Review it, slot=b.' },
-        ],
-      },
-    },
-    { role: 'review-merger', harness: 'claude', model: 'opus', prompt: 'Merge them, slot=m.' },
-  ],
-};
-
-function groupProject(testContext) {
-  const control = project(testContext);
-  const settings = JSON.parse(control.read('agentrite.json'));
-  settings.roles['review-merger'] ??= 'node_modules/agentrite/roles/review-merger.md';
-  control.write('agentrite.json', JSON.stringify(settings, null, 2));
-  assert.equal(control.agentrite('refresh').status, 0);
-  control.write('definitions/group.json', JSON.stringify(GROUP_DEFINITION));
-  return control;
-}
-
 async function untilIt(condition) {
   for (let tries = 0; tries < 500 && !condition(); tries += 1) await delay(20);
   assert.ok(condition(), 'the condition did not come true');
@@ -594,33 +571,13 @@ const FIRST_RUN = Date.parse('2026-10-21T10:00:00Z');
 const OPENING = `!!!! agentrite warning ${'!'.repeat(80 - '!!!! agentrite warning '.length)}`;
 
 function inRepository(testContext) {
-  const control = groupProject(testContext);
-  const git = (...args) => {
-    // The project holds no checker for the hooks that `refresh` installs, and no hook matters to these tests.
-    const result = spawnSync('git', ['-c', 'core.hooksPath=/dev/null', ...args], {
-      cwd: control.base,
-      encoding: 'utf-8',
-    });
-    assert.equal(result.status, 0, result.stderr);
-    return result.stdout;
-  };
-  control.write('.gitignore', '/fakes/\n/bin/\n/node_modules/\n/.orchestrator/\n/.reviews/\n');
-  control.write(`changes/${UNIT}/record.md`, `${APPROVED}\n## Log\n`);
-  control.write('tracked.txt', 'one\n');
-  git('init', '--quiet');
-  git('config', 'user.name', 'Tester');
-  git('config', 'user.email', 'tester@example.com');
-  git('add', '-A');
-  git('commit', '--quiet', '--no-verify', '-m', 'Begin');
-  for (const slot of ['a', 'b', 'm']) {
-    control.answer(slot, slot === 'b' ? opencodePrinted(responseOf(DONE)) : claudePrinted(responseOf(DONE)));
-  }
+  const control = groupRepository(testContext);
   const stateOf = () => JSON.parse(readFileSync(join(runOf(control.base), 'state.json'), 'utf-8'));
   const run = () => control.agentriteAt(FIRST_RUN, 'orchestrate', '0029', '--definition', 'definitions/group.json');
   // A resume that starts `minute` minutes after the first run, since runs of one second share a directory.
   const resume = (minute, ...words) =>
     control.agentriteAt(FIRST_RUN + minute * 60_000, 'orchestrate', '0029', '--resume', ...words);
-  return { ...control, git, stateOf, run, resume };
+  return { ...control, stateOf, run, resume };
 }
 
 const occurrences = (text, part) => text.split(part).length - 1;

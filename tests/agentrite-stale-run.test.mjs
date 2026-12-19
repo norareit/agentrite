@@ -26,7 +26,6 @@ const listed = (state, overrides = {}) => ({
   ended: null,
   ...overrides,
 });
-const ended = (status) => listed('ended', { ended: { status, line: 'It ended.', error: null } });
 
 const RESUME_TAKES = 'A resume takes a run that ended with the status 3, which a run does when it stops for the human';
 const STALE_TAKES =
@@ -44,27 +43,32 @@ const refusal = (state, detail, ...lines) => [`the latest run, ${RUN}/, is ${sta
 const SINCE = 'no sign of life since 2026-10-21T10:00:00Z';
 
 test('the refusal of each state of the latest run, without --stale and with it', () => {
-  const atStep = listed('stale');
-  const atNone = listed('stale', { head: null });
-  const atNoneOfVariant = listed('stale', { head: null, variant: 'opus' });
-  const stale = refusal('stale', `${SINCE}, at ${HEAD}`);
-  const none = refusal('stale', `${SINCE}, before its first step`);
-  for (const [run, isStale, expected] of [
-    [listed('running'), false, refusal('running', HEAD, RESUME_TAKES)],
-    [listed('running'), true, refusal('running', HEAD, STALE_TAKES)],
-    [atStep, false, `${stale}\n${RESUME_TAKES}\n${STALE_HINT}`],
-    [atStep, true, undefined],
-    [atNone, false, `${none}\n${noStep('without a variant')}`],
-    [atNone, true, `${none}\n${noStep('without a variant')}`],
-    [atNoneOfVariant, false, `${none}\n${noStep('on the variant opus')}`],
-    [atNoneOfVariant, true, `${none}\n${noStep('on the variant opus')}`],
-    [ended(3), false, undefined],
-    [ended(3), true, refusal('ended', 'It ended.', ENDED_TAKES, WITHOUT_STALE)],
-    [ended(0), false, refusal('ended', 'It ended.', RESUME_TAKES)],
-    [ended(0), true, refusal('ended', 'It ended.', ENDED_TAKES)],
-    [ended(1), true, refusal('ended', 'It ended.', ENDED_TAKES)],
+  for (const [variant, which] of [
+    [null, 'without a variant'],
+    ['opus', 'on the variant opus'],
   ]) {
-    assert.equal(resumeRefusal(run, isStale), expected, `${run.state} ${run.head} ${isStale}`);
+    const run = (state, overrides) => listed(state, { variant, ...overrides });
+    const atStep = run('stale');
+    const atNone = run('stale', { head: null });
+    const ended = (status) => run('ended', { ended: { status, line: 'It ended.', error: null } });
+    const stale = refusal('stale', `${SINCE}, at ${HEAD}`);
+    const none = refusal('stale', `${SINCE}, before its first step`);
+    for (const [given, isStale, expected] of [
+      [run('running'), false, refusal('running', HEAD, RESUME_TAKES)],
+      [run('running'), true, refusal('running', HEAD, STALE_TAKES)],
+      [atStep, false, `${stale}\n${RESUME_TAKES}\n${STALE_HINT}`],
+      [atStep, true, undefined],
+      [atNone, false, `${none}\n${noStep(which)}`],
+      [atNone, true, `${none}\n${noStep(which)}`],
+      [ended(3), false, undefined],
+      [ended(3), true, refusal('ended', 'It ended.', ENDED_TAKES, WITHOUT_STALE)],
+      [ended(0), false, refusal('ended', 'It ended.', RESUME_TAKES)],
+      [ended(0), true, refusal('ended', 'It ended.', ENDED_TAKES)],
+      [ended(1), false, refusal('ended', 'It ended.', RESUME_TAKES)],
+      [ended(1), true, refusal('ended', 'It ended.', ENDED_TAKES)],
+    ]) {
+      assert.equal(resumeRefusal(given, isStale), expected, `${given.state} ${given.head} ${isStale} ${which}`);
+    }
   }
 });
 

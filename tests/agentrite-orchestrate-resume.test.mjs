@@ -709,3 +709,16 @@ test('--prompt without --resume exits 2 with the usage, and starts nothing', (te
   assert.equal(calls().length, 0);
   assert.ok(!existsSync(join(base, '.orchestrator')));
 });
+
+test('--stale without --resume exits 2 with the usage, and starts nothing', (testContext) => {
+  const { base, agentrite, calls } = project(testContext);
+
+  const result = agentrite('orchestrate', '0029', '--stale');
+
+  assert.equal(result.status, 2);
+  assert.equal(result.stdout, '');
+  assert.equal(result.stderr.split('\n')[0], '--stale is taken only with --resume');
+  assert.ok(result.stderr.includes(`${USAGE_FORM}\n\n  <unit>`), result.stderr);
+  assert.equal(calls().length, 0);
+  assert.ok(!existsSync(join(base, '.orchestrator')));
+});

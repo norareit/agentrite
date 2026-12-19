@@ -1,6 +1,5 @@
 // `--resume --stale`, the resume of a run that ended without writing its end.
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
 import { readdirSync, readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -40,6 +39,7 @@ import {
   turnStale,
   writeRun,
 } from './orchestrate-helpers.mjs';
+import { groupRepository } from './orchestrate-group-project.mjs';
 
 // The sentences of a stale resume, as the unit states them.
 const STALE_RESUMED =
@@ -171,43 +171,18 @@ test('a stale run at a step that had ended reruns it in its session', (testConte
 
 // R3, R4: a stale run at a group.
 
-const MEMBER_A = { role: 'reviewer', harness: 'claude', model: 'opus', prompt: 'Review it, slot=a.' };
-const MEMBER_B = { role: 'reviewer', harness: 'opencode', model: 'gpt', prompt: 'Review it, slot=b.' };
-const GROUP_DEFINITION = {
-  steps: [
-    { parallel: { steps: [MEMBER_A, MEMBER_B] } },
-    { role: 'review-merger', harness: 'claude', model: 'opus', prompt: 'Merge them, slot=m.' },
-  ],
-};
 const GROUP_HEADS = 'step 0, reviewer, claude, opus; step 1, reviewer, opencode, gpt';
 
-// A repository with the group's definition, each step of which the fake tells by its slot.
-function groupProject(testContext) {
-  const context = project(testContext);
-  const { base, write, read, agentrite, agentriteAt, answer } = context;
-  const settings = JSON.parse(read('agentrite.json'));
-  settings.roles['review-merger'] ??= 'node_modules/agentrite/roles/review-merger.md';
-  write('agentrite.json', JSON.stringify(settings, null, 2));
-  assert.equal(agentrite('refresh').status, 0);
-  write('definitions/group.json', JSON.stringify(GROUP_DEFINITION));
-  write('.gitignore', '/fakes/\n/bin/\n/node_modules/\n/.orchestrator/\n/.reviews/\n');
-  write(`changes/${UNIT}/record.md`, `${APPROVED}\n## Log\n`);
-  onBranch(base, TRY_BRANCH);
-  const git = (...args) => {
-    // The project holds no checker for the hooks that `refresh` installs, and no hook matters to these tests.
-    const settled = ['-c', 'core.hooksPath=/dev/null', '-c', 'user.name=Tester', '-c', 'user.email=t@example.com'];
-    const result = spawnSync('git', [...settled, ...args], { cwd: base, encoding: 'utf-8' });
-    assert.equal(result.status, 0, result.stderr);
+// The group's repository on the unit's branch.
+function staleGroupProject(testContext) {
+  const context = groupRepository(testContext);
+  context.git('checkout', '--quiet', '-b', TRY_BRANCH);
+  const answers = ({ claude = DONE, opencode = DONE } = {}) => {
+    context.answer('a', printed(claude));
+    context.answer('b', reviewed(opencode));
   };
-  git('add', '-A');
-  git('commit', '--quiet', '--no-verify', '-m', 'Begin');
-  const answers = ({ a = DONE, b = DONE } = {}) => {
-    answer('a', printed(a));
-    answer('b', reviewed(b));
-    answer('m', printed());
-  };
-  answers();
-  const run = () => agentriteAt(minutesLater(0), 'orchestrate', '0029', '--definition', 'definitions/group.json');
+  const run = () =>
+    context.agentriteAt(minutesLater(0), 'orchestrate', '0029', '--definition', 'definitions/group.json');
   return { ...context, answers, run };
 }
 
@@ -237,8 +212,8 @@ const continued = (context, callsBefore) =>
     .sort();
 
 test('a stale run at a group of which one step had ended reruns both', (testContext) => {
-  const context = groupProject(testContext);
-  context.answers({ b: QUESTIONS });
+  const context = staleGroupProject(testContext);
+  context.answers({ opencode: QUESTIONS });
   assert.equal(context.run().status, 3);
   const run = runOf(0);
   turnStale(context, run, { sessions: stateOf(context, run).sessions.filter(({ harness }) => harness === 'claude') });
@@ -253,8 +228,8 @@ test('a stale run at a group of which one step had ended reruns both', (testCont
 });
 
 test('a stale run at a group of which both had ended reruns both in their sessions', (testContext) => {
-  const context = groupProject(testContext);
-  context.answers({ b: QUESTIONS });
+  const context = staleGroupProject(testContext);
+  context.answers({ opencode: QUESTIONS });
   assert.equal(context.run().status, 3);
   turnStale(context, runOf(0));
   context.answers();
@@ -266,8 +241,8 @@ test('a stale run at a group of which both had ended reruns both in their sessio
 });
 
 test('the steps of the group of a stale resume run at the same time', async (testContext) => {
-  const context = groupProject(testContext);
-  context.answers({ b: QUESTIONS });
+  const context = staleGroupProject(testContext);
+  context.answers({ opencode: QUESTIONS });
   assert.equal(context.run().status, 3);
   turnStale(context, runOf(0));
   // A command started here runs by the machine's clock, so the heartbeat is one no clock takes for recent.
@@ -285,7 +260,7 @@ test('the steps of the group of a stale resume run at the same time', async (tes
 });
 
 test('a stale run at the ask again of a step of a group reruns both under the numbers they had', (testContext) => {
-  const context = groupProject(testContext);
+  const context = staleGroupProject(testContext);
   const noBlock = opencodePrinted('I give no block.');
   context.answer('b', noBlock);
   context.answer(3, noBlock);
@@ -304,8 +279,8 @@ test('a stale run at the ask again of a step of a group reruns both under the nu
 });
 
 test('a stale resume that had kept a step of the group reruns both', (testContext) => {
-  const context = groupProject(testContext);
-  context.answers({ b: QUESTIONS });
+  const context = staleGroupProject(testContext);
+  context.answers({ opencode: QUESTIONS });
   assert.equal(context.run().status, 3);
   assert.equal(resume(context, 1).status, 3);
   assert.equal(context.calls().length, 3, 'the resume kept the first step');
@@ -389,6 +364,25 @@ test('a stale resume runs in a directory of its own with what the stale run held
       [stopped.directory, 'stale'],
     ],
   );
+});
+
+test('a run made with --resume --stale that turns stale is resumed with --resume --stale', (testContext) => {
+  const context = stoppedRun(testContext, [printed(QUESTIONS, 'planner-session')]);
+  const { answer, calls, stopped } = context;
+  turnStale(context, stopped);
+  answer(2, printed(QUESTIONS, 'planner-session'));
+  assert.equal(resumeStale(context, 2).status, 3);
+  turnStale(context, runOf(2));
+  const plain = resume(context, 4);
+  assert.equal(plain.status, 1, plain.stdout);
+  answer(3, printed(QUESTIONS, 'planner-session'));
+
+  const result = resumeStale(context, 4);
+
+  assert.equal(result.status, 3, result.stderr);
+  assert.equal(firstLine(result.stdout), resuming(runOf(2), PLANNER));
+  assert.equal(stateOf(context, runOf(4)).resumes, runOf(2).name);
+  assert.equal(calls().length, 3);
 });
 
 test('a run made with --resume --stale is resumed with --resume once stopped, or --stale once stale', (testContext) => {
