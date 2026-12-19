@@ -50,5 +50,12 @@ timestamp: 2026-12-19T12:37:39Z
   `.reviews/0200-standards-as-a-list-of-files/spec-review-2026-12-19T134528Z-openai-gpt-6.3-astra.md`. Could not
   independently verify the human’s conversation, live `agy` truncation or model compliance, or whether other projects
   have reached the size limit.
+- 2026-12-19T13:48:59Z [Claude Code, anthropic/claude-fable-5-2] as the specifier, revised `spec.md` for `F10` of the
+  delta spec review, a correction of fact: fixed. The decision that `agy` is told to read `standards.project.md` said
+  that `agy` runs no role here, which is false: the records of 12 units, from 0150 to 0173, hold 37 entries by
+  Antigravity CLI, as the reviewer and as the implementer. The decision now says that `agy` has run roles in this
+  repository, so that an import that is cut would reach a role, and rejects importing the file and recording the cut for
+  that. No requirement changed, and no other place of `spec.md` and no entry of this record held the claim. The spec is
+  4164 words
 
 ## Amendments

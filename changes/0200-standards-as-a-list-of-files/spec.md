@@ -224,7 +224,8 @@ repository moves its own checkable rules into a standards file of its own. This 
   bytes and inlines an import into the file that names it. This repository's `.agents/AGENTS.md` with `process.md`
   and the kit's `standards.md` is 18,736 bytes, and the five sections are about 10,128, so an import would have
   the end of the file cut. Told to read it, `agy` reads it whole, and whether it does is the model's, as it is for
-  Codex and Junie. `agy` runs no role here
+  Codex and Junie. `agy` has run roles in this repository, the reviewer and the implementer, so an import that is
+  cut would reach a role. Rejected for that: importing the file and recording the cut
 - **For every other project the limit of `agy` stays a limitation.** `init` writes `.agents/AGENTS.md` with an
   import for every file of the list, by R5, and the kit does not check the sum, as before this unit. Rejected: the
   kit writing a sentence to read in place of an import, and a check of the bytes. Nobody but this repository has
