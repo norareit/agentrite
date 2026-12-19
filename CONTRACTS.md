@@ -390,7 +390,7 @@ roles it binds, and which test guards it.
 * **Written by, relied on by**: written by the kit, from `agentrite.json`, with `init` and `refresh`. Read by every
   role, which finds the standards and the role files by it, and by `process.md` and the `AGENTS.md` of a project, which
   name it
-* **Stated at**: `scripts/agentrite-instructions.mjs` 175, 184 and 232 for the writer, and `process.md` 5 to 7,
+* **Stated at**: `scripts/agentrite-instructions.mjs` 176, 185 and 233 for the writer, and `process.md` 5 to 7,
   `roles/reviewer.md` 20 to 27 and `templates/project/AGENTS.md` 3 to 6 for the readers
 * **Breaks**: a list without the items or the heading leaves a role without the files it is judged under, and an
   `AGENTS.md` that does not name it is warned of by `init` and `refresh`
