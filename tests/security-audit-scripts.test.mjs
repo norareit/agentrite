@@ -53,7 +53,7 @@ function setUp(testContext) {
   copySharedModules(repository);
   writeFileSync(join(repository, 'agentrite.json'), `${JSON.stringify({ ...ownSettings, defaultBranch: 'trunk' })}\n`);
   // The reader refuses settings that name a file the tree does not hold, so each is there, empty.
-  for (const path of [ownSettings.standards, ownSettings.orchestrator, ...Object.values(ownSettings.roles)]) {
+  for (const path of [...[ownSettings.standards].flat(), ownSettings.orchestrator, ...Object.values(ownSettings.roles)]) {
     mkdirSync(dirname(join(repository, path)), { recursive: true });
     writeFileSync(join(repository, path), '');
   }

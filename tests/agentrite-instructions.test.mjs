@@ -6,6 +6,7 @@ import {
   agentsListNotice,
   agentsNamesList,
   fileProblem,
+  holdsWholePath,
   INSTRUCTIONS_LIST,
   instructionPaths,
   instructionsList,
@@ -56,8 +57,8 @@ const MISSING = { found: false };
 const UNREADABLE = { found: true, error: 'EISDIR: illegal operation on a directory, read' };
 
 // The verdicts on a file judged against the kit's own standards.
-const kitLacks = (read) => claudeLacks(read, STANDARDS);
-const kitVerdict = (read) => opencodeVerdict(read, STANDARDS);
+const kitLacks = (read) => claudeLacks(read, [STANDARDS]);
+const kitVerdict = (read) => opencodeVerdict(read, [STANDARDS]);
 
 /** @param {string} text */
 function assertLinesFit(text) {
@@ -67,8 +68,8 @@ function assertLinesFit(text) {
 test('the path, the lines and the file are named as the spec gives them', () => {
   assert.equal(PROCESS_PATH, PROCESS);
   assert.equal(STANDARDS_PATH, STANDARDS);
-  assert.deepEqual(instructionPaths(STANDARDS), [PROCESS, STANDARDS]);
-  assert.deepEqual(claudeLines(STANDARDS), LINES);
+  assert.deepEqual(instructionPaths([STANDARDS]), [PROCESS, STANDARDS]);
+  assert.deepEqual(claudeLines([STANDARDS]), LINES);
   assert.equal(OPENCODE_FILE, 'opencode.json');
   assert.equal(INSTRUCTIONS_LIST, '.agentrite/instructions.md');
 });
@@ -328,19 +329,19 @@ const HOUSE = 'rules/house.md';
 const HOUSE_LINES = [IMPORT, `@${HOUSE}`, '@AGENTS.md'];
 
 test('the paths and the lines follow the standards given, after process.md', () => {
-  assert.deepEqual(instructionPaths(HOUSE), [PROCESS, HOUSE]);
-  assert.deepEqual(claudeLines(HOUSE), HOUSE_LINES);
+  assert.deepEqual(instructionPaths([HOUSE]), [PROCESS, HOUSE]);
+  assert.deepEqual(claudeLines([HOUSE]), HOUSE_LINES);
 });
 
 test('a CLAUDE.md is judged against the standards given', () => {
-  assert.deepEqual(claudeLacks(found(`${IMPORT}\n@${HOUSE}\n@AGENTS.md\n`), HOUSE), []);
-  assert.deepEqual(claudeLacks(found(`${IMPORT}\n${STANDARDS_IMPORT}\n@AGENTS.md\n`), HOUSE), [`@${HOUSE}`]);
-  assert.deepEqual(claudeLacks(MISSING, HOUSE), HOUSE_LINES);
+  assert.deepEqual(claudeLacks(found(`${IMPORT}\n@${HOUSE}\n@AGENTS.md\n`), [HOUSE]), []);
+  assert.deepEqual(claudeLacks(found(`${IMPORT}\n${STANDARDS_IMPORT}\n@AGENTS.md\n`), [HOUSE]), [`@${HOUSE}`]);
+  assert.deepEqual(claudeLacks(MISSING, [HOUSE]), HOUSE_LINES);
 });
 
 test('an opencode.json is judged against the standards given, and written or amended with it after process.md', () => {
-  assert.deepEqual(opencodeVerdict(found(`{ "instructions": ["${PROCESS}", "${HOUSE}"] }`), HOUSE), { loads: true });
-  assert.deepEqual(opencodeVerdict(MISSING, HOUSE), {
+  assert.deepEqual(opencodeVerdict(found(`{ "instructions": ["${PROCESS}", "${HOUSE}"] }`), [HOUSE]), { loads: true });
+  assert.deepEqual(opencodeVerdict(MISSING, [HOUSE]), {
     loads: false,
     problem: 'it is missing',
     lacks: [PROCESS, HOUSE],
@@ -348,59 +349,59 @@ test('an opencode.json is judged against the standards given, and written or ame
       `{\n  "$schema": "https://opencode.ai/config.json",\n` +
       `  "instructions": [\n    "${PROCESS}",\n    "${HOUSE}"\n  ]\n}\n`,
   });
-  assert.deepEqual(opencodeVerdict(found(`{\n  "instructions": ["${PROCESS}", "${STANDARDS}"]\n}\n`), HOUSE), {
+  assert.deepEqual(opencodeVerdict(found(`{\n  "instructions": ["${PROCESS}", "${STANDARDS}"]\n}\n`), [HOUSE]), {
     loads: false,
     problem: `its instructions list does not hold ${HOUSE}`,
     lacks: [HOUSE],
     content: `{\n  "instructions": [\n    "${PROCESS}",\n    "${STANDARDS}",\n    "${HOUSE}"\n  ]\n}\n`,
   });
   const withComment = `{\n  // ours\n  "instructions": ["${PROCESS}", "${HOUSE}"]\n}\n`;
-  assert.deepEqual(opencodeVerdict(found(withComment), HOUSE), { loads: true });
+  assert.deepEqual(opencodeVerdict(found(withComment), [HOUSE]), { loads: true });
 });
 
 // Unit 0054, R12: the kit's standards loaded beside the project's own.
 
 test('a CLAUDE.md that imports the kit standards loads them only when the project has another standards file', () => {
   const both = found(`${IMPORT}\n@${HOUSE}\n${STANDARDS_IMPORT}\n@AGENTS.md\n`);
-  assert.equal(claudeLoadsKitStandards(both, HOUSE), true);
-  assert.equal(claudeLoadsKitStandards(found(`${STANDARDS_IMPORT}\r\n`), HOUSE), true);
-  assert.equal(claudeLoadsKitStandards(both, STANDARDS), false);
-  assert.equal(claudeLoadsKitStandards(both, `./${STANDARDS}`), false);
-  assert.equal(claudeLoadsKitStandards(found(`${IMPORT}\n@${HOUSE}\n@AGENTS.md\n`), HOUSE), false);
-  assert.equal(claudeLoadsKitStandards(found(`Import ${STANDARDS_IMPORT} here\n`), HOUSE), false);
-  assert.equal(claudeLoadsKitStandards(MISSING, HOUSE), false);
-  assert.equal(claudeLoadsKitStandards(UNREADABLE, HOUSE), false);
+  assert.equal(claudeLoadsKitStandards(both, [HOUSE]), true);
+  assert.equal(claudeLoadsKitStandards(found(`${STANDARDS_IMPORT}\r\n`), [HOUSE]), true);
+  assert.equal(claudeLoadsKitStandards(both, [STANDARDS]), false);
+  assert.equal(claudeLoadsKitStandards(both, [`./${STANDARDS}`]), false);
+  assert.equal(claudeLoadsKitStandards(found(`${IMPORT}\n@${HOUSE}\n@AGENTS.md\n`), [HOUSE]), false);
+  assert.equal(claudeLoadsKitStandards(found(`Import ${STANDARDS_IMPORT} here\n`), [HOUSE]), false);
+  assert.equal(claudeLoadsKitStandards(MISSING, [HOUSE]), false);
+  assert.equal(claudeLoadsKitStandards(UNREADABLE, [HOUSE]), false);
 });
 
 test('an opencode.json that lists the kit standards loads them only when the project has other standards', () => {
   const both = found(`{ "instructions": ["${PROCESS}", "${HOUSE}", "${STANDARDS}"] }`);
-  assert.equal(opencodeLoadsKitStandards(both, HOUSE), true);
+  assert.equal(opencodeLoadsKitStandards(both, [HOUSE]), true);
   const withComment = found(`{\n  // ours\n  "instructions": ["${STANDARDS}"]\n}\n`);
-  assert.equal(opencodeLoadsKitStandards(withComment, HOUSE), true);
-  assert.equal(opencodeLoadsKitStandards(both, STANDARDS), false);
-  assert.equal(opencodeLoadsKitStandards(both, `./${STANDARDS}`), false);
-  assert.equal(opencodeLoadsKitStandards(found(`{ "instructions": ["${PROCESS}", "${HOUSE}"] }`), HOUSE), false);
-  assert.equal(opencodeLoadsKitStandards(found(`{ "model": "${STANDARDS}" }`), HOUSE), false);
-  assert.equal(opencodeLoadsKitStandards(found('[]'), HOUSE), false);
-  assert.equal(opencodeLoadsKitStandards(MISSING, HOUSE), false);
-  assert.equal(opencodeLoadsKitStandards(UNREADABLE, HOUSE), false);
+  assert.equal(opencodeLoadsKitStandards(withComment, [HOUSE]), true);
+  assert.equal(opencodeLoadsKitStandards(both, [STANDARDS]), false);
+  assert.equal(opencodeLoadsKitStandards(both, [`./${STANDARDS}`]), false);
+  assert.equal(opencodeLoadsKitStandards(found(`{ "instructions": ["${PROCESS}", "${HOUSE}"] }`), [HOUSE]), false);
+  assert.equal(opencodeLoadsKitStandards(found(`{ "model": "${STANDARDS}" }`), [HOUSE]), false);
+  assert.equal(opencodeLoadsKitStandards(found('[]'), [HOUSE]), false);
+  assert.equal(opencodeLoadsKitStandards(MISSING, [HOUSE]), false);
+  assert.equal(opencodeLoadsKitStandards(UNREADABLE, [HOUSE]), false);
 });
 
 test('the notices of the kit standards name the project standards, the line or entry, and the section', () => {
   assert.equal(
-    claudeKitStandardsNotice(HOUSE, CLAUDE_READERS),
+    claudeKitStandardsNotice([HOUSE], CLAUDE_READERS),
     `CLAUDE.md imports the kit's standards.md, and the project's standards are ${HOUSE}. Claude Code then loads\n` +
       'both sets of rules. Remove this line, which init and refresh do not remove:\n\n' +
       `${STANDARDS_IMPORT}\n\n${SECTION}\n`,
   );
   assert.equal(
-    opencodeKitStandardsNotice(HOUSE),
+    opencodeKitStandardsNotice([HOUSE]),
     `opencode.json lists the kit's standards.md, and the project's standards are ${HOUSE}. OpenCode then loads\n` +
       'both sets of rules. Remove this entry from its instructions list, which init and refresh do not remove:\n\n' +
       `${STANDARDS}\n\n${SECTION}\n`,
   );
-  assertLinesFit(claudeKitStandardsNotice(HOUSE, CLAUDE_READERS));
-  assertLinesFit(opencodeKitStandardsNotice(HOUSE));
+  assertLinesFit(claudeKitStandardsNotice([HOUSE], CLAUDE_READERS));
+  assertLinesFit(opencodeKitStandardsNotice([HOUSE]));
 });
 
 // Unit 0160, R3: one notice names every harness that reads CLAUDE.md, with the verb that agrees.
@@ -417,7 +418,7 @@ for (const [readers, names, reads, loads] of [
   test(`the notices of CLAUDE.md name ${names}`, () => {
     const init = claudeInitNotice(LINES, readers);
     const refresh = claudeRefreshNotice(true, LINES, readers);
-    const standards = claudeKitStandardsNotice(HOUSE, readers);
+    const standards = claudeKitStandardsNotice([HOUSE], readers);
     const flat = (/** @type {string} */ notice) => notice.replaceAll('\n', ' ');
     assert.ok(flat(init).includes(`${reads} the kit's`), init);
     assert.ok(flat(refresh).includes(reads), refresh);
@@ -456,8 +457,8 @@ test('the notice of AGENTS.md says it is missing or does not name the list, that
 
 test('no notice of the unit holds an em dash', () => {
   for (const notice of [
-    claudeKitStandardsNotice(HOUSE, CLAUDE_READERS),
-    opencodeKitStandardsNotice(HOUSE),
+    claudeKitStandardsNotice([HOUSE], CLAUDE_READERS),
+    opencodeKitStandardsNotice([HOUSE]),
     agentsListNotice(true),
     agentsListNotice(false),
   ]) {
@@ -500,7 +501,7 @@ test('the list of the default file is the text of the plan, byte for byte, with 
 
 test('the list names a project own standards and roles, with links that work from .agentrite/', () => {
   const list = instructionsList({
-    standards: 'rules/house.md',
+    standards: ['rules/house.md'],
     roles: { ...KIT_SETTINGS.roles, planner: './rules/planner.md', reviewer: 'docs/a/../reviewer.md' },
   });
   assert.ok(list.includes('* Standards: [`rules/house.md`](../rules/house.md)\n'), list);
@@ -529,13 +530,13 @@ test('the list names a file two roles share for each of them', () => {
 });
 
 test('the list links a path with a space with %20', () => {
-  const list = instructionsList({ ...KIT_SETTINGS, standards: 'our rules/house rules.md' });
+  const list = instructionsList({ ...KIT_SETTINGS, standards: ['our rules/house rules.md'] });
   assert.ok(list.includes('* Standards: [`our rules/house rules.md`](../our%20rules/house%20rules.md)\n'), list);
 });
 
 test('the list links a path with a URL delimiter or a parenthesis in a name to the file itself', () => {
   const roles = { ...KIT_SETTINGS.roles, reviewer: 'rules/what?.md', planner: 'rules/a (b).md' };
-  const list = instructionsList({ ...KIT_SETTINGS, standards: 'rules/house#team.md', roles });
+  const list = instructionsList({ ...KIT_SETTINGS, standards: ['rules/house#team.md'], roles });
   const links = [
     ['* Standards: [`rules/house#team.md`]', 'rules/house%23team.md'],
     ['* reviewer: [`rules/what?.md`]', 'rules/what%3F.md'],
@@ -555,29 +556,29 @@ test('the list follows from the settings alone', () => {
 });
 
 const OWN_STANDARDS = 'docs/standards.md';
-const keptAsIs = (/** @type {string} */ path) => path;
-const keptUpper = (/** @type {string} */ path) => path.toUpperCase();
+const holdsAsIs = (/** @type {string} */ text, /** @type {string} */ path) => text.includes(path);
+const holdsUpper = (/** @type {string} */ text, /** @type {string} */ path) => text.includes(path.toUpperCase());
 
 test('pathsLacked gives every path for a file that is missing or cannot be read', () => {
-  assert.deepEqual(pathsLacked({ found: false }, STANDARDS, keptAsIs), [PROCESS, STANDARDS]);
-  assert.deepEqual(pathsLacked({ found: true, error: 'EISDIR' }, STANDARDS, keptAsIs), [PROCESS, STANDARDS]);
+  assert.deepEqual(pathsLacked({ found: false }, [STANDARDS], holdsAsIs), [PROCESS, STANDARDS]);
+  assert.deepEqual(pathsLacked({ found: true, error: 'EISDIR' }, [STANDARDS], holdsAsIs), [PROCESS, STANDARDS]);
 });
 
 test('pathsLacked gives none for a file that names both paths', () => {
   const read = { found: true, text: `- ${PROCESS}\n- ${STANDARDS}\n` };
-  assert.deepEqual(pathsLacked(read, STANDARDS, keptAsIs), []);
+  assert.deepEqual(pathsLacked(read, [STANDARDS], holdsAsIs), []);
 });
 
 test('pathsLacked gives the path a file lacks, in the order of the paths', () => {
-  assert.deepEqual(pathsLacked({ found: true, text: PROCESS }, STANDARDS, keptAsIs), [STANDARDS]);
-  assert.deepEqual(pathsLacked({ found: true, text: STANDARDS }, STANDARDS, keptAsIs), [PROCESS]);
-  assert.deepEqual(pathsLacked({ found: true, text: '' }, OWN_STANDARDS, keptAsIs), [PROCESS, OWN_STANDARDS]);
+  assert.deepEqual(pathsLacked({ found: true, text: PROCESS }, [STANDARDS], holdsAsIs), [STANDARDS]);
+  assert.deepEqual(pathsLacked({ found: true, text: STANDARDS }, [STANDARDS], holdsAsIs), [PROCESS]);
+  assert.deepEqual(pathsLacked({ found: true, text: '' }, [OWN_STANDARDS], holdsAsIs), [PROCESS, OWN_STANDARDS]);
 });
 
-test('pathsLacked looks for each path as it is written in the file', () => {
+test('pathsLacked looks for each path by the function the module gives', () => {
   const read = { found: true, text: `${PROCESS.toUpperCase()} ${STANDARDS.toUpperCase()}` };
-  assert.deepEqual(pathsLacked(read, STANDARDS, keptUpper), []);
-  assert.deepEqual(pathsLacked(read, STANDARDS, keptAsIs), [PROCESS, STANDARDS]);
+  assert.deepEqual(pathsLacked(read, [STANDARDS], holdsUpper), []);
+  assert.deepEqual(pathsLacked(read, [STANDARDS], holdsAsIs), [PROCESS, STANDARDS]);
 });
 
 test('fileProblem says why a file does not load the instructions', () => {
@@ -591,10 +592,70 @@ test('fileProblem says why a file does not load the instructions', () => {
 
 test('namesKitStandards is true only for the project\'s own standards and a file that names the kit\'s', () => {
   const names = { found: true, text: `see ${STANDARDS}` };
-  assert.equal(namesKitStandards(names, OWN_STANDARDS, keptAsIs), true);
-  assert.equal(namesKitStandards(names, STANDARDS, keptAsIs), false);
-  assert.equal(namesKitStandards({ found: true, text: PROCESS }, OWN_STANDARDS, keptAsIs), false);
-  assert.equal(namesKitStandards({ found: false }, OWN_STANDARDS, keptAsIs), false);
-  assert.equal(namesKitStandards({ found: true, error: 'x' }, OWN_STANDARDS, keptAsIs), false);
-  assert.equal(namesKitStandards({ found: true, text: STANDARDS.toUpperCase() }, OWN_STANDARDS, keptUpper), true);
+  assert.equal(namesKitStandards(names, [OWN_STANDARDS], holdsAsIs), true);
+  assert.equal(namesKitStandards(names, [STANDARDS], holdsAsIs), false);
+  assert.equal(namesKitStandards({ found: true, text: PROCESS }, [OWN_STANDARDS], holdsAsIs), false);
+  assert.equal(namesKitStandards({ found: false }, [OWN_STANDARDS], holdsAsIs), false);
+  assert.equal(namesKitStandards({ found: true, error: 'x' }, [OWN_STANDARDS], holdsAsIs), false);
+  assert.equal(namesKitStandards({ found: true, text: STANDARDS.toUpperCase() }, [OWN_STANDARDS], holdsUpper), true);
+});
+
+// Unit 0200, R4: one item for each standards file, in their order.
+
+test('the list holds one item for each standards file, in their order, and calls them the whole set', () => {
+  const list = instructionsList({ ...KIT_SETTINGS, standards: ['rules/b.md', STANDARDS] });
+  assert.ok(
+    list.includes(
+      '* Standards: [`rules/b.md`](../rules/b.md)\n' +
+        `* Standards: [\`${STANDARDS}\`](../${STANDARDS})\n\n## Roles\n`,
+    ),
+    list,
+  );
+  assert.equal(list.split('* Standards: ').length, 3, list);
+  assert.match(list, /The standards are its whole set of rules on how text,\ndocumentation, commits, code and tests/);
+});
+
+// Unit 0200, R7: a file names a path only where the path stands whole.
+
+test('holdsWholePath finds a path at the ends of a text, in quotes, backticks, a list item and a sentence', () => {
+  for (const text of [
+    'standards.md',
+    'standards.md then',
+    'then standards.md',
+    '`standards.md`',
+    '"standards.md"',
+    "'standards.md'",
+    '- standards.md\n',
+    'Read standards.md.',
+    'Read standards.md. Then go.',
+    'Read standards.md, then (standards.md): done',
+  ]) {
+    assert.equal(holdsWholePath(text, 'standards.md'), true, text);
+  }
+});
+
+test('holdsWholePath does not take a path that is part of a longer one', () => {
+  for (const text of [
+    'node_modules/agentrite/standards.md',
+    './standards.md',
+    '../standards.md',
+    'my-standards.md',
+    'my_standards.md',
+    'house.standards.md',
+    '~standards.md',
+    'ästandards.md',
+    'standards.md.bak',
+    'standards.mdx',
+    'standards.md/inner',
+    'standards.md-old',
+    'standards.md..',
+    'no path',
+  ]) {
+    assert.equal(holdsWholePath(text, 'standards.md'), false, text);
+  }
+});
+
+test('holdsWholePath looks at every occurrence', () => {
+  assert.equal(holdsWholePath('node_modules/agentrite/standards.md and standards.md', 'standards.md'), true);
+  assert.equal(holdsWholePath('standards.md.bak, standards.md', 'standards.md'), true);
 });

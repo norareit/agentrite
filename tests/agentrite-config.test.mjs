@@ -140,7 +140,7 @@ test('config writes the kit default definition as orchestrator, after standards'
 
   assert.equal(run('config').status, 0);
 
-  const lines = '  "standards": "node_modules/agentrite/standards.md",\n' +
+  const lines = '  "standards": ["node_modules/agentrite/standards.md"],\n' +
     '  "orchestrator": "node_modules/agentrite/orchestrator.json",\n';
   assert.ok(readFileSync(join(base, 'agentrite.json'), 'utf-8').includes(lines));
 });

@@ -56,7 +56,7 @@ test('every harness of the kit has an entry of INSTRUCTION_FILES, and no other h
 });
 
 test('the items of each harness are those of its start, in order, with the totals of their tokens', () => {
-  const counts = startupCounts({ read: readerOf(FILES), standards: STANDARDS, roles: ROLES });
+  const counts = startupCounts({ read: readerOf(FILES), standards: [STANDARDS], roles: ROLES });
   assert.deepEqual(
     counts.map((harness) => harness.name),
     HARNESS_NAMES,
@@ -94,7 +94,7 @@ test('the items of each harness are those of its start, in order, with the total
       ROLES.specifier,
     ]);
     const instructionTokens = specifier.start.items.find((item) => item.label === instruction)?.tokens;
-    const kitPaths = instructionPaths(STANDARDS)
+    const kitPaths = instructionPaths([STANDARDS])
       .map((path) => `- ${path}\n`)
       .join('');
     const expectedInstruction = {
@@ -109,7 +109,7 @@ test('the items of each harness are those of its start, in order, with the total
     if (['claude', 'codex', 'copilot'].includes(harness.name)) {
       assert.equal(instructionTokens, tokens(/** @type {string} */ (expectedInstruction)), harness.name);
     } else if (instruction !== undefined) {
-      const { content } = harness.instructions.init({ found: false }, STANDARDS, [harness.title]);
+      const { content } = harness.instructions.init({ found: false }, [STANDARDS], [harness.title]);
       assert.equal(instructionTokens, tokens(content ?? ''));
     }
     const roleItem = (/** @type {string} */ label) => specifier.start.items.find((item) => item.label === label);
@@ -142,7 +142,7 @@ test('a role is the file the revision names, and not in the kit where the revisi
     'agentrite.json': JSON.stringify({ roles: { specifier: 'extra-roles/specifier.md' } }),
     'extra-roles/specifier.md': ROLE_TEXT('specifier'),
   };
-  const [claude] = startupCounts({ read: readerOf(moved), standards: STANDARDS, roles: ROLES });
+  const [claude] = startupCounts({ read: readerOf(moved), standards: [STANDARDS], roles: ROLES });
   assert.equal(claude.sessions[0].inKit, true);
   assert.ok(claude.sessions[0].start.items.some((item) => item.label === 'extra-roles/specifier.md'));
   assert.equal(claude.sessions[1].inKit, false, 'own is not named by that revision, though its file is there');
@@ -151,14 +151,14 @@ test('a role is the file the revision names, and not in the kit where the revisi
     startupCounts({ read: readerOf(unnamed), standards: STANDARDS, roles: ROLES })[0].sessions[0].inKit,
     false,
   );
-  const [none] = startupCounts({ read: readerOf(FILES), standards: STANDARDS, roles: ROLES });
+  const [none] = startupCounts({ read: readerOf(FILES), standards: [STANDARDS], roles: ROLES });
   assert.equal(none.sessions[0].inKit, true, 'a revision with no agentrite.json takes the paths checked out');
 });
 
 test('a revision whose agentrite.json names no roles, or is not JSON, takes the roles checked out', () => {
   for (const manifest of ['{}', '{"standards": "x"}', '{not json']) {
     const files = { ...FILES, 'agentrite.json': manifest };
-    const [claude] = startupCounts({ read: readerOf(files), standards: STANDARDS, roles: ROLES });
+    const [claude] = startupCounts({ read: readerOf(files), standards: [STANDARDS], roles: ROLES });
     assert.deepEqual(
       claude.sessions.map((session) => session.inKit),
       [true, true, true],
@@ -181,7 +181,7 @@ test('AGENTS.md is the template filled for the one harness, so another harness d
 
 test('a role whose file is not there is shown as not in the kit, and the others are counted', () => {
   const { 'roles/specifier.md': _removed, ...without } = FILES;
-  const [claude] = startupCounts({ read: readerOf(without), standards: STANDARDS, roles: ROLES });
+  const [claude] = startupCounts({ read: readerOf(without), standards: [STANDARDS], roles: ROLES });
   assert.equal(claude.sessions[0].inKit, false);
   assert.equal(claude.sessions[1].inKit, true);
   const lines = startupLines([claude]);
@@ -190,7 +190,7 @@ test('a role whose file is not there is shown as not in the kit, and the others 
 
 test('a file that is not there is shown as not there with 0 tokens', () => {
   const { 'process.md': _removed, ...without } = FILES;
-  const [claude] = startupCounts({ read: readerOf(without), standards: STANDARDS, roles: ROLES });
+  const [claude] = startupCounts({ read: readerOf(without), standards: [STANDARDS], roles: ROLES });
   const processItem = claude.sessions[2].start.items.find((item) => item.label === 'process.md');
   assert.deepEqual(processItem, { label: 'process.md', tokens: 0, missing: true });
   assert.ok(startupLines([claude]).includes('    process.md: not there, 0 tokens'));
@@ -198,7 +198,7 @@ test('a file that is not there is shown as not there with 0 tokens', () => {
 
 test('a role whose front matter is not of the form is counted with an empty description, and says so', () => {
   const files = { ...FILES, 'roles/specifier.md': '# specifier\n' };
-  const [claude] = startupCounts({ read: readerOf(files), standards: STANDARDS, roles: ROLES });
+  const [claude] = startupCounts({ read: readerOf(files), standards: [STANDARDS], roles: ROLES });
   assert.equal(claude.sessions[0].inKit, true);
   assert.equal(claude.sessions[0].notes.length, 1);
   assert.ok(startupLines([claude]).some((line) => line.includes('description is empty')));
@@ -674,7 +674,7 @@ test('an agentrite.json or package.json that is not of the form exits 1, naming 
   writeFileSync(join(directory, 'agentrite.json'), JSON.stringify({ roles: ROLES }));
   const noStandards = startup(directory, []);
   assert.equal(noStandards.status, 1);
-  assert.match(noStandards.stderr, /agentrite\.json has no string `standards`/);
+  assert.match(noStandards.stderr, /agentrite\.json has no `standards` that is a path or a list of one or more paths/);
   writeFileSync(join(directory, 'agentrite.json'), JSON.stringify({ standards: STANDARDS, roles: ROLES }));
   writeFileSync(join(directory, 'package.json'), '{}');
   const noFiles = startup(directory, []);
@@ -685,4 +685,32 @@ test('an agentrite.json or package.json that is not of the form exits 1, naming 
 test('outside the root of a git repository that holds agentrite.json it exits 1', (context) => {
   const directory = temporaryDirectory(context, 'startup-context-empty');
   assert.equal(startup(directory, []).status, 1);
+});
+
+// Unit 0200, R2: `standards` in either form, each file an item of its own.
+
+test('two standards files are two items, in their order', () => {
+  const files = { ...FILES, 'docs/house.md': 'h'.repeat(81) };
+  const standards = ['docs/house.md', STANDARDS];
+  const [claude] = startupCounts({ read: readerOf(files), standards, roles: ROLES });
+  const { items } = claude.sessions[0].start;
+  const labels = items.map((item) => item.label);
+  assert.deepEqual(labels.slice(1, 5), ['process.md', 'docs/house.md', STANDARDS, 'AGENTS.md']);
+  assert.deepEqual(items.slice(2, 4).map((item) => item.tokens), [21, 11]);
+});
+
+test('the standards of agentrite.json are taken as a string and as a list', (context) => {
+  const directory = repository(context);
+  for (const standards of [STANDARDS, [STANDARDS]]) {
+    writeFileSync(join(directory, 'agentrite.json'), JSON.stringify({ standards, roles: ROLES }));
+    const result = startup(directory, []);
+    assert.equal(result.status, 0, result.stderr);
+    assert.ok(result.stdout.includes(`    ${STANDARDS}: 11 tokens`), result.stdout);
+  }
+  for (const standards of [5, [], ['a.md', 5]]) {
+    writeFileSync(join(directory, 'agentrite.json'), JSON.stringify({ standards, roles: ROLES }));
+    const result = startup(directory, []);
+    assert.equal(result.status, 1, JSON.stringify(standards));
+    assert.match(result.stderr, /no `standards` that is a path or a list of one or more paths/);
+  }
 });

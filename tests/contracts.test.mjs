@@ -884,7 +884,7 @@ contract('C25', 'what the orchestrator adds to a prompt matches what the role fi
 });
 
 contract('C26', 'the list of the instruction files that the kit writes is the one the instruction files name', () => {
-  const list = instructionsList({ standards: 'rules/standards.md', roles: { reviewer: 'rules/reviewer.md' } });
+  const list = instructionsList({ standards: ['rules/standards.md'], roles: { reviewer: 'rules/reviewer.md' } });
   assert.match(
     list,
     /^\* Process: \[`node_modules\/agentrite\/process\.md`\]/m,
@@ -899,7 +899,7 @@ contract('C26', 'the list of the instruction files that the kit writes is the on
   assert.match(list, /\]\(\.\.\/rules\/standards\.md\)$/m, because('C26', 'the standards are linked from .agentrite/'));
   assert.match(list, /\]\(\.\.\/rules\/reviewer\.md\)$/m, because('C26', 'the role is linked from .agentrite/'));
   assert.match(list, /^## Roles$/m, because('C26', 'the list has the heading Roles'));
-  const ordered = instructionsList({ standards: 's.md', roles: { reviewer: 'r.md', planner: 'p.md' } });
+  const ordered = instructionsList({ standards: ['s.md'], roles: { reviewer: 'r.md', planner: 'p.md' } });
   assert.ok(
     ordered.indexOf('* reviewer:') < ordered.indexOf('* planner:'),
     because('C26', 'the roles stand in the order of roles'),

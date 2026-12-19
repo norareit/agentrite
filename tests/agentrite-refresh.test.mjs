@@ -957,7 +957,9 @@ const HOUSE = 'rules/house.md';
 // writing a file at each path of `own` that is not the kit's.
 function refreshOwn(made, own) {
   const settings = { ...KIT_SETTINGS, ...own, roles: { ...KIT_SETTINGS.roles, ...own.roles } };
-  if (settings.standards === HOUSE) made.write(HOUSE, '# Our standards\n');
+  for (const path of [settings.standards].flat().filter((each) => each.startsWith('rules/'))) {
+    made.write(path, '# Our standards\n');
+  }
   if (settings.roles.reviewer !== KIT_SETTINGS.roles.reviewer) made.write(settings.roles.reviewer, OWN_REVIEWER);
   const text = kitSettingsText({ defaultBranch: 'master', harnesses: ['claude', 'opencode'], sandbox: true });
   made.write('agentrite.json', JSON.stringify({ ...JSON.parse(text), ...settings }));
@@ -1048,7 +1050,7 @@ test('the list and the wrappers follow a changed roles.reviewer and a changed st
     assert.match(result.stdout, line(changed.includes(path) ? 'refreshed' : 'up to date', path), path);
   }
   const roles = { ...KIT_SETTINGS.roles, reviewer: 'rules/reviewer.md' };
-  assert.equal(made.read(LIST), instructionsList({ standards: HOUSE, roles }));
+  assert.equal(made.read(LIST), instructionsList({ standards: [HOUSE], roles }));
   for (const path of changed.slice(0, 2)) {
     assert.match(made.read(path), /^ {2}Reviews as this project does\.$/m, path);
     assert.match(made.read(path), /^Read `rules\/reviewer\.md` in the project root and follow it\./m, path);
@@ -1192,7 +1194,7 @@ test(
     assert.equal(result.status, 0, result.stderr);
     assert.equal(
       noticesOf(result),
-      withNoRepository(`${claudeKitStandardsNotice(HOUSE, CLAUDE_READERS)}\n\n${opencodeKitStandardsNotice(HOUSE)}\n`),
+      withNoRepository(`${claudeKitStandardsNotice([HOUSE], CLAUDE_READERS)}\n\n${opencodeKitStandardsNotice([HOUSE])}\n`),
     );
     assert.equal(made.read('CLAUDE.md'), claude);
     assert.equal(made.read('opencode.json'), opencode);
@@ -1929,7 +1931,7 @@ for (const [harnesses, readers] of [
     const result = run('refresh');
 
     assert.equal(result.status, 0, result.stderr);
-    const notice = claudeKitStandardsNotice(HOUSE, readers);
+    const notice = claudeKitStandardsNotice([HOUSE], readers);
     assert.equal(result.stdout.split(notice).length, 2, result.stdout);
   });
 }
@@ -2041,3 +2043,42 @@ for (const [version, noticed] of [['2.27.0', true], ['2.28.0', false]]) {
     }
   });
 }
+
+// Unit 0200, R2, R4, R7: the standards as a string or a list.
+
+test('refresh leaves a standards written as a string as it is, and prints no notice for it', (context) => {
+  const made = project(context);
+  const text = kitSettingsText({ defaultBranch: 'master', harnesses: ['claude', 'opencode'], sandbox: true });
+  const written = JSON.stringify({ ...JSON.parse(text), standards: STANDARDS });
+  made.write('agentrite.json', written);
+  made.write('CLAUDE.md', CLAUDE_LOADS);
+  made.write('opencode.json', OPENCODE_LOADS);
+
+  const result = made.run('refresh');
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(made.read('agentrite.json'), written);
+  assert.doesNotMatch(result.stdout, /standards/);
+});
+
+test('refresh writes the list with an item for each of two standards files', (context) => {
+  const made = project(context);
+  const standards = [HOUSE, 'rules/second.md'];
+
+  const result = refreshOwn(made, { standards });
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(made.read(LIST), instructionsList({ ...KIT_SETTINGS, standards }));
+  assert.equal(made.read(LIST).split('* Standards: ').length, 3);
+});
+
+test('refresh says nothing of the file of a harness the project does not use', (context) => {
+  const made = project(context);
+  made.write('CLAUDE.md', `${CLAUDE_LOADS}@${HOUSE}\n@rules/second.md\n`);
+  made.write('.junie/AGENTS.md', 'ours\n');
+
+  const result = refreshOwn(made, { standards: [HOUSE, 'rules/second.md'] });
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.doesNotMatch(result.stdout, /\.junie|\.codex|\.agents/);
+});

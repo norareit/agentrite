@@ -86,7 +86,7 @@ function files(harnesses, overrides = {}) {
     templates,
     harnesses,
     roles: KIT_ROLES,
-    standards: STANDARDS,
+    standards: [STANDARDS],
     packageName: 'my-app',
     playwrightVersion: '1.59.1',
     ...overrides,
@@ -352,7 +352,7 @@ test('CLAUDE.md imports process.md, standards.md and AGENTS.md in order, outside
     const fence = lines.findIndex((line) => line.startsWith('```'));
     assert.ok(fence === -1 || fence > imports[2], 'a fenced block opens before the imports');
     for (const index of imports) assert.ok(!lines[index].includes('`'), lines[index]);
-    assert.deepEqual(claudeLacks({ found: true, text: claude }, STANDARDS), []);
+    assert.deepEqual(claudeLacks({ found: true, text: claude }, [STANDARDS]), []);
   }
 });
 
@@ -364,7 +364,7 @@ test('CLAUDE.md names the list in its text, and imports the standards the settin
   assert.ok(text.includes(`[\`${LIST}\`](${LIST})`), text);
   assert.doesNotMatch(text, /standards\.md/);
 
-  const house = fileAt(files(['claude'], { standards: 'rules/house.md' }), 'CLAUDE.md').content;
+  const house = fileAt(files(['claude'], { standards: ['rules/house.md'] }), 'CLAUDE.md').content;
   const lines = house.split('\n');
   assert.deepEqual(lines.slice(lines.indexOf(`@${PROCESS}`), lines.indexOf('@AGENTS.md') + 1), [
     `@${PROCESS}`,
@@ -372,7 +372,7 @@ test('CLAUDE.md names the list in its text, and imports the standards the settin
     '@AGENTS.md',
   ]);
   assert.doesNotMatch(house, /standards\.md/);
-  assert.deepEqual(claudeLacks({ found: true, text: house }, 'rules/house.md'), []);
+  assert.deepEqual(claudeLacks({ found: true, text: house }, ['rules/house.md']), []);
 });
 
 // Unit 0054, R13
@@ -388,12 +388,12 @@ test('the list is planned after the wrappers and before AGENTS.md, with what the
       'AGENTS.md',
       'CLAUDE.md',
     ]);
-    assert.equal(fileAt(planned, LIST).content, instructionsList({ standards: STANDARDS, roles: KIT_SETTINGS.roles }));
+    assert.equal(fileAt(planned, LIST).content, instructionsList({ standards: [STANDARDS], roles: KIT_SETTINGS.roles }));
   }
-  const own = files(['claude'], { standards: 'rules/house.md' });
+  const own = files(['claude'], { standards: ['rules/house.md'] });
   assert.equal(
     fileAt(own, LIST).content,
-    instructionsList({ standards: 'rules/house.md', roles: KIT_SETTINGS.roles }),
+    instructionsList({ standards: ['rules/house.md'], roles: KIT_SETTINGS.roles }),
   );
 });
 
@@ -1490,7 +1490,7 @@ test('init amends an opencode.json that is an object without the paths, and prin
     const result = run('init', 'opencode');
 
     assert.equal(result.status, 0, result.stderr);
-    assert.equal(read('opencode.json'), opencodeVerdict({ found: true, text }, STANDARDS).content);
+    assert.equal(read('opencode.json'), opencodeVerdict({ found: true, text }, [STANDARDS]).content);
     const { instructions } = JSON.parse(read('opencode.json'));
     assert.deepEqual(instructions.slice(-2), [PROCESS, STANDARDS], text);
     assert.ok(linesOf(result).includes('changed opencode.json'), result.stdout);
@@ -1537,7 +1537,7 @@ test(
         line === 'wrote opencode.json' ? 'skipped opencode.json, which cannot be amended' : line,
       );
       assert.deepEqual(linesOf(result), swapped, name);
-      const verdict = opencodeVerdict(text === null ? { found: true, error: 'x' } : { found: true, text }, STANDARDS);
+      const verdict = opencodeVerdict(text === null ? { found: true, error: 'x' } : { found: true, text }, [STANDARDS]);
       if (text !== null) {
         assert.ok(noticesOf(result).includes(opencodeInitNotice(verdict.problem, verdict.lacks)), name);
       }
@@ -1657,7 +1657,9 @@ function ownProject(testContext, { standards = HOUSE, planner = KIT_SETTINGS.rol
   const text = kitSettingsText({ defaultBranch: 'main', harnesses: ['claude', 'opencode'], sandbox: false });
   writeFileSync(join(made.base, 'agentrite.json'), JSON.stringify({ ...JSON.parse(text), ...settings, standards }));
   mkdirSync(join(made.base, 'rules'), { recursive: true });
-  if (standards === HOUSE) writeFileSync(join(made.base, HOUSE), '# Our standards\n');
+  for (const path of [standards].flat().filter((each) => each.startsWith('rules/'))) {
+    writeFileSync(join(made.base, path), '# Our standards\n');
+  }
   if (planner !== KIT_SETTINGS.roles.planner) writeFileSync(join(made.base, planner), OWN_PLANNER);
   return made;
 }
@@ -1896,7 +1898,7 @@ test(
     assert.equal(read('opencode.json'), opencode);
     assert.equal(
       noticesOf(result),
-      `${claudeKitStandardsNotice(HOUSE, CLAUDE_READERS)}\n\n${opencodeKitStandardsNotice(HOUSE)}\n\n` +
+      `${claudeKitStandardsNotice([HOUSE], CLAUDE_READERS)}\n\n${opencodeKitStandardsNotice([HOUSE])}\n\n` +
         `${NO_REPOSITORY}\n`,
     );
   },
@@ -2059,7 +2061,7 @@ test(
       const result = run('init', ...args);
 
       assert.equal(result.status, 0, `${args.join(' ')}: ${result.stderr}`);
-      const standards = /^ {2}"standards": "node_modules\/agentrite\/standards\.md",\n/.source;
+      const standards = /^ {2}"standards": \["node_modules\/agentrite\/standards\.md"\],\n/.source;
       assert.match(read('agentrite.json'), new RegExp(`${standards} {2}"orchestrator": ${value},\n`, 'm'));
     }
   },
@@ -2633,7 +2635,7 @@ test('init leaves a .codex/config.toml that exists, and prints its notice', (con
   assert.equal(result.status, 0, result.stderr);
   assert.equal(read('.codex/config.toml'), 'model = "gpt-6.1-sol"\n');
   assert.match(result.stdout, /^skipped \.codex\/config\.toml, which does not name the kit's instructions$/m);
-  const lacks = ['node_modules/agentrite/process.md', KIT_SETTINGS.standards];
+  const lacks = ['node_modules/agentrite/process.md', ...KIT_SETTINGS.standards];
   assert.ok(result.stdout.includes(codexInitNotice(lacks)), result.stdout);
 });
 
@@ -2682,7 +2684,7 @@ test('init leaves a .junie/AGENTS.md that exists, and prints its notice', (conte
   assert.equal(result.status, 0, result.stderr);
   assert.equal(read('.junie/AGENTS.md'), 'Be kind.\n');
   assert.match(result.stdout, /^skipped \.junie\/AGENTS\.md, which does not name the kit's instructions$/m);
-  const lacks = ['node_modules/agentrite/process.md', KIT_SETTINGS.standards];
+  const lacks = ['node_modules/agentrite/process.md', ...KIT_SETTINGS.standards];
   assert.ok(result.stdout.includes(junieInitNotice(lacks)), result.stdout);
 });
 
@@ -2729,7 +2731,7 @@ test('init leaves a .agents/AGENTS.md that exists, and prints its notice', (cont
   assert.equal(result.status, 0, result.stderr);
   assert.equal(read('.agents/AGENTS.md'), 'Be kind.\n');
   assert.match(result.stdout, /^skipped \.agents\/AGENTS\.md, which does not name the kit's instructions$/m);
-  const lacks = ['node_modules/agentrite/process.md', KIT_SETTINGS.standards];
+  const lacks = ['node_modules/agentrite/process.md', ...KIT_SETTINGS.standards];
   assert.ok(result.stdout.includes(agyInitNotice(lacks)), result.stdout);
 });
 
@@ -2791,7 +2793,7 @@ for (const [harnesses, readers] of COPILOT_READERS) {
     const result = run('init');
 
     assert.equal(result.status, 0, result.stderr);
-    const notice = claudeKitStandardsNotice(HOUSE, readers);
+    const notice = claudeKitStandardsNotice([HOUSE], readers);
     assert.equal(result.stdout.split(notice).length, 2, result.stdout);
   });
 }
@@ -2803,4 +2805,94 @@ test('init of the five other harnesses writes nothing in .github', (context) => 
 
   assert.equal(result.status, 0, result.stderr);
   assert.equal(exists(join(base, '.github')), false);
+});
+
+// Unit 0200, R5 to R7: the five files with a list of standards files.
+
+const SECOND_HOUSE = 'rules/second.md';
+
+// A project of every harness whose agentrite.json holds `standards`, with a file at each of its own paths.
+function everyHarness(testContext, standards) {
+  const made = project(testContext);
+  const harnesses = ['claude', 'opencode', 'codex', 'junie', 'agy', 'copilot'];
+  const text = kitSettingsText({ defaultBranch: 'main', harnesses, sandbox: false });
+  writeFileSync(join(made.base, 'agentrite.json'), JSON.stringify({ ...JSON.parse(text), standards }));
+  mkdirSync(join(made.base, 'rules'), { recursive: true });
+  for (const path of [standards].flat().filter((each) => each.startsWith('rules/'))) {
+    writeFileSync(join(made.base, path), '# Our standards\n');
+  }
+  return made;
+}
+
+// The five files as init writes them for the paths of process.md and the standards.
+function loadingFiles(paths) {
+  const listed = paths.map((path) => `- ${path}\n`).join('');
+  const imported = paths.map((path) => `@[${path.split('/').at(-1)}](../${path})\n`).join('');
+  return {
+    'opencode.json':
+      `{\n  "$schema": "https://opencode.ai/config.json",\n  "instructions": [\n` +
+      `${paths.map((path) => `    "${path}"`).join(',\n')}\n  ]\n}\n`,
+    '.codex/config.toml':
+      'developer_instructions = """\n' +
+      "Before anything else, read the files below in the project root and follow them. They hold the project's " +
+      `process \\\nand its standards.\n\n${listed}"""\n`,
+    '.junie/AGENTS.md':
+      "# The kit's instructions\n\n" +
+      "Before anything else, read the files below in the project root and follow them. They hold the project's " +
+      `process and\nits standards.\n\n${listed}`,
+    '.agents/AGENTS.md': `# The kit's instructions\n\n${imported}`,
+  };
+}
+
+function assertWritten(read, standards) {
+  const paths = [PROCESS, ...standards];
+  for (const [path, content] of Object.entries(loadingFiles(paths))) assert.equal(read(path), content, path);
+  const lines = read('CLAUDE.md').split('\n');
+  const imports = lines.slice(lines.indexOf(`@${PROCESS}`), lines.indexOf('@AGENTS.md') + 1);
+  assert.deepEqual(imports, [...paths.map((path) => `@${path}`), '@AGENTS.md']);
+}
+
+test('init writes each of the five files with every standards file of a list of two, in its order', (testContext) => {
+  const standards = [SECOND_HOUSE, HOUSE];
+  const { run, read } = everyHarness(testContext, standards);
+
+  const result = run('init');
+
+  assert.equal(result.status, 0, result.stderr);
+  assertWritten(read, standards);
+});
+
+test("init writes the five files for a string and for a list of the kit's one file as before", (testContext) => {
+  for (const standards of [STANDARDS, [STANDARDS]]) {
+    const { run, read } = everyHarness(testContext, standards);
+
+    const result = run('init');
+
+    assert.equal(result.status, 0, result.stderr);
+    assertWritten(read, [STANDARDS]);
+  }
+});
+
+test('init amends an opencode.json that lacks one of two standards files', (testContext) => {
+  const { base, run, read } = ownProject(testContext, { standards: [HOUSE, SECOND_HOUSE] });
+  writeFileSync(join(base, 'opencode.json'), `{\n  "instructions": ["${PROCESS}", "${SECOND_HOUSE}"]\n}\n`);
+
+  const result = run('init');
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual(JSON.parse(read('opencode.json')).instructions, [PROCESS, SECOND_HOUSE, HOUSE]);
+  assert.match(result.stdout, /^changed opencode\.json$/m);
+});
+
+test('init neither writes nor judges the file of a harness the project does not use', (testContext) => {
+  const { base, run, read } = ownProject(testContext, { standards: [HOUSE, SECOND_HOUSE] });
+  mkdirSync(join(base, '.junie'));
+  writeFileSync(join(base, '.junie', 'AGENTS.md'), 'ours\n');
+
+  const result = run('init');
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(read('.junie/AGENTS.md'), 'ours\n');
+  assert.doesNotMatch(result.stdout, /\.junie|\.codex|\.agents/);
+  for (const path of ['.codex/config.toml', '.agents/AGENTS.md']) assert.equal(exists(join(base, path)), false, path);
 });

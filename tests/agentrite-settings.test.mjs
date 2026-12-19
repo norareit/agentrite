@@ -30,7 +30,7 @@ const VALID = {
   sandbox: false,
   bell: true,
   modelServer: false,
-  standards: 'rules/house.md',
+  standards: ['rules/house.md'],
   orchestrator: 'rules/orchestrator.json',
   roles: {
     specifier: 'rules/specifier.md',
@@ -61,7 +61,7 @@ function withRole(role, value) {
 // Writes a file at each path `settings` name, under `root`.
 function writePathsOf(root, settings) {
   const orchestrator = typeof settings.orchestrator === 'string' ? [settings.orchestrator] : [];
-  for (const path of [settings.standards, ...orchestrator, ...Object.values(settings.roles)]) {
+  for (const path of [...[settings.standards ?? []].flat(), ...orchestrator, ...Object.values(settings.roles)]) {
     mkdirSync(dirname(join(root, path)), { recursive: true });
     writeFileSync(join(root, path), `# ${path}\n`);
   }
@@ -153,6 +153,9 @@ const SANDBOX_MUST = 'It must hold true or false';
 
 const PATH_MUST =
   'It must hold the path of a file, relative to the project root, that does not lead outside the project';
+const STANDARDS_MUST =
+  'It must hold a list of one or more paths, each the path of a file, relative to the project root, that does not ' +
+  'lead outside the project, or one such path as a string';
 const ORCHESTRATOR_MUST =
   'It must hold false, for a project that does not use the orchestrator, or the path of a file, relative to the ' +
   'project root, that does not lead outside the project';
@@ -180,7 +183,7 @@ test('each of the ten keys, when missing, is named as missing, with what it must
     ['sandbox', SANDBOX_MUST],
     ['bell', SANDBOX_MUST],
     ['modelServer', SANDBOX_MUST],
-    ['standards', PATH_MUST],
+    ['standards', STANDARDS_MUST],
     ['orchestrator', ORCHESTRATOR_MUST],
     ['roles', ROLES_OBJECT_MUST],
     ['extensions', EXTENSIONS_MUST],
@@ -240,7 +243,7 @@ test('the first key at fault, in the order of the keys as the file is written, i
   });
   const { standards: _standards, roles: _roles, ...four } = VALID;
   assert.throws(() => parseSettings(textOf({ ...four, roles: 5 })), {
-    message: `agentrite.json: standards is missing. ${PATH_MUST}`,
+    message: `agentrite.json: standards is missing. ${STANDARDS_MUST}`,
   });
   const { bell: _bell, ...noBell } = VALID;
   assert.throws(() => parseSettings(textOf({ ...noBell, standards: 5 })), {
@@ -253,7 +256,7 @@ test('the first key at fault, in the order of the keys as the file is written, i
     message: `agentrite.json: orchestrator is missing. ${ORCHESTRATOR_MUST}`,
   });
   assert.throws(() => parseSettings(textOf({ ...withKey('orchestrator', 5), standards: '' })), {
-    message: `agentrite.json: standards is "". ${PATH_MUST}`,
+    message: `agentrite.json: standards is "". ${STANDARDS_MUST}`,
   });
 });
 
@@ -283,7 +286,7 @@ test('process and sandbox both false is refused with a message that names both k
 
 test('a key at fault is named before the pair of process and sandbox', () => {
   assert.throws(() => parseSettings(textOf({ ...VALID, process: false, sandbox: false, standards: '' })), {
-    message: `agentrite.json: standards is "". ${PATH_MUST}`,
+    message: `agentrite.json: standards is "". ${STANDARDS_MUST}`,
   });
 });
 
@@ -440,7 +443,7 @@ test('a path that is no string, is empty, is absolute or leads outside the proje
   for (const value of [5, null, '', '/etc/standards.md', '..', '../x.md', 'a/../../x.md', './..']) {
     assert.throws(
       () => parseSettings(textOf(withKey('standards', value))),
-      { message: `agentrite.json: standards is ${JSON.stringify(value)}. ${PATH_MUST}` },
+      { message: `agentrite.json: standards is ${JSON.stringify(value)}. ${STANDARDS_MUST}` },
       `standards ${JSON.stringify(value)}`,
     );
     assert.throws(
@@ -453,7 +456,7 @@ test('a path that is no string, is empty, is absolute or leads outside the proje
 
 test('a path that goes up and back into the project holds', () => {
   for (const path of ['a/../x.md', './rules/house.md', 'node_modules/agentrite/standards.md']) {
-    assert.equal(parseSettings(textOf(withKey('standards', path))).standards, path);
+    assert.deepEqual(parseSettings(textOf(withKey('standards', path))).standards, [path]);
     assert.equal(parseSettings(textOf(withRole('planner', path))).roles.planner, path);
   }
 });
@@ -554,7 +557,7 @@ test('settingsText writes the eleven keys in order, indented by two spaces, the 
       '  "sandbox": true,',
       '  "bell": false,',
       '  "modelServer": true,',
-      '  "standards": "rules/house.md",',
+      '  "standards": ["rules/house.md"],',
       '  "orchestrator": false,',
       ...ROLES_TEXT,
       '}',
@@ -571,7 +574,7 @@ test('settingsText writes the eleven keys in order, indented by two spaces, the 
       '  "sandbox": true,',
       '  "bell": true,',
       '  "modelServer": false,',
-      '  "standards": "rules/house.md",',
+      '  "standards": ["rules/house.md"],',
       '  "orchestrator": "rules/orchestrator.json",',
       ...ROLES_TEXT,
       '}',
@@ -610,7 +613,7 @@ test('the template is the default file, and settingsText of its own values is th
       '  "sandbox": true,',
       '  "bell": true,',
       '  "modelServer": false,',
-      '  "standards": "node_modules/agentrite/standards.md",',
+      '  "standards": ["node_modules/agentrite/standards.md"],',
       '  "orchestrator": "node_modules/agentrite/orchestrator.json",',
       '  "roles": {',
       '    "specifier": "node_modules/agentrite/roles/specifier.md",',
@@ -675,7 +678,7 @@ test('readSettings judges standards, then orchestrator, then the roles in their 
     message: `agentrite.json: standards is "rules/house.md", and there is no file at it. ${NO_FILE_MUST}`,
   });
   mkdirSync(join(base, 'rules'));
-  writeFileSync(join(base, VALID.standards), '# standards\n');
+  writeFileSync(join(base, VALID.standards[0]), '# standards\n');
   assert.throws(() => readSettings(base), {
     message: `agentrite.json: orchestrator is "rules/orchestrator.json", and there is no file at it. ${NO_FILE_MUST}`,
   });
@@ -694,7 +697,7 @@ test('readSettings judges the paths of a file whose process is false as of one w
       message: `agentrite.json: standards is "rules/house.md", and there is no file at it. ${NO_FILE_MUST}`,
     });
     mkdirSync(join(base, 'rules'));
-    writeFileSync(join(base, VALID.standards), '# standards\n');
+    writeFileSync(join(base, VALID.standards[0]), '# standards\n');
     assert.throws(() => readSettings(base), {
       message: `agentrite.json: orchestrator is "rules/orchestrator.json", and there is no file at it. ${NO_FILE_MUST}`,
     });
@@ -716,7 +719,7 @@ test('readSettings takes a path through a node_modules/agentrite that links outs
   symlinkSync(kit, join(base, 'node_modules', 'agentrite'), 'dir');
   const linked = {
     ...VALID,
-    standards: 'node_modules/agentrite/standards.md',
+    standards: ['node_modules/agentrite/standards.md'],
     roles: { ...VALID.roles, reviewer: 'node_modules/agentrite/roles/reviewer.md' },
   };
   writeFileSync(join(base, 'agentrite.json'), textOf(linked));
@@ -1072,4 +1075,50 @@ test('wrapWidth is refused when it is not a whole number of 100 or more, naming 
 test('wrapWidth is read from text that is not JSON or not an object, naming the file', () => {
   assert.throws(() => parseWrapWidth('not json'), /^Error: agentrite.json is not JSON: .*wrapWidth/s);
   assert.throws(() => parseWrapWidth('[]'), { message: /^agentrite.json holds \[\], which is no JSON object/ });
+});
+
+// Unit 0200, R1 to R3: `standards` is a list of paths, and a string is read as the list of that one.
+
+test('standards gives a list for a string, a list of one and a list of two in their order', () => {
+  for (const [written, read] of [
+    ['a.md', ['a.md']],
+    [['a.md'], ['a.md']],
+    [['b.md', './a.md'], ['b.md', './a.md']],
+  ]) {
+    assert.deepEqual(parseSettings(textOf(withKey('standards', written))).standards, read, JSON.stringify(written));
+  }
+});
+
+test('a standards that is no path and no list of one or more paths is refused with what it must hold', () => {
+  for (const value of [5, null, {}, [], ['a.md', 5], ['a.md', ''], ['a.md', '../x.md']]) {
+    assert.throws(
+      () => parseSettings(textOf(withKey('standards', value))),
+      { message: `agentrite.json: standards is ${JSON.stringify(value)}. ${STANDARDS_MUST}` },
+      `standards ${JSON.stringify(value)}`,
+    );
+  }
+  assert.throws(() => parseSettings(textOf(withKey('standards', undefined))), {
+    message: `agentrite.json: standards is missing. ${STANDARDS_MUST}`,
+  });
+});
+
+test('readSettings names the first path of standards that names no file, before the orchestrator', (testContext) => {
+  const base = directory(testContext);
+  const standards = ['rules/house.md', 'rules/second.md', 'rules/third.md'];
+  const text = textOf({ ...VALID, standards, orchestrator: 'rules/absent.json' });
+  writeFileSync(join(base, 'agentrite.json'), text);
+  writePathsOf(base, { ...VALID, standards: ['rules/house.md'] });
+  assert.throws(() => readSettings(base), {
+    message: `agentrite.json: standards is "rules/second.md", and there is no file at it. ${NO_FILE_MUST}`,
+  });
+  writeFileSync(join(base, 'rules', 'second.md'), '# second\n');
+  writeFileSync(join(base, 'rules', 'third.md'), '# third\n');
+  assert.throws(() => readSettings(base), {
+    message: `agentrite.json: orchestrator is "rules/absent.json", and there is no file at it. ${NO_FILE_MUST}`,
+  });
+});
+
+test('settingsText writes the list of standards on one line', () => {
+  const text = settingsText({ ...VALID, standards: ['a.md', 'rules/b.md'] });
+  assert.ok(text.includes('\n  "standards": ["a.md", "rules/b.md"],\n'), text);
 });

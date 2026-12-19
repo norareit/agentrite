@@ -531,8 +531,8 @@ test('the list holds claude, opencode, codex, junie, agy and then copilot, and e
 
 test("OpenCode's init writes a missing opencode.json", () => {
   assert.equal(opencode.instructions.file, 'opencode.json');
-  assert.deepEqual(opencode.instructions.init(MISSING, STANDARDS), {
-    content: opencodeVerdict(MISSING, STANDARDS).content,
+  assert.deepEqual(opencode.instructions.init(MISSING, [STANDARDS]), {
+    content: opencodeVerdict(MISSING, [STANDARDS]).content,
     line: 'wrote opencode.json',
     notices: [],
   });
@@ -540,15 +540,15 @@ test("OpenCode's init writes a missing opencode.json", () => {
 
 test("OpenCode's init changes an opencode.json it can amend", () => {
   const read = found('{\n  "model": "x"\n}\n');
-  assert.deepEqual(opencode.instructions.init(read, STANDARDS), {
-    content: opencodeVerdict(read, STANDARDS).content,
+  assert.deepEqual(opencode.instructions.init(read, [STANDARDS]), {
+    content: opencodeVerdict(read, [STANDARDS]).content,
     line: 'changed opencode.json',
     notices: [],
   });
 });
 
 test("OpenCode's init leaves an opencode.json that loads the instructions", () => {
-  assert.deepEqual(opencode.instructions.init(found(`{ "instructions": ["${PROCESS}", "${STANDARDS}"] }`), STANDARDS), {
+  assert.deepEqual(opencode.instructions.init(found(`{ "instructions": ["${PROCESS}", "${STANDARDS}"] }`), [STANDARDS]), {
     content: undefined,
     line: `skipped opencode.json, which loads ${PROCESS} and ${STANDARDS}`,
     notices: [],
@@ -556,7 +556,7 @@ test("OpenCode's init leaves an opencode.json that loads the instructions", () =
 });
 
 test("OpenCode's init leaves an opencode.json it cannot amend, with its notice", () => {
-  assert.deepEqual(opencode.instructions.init(found('[]'), STANDARDS), {
+  assert.deepEqual(opencode.instructions.init(found('[]'), [STANDARDS]), {
     content: undefined,
     line: 'skipped opencode.json, which cannot be amended',
     notices: [opencodeInitNotice('it is not a JSON object', [PROCESS, STANDARDS])],
@@ -565,17 +565,17 @@ test("OpenCode's init leaves an opencode.json it cannot amend, with its notice",
 
 test("OpenCode's init adds the notice of the kit's standards listed beside the project's own", () => {
   const loads = found(`{ "instructions": ["${PROCESS}", "${HOUSE}", "${STANDARDS}"] }`);
-  assert.deepEqual(opencode.instructions.init(loads, HOUSE), {
+  assert.deepEqual(opencode.instructions.init(loads, [HOUSE]), {
     content: undefined,
     line: `skipped opencode.json, which loads ${PROCESS} and ${HOUSE}`,
-    notices: [opencodeKitStandardsNotice(HOUSE)],
+    notices: [opencodeKitStandardsNotice([HOUSE])],
   });
   const amendable = found(`{ "instructions": ["${STANDARDS}"] }`);
-  const amended = opencode.instructions.init(amendable, HOUSE);
+  const amended = opencode.instructions.init(amendable, [HOUSE]);
   assert.equal(amended.line, 'changed opencode.json');
-  assert.deepEqual(amended.notices, [opencodeKitStandardsNotice(HOUSE)]);
+  assert.deepEqual(amended.notices, [opencodeKitStandardsNotice([HOUSE])]);
   const unamendable = found(`{ "instructions": "${STANDARDS}" }`);
-  assert.deepEqual(opencode.instructions.init(unamendable, HOUSE).notices, [
+  assert.deepEqual(opencode.instructions.init(unamendable, [HOUSE]).notices, [
     opencodeInitNotice('its instructions is not a list', [PROCESS, HOUSE]),
   ]);
 });
@@ -583,55 +583,55 @@ test("OpenCode's init adds the notice of the kit's standards listed beside the p
 test("Claude Code's init writes nothing and judges a CLAUDE.md that exists", () => {
   assert.equal(claude.instructions.file, 'CLAUDE.md');
   const silent = { content: undefined, line: undefined, notices: [] };
-  assert.deepEqual(claude.instructions.init(MISSING, STANDARDS, CLAUDE_READERS), silent);
-  assert.deepEqual(claude.instructions.init(found(`${LINES.join('\n')}\n`), STANDARDS, CLAUDE_READERS), {
+  assert.deepEqual(claude.instructions.init(MISSING, [STANDARDS], CLAUDE_READERS), silent);
+  assert.deepEqual(claude.instructions.init(found(`${LINES.join('\n')}\n`), [STANDARDS], CLAUDE_READERS), {
     content: undefined,
     line: undefined,
     notices: [],
   });
-  assert.deepEqual(claude.instructions.init(found('@AGENTS.md\n'), STANDARDS, CLAUDE_READERS), {
+  assert.deepEqual(claude.instructions.init(found('@AGENTS.md\n'), [STANDARDS], CLAUDE_READERS), {
     content: undefined,
     line: undefined,
     notices: [claudeInitNotice(LINES.slice(0, 2), CLAUDE_READERS)],
   });
-  assert.deepEqual(claude.instructions.init(UNREADABLE, STANDARDS, CLAUDE_READERS).notices, [
+  assert.deepEqual(claude.instructions.init(UNREADABLE, [STANDARDS], CLAUDE_READERS).notices, [
     claudeInitNotice(LINES, CLAUDE_READERS),
   ]);
   const both = found(`@${PROCESS}\n@${HOUSE}\n@${STANDARDS}\n@AGENTS.md\n`);
-  assert.deepEqual(claude.instructions.init(both, HOUSE, CLAUDE_READERS), {
+  assert.deepEqual(claude.instructions.init(both, [HOUSE], CLAUDE_READERS), {
     content: undefined,
     line: undefined,
-    notices: [claudeKitStandardsNotice(HOUSE, CLAUDE_READERS)],
+    notices: [claudeKitStandardsNotice([HOUSE], CLAUDE_READERS)],
   });
 });
 
 // R1, R5: what refresh says of the instruction file of each harness
 
 test("Claude Code's refresh names a CLAUDE.md that is missing, lacks lines or imports the kit's standards", () => {
-  assert.deepEqual(claude.instructions.refresh(found(`${LINES.join('\n')}\n`), STANDARDS, CLAUDE_READERS), []);
-  assert.deepEqual(claude.instructions.refresh(MISSING, STANDARDS, CLAUDE_READERS), [
+  assert.deepEqual(claude.instructions.refresh(found(`${LINES.join('\n')}\n`), [STANDARDS], CLAUDE_READERS), []);
+  assert.deepEqual(claude.instructions.refresh(MISSING, [STANDARDS], CLAUDE_READERS), [
     claudeRefreshNotice(true, LINES, CLAUDE_READERS),
   ]);
-  assert.deepEqual(claude.instructions.refresh(found('@AGENTS.md\n'), STANDARDS, CLAUDE_READERS), [
+  assert.deepEqual(claude.instructions.refresh(found('@AGENTS.md\n'), [STANDARDS], CLAUDE_READERS), [
     claudeRefreshNotice(false, LINES.slice(0, 2), CLAUDE_READERS),
   ]);
   const both = found(`@${PROCESS}\n@${HOUSE}\n@${STANDARDS}\n@AGENTS.md\n`);
-  assert.deepEqual(claude.instructions.refresh(both, HOUSE, CLAUDE_READERS), [
-    claudeKitStandardsNotice(HOUSE, CLAUDE_READERS),
+  assert.deepEqual(claude.instructions.refresh(both, [HOUSE], CLAUDE_READERS), [
+    claudeKitStandardsNotice([HOUSE], CLAUDE_READERS),
   ]);
 });
 
 test("OpenCode's refresh names an opencode.json that does not load the instructions or lists the kit standards", () => {
   const loads = found(`{ "instructions": ["${PROCESS}", "${STANDARDS}"] }`);
-  assert.deepEqual(opencode.instructions.refresh(loads, STANDARDS), []);
-  assert.deepEqual(opencode.instructions.refresh(MISSING, STANDARDS), [
+  assert.deepEqual(opencode.instructions.refresh(loads, [STANDARDS]), []);
+  assert.deepEqual(opencode.instructions.refresh(MISSING, [STANDARDS]), [
     opencodeRefreshNotice('it is missing', [PROCESS, STANDARDS]),
   ]);
-  assert.deepEqual(opencode.instructions.refresh(found(`{ "instructions": ["${PROCESS}"] }`), STANDARDS), [
+  assert.deepEqual(opencode.instructions.refresh(found(`{ "instructions": ["${PROCESS}"] }`), [STANDARDS]), [
     opencodeRefreshNotice(`its instructions list does not hold ${STANDARDS}`, [STANDARDS]),
   ]);
   const both = found(`{ "instructions": ["${PROCESS}", "${HOUSE}", "${STANDARDS}"] }`);
-  assert.deepEqual(opencode.instructions.refresh(both, HOUSE), [opencodeKitStandardsNotice(HOUSE)]);
+  assert.deepEqual(opencode.instructions.refresh(both, [HOUSE]), [opencodeKitStandardsNotice([HOUSE])]);
 });
 
 // 0097 R1: what the sandbox knows of each harness, for every harness of the list
@@ -1315,12 +1315,12 @@ const CODEX_FILE = (paths) =>
 
 test("Codex's init writes a missing .codex/config.toml that names the instructions", () => {
   assert.equal(codex.instructions.file, '.codex/config.toml');
-  assert.deepEqual(codex.instructions.init(MISSING, STANDARDS), {
+  assert.deepEqual(codex.instructions.init(MISSING, [STANDARDS]), {
     content: CODEX_FILE([PROCESS, STANDARDS]),
     line: 'wrote .codex/config.toml',
     notices: [],
   });
-  assert.deepEqual(codex.instructions.init(MISSING, HOUSE), {
+  assert.deepEqual(codex.instructions.init(MISSING, [HOUSE]), {
     content: CODEX_FILE([PROCESS, HOUSE]),
     line: 'wrote .codex/config.toml',
     notices: [],
@@ -1329,7 +1329,7 @@ test("Codex's init writes a missing .codex/config.toml that names the instructio
 
 test("Codex's init leaves a .codex/config.toml that names both paths", () => {
   const read = found(`model = "x"\ndeveloper_instructions = "Read ${PROCESS} and ${STANDARDS}."\n`);
-  assert.deepEqual(codex.instructions.init(read, STANDARDS), {
+  assert.deepEqual(codex.instructions.init(read, [STANDARDS]), {
     content: undefined,
     line: `skipped .codex/config.toml, which loads ${PROCESS} and ${STANDARDS}`,
     notices: [],
@@ -1338,17 +1338,17 @@ test("Codex's init leaves a .codex/config.toml that names both paths", () => {
 
 test("Codex's init leaves a .codex/config.toml that lacks a path, or is unreadable, with its notice", () => {
   const skipped = "skipped .codex/config.toml, which does not name the kit's instructions";
-  assert.deepEqual(codex.instructions.init(found(`# ${PROCESS}\n`), STANDARDS), {
+  assert.deepEqual(codex.instructions.init(found(`# ${PROCESS}\n`), [STANDARDS]), {
     content: undefined,
     line: skipped,
     notices: [codexInitNotice([STANDARDS])],
   });
-  assert.deepEqual(codex.instructions.init(found('model = "x"\n'), STANDARDS), {
+  assert.deepEqual(codex.instructions.init(found('model = "x"\n'), [STANDARDS]), {
     content: undefined,
     line: skipped,
     notices: [codexInitNotice([PROCESS, STANDARDS])],
   });
-  assert.deepEqual(codex.instructions.init(UNREADABLE, STANDARDS), {
+  assert.deepEqual(codex.instructions.init(UNREADABLE, [STANDARDS]), {
     content: undefined,
     line: skipped,
     notices: [codexInitNotice([PROCESS, STANDARDS])],
@@ -1357,24 +1357,24 @@ test("Codex's init leaves a .codex/config.toml that lacks a path, or is unreadab
 
 test("Codex's init and refresh add the notice of the kit's standards named beside the project's own", () => {
   const both = found(CODEX_FILE([PROCESS, HOUSE, STANDARDS]));
-  assert.deepEqual(codex.instructions.init(both, HOUSE), {
+  assert.deepEqual(codex.instructions.init(both, [HOUSE]), {
     content: undefined,
     line: `skipped .codex/config.toml, which loads ${PROCESS} and ${HOUSE}`,
-    notices: [codexKitStandardsNotice(HOUSE)],
+    notices: [codexKitStandardsNotice([HOUSE])],
   });
-  assert.deepEqual(codex.instructions.refresh(both, HOUSE), [codexKitStandardsNotice(HOUSE)]);
-  assert.deepEqual(codex.instructions.refresh(found(CODEX_FILE([PROCESS, STANDARDS])), STANDARDS), []);
+  assert.deepEqual(codex.instructions.refresh(both, [HOUSE]), [codexKitStandardsNotice([HOUSE])]);
+  assert.deepEqual(codex.instructions.refresh(found(CODEX_FILE([PROCESS, STANDARDS])), [STANDARDS]), []);
 });
 
 test("Codex's refresh names a .codex/config.toml that is missing, unreadable or lacks paths", () => {
-  assert.deepEqual(codex.instructions.refresh(found(CODEX_FILE([PROCESS, STANDARDS])), STANDARDS), []);
-  assert.deepEqual(codex.instructions.refresh(MISSING, STANDARDS), [
+  assert.deepEqual(codex.instructions.refresh(found(CODEX_FILE([PROCESS, STANDARDS])), [STANDARDS]), []);
+  assert.deepEqual(codex.instructions.refresh(MISSING, [STANDARDS]), [
     codexRefreshNotice('it is missing', [PROCESS, STANDARDS]),
   ]);
-  assert.deepEqual(codex.instructions.refresh(UNREADABLE, STANDARDS), [
+  assert.deepEqual(codex.instructions.refresh(UNREADABLE, [STANDARDS]), [
     codexRefreshNotice(`it cannot be read: ${UNREADABLE.error}`, [PROCESS, STANDARDS]),
   ]);
-  assert.deepEqual(codex.instructions.refresh(found(CODEX_FILE([PROCESS])), STANDARDS), [
+  assert.deepEqual(codex.instructions.refresh(found(CODEX_FILE([PROCESS])), [STANDARDS]), [
     codexRefreshNotice(`it does not name ${STANDARDS}`, [STANDARDS]),
   ]);
 });
@@ -1384,7 +1384,7 @@ test("every notice of Codex's instruction file ends with the line that names the
   for (const notice of [
     codexInitNotice([PROCESS]),
     codexRefreshNotice('it is missing', [PROCESS]),
-    codexKitStandardsNotice(HOUSE),
+    codexKitStandardsNotice([HOUSE]),
   ]) {
     assert.ok(notice.endsWith(`\n\n${SECTION}`), notice);
     for (const line of notice.split('\n')) assert.ok(line.length <= 120, line);
@@ -1500,7 +1500,7 @@ test('a Junie wrapper is recognized, and refreshing it keeps the model line pinn
 
 test("Junie's init writes a missing .junie/AGENTS.md that names the process and the standards, with no notice", () => {
   assert.equal(junie.instructions.file, '.junie/AGENTS.md');
-  const done = junie.instructions.init(MISSING, STANDARDS);
+  const done = junie.instructions.init(MISSING, [STANDARDS]);
   assert.equal(done.line, 'wrote .junie/AGENTS.md');
   assert.deepEqual(done.notices, []);
   assert.equal(
@@ -1513,13 +1513,13 @@ test("Junie's init writes a missing .junie/AGENTS.md that names the process and 
   assert.ok(done.content.includes(`- ${PROCESS}\n- ${STANDARDS}\n`));
   assert.ok(done.content.startsWith("# The kit's instructions\n\nBefore anything else, read the files below"));
   for (const line of done.content.split('\n')) assert.ok(line.length <= 120, line);
-  const own = junie.instructions.init(MISSING, HOUSE);
+  const own = junie.instructions.init(MISSING, [HOUSE]);
   assert.ok(own.content.includes(`- ${PROCESS}\n- ${HOUSE}\n`));
   assert.ok(!own.content.includes(STANDARDS));
 });
 
 test("Junie's init leaves a .junie/AGENTS.md that names both paths, with no notice", () => {
-  assert.deepEqual(junie.instructions.init(found(JUNIE_FILE_TEXT([PROCESS, STANDARDS])), STANDARDS), {
+  assert.deepEqual(junie.instructions.init(found(JUNIE_FILE_TEXT([PROCESS, STANDARDS])), [STANDARDS]), {
     content: undefined,
     line: `skipped .junie/AGENTS.md, which loads ${PROCESS} and ${STANDARDS}`,
     notices: [],
@@ -1528,17 +1528,17 @@ test("Junie's init leaves a .junie/AGENTS.md that names both paths, with no noti
 
 test("Junie's init leaves a .junie/AGENTS.md that lacks a path, or is unreadable, with its notice", () => {
   const skipped = "skipped .junie/AGENTS.md, which does not name the kit's instructions";
-  assert.deepEqual(junie.instructions.init(found(`- ${PROCESS}\n`), STANDARDS), {
+  assert.deepEqual(junie.instructions.init(found(`- ${PROCESS}\n`), [STANDARDS]), {
     content: undefined,
     line: skipped,
     notices: [junieInitNotice([STANDARDS])],
   });
-  assert.deepEqual(junie.instructions.init(found('Be kind.\n'), STANDARDS), {
+  assert.deepEqual(junie.instructions.init(found('Be kind.\n'), [STANDARDS]), {
     content: undefined,
     line: skipped,
     notices: [junieInitNotice([PROCESS, STANDARDS])],
   });
-  assert.deepEqual(junie.instructions.init(UNREADABLE, STANDARDS), {
+  assert.deepEqual(junie.instructions.init(UNREADABLE, [STANDARDS]), {
     content: undefined,
     line: skipped,
     notices: [junieInitNotice([PROCESS, STANDARDS])],
@@ -1547,24 +1547,24 @@ test("Junie's init leaves a .junie/AGENTS.md that lacks a path, or is unreadable
 
 test("Junie's init and refresh add the notice of the kit's standards named beside the project's own", () => {
   const both = found(JUNIE_FILE_TEXT([PROCESS, HOUSE, STANDARDS]));
-  assert.deepEqual(junie.instructions.init(both, HOUSE), {
+  assert.deepEqual(junie.instructions.init(both, [HOUSE]), {
     content: undefined,
     line: `skipped .junie/AGENTS.md, which loads ${PROCESS} and ${HOUSE}`,
-    notices: [junieKitStandardsNotice(HOUSE)],
+    notices: [junieKitStandardsNotice([HOUSE])],
   });
-  assert.deepEqual(junie.instructions.refresh(both, HOUSE), [junieKitStandardsNotice(HOUSE)]);
-  assert.deepEqual(junie.instructions.refresh(found(JUNIE_FILE_TEXT([PROCESS, STANDARDS])), STANDARDS), []);
+  assert.deepEqual(junie.instructions.refresh(both, [HOUSE]), [junieKitStandardsNotice([HOUSE])]);
+  assert.deepEqual(junie.instructions.refresh(found(JUNIE_FILE_TEXT([PROCESS, STANDARDS])), [STANDARDS]), []);
 });
 
 test("Junie's refresh names a .junie/AGENTS.md that is missing, unreadable or lacks paths, and writes nothing", () => {
-  assert.deepEqual(junie.instructions.refresh(found(JUNIE_FILE_TEXT([PROCESS, STANDARDS])), STANDARDS), []);
-  assert.deepEqual(junie.instructions.refresh(MISSING, STANDARDS), [
+  assert.deepEqual(junie.instructions.refresh(found(JUNIE_FILE_TEXT([PROCESS, STANDARDS])), [STANDARDS]), []);
+  assert.deepEqual(junie.instructions.refresh(MISSING, [STANDARDS]), [
     junieRefreshNotice('it is missing', [PROCESS, STANDARDS]),
   ]);
-  assert.deepEqual(junie.instructions.refresh(UNREADABLE, STANDARDS), [
+  assert.deepEqual(junie.instructions.refresh(UNREADABLE, [STANDARDS]), [
     junieRefreshNotice(`it cannot be read: ${UNREADABLE.error}`, [PROCESS, STANDARDS]),
   ]);
-  assert.deepEqual(junie.instructions.refresh(found(JUNIE_FILE_TEXT([PROCESS])), STANDARDS), [
+  assert.deepEqual(junie.instructions.refresh(found(JUNIE_FILE_TEXT([PROCESS])), [STANDARDS]), [
     junieRefreshNotice(`it does not name ${STANDARDS}`, [STANDARDS]),
   ]);
 });
@@ -1574,7 +1574,7 @@ test("every notice of Junie's instruction file names the file and ends with the 
   for (const notice of [
     junieInitNotice([PROCESS]),
     junieRefreshNotice('it is missing', [PROCESS]),
-    junieKitStandardsNotice(HOUSE),
+    junieKitStandardsNotice([HOUSE]),
   ]) {
     assert.ok(notice.includes('.junie/AGENTS.md'), notice);
     assert.ok(notice.endsWith(`\n\n${SECTION}`), notice);
@@ -1739,31 +1739,31 @@ test('the wrapper of Antigravity CLI is front matter, its tools and the body, an
 });
 
 test('init writes .agents/AGENTS.md importing both paths, and leaves one that exists', () => {
-  assert.deepEqual(agy.instructions.init({ found: false }, AGY_STANDARDS), {
+  assert.deepEqual(agy.instructions.init({ found: false }, [AGY_STANDARDS]), {
     content: `# The kit's instructions\n\n${AGY_IMPORTS}`,
     line: 'wrote .agents/AGENTS.md',
     notices: [],
   });
-  const complete = agy.instructions.init({ found: true, text: AGY_IMPORTS }, AGY_STANDARDS);
+  const complete = agy.instructions.init({ found: true, text: AGY_IMPORTS }, [AGY_STANDARDS]);
   assert.equal(complete.content, undefined);
   assert.equal(complete.line, `skipped .agents/AGENTS.md, which loads ${AGY_PROCESS} and ${AGY_STANDARDS}`);
   assert.deepEqual(complete.notices, []);
-  const lacking = agy.instructions.init({ found: true, text: '# mine\n' }, AGY_STANDARDS);
+  const lacking = agy.instructions.init({ found: true, text: '# mine\n' }, [AGY_STANDARDS]);
   assert.equal(lacking.line, "skipped .agents/AGENTS.md, which does not name the kit's instructions");
   assert.deepEqual(lacking.notices, [agyInitNotice([AGY_PROCESS, AGY_STANDARDS])]);
 });
 
 test('refresh writes no instruction file and notices one that is missing, unreadable or lacking a path', () => {
-  assert.deepEqual(agy.instructions.refresh({ found: true, text: AGY_IMPORTS }, AGY_STANDARDS), []);
+  assert.deepEqual(agy.instructions.refresh({ found: true, text: AGY_IMPORTS }, [AGY_STANDARDS]), []);
   const lines = [AGY_PROCESS, AGY_STANDARDS];
-  assert.deepEqual(agy.instructions.refresh({ found: false }, AGY_STANDARDS), [
+  assert.deepEqual(agy.instructions.refresh({ found: false }, [AGY_STANDARDS]), [
     agyRefreshNotice('it is missing', lines),
   ]);
-  assert.deepEqual(agy.instructions.refresh({ found: true, error: 'EISDIR' }, AGY_STANDARDS), [
+  assert.deepEqual(agy.instructions.refresh({ found: true, error: 'EISDIR' }, [AGY_STANDARDS]), [
     agyRefreshNotice('it cannot be read: EISDIR', lines),
   ]);
   const onlyProcess = { found: true, text: `@[process.md](../${AGY_PROCESS})\n` };
-  assert.deepEqual(agy.instructions.refresh(onlyProcess, AGY_STANDARDS), [
+  assert.deepEqual(agy.instructions.refresh(onlyProcess, [AGY_STANDARDS]), [
     agyRefreshNotice(`it does not name ${AGY_STANDARDS}`, [AGY_STANDARDS]),
   ]);
 });
@@ -1771,10 +1771,10 @@ test('refresh writes no instruction file and notices one that is missing, unread
 test('a file that imports the kit\'s standards beside the project\'s own is noticed by init and refresh', () => {
   const own = 'docs/standards.md';
   const text = `@[process.md](../${AGY_PROCESS})\n@[own](../${own})\n@[standards.md](../${AGY_STANDARDS})\n`;
-  const notice = agyKitStandardsNotice(own);
+  const notice = agyKitStandardsNotice([own]);
   assert.ok(notice.includes(`@[standards.md](../${AGY_STANDARDS})`));
-  assert.deepEqual(agy.instructions.init({ found: true, text }, own).notices, [notice]);
-  assert.deepEqual(agy.instructions.refresh({ found: true, text }, own), [notice]);
+  assert.deepEqual(agy.instructions.init({ found: true, text }, [own]).notices, [notice]);
+  assert.deepEqual(agy.instructions.refresh({ found: true, text }, [own]), [notice]);
   for (const text of [agyInitNotice([AGY_PROCESS]), agyRefreshNotice('it is missing', [AGY_PROCESS]), notice]) {
     assert.ok(text.endsWith(`\n\n${AGY_SECTION}\n`), text);
     for (const line of text.split('\n')) assert.ok(line.length <= 120, line);
@@ -1958,4 +1958,137 @@ test('junie gives no session for a directory whose last segment does not open wi
 test('copilot has no variable of a session and finds none', () => {
   assert.deepEqual(copilot.session.variables, []);
   assert.equal(copilot.session.read({ COPILOT_SESSION_ID: 'x' }), undefined);
+});
+
+// Unit 0200, R5 to R9: the five files with a list of standards files.
+
+const FIRST = 'docs/a.md';
+const SECOND = 'docs/b.md';
+const agyImport = (path) => `@[${path.split('/').at(-1)}](../${path})`;
+
+// Each of the five files: the harness's module, the text of a file that names the paths given, and the notices it
+// gives. `initOfLacking` is left out where `init` amends the file instead.
+const FILES_OF_STANDARDS = [
+  {
+    name: 'CLAUDE.md',
+    harness: claude,
+    textOf: (paths) => `${paths.map((path) => `@${path}\n`).join('')}@AGENTS.md\n`,
+    refreshNotice: (lacks) => claudeRefreshNotice(false, lacks.map((path) => `@${path}`), CLAUDE_READERS),
+    initNotice: (lacks) => claudeInitNotice(lacks.map((path) => `@${path}`), CLAUDE_READERS),
+    kitNotice: (standards) => claudeKitStandardsNotice(standards, CLAUDE_READERS),
+    loadedLine: () => undefined,
+  },
+  {
+    name: 'opencode.json',
+    harness: opencode,
+    textOf: (paths) => `${JSON.stringify({ instructions: paths })}\n`,
+    refreshNotice: (lacks) =>
+      opencodeRefreshNotice(`its instructions list does not hold ${lacks.join(' or ')}`, lacks),
+    initNotice: undefined,
+    kitNotice: opencodeKitStandardsNotice,
+    loadedLine: (paths) => `skipped opencode.json, which loads ${paths.join(' and ')}`,
+  },
+  {
+    name: '.codex/config.toml',
+    harness: codex,
+    textOf: CODEX_FILE,
+    refreshNotice: (lacks) => codexRefreshNotice(`it does not name ${lacks.join(' or ')}`, lacks),
+    initNotice: codexInitNotice,
+    kitNotice: codexKitStandardsNotice,
+    loadedLine: (paths) => `skipped .codex/config.toml, which loads ${paths.join(' and ')}`,
+  },
+  {
+    name: '.junie/AGENTS.md',
+    harness: junie,
+    textOf: (paths) => paths.map((path) => `- ${path}\n`).join(''),
+    refreshNotice: (lacks) => junieRefreshNotice(`it does not name ${lacks.join(' or ')}`, lacks),
+    initNotice: junieInitNotice,
+    kitNotice: junieKitStandardsNotice,
+    loadedLine: (paths) => `skipped .junie/AGENTS.md, which loads ${paths.join(' and ')}`,
+  },
+  {
+    name: '.agents/AGENTS.md',
+    harness: agy,
+    textOf: (paths) => paths.map((path) => `${agyImport(path)}\n`).join(''),
+    refreshNotice: (lacks) => agyRefreshNotice(`it does not name ${lacks.join(' or ')}`, lacks),
+    initNotice: agyInitNotice,
+    kitNotice: agyKitStandardsNotice,
+    loadedLine: (paths) => `skipped .agents/AGENTS.md, which loads ${paths.join(' and ')}`,
+  },
+];
+
+for (const file of FILES_OF_STANDARDS) {
+  const { instructions } = file.harness;
+  const refresh = (text, standards) => instructions.refresh(found(text), standards, CLAUDE_READERS);
+  const init = (text, standards) => instructions.init(found(text), standards, CLAUDE_READERS);
+
+  test(`${file.name} that lacks one of two standards files is noticed by init and refresh`, () => {
+    const text = file.textOf([PROCESS, FIRST]);
+    assert.deepEqual(refresh(text, [FIRST, SECOND]), [file.refreshNotice([SECOND])]);
+    if (file.initNotice === undefined) {
+      const amended = init(text, [FIRST, SECOND]);
+      assert.deepEqual(JSON.parse(amended.content).instructions, [PROCESS, FIRST, SECOND]);
+      assert.deepEqual(amended.notices, []);
+      return;
+    }
+    assert.deepEqual(init(text, [FIRST, SECOND]).notices, [file.initNotice([SECOND])]);
+  });
+
+  test(`${file.name} with every standards file loads them, and its skipped line names every path`, () => {
+    const paths = [PROCESS, FIRST, SECOND];
+    assert.deepEqual(refresh(file.textOf(paths), [FIRST, SECOND]), []);
+    assert.equal(init(file.textOf(paths), [FIRST, SECOND]).line, file.loadedLine(paths));
+  });
+
+  test(`${file.name} that names the kit's standards.md lacks a standards.md at the root`, () => {
+    const text = file.textOf([PROCESS, STANDARDS]);
+    const notices = refresh(text, ['standards.md']);
+    assert.equal(notices.length, 2, notices.join('\n'));
+    assert.equal(notices[1], file.kitNotice(['standards.md']));
+    assert.ok(notices[0].includes('standards.md'), notices[0]);
+    assert.notEqual(notices[0], notices[1]);
+    const initNotices = init(text, ['standards.md']).notices;
+    assert.equal(initNotices.at(-1), file.kitNotice(['standards.md']));
+    assert.equal(initNotices.length, file.initNotice === undefined ? 1 : 2);
+  });
+
+  test(`${file.name} is noticed for the kit's standards beside two of the project's own, naming both`, () => {
+    const text = file.textOf([PROCESS, FIRST, SECOND, STANDARDS]);
+    const notice = file.kitNotice([FIRST, SECOND]);
+    assert.ok(notice.includes(`${FIRST} and ${SECOND}`), notice);
+    assert.deepEqual(refresh(text, [FIRST, SECOND]), [notice]);
+    assert.deepEqual(init(text, [FIRST, SECOND]).notices, [notice]);
+  });
+
+  test(`${file.name} is not noticed for the kit's standards where the list holds the kit's file`, () => {
+    for (const kit of [STANDARDS, `./${STANDARDS}`]) {
+      const text = file.textOf([PROCESS, kit, FIRST]);
+      assert.deepEqual(refresh(text, [kit, FIRST]), [], kit);
+      assert.deepEqual(init(text, [kit, FIRST]).notices, [], kit);
+    }
+  });
+}
+
+test('a CLAUDE.md that lacks @AGENTS.md alone is noticed for that line', () => {
+  const read = found(`@${PROCESS}\n@${FIRST}\n@${SECOND}\n`);
+  assert.deepEqual(claude.instructions.refresh(read, [FIRST, SECOND], CLAUDE_READERS), [
+    claudeRefreshNotice(false, ['@AGENTS.md'], CLAUDE_READERS),
+  ]);
+});
+
+test('a .agents/AGENTS.md names a path by a link in a sentence', () => {
+  const read = found(`${agyImport(PROCESS)}\n${agyImport(FIRST)}\nRead [b](../${SECOND}) and follow it.\n`);
+  assert.deepEqual(agy.instructions.refresh(read, [FIRST, SECOND]), []);
+});
+
+test('a .codex/config.toml names paths that stand between escaped line breaks and escaped quotes', () => {
+  for (const value of [
+    `Read:\\n${PROCESS}\\n${STANDARDS}\\n`,
+    `Read \\"${PROCESS}\\" and \\"${STANDARDS}\\".`,
+    `Read\\t${PROCESS}\\r\\n${STANDARDS}\\f\\b${FIRST}`,
+    `Read \\u0022${PROCESS}\\u0022 ${STANDARDS}`,
+  ]) {
+    const read = found(`developer_instructions = "${value}"\n`);
+    assert.deepEqual(codex.instructions.refresh(read, [STANDARDS]), [], value);
+  }
 });
