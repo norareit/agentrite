@@ -201,6 +201,15 @@ says what the file is. It stands at the root as `AGENTS.md` does, so every relat
   the unit to any cited file (R19)
 - [x] Run the checks of "Verification", and commit
 
+### The findings of the review of 8aa19140
+
+- [ ] Test, then fix, that a path is not named by the tail of another listed path or of a scoped package (S1)
+- [ ] Wrap the six lines, type the file as read apart from the settings, build the message of `standards` from the
+  path's, and write the test fixture of `rules/` once (C1 to C4)
+- [ ] Compare `CLAUDE.md` whole, and have the kit's literal path stand in the test of the notice with `./` (P1, C5)
+- [ ] Give the default `standards` in "agentrite config" of `COMMANDS.md`, name the commits of R28 in `record.md`, and
+  correct the citations of `CONTRACTS.md` (S2, S3, S4)
+
 ## Verification
 
 - [x] `npm test` passes on the final tree, the check that the installed release's `refresh` finds every file up to date
