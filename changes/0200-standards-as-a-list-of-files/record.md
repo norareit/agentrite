@@ -153,5 +153,9 @@ timestamp: 2026-12-19T12:37:39Z
   `npm run check-changes` passed at `a769ed2c`. The installed release's `refresh` found every file up to date and
   printed only its two notices on the git hooks of the sandbox image, and the `refresh` of each harness of the working
   tree returned no notice for the root's files and the list with `standards.project.md`
+- 2026-12-19T17:42:53Z [OpenCode, openai/gpt-6.2-sol] as the reviewer, reviewed the unit at `90eae27f` for merging as a
+  delta review from `8aa19140`. Returned `S1` and `P1`. The findings are in
+  `.reviews/0200-standards-as-a-list-of-files/review-2026-12-19T174253Z-openai-gpt-6.2-sol.md`. Both suites passed, with
+  41 tests skipped. Did not verify live harness loading.
 
 ## Amendments
