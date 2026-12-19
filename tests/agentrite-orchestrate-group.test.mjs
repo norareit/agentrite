@@ -26,7 +26,6 @@ import {
   project,
   responseOf,
   UNIT,
-  APPROVED,
 } from './orchestrate-project.mjs';
 import { GROUP_DEFINITION, groupProject, groupRepository } from './orchestrate-group-project.mjs';
 import { GROUP_REQUEST } from '../scripts/agentrite-outcome.mjs';
