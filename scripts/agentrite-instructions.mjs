@@ -121,7 +121,8 @@ function liesWithin(text, start, path, longer) {
  * @returns {boolean}
  */
 export function holdsWholePath(text, path, paths = []) {
-  const longer = paths.filter((other) => other !== path && other.includes(path));
+  // Behind the `- ` of a list item the path is itself, also where the list holds it spelled with the marker.
+  const longer = paths.filter((other) => other !== path && other !== `- ${path}` && other.includes(path));
   for (let start = text.indexOf(path); start !== -1; start = text.indexOf(path, start + 1)) {
     if (!standsAlone(text, start, start + path.length)) continue;
     if (!longer.some((other) => liesWithin(text, start, path, other))) return true;
