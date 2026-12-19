@@ -195,5 +195,10 @@ timestamp: 2026-12-19T12:37:39Z
   delta review from `90eae27f`. Returned `S6`. The findings are in
   `.reviews/0200-standards-as-a-list-of-files/review-2026-12-19T181727Z-openai-gpt-6.2-sol.md`. Both suites passed, with
   41 tests skipped. Did not verify live harness loading.
+- 2026-12-19T18:17:44Z [Claude Code, anthropic/claude-sonnet-5-5] as the review-merger, merged the reviews of the unit
+  at `bad5156d` into one. Returned `S6`. Blocking findings: `S6`. The merged review is
+  `.reviews/0200-standards-as-a-list-of-files/merged-2026-12-19T181744Z-anthropic-claude-sonnet-5-5.md`, of the source
+  reviews `review-2026-12-19T181652Z-openai-gpt-6.3-astra.md` and `review-2026-12-19T181727Z-openai-gpt-6.2-sol.md`.
+  Left out none
 
 ## Amendments
