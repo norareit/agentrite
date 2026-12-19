@@ -984,7 +984,7 @@ function resumeAdvice({ state, head, ended, unit, variant }, stale) {
  * @returns {number[]}
  */
 export function staleGroupNumbers(state, steps, names) {
-  const at = /** @type {{ number: number, place: number, asked?: boolean }} */ (state.at);
+  const at = /** @type {{ number: number, item: number, place: number, asked?: boolean }} */ (state.at);
   const first = at.asked === true ? firstNumberAtAskAgain(at, state.steps, steps, names) : at.number - at.place;
   return steps.map((step, place) => first + place);
 }
@@ -995,7 +995,7 @@ export function staleGroupNumbers(state, steps, names) {
  * role, harness and model of its place, which no other step of the group has. A run of 9.0.0 holds no steps, and its
  * number is read from the names of its files.
  *
- * @param {{ number: number, place: number }} at
+ * @param {{ number: number, item: number, place: number }} at
  * @param {import('./agentrite-orchestrate.mjs').StepEntry[] | undefined} entries
  * @param {import('./agentrite-definition.mjs').Step[]} steps
  * @param {string[]} names
@@ -1018,17 +1018,18 @@ function firstNumberAtAskAgain(at, entries, steps, names) {
 
 /**
  * The first number of the group by the count of places asked again before the one asked: the greatest count for which
- * the numbers of the group hold no file of another role than that of their place, and at least that many of the places
- * before it have a followed file and no outcome file. A step that failed has no outcome file and was not asked, so
- * there may be more such places than asks. The files of a group with a failed step can then fit two counts, as after a
- * step of the same role as its first, and no file says which holds.
+ * the numbers of the group hold no file of another role than that of their place, the step asked has a followed file
+ * and no outcome file, and at least that many of the places before it do. Each item of the definition before the group
+ * took a number, so the first is at least `item`. A step that failed has no outcome file and was not asked, so there
+ * may be more such places than asks. The files of a group with a failed step can then fit two counts, and no file says
+ * which holds.
  *
- * @param {{ number: number, place: number }} at
+ * @param {{ number: number, item: number, place: number }} at
  * @param {import('./agentrite-definition.mjs').Step[]} steps
  * @param {string[]} names
  * @returns {number}
  */
-function firstNumberByNames({ number, place }, steps, names) {
+function firstNumberByNames({ number, item, place }, steps, names) {
   const rolesOf = (/** @type {string} */ kind) => {
     const form = new RegExp(`^(\\d+)-(.*)\\.${kind}$`);
     const found = names.map((name) => form.exec(name)).filter((match) => match !== null);
@@ -1039,10 +1040,9 @@ function firstNumberByNames({ number, place }, steps, names) {
   const fits = (/** @type {number} */ asks) => {
     const first = firstAfter(asks);
     const ofItsRole = steps.every(({ role }, index) => (followed.get(first + index) ?? role) === role);
-    const unanswered = steps
-      .slice(0, place)
-      .filter((_, index) => followed.has(first + index) && !outcomes.has(first + index));
-    return first >= 0 && ofItsRole && unanswered.length >= asks;
+    const isUnanswered = (/** @type {number} */ index) => followed.has(first + index) && !outcomes.has(first + index);
+    const unanswered = steps.slice(0, place).filter((_, index) => isUnanswered(index));
+    return first >= item && ofItsRole && isUnanswered(place) && unanswered.length >= asks;
   };
   const most = Array.from({ length: place + 1 }, (_, index) => place - index).find(fits);
   return firstAfter(most ?? 0);

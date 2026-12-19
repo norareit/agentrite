@@ -51,10 +51,10 @@ every run and every resume, so the number of one place gives them all:
 * A run of 9.0.0 can be at an ask again in a group and hold no `steps`. Its first number is
   `at.number - steps.length - earlier`, where `earlier` counts the places before `at.place` that were asked again. It is
   the greatest number from 0 to `at.place` for which the group's numbers from that first number on hold no file of
-  another role than that of their place, and at least that many of the `at.place` first ones have a followed file and no
-  outcome file. A step that failed has no outcome file and was not asked again, so there can be more such places than
-  asks. The files of such a group can fit two counts, as after a step of the same role as its first, which no file of
-  the run tells apart
+  another role than that of their place, the one at `at.place` has a followed file and no outcome file, at least that
+  many of the `at.place` first ones do too, and the first number is at least `at.item`, each item before having taken
+  one. A step that failed has no outcome file and was not asked again, so there can be more such places than asks. The
+  files of such a group can fit two counts, which no file of the run tells apart
 
 The resume is `{ numbers, kept: new Map() }`, with every step of the group as a rerun for the opening line.
 `orchestrate` then starts all of them at the same time under their numbers, each marked `rerun`, with the session
@@ -208,6 +208,8 @@ minutes, so a resume of a stale run runs at least 2 minutes after the run it res
 - [x] `tests/agentrite-orchestrate-resume.test.mjs`: the command exits 2 for `--stale` without `--resume` (R9, R11)
 - [x] `tests/orchestrate-group-project.mjs`: the group's definition and repository, shared by the tests of the group and
   of the stale resume
+- [x] The test file and `scripts/agentrite-runs.mjs` again: the step asked has no outcome, and the first number is at
+  least the group's item (R3, R6)
 
 ## Verification
 
