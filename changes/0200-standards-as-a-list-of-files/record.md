@@ -175,5 +175,12 @@ timestamp: 2026-12-19T12:37:39Z
   with a space, and `- @team/standards.md` that of an import of `team/standards.md`. Reading each list item or quoted
   text as one path would warn of files that do name the path. The recommendation is to decline it, which keeps it as a
   limitation of R7
+- 2026-12-19T17:44:57Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, regression run of `S5`: at
+  `99da642a`, without the fix, the test added there failed in `tests/agentrite-instructions.test.mjs`. It passes at
+  `7898f23f`
+- 2026-12-19T17:44:57Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, regression run of `P1`: none, the
+  finding is on what a test checks. At `bbe900f1`, with the line `@unexpected.md` appended to the template of
+  `CLAUDE.md` in the working tree, two tests of `tests/agentrite-init.test.mjs` failed, and they pass without it. `P2`
+  changed `plan.md` alone
 
 ## Amendments

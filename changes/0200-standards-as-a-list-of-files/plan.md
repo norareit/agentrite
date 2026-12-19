@@ -216,9 +216,9 @@ says what the file is. It stands at the root as `AGENTS.md` does, so every relat
 
 ### The findings of the review of 90eae27f
 
-- [ ] Test, then fix, that a listed path which is another path behind `- ` does not hide the list item of that path (S5)
-- [ ] Pin the import lines of `CLAUDE.md` in the test apart from the template (P1)
-- [ ] Say in this plan that `names` is given the paths the file is judged for, and why (P2)
+- [x] Test, then fix, that a listed path which is another path behind `- ` does not hide the list item of that path (S5)
+- [x] Pin the import lines of `CLAUDE.md` in the test apart from the template (P1)
+- [x] Say in this plan that `names` is given the paths the file is judged for, and why (P2)
 
 ## Verification
 
