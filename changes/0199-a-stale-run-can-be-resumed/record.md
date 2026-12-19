@@ -49,5 +49,17 @@ timestamp: 2026-12-18T15:48:52Z
   status stays `approved`
 - 2026-12-18T23:54:36Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, began the work. The status is
   `in-progress`
+- 2026-12-19T00:00:41Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, departed from `plan.md` in three
+  points of the tests. The end-to-end file of this unit spells out the two sentences of R4 itself, so that each of its
+  tests is seen to fail before the code, and not the file on a missing export. After the tests' commit point, `3387e071`
+  corrects the refusal one test expected for a changed `state.json`, and makes the test of steps running at the same
+  time wait 60 seconds in each step, since with 2 seconds it would have passed for steps run one after the other
+- 2026-12-19T00:00:41Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, at the tests' commit `8f5ec6c4`
+  `node --test tests/*.test.mjs` failed in 31 tests, of the usage line, of the new behavior and of the file that reruns
+  the tests of `init`, and at the refactoring commit `3cbd6f69` in the same ones. `npm test` on `8faffd6c` passed 3476
+  tests, failed none and skipped 41, and `npm run check-changes` passed. Not verified: a resume after a real crash of a
+  machine or of a unit run, what a real harness keeps of a turn cut off, and the commands of "A stale run" of
+  `ORCHESTRATOR.md` on a host or with Docker. The end-to-end tests kill the command with `SIGKILL` once, with a fake
+  harness
 
 ## Amendments

@@ -88,28 +88,28 @@ minutes, so a resume of a stale run runs at least 2 minutes after the run it res
 
 ### The tests
 
-- [ ] `tests/orchestrate-helpers.mjs`: `USAGE_FORM` gives `[--resume [--stale] [--prompt <text>]]`. A new
+- [x] `tests/orchestrate-helpers.mjs`: `USAGE_FORM` gives `[--resume [--stale] [--prompt <text>]]`. A new
   `turnStale(context, run, changes = {})` writes the `state.json` of `run` again with `ended` and `group` `null` and the
   keys of `changes` replaced, and its record by `writeRecord`, and leaves the `heartbeat` the run wrote. The two
   literal usages in `tests/agentrite-init.test.mjs` and `tests/agentrite-run.test.mjs` change alike (R9, R11)
-- [ ] `tests/agentrite-orchestrate-output.test.mjs`: `parseOrchestrateArgs` gives `stale` `false` without the option,
+- [x] `tests/agentrite-orchestrate-output.test.mjs`: `parseOrchestrateArgs` gives `stale` `false` without the option,
   in `PARSED`, and `true` for `--resume --stale`, also with `--prompt` and `--rounds`; `--stale` without `--resume`
   throws `--stale is taken only with --resume` and the usage, and `--stale=yes` throws `--stale takes no value`;
   `orchestrateUsage` describes `--stale` (R1, R9, R11)
-- [ ] `tests/agentrite-stale-run.test.mjs`: `STALE_RESUMED` is the text of R4, with no line break (R4, R11)
-- [ ] `tests/agentrite-stale-run.test.mjs`: `resumeRefusal` for each cell of the table, with and without a variant, the
+- [x] `tests/agentrite-stale-run.test.mjs`: `STALE_RESUMED` is the text of R4, with no line break (R4, R11)
+- [x] `tests/agentrite-stale-run.test.mjs`: `resumeRefusal` for each cell of the table, with and without a variant, the
   message in full, and `undefined` for the two runs that are taken (R8, R10, R11)
-- [ ] `tests/agentrite-stale-run.test.mjs`: `staleGroupNumbers` for a group of three whose first number is 4: `at` the
+- [x] `tests/agentrite-stale-run.test.mjs`: `staleGroupNumbers` for a group of three whose first number is 4: `at` the
   first, and the last, of its steps; `at` an ask again of the second when the first was asked too, and when it was not;
   a
   `steps` that holds the same role, harness and model in an earlier round; a resume that kept the first step, so that
   `steps` does not hold it; and, with `steps` missing, an ask again of the third with none, one and both of the places
   before it asked, from the names of the files (R3, R11)
-- [ ] `tests/agentrite-orchestrate-stale.test.mjs`, a run killed: `started` runs a definition of one step whose harness
+- [x] `tests/agentrite-orchestrate-stale.test.mjs`, a run killed: `started` runs a definition of one step whose harness
   `waits`, the test sends the command `SIGKILL` and ends the harness by its `pidOf`, `agentrite runs` two minutes later
   lists the run as `stale` at the step, and `--resume --stale` reruns the step, exits 0 and leaves the killed run's
   files as they were (R1, R2, R6, R11)
-- [ ] The same file, steps outside a group, each with the number, the round, the opening line and the `--resume` or
+- [x] The same file, steps outside a group, each with the number, the round, the opening line and the `--resume` or
   `--session` of the harness checked (R1, R2, R4, R6, R11):
   - a stale run at the planner, outside a repeat, with no session held: a new session, and `STALE_RESUMED` in the
     prompt where the words of `--prompt` stand
@@ -117,7 +117,7 @@ minutes, so a resume of a stale run runs at least 2 minutes after the run it res
     stand in the prompt and `STALE_RESUMED` does not, and the steps after it get neither
   - a stale run at an ask again: the step that was asked is rerun under its own number, as a rerun
   - a stale run at a step that had ended with an outcome: the step is rerun in its session
-- [ ] The same file, a group by `--definition`, of two reviewers and the review-merger (R3, R4, R11):
+- [x] The same file, a group by `--definition`, of two reviewers and the review-merger (R3, R4, R11):
   - one step ended with an outcome and the other not: both are rerun under their numbers, the opening line names both,
     apart by `; `, both prompts hold `STALE_RESUMED`, the one that ended continues its session, the end report holds no
     `kept`, and the merger takes the number after the group
@@ -125,7 +125,7 @@ minutes, so a resume of a stale run runs at least 2 minutes after the run it res
   - both run at the same time: each `waits`, and both have written their `pidOf` before either ends
   - a stale run at the ask again of the second step: both are rerun under the numbers they had
   - a stale resume that had kept the first step: both are rerun
-- [ ] The same file, the rounds and the chain of resumes (R5, R6, R7, R11):
+- [x] The same file, the rounds and the chain of resumes (R5, R6, R7, R11):
   - `--rounds` for the repeat of the step: the step is rerun in its round of the new count, the count is in `rounds` of
     `state.json`, and a later `--resume` keeps it. The same for a step in the last round, which is rerun and followed
     by a further round when its `until` does not hold
@@ -134,41 +134,41 @@ minutes, so a resume of a stale run runs at least 2 minutes after the run it res
     stale run as `stale` below the new one
   - a run made with `--resume --stale` that stops with 3 is resumed with `--resume`, whose prompt holds `RESUMED`; and
     one turned stale is refused by `--resume` and resumed with `--resume --stale`
-- [ ] The same file, the refusals with `--resume --stale`, through `resumeRefused` run by the clock of minute 2, which
+- [x] The same file, the refusals with `--resume --stale`, through `resumeRefused` run by the clock of minute 2, which
   takes the minute as a new last parameter with 1 as its default (R8, R11):
   - no run, a run on another variant alone, a unit that is `implemented`, `cancelled` or `draft`, `--definition`,
     `--role`, `orchestrator` `false`, a run of another branch, no record, a `state.json` changed after its record, a
     file that is not JSON, a session not of the form, and a `--rounds` not above the limit, each with the message a
     resume without `--stale` gives
   - a run with a sign of life 60 seconds old; a run that ended with 0, with 1 and with 3; and a stale run at no step
-- [ ] `tests/agentrite-orchestrate-resume.test.mjs`: the refusal of `--resume` for a stale run at a step ends with
+- [x] `tests/agentrite-orchestrate-resume.test.mjs`: the refusal of `--resume` for a stale run at a step ends with
   `STALE_HINT`, and one for a stale run at no step gives `NO_STEP`. The other messages stay as they are (R10, R11)
-- [ ] Commit point: the tests
+- [x] Commit point: the tests
 
 ### The code
 
-- [ ] `scripts/agentrite.mjs`, with no change of behavior: split out of `groupResumeOf` the function that gives the
+- [x] `scripts/agentrite.mjs`, with no change of behavior: split out of `groupResumeOf` the function that gives the
   steps of the group at an item and index, and the one that gives the steps a `GroupResume` reruns for the opening
   line, since a stale run's group needs both. Move `RESUME_TAKES` and the message it ends to `resumeRefusal` of
   `scripts/agentrite-runs.mjs`, for a resume without `--stale`, with the texts of today (R3, R8)
-- [ ] Commit point: the refactoring
-- [ ] `scripts/agentrite-orchestrate.mjs`: `stale: { type: 'boolean' }` in `ORCHESTRATE_OPTIONS`, `stale` in what
+- [x] Commit point: the refactoring
+- [x] `scripts/agentrite-orchestrate.mjs`: `stale: { type: 'boolean' }` in `ORCHESTRATE_OPTIONS`, `stale` in what
   `parseOrchestrateArgs` gives, the refusal beside that of `--prompt`, the form, and the lines of the usage: that with
   `--resume` it resumes the latest run when that run is stale, rerunning the step it was at or every step of its group,
   and that the human has made sure first that nothing of that run still runs (R1, R9)
-- [ ] `scripts/agentrite-outcome.mjs`: `STALE_RESUMED`, beside `RESUMED` (R4)
-- [ ] `scripts/agentrite-runs.mjs`: `resumeRefusal` gives the table above, and `staleGroupNumbers` the numbers (R3, R8,
+- [x] `scripts/agentrite-outcome.mjs`: `STALE_RESUMED`, beside `RESUMED` (R4)
+- [x] `scripts/agentrite-runs.mjs`: `resumeRefusal` gives the table above, and `staleGroupNumbers` the numbers (R3, R8,
   R10)
-- [ ] `scripts/agentrite.mjs`: `prepareResume` takes `stale`, gives it to `resumeRefusal`, and takes the group of a
+- [x] `scripts/agentrite.mjs`: `prepareResume` takes `stale`, gives it to `resumeRefusal`, and takes the group of a
   stale run from `staleGroupResumeOf`, which calls `staleGroupNumbers`, in the place of `groupResumeOf`;
   `orchestrateCommand` gives the sentences; the comments of `prepareResume`, `orchestrateCommand`, `checkResumable` and
   `Prepared` say that a resume takes a run that stopped for the human or, with `--stale`, a stale one (R1 to R8)
-- [ ] Run `npm test`, and fix what fails
-- [ ] Commit point: the code
+- [x] Run `npm test`, and fix what fails
+- [x] Commit point: the code
 
 ### The documents
 
-- [ ] `ORCHESTRATOR.md`, "How a run ends": the paragraph on the run a resume takes no longer says that a run that has
+- [x] `ORCHESTRATOR.md`, "How a run ends": the paragraph on the run a resume takes no longer says that a run that has
   not ended is not resumed. After the paragraphs on a resume at a group, a part on a stale run gives the command, the
   step it reruns also when that step had ended, the step that was asked for an ask again, every step of a group with no
   outcome kept, the sentences of R4 as they are sent, `--prompt` and `--rounds`, the directory left as it is, and that
@@ -179,35 +179,35 @@ minutes, so a resume of a stale run runs at least 2 minutes after the run it res
     nothing of the run is left
   - for a unit run, `docker ps` lists no container of the run. One that is listed is stopped with `docker stop <name>`,
     which ends the command and every harness in it
-- [ ] `ORCHESTRATOR.md`, "What .orchestrator holds": the paragraph on what a stale run can be says that it is resumed
+- [x] `ORCHESTRATOR.md`, "What .orchestrator holds": the paragraph on what a stale run can be says that it is resumed
   with `--resume --stale` once the human has made sure of that, with a link to the part above, and that the stale run
   stays listed as `stale`. "On the host and in the sandbox" gives the two commands beside those of `--resume`. Search
   the document for `stale` and `--resume`, and keep every sentence true (R12)
-- [ ] `COMMANDS.md`: the row of the table at the top, the usage, the sentence on `--resume` and a row for `--stale` in
+- [x] `COMMANDS.md`: the row of the table at the top, the usage, the sentence on `--resume` and a row for `--stale` in
   "agentrite orchestrate"; the refusals on the state of the latest run, as the table above gives them, for `--resume`
   and for `--resume --stale`; that every other refusal of `--resume` holds with `--stale`; and `--stale` without
   `--resume` beside `--prompt` without it (R12)
-- [ ] `SANDBOX.md`, "When something goes wrong", the entry on a crash during a unit run: a run of the orchestrator that
+- [x] `SANDBOX.md`, "When something goes wrong", the entry on a crash during a unit run: a run of the orchestrator that
   the crash cut off is stale in the kept clone, and
   `./sandbox.sh <unit> npx agentrite orchestrate <unit> --resume --stale --skip-permissions` resumes it, once
   `docker ps` lists no container of the run, with a link to the part of `ORCHESTRATOR.md`. What the entry says of
   `./sandbox.sh <unit> true` stays (R12)
-- [ ] Run `npx agentrite wrap` on the changed documents, and `npm test`
-- [ ] Commit point: the documents
+- [x] Run `npx agentrite wrap` on the changed documents, and `npm test`
+- [x] Commit point: the documents
 
 ## Verification
 
-- [ ] At the commit of the tests only the tests it adds or changes fail, at the commit of the refactoring the same
+- [x] At the commit of the tests only the tests it adds or changes fail, at the commit of the refactoring the same
   ones, and `npm test` passes at the commit of the code and after it
-- [ ] `node scripts/agentrite.mjs orchestrate` prints the usage with `--stale`
-- [ ] `git grep -n "not resumed" ORCHESTRATOR.md COMMANDS.md SANDBOX.md` finds no sentence that says a stale run is not
+- [x] `node scripts/agentrite.mjs orchestrate` prints the usage with `--stale`
+- [x] `git grep -n "not resumed" ORCHESTRATOR.md COMMANDS.md SANDBOX.md` finds no sentence that says a stale run is not
   resumed
-- [ ] Every requirement R1 to R12 has a task above, and each case R11 lists has a test
-- [ ] `npm run check-changes` passes
+- [x] Every requirement R1 to R12 has a task above, and each case R11 lists has a test
+- [x] `npm run check-changes` passes
 
 ## Commit Points
 
-- [ ] `feature-0199 Test the resume of a stale run`: the tests
-- [ ] `feature-0199 Split what a resume shares`: the refactoring, with no change of behavior
-- [ ] `feature-0199 Resume a stale run`: the code
-- [ ] `feature-0199 Document the resume of a stale run`: the documents
+- [x] `feature-0199 Test the resume of a stale run`: the tests
+- [x] `feature-0199 Split what a resume shares`: the refactoring, with no change of behavior
+- [x] `feature-0199 Resume a stale run`: the code
+- [x] `feature-0199 Document the resume of a stale run`: the documents
