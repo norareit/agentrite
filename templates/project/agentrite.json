@@ -5,7 +5,7 @@
   "sandbox": true,
   "bell": true,
   "modelServer": false,
-  "standards": "node_modules/agentrite/standards.md",
+  "standards": ["node_modules/agentrite/standards.md"],
   "orchestrator": "node_modules/agentrite/orchestrator.json",
   "roles": {
     "specifier": "node_modules/agentrite/roles/specifier.md",

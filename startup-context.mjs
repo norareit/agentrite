@@ -7,6 +7,7 @@ import { isEntryPoint } from './container/entry-point.mjs';
 import { optionError } from './scripts/agentrite-run.mjs';
 import { HARNESSES } from './scripts/agentrite-harness.mjs';
 import { parseRoleFrontMatter } from './scripts/agentrite-roles.mjs';
+import { areStandards, standardsPaths } from './scripts/agentrite-settings.mjs';
 import { processFiles } from './scripts/agentrite.mjs';
 
 /**
@@ -234,14 +235,14 @@ function sessionItems({ instruction, shared, role, asSubagent }) {
  *
  * @param {{
  *   read: (path: string) => string | undefined,
- *   standards: string,
+ *   standards: string[],
  *   roles: Record<string, string>,
  * }} kit `standards` and `roles` as `agentrite.json` gives them
  * @returns {HarnessCounts[]}
  */
 export function startupCounts({ read, standards, roles }) {
   const processText = read('process.md');
-  const standardsText = read(kitPath(standards));
+  const standardsItems = standards.map((path) => itemOf(path, read(kitPath(path))));
   const templates = {
     'AGENTS.md': read('templates/project/AGENTS.md'),
     'CLAUDE.md': read('templates/project/CLAUDE.md'),
@@ -266,7 +267,7 @@ export function startupCounts({ read, standards, roles }) {
     const instruction = instructionItem(harness, files, templates, standards);
     const shared = [
       itemOf('process.md', processText),
-      itemOf(standards, standardsText),
+      ...standardsItems,
       itemOf('AGENTS.md', templates['AGENTS.md'] === undefined ? undefined : files['AGENTS.md']),
     ];
     const noRole = {
@@ -320,7 +321,7 @@ export function developerInstructions(toml) {
  * @param {import('./scripts/agentrite-harness.mjs').Harness} harness
  * @param {Record<string, string>} files what `processFiles` made for the harness
  * @param {Record<string, string | undefined>} templates
- * @param {string} standards
+ * @param {string[]} standards
  * @returns {Item | undefined} `undefined` for a harness whose file does not reach the model
  */
 function instructionItem(harness, files, templates, standards) {
@@ -672,13 +673,15 @@ function observedSection(time, { roleNames, packageFiles }) {
 }
 
 /**
- * @returns {{ standards: string, roles: Record<string, string>, packageFiles: string[] }}
+ * @returns {{ standards: string[], roles: Record<string, string>, packageFiles: string[] }}
  */
 function readKitSettings() {
   const settings = readJson('agentrite.json');
   const packageJson = readJson('package.json');
   const { standards, roles } = settings;
-  if (typeof standards !== 'string') throw new Error('agentrite.json has no string `standards`');
+  if (!areStandards(standards)) {
+    throw new Error('agentrite.json has no `standards` that is a path or a list of one or more paths');
+  }
   if (!isObject(roles) || !Object.values(roles).every((path) => typeof path === 'string')) {
     throw new Error('agentrite.json has no `roles` that maps role names to paths');
   }
@@ -686,7 +689,7 @@ function readKitSettings() {
   if (!Array.isArray(files) || !files.every((file) => typeof file === 'string')) {
     throw new Error('package.json has no list of strings `files`');
   }
-  return { standards, roles: /** @type {Record<string, string>} */ (roles), packageFiles: files };
+  return { standards: standardsPaths(standards), roles: /** @type {Record<string, string>} */ (roles), packageFiles: files };
 }
 
 /**

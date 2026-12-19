@@ -1,6 +1,7 @@
 import { isRecord, jsonRecord, jsonRecords, stringOrNone, textFollowed } from '../agentrite-headless.mjs';
 import {
   fileProblem,
+  holdsWholePath,
   INSTRUCTIONS_SECTION,
   instructionPaths,
   namesKitStandards,
@@ -163,11 +164,38 @@ function errorsCodex(stdout) {
     .filter((message) => typeof message === 'string' && message !== '');
 }
 
+// What each escape of a TOML basic string that stands for white space gives.
+const TOML_SPACES = { b: ' ', t: ' ', n: ' ', f: ' ', r: ' ' };
+
+/**
+ * A text with the escapes of TOML basic strings read, so that the `n` of an escaped line break, or the backslash of
+ * an escaped quote, does not count as part of a path beside it.
+ *
+ * @param {string} text
+ * @returns {string}
+ */
+function tomlUnescaped(text) {
+  return text.replace(/\\(?:u([0-9A-Fa-f]{4})|(.))/g, (_escape, code, character) =>
+    code === undefined
+      ? (TOML_SPACES[/** @type {keyof typeof TOML_SPACES} */ (character)] ?? character)
+      : String.fromCharCode(parseInt(code, 16)),
+  );
+}
+
+/**
+ * @param {string} text
+ * @param {string} path
+ * @returns {boolean}
+ */
+function namesPath(text, path) {
+  return holdsWholePath(tomlUnescaped(text), path);
+}
+
 /**
  * The text of a missing `.codex/config.toml`, whose `developer_instructions` tells Codex to read the instruction
  * files before anything else.
  *
- * @param {string} standards
+ * @param {string[]} standards
  * @returns {string}
  */
 function codexInstructions(standards) {
@@ -213,12 +241,12 @@ export function codexRefreshNotice(problem, lacks) {
 /**
  * What `init` and `refresh` tell a project whose `.codex/config.toml` names the kit's standards beside its own.
  *
- * @param {string} standards
+ * @param {string[]} standards
  * @returns {string}
  */
 export function codexKitStandardsNotice(standards) {
   return (
-    `${CODEX_FILE} names the kit's standards.md, and the project's standards are ${standards}.\n` +
+    `${CODEX_FILE} names the kit's standards.md, and the project's standards are ${standards.join(' and ')}.\n` +
     'Codex then reads both sets of rules. Remove this path from its developer_instructions, which init and refresh\n' +
     'do not remove:\n\n' +
     `${STANDARDS_PATH}\n\n${INSTRUCTIONS_SECTION}\n`
@@ -229,11 +257,11 @@ export function codexKitStandardsNotice(standards) {
  * The notice of a `.codex/config.toml` that names the kit's standards beside the project's own, or none.
  *
  * @param {ProjectFile} read
- * @param {string} standards
+ * @param {string[]} standards
  * @returns {string[]}
  */
 function kitStandardsNotices(read, standards) {
-  return namesKitStandards(read, standards, tomlEscaped) ? [codexKitStandardsNotice(standards)] : [];
+  return namesKitStandards(read, standards, namesPath) ? [codexKitStandardsNotice(standards)] : [];
 }
 
 /**
@@ -289,7 +317,7 @@ export const codex = {
         return { content: codexInstructions(standards), line: `wrote ${CODEX_FILE}`, notices: [] };
       }
       const kitStandards = kitStandardsNotices(read, standards);
-      const lacks = pathsLacked(read, standards, tomlEscaped);
+      const lacks = pathsLacked(read, standards, namesPath);
       if (lacks.length === 0) {
         const line = `skipped ${CODEX_FILE}, which loads ${instructionPaths(standards).join(' and ')}`;
         return { content: undefined, line, notices: kitStandards };
@@ -301,7 +329,7 @@ export const codex = {
       };
     },
     refresh(read, standards) {
-      const lacks = pathsLacked(read, standards, tomlEscaped);
+      const lacks = pathsLacked(read, standards, namesPath);
       return [
         ...(lacks.length > 0 ? [codexRefreshNotice(fileProblem(read, lacks), lacks)] : []),
         ...kitStandardsNotices(read, standards),

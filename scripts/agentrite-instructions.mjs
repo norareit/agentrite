@@ -10,13 +10,13 @@ export const STANDARDS_PATH = 'node_modules/agentrite/standards.md';
 
 /**
  * The instruction files the harness loads into every session, in the order it is given them: the kit's
- * `process.md` and the project's standards.
+ * `process.md` and then every file of the project's standards.
  *
- * @param {string} standards
+ * @param {string[]} standards
  * @returns {string[]}
  */
 export function instructionPaths(standards) {
-  return [PROCESS_PATH, standards];
+  return [PROCESS_PATH, ...standards];
 }
 
 /** The line every notice of the kit's instructions ends with, naming the section that explains them. */
@@ -62,30 +62,52 @@ export function readProjectFile(root, path) {
 }
 
 /**
- * True when `standards` is another file than the kit's `standards.md`, so that a harness that loads the kit's as
- * well loads two sets of rules.
+ * True when no file of `standards` is the kit's `standards.md`, so that a harness that loads the kit's as well
+ * loads a set of rules the project replaced.
  *
- * @param {string} standards
+ * @param {string[]} standards
  * @returns {boolean}
  */
 export function isOwnStandards(standards) {
-  return posix.normalize(standards) !== STANDARDS_PATH;
+  return standards.every((path) => posix.normalize(path) !== STANDARDS_PATH);
+}
+
+// A character that goes on a path, so that one of them beside a path makes it part of a longer one.
+const PATH_CHARACTER = /^[\p{L}\p{M}\p{Nd}_\-./\\~+%#$&]$/u;
+
+/**
+ * True when `text` holds `path` where it stands whole, and not as a part of a longer path. A `.` after it ends a
+ * sentence, and goes on the path only where a character of a path follows the `.`.
+ *
+ * @param {string} text
+ * @param {string} path
+ * @returns {boolean}
+ */
+export function holdsWholePath(text, path) {
+  for (let start = text.indexOf(path); start !== -1; start = text.indexOf(path, start + 1)) {
+    const end = start + path.length;
+    const [before = ''] = Array.from(text.slice(Math.max(0, start - 2), start)).slice(-1);
+    const [after = '', next = ''] = Array.from(text.slice(end, end + 4));
+    const goesOn = after === '.' ? PATH_CHARACTER.test(next) : PATH_CHARACTER.test(after);
+    if (!PATH_CHARACTER.test(before) && !goesOn) return true;
+  }
+  return false;
 }
 
 /**
- * The paths of `instructionPaths(standards)` that a file does not name, in their order. A file names a path when its
- * text holds the path as `written` gives it, which is how a path stands in that kind of file. A file that is missing
- * or cannot be read names none, as the harness reads nothing from it.
+ * The paths of `instructionPaths(standards)` that a file does not name, in their order. A file names a path when
+ * `names` says so of its text, which depends on how a path stands in that kind of file. A file that is missing or
+ * cannot be read names none, as the harness reads nothing from it.
  *
  * @param {ProjectFile} read
- * @param {string} standards
- * @param {(path: string) => string} written
+ * @param {string[]} standards
+ * @param {(text: string, path: string) => boolean} names
  * @returns {string[]}
  */
-export function pathsLacked(read, standards, written) {
+export function pathsLacked(read, standards, names) {
   const wanted = instructionPaths(standards);
   if (!('text' in read)) return wanted;
-  return wanted.filter((path) => !read.text.includes(written(path)));
+  return wanted.filter((path) => !names(read.text, path));
 }
 
 /**
@@ -102,16 +124,16 @@ export function fileProblem(read, lacks) {
 }
 
 /**
- * True when the project's standards are its own and the file names the kit's `standards.md` beside them, as
- * `written` gives the path in that kind of file.
+ * True when the project's standards are all its own and the file names the kit's `standards.md` beside them, as
+ * `names` judges it in that kind of file.
  *
  * @param {ProjectFile} read
- * @param {string} standards
- * @param {(path: string) => string} written
+ * @param {string[]} standards
+ * @param {(text: string, path: string) => boolean} names
  * @returns {boolean}
  */
-export function namesKitStandards(read, standards, written) {
-  return isOwnStandards(standards) && 'text' in read && read.text.includes(written(STANDARDS_PATH));
+export function namesKitStandards(read, standards, names) {
+  return isOwnStandards(standards) && 'text' in read && names(read.text, STANDARDS_PATH);
 }
 
 /** The list of the instruction files a project uses, which the kit writes from `agentrite.json`. */
@@ -167,9 +189,9 @@ function linkSegment(segment) {
 
 /**
  * The text of the list of the instruction files in use, which follows from the settings alone: the kit's
- * `process.md`, the standards, and the file of each role, in the order of `roles`.
+ * `process.md`, each file of the standards, and the file of each role, in the order of `roles`.
  *
- * @param {{ standards: string, roles: Record<string, string> }} settings
+ * @param {{ standards: string[], roles: Record<string, string> }} settings
  * @returns {string}
  */
 export function instructionsList({ standards, roles }) {
@@ -185,7 +207,7 @@ export function instructionsList({ standards, roles }) {
     'edited by hand. To use another file, change `agentrite.json` and run `npx agentrite refresh`.',
     '',
     listItem('Process', PROCESS_PATH),
-    listItem('Standards', standards),
+    ...standards.map((path) => listItem('Standards', path)),
     '',
     '## Roles',
     '',

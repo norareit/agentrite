@@ -168,10 +168,10 @@ import { opencode } from './harnesses/opencode.mjs';
  *     file: string,
  *     init: (
  *       read: ProjectFile,
- *       standards: string,
+ *       standards: string[],
  *       readers: string[],
  *     ) => { content: string | undefined, line: string | undefined, notices: string[] },
- *     refresh: (read: ProjectFile, standards: string, readers: string[]) => string[],
+ *     refresh: (read: ProjectFile, standards: string[], readers: string[]) => string[],
  *   },
  *   sandbox: {
  *     install: Install,

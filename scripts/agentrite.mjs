@@ -453,7 +453,7 @@ function roleWrapperDirectories(harnesses) {
 /**
  * The list of the instruction files in use, written from the standards and the role files the settings give.
  *
- * @param {string} standards
+ * @param {string[]} standards
  * @param {import('./agentrite-roles.mjs').Role[]} roles
  * @returns {{ path: string, content: string }}
  */
@@ -468,7 +468,7 @@ function listFile(standards, roles) {
  * findings.
  *
  * @param {string[]} harnesses
- * @param {string} standards
+ * @param {string[]} standards
  * @param {import('./agentrite-roles.mjs').Role[]} roles
  * @returns {{ path: string, content: string, refreshed?: (existing: string, rendered: string) => string }[]}
  */
@@ -512,7 +512,7 @@ function shimFile(templates, sandboxOnly) {
  *   templates: Record<string, string>,
  *   harnesses: string[],
  *   sandbox: boolean,
- *   standards: string,
+ *   standards: string[],
  *   roles: import('./agentrite-roles.mjs').Role[],
  * }} project
  * @returns {{
@@ -550,7 +550,7 @@ function playwrightBuildBlock(version) {
  * @typedef {{
  *   templates: Record<string, string>,
  *   harnesses: string[],
- *   standards: string,
+ *   standards: string[],
  *   roles: import('./agentrite-roles.mjs').Role[],
  * }} ProcessProject
  */
@@ -569,7 +569,9 @@ export function processFiles({ templates, harnesses, standards, roles }) {
       path: 'AGENTS.md',
       content: fillTemplate(templates['AGENTS.md'], { role_wrapper_directories: roleWrapperDirectories(harnesses) }),
     },
-    { path: 'CLAUDE.md', content: fillTemplate(templates['CLAUDE.md'], { standards }) },
+    // The placeholder is after an `@`, and holds the further imports. It keeps its name, since `npm run
+    // startup-context` fills the templates of older revisions too, and a placeholder without a value throws.
+    { path: 'CLAUDE.md', content: fillTemplate(templates['CLAUDE.md'], { standards: standards.join('\n@') }) },
   ];
 }
 
@@ -1019,7 +1021,7 @@ function instructionFiles(harnesses) {
  *
  * @param {string} root
  * @param {string[]} harnesses
- * @param {string} standards
+ * @param {string[]} standards
  * @returns {string[]}
  */
 function writeInstructionFiles(root, harnesses, standards) {
@@ -1219,7 +1221,7 @@ function kindOf(path) {
  *
  * @param {string} root
  * @param {string[]} harnesses
- * @param {string} standards
+ * @param {string[]} standards
  * @returns {string[]}
  */
 function instructionNotices(root, harnesses, standards) {

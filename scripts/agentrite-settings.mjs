@@ -22,7 +22,7 @@ export const NO_SETTINGS_FILE_MESSAGE =
  *   sandbox: boolean,
  *   bell: boolean,
  *   modelServer: boolean,
- *   standards: string,
+ *   standards: string[],
  *   orchestrator: string | false,
  *   roles: RoleFiles,
  *   extensions: Record<string, Record<string, unknown>>,
@@ -42,6 +42,28 @@ export function isProjectPath(value) {
   if (typeof value !== 'string' || value === '' || isAbsolute(value)) return false;
   const normalized = posix.normalize(value);
   return normalized !== '..' && !normalized.startsWith('../');
+}
+
+/**
+ * True for a value that `standards` of the file may hold: a path as `isProjectPath` judges it, or a list of one or
+ * more of them.
+ *
+ * @param {unknown} value
+ * @returns {value is string | string[]}
+ */
+export function areStandards(value) {
+  if (!Array.isArray(value)) return isProjectPath(value);
+  return value.length > 0 && value.every(isProjectPath);
+}
+
+/**
+ * The files a `standards` that `areStandards` takes names: a string is read as the list of that one path.
+ *
+ * @param {string | string[]} value
+ * @returns {string[]}
+ */
+export function standardsPaths(value) {
+  return Array.isArray(value) ? value : [value];
 }
 
 /**
@@ -95,7 +117,13 @@ const KEYS = [
   { name: 'sandbox', holds: (value) => typeof value === 'boolean', must: 'true or false' },
   { name: 'bell', holds: (value) => typeof value === 'boolean', must: 'true or false' },
   { name: 'modelServer', holds: (value) => typeof value === 'boolean', must: 'true or false' },
-  { name: 'standards', holds: isProjectPath, must: PATH_MUST },
+  {
+    name: 'standards',
+    holds: areStandards,
+    must:
+      'a list of one or more paths, each the path of a file, relative to the project root, that does not lead ' +
+      'outside the project, or one such path as a string',
+  },
   {
     name: 'orchestrator',
     holds: (value) => value === false || isProjectPath(value),
@@ -184,7 +212,7 @@ export function parseSettings(text) {
     sandbox,
     bell,
     modelServer,
-    standards,
+    standards: standardsPaths(standards),
     orchestrator,
     roles,
     extensions,
@@ -367,7 +395,7 @@ function checkRoleName(name) {
  */
 export function checkSettingsFiles(root, settings) {
   const paths = [
-    ['standards', settings.standards],
+    ...settings.standards.map((path) => ['standards', path]),
     ...(settings.orchestrator === false ? [] : [['orchestrator', settings.orchestrator]]),
     ...Object.entries(settings.roles).map(([name, path]) => [`roles.${name}`, path]),
   ];
@@ -395,7 +423,7 @@ export function isRegularFile(path) {
 }
 
 /**
- * The text of an `agentrite.json` that holds `settings`: the keys in their order, the list on one line, and one line
+ * The text of an `agentrite.json` that holds `settings`: the keys in their order, each list on one line, and one line
  * break at the end. It is the form of the default file in `templates/project/`.
  *
  * @param {Settings} settings
@@ -414,17 +442,17 @@ export function settingsText({
   extensions,
   wrapWidth,
 }) {
-  const list = harnesses.map((harness) => JSON.stringify(harness)).join(', ');
+  const oneLine = (/** @type {string[]} */ values) => values.map((value) => JSON.stringify(value)).join(', ');
   const roleLines = Object.entries(roles).map(([name, path]) => `    ${JSON.stringify(name)}: ${JSON.stringify(path)}`);
   return [
     '{',
     `  "defaultBranch": ${JSON.stringify(defaultBranch)},`,
-    `  "harnesses": [${list}],`,
+    `  "harnesses": [${oneLine(harnesses)}],`,
     `  "process": ${JSON.stringify(process)},`,
     `  "sandbox": ${JSON.stringify(sandbox)},`,
     `  "bell": ${JSON.stringify(bell)},`,
     `  "modelServer": ${JSON.stringify(modelServer)},`,
-    `  "standards": ${JSON.stringify(standards)},`,
+    `  "standards": [${oneLine(standards)}],`,
     `  "orchestrator": ${JSON.stringify(orchestrator)},`,
     '  "roles": {',
     roleLines.join(',\n'),

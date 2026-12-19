@@ -154,11 +154,14 @@ function followAgy(line) {
 }
 
 /**
+ * A file names a path where it holds it as the target of a link from the file, in an import or in a sentence.
+ *
+ * @param {string} text
  * @param {string} path
- * @returns {string}
+ * @returns {boolean}
  */
-function written(path) {
-  return `](../${path})`;
+function namesPath(text, path) {
+  return text.includes(`](../${path})`);
 }
 
 /**
@@ -174,7 +177,7 @@ function importLine(path) {
 /**
  * The text of a missing `.agents/AGENTS.md`, which imports the process and the standards.
  *
- * @param {string} standards
+ * @param {string[]} standards
  * @returns {string}
  */
 function agyInstructions(standards) {
@@ -214,12 +217,12 @@ export function agyRefreshNotice(problem, lacks) {
 /**
  * What `init` and `refresh` tell a project whose `.agents/AGENTS.md` imports the kit's standards beside its own.
  *
- * @param {string} standards
+ * @param {string[]} standards
  * @returns {string}
  */
 export function agyKitStandardsNotice(standards) {
   return (
-    `${AGY_FILE} imports the kit's standards.md, and the project's standards are ${standards}.\n` +
+    `${AGY_FILE} imports the kit's standards.md, and the project's standards are ${standards.join(' and ')}.\n` +
     'Antigravity CLI then reads both sets of rules. Remove this line from the file, which init and refresh\n' +
     `do not remove:\n\n${importLine(STANDARDS_PATH)}\n\n${INSTRUCTIONS_SECTION}\n`
   );
@@ -227,11 +230,11 @@ export function agyKitStandardsNotice(standards) {
 
 /**
  * @param {ProjectFile} read
- * @param {string} standards
+ * @param {string[]} standards
  * @returns {string[]}
  */
 function kitStandardsNotices(read, standards) {
-  return namesKitStandards(read, standards, written) ? [agyKitStandardsNotice(standards)] : [];
+  return namesKitStandards(read, standards, namesPath) ? [agyKitStandardsNotice(standards)] : [];
 }
 
 /**
@@ -344,7 +347,7 @@ export const agy = {
     init(read, standards) {
       if (!read.found) return { content: agyInstructions(standards), line: `wrote ${AGY_FILE}`, notices: [] };
       const kitStandards = kitStandardsNotices(read, standards);
-      const lacks = pathsLacked(read, standards, written);
+      const lacks = pathsLacked(read, standards, namesPath);
       if (lacks.length === 0) {
         const line = `skipped ${AGY_FILE}, which loads ${instructionPaths(standards).join(' and ')}`;
         return { content: undefined, line, notices: kitStandards };
@@ -357,7 +360,7 @@ export const agy = {
     },
     // `refresh` writes no missing file: it says so.
     refresh(read, standards) {
-      const lacks = pathsLacked(read, standards, written);
+      const lacks = pathsLacked(read, standards, namesPath);
       return [
         ...(lacks.length > 0 ? [agyRefreshNotice(fileProblem(read, lacks), lacks)] : []),
         ...kitStandardsNotices(read, standards),

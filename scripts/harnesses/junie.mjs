@@ -2,6 +2,7 @@ import { posix } from 'node:path';
 import { isRecord, jsonRecord, jsonRecords, stringOrNone, textFollowed } from '../agentrite-headless.mjs';
 import {
   fileProblem,
+  holdsWholePath,
   INSTRUCTIONS_SECTION,
   instructionPaths,
   namesKitStandards,
@@ -170,7 +171,7 @@ function errorsJunie(stdout) {
 /**
  * The text of a missing `.junie/AGENTS.md`, which tells Junie to read the instruction files before any work.
  *
- * @param {string} standards
+ * @param {string[]} standards
  * @returns {string}
  */
 function junieInstructions(standards) {
@@ -216,12 +217,12 @@ export function junieRefreshNotice(problem, lacks) {
 /**
  * What `init` and `refresh` tell a project whose `.junie/AGENTS.md` names the kit's standards beside its own.
  *
- * @param {string} standards
+ * @param {string[]} standards
  * @returns {string}
  */
 export function junieKitStandardsNotice(standards) {
   return (
-    `${JUNIE_FILE} names the kit's standards.md, and the project's standards are ${standards}.\n` +
+    `${JUNIE_FILE} names the kit's standards.md, and the project's standards are ${standards.join(' and ')}.\n` +
     'Junie then reads both sets of rules. Remove this path from the file, which init and refresh\n' +
     `do not remove:\n\n${STANDARDS_PATH}\n\n${INSTRUCTIONS_SECTION}\n`
   );
@@ -229,22 +230,14 @@ export function junieKitStandardsNotice(standards) {
 
 /**
  * The notice of a `.junie/AGENTS.md` that names the kit's standards beside the project's own, or none. The file is
- * Markdown, so a path stands in it as it is.
+ * Markdown, so a path stands in it as it is written.
  *
  * @param {ProjectFile} read
- * @param {string} standards
+ * @param {string[]} standards
  * @returns {string[]}
  */
 function kitStandardsNotices(read, standards) {
-  return namesKitStandards(read, standards, asWritten) ? [junieKitStandardsNotice(standards)] : [];
-}
-
-/**
- * @param {string} path
- * @returns {string}
- */
-function asWritten(path) {
-  return path;
+  return namesKitStandards(read, standards, holdsWholePath) ? [junieKitStandardsNotice(standards)] : [];
 }
 
 /**
@@ -362,7 +355,7 @@ export const junie = {
     init(read, standards) {
       if (!read.found) return { content: junieInstructions(standards), line: `wrote ${JUNIE_FILE}`, notices: [] };
       const kitStandards = kitStandardsNotices(read, standards);
-      const lacks = pathsLacked(read, standards, asWritten);
+      const lacks = pathsLacked(read, standards, holdsWholePath);
       if (lacks.length === 0) {
         const line = `skipped ${JUNIE_FILE}, which loads ${instructionPaths(standards).join(' and ')}`;
         return { content: undefined, line, notices: kitStandards };
@@ -375,7 +368,7 @@ export const junie = {
     },
     // `refresh` writes no missing file: it says so.
     refresh(read, standards) {
-      const lacks = pathsLacked(read, standards, asWritten);
+      const lacks = pathsLacked(read, standards, holdsWholePath);
       return [
         ...(lacks.length > 0 ? [junieRefreshNotice(fileProblem(read, lacks), lacks)] : []),
         ...kitStandardsNotices(read, standards),

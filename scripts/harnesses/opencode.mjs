@@ -231,7 +231,7 @@ const OPENCODE_SCHEMA = 'https://opencode.ai/config.json';
  * does not, the verdict on it.
  *
  * @param {ProjectFile} read
- * @param {string} standards
+ * @param {string[]} standards
  * @returns {{ loads: true } | OpencodeFailure}
  */
 export function opencodeVerdict(read, standards) {
@@ -309,12 +309,12 @@ export function opencodeRefreshNotice(problem, lacks) {
 }
 
 /**
- * True when the project's standards are another file than the kit's and an `opencode.json` still lists the kit's:
+ * True when no file of the project's standards is the kit's and an `opencode.json` still lists the kit's:
  * in its `instructions` list, or, for a file that is not JSON, in quotes anywhere in its text, as `opencodeVerdict`
  * judges one. False for a file that is missing or cannot be read.
  *
  * @param {ProjectFile} read
- * @param {string} standards
+ * @param {string[]} standards
  * @returns {boolean}
  */
 export function opencodeLoadsKitStandards(read, standards) {
@@ -333,12 +333,12 @@ export function opencodeLoadsKitStandards(read, standards) {
 /**
  * What `init` and `refresh` tell a project whose `opencode.json` lists the kit's standards beside its own.
  *
- * @param {string} standards
+ * @param {string[]} standards
  * @returns {string}
  */
 export function opencodeKitStandardsNotice(standards) {
   return (
-    `${OPENCODE_FILE} lists the kit's standards.md, and the project's standards are ${standards}. ` +
+    `${OPENCODE_FILE} lists the kit's standards.md, and the project's standards are ${standards.join(' and ')}. ` +
     'OpenCode then loads\n' +
     'both sets of rules. Remove this entry from its instructions list, which init and refresh do not remove:\n\n' +
     `${STANDARDS_PATH}\n\n${INSTRUCTIONS_SECTION}\n`
@@ -349,7 +349,7 @@ export function opencodeKitStandardsNotice(standards) {
  * The notice of an `opencode.json` that lists the kit's standards beside the project's own, or none.
  *
  * @param {ProjectFile} read
- * @param {string} standards
+ * @param {string[]} standards
  * @returns {string[]}
  */
 function kitStandardsNotices(read, standards) {

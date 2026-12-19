@@ -90,7 +90,7 @@ function followClaude(line) {
 /**
  * The lines `CLAUDE.md` must hold for Claude Code to load the kit's instructions, in the order init writes them.
  *
- * @param {string} standards
+ * @param {string[]} standards
  * @returns {string[]}
  */
 export function claudeLines(standards) {
@@ -113,7 +113,7 @@ function linesOf(text) {
  * nothing from it.
  *
  * @param {ProjectFile} read
- * @param {string} standards
+ * @param {string[]} standards
  * @returns {string[]}
  */
 export function claudeLacks(read, standards) {
@@ -172,12 +172,12 @@ export function claudeRefreshNotice(missing, lines, readers) {
 }
 
 /**
- * True when the project's standards are another file than the kit's and a `CLAUDE.md` still imports the kit's, on
+ * True when no file of the project's standards is the kit's and a `CLAUDE.md` still imports the kit's, on
  * a line that is exactly the import, as `claudeLacks` judges a line. False for a file that is missing or cannot be
  * read.
  *
  * @param {ProjectFile} read
- * @param {string} standards
+ * @param {string[]} standards
  * @returns {boolean}
  */
 export function claudeLoadsKitStandards(read, standards) {
@@ -188,7 +188,7 @@ export function claudeLoadsKitStandards(read, standards) {
 /**
  * What `init` and `refresh` tell a project whose `CLAUDE.md` imports the kit's standards beside its own.
  *
- * @param {string} standards
+ * @param {string[]} standards
  * @param {string[]} readers
  * @returns {string}
  */
@@ -196,7 +196,7 @@ export function claudeKitStandardsNotice(standards, readers) {
   // Two names make the first line too long, so the second sentence then stands on a line of its own.
   const separator = readers.length === 1 ? ' ' : '\n';
   return (
-    `CLAUDE.md imports the kit's standards.md, and the project's standards are ${standards}.${separator}` +
+    `CLAUDE.md imports the kit's standards.md, and the project's standards are ${standards.join(' and ')}.${separator}` +
     `${subjectOf(readers, 'then loads', 'then load')}\n` +
     'both sets of rules. Remove this line, which init and refresh do not remove:\n\n' +
     `@${STANDARDS_PATH}\n\n${INSTRUCTIONS_SECTION}\n`
@@ -207,7 +207,7 @@ export function claudeKitStandardsNotice(standards, readers) {
  * The notice of a `CLAUDE.md` that imports the kit's standards beside the project's own, or none.
  *
  * @param {ProjectFile} read
- * @param {string} standards
+ * @param {string[]} standards
  * @param {string[]} readers
  * @returns {string[]}
  */
