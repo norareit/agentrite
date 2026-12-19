@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: in-progress
+status: implemented
 timestamp: 2026-12-19T12:37:39Z
 ---
 
@@ -246,5 +246,6 @@ timestamp: 2026-12-19T12:37:39Z
   `.reviews/0200-standards-as-a-list-of-files/merged-2026-12-19T191740Z-anthropic-claude-sonnet-5-5.md`, of the source
   reviews `review-2026-12-19T191550Z-openai-gpt-6.2-sol.md` and `review-2026-12-19T191558Z-openai-gpt-6.3-astra.md`.
   Left out none
+- 2026-12-19T19:18:08Z [human] set the unit to implemented, on the review at `ff1dad10`. The status is `implemented`
 
 ## Amendments
