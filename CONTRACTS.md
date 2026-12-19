@@ -329,7 +329,7 @@ roles it binds, and which test guards it.
 * **Written by, relied on by**: written by the specifier and the planner. Read by `units`, `approve`, `complete` and
   `check-changes.mjs`, and by the sandbox, which finds the unit by its number
 * **Stated at**: `process.md` 57 to 80; `scripts/agentrite-units.mjs` 162, `scripts/agentrite-complete.mjs` 124,
-  `scripts/agentrite.mjs` 1378, `scripts/agentrite-run.mjs` 190, `scripts/check-changes.mjs` 222 and
+  `scripts/agentrite.mjs` 1388 to 1406, `scripts/agentrite-run.mjs` 190, `scripts/check-changes.mjs` 222 and
   `container/unit-clone.sh` 37 in the code
 * **Breaks**: a directory that does not open with four digits is no unit, and a feature without `plan.md` is not
   completed
@@ -370,7 +370,7 @@ roles it binds, and which test guards it.
   C4 gives it, by the review-merger, which gives its findings as above, and by a role that says `parallelizable: true`,
   which does what `SETUP.md` says of it
 * **Stated at**: `scripts/agentrite-outcome.mjs` 121, 126 and 130 to 133, appended at `scripts/agentrite.mjs` 2896 to
-  2902, and read at `scripts/agentrite-orchestrate.mjs` 99 to 101; `roles/reviewer.md` 132 to 145 and `SETUP.md` 727 to
+  2912, and read at `scripts/agentrite-orchestrate.mjs` 99 to 101; `roles/reviewer.md` 132 to 145 and `SETUP.md` 727 to
   732
 * **Breaks**: a reviewer that is not asked for a source review makes a review that the merger does not take, and a role
   in a group that commits breaks the working tree of the group, and a review-merger whose `findings` omit a blocking
@@ -390,7 +390,7 @@ roles it binds, and which test guards it.
 * **Written by, relied on by**: written by the kit, from `agentrite.json`, with `init` and `refresh`. Read by every
   role, which finds the standards and the role files by it, and by `process.md` and the `AGENTS.md` of a project, which
   name it
-* **Stated at**: `scripts/agentrite-instructions.mjs` 140, 149 and 197 for the writer, and `process.md` 5 to 7,
+* **Stated at**: `scripts/agentrite-instructions.mjs` 175, 184 and 232 for the writer, and `process.md` 5 to 7,
   `roles/reviewer.md` 20 to 27 and `templates/project/AGENTS.md` 3 to 6 for the readers
 * **Breaks**: a list without the items or the heading leaves a role without the files it is judged under, and an
   `AGENTS.md` that does not name it is warned of by `init` and `refresh`
@@ -464,7 +464,7 @@ roles it binds, and which test guards it.
   `junie` or `antigravity`
 * **Written by, relied on by**: written by harness-telemetry's `harness-usage`. Read by `startup-context.mjs`
 * **Stated at**: `changes/0150-the-context-the-kit-takes-at-start-up/spec.md` 79 to 116, `KIT_HARNESS_NAMES` of
-  `startup-context.mjs` 50 and `runFault` and `observedRuns` of it 387 to 448
+  `startup-context.mjs` 50 and `runFault` and `observedRuns` of it 388 to 449
 * **Breaks**: the observed data turns into a line that names the failure, with the counts from the files still
   printed. A `version` the command does not know is refused the same way
 * **Binds**: no role
