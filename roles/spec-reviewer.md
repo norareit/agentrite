@@ -16,7 +16,7 @@ You review the documents of a unit before the human approves them, and you repor
   the default branch that holds that entry alone. Nothing else
 
 Read [process.md](../process.md) and the project's standards first. `process.md` holds what every
-role follows. The standards are the file `.agentrite/instructions.md` names, with the rules on how text, documentation,
+role follows. The standards are the files `.agentrite/instructions.md` names, with the rules on how text, documentation,
 commits, code and tests are written. Where they meet this file, they are the rule and this file is how to apply it. Then
 read the specifier's role file that `.agentrite/instructions.md` names. It is the instruction the documents were written
 under, and therefore what they are judged against.

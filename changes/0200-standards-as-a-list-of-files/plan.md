@@ -83,68 +83,68 @@ says what the file is. It stands at the root as `AGENTS.md` does, so every relat
 
 ### The tests
 
-- [ ] In `tests/agentrite-settings.test.mjs`, test that `parseSettings` gives a list for a string, a list of one and a
+- [x] In `tests/agentrite-settings.test.mjs`, test that `parseSettings` gives a list for a string, a list of one and a
   list of two in their order, and refuses `5`, `null`, `{}`, `[]`, `["a.md", 5]`, `["a.md", ""]`, `["a.md", "../x.md"]`
   and a missing key with the message of "Approach". Test that `readSettings` names the first path of the list that names
   no file, before one of `orchestrator`, and that `settingsText` writes the list on one line (R1, R2, R3, R9)
-- [ ] In `tests/agentrite-config.test.mjs`, change the pinned line of the default file to
+- [x] In `tests/agentrite-config.test.mjs`, change the pinned line of the default file to
   `"standards": ["node_modules/agentrite/standards.md"],` (R1, R9)
-- [ ] In `tests/agentrite-instructions.test.mjs` and `C26` of `tests/contracts.test.mjs`, give the functions lists, and
+- [x] In `tests/agentrite-instructions.test.mjs` and `C26` of `tests/contracts.test.mjs`, give the functions lists, and
   test the list of the instruction files for two standards files, one item each, in their order, with the sentence on
   the whole set of rules (R4, R9)
-- [ ] In `tests/agentrite-instructions.test.mjs`, test `holdsWholePath`: at the start and the end of a text, in
+- [x] In `tests/agentrite-instructions.test.mjs`, test `holdsWholePath`: at the start and the end of a text, in
   backticks, quotes and a list item, before the `.` of a sentence, not at the end of a longer path, not before `.bak` or
   a letter, and true for a text that holds a longer path and then the path itself (R7, R9)
-- [ ] In `tests/agentrite-harness.test.mjs`, give `init` and `refresh` lists, and test for each of the five files the
+- [x] In `tests/agentrite-harness.test.mjs`, give `init` and `refresh` lists, and test for each of the five files the
   notices of `init` and of `refresh` where it lacks one of two standards files, and where it lacks `standards.md` while
   it names `node_modules/agentrite/standards.md`, and the `skipped` line that names every path. Test a `CLAUDE.md` that
   lacks `@AGENTS.md` alone, a `.agents/AGENTS.md` that names a path by a link in a sentence, and a `.codex/config.toml`
   that holds its paths between `\n` and between `\"` (R7, R9)
-- [ ] In `tests/agentrite-harness.test.mjs`, test for each of the five files the notice of the kit's standards: printed
+- [x] In `tests/agentrite-harness.test.mjs`, test for each of the five files the notice of the kit's standards: printed
   for a list of two files of the project's own, naming both, and not printed for a list that holds the kit's file,
   written with and without `./` (R8, R9)
-- [ ] In `tests/agentrite-init.test.mjs`, test that `init` with a list of two writes each of the five files whole as R5
+- [x] In `tests/agentrite-init.test.mjs`, test that `init` with a list of two writes each of the five files whole as R5
   gives it, that it writes them for a string and for a list of the kit's one file as it does today, that it amends an
   `opencode.json` that lacks one of two, and that it neither writes nor judges a file of a harness the project does not
   use (R5, R6, R7, R9)
-- [ ] In `tests/agentrite-refresh.test.mjs`, test that `refresh` with a string leaves `agentrite.json` byte for byte as
+- [x] In `tests/agentrite-refresh.test.mjs`, test that `refresh` with a string leaves `agentrite.json` byte for byte as
   it is and prints no notice for it, that with a list of two it writes the list with both items, and that it says
   nothing of the file of a harness the project does not use (R2, R4, R7, R9)
-- [ ] In `tests/startup-context.test.mjs`, test the counts of two standards files as two items in their order, a string
+- [x] In `tests/startup-context.test.mjs`, test the counts of two standards files as two items in their order, a string
   and a list taken from `agentrite.json`, and the refusal of one that is neither. In
   `tests/security-audit-scripts.test.mjs`, take the paths of `standards` of the root's `agentrite.json` in either form
   (R2)
-- [ ] Run the changed test files, see that only new and changed assertions fail, and commit them alone
+- [x] Run the changed test files, see that only new and changed assertions fail, and commit them alone
 
 ### The setting and the files
 
-- [ ] Add `areStandards` and `standardsPaths`, and change the key, the type, `parseSettings`, `checkSettingsFiles` and
+- [x] Add `areStandards` and `standardsPaths`, and change the key, the type, `parseSettings`, `checkSettingsFiles` and
   `settingsText` (R1, R2, R3)
-- [ ] Make `standards` of `templates/project/agentrite.json` the list of the kit's one file (R1)
-- [ ] Change `instructionPaths`, `isOwnStandards`, `pathsLacked`, `namesKitStandards` and `instructionsList` to lists,
+- [x] Make `standards` of `templates/project/agentrite.json` the list of the kit's one file (R1)
+- [x] Change `instructionPaths`, `isOwnStandards`, `pathsLacked`, `namesKitStandards` and `instructionsList` to lists,
   and add `holdsWholePath` (R4, R7, R8)
-- [ ] Change the five harness modules and the types of `agentrite-harness.mjs` to lists, with `names` and
+- [x] Change the five harness modules and the types of `agentrite-harness.mjs` to lists, with `names` and
   `tomlUnescaped` as "Approach" says. Copilot CLI shares the instructions of Claude Code: check that it follows (R5, R6,
   R7, R8)
-- [ ] Fill `CLAUDE.md` with every standards file in `processFiles` of `scripts/agentrite.mjs`, with the comment on the
+- [x] Fill `CLAUDE.md` with every standards file in `processFiles` of `scripts/agentrite.mjs`, with the comment on the
   placeholder, and change the types there (R5, R14)
-- [ ] Change `readKitSettings`, `startupCounts` and `instructionItem` of `startup-context.mjs` (R2)
-- [ ] Run the full suite, and commit
+- [x] Change `readKitSettings`, `startupCounts` and `instructionItem` of `startup-context.mjs` (R2)
+- [x] Run the full suite, and commit
 
 ### What agents read
 
-- [ ] Write the sentences of R10 and R11 into `process.md`, each once, and change its opening. Leave the two blocking
+- [x] Write the sentences of R10 and R11 into `process.md`, each once, and change its opening. Leave the two blocking
   cases as they are (R10, R11, R12, R16)
-- [ ] Change the opening of `standards.md`, the five role files, and `extra-roles/security-reviewer.md`. Check
+- [x] Change the opening of `standards.md`, the five role files, and `extra-roles/security-reviewer.md`. Check
   `roles/review-merger.md` and leave its rule on when a merged finding blocks (R12, R15, R16)
-- [ ] In `templates/project/CLAUDE.md`, have the sentence on `AGENTS.md` say where things are, which command to run and
+- [x] In `templates/project/CLAUDE.md`, have the sentence on `AGENTS.md` say where things are, which command to run and
   how an agent acts in this project, and change nothing else (R12, R14)
-- [ ] Rewrite the comment under "Specific to this project" of `templates/project/AGENTS.md`: what goes there by R11, as
+- [x] Rewrite the comment under "Specific to this project" of `templates/project/AGENTS.md`: what goes there by R11, as
   how the project's tests are run, and that a rule on the committed result goes in a standards file that `standards` of
   `agentrite.json` names. Check the rest of the template against R12 (R12, R13)
-- [ ] Find by `git log -S` the commits that wrote each reworded text, among them those of units 0010, 0054, 0121 and
+- [x] Find by `git log -S` the commits that wrote each reworded text, among them those of units 0010, 0054, 0121 and
   0153, check the new words against the requirements of their units, and log in `record.md` the units and commits (R28)
-- [ ] Run the full suite, and commit
+- [x] Run the full suite, and commit
 
 ### This repository's standards
 
@@ -223,8 +223,8 @@ says what the file is. It stands at the root as `AGENTS.md` does, so every relat
 
 ## Commit Points
 
-- [ ] The tests of the setting, of the files and of `startup-context`, before the code they cover
-- [ ] The setting and the files: the code and the default `agentrite.json`
-- [ ] What agents read: `process.md`, `standards.md`, the role files, the two templates and their log entry
+- [x] The tests of the setting, of the files and of `startup-context`, before the code they cover
+- [x] The setting and the files: the code and the default `agentrite.json`
+- [x] What agents read: `process.md`, `standards.md`, the role files, the two templates and their log entry
 - [ ] This repository's standards: the move, the files that load it, the pointers and the account in `record.md`
 - [ ] The documents

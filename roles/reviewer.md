@@ -18,7 +18,7 @@ You judge a finished unit against what it promised, and you report. You change n
   commit that holds that entry alone. Nothing else
 
 Read [process.md](../process.md) and the project's standards first. `process.md` holds what every role follows. The
-standards are the file `.agentrite/instructions.md` names, with the rules on how text, documentation, commits, code and
+standards are the files `.agentrite/instructions.md` names, with the rules on how text, documentation, commits, code and
 tests are written. Where they meet this file, they are the rule and this file is how to apply it. Then read the role
 files of the specifier, the planner and the implementer that `.agentrite/instructions.md` names. Those three are the
 instructions the work was produced under, and therefore what it is judged against. Read also the file of each role

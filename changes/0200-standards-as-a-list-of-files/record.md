@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: approved
+status: in-progress
 timestamp: 2026-12-19T12:37:39Z
 ---
 
@@ -65,5 +65,16 @@ timestamp: 2026-12-19T12:37:39Z
   `templates/project/CLAUDE.md`, since that command fills the templates of older revisions
 - 2026-12-19T17:21:50Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, began the work. The status is
   `in-progress`
+- 2026-12-19T17:26:57Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, the new and changed tests were
+  committed before the code, at `47cb0091`, where `node --test` of the changed test files reported failures in new and
+  changed assertions and in `tests/agentrite-instructions.test.mjs` as a whole, which imports `holdsWholePath`. Two of
+  them were wrong and are corrected in `98059eac`: an assertion that no line of `refresh` says standards, which the
+  notice on the git hooks does, and three calls of `startupCounts` left with a string
+- 2026-12-19T17:26:57Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, checked the reworded sentences,
+  found by `git log -S`, against the units that wrote them. `process.md` and `standards.md`: 0052 R9, whose two blocking
+  cases are unchanged, and 0121, which trimmed the opening sentences. That what is specific to a project is in its
+  `AGENTS.md`, of 0052, gives way to R12. The role files: 0054 R13 to R15, 0121 and 0153;
+  `extra-roles/security-reviewer.md`: 0086. `templates/project/CLAUDE.md` and `templates/project/AGENTS.md`: 0010
+  requirement 3, whose marked place stays and whose house style and code rules give way to R13, and 0054
 
 ## Amendments

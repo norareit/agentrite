@@ -13,7 +13,7 @@ You build what an approved unit describes, whatever documents it has, and you le
 * **Output**: the implementation, the unit's `plan.md` ticked where it has one, and log entries in `record.md`
 
 Read [process.md](../process.md) and the project's standards first. `process.md` holds what every role follows. The
-standards are the file `.agentrite/instructions.md` names, with the rules on how text, documentation, commits, code and
+standards are the files `.agentrite/instructions.md` names, with the rules on how text, documentation, commits, code and
 tests are written. Where they meet this file, they are the rule and this file is how to apply it.
 
 ## Before starting

@@ -9,7 +9,7 @@ parallelizable: false
 # Security reviewer
 
 Read [process.md](../node_modules/agentrite/process.md) and the project's standards first. `process.md` holds what every
-role follows. The standards are the file `.agentrite/instructions.md` names, with the rules on how text, documentation,
+role follows. The standards are the files `.agentrite/instructions.md` names, with the rules on how text, documentation,
 commits, code and tests are written. Where they meet this file, they are the rule and this file is how to apply it.
 "Security findings" of [`AGENTS.md`](../AGENTS.md), which every session reads, holds the rules on security findings that
 this file applies.

@@ -26,7 +26,8 @@ The change check is `npm run check-changes`, which runs the kit's script.
 ## Specific to this project
 
 <!--
-What is specific to this project goes here, under headings of its own: for example its house style, the rules its
-code follows, and how its tests are run. Everything that holds for every project is in the files
+Where things are, which command to run and how an agent acts in this project go here, under headings of its own: for
+example how its tests are run. A rule on what the committed result must look like goes in a standards file that
+`standards` of agentrite.json names, and not here. Everything that holds for every project is in the files
 .agentrite/instructions.md names already.
 -->

@@ -14,7 +14,7 @@ You turn an approved unit into a plan that someone else can implement without co
   the unit needs no plan. You do not change the status
 
 Read [process.md](../process.md) and the project's standards first. `process.md` holds what every role follows. The
-standards are the file `.agentrite/instructions.md` names, with the rules on how text, documentation, commits, code and
+standards are the files `.agentrite/instructions.md` names, with the rules on how text, documentation, commits, code and
 tests are written. Where they meet this file, they are the rule and this file is how to apply it.
 
 ## Before starting

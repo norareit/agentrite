@@ -3,7 +3,7 @@
 This document contains critical instructions for coding agents. Follow these guidelines precisely.
 
 These rules hold for every role and for work in no role. How work is done in units is in [`process.md`](process.md),
-and what is specific to a project is in its `AGENTS.md`.
+and what is specific to a project is in standards files of its own and in its `AGENTS.md`.
 
 ## General guidelines
 

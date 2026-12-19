@@ -2,8 +2,9 @@
 
 This document contains critical instructions for coding agents. Follow these guidelines precisely.
 
-How text, documentation, commits, code and tests are written is in the project's standards, the file
-`.agentrite/instructions.md` names. What is specific to a project is in its `AGENTS.md`.
+How text, documentation, commits, code and tests are written is in the project's standards, the files
+`.agentrite/instructions.md` names. What is specific to a project is in standards files of its own and in its
+`AGENTS.md`.
 
 ## General guidelines
 
@@ -15,6 +16,9 @@ only what holds for one machine, such as a local preview URL or a locally broken
 to hold everywhere into the committed files, and delete it from memory. When in doubt, commit it.
 
 A project's `AGENTS.md` repeats nothing the kit's files state.
+
+A project's rule on what the committed result must look like, which the diff and the commits show, goes in a
+standards file. Where things are, which command to run and how an agent acts go in its `AGENTS.md`.
 
 ### Verifying reported problems
 
@@ -130,7 +134,8 @@ cases:
 * A rule in `process.md` or in the project's standards is broken, and no decision in `spec.md` or `record.md`
   records an exception to it
 
-Every other finding does not block, and neither does a limitation recorded as a decision. Remove a task that will
+Every other finding does not block, and neither does a limitation recorded as a decision. A rule of a project's
+`AGENTS.md` is neither case, so a finding that rests on one alone does not block. Remove a task that will
 not be done, recording the reason in `record.md`, rather than leaving its box open. Once implemented, `spec.md` and
 `plan.md` are frozen. Log later small corrections under `## Amendments` in `record.md`, with the timestamp, change,
 and reason. For a correction that would make the original record misleading, create a new unit and set
