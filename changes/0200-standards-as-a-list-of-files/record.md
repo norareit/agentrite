@@ -118,5 +118,11 @@ timestamp: 2026-12-19T12:37:39Z
   `.reviews/0200-standards-as-a-list-of-files/review-2026-12-19T173510Z-openai-gpt-6.3-astra.md`. Did not verify live
   harness loading, the 41 skipped tests or historical command output. Checked the installed refresh in the suite’s copy,
   not at the shared root.
+- 2026-12-19T17:36:43Z [Claude Code, anthropic/claude-sonnet-5-5] as the review-merger, merged the reviews of the unit
+  at `8aa19140` into one. Returned `S1`, `S2`, `S3`, `S4`, `P1`, `C1`, `C2`, `C3`, `C4` and `C5`. Blocking findings:
+  `S1`, `S2`, `S3`, `S4`, `C1`, `C2`, `C3`, `C4`. The merged review is
+  `.reviews/0200-standards-as-a-list-of-files/merged-2026-12-19T173643Z-anthropic-claude-sonnet-5-5.md`, of the source
+  reviews `review-2026-12-19T173520Z-openai-gpt-6.2-sol.md` and `review-2026-12-19T173510Z-openai-gpt-6.3-astra.md`.
+  Left out none
 
 ## Amendments
