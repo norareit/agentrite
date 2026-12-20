@@ -75,5 +75,10 @@ timestamp: 2026-12-20T17:24:21Z
   full review. Returned `S1` and `P1`. The findings are in
   `.reviews/0203-a-shadow-judge-of-blocking-findings/review-2026-12-20T181913Z-openai-gpt-6.2-sol.md`. Did not verify
   how a live model follows the role.
+- 2026-12-20T18:19:59Z [OpenCode, openai/gpt-6.3-astra] as the reviewer, reviewed the unit at `0655c709` for merging as
+  a full review. Returned `S1`, `S2`, `P1`, `P2`, `P3` and `C1`. The findings are in
+  `.reviews/0203-a-shadow-judge-of-blocking-findings/review-2026-12-20T181916Z-openai-gpt-6.3-astra.md`. Checked the
+  criteria against R3, not the external experiment prompt. Did not verify live model behavior, installation in the three
+  projects or past runs of `wrap`.
 
 ## Amendments
