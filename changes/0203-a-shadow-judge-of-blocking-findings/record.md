@@ -65,5 +65,11 @@ timestamp: 2026-12-20T17:24:21Z
   status stays `approved`
 - 2026-12-20T18:13:14Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, began the work. The status is
   `in-progress`
+- 2026-12-20T18:16:03Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, built the plan: added
+  `extra-roles/blocking-judge.md`, the entries C10, C12 and C23 of `CONTRACTS.md`, the row of `CONTRIBUTING.md` and the
+  two tests. The tests failed for the missing role file before it was added. In C12 the judge is named as a reader of
+  its own files besides the human, since R2 and R9 have it read them, where the plan names the human as the one reader.
+  On `4a666373`, `npm test` passed 3530 tests with 41 skipped and none failed, and `npm run check-changes` passed. The
+  judge was not run on a live model, so how a model follows the role file is not verified
 
 ## Amendments
