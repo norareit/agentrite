@@ -29,5 +29,18 @@ timestamp: 2026-12-20T17:24:21Z
   `.reviews/0203-a-shadow-judge-of-blocking-findings/spec-review-2026-12-20T175521Z-openai-gpt-6.3-astra.md`. Checked
   scope from the recorded request and decisions only. Used simulated steps on 9.7.0 and could not check how a live judge
   would resolve the instructions or how long it would take
+- 2026-12-20T18:05:21Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, revised `spec.md` on the spec review
+  at `6abdcd4d` and the human's decisions on it. F1: R4 judges a task without `spec.md` against its `record.md` at the
+  reviewed commit, and the supported usage names units of every kind. F2: the judge stays a step; R8 says the copy of
+  the earlier findings wins over the prompt's empty `findings`, and the remaining risk of a run ending as successful
+  with a blocker open is recorded as a limitation, with the advice to resume a run that ran out with `--rounds`. F3: R9
+  also lists earlier files of the judge with a ruling left empty. F4: the effects on a run name the one ask again of
+  9.7.0. F5: the costs are the ones checked in the saved results, $0.054 and $0.070 a call over all cases at `medium`
+  and `high`, $0.073 and $0.076 over the fresh ones. On the human's wish for small roles, R6 asks the role file to meet
+  the rule of the standards on instruction files and to hold nothing the judge can do without, and the file it must
+  describe was made smaller: two frontmatter keys, no line on a saved round, no file for a review without a blocking
+  finding, and only the last review judged, which replaces the catching up of the old R6 and R2 to R13 on merged
+  reviews. No limit on what the judge reads. The spec grew from 2442 to 2770 words, 21% over the first version, within
+  the growth rule. The status stays `draft`
 
 ## Amendments

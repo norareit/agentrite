@@ -24,8 +24,9 @@ by pass marks the human set, and is another unit.
 - R1: The kit holds the role file `extra-roles/blocking-judge.md`. It opens with the front matter of a role file, then
   with the instruction to read `process.md` and the project's standards, as "Replacing a role or the standards" of
   `SETUP.md` gives. Its description, which a harness shows to the other agents of a project, names none of its criteria
-- R2: The file says that the judge judges each open blocking finding of each merged review of the unit's run, as
-  `KEEP` or `DEMOTE` with a reason of one sentence, and judges no other finding
+- R2: The file says that the judge judges each open blocking finding of the last review of the run, as `process.md`
+  defines it, as `KEEP` or `DEMOTE` with a reason of one sentence, and judges no other finding. It judges that review
+  only when no file of its own names it
 - R3: The file gives the criteria of `prompts/reach-and-harm.txt` in meaning:
     * `DEMOTE` asks both that the failure needs conditions nobody using the unit in the usage the spec supports would
       bring about, a broadly worded requirement being read under that usage, and that its harm is minor: noticed and
@@ -36,46 +37,45 @@ by pass marks the human set, and is another unit.
       however unlikely, and is kept
     * Anything else is kept: a failure supported use can meet, and a broken rule of the project's standards, of
       `process.md` or of the plan. In real doubt, the finding is kept
-- R4: The judge judges a merged review against `spec.md` as it stood at the commit that review names, and not as it
-  stands later
-- R5: For each merged review it judges, the judge saves one file in the run's own directory of `.reviews`, as
-  `process.md` gives it for the branch, named `judge-<instant>-<model>.md` by the rules `process.md` gives for the name
-  of a review file. It holds:
-    * frontmatter of `harness`, `model`, `variant`, `commit`, the commit the merged review names, and `review`, the name
-      of the merged review's file
+- R4: The judge judges a review against `spec.md` as it stood at the commit that review names, and not as it stands
+  later. A task without `spec.md` is judged against its `record.md` as it stood at that commit, as the reviewers saw it
+- R5: For a review it judges that has a blocking finding, the judge saves one file in the run's own directory of
+  `.reviews`, as `process.md` gives it for the branch, named `judge-<instant>-<model>.md` by the rules `process.md`
+  gives for the name of a review file. It holds nothing but:
+    * frontmatter of `commit`, the commit the review names, and `review`, the name of the review's file
     * for each open blocking finding, a line `- <label>: KEEP. <reason>` or `- <label>: DEMOTE. <reason>`, and under
       each `DEMOTE` the line `  Ruling:`, left for the human to complete with `upheld` or `overruled`
-    * the line `Round saved: yes` when every blocking finding of the review is demoted, and `Round saved: no` otherwise
-      or when it has none
-- R6: Each time it works, the judge judges every merged review of the run that no file of its own names in `review`,
-  so that a later round, or a run by hand, judges the rounds left unjudged
+- R6: The role file meets the rule of the standards on instruction files, and holds nothing the judge can do without,
+  nor anything that `process.md`, the standards, `CONTRACTS.md` or the prompt the command adds to a step already says
 - R7: The judge changes no file that git tracks, commits nothing and writes no entry in `record.md`. No role of the kit
   is pointed to its files: neither `record.md` nor a review names them
 - R8: In a step of the orchestrator, the judge's outcome is `done`, with `questions` and `declines` empty, and its
-  `findings` are those of the outcome of the last review-merger step of the run, a run it resumes counted in, with each
-  `id`, `blocking` and `summary` unchanged. When it cannot find that outcome, its outcome is `failed`
-- R9: In a step of the orchestrator, `afterwards` holds one item for each merged review the step judged that has a
-  blocking finding: the round, the labels it would demote out of how many blocking findings, its `Round saved` line and
-  the path of its file. Outside the orchestrator, its final response gives the same
+  `findings` are those of the outcome of the step whose review it judges, with each `id`, `blocking` and `summary`
+  unchanged. When it cannot find that outcome, its outcome is `failed`. The role file says that this copy holds also
+  when the step judged nothing, and that it wins over the sentence of the command's prompt that `findings` is empty
+  for a step that reviewed nothing
+- R9: In a step of the orchestrator, `afterwards` holds one item for a review the step judged that has a blocking
+  finding: the path of its file and the labels it would demote out of how many blocking findings, or none. It holds one
+  item as well for each earlier file of its own in the run with a `Ruling:` line left empty: the path and the labels of
+  those demotions. Outside the orchestrator, its final response gives the same
 - R10: CONTRACTS.md holds the forms the judge writes and relies on, as its rules on contracts ask: the judge's file
   among the files of `.reviews` (C12), the judge as the one extra role that writes no entry (C23), and the judge's
-  reliance on the outcome of the review-merger step, and of the reviewer step under R13
+  reliance on the outcome of the step whose review it judges
 - R11: The row of `extra-roles/` in "What the repository holds besides the package" of `CONTRIBUTING.md` names the
   judge beside the security reviewer, as a role not in the package
 - R12: Nothing else of the kit changes: no code, no command, no other role file, no template, and not `process.md`,
   `standards.md`, `SETUP.md` or `ORCHESTRATOR.md`
-- R13: A round that ends in a single review, with no review-merger, is judged as a round that ends in a merged review
-  is: R2 to R9 hold for the review of its reviewer, the one that is not a source review, and in a step of the
-  orchestrator the `findings` that R8 copies are those of the outcome of the last reviewer step of the run, a run it
-  resumes counted in (was BTR3)
+- R13: The last review the judge judges is a merged review, or in a round with no review-merger the review of its
+  single reviewer, and the step whose outcome R8 copies is the review-merger's or that reviewer's (was BTR3)
 
 ## Decisions
 
-- The usage this unit supports: the human, on one machine, running units of `agentrite-epic`, `agentrite-variants` and
-  `marvintpa` on kit 9.7.0 as installed, with the orchestrator, in the sandbox or on the host, on a unit's branch or a
-  variant's, by definitions whose rounds end with a step of the review-merger, as all three do, or with a single
-  reviewer step whose review is not merged, as the kit's default definition does. The judge defends
-  against nothing and claims no safety: what it writes is advice to the human that changes no outcome
+- The usage this unit supports: the human, on one machine, running units of every kind, a task without `spec.md` among
+  them, in `agentrite-epic`, `agentrite-variants` and `marvintpa` on kit 9.7.0 as installed, with the orchestrator, in
+  the sandbox or on the host, on a unit's branch or a variant's, by definitions whose rounds end with a step of the
+  review-merger, as all three do, or with a single reviewer step whose review is not merged, as the kit's default
+  definition does. The judge defends against nothing and claims no safety: what it writes is advice to the human that
+  changes no outcome
 - The unit is a feature, since where the verdicts go, how the judge runs beside a run and what it may write are
   decisions
 - It must work with 9.7.0 unchanged, and it does: the orchestrator of 9.7.0 runs any role that `roles` names as a step,
@@ -91,41 +91,57 @@ by pass marks the human set, and is another unit.
   run of the sandbox brings back: a tracked file reaches the roles, and nothing but the command writes in
   `.orchestrator`. The roles of the kit find reviews by the record entries C3 to C5 describe, and none names a file of
   the judge. A role that lists the directory may still come upon one and read it. Recorded as a limitation
-- The judge's file opens with frontmatter of its own and no `kind`, since it is no review and holds no finding
+- The human keeps the roles and the process small, so the role file is as compact as it can be. R6 points to the rule
+  of the standards on instruction files rather than restating it, and the other requirements ask the file to carry
+  little:
+    * the judge's file holds no `harness`, `model`, `variant` or `kind`: its name gives the model, its directory the
+      variant, and it is no review. It holds no line on whether the round was saved, since a file whose every line is a
+      `DEMOTE` is one. A review without a blocking finding gets no file
+    * the judge judges only the last review, and does not catch up on reviews left unjudged. As a step after every
+      review, it leaves one unjudged only when it stopped before saving its file, and a resume reruns it on that review
+    * the file sets no limit on what the judge reads
 - The human chose where the judge runs: a step of the definition directly after the review-merger, or after the
   reviewer in a round without one, as the last step of each round of the repeat. Every round of every unit is then
   judged without the human starting anything, which both pass marks need, and the verdicts on the round that stopped
   a run are there when it stops. A step of a 9.7.0 run cannot be a perfect shadow, and these effects on the run are
   accepted with it:
-    * the repeat's `until` is judged on the judge's outcome and no longer on that of the step before it. R8 and R13
-      make the two equal, so the run goes on, ends or stops as before, as long as the judge copies the findings
-      faithfully
-    * a failure of the judge's harness, its time limit or an outcome not of the form stops the run, as for any step, and
-      a resume reruns the judge
+    * the repeat's `until` is judged on the judge's outcome and no longer on that of the step before it. R8 makes the
+      two equal, so the run goes on, ends or stops as before, as long as the judge copies the findings faithfully
+    * a failure of the judge's harness or its time limit stops the run, as for any step, and so does an outcome missing
+      or not of the form when the one ask again that 9.7.0 makes of a step with a known session fails as well. A
+      resume reruns the judge
     * a resume without `--rounds` of a run whose repeat ran out reruns the judge and not the review-merger or the
       reviewer, so a decision of the human recorded since that review is not taken into it. Resuming with `--rounds`
       starts the next round from the implementer, as `ORCHESTRATOR.md` gives, and is not affected
-    * each round takes one more step of Opus, of a few minutes, about $0.07 a call at list price in the experiment
+    * each round takes one more step of Opus, of a few minutes. In the experiment a call at list price was about $0.05
+      over all its cases and about $0.07 over the fresh ones, without tools, which a step has
   Rejected: running the judge by hand after each run, with `npx agentrite run`. It leaves every run exactly as it is,
   but a run the human does not follow with it goes unjudged, which biases the second pass mark towards the runs that
-  stopped. The role still works so, and R6 then judges all the rounds at once
-- R8 and R13 end in `failed` when the outcome to copy cannot be found, rather than in an empty list: empty `findings`
-  would let `until` hold and end the repeat with findings open, unseen, where a stop is seen and resumed
+  stopped
+- R8 ends in `failed` when the outcome to copy cannot be found, rather than in an empty list: empty `findings` would let
+  `until` hold and end the repeat with findings open, unseen, where a stop is seen and resumed
+- The prompt of 9.7.0 tells every step that `findings` is empty for a step that reviewed nothing, which R8 overrides in
+  the role file. A model that follows the prompt in spite of it lists none, and a run whose repeat holds
+  `"no-findings"` then ends as successful with a blocking finding open. The risk is greatest on a resume without
+  `--rounds` of a run whose repeat ran out, where the rerun judge has nothing left to judge. Recorded as a limitation,
+  with the advice to resume such a run with `--rounds`, which starts a new round from the implementer
 - R13 is in the unit, though none of the three projects has such a round, so that the case is not forgotten when the
   judge becomes a role that ships. A reviewer step whose review is merged is never followed by the judge: the
   review-merger must directly follow it, and the judge follows the review-merger
 - The model is Opus 5.5 on Claude Code at the effort `medium`, as in the experiment. A repeat of the experiment at the
-  effort `high` did no better, 8 and 8 of 17 edge cases demoted against 10 and 9, with the same sound findings and the
-  same cost, as the experiment's README records. The judge works from the spec and the review, as the experiment's
-  judge did. It runs no suite and tries no failure
+  effort `high` did no better, 8 and 8 of 17 edge cases demoted against 10 and 9, with the same sound findings, at a
+  higher cost: about $0.07 a call against $0.05 over all cases, and $0.08 against $0.07 over the fresh ones, as the
+  experiment's README and its saved results show
 - The pass marks the human accepted, for a later unit that may let the judge decide, are counted from the judge's
   files across the three projects, once 20 demotions have a ruling:
     * of the demotions the human ruled on, at most 1 in 10 is `overruled`
-    * at least 1 unit in 5 of those whose run the judge judged has a file with `Round saved: yes`
+    * at least 1 unit in 5 of those run with the judge as a step has a file whose every line is a `DEMOTE`
   A finding reported again keeps its label within a run (C9), so a label of a run counts once, by its last verdict
-- The human rules on a demotion by completing its `Ruling:` line, while the unit is fresh. The item of R9 names the
-  file in the end report of the run, whatever ended it, so it is found when a run stops. The spec as the reviewers saw
-  it is `git show <commit>:changes/<unit>/spec.md`, with the commit of the file's frontmatter
+- The human rules on a demotion by completing its `Ruling:` line, while the unit is fresh. The items of R9 name the
+  file in the end report of the run, whatever ended it, so it is found when a run stops. A judge that saved its file
+  and stopped before its outcome left no item, and the next step of the judge in the run names the file by the second
+  sentence of R9 until each of its demotions has a ruling. What the reviewers judged against is
+  `git show <commit>:changes/<unit>/spec.md`, or `record.md` for a task without one, with the commit of the file
 - The files are ignored and stay on the machine they were written on, in each project's `.reviews`. A unit run of the
   sandbox brings them back to the host. Recorded as a limitation, as the reviews themselves are
 - What installing takes, in each of the three projects, after the unit is built and without a release: the file copied
@@ -143,7 +159,7 @@ by pass marks the human set, and is another unit.
 - No change to the role files of the reviewer, the review-merger or the implementer, and none to the kit's code
 - No release, and no section of `CHANGELOG.md`
 - The installation in the three projects is not part of this unit's work or review. It follows the unit
-- No check of a finding against the code, and no fix of any finding
+- No fix of any finding
 
 ## Beyond the request
 
