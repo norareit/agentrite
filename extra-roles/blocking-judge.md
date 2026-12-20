@@ -10,15 +10,13 @@ parallelizable: false
 
 Read [process.md](../node_modules/agentrite/process.md) and the project's standards first.
 
-You are given the unit directory `changes/<number>-<kebab-name>/`. You say of each finding that blocks whether it
-should. Your verdicts are advice to the human and change nothing that blocks. You set no status, change no file that
-git tracks, commit nothing and write no entry in `record.md`, although an extra role writes one.
+You are given the unit directory `changes/<number>-<kebab-name>/`. You set no status, change no file that git tracks,
+commit nothing and write no entry in `record.md`.
 
 ## What you judge
 
-Judge the last review of the run, the review-merger's or that of a reviewer whose review is not merged, unless the
-`review` of a file of yours names it already. Its record entry names its commit, its file and, after
-`Blocking findings:`, the labels you judge. Judge no other finding.
+Judge the last review of the run, unless the `review` of a file of yours names it already: each finding that its record
+entry lists as blocking, and no other.
 
 Judge against `git show <commit>:changes/<unit>/spec.md`, or `record.md` at that commit for a task without `spec.md`,
 and not against a later text. Give each finding `KEEP` or `DEMOTE` with a reason of one sentence:
@@ -63,7 +61,8 @@ In a step of the orchestrator, your outcome is `done`, with `questions` and `dec
 of that of the step whose review is the last, each `id`, `blocking` and `summary` unchanged. Copy it also when you
 judged nothing: this wins over the prompt's sentence that `findings` is empty for a step that reviewed nothing.
 
-That outcome is the `<number>-review-merger.outcome.json` or `<number>-reviewer.outcome.json` with the highest number
-in your run's directory, the newest in `.orchestrator/<unit-directory>/`, or `.orchestrator/<unit-directory>--<name>/`
-on a variant. When your run holds neither, as after a resume that reruns you, look in the run that `resumes` of its
-`state.json` names, and so on back. When you find none, your outcome is `failed`.
+That step is the last of the role `review-merger` or `reviewer` in `steps` of the `state.json` of your run, the newest
+directory in `.orchestrator/<unit-directory>/`, or `.orchestrator/<unit-directory>--<name>/` on a variant. When `steps`
+lists none, as after a resume that reruns you, look in the run that `resumes` names, and so on back. Its outcome is
+`<number>-<role>.outcome.json` in the directory of the run that lists it. When you find no such step or file, your
+outcome is `failed`: take no other step's.

@@ -10,14 +10,13 @@ The role file is written from R2 to R9 and R13 of the spec. `prompts/reach-and-h
 in this repository, so the criteria are taken from R3, which gives them in meaning. These points of kit 9.7.0 shape the
 file:
 
-- The last review of the run is found by its entry in `record.md`, the review-merger's or that of a reviewer whose
-  review is not merged. The entry names the commit, the review's file and, in its `Blocking findings:` sentence, the
-  labels that are open and block
-- The outcome to copy is `<number>-<role>.outcome.json` in `.orchestrator/<unit-directory>/<run>/`, or
-  `.orchestrator/<unit-directory>--<name>/<run>/` on a variant, where the judge's own run is the newest directory. It is
-  the one with the highest number among those of the review-merger and the reviewer. A resume that reruns the judge has
-  a directory of its own without that file, so the judge then looks in the run that `resumes` of `state.json` names, and
-  so on back
+- The last review of the run is the one `process.md` defines, and its entry in `record.md` lists the labels that are
+  open and block
+- The outcome to copy is `<number>-<role>.outcome.json` of the step whose review is the last: the last step of the
+  review-merger or the reviewer in `steps` of `state.json` of the judge's own run, the newest directory in
+  `.orchestrator/<unit-directory>/`, or `.orchestrator/<unit-directory>--<name>/` on a variant. A resume that reruns the
+  judge lists no such step, so the judge then looks in the run that `resumes` of `state.json` names, and so on back. No
+  other step's outcome stands in for a missing one
 - The prompt of a step already gives the keys of the outcome, the **Needed from you** list and what `afterwards` is, and
   `process.md` the directory, `<instant>` and `<model>` of a file of `.reviews` and what the last review is. The role
   file repeats none of these (R6)
@@ -43,9 +42,9 @@ file:
   shadow that changes nothing, when to dispatch it and with what, and names no criterion. The text opens with the
   instruction to read `process.md`, linked as `../node_modules/agentrite/process.md` as in
   `extra-roles/security-reviewer.md`, and the project's standards (R1)
-- [x] State in it what the judge is given, the unit directory, when it runs, directly after the review-merger or after
-  the reviewer of a round without one, and that its verdicts are advice to the human that change nothing that blocks,
-  and that it sets no status (R2, R13)
+- [x] State in it what the judge is given, the unit directory, when it runs, and that it sets no status. When it runs
+  and that its verdicts are advice that changes nothing that blocks stand in the description, and are not said again
+  (R2, R6, R13)
 - [x] State which review it judges, the last review of the run, and only when the `review` of no file of its own names
   it, and that it gives each open blocking finding, and no other, `KEEP` or `DEMOTE` with a reason of one sentence (R2,
   R13)
@@ -58,13 +57,12 @@ file:
   alone, a verdict line for each finding, and the line `  Ruling:` under each `DEMOTE`, left for the human to complete
   with `upheld` or `overruled`. Say that the file is saved also for a review without a blocking finding, with the
   frontmatter alone, and holds nothing else (R5)
-- [x] State that the judge changes no file git tracks, commits nothing and writes no entry in `record.md`, against what
-  is asked of an extra role, and that nothing it writes but its own file and its final response names its files (R7)
+- [x] State that the judge changes no file git tracks, commits nothing and writes no entry in `record.md` (R6, R7)
 - [x] State its outcome in a step of the orchestrator: `done`, with `questions` and `declines` empty, and `findings`
   copied with `id`, `blocking` and `summary` unchanged from the outcome file that "Approach" describes, with how it is
-  found, the way back through `resumes` among it. Say that the copy holds also when the step judged nothing, that it
-  wins over the prompt's sentence that `findings` is empty for a step that reviewed nothing, and that the outcome is
-  `failed` when the file is not found (R8, R13)
+  found, through `steps` and the way back through `resumes` among it. Say that the copy holds also when the step judged
+  nothing, that it wins over the prompt's sentence that `findings` is empty for a step that reviewed nothing, and that
+  the outcome is `failed` when the file is not found (R8, R13)
 - [x] State the items of `afterwards`: one for a review the step judged that has a blocking finding, with the path of
   the file and the labels it would demote, or none, out of how many, and one for each earlier file of its own in the run
   that has an empty `Ruling:` line, with the path and the labels of those demotions. Say that outside the orchestrator
@@ -74,14 +72,14 @@ file:
   `node_modules/agentrite/scripts/agentrite-outcome.mjs` already says, and every one the judge can do without. Keep the
   form of its file and its writing no entry (R6)
 - [x] In C12 of `CONTRACTS.md`, add the prefix `judge` and the form of the judge's file, which is no review and has a
-  frontmatter of `commit` and `review` alone, the judge as its writer, the human as its one reader, its place in
-  `extra-roles/blocking-judge.md` under "Stated at", and the judge under "Binds". Limit to the files of reviews what the
-  entry says of the frontmatter of every file (R10)
+  frontmatter of `commit` and `review` alone, the judge as its writer, the human and the judge itself as its readers,
+  its place in `extra-roles/blocking-judge.md` under "Stated at", and the judge under "Binds". Limit to the files of
+  reviews what the entry says of the frontmatter of every file (R10)
 - [x] In C23, name the blocking judge as the one extra role that writes no entry, so that the reviewer does not read its
   file, under "Form", "Stated at", "Breaks" and "Binds" as each applies (R10)
 - [x] In C10, add that the blocking judge reads the outcome file of the step whose review it judges and copies its
-  `findings`, finding it on a resume through `resumes` of `state.json`, with where this is stated, what breaks, that the
-  judge ends `failed` or a repeat ends with a finding open, and the judge under "Binds" (R8, R10)
+  `findings`, finding it through `steps` and, on a resume, `resumes` of `state.json`, with where this is stated, what
+  breaks, that the judge ends `failed` or a repeat ends with a finding open, and the judge under "Binds" (R8, R10)
 - [x] In `CONTRIBUTING.md`, change the row of `extra-roles/` to name the security reviewer and the blocking judge as
   roles that are not in the package (R11)
 - [x] Bring the line numbers under "Stated at" of C10, C12 and C23 up to date where they moved (R10)

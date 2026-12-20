@@ -158,10 +158,10 @@ roles it binds, and which test guards it.
   `summary`, strings, and `blocking`, true or false, and a decline of `finding` and `reason`, strings
 * **Written by, relied on by**: written by every role that the orchestrator runs, told by the request that the
   orchestrator adds to its prompt. Read by the orchestrator, by `readOutcome`, and by `runs` for the outcome files. The
-  blocking judge reads the outcome file of the step whose review it judges and copies its `findings`, finding it on a
-  resume through `resumes` of `state.json`
-* **Stated at**: `scripts/agentrite-outcome.mjs` 31 to 76 for the writer, and 232, 246 and 377 for the readers. No role
-  file states the form: they are told it at run time. `extra-roles/blocking-judge.md` 62 to 69 and "What .orchestrator
+  blocking judge reads the outcome file of the step whose review it judges and copies its `findings`, finding the step
+  by `steps` of `state.json` and, on a resume, `resumes`
+* **Stated at**: `scripts/agentrite-outcome.mjs` 31 to 76 for the writer, and 247, 261 and 392 for the readers. No role
+  file states the form: they are told it at run time. `extra-roles/blocking-judge.md` 60 to 68 and "What .orchestrator
   holds" of `ORCHESTRATOR.md` for the blocking judge's copy
 * **Breaks**: a second block marked `json` stops the step, and a missing block, or a block not of the form, is asked
   for again once, with the fault in the second case, when the step finished and has a session.
@@ -209,7 +209,7 @@ roles it binds, and which test guards it.
   the rulings left empty
 * **Stated at**: `process.md` 152 to 172, `roles/reviewer.md` 111 to 113, `roles/review-merger.md` 56 to 61,
   `roles/spec-reviewer.md` 97 to 98, `extra-roles/security-reviewer.md` 209 to 215 and
-  `extra-roles/blocking-judge.md` 36 to 53 for the writers, and `roles/implementer.md` 77 to 78, `roles/reviewer.md` 128
+  `extra-roles/blocking-judge.md` 34 to 51 for the writers, and `roles/implementer.md` 77 to 78, `roles/reviewer.md` 128
   to 131, `roles/review-merger.md` 14 to 22 and `AGENTS.md` for
   the readers, and `spec-review-stats.mjs` 365 to 371 for `reviewOf`, `container/unit-clone.sh` 189 for
   `own_directory_of_branch` and `scripts/agentrite-orchestrate.mjs` 757 for `ownDirectoryName` in the code
@@ -357,7 +357,7 @@ roles it binds, and which test guards it.
 * **Written by, relied on by**: written by the project's extra role, with `npx agentrite log`. Read by the reviewer,
   which reads the file of each extra role that has such an entry and judges the work against it
 * **Stated at**: `SETUP.md` 809 to 812, `roles/reviewer.md` 24 to 27 and, for the blocking judge,
-  `extra-roles/blocking-judge.md` 14 to 15. No code reads it, so no side of code is stated
+  `extra-roles/blocking-judge.md` 13 to 14. No code reads it, so no side of code is stated
 * **Breaks**: an extra role with no entry is taken to have done no work on the unit, and its file is not read. A
   blocking judge that writes an entry has its criteria read by the reviewer, which may then judge by them
 * **Binds**: every extra role, the blocking judge in writing none, and the reviewer

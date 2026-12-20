@@ -194,7 +194,7 @@ test('the package leaves extra-roles out', () => {
 });
 
 // Unit 0153, R1
-test('the package ships roles/spec-reviewer.md, and extra-roles holds the security reviewer and the blocking judge', () => {
+test('spec-reviewer.md ships in roles/, and extra-roles holds the security reviewer and the blocking judge', () => {
   assert.ok(existsSync(join(root, 'roles/spec-reviewer.md')));
   assert.ok(packageJson.files.includes('roles'));
   assert.deepEqual(readdirSync(join(root, 'extra-roles')), ['blocking-judge.md', 'security-reviewer.md']);
