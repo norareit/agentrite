@@ -80,5 +80,11 @@ timestamp: 2026-12-20T17:24:21Z
   `.reviews/0203-a-shadow-judge-of-blocking-findings/review-2026-12-20T181916Z-openai-gpt-6.3-astra.md`. Checked the
   criteria against R3, not the external experiment prompt. Did not verify live model behavior, installation in the three
   projects or past runs of `wrap`.
+- 2026-12-20T18:20:35Z [Claude Code, anthropic/claude-sonnet-5-5] as the review-merger, merged the reviews of the unit
+  at `0655c709` into one. Returned `S1`, `S2`, `S3`, `P1`, `P2`, `P3` and `C1`. Blocking findings: `S1`, `S2`, `S3`,
+  `C1`. The merged review is
+  `.reviews/0203-a-shadow-judge-of-blocking-findings/merged-2026-12-20T182035Z-anthropic-claude-sonnet-5-5.md`, of the
+  source reviews `review-2026-12-20T181913Z-openai-gpt-6.2-sol.md` and
+  `review-2026-12-20T181916Z-openai-gpt-6.3-astra.md`. Left out none
 
 ## Amendments
