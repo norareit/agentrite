@@ -24,5 +24,10 @@ timestamp: 2026-12-20T17:24:21Z
   `medium`, as a repeat of the experiment at `high` did no better. Renamed the frontmatter key of the judge's file from
   `merged` to `review`, since it may name a review that is not merged. Left BTR1, BTR2 and BTR4 out. The spec grew from
   2297 to 2442 words, within the growth rule. The status stays `draft`
+- 2026-12-20T17:55:58Z [OpenCode, openai/gpt-6.3-astra] as the spec-reviewer, reviewed `spec.md` and `record.md` in full
+  at `6abdcd4df056f8e912a73698ee613bf64cf6d690`. Findings F1, F2, F3, F4 and F5 are in
+  `.reviews/0203-a-shadow-judge-of-blocking-findings/spec-review-2026-12-20T175521Z-openai-gpt-6.3-astra.md`. Checked
+  scope from the recorded request and decisions only. Used simulated steps on 9.7.0 and could not check how a live judge
+  would resolve the instructions or how long it would take
 
 ## Amendments
