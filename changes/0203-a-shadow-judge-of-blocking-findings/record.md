@@ -42,5 +42,10 @@ timestamp: 2026-12-20T17:24:21Z
   finding, and only the last review judged, which replaces the catching up of the old R6 and R2 to R13 on merged
   reviews. No limit on what the judge reads. The spec grew from 2442 to 2770 words, 21% over the first version, within
   the growth rule. The status stays `draft`
+- 2026-12-20T18:07:46Z [OpenCode, openai/gpt-6.3-astra] as the spec-reviewer, reviewed `spec.md` and `record.md` at
+  `8b9187f0c351fa2f6a61ac4c1e89c2f118bbed5c` as a delta review from `6abdcd4df056f8e912a73698ee613bf64cf6d690`. Findings
+  F6 and F7 and the verification of F1 to F5 are in
+  `.reviews/0203-a-shadow-judge-of-blocking-findings/spec-review-2026-12-20T180713Z-openai-gpt-6.3-astra.md`. Checked
+  scope from the recorded decisions only. Could not verify live model behavior
 
 ## Amendments
