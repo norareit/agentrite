@@ -1,0 +1,151 @@
+# A shadow judge of blocking findings
+
+## Context
+
+Review rounds keep running out on blocking findings about failures that nobody using the unit would meet. Rewording the
+role files of the reviewer and the implementer has not stopped it reliably: units 0192, 0194 and 0201, and the cases
+their records hold, are the recent attempts and accounts.
+
+An experiment in `agentrite-evals`, `experiments/judge-blocking-findings/`, asked a separate model, which neither wrote
+nor fixes a finding, to say of each finding whether it stays blocking or could be demoted. The prompt that did best,
+`prompts/reach-and-harm.txt`, demotes only a failure that supported use does not bring about and whose harm is minor and
+recoverable, keeps a broken rule of the standards, the process or the plan, and keeps when in doubt. With Opus 5.5 it
+demoted 10 and 9 of 17 edge cases and 1 and 0 of 22 sound findings, in two runs. Fable did better and costs too much,
+and Astra did clearly worse. The evidence has limits: the judge saw only the spec and the findings, read no code, was
+not part of a merge, and the prompt was written after seeing the cases, so its figures are optimistic.
+
+This unit makes that judge a role that runs as a shadow: it says what it would demote and changes nothing that blocks
+and nothing a run does. The human installs it in three projects without a release, notices when a run stops, and
+checks whether the shadow would have kept the run from stopping. Whether the judge may later decide anything is judged
+by pass marks the human set, and is another unit.
+
+## Requirements
+
+- R1: The kit holds the role file `extra-roles/blocking-judge.md`. It opens with the front matter of a role file, then
+  with the instruction to read `process.md` and the project's standards, as "Replacing a role or the standards" of
+  `SETUP.md` gives. Its description, which a harness shows to the other agents of a project, names none of its criteria
+- R2: The file says that the judge judges each open blocking finding of each merged review of the unit's run, as
+  `KEEP` or `DEMOTE` with a reason of one sentence, and judges no other finding
+- R3: The file gives the criteria of `prompts/reach-and-harm.txt` in meaning:
+    * `DEMOTE` asks both that the failure needs conditions nobody using the unit in the usage the spec supports would
+      bring about, a broadly worded requirement being read under that usage, and that its harm is minor: noticed and
+      easy to recover from had it happened
+    * An input a tool accepts is not by itself evidence that someone would supply it, and a failure shown possible is
+      not shown to be met
+    * A failure that loses or silently changes data, leaves something blocked or weakens a security claim is not minor,
+      however unlikely, and is kept
+    * Anything else is kept: a failure supported use can meet, and a broken rule of the project's standards, of
+      `process.md` or of the plan. In real doubt, the finding is kept
+- R4: The judge judges a merged review against `spec.md` as it stood at the commit that review names, and not as it
+  stands later
+- R5: For each merged review it judges, the judge saves one file in the run's own directory of `.reviews`, as
+  `process.md` gives it for the branch, named `judge-<instant>-<model>.md` by the rules `process.md` gives for the name
+  of a review file. It holds:
+    * frontmatter of `harness`, `model`, `variant`, `commit`, the commit the merged review names, and `merged`, the name
+      of the merged review's file
+    * for each open blocking finding, a line `- <label>: KEEP. <reason>` or `- <label>: DEMOTE. <reason>`, and under
+      each `DEMOTE` the line `  Ruling:`, left for the human to complete with `upheld` or `overruled`
+    * the line `Round saved: yes` when every blocking finding of the review is demoted, and `Round saved: no` otherwise
+      or when it has none
+- R6: Each time it works, the judge judges every merged review of the run that no file of its own names in `merged`,
+  so that a later round, or a run by hand, judges the rounds left unjudged
+- R7: The judge changes no file that git tracks, commits nothing and writes no entry in `record.md`. No role of the kit
+  is pointed to its files: neither `record.md` nor a review names them
+- R8: In a step of the orchestrator, the judge's outcome is `done`, with `questions` and `declines` empty, and its
+  `findings` are those of the outcome of the last review-merger step of the run, a run it resumes counted in, with each
+  `id`, `blocking` and `summary` unchanged. When it cannot find that outcome, its outcome is `failed`
+- R9: In a step of the orchestrator, `afterwards` holds one item for each merged review the step judged that has a
+  blocking finding: the round, the labels it would demote out of how many blocking findings, its `Round saved` line and
+  the path of its file. Outside the orchestrator, its final response gives the same
+- R10: CONTRACTS.md holds the forms the judge writes and relies on, as its rules on contracts ask: the judge's file
+  among the files of `.reviews` (C12), the judge as the one extra role that writes no entry (C23), and the judge's
+  reliance on the outcome of the review-merger step
+- R11: The row of `extra-roles/` in "What the repository holds besides the package" of `CONTRIBUTING.md` names the
+  judge beside the security reviewer, as a role not in the package
+- R12: Nothing else of the kit changes: no code, no command, no other role file, no template, and not `process.md`,
+  `standards.md`, `SETUP.md` or `ORCHESTRATOR.md`
+
+## Decisions
+
+- The usage this unit supports: the human, on one machine, running units of `agentrite-epic`, `agentrite-variants` and
+  `marvintpa` on kit 9.7.0 as installed, with the orchestrator, in the sandbox or on the host, on a unit's branch or a
+  variant's, by definitions whose rounds end with a step of the review-merger, as all three do. The judge defends
+  against nothing and claims no safety: what it writes is advice to the human that changes no outcome
+- The unit is a feature, since where the verdicts go, how the judge runs beside a run and what it may write are
+  decisions
+- It must work with 9.7.0 unchanged, and it does: the orchestrator of 9.7.0 runs any role that `roles` names as a step,
+  and `npx agentrite run` starts one by hand. No change to the kit's code is needed
+- The file lives in `extra-roles/`, which is not in the package, and not in `roles/`. A shadow whose worth is unproven
+  is not shipped to every project, the three projects copy it in any case since nothing is released, and the package,
+  `README.md` and `SETUP.md` stay as they are. A later unit that lets the judge decide moves it into the package
+- The judge writes no entry in `record.md`, against what "Adding a role" of `SETUP.md` and C23 ask of an extra role.
+  The implementer reads `record.md` in full, and the reviewer reads the file of every extra role with an entry and
+  judges the work against it: it would read the judge's criteria and might grade by them, which changes what blocks.
+  Without an entry, neither reads anything of the judge
+- Its verdicts go in the run's own directory of `.reviews`, because it is the only place an agent may write that a unit
+  run of the sandbox brings back: a tracked file reaches the roles, and nothing but the command writes in
+  `.orchestrator`. The roles of the kit find reviews by the record entries C3 to C5 describe, and none names a file of
+  the judge. A role that lists the directory may still come upon one and read it. Recorded as a limitation
+- The judge's file opens with frontmatter of its own and no `kind`, since it is no review and holds no finding
+- Where the judge runs is a choice of installation, and the role works both ways. The installation recommended is a
+  step in the definition, after the review-merger, as the last step of each round of the repeat: every round of every
+  unit is then judged without the human starting anything, which both pass marks need, and the verdicts on the round
+  that stopped a run are there when it stops. A step of a 9.7.0 run cannot be a perfect shadow, and these effects on
+  the run are accepted with it:
+    * the repeat's `until` is judged on the judge's outcome and no longer on the review-merger's. R8 makes the two
+      equal, so the run goes on, ends or stops as before, as long as the judge copies the findings faithfully
+    * a failure of the judge's harness, its time limit or an outcome not of the form stops the run, as for any step, and
+      a resume reruns the judge
+    * a resume without `--rounds` of a run whose repeat ran out reruns the judge and not the review-merger, so a
+      decision of the human recorded since the merge is not merged by it. Resuming with `--rounds` starts the next round
+      from the implementer, as `ORCHESTRATOR.md` gives, and is not affected
+    * each round takes one more step of Opus, of a few minutes, about $0.07 a call at list price in the experiment
+  The alternative is to run the judge by hand after each run, with
+  `npx agentrite run blocking-judge claude <unit> --model claude-opus-5-5 --effort medium --headless` on the unit's
+  branch. It leaves every run exactly as it is, and R6 judges all the rounds at once, but a run the human does not
+  follow with it goes unjudged, which biases the second pass mark towards the runs that stopped
+- R8 ends in `failed` when the review-merger's outcome cannot be found, rather than in an empty list: empty `findings`
+  would let `until` hold and end the repeat with findings open, unseen, where a stop is seen and resumed
+- The model is Opus 5.5 on Claude Code at the effort `medium`, as in the experiment. The judge works from the spec and
+  the merged review, as the experiment's judge did. It runs no suite and tries no failure
+- The pass marks the human accepted, for a later unit that may let the judge decide, are counted from the judge's
+  files across the three projects, once 20 demotions have a ruling:
+    * of the demotions the human ruled on, at most 1 in 10 is `overruled`
+    * at least 1 unit in 5 of those whose run the judge judged has a file with `Round saved: yes`
+  A finding reported again keeps its label within a run (C9), so a label of a run counts once, by its last verdict
+- The human rules on a demotion by completing its `Ruling:` line, while the unit is fresh. The item of R9 names the
+  file in the end report of the run, whatever ended it, so it is found when a run stops. The spec as the reviewers saw
+  it is `git show <commit>:changes/<unit>/spec.md`, with the commit of the file's frontmatter
+- The files are ignored and stay on the machine they were written on, in each project's `.reviews`. A unit run of the
+  sandbox brings them back to the host. Recorded as a limitation, as the reviews themselves are
+- What installing takes, in each of the three projects, after the unit is built and without a release: the file copied
+  to `roles/blocking-judge.md` and committed, its link to `process.md` changed to one that works from there,
+  `"blocking-judge": "roles/blocking-judge.md"` added to `roles` of `agentrite.json`, `npx agentrite refresh` run, and,
+  for the installation recommended, the step
+  `{ "role": "blocking-judge", "harness": "claude", "model": "claude-opus-5-5", "effort": "medium" }` added after the
+  review-merger in the repeat of the project's definition. A copy does not follow later changes of the kit's file until
+  the file ships
+
+## Non-goals
+
+- No role that decides: nothing is demoted for real, and what blocks, what `complete` reads and what a run does stay as
+  they are
+- No change to the role files of the reviewer, the review-merger or the implementer, and none to the kit's code
+- No release, and no section of `CHANGELOG.md`
+- The installation in the three projects is not part of this unit's work or review. It follows the unit
+- No judging of a round that ends in a single review without a review-merger, as the kit's default definition does
+- No check of a finding against the code, and no fix of any finding
+
+## Beyond the request
+
+1. A script that counts the pass marks from the judge's files of the given projects. It costs a script and its tests,
+   in this repository or in `agentrite-evals`. Without it the human counts them with a few searches, which the fixed
+   lines of R5 allow
+2. The judge installed in this repository too, in `orchestrator.project.json`. It costs an extra step a round here.
+   Without it the kit's own units add no cases, and the 20 demotions take longer to reach
+3. Rounds that end in a single review judged too, so that a project on the kit's default definition can run the
+   judge. It costs a second source for R8 and its wording. Without it such a project cannot use the judge, and none of
+   the three is one
+4. Each ruled round turned into a case of the experiment in `agentrite-evals`, its spec, findings and key. It costs a
+   step for the human or an agent per round. Without it the shadow's evidence stays out of the experiment, which then
+   tests the prompt on the cases it was written against
