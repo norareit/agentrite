@@ -59,5 +59,9 @@ timestamp: 2026-12-20T17:24:21Z
   findings. The review and the verification of F6 and F7 are in
   `.reviews/0203-a-shadow-judge-of-blocking-findings/spec-review-2026-12-20T180932Z-openai-gpt-6.3-astra.md`
 - 2026-12-20T18:10:31Z [human] approved the spec. The status is `approved`
+- 2026-12-20T18:12:46Z [Claude Code, anthropic/claude-opus-5-5] as the planner, wrote `plan.md`, with every requirement
+  traced to a task. Read R12 as leaving room for the two tests that list the files of `extra-roles/`, since the new file
+  fails them otherwise. The experiment's prompt is not in this repository, so the plan takes the criteria from R3. The
+  status stays `approved`
 
 ## Amendments
