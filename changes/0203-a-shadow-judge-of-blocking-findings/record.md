@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: approved
+status: in-progress
 timestamp: 2026-12-20T17:24:21Z
 ---
 
@@ -63,5 +63,7 @@ timestamp: 2026-12-20T17:24:21Z
   traced to a task. Read R12 as leaving room for the two tests that list the files of `extra-roles/`, since the new file
   fails them otherwise. The experiment's prompt is not in this repository, so the plan takes the criteria from R3. The
   status stays `approved`
+- 2026-12-20T18:13:14Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, began the work. The status is
+  `in-progress`
 
 ## Amendments
