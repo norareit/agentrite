@@ -86,5 +86,17 @@ timestamp: 2026-12-20T17:24:21Z
   `.reviews/0203-a-shadow-judge-of-blocking-findings/merged-2026-12-20T182035Z-anthropic-claude-sonnet-5-5.md`, of the
   source reviews `review-2026-12-20T181913Z-openai-gpt-6.2-sol.md` and
   `review-2026-12-20T181916Z-openai-gpt-6.3-astra.md`. Left out none
+- 2026-12-20T18:22:20Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, accepted by the definition of the
+  orchestrator the findings `S1`, `S2`, `S3`, `P1`, `P2`, `P3` and `C1` of the review of `0655c709`, and applied them in
+  `e8b449a2`. `S1` and `S3`: the role file no longer restates the form of a review entry, the description or the rule on
+  entries of extra roles. `S2`: the judge finds the reviewed step through `steps` of `state.json` and ends `failed`
+  without its outcome file. `P1` and `P2`: the C12 task of `plan.md` names both readers, and C10 cites the lines of the
+  readers. `P3`: took the restriction on naming files out of the task, since writing no entry and no tracked file is
+  what R7 asks. `C1`: shortened the test title. The plan follows the changes
+- 2026-12-20T18:22:20Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, regression run of `C1`: none, no
+  test checks the line limit
+- 2026-12-20T18:22:20Z [Claude Code, anthropic/claude-sonnet-5-5] as the implementer, on `e8b449a2`, `npm test` passed
+  3530 tests with 41 skipped and none failed, and `npm run check-changes` passed. `S1`, `S2` and `S3` change the role
+  file alone and have no test. The new lookup of `S2` was not run on a live model
 
 ## Amendments
