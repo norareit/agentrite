@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: in-progress
+status: implemented
 timestamp: 2026-12-20T17:24:21Z
 ---
 
@@ -113,5 +113,6 @@ timestamp: 2026-12-20T17:24:21Z
   `.reviews/0203-a-shadow-judge-of-blocking-findings/merged-2026-12-20T182431Z-anthropic-claude-sonnet-5-5.md`, of the
   source reviews `review-2026-12-20T182342Z-openai-gpt-6.3-astra.md` and
   `review-2026-12-20T182357Z-openai-gpt-6.2-sol.md`. Left out none
+- 2026-12-20T18:32:59Z [human] set the unit to implemented, on the review at `2f336eac`. The status is `implemented`
 
 ## Amendments
