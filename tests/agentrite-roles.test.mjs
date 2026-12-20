@@ -466,7 +466,7 @@ test('isWrapperBody is false for another opening, another closing, another body 
 // R10 of unit 0127: every role file of the kit and of extra-roles says whether it is parallelizable.
 test('each role file of the kit and of extra-roles holds parallelizable, true for the reviewer alone', () => {
   const files = [...KIT_ROLE_NAMES.map((name) => `roles/${name}.md`), 'roles/review-merger.md'];
-  files.push('extra-roles/security-reviewer.md');
+  files.push('extra-roles/security-reviewer.md', 'extra-roles/blocking-judge.md');
   for (const file of files) {
     const text = readFileSync(new URL(`../${file}`, import.meta.url), 'utf-8');
     const result = parseRoleFrontMatter(text);
