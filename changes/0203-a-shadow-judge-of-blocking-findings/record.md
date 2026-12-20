@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: draft
+status: approved
 timestamp: 2026-12-20T17:24:21Z
 ---
 
@@ -58,5 +58,6 @@ timestamp: 2026-12-20T17:24:21Z
   `0091536f47f8187d1ff7adf82f40838f75e90098` as a delta review from `8b9187f0c351fa2f6a61ac4c1e89c2f118bbed5c`. No
   findings. The review and the verification of F6 and F7 are in
   `.reviews/0203-a-shadow-judge-of-blocking-findings/spec-review-2026-12-20T180932Z-openai-gpt-6.3-astra.md`
+- 2026-12-20T18:10:31Z [human] approved the spec. The status is `approved`
 
 ## Amendments
