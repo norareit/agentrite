@@ -41,13 +41,13 @@ by pass marks the human set, and is another unit.
 - R5: For each merged review it judges, the judge saves one file in the run's own directory of `.reviews`, as
   `process.md` gives it for the branch, named `judge-<instant>-<model>.md` by the rules `process.md` gives for the name
   of a review file. It holds:
-    * frontmatter of `harness`, `model`, `variant`, `commit`, the commit the merged review names, and `merged`, the name
+    * frontmatter of `harness`, `model`, `variant`, `commit`, the commit the merged review names, and `review`, the name
       of the merged review's file
     * for each open blocking finding, a line `- <label>: KEEP. <reason>` or `- <label>: DEMOTE. <reason>`, and under
       each `DEMOTE` the line `  Ruling:`, left for the human to complete with `upheld` or `overruled`
     * the line `Round saved: yes` when every blocking finding of the review is demoted, and `Round saved: no` otherwise
       or when it has none
-- R6: Each time it works, the judge judges every merged review of the run that no file of its own names in `merged`,
+- R6: Each time it works, the judge judges every merged review of the run that no file of its own names in `review`,
   so that a later round, or a run by hand, judges the rounds left unjudged
 - R7: The judge changes no file that git tracks, commits nothing and writes no entry in `record.md`. No role of the kit
   is pointed to its files: neither `record.md` nor a review names them
@@ -59,17 +59,22 @@ by pass marks the human set, and is another unit.
   the path of its file. Outside the orchestrator, its final response gives the same
 - R10: CONTRACTS.md holds the forms the judge writes and relies on, as its rules on contracts ask: the judge's file
   among the files of `.reviews` (C12), the judge as the one extra role that writes no entry (C23), and the judge's
-  reliance on the outcome of the review-merger step
+  reliance on the outcome of the review-merger step, and of the reviewer step under R13
 - R11: The row of `extra-roles/` in "What the repository holds besides the package" of `CONTRIBUTING.md` names the
   judge beside the security reviewer, as a role not in the package
 - R12: Nothing else of the kit changes: no code, no command, no other role file, no template, and not `process.md`,
   `standards.md`, `SETUP.md` or `ORCHESTRATOR.md`
+- R13: A round that ends in a single review, with no review-merger, is judged as a round that ends in a merged review
+  is: R2 to R9 hold for the review of its reviewer, the one that is not a source review, and in a step of the
+  orchestrator the `findings` that R8 copies are those of the outcome of the last reviewer step of the run, a run it
+  resumes counted in (was BTR3)
 
 ## Decisions
 
 - The usage this unit supports: the human, on one machine, running units of `agentrite-epic`, `agentrite-variants` and
   `marvintpa` on kit 9.7.0 as installed, with the orchestrator, in the sandbox or on the host, on a unit's branch or a
-  variant's, by definitions whose rounds end with a step of the review-merger, as all three do. The judge defends
+  variant's, by definitions whose rounds end with a step of the review-merger, as all three do, or with a single
+  reviewer step whose review is not merged, as the kit's default definition does. The judge defends
   against nothing and claims no safety: what it writes is advice to the human that changes no outcome
 - The unit is a feature, since where the verdicts go, how the judge runs beside a run and what it may write are
   decisions
@@ -87,27 +92,32 @@ by pass marks the human set, and is another unit.
   `.orchestrator`. The roles of the kit find reviews by the record entries C3 to C5 describe, and none names a file of
   the judge. A role that lists the directory may still come upon one and read it. Recorded as a limitation
 - The judge's file opens with frontmatter of its own and no `kind`, since it is no review and holds no finding
-- Where the judge runs is a choice of installation, and the role works both ways. The installation recommended is a
-  step in the definition, after the review-merger, as the last step of each round of the repeat: every round of every
-  unit is then judged without the human starting anything, which both pass marks need, and the verdicts on the round
-  that stopped a run are there when it stops. A step of a 9.7.0 run cannot be a perfect shadow, and these effects on
-  the run are accepted with it:
-    * the repeat's `until` is judged on the judge's outcome and no longer on the review-merger's. R8 makes the two
-      equal, so the run goes on, ends or stops as before, as long as the judge copies the findings faithfully
+- The human chose where the judge runs: a step of the definition directly after the review-merger, or after the
+  reviewer in a round without one, as the last step of each round of the repeat. Every round of every unit is then
+  judged without the human starting anything, which both pass marks need, and the verdicts on the round that stopped
+  a run are there when it stops. A step of a 9.7.0 run cannot be a perfect shadow, and these effects on the run are
+  accepted with it:
+    * the repeat's `until` is judged on the judge's outcome and no longer on that of the step before it. R8 and R13
+      make the two equal, so the run goes on, ends or stops as before, as long as the judge copies the findings
+      faithfully
     * a failure of the judge's harness, its time limit or an outcome not of the form stops the run, as for any step, and
       a resume reruns the judge
-    * a resume without `--rounds` of a run whose repeat ran out reruns the judge and not the review-merger, so a
-      decision of the human recorded since the merge is not merged by it. Resuming with `--rounds` starts the next round
-      from the implementer, as `ORCHESTRATOR.md` gives, and is not affected
+    * a resume without `--rounds` of a run whose repeat ran out reruns the judge and not the review-merger or the
+      reviewer, so a decision of the human recorded since that review is not taken into it. Resuming with `--rounds`
+      starts the next round from the implementer, as `ORCHESTRATOR.md` gives, and is not affected
     * each round takes one more step of Opus, of a few minutes, about $0.07 a call at list price in the experiment
-  The alternative is to run the judge by hand after each run, with
-  `npx agentrite run blocking-judge claude <unit> --model claude-opus-5-5 --effort medium --headless` on the unit's
-  branch. It leaves every run exactly as it is, and R6 judges all the rounds at once, but a run the human does not
-  follow with it goes unjudged, which biases the second pass mark towards the runs that stopped
-- R8 ends in `failed` when the review-merger's outcome cannot be found, rather than in an empty list: empty `findings`
+  Rejected: running the judge by hand after each run, with `npx agentrite run`. It leaves every run exactly as it is,
+  but a run the human does not follow with it goes unjudged, which biases the second pass mark towards the runs that
+  stopped. The role still works so, and R6 then judges all the rounds at once
+- R8 and R13 end in `failed` when the outcome to copy cannot be found, rather than in an empty list: empty `findings`
   would let `until` hold and end the repeat with findings open, unseen, where a stop is seen and resumed
-- The model is Opus 5.5 on Claude Code at the effort `medium`, as in the experiment. The judge works from the spec and
-  the merged review, as the experiment's judge did. It runs no suite and tries no failure
+- R13 is in the unit, though none of the three projects has such a round, so that the case is not forgotten when the
+  judge becomes a role that ships. A reviewer step whose review is merged is never followed by the judge: the
+  review-merger must directly follow it, and the judge follows the review-merger
+- The model is Opus 5.5 on Claude Code at the effort `medium`, as in the experiment. A repeat of the experiment at the
+  effort `high` did no better, 8 and 8 of 17 edge cases demoted against 10 and 9, with the same sound findings and the
+  same cost, as the experiment's README records. The judge works from the spec and the review, as the experiment's
+  judge did. It runs no suite and tries no failure
 - The pass marks the human accepted, for a later unit that may let the judge decide, are counted from the judge's
   files across the three projects, once 20 demotions have a ruling:
     * of the demotions the human ruled on, at most 1 in 10 is `overruled`
@@ -120,11 +130,11 @@ by pass marks the human set, and is another unit.
   sandbox brings them back to the host. Recorded as a limitation, as the reviews themselves are
 - What installing takes, in each of the three projects, after the unit is built and without a release: the file copied
   to `roles/blocking-judge.md` and committed, its link to `process.md` changed to one that works from there,
-  `"blocking-judge": "roles/blocking-judge.md"` added to `roles` of `agentrite.json`, `npx agentrite refresh` run, and,
-  for the installation recommended, the step
-  `{ "role": "blocking-judge", "harness": "claude", "model": "claude-opus-5-5", "effort": "medium" }` added after the
-  review-merger in the repeat of the project's definition. A copy does not follow later changes of the kit's file until
-  the file ships
+  `"blocking-judge": "roles/blocking-judge.md"` added to `roles` of `agentrite.json`, `npx agentrite refresh` run, and
+  the step `{ "role": "blocking-judge", "harness": "claude", "model": "claude-opus-5-5", "effort": "medium" }` added
+  directly after the review-merger in the repeat of the project's definition, or after the reviewer of a round without
+  one. All three definitions end their rounds with the review-merger today. A copy does not follow later changes of the
+  kit's file until the file ships
 
 ## Non-goals
 
@@ -133,7 +143,6 @@ by pass marks the human set, and is another unit.
 - No change to the role files of the reviewer, the review-merger or the implementer, and none to the kit's code
 - No release, and no section of `CHANGELOG.md`
 - The installation in the three projects is not part of this unit's work or review. It follows the unit
-- No judging of a round that ends in a single review without a review-merger, as the kit's default definition does
 - No check of a finding against the code, and no fix of any finding
 
 ## Beyond the request
@@ -143,9 +152,7 @@ by pass marks the human set, and is another unit.
    lines of R5 allow
 2. The judge installed in this repository too, in `orchestrator.project.json`. It costs an extra step a round here.
    Without it the kit's own units add no cases, and the 20 demotions take longer to reach
-3. Rounds that end in a single review judged too, so that a project on the kit's default definition can run the
-   judge. It costs a second source for R8 and its wording. Without it such a project cannot use the judge, and none of
-   the three is one
+3. BTR3: taken, now R13
 4. Each ruled round turned into a case of the experiment in `agentrite-evals`, its spec, findings and key. It costs a
    step for the human or an agent per round. Without it the shadow's evidence stays out of the experiment, which then
    tests the prompt on the cases it was written against
