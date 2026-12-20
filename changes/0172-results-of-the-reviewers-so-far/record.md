@@ -208,5 +208,15 @@ reviewers would rank the same under both specifiers.
   specified agentrite 0192, which had no blocking finding. Sol is ahead in both the units Opus specified, 10 to 9 of 13,
   and those Fable specified, 6 to 4 of 7. Astra's work as the implementer of 0192 and Haiku's in kurk-club 0007 came
   after the last merged review or cost nothing
+- 2026-12-20T18:43:10Z [Claude Code, anthropic/claude-sonnet-5-5] logged set I again, Sol and Astra on OpenCode: 20
+  units and 56 rounds, the 8 units of the entry of 2026-12-18 among them, with agentrite 0199, 0200 and 0203,
+  agentrite-variants 0007 to 0010 and marvintpa 0002 and 0004 to 0007 added. Of 76 accepted blocking findings Sol found
+  46 (61%), 15 of them alone, for $15.88, $0.35 per blocking finding; Astra 61 (80%), 30 alone, for $68.56, $1.12; 31
+  were found by both. Of 126 findings raised, 6 were declined or left as a note. The order of that entry is reversed:
+  Astra is now first under every weight and in 98% of the resamples, with the 90% interval of its share from 71% to 87%
+  and of the share of Sol from 52% to 70%. A test that failed before the fix proves 38 of the 76: Sol 23 of 46, Astra 29
+  of 61. The costs are list prices of the rounds, without $2.77 of reviews outside them. The conditions of the added
+  units, by their recorded usage: Fable 5.2 specified them but for agentrite 0203, which Opus 5.5 specified, Opus 5.5
+  planned, Sonnet 5.5 implemented and merged the reviews
 
 ## Amendments
