@@ -47,5 +47,12 @@ timestamp: 2026-12-20T17:24:21Z
   F6 and F7 and the verification of F1 to F5 are in
   `.reviews/0203-a-shadow-judge-of-blocking-findings/spec-review-2026-12-20T180713Z-openai-gpt-6.3-astra.md`. Checked
   scope from the recorded decisions only. Could not verify live model behavior
+- 2026-12-20T18:08:51Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, revised `spec.md` on the delta spec
+  review at `8b9187f0`, findings that needed no decision of the human. F6: R5 has the judge save a file for every review
+  it judges, one without a blocking finding too, and a saved round is now a file with at least one verdict line, each a
+  `DEMOTE`, so that an empty file counts in the denominator of the second pass mark and not as saved. F7: R6 bans
+  restating only what the files of kit 9.7.0 say, so that the role file keeps the form of the judge's file and its
+  writing no entry, which the three projects' installed `CONTRACTS.md` lacks. The spec grew to 2834 words, 23% over the
+  first version, within the growth rule. The status stays `draft`
 
 ## Amendments

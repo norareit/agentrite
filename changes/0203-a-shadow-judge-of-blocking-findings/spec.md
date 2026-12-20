@@ -39,14 +39,16 @@ by pass marks the human set, and is another unit.
       `process.md` or of the plan. In real doubt, the finding is kept
 - R4: The judge judges a review against `spec.md` as it stood at the commit that review names, and not as it stands
   later. A task without `spec.md` is judged against its `record.md` as it stood at that commit, as the reviewers saw it
-- R5: For a review it judges that has a blocking finding, the judge saves one file in the run's own directory of
+- R5: For each review it judges, also one without a blocking finding, the judge saves one file in the run's own
+  directory of
   `.reviews`, as `process.md` gives it for the branch, named `judge-<instant>-<model>.md` by the rules `process.md`
   gives for the name of a review file. It holds nothing but:
     * frontmatter of `commit`, the commit the review names, and `review`, the name of the review's file
     * for each open blocking finding, a line `- <label>: KEEP. <reason>` or `- <label>: DEMOTE. <reason>`, and under
       each `DEMOTE` the line `  Ruling:`, left for the human to complete with `upheld` or `overruled`
 - R6: The role file meets the rule of the standards on instruction files, and holds nothing the judge can do without,
-  nor anything that `process.md`, the standards, `CONTRACTS.md` or the prompt the command adds to a step already says
+  nor anything that `process.md`, the standards, `CONTRACTS.md` or the prompt the command adds to a step already say
+  in kit 9.7.0. It keeps what 9.7.0 does not say, as the form of the judge's file and its writing no entry
 - R7: The judge changes no file that git tracks, commits nothing and writes no entry in `record.md`. No role of the kit
   is pointed to its files: neither `record.md` nor a review names them
 - R8: In a step of the orchestrator, the judge's outcome is `done`, with `questions` and `declines` empty, and its
@@ -95,8 +97,9 @@ by pass marks the human set, and is another unit.
   of the standards on instruction files rather than restating it, and the other requirements ask the file to carry
   little:
     * the judge's file holds no `harness`, `model`, `variant` or `kind`: its name gives the model, its directory the
-      variant, and it is no review. It holds no line on whether the round was saved, since a file whose every line is a
-      `DEMOTE` is one. A review without a blocking finding gets no file
+      variant, and it is no review. It holds no line on whether the round was saved, since a file with at least one
+      verdict line, each a `DEMOTE`, is one. A file with no verdict line is of a review without a blocking finding,
+      which saved no round
     * the judge judges only the last review, and does not catch up on reviews left unjudged. As a step after every
       review, it leaves one unjudged only when it stopped before saving its file, and a resume reruns it on that review
     * the file sets no limit on what the judge reads
@@ -135,7 +138,9 @@ by pass marks the human set, and is another unit.
 - The pass marks the human accepted, for a later unit that may let the judge decide, are counted from the judge's
   files across the three projects, once 20 demotions have a ruling:
     * of the demotions the human ruled on, at most 1 in 10 is `overruled`
-    * at least 1 unit in 5 of those run with the judge as a step has a file whose every line is a `DEMOTE`
+    * at least 1 unit in 5 of those run with the judge as a step has a file with at least one verdict line, each a
+      `DEMOTE`. The units of the denominator are those with a file of
+      the judge, which R5 gives every unit whose run had the judge as a step
   A finding reported again keeps its label within a run (C9), so a label of a run counts once, by its last verdict
 - The human rules on a demotion by completing its `Ruling:` line, while the unit is fresh. The items of R9 name the
   file in the end report of the run, whatever ended it, so it is found when a run stops. A judge that saved its file
