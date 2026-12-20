@@ -1,0 +1,21 @@
+---
+kind: feature
+status: draft
+timestamp: 2026-12-20T00:37:23Z
+---
+
+# A review reads the diff file by file
+
+## Log
+
+- 2026-12-20T00:38:19Z [Claude Code, anthropic/claude-fable-5-2] as the specifier, wrote `spec.md` on the human's
+  request, after a variants series of another project on the kit in which one reviewer's harness cut the diff and no
+  review showed it. Chose the kind, a feature: the reviewer followed its role file, and the cause of the missed findings
+  is not established. Read `roles/reviewer.md` as it is now, and the transcripts and reviews of the series: found the
+  notice of a cut on the diffs of four reviews and no read of the file the notice names, and did not measure again the
+  shares of each diff that were kept. Made the role evaluation `reviewer-diff-cut` of `agentrite-evals` requirements R8
+  to R11, run by hand, and left to the human how the unit depends on it and what result lets it be set to `implemented`.
+  Put the security reviewer, the record entry, `HARNESSES.md`, the spec reviewer and trials on a second harness under
+  "Beyond the request". Left at `draft` for the human
+
+## Amendments

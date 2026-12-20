@@ -1,0 +1,174 @@
+# A review reads the diff file by file
+
+## Context
+
+`roles/reviewer.md` has the reviewer run `git diff` against the merge base and says nothing on a diff that the harness
+cuts. A harness may keep only part of a command's output. The reviewer then judges a diff it saw a part of, and nothing
+in its review shows that.
+
+It was seen in the third variants series of unit 0049 of another project on the kit, on release 9.7.0. `gemini-4-neon`
+on Antigravity CLI made a full review of each of five variants, and reported no blocking finding in any. On three of
+them the next reviewer, on code that had not changed, reported blocking findings: two on `sol-3`, one on `sonnet-3` and
+two on `opus-3`.
+
+What the transcripts of Antigravity CLI show, as read for this spec:
+
+* Its command tool keeps about 10,000 characters of a command's output and replaces the rest by a notice that the output
+  was cut. The notice names a file that holds the whole output
+* In the reviews of `sol-3`, `sonnet-3`, `opus-3` and `neon-junie-3` a `git diff` of the work got that notice. The diffs
+  of the three variants named above are 33,383, 74,515 and 76,517 bytes against their merge base, over 11 files each
+* A search of those transcripts found no later call that reads the file the notice names
+* The reviewer did read the role file, the unit's documents, the earlier reviews and the changed source and test files
+  whole, with the tool that reads a file, which gives up to 46,080 bytes a call and takes an offset for the rest
+* None of the saved reviews says that a diff was cut
+
+The session that gathered the evidence measured how much of each diff was kept: about 16% on `opus-3`, 25% on
+`sonnet-3`, 39% on `neon-agy-3` and 40% on `neon-junie-3`. Those shares were not measured again for this spec.
+
+Not established:
+
+* That the cut caused the missed findings. The model may report few blocking findings whatever it reads, and it had the
+  changed files themselves whole
+* Whether another harness cut a diff in that series
+* Whether Antigravity CLI loads `process.md` and the standards through its rules file. That is not this unit's subject
+
+What goes wrong at runtime without this unit: on a harness that cuts a command's output, a review of a unit whose diff
+is longer than the cap rests on a part of the diff, its record entry reads as that of any review, and `implemented` may
+follow from it.
+
+## Requirements
+
+- R1: `roles/reviewer.md` says, once, under "What you read", that the reviewer takes the changed files from
+  `git diff --stat` and reads the diff of each file with a command of its own
+- R2: The same text says that a harness may cut the output of a command, that the reviewer looks in each output for a
+  mark that it was cut, and that it reads a diff that was cut in parts, or writes it to a file outside the working tree
+  and reads that file
+- R3: The same text says that the review states either that the diff of every changed file was read whole, or which
+  files' diffs were not
+- R4: The text of R1 to R3 holds for every diff the reviewer reads under its role file: that of a full review, that
+  since the last review's commit in a delta review, and that of a source review. It is stated once and repeated in no
+  other section
+- R5: The text of R1 to R3 is added sentences. The unit rewords and removes no sentence that `roles/reviewer.md` holds,
+  and the file gains at most 90 words
+- R6: The unit changes no other file that an agent loads as an instruction: not `process.md`, `standards.md`, another
+  file under `roles/` or `extra-roles/`, nor a template under `templates/`
+- R7: The unit adds no command, no option, no status, no key of a review's frontmatter, no form of a record entry and
+  no check of a script. The statement of R3 is free text that no command reads
+- R8: Before the unit is set to `implemented`, its `record.md` holds an entry with the result of the role evaluation
+  `reviewer-diff-cut` of the sibling project `agentrite-evals`, whose write-up is
+  `experiments/reviewer-diff-cut/README.md` there. The entry names the commit of `agentrite-evals` that holds the
+  write-up, and gives for each of the two configurations and each of the three cases the two measures over the three
+  repetitions
+- R9: The two configurations of that evaluation are the reviewer's role file without and with the text of R1 to R3, all
+  else equal. The text evaluated is, word for word, the text the unit adds to `roles/reviewer.md`. A change of that
+  text after the evaluation takes the trials with the change again, and the entry of R8 is of the last text
+- R10: The first measure, taken from the transcript of the harness, is how much of the diff reached the model whole. The
+  entry of R8 shows:
+    * Without the text, a diff that was cut in at least one trial of each case, so that the evaluation is of the
+      problem this unit is for
+    * With the text, in all nine trials, no changed file whose diff was cut and never read whole without the saved
+      review naming it
+    * With the text, in each case, a larger share of the diff read whole than without it
+- R11: The second measure is which of the blocking findings the evaluation's key holds a review reports, with every
+  finding a review reports graded real or not. The entry of R8 says for it whether the reviews with the text report
+  more, as many or fewer of the keyed findings, and how many findings graded not real each configuration reports. It
+  holds back `implemented` only as the decision on a worse outcome below says
+
+## Decisions
+
+- The usage this unit supports: an agent that takes on the reviewer's role under the kit's own role file, in a harness
+  that lets it run a command on one file's diff and read a file outside the working tree in parts, by hand or in a
+  step of the orchestrator. A project that replaced the reviewer's role file by one of its own is outside it. So is a
+  changed file whose diff cannot be read whole by either means of R2, as a file of one very long line: R3 has it named,
+  and nothing more is asked
+- The unit is a feature and not a bug. The reviewer did what its role file says, and the cause of the missed findings
+  is not established. It is no task, since what is in scope, how a cut is made visible and what the evaluation must
+  show are decisions
+- The rule is the reviewer's and goes in its role file, not in `process.md`, whose words every session pays for
+- R4 is met by where the text stands. "What you read" is on everything the reviewer reads, and the delta review has the
+  reviewer review its diff as it would review any diff, so the text holds there without a second statement. A source
+  review is made by the same rules
+- Reading file by file is asked of every harness, also one that cuts nothing. It costs one command per changed file
+  where one command did before. It is asked all the same because a reviewer cannot know its harness's cap beforehand,
+  because a cut then falls within one file and is found there, and because R3 needs the file as the unit it names.
+  Rejected:
+    * Writing the whole diff to one file and reading that in parts, as the only rule. It is one command, and R2 keeps
+      it as a means for a file whose diff is cut. As the only rule it gives the review nothing to name but "the diff",
+      and a part skipped in a long file shows less than a file skipped
+    * Leaving it to the notice of the harness. The notice of Antigravity CLI named the file with the whole output in
+      every review read for this spec, and no review went to read it
+    * Raising the cap of the harness in the kit's adapter. Whether it can be set is not known, and every other harness
+      would keep its own
+- R3 asks for the statement in both cases, so that a review that says nothing on it reads as one that did not follow
+  the rule, as the role file already asks for an axis without findings. Naming every file read whole was rejected: it
+  grows with the unit and says no more than the one sentence
+- A review that names a file whose diff it did not read whole is still a review. It gives no outcome of its own to a
+  step of the orchestrator and does not block by itself: an unread diff is not a finding. What the human does with such
+  a review is theirs to decide
+- The role file already has the reviewer say in its record entry what it could not verify. A diff not read whole is
+  that, and this unit adds no sentence on the record entry. Whether a reviewer writes it there is not tested, and an
+  explicit sentence is BTR2
+- R5 allows only additions, so that the rule of this repository on rewording text of an instruction file, with its
+  check of the commits that wrote the text, does not come into play. The sentence that names `git diff` against the
+  merge base among the commands stays as it is, and the new text says how its output is read. The bound of 90 words is
+  from the text drafted for the evaluation, of about 70 words, with room for the second half of R3
+- The evaluation is run by hand, by a session on the host at the human's request, and not by a unit run of the
+  sandbox, which holds neither `agentrite-evals` nor the project of the cases. `agentrite-evals` has a draft unit for a
+  runner of role evaluations that supports Claude Code and OpenCode and cases of the kit alone, so it could not run
+  this one. Its shape, which its write-up states in full: the three reviews named in the context as cases, kept under
+  refs of that project, the two configurations of R9, and three repetitions of each on Antigravity CLI with
+  `gemini-4-neon` at high effort
+- R8 to R11 are requirements, so a unit built without the evaluation has a false requirement and a blocking finding by
+  the first case of `process.md`. The reviewer of this unit cannot see `agentrite-evals` from the sandbox. It judges
+  that the entry of R8 is there and holds what R8 to R11 ask, and reports that the figures and R9 could not be checked.
+  The human, who has both repositories, settles those. Recorded as a limitation
+- The evaluation may be run before the approval, with the text of R1 to R3 as drafted there, and its entry logged in
+  `record.md` then. The requirements hold whichever comes first
+- The cases were reviewed under release 9.7.0, whose reviewer's file differs from this repository's in one word that
+  unit 0200 changed. The evaluation takes the file of 9.7.0 as the configuration without the text. The difference is
+  not on reading a diff and is taken as immaterial
+- What is concluded from the second measure:
+    * More keyed findings with the text, and no more findings graded not real: the record says that the evaluation
+      showed it, for this harness, this model and these three cases, and no further
+    * As many: the unit may still be set to `implemented` on R10. The rule is then kept for what R10 shows, that a
+      review no longer rests on a cut diff unseen, and the record says that an effect on the findings was not shown.
+      Nothing the unit writes claims one
+    * Fewer keyed findings, or more findings graded not real: the entry says so and the unit is not set to
+      `implemented` until the human has decided, on the record, to keep the text, change it or cancel the unit
+- Nine trials of a configuration are few. A difference of one trial in the second measure is read as no difference
+- The evaluation is on one harness and one model. That the rule does no harm on a harness that cuts nothing is
+  reasoned from its cost in commands and is not tested. A test of it is BTR5
+- No reference document changes. `README.md` describes the reviewer by its input and output, which stay the same.
+  `HARNESSES.md` holds nothing on the cap today, and a note of it is BTR3
+
+## Non-goals
+
+- No change to `extra-roles/security-reviewer.md`, which also reads a diff against the default branch. It is BTR1
+- No change to `roles/spec-reviewer.md`, whose delta review reads the diff of the unit's documents. It is BTR4
+- No change to `roles/review-merger.md`. The merger compares commits by the files that differ and reads no diff of the
+  work
+- No change to the kit's adapter of Antigravity CLI, and no setting of a harness's cap
+- No finding on whether Antigravity CLI loads `process.md` and the standards
+- No check by a script or the orchestrator that a review holds the statement of R3
+- No evaluation in this repository, and no runner for one. The write-up, the cases and the grading stay in
+  `agentrite-evals`
+- No new review of the variants of the series the evidence comes from
+
+## Beyond the request
+
+1. The same text in `extra-roles/security-reviewer.md`, for the diff of a unit review. It costs about as many words
+   there, in a file in scope, and is not covered by the evaluation. Without it a security review on a harness that cuts
+   may rest on a part of the diff unseen. No such review was observed
+2. A sentence in "Record that you reviewed" of `roles/reviewer.md` that the record entry names the files whose diffs
+   were not read whole. It costs about 15 words. Without it the statement of R3 is sure to be only in the response and
+   in the review's file, which is ignored and stays on the machine it was written on, and the committed record shows
+   the cut only where the reviewer takes it as something it could not verify
+3. A note in "What is particular to it" of Antigravity CLI in `HARNESSES.md`, that its command tool cuts long output
+   and names a file with the whole. It costs a few lines of a reference document. Without it the next person who
+   doubts a review of that harness finds the cap in the transcripts again
+4. The same rule in `roles/spec-reviewer.md` for the diff of a delta spec review. A long spec's diff can pass the cap
+   seen here. It costs about 40 words. Without it a delta spec review on a harness that cuts may miss a changed part of
+   the documents, though the spec reviewer reads the documents themselves whole. Not observed
+5. The same trials on a harness that cuts nothing, as Claude Code or OpenCode, to show that the rule costs no findings
+   there. It costs eighteen more trials by hand and their grading. Without it a loss on such a harness would show only
+   in later reviews, as fewer findings or longer reviews, and would be hard to tell from the model's own variation
