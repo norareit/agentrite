@@ -71,5 +71,9 @@ timestamp: 2026-12-20T17:24:21Z
   its own files besides the human, since R2 and R9 have it read them, where the plan names the human as the one reader.
   On `4a666373`, `npm test` passed 3530 tests with 41 skipped and none failed, and `npm run check-changes` passed. The
   judge was not run on a live model, so how a model follows the role file is not verified
+- 2026-12-20T18:19:42Z [OpenCode, openai/gpt-6.2-sol] as the reviewer, reviewed the unit at `0655c709` for merging as a
+  full review. Returned `S1` and `P1`. The findings are in
+  `.reviews/0203-a-shadow-judge-of-blocking-findings/review-2026-12-20T181913Z-openai-gpt-6.2-sol.md`. Did not verify
+  how a live model follows the role.
 
 ## Amendments
