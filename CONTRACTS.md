@@ -157,13 +157,17 @@ roles it binds, and which test guards it.
   key. `summary` is a string, `questions` and `afterwards` are lists of strings, a finding is an object of `id` and
   `summary`, strings, and `blocking`, true or false, and a decline of `finding` and `reason`, strings
 * **Written by, relied on by**: written by every role that the orchestrator runs, told by the request that the
-  orchestrator adds to its prompt. Read by the orchestrator, by `readOutcome`, and by `runs` for the outcome files
-* **Stated at**: `scripts/agentrite-outcome.mjs` 31 to 76 for the writer, and 232, 246 and 377 for the readers. The role
-  files do not state it: they are told it at run time
+  orchestrator adds to its prompt. Read by the orchestrator, by `readOutcome`, and by `runs` for the outcome files. The
+  blocking judge reads the outcome file of the step whose review it judges and copies its `findings`, finding it on a
+  resume through `resumes` of `state.json`
+* **Stated at**: `scripts/agentrite-outcome.mjs` 31 to 76 for the writer, and 232, 246 and 377 for the readers. No role
+  file states the form: they are told it at run time. `extra-roles/blocking-judge.md` 62 to 69 and "What .orchestrator
+  holds" of `ORCHESTRATOR.md` for the blocking judge's copy
 * **Breaks**: a second block marked `json` stops the step, and a missing block, or a block not of the form, is asked
   for again once, with the fault in the second case, when the step finished and has a session.
-  `scripts/agentrite-orchestrate.mjs` 115 to 127 and 393 to 412 do both
-* **Binds**: every role that the orchestrator runs
+  `scripts/agentrite-orchestrate.mjs` 115 to 127 and 393 to 412 do both. A blocking judge that does not find the outcome
+  file ends `failed`, and one that copies its `findings` wrongly can end a repeat with a finding open
+* **Binds**: every role that the orchestrator runs, and the blocking judge also as a reader
 * **Guarded by**: `C10` of `tests/contracts.test.mjs`
 
 ## C11 The `**Needed from you**` list
@@ -185,25 +189,34 @@ roles it binds, and which test guards it.
   `.reviews/<unit-directory>--<name>/` for one of the variant `<name>`, named `<prefix>-<instant>-<model>.md`.
   `<instant>` is the UTC instant by `date -u +%Y-%m-%dT%H%M%SZ` and `<model>` the model id
   with each `/` and each run of `-` written as one `-`. The prefix is `review`, `spec-review`, `merged`,
-  `security-review` or, for an audit, `security-audit` in `.reviews/security-audits/`. The file opens with YAML
-  frontmatter of `harness`, `model`, `variant`, `commit` and `kind`, and `from`, `merging` or `sources` where
-  `process.md` says. A merged review opens, after its frontmatter, with a table of a row for each merged finding and a
+  `security-review`, `judge` or, for an audit, `security-audit` in `.reviews/security-audits/`. A file of a review opens
+  with YAML frontmatter of `harness`, `model`, `variant`, `commit` and `kind`, and `from`, `merging` or `sources`
+  where `process.md` says. A merged review opens, after its frontmatter, with a table of a row for each merged finding
+  and a
   column for each source review, whose cell gives the labels the finding has there, whether a delta source reports it
   again or says it is corrected, and `-` for none. A file whose name opens with `security-` is read by the security
-  reviewer alone
-* **Written by, relied on by**: written by the reviewer, the review-merger, the spec-reviewer and the security reviewer.
+  reviewer alone. The file of the blocking judge, `judge-`, is no review: its frontmatter is `commit` and `review`, the
+  name of the review's file, alone, and after it stands a line `- <label>: KEEP. <reason>` or
+  `- <label>: DEMOTE. <reason>` for each open blocking finding, with the line `  Ruling:` under each `DEMOTE`, completed
+  with `upheld` or `overruled`
+* **Written by, relied on by**: written by the reviewer, the review-merger, the spec-reviewer, the security reviewer and
+  the blocking judge, and the `Ruling:` lines of the judge's file by the human.
   Read by the implementer, the reviewer, the review-merger and the human, who take findings only from the files of their
   run. The wrapper relies on the directory's name, which it takes from the branch to mount the run's own directory and
   no other, and the orchestrator names it in its end report. The record entries of the reviewers name the files.
   `npm run spec-review-stats` reads the file of a spec review that such an entry names, and relies on neither its name
-  nor its frontmatter
+  nor its frontmatter. The judge's file is read by the human, and by the blocking judge for the reviews it judged and
+  the rulings left empty
 * **Stated at**: `process.md` 152 to 172, `roles/reviewer.md` 111 to 113, `roles/review-merger.md` 56 to 61,
-  `roles/spec-reviewer.md` 97 to 98 and `extra-roles/security-reviewer.md` 209 to 215 for the writers, and
-  `roles/implementer.md` 77 to 78, `roles/reviewer.md` 128 to 131, `roles/review-merger.md` 14 to 22 and `AGENTS.md` for
+  `roles/spec-reviewer.md` 97 to 98, `extra-roles/security-reviewer.md` 209 to 215 and
+  `extra-roles/blocking-judge.md` 36 to 53 for the writers, and `roles/implementer.md` 77 to 78, `roles/reviewer.md` 128
+  to 131, `roles/review-merger.md` 14 to 22 and `AGENTS.md` for
   the readers, and `spec-review-stats.mjs` 365 to 371 for `reviewOf`, `container/unit-clone.sh` 189 for
   `own_directory_of_branch` and `scripts/agentrite-orchestrate.mjs` 757 for `ownDirectoryName` in the code
-* **Breaks**: a file named otherwise is not found, and one of another variant is taken for the run's
-* **Binds**: the reviewer, the review-merger, the implementer, the spec-reviewer, the security reviewer
+* **Breaks**: a file named otherwise is not found, and one of another variant is taken for the run's. A judge's file
+  without `review` has its review judged again
+* **Binds**: the reviewer, the review-merger, the implementer, the spec-reviewer, the security reviewer, the blocking
+  judge
 * **Guarded by**: `C12` of `tests/contracts.test.mjs`, which compares the directory `process.md` names with the one the
   wrapper and the orchestrator take from a branch. No test guards a file's name or frontmatter: no code writes the files
   or reads either. What the statistics read of a spec review file is C27's
@@ -339,12 +352,15 @@ roles it binds, and which test guards it.
 ## C23 The entry of an extra role
 
 * **Form**: an extra role writes at least one entry in the unit's `record.md`, as `as the <name>` with its name as
-  `roles` of `agentrite.json` gives it, each time it works on the unit
+  `roles` of `agentrite.json` gives it, each time it works on the unit. The blocking judge is the one extra role that
+  writes none, so that the reviewer does not read its file
 * **Written by, relied on by**: written by the project's extra role, with `npx agentrite log`. Read by the reviewer,
   which reads the file of each extra role that has such an entry and judges the work against it
-* **Stated at**: `SETUP.md` 809 to 812 and `roles/reviewer.md` 24 to 27. No code reads it, so no side of code is stated
-* **Breaks**: an extra role with no entry is taken to have done no work on the unit, and its file is not read
-* **Binds**: every extra role, the reviewer
+* **Stated at**: `SETUP.md` 809 to 812, `roles/reviewer.md` 24 to 27 and, for the blocking judge,
+  `extra-roles/blocking-judge.md` 14 to 15. No code reads it, so no side of code is stated
+* **Breaks**: an extra role with no entry is taken to have done no work on the unit, and its file is not read. A
+  blocking judge that writes an entry has its criteria read by the reviewer, which may then judge by them
+* **Binds**: every extra role, the blocking judge in writing none, and the reviewer
 * **Guarded by**: no test: no code reads or writes the entry
 
 ## C24 The list of accepted security risks

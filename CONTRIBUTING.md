@@ -35,7 +35,7 @@ What the package holds is in "What is here" of `README.md`. The repository holds
 | `.junie/`                     | The role wrappers for Junie, and the file that loads the standards and process into Junie         |
 | `.agents/`                    | The role wrappers for Antigravity CLI, and the file that loads the instructions into it           |
 | `.github/`                    | The role wrappers for Copilot CLI                                                                 |
-| `extra-roles/`                | The security reviewer, a role of this repository's own, which is not in the package               |
+| `extra-roles/`                | The security reviewer and the blocking judge, roles of this repository that are not in the package |
 | `agentrite.json`              | This repository's own settings, which the kit's commands read                                     |
 | `orchestrator.project.json`   | The orchestrator's definition for this repository's own units, which `agentrite.json` names       |
 | `sandbox.sh`                  | The shim that runs the sandbox of the installed release                                           |
