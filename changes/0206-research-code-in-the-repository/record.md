@@ -1,6 +1,6 @@
 ---
 kind: task
-status: approved
+status: in-progress
 timestamp: 2026-12-21T13:42:10Z
 ---
 
@@ -79,5 +79,8 @@ removed from `master` with its history, and this unit is not that one.
   research-only units left out of the release notes. research/ is exempt from the code and testing standards, with no
   unit tests, as the decisions say. The status is `draft`
 - 2026-12-21T14:16:54Z [human] approved the record. The status is `approved`
+- 2026-12-21T14:18:58Z [human] decided that the unit is built on master and not on a branch of its own
+- 2026-12-21T14:18:58Z [Claude Code, anthropic/claude-opus-5-5] as the implementer, began the work on master, as the
+  human decided. The status is `in-progress`
 
 ## Amendments
