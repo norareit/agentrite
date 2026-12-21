@@ -1,6 +1,6 @@
 ---
 kind: task
-status: draft
+status: approved
 timestamp: 2026-12-21T13:42:10Z
 ---
 
@@ -78,5 +78,6 @@ removed from `master` with its history, and this unit is not that one.
   research repository; the rule of "Research material" in AGENTS.md; CONTRIBUTING.md describing the arrangement; and
   research-only units left out of the release notes. research/ is exempt from the code and testing standards, with no
   unit tests, as the decisions say. The status is `draft`
+- 2026-12-21T14:16:54Z [human] approved the record. The status is `approved`
 
 ## Amendments
