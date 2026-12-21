@@ -58,6 +58,21 @@ out of everything published, since everything committed in this repository is.
   [`RELEASING.md`](RELEASING.md), from the fields of the security reviewer's finding. No role creates one on GitHub
   before it
 
+## Research material
+
+Research into how the kit behaves in use keeps its code in `research/` and its raw material in the private research
+repository, never in this one, since everything committed here is public. Where it is kept is in
+[`CONTRIBUTING.md`](CONTRIBUTING.md#research-into-the-kit-in-use).
+
+* The raw material of research into projects other than AgentRite, as their finding texts, their unit names and the
+  items labelled, is not committed here
+* Committed text, the files of `research/` among it, holds only aggregates of it, as counts, rates, label shares, dates
+  and charts, or an example described without its project, its unit and quoted text. A spec, a record and release
+  notes drawn from the research are such text
+* AgentRite's own committed records may be quoted, since they are public. What its own runs and reviews hold under
+  `.orchestrator` and `.reviews`, which git ignores, is not public either, so committed text holds only aggregates of
+  it or an example described without quoted text
+
 ## Releasing
 
 `CHANGELOG.md` holds one section per release and ships in the package. A section is written when a release is made,

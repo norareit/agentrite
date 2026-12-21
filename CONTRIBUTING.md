@@ -9,6 +9,7 @@ sandbox does is in [`SANDBOX.md`](SANDBOX.md). This document is not in the packa
 * [The kit's own copy of the kit](#the-kits-own-copy-of-the-kit)
 * [Trying the working copy's sandbox](#trying-the-working-copys-sandbox)
 * [Adding a harness](#adding-a-harness)
+* [Research into the kit in use](#research-into-the-kit-in-use)
 * [Releasing](#releasing)
 
 ## What the repository holds besides the package
@@ -50,6 +51,7 @@ What the package holds is in "What is here" of `README.md`. The repository holds
 | `.dockerignore`, `.gitignore` | What the image build and git leave out                                                            |
 | `.editorconfig`               | The formatting that editors apply                                                                 |
 | `diagrams/`                   | The diagrams the README shows: each a Mermaid source and the SVG generated from it                |
+| `research/`                   | The code of research into the kit in use, a subfolder per piece of research                       |
 
 ## Commands
 
@@ -602,6 +604,16 @@ list. Each says what a new harness takes there.
     * the pointer package: `tests/pointers.test.mjs`
 
   A test that names a harness only as an example of one, as in the settings it writes, needs nothing
+
+## Research into the kit in use
+
+The code of research into how the kit behaves in real use is in `research/`, a subfolder per piece of research, named
+by the date the piece started and a kebab-case name. The subfolder's `README.md` says what the piece asks and how its
+scripts are run. The package does not ship `research/`.
+
+The raw data of a piece is in the private research repository, which is cloned from
+`git@ssh.bitbucket.org:ritenoar/agentrite-research.git`, in a directory of the same name. What may be committed here
+from the research is in "Research material" of [`AGENTS.md`](AGENTS.md#research-material).
 
 ## Releasing
 

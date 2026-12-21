@@ -60,7 +60,8 @@ enters the sandbox.
   you propose and nothing else on the line. It has two parts:
     * `### What changed`: a line for each change a project gets, ending with the numbers of its units in
       parentheses. It closes with a line that opens with "Not in the package:" and names the units that changed
-      this repository only, or says "nothing". Every unit of the release is on one line or the other
+      this repository only, or says "nothing". Every unit of the release is on one line or the other, but for a unit
+      that changes only `research/` and its own directory under `changes/`, which the notes do not name at all
     * `### Worth knowing when you update`: what changes for a project that updates, without the project having
       asked for it. Something the sandbox newly admits, mounts or runs; a default that changed; something that may
       stop working; a step the update needs, such as a rebuild of the image, a `refresh` or an edit to a file of
