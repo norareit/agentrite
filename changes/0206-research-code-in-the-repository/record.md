@@ -82,5 +82,13 @@ removed from `master` with its history, and this unit is not that one.
 - 2026-12-21T14:18:58Z [human] decided that the unit is built on master and not on a branch of its own
 - 2026-12-21T14:18:58Z [Claude Code, anthropic/claude-opus-5-5] as the implementer, began the work on master, as the
   human decided. The status is `in-progress`
+- 2026-12-21T14:21:23Z [Claude Code, anthropic/claude-opus-5-5] as the implementer, built the task in `34c01b9b`. Run
+  over the projects of the developer's machine into a scratch directory, `extract.mjs`, `delivered.mjs` and
+  `aggregate.mjs` gave the same 416 runs, 143 items with their decisions and 471 deliveries as the prototype's committed
+  data, and `batches.mjs` and `analyse.mjs` gave identical files from the same labels. `label-sheet.mjs` gave the same
+  sheet but for the labels, and refuses to overwrite one. The worktree rule leaves out the one linked worktree there,
+  the project the prototype left out by name. `npm pack --dry-run` lists no file of `research/`. On `34c01b9b`,
+  `npm test` passed 3567 of 3571 with 4 skipped and 0 failed, and `npm run check-changes` passed. The status stays
+  `in-progress` for the review
 
 ## Amendments
