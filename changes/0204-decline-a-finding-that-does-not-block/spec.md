@@ -83,15 +83,18 @@ visible in `record.md` and open to the human's later decision. A blocking findin
     * 0192's documents need no change. Both units change the implementer's answer to a finding it disagrees with and
       the prompt of the definitions. The text on 0192's branch already meets R6, and whichever unit is merged second
       keeps one text that meets both
-- How this unit fits unit 0194, a draft, which lets the implementer challenge a finding, blocking or not, and stops the
-  run for a challenge without unanimity even when it does not block. With this unit a challenge of a finding that does
-  not block has no use, since the decline settles it at once without the human, and the stop of its R7 for such a
-  finding would bring back the cost this unit removes. 0194 would then cover blocking findings only:
-    * its R1 limited to a blocking finding
-    * in its R7, "even on a non-blocking case" removed, and in its R10, the test of a final non-blocking dispute
-    * its R2 and R5 naming the decline of this unit beside the fix, the agent-accepted risk and the proposed decline
-  Rejected: keeping challenges of findings that do not block and not stopping for them, which would duplicate the
-  decline with more machinery. 0194's documents are left unchanged until the human decides
+- How this unit fits unit 0207, a draft that supersedes 0194 and lets the implementer dispute a blocking finding, with
+  its reasons put to the reviewer. The two act on separate findings: 0207 on those that block, and this unit on those
+  that do not. Neither needs the other, and they are meant to be tried together:
+    * Where 0207 is built, a dispute is one more answer to a blocking finding beside the two R2 names, except for a
+      finding declined under R1 that a later review reports again as blocking. That one has had its answer without the
+      human, and is fixed or proposed for declining as R2 says
+    * A disputed finding that the reviewer reports again as not blocking may be declined under R1, since the last review
+      no longer lists it as blocking. A dispute is none of the cases R2 excludes
+    * Both units change the implementer's answer to a finding it disagrees with and the prompt of the definitions, and
+      whichever is merged second keeps one text that meets both
+  Rejected: one form for both, since a decline of R1 settles a finding at once and a dispute leaves it open for the
+  reviewer to decide
 - The blocking judge of unit 0203 is a shadow: its verdicts are in files of its own that no role reads, and a demotion
   changes no review's `Blocking findings:` sentence. A demoted finding therefore stays blocking for this unit, and the
   implementer cannot decline it alone. A later unit that lets the judge decide would let a finding a reviewer judged
@@ -103,7 +106,7 @@ visible in `record.md` and open to the human's later decision. A blocking findin
 - Declining a blocking finding without the human, or changing the two grounds on which a finding blocks
 - The findings of a spec review, which the specifier and the human settle as before
 - A judge's verdict as a ground for anything this unit allows
-- The documents of 0192 and 0194
+- The documents of 0192 and 0207
 
 ## Beyond the request
 
