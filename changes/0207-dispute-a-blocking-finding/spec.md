@@ -41,8 +41,8 @@ them, at the cost of as few words in the kit's instruction files as possible.
   decision of the human
 - R7: The kit's default definition, this project's definition and the example in `ORCHESTRATOR.md` no longer tell the
   implementer to propose declining every finding it disagrees with, and leave the answer to its role file
-- R8: The files in scope of "The length of the kit's instructions" in `standards.project.md` gain at most 170 words
-  together, all of them in the three role files of R1 to R5. `process.md`, the standards and the templates do not change
+- R8: Of the files in scope of "The length of the kit's instructions" in `standards.project.md`, only the three role
+  files of R1 to R5 change. `process.md`, the standards and the templates do not
 - R9: No script of the kit changes. A test shows that `complete` refuses a unit whose last review lists a disputed
   finding as blocking, and does not refuse for the dispute once a later review no longer lists it
 - R10: `CONTRACTS.md` holds the form of R1, and its entry on how a review accounts for open findings allows for a
@@ -74,6 +74,10 @@ them, at the cost of as few words in the kit's instruction files as possible.
   for each reviewer, a decision form of its own for the human, challenges carried over a resume and a check of each in
   `complete`. The blocking list of the last review already holds back a finding that is not settled, so this machinery
   guards little more, and every session of the roles would pay for its words
+- The role files are expected to gain about 150 words together. This is an estimate to write towards and not a limit:
+  correct and clear text comes first, and a count above it is no finding and no reason to shorten text that R1 to R6
+  need. Words that say nothing the requirements need are judged by the standards, as in any unit. Rejected: a limit as a
+  requirement, since exceeding it would block, and the roles would then cut text to meet a number
 - The unit stands without unit 0204, a draft, and the two are meant to be tried together. This unit is on blocking
   findings, and 0204 on those that do not block. A disputed finding that the reviewer reports again as not blocking is
   then open to 0204's decline. Both change the prompt of the definitions in the same way, and whichever is merged second

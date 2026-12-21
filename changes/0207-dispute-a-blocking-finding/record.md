@@ -21,5 +21,8 @@ supersedes: 0194-challenge-a-review-finding
 - 2026-12-21T23:50:25Z [Claude Code, anthropic/claude-opus-5-6] as the specifier, corrected the split of the expected
   growth, which stays about 150 words: some 73 in `roles/implementer.md`, 60 in `roles/reviewer.md` and 20 in
   `roles/review-merger.md`
+- 2026-12-21T23:56:15Z [Claude Code, anthropic/claude-opus-5-6] as the specifier, on the human's decision, took the
+  limit of 170 words out of R8 and recorded the expected 150 words as an estimate among the decisions, which no finding
+  can rest on. The status stays `draft`
 
 ## Amendments
