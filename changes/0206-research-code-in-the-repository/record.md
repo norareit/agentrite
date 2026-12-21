@@ -1,6 +1,6 @@
 ---
 kind: task
-status: in-progress
+status: implemented
 timestamp: 2026-12-21T13:42:10Z
 ---
 
@@ -90,5 +90,7 @@ removed from `master` with its history, and this unit is not that one.
   the project the prototype left out by name. `npm pack --dry-run` lists no file of `research/`. On `34c01b9b`,
   `npm test` passed 3567 of 3571 with 4 skipped and 0 failed, and `npm run check-changes` passed. The status stays
   `in-progress` for the review
+- 2026-12-21T14:34:05Z [human] set the unit to implemented by force on `master`, without the checks of the review. The
+  status is `implemented`
 
 ## Amendments
