@@ -18,5 +18,8 @@ supersedes: 0194-challenge-a-review-finding
   an outcome and not on the record. Traced the text to be reworded with `git log -S` to `03112fb7`, `3c005c41` of 0117,
   `70fbcb37` of 0125 and `8684b7c8` of 0065, and did not yet check the rewording against the requirements of those
   units, which is left to the work. The status is `draft`
+- 2026-12-21T23:50:25Z [Claude Code, anthropic/claude-opus-5-6] as the specifier, corrected the split of the expected
+  growth, which stays about 150 words: some 73 in `roles/implementer.md`, 60 in `roles/reviewer.md` and 20 in
+  `roles/review-merger.md`
 
 ## Amendments
