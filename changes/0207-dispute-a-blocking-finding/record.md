@@ -1,0 +1,22 @@
+---
+kind: feature
+status: draft
+timestamp: 2026-12-21T23:50:03Z
+supersedes: 0194-challenge-a-review-finding
+---
+
+# The implementer disputes a blocking finding
+
+## Log
+
+- 2026-12-21T23:50:15Z [Claude Code, anthropic/claude-opus-5-6] as the specifier, on `master`, wrote the spec and record
+  of the feature, which rebuilds the idea of 0194 from the start. Expected growth of the kit's instruction files: about
+  150 words, counted on a trial wording of R1 to R6 that is not committed, some 65 in `roles/implementer.md`, 60 in
+  `roles/reviewer.md` and 25 in `roles/review-merger.md`, and none in `process.md`, the standards or the templates. R8
+  sets the limit at 170. Checked at `cc1aa568`, by reading the code: `complete` takes the open blocking findings from
+  the last review alone and reads no entry that opens with `disputed`, and the orchestrator stops on the `declines` of
+  an outcome and not on the record. Traced the text to be reworded with `git log -S` to `03112fb7`, `3c005c41` of 0117,
+  `70fbcb37` of 0125 and `8684b7c8` of 0065, and did not yet check the rewording against the requirements of those
+  units, which is left to the work. The status is `draft`
+
+## Amendments
