@@ -1,0 +1,18 @@
+---
+kind: feature
+status: draft
+timestamp: 2026-12-21T00:02:26Z
+supersedes: 0178-exclude-files-from-wrap
+---
+
+# 0205 Wrap only the paths a project lists
+
+## Log
+
+- 2026-12-21T00:03:25Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, on the human's request, wrote
+  `spec.md`: `wrap` and the `pre-commit` hook take only the files that the new required key `wrapPaths` covers,
+  `["changes"]` by default, with paths and a `*` within one component as its entries, a named file outside it skipped
+  with a line, and no instruction file changed. It replaces draft unit 0178, which the human is to cancel with `--by`
+  this unit. The status is `draft`
+
+## Amendments
