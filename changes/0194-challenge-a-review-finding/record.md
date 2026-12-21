@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: draft
+status: cancelled
 timestamp: 2026-12-17T16:23:38Z
 ---
 
@@ -15,5 +15,9 @@ timestamp: 2026-12-17T16:23:38Z
   (`70fbcb37`), and checked the review, decision and outcome forms C3 to C10. The draft keeps ordinary declines
   human-only and proposes separate case references, a known set of reviewers and a completion check independent of the
   blocking list. The status is `draft`
+- 2026-12-21T23:50:20Z [human] cancelled the unit: The idea is rebuilt from the start in a smaller form, in which the
+  reviewer's own list of blocking findings decides a dispute, since the machinery of this design and the words it adds
+  to the instruction files cost more than they guard. The unit `0207-dispute-a-blocking-finding` did the work or made it
+  moot. The status is `cancelled`
 
 ## Amendments
