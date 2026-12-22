@@ -18,5 +18,11 @@ timestamp: 2026-12-22T21:32:25Z
   the time the file was written, reading no token. Nothing was run in the sandbox and the token's file was not read. The
   spec is 3,172 words. Two decisions are proposed for the human: the token is of the machine, and the copying of the
   saved login stays as it is. The status is `draft`
+- 2026-12-22T22:52:15Z [Claude Code, anthropic/claude-fable-5-2] as the specifier, on the human's decision that the
+  first version built too much for the trouble it removes, cut the spec down to giving Claude Code its token as Junie's
+  is given, from 3,172 words to 1212. Left out and moved to BTR5 to BTR7: the kit's own line for a token that fails, the
+  refusal to fall back on the saved login with the refusal of an empty file, and the check in the sandbox before the
+  unit is built. The token is of the machine, as Junie's is, and the copying of the saved login stays as it is. BTR2 now
+  names Claude Code's own error, since the line it named is left out. The status is `draft`
 
 ## Amendments
