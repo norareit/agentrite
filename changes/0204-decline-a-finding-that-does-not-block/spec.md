@@ -72,17 +72,6 @@ visible in `record.md` and open to the human's later decision. A blocking findin
 - The change check reads no decline of either kind today, neither proposed nor decided, and refuses none. It stays so:
   `complete` is where the decisions are checked. Making the change check refuse as well is item 2 of "Beyond the
   request"
-- How this unit fits unit 0192, approved and in progress, whose agent-accepted risk names the same cost in its
-  context:
-    * An agent-accepted risk says that a failure is real and contrived and its harm minor, of any finding, also a
-      blocking one. It clears no blocker, and the next review checks it. A decline of R1 is of a finding that does not
-      block, on any ground the implementer argues, and is settled at once unless a reviewer brings evidence. For a
-      finding that does not block both are open, and neither stops the run
-    * 0192 forbids accepting again a risk a review rejected, and asks a fix or a proposed decline. R2 forbids a decline
-      of R1 after it in the same way, so that neither route follows the other for one finding in a run
-    * 0192's documents need no change. Both units change the implementer's answer to a finding it disagrees with and
-      the prompt of the definitions. The text on 0192's branch already meets R6, and whichever unit is merged second
-      keeps one text that meets both
 - How this unit fits unit 0207, a draft that supersedes 0194 and lets the implementer dispute a blocking finding, with
   its reasons put to the reviewer. The two act on separate findings: 0207 on those that block, and this unit on those
   that do not. Neither needs the other, and they are meant to be tried together:
@@ -106,7 +95,7 @@ visible in `record.md` and open to the human's later decision. A blocking findin
 - Declining a blocking finding without the human, or changing the two grounds on which a finding blocks
 - The findings of a spec review, which the specifier and the human settle as before
 - A judge's verdict as a ground for anything this unit allows
-- The documents of 0192 and 0207
+- The documents of 0207
 
 ## Beyond the request
 
