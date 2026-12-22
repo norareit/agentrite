@@ -56,8 +56,8 @@ const reviewed = (response = DONE) => opencodePrinted(responseOf(response));
 const QUESTIONS = { ...DONE, questions: ['Which?'] };
 const FINDINGS = { ...DONE, findings: [BLOCKING] };
 
-const PLANNER = 'step 0, planner, claude, claude-opus-5-5, effort medium';
-const IMPLEMENTER_ROUND_2 = 'step 3, round 2 of 3, implementer, claude, claude-sonnet-5-5, effort medium';
+const PLANNER = 'step 0, planner, claude, claude-opus-5-6, effort medium';
+const IMPLEMENTER_ROUND_2 = 'step 3, round 2 of 3, implementer, claude, claude-sonnet-5-6, effort medium';
 const resuming = (run, head) => `Resuming the run ${run.directory}/ at ${head}`;
 
 // R1, R2, R6: a run killed.
@@ -86,7 +86,7 @@ test('the run a killed command leaves is stale, and --resume --stale reruns its 
   const result = agentriteAt(later, 'orchestrate', '0029', '--resume', '--stale');
 
   assert.equal(result.status, 0, result.stderr);
-  assert.equal(firstLine(result.stdout), resuming(killed, 'step 0, implementer, claude, claude-sonnet-5-5'));
+  assert.equal(firstLine(result.stdout), resuming(killed, 'step 0, implementer, claude, claude-sonnet-5-6'));
   assert.equal(calls().length, 2);
   assert.deepEqual(filesUnder(), before);
 });
@@ -339,7 +339,7 @@ test('a stale run in the last round is rerun with --rounds, and a further round 
 
 test('a stale resume runs in a directory of its own with what the stale run held, which is left', (testContext) => {
   const context = stoppedRun(testContext, [printed(), printed(QUESTIONS, 'implementer-session')], {
-    args: ['--role', 'implementer=claude/claude-opus-5-5'],
+    args: ['--role', 'implementer=claude/claude-opus-5-6'],
   });
   const { answer, agentriteAt, read, stopped } = context;
   turnStale(context, stopped);

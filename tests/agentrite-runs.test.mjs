@@ -173,10 +173,10 @@ test('a run at a step outside a repeat has no round and no rounds, and one befor
     rounds: null,
     role: 'planner',
     harness: 'claude',
-    model: 'claude-opus-5-5',
+    model: 'claude-opus-5-6',
     effort: null,
   });
-  assert.equal(first.head, 'step 0, planner, claude, claude-opus-5-5');
+  assert.equal(first.head, 'step 0, planner, claude, claude-opus-5-6');
   assert.equal(first.followedName, '00-planner.followed.jsonl');
 
   const before = read({ at: null });
@@ -288,7 +288,7 @@ test('a state.json that is not of the form the orchestrator writes is refused, n
 // 0125 R20: the model of a session
 
 test('a session of state.json may hold a model, and one from before it holds none', () => {
-  const withModel = { role: 'planner', harness: 'claude', model: 'claude-opus-5-5', session: 'abc' };
+  const withModel = { role: 'planner', harness: 'claude', model: 'claude-opus-5-6', session: 'abc' };
   assert.doesNotThrow(() => read({ sessions: [withModel] }));
   const without = { role: 'planner', harness: 'claude', session: 'abc' };
   assert.doesNotThrow(() => read({ sessions: [without] }));
@@ -429,7 +429,7 @@ const ENTRY = {
   rounds: null,
   role: 'planner',
   harness: 'claude',
-  model: 'claude-opus-5-5',
+  model: 'claude-opus-5-6',
   effort: null,
   asked: false,
 };

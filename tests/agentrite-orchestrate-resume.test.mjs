@@ -104,8 +104,8 @@ test('runs --json gives every step of a stopped run and of its resume, with what
   const context = stoppedRun(testContext, NO_OUTCOME());
   const { stopped } = context;
   const fileOf = (run, name) => `${run.directory}/${name}`;
-  const planner = { role: 'planner', harness: 'claude', model: 'claude-opus-5-5', effort: 'medium' };
-  const implementer = { role: 'implementer', harness: 'claude', model: 'claude-sonnet-5-5', effort: 'medium' };
+  const planner = { role: 'planner', harness: 'claude', model: 'claude-opus-5-6', effort: 'medium' };
+  const implementer = { role: 'implementer', harness: 'claude', model: 'claude-sonnet-5-6', effort: 'medium' };
   const reviewer = { role: 'reviewer', harness: 'opencode', model: 'openai/gpt-6.2-sol', effort: 'high' };
   const entry = (run, number, round, step, asked, left) => ({
     number,
@@ -256,7 +256,7 @@ test('a resume after questions gives the rerun the words of --prompt, and goes o
   assert.deepEqual(startedLines(result.stdout), [
     `${IMPLEMENTER_ROUND_1}: started`,
     `${REVIEWER_ROUND_1}: started`,
-    'step 3, round 2 of 3, implementer, claude, claude-sonnet-5-5, effort medium: started',
+    'step 3, round 2 of 3, implementer, claude, claude-sonnet-5-6, effort medium: started',
     'step 4, round 2 of 3, reviewer, opencode, openai/gpt-6.2-sol, effort high: started',
   ]);
 });
@@ -266,9 +266,9 @@ test('a resume after questions gives the rerun the words of --prompt, and goes o
 
 const STOP_WHEN = {
   steps: [
-    { role: 'implementer', harness: 'claude', model: 'claude-sonnet-5-5' },
+    { role: 'implementer', harness: 'claude', model: 'claude-sonnet-5-6' },
     { role: 'reviewer', harness: 'opencode', model: 'openai/gpt-6.1-sol', stopWhen: 'blocking-findings' },
-    { role: 'planner', harness: 'claude', model: 'claude-opus-5-5' },
+    { role: 'planner', harness: 'claude', model: 'claude-opus-5-6' },
   ],
 };
 
@@ -475,7 +475,7 @@ test('a resume resumes the latest run of the unit on the variant of the branch c
     assert.equal(result.status, 0, result.stderr);
     assert.equal(
       firstLine(result.stdout),
-      `Resuming the run ${runOf(minutes, variant).directory}/ at step 0, implementer, claude, claude-sonnet-5-5`,
+      `Resuming the run ${runOf(minutes, variant).directory}/ at step 0, implementer, claude, claude-sonnet-5-6`,
     );
   }
 });

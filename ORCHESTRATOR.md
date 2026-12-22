@@ -27,7 +27,7 @@ non-blocking findings lets the run end, with those findings listed in the end re
 ```json
 {
   "steps": [
-    { "name": "planner", "role": "planner", "harness": "claude", "model": "claude-opus-5-5", "effort": "medium" },
+    { "name": "planner", "role": "planner", "harness": "claude", "model": "claude-opus-5-6", "effort": "medium" },
     {
       "repeat": {
         "name": "review",
@@ -38,7 +38,7 @@ non-blocking findings lets the run end, with those findings listed in the end re
             "name": "implementer",
             "role": "implementer",
             "harness": "claude",
-            "model": "claude-sonnet-5-5",
+            "model": "claude-sonnet-5-6",
             "effort": "medium",
             "prompt": "From round 2, this definition accepts review findings you agree with. Propose declining others."
           },
@@ -115,10 +115,10 @@ non-blocking findings lets the run end, with those findings listed in the end re
       "times": 3,
       "until": "no-findings",
       "steps": [
-        { "role": "implementer", "harness": "claude", "model": "claude-sonnet-5-5" },
+        { "role": "implementer", "harness": "claude", "model": "claude-sonnet-5-6" },
         { "role": "reviewer", "harness": "opencode", "model": "openai/gpt-6.2-sol", "effort": "high" },
         { "role": "reviewer", "harness": "agy", "model": "gemini-4-neon", "effort": "high" },
-        { "role": "review-merger", "harness": "claude", "model": "claude-opus-5-5" }
+        { "role": "review-merger", "harness": "claude", "model": "claude-opus-5-6" }
       ]
     }
   }
@@ -133,7 +133,7 @@ non-blocking findings lets the run end, with those findings listed in the end re
       "times": 3,
       "until": "no-findings",
       "steps": [
-        { "role": "implementer", "harness": "claude", "model": "claude-sonnet-5-5" },
+        { "role": "implementer", "harness": "claude", "model": "claude-sonnet-5-6" },
         {
           "parallel": {
             "steps": [
@@ -142,7 +142,7 @@ non-blocking findings lets the run end, with those findings listed in the end re
             ]
           }
         },
-        { "role": "review-merger", "harness": "claude", "model": "claude-opus-5-5" }
+        { "role": "review-merger", "harness": "claude", "model": "claude-opus-5-6" }
       ]
     }
   }
@@ -190,7 +190,7 @@ another harness, model and effort for one run, so that one definition serves run
 
 ```sh
 npx agentrite orchestrate 0029 --role implementer=opencode/llamacpp/qwen4-35b
-npx agentrite orchestrate 0029 --role reviewer=claude/claude-opus-5-5,high
+npx agentrite orchestrate 0029 --role reviewer=claude/claude-opus-5-6,high
 ```
 
 It addresses the step by its `name`, not by its role, and may be given once for each step, with a new run. In the run
@@ -324,7 +324,7 @@ prints no rule. A step followed, the first of a run of two, its two tool calls d
 
 ```
 ==== agentrite =================================================================
-step 1, implementer, claude, claude-sonnet-5-5, effort medium: started
+step 1, implementer, claude, claude-sonnet-5-6, effort medium: started
 ================================================================================
 
 14:03:27 I will read the spec first, and then the tests of the command.
@@ -335,7 +335,7 @@ step 1, implementer, claude, claude-sonnet-5-5, effort medium: started
 14:12:05 The tests pass, and the plan is ticked.
 
 ==== agentrite =================================================================
-step 1, implementer, claude, claude-sonnet-5-5, effort medium: done after 8m 41s
+step 1, implementer, claude, claude-sonnet-5-6, effort medium: done after 8m 41s
 step 2, reviewer, opencode, openai/gpt-6.2-sol, effort high: started
 ================================================================================
 ```
@@ -399,9 +399,9 @@ files in the run's directory, its place as the step the run is at in `state.json
 Its lines say that it asked again for the outcome:
 
 ```
-step 1, implementer, claude, claude-sonnet-5-5, effort medium: no outcome after 41m 37s
-step 2, implementer, claude, claude-sonnet-5-5, effort medium, asked again for its outcome: started
-step 2, implementer, claude, claude-sonnet-5-5, effort medium, asked again for its outcome: done after 0m 12s
+step 1, implementer, claude, claude-sonnet-5-6, effort medium: no outcome after 41m 37s
+step 2, implementer, claude, claude-sonnet-5-6, effort medium, asked again for its outcome: started
+step 2, implementer, claude, claude-sonnet-5-6, effort medium, asked again for its outcome: done after 0m 12s
 ```
 
 The steps of a group start together, so their lines are not in the order of their numbers: each line names its step's
@@ -457,17 +457,17 @@ of the group whose outcome kept `until` from holding, each after a line `Step <n
 refused are those of the step that stopped the run, and for an ask again those of the step it asked.
 
 ```
-0  planner      claude    claude-opus-5-5, effort medium    12m 04s
-1  implementer  claude    claude-sonnet-5-5, effort medium  41m 37s
+0  planner      claude    claude-opus-5-6, effort medium    12m 04s
+1  implementer  claude    claude-sonnet-5-6, effort medium  41m 37s
 2  reviewer     opencode  openai/gpt-6.2-sol, effort high    8m 12s
 ```
 
 A run whose implementer was asked again lists the ask again as a step of its own:
 
 ```
-0  planner      claude    claude-opus-5-5, effort medium    12m 04s
-1  implementer  claude    claude-sonnet-5-5, effort medium  41m 37s
-2  implementer  claude    claude-sonnet-5-5, effort medium   0m 12s  asked again
+0  planner      claude    claude-opus-5-6, effort medium    12m 04s
+1  implementer  claude    claude-sonnet-5-6, effort medium  41m 37s
+2  implementer  claude    claude-sonnet-5-6, effort medium   0m 12s  asked again
 3  reviewer     opencode  openai/gpt-6.2-sol, effort high    8m 12s
 ```
 
@@ -642,7 +642,7 @@ by `; `. A run that stopped at a group, of which the repeat ran out, is resumed 
 rerun:
 
 ```
-Resuming the run .orchestrator/0029-x/2026-10-21T10:00:00Z/ at step 7, round 4 of 4, reviewer, claude, claude-opus-5-5
+Resuming the run .orchestrator/0029-x/2026-10-21T10:00:00Z/ at step 7, round 4 of 4, reviewer, claude, claude-opus-5-6
 ```
 
 A resume without `--rounds` of a run whose repeat ran out after `--rounds` raised its count reruns the step that
@@ -657,8 +657,8 @@ the run it resumes and the step it reruns. With `--follow`, it stands in the fra
 with:
 
 ```
-Resuming the run .orchestrator/0029-x/2026-10-21T10:00:00Z/ at step 0, planner, claude, claude-opus-5-5, effort medium
-step 0, planner, claude, claude-opus-5-5, effort medium: started
+Resuming the run .orchestrator/0029-x/2026-10-21T10:00:00Z/ at step 0, planner, claude, claude-opus-5-6, effort medium
+step 0, planner, claude, claude-opus-5-6, effort medium: started
 ```
 
 Its steps are numbered on from the run it resumes, so the rerun has the number its step had there. Its end report

@@ -32,7 +32,7 @@ test(
 function limitedTo(timeoutMinutes) {
   return {
     steps: [
-      { role: 'implementer', harness: 'claude', model: 'claude-sonnet-5-5', timeoutMinutes },
+      { role: 'implementer', harness: 'claude', model: 'claude-sonnet-5-6', timeoutMinutes },
       { role: 'reviewer', harness: 'opencode', model: 'openai/gpt-6.1-sol' },
     ],
   };
@@ -56,7 +56,7 @@ test(
     assert.equal(calls().length, 1);
     const lines = stepLines(result.stdout);
     assert.equal(lines.length, 2);
-    assert.match(lines[1], /^step 0, implementer, claude, claude-sonnet-5-5: ran out of time after 0m 0[12]s$/);
+    assert.match(lines[1], /^step 0, implementer, claude, claude-sonnet-5-6: ran out of time after 0m 0[12]s$/);
     const run = runDirectoryOf(base);
     const path = `${run.name}/00-implementer.response.md`;
     assert.ok(
@@ -74,7 +74,7 @@ test(
     ]);
     const state = JSON.parse(read(`${run.name}/state.json`));
     assert.deepEqual(state.sessions, [
-      { role: 'implementer', harness: 'claude', model: 'claude-sonnet-5-5', session: calls()[0].options[8] },
+      { role: 'implementer', harness: 'claude', model: 'claude-sonnet-5-6', session: calls()[0].options[8] },
     ]);
     assert.match(state.sessions[0].session, UUID);
     assert.deepEqual(state.ended, { status: 3, line: LIMIT_LINE, error: null, ranOut: false });
@@ -123,7 +123,7 @@ test('a step with a limit that ends in time ends as it would without the limit',
   for (const { options } of calls()) {
     assert.ok(!options.some((option) => option.startsWith('--effort') || option.includes('#')), options);
   }
-  assert.match(stepLines(result.stdout)[1], /^step 0, implementer, claude, claude-sonnet-5-5: done after 0m 0\ds$/);
+  assert.match(stepLines(result.stdout)[1], /^step 0, implementer, claude, claude-sonnet-5-6: done after 0m 0\ds$/);
   assert.ok(result.stdout.includes('\nThe run ran every item of the definition to its end.\n'), result.stdout);
 });
 
@@ -141,6 +141,6 @@ test(
 
     assert.equal(result.status, 0, result.stdout);
     assert.equal(calls().length, 2);
-    assert.match(stepLines(result.stdout)[1], /^step 0, implementer, claude, claude-sonnet-5-5: done after 0m 0\ds$/);
+    assert.match(stepLines(result.stdout)[1], /^step 0, implementer, claude, claude-sonnet-5-6: done after 0m 0\ds$/);
   },
 );

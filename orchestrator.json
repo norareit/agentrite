@@ -1,6 +1,6 @@
 {
   "steps": [
-    { "name": "planner", "role": "planner", "harness": "claude", "model": "claude-opus-5-5", "effort": "medium" },
+    { "name": "planner", "role": "planner", "harness": "claude", "model": "claude-opus-5-6", "effort": "medium" },
     {
       "repeat": {
         "name": "review",
@@ -11,7 +11,7 @@
             "name": "implementer",
             "role": "implementer",
             "harness": "claude",
-            "model": "claude-sonnet-5-5",
+            "model": "claude-sonnet-5-6",
             "effort": "medium",
             "prompt": "From round 2, this definition accepts review findings you agree with. Propose declining others."
           },

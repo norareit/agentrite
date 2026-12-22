@@ -640,7 +640,7 @@ test('a resume continues the session of the step role, harness and model, and on
 // Unit 0089, R2, R4, R6: a run that starts at the position of the step that stopped a run.
 
 const IMPLEMENTER_SESSION = [
-  { role: 'implementer', harness: 'claude', model: 'claude-sonnet-5-5', session: 'implementer-session' },
+  { role: 'implementer', harness: 'claude', model: 'claude-sonnet-5-6', session: 'implementer-session' },
 ];
 
 test('the position of a resume is the step at names, and for an ask again the step it asked', () => {
@@ -711,8 +711,8 @@ test('a run without a position marks no step as a rerun', async () => {
 
 test('the rerun continues the session the position holds for its role and harness, and none without', async () => {
   const sessions = [
-    { role: 'implementer', harness: 'claude', model: 'claude-sonnet-5-5', session: 'implementer-session' },
-    { role: 'planner', harness: 'claude', model: 'claude-opus-5-5', session: 'planner-session' },
+    { role: 'implementer', harness: 'claude', model: 'claude-sonnet-5-6', session: 'implementer-session' },
+    { role: 'planner', harness: 'claude', model: 'claude-opus-5-6', session: 'planner-session' },
   ];
   const run = await runWith(DEFAULT, [done(), done()], positionAt(IMPLEMENT_ROUND_2, sessions));
   assert.deepEqual(
@@ -804,7 +804,7 @@ const planner = {
 
 test('the head of a step gives its number, its round in a repeat, its role, harness and model', () => {
   assert.equal(stepHead(reviewer), 'step 2, round 1 of 3, reviewer, opencode, openai/gpt-6.2-sol');
-  assert.equal(stepHead(planner), 'step 0, planner, claude, claude-opus-5-5');
+  assert.equal(stepHead(planner), 'step 0, planner, claude, claude-opus-5-6');
 });
 
 // 0112 R7, R8: the effort of a step, after its model.
@@ -814,7 +814,7 @@ test('the head of a step names its effort after its model, and the head of one w
     stepHead({ ...reviewer, step: KIT_DEFAULT.steps[1].repeat.steps[1] }),
     'step 2, round 1 of 3, reviewer, opencode, openai/gpt-6.2-sol, effort high',
   );
-  assert.equal(stepHead(planner), 'step 0, planner, claude, claude-opus-5-5');
+  assert.equal(stepHead(planner), 'step 0, planner, claude, claude-opus-5-6');
   assert.equal(modelText({ model: 'm', effort: 'high' }), 'm, effort high');
   assert.equal(modelText({ model: 'm' }), 'm');
 });
@@ -874,7 +874,7 @@ test('the directory of a run is read back as the unit and the variant that named
 });
 
 test('the line before a step gives its number, its round in a repeat, its role, harness and model', () => {
-  assert.equal(stepLine(planner), 'step 0, planner, claude, claude-opus-5-5: started');
+  assert.equal(stepLine(planner), 'step 0, planner, claude, claude-opus-5-6: started');
   assert.equal(stepLine(reviewer), 'step 2, round 1 of 3, reviewer, opencode, openai/gpt-6.2-sol: started');
 });
 
@@ -893,7 +893,7 @@ test('the line after a step adds its outcome and how long it took, the harness c
   ]) {
     assert.equal(stepLine(reviewer, ended(reviewer, result)), `${head}: ${said} after 0m 08s`);
   }
-  const line = 'step 0, planner, claude, claude-opus-5-5: done after 0m 08s';
+  const line = 'step 0, planner, claude, claude-opus-5-6: done after 0m 08s';
   assert.equal(stepLine(planner, ended(planner, done())), line);
 });
 
@@ -933,10 +933,10 @@ test('the table of the steps that ran is the spec example, line for line', () =>
   assert.equal(
     ranTable(ran),
     [
-      '0  planner      claude    claude-opus-5-5     12m 04s',
-      '1  implementer  claude    claude-sonnet-5-5   41m 37s',
+      '0  planner      claude    claude-opus-5-6     12m 04s',
+      '1  implementer  claude    claude-sonnet-5-6   41m 37s',
       '2  reviewer     opencode  openai/gpt-6.2-sol   8m 12s',
-      '3  implementer  claude    claude-sonnet-5-5   15m 50s',
+      '3  implementer  claude    claude-sonnet-5-6   15m 50s',
       '4  reviewer     opencode  openai/gpt-6.2-sol   6m 03s',
     ].join('\n'),
   );
@@ -952,15 +952,15 @@ test('the table gives the effort in the cell of the model, aligned to the widest
     ranTable(ran),
     [
       '0  reviewer  opencode  openai/gpt-6.2-sol, effort high  12m 04s',
-      '1  planner   claude    claude-opus-5-5                  12m 04s',
-      '2  planner   claude    claude-opus-5-5, effort medium   12m 04s',
+      '1  planner   claude    claude-opus-5-6                  12m 04s',
+      '2  planner   claude    claude-opus-5-6, effort medium   12m 04s',
     ].join('\n'),
   );
 });
 
 // Unit 0142, R1
 test('stepEntry gives the keys of a step that starts, null for no round and no effort', () => {
-  const step = { role: 'planner', harness: 'claude', model: 'claude-opus-5-5' };
+  const step = { role: 'planner', harness: 'claude', model: 'claude-opus-5-6' };
   const outside = stepEntry({ number: 0, round: undefined, step, asked: false });
   assert.deepEqual(Object.keys(outside), [
     ...['number', 'round', 'rounds', 'role', 'harness', 'model', 'effort', 'asked'],
@@ -980,8 +980,8 @@ test('the table marks an ask again in a last column, and its other rows end with
   assert.equal(
     ranTable(ran),
     [
-      '0  planner      claude    claude-opus-5-5     12m 04s',
-      '1  implementer  claude    claude-sonnet-5-5   41m 37s',
+      '0  planner      claude    claude-opus-5-6     12m 04s',
+      '1  implementer  claude    claude-sonnet-5-6   41m 37s',
       '2  reviewer     opencode  openai/gpt-6.2-sol   8m 12s  asked again',
     ].join('\n'),
   );
@@ -1006,7 +1006,7 @@ test(
       ...WHERE_LINES,
       '',
     ]);
-    assert.match(lines[0], /^0 {2}planner {6}claude {4}claude-opus-5-5 {5}0m 01s$/);
+    assert.match(lines[0], /^0 {2}planner {6}claude {4}claude-opus-5-6 {5}0m 01s$/);
   },
 );
 

@@ -86,7 +86,7 @@ const roundsOfRepeat = (rounds) => [
   ...Array.from({ length: rounds }, () => [BUILT_PRINTED(), BLOCK_PRINTED()]).flat(),
 ];
 const DEFINITION_PATH = 'node_modules/agentrite/orchestrator.json';
-const RAISED_IMPLEMENTER = 'implementer, claude, claude-sonnet-5-5, effort medium';
+const RAISED_IMPLEMENTER = 'implementer, claude, claude-sonnet-5-6, effort medium';
 const RAISED_REVIEWER = 'reviewer, opencode, openai/gpt-6.2-sol, effort high';
 const BAD_ROUNDS = ['review', 'review=', '=5', 'Review=5', 'a_b=5', 'review=0', 'review=-1', 'review=1.5', 'review=5x'];
 
@@ -113,7 +113,7 @@ test('a new run with --rounds runs the raised rounds, and says them in lines, pr
   assert.equal(context.calls().length, 9);
   assert.ok(context.calls()[7].prompt.includes('in round 4 of a repeat of at most 4 rounds'));
   const lines = stepLines(result.stdout);
-  const implementer = 'step 7, round 4 of 4, implementer, claude, claude-sonnet-5-5, effort medium';
+  const implementer = 'step 7, round 4 of 4, implementer, claude, claude-sonnet-5-6, effort medium';
   assert.ok(lines.includes(`${implementer}: started`), result.stdout);
   const reviewed = lines.filter((line) => line.startsWith('step 8, round 4 of 4, reviewer,'));
   assert.ok(reviewed.some((line) => line.includes(': done')), result.stdout);
@@ -256,7 +256,7 @@ test('a resume after another stop, given --rounds, reruns the stopped step with 
   assert.equal(result.status, 0, `${result.stdout}${result.stderr}`);
   assert.equal(
     firstLine(result.stdout),
-    `Resuming the run ${context.stopped.directory}/ at step 1, round 1 of 5, implementer, claude, claude-sonnet-5-5, ` +
+    `Resuming the run ${context.stopped.directory}/ at step 1, round 1 of 5, implementer, claude, claude-sonnet-5-6, ` +
       'effort medium',
   );
   assert.equal(calls().length, 12);

@@ -337,7 +337,7 @@ test('a resume refuses a state.json that holds a session not of the form, naming
 
 test('a session a step gives that is not of the form is not kept, and the next step starts one of its own', (t) => {
   const { base, write, read, agentrite, answer, calls } = project(t);
-  const twice = { role: 'implementer', harness: 'claude', model: 'claude-sonnet-5-5' };
+  const twice = { role: 'implementer', harness: 'claude', model: 'claude-sonnet-5-6' };
   write('twice.json', JSON.stringify({ steps: [twice, twice] }));
   answer(1, claudePrinted(responseOf(DONE), '-bad'));
   answer(2, claudePrinted(responseOf(DONE)));
@@ -349,7 +349,7 @@ test('a session a step gives that is not of the form is not kept, and the next s
     result.stderr.includes(
       'agentrite: the harness claude gave step 0 a session that is not of the form of a session, a letter or a ' +
         'digit, followed by up to 127 letters, digits, - and _. It is not kept, and the next step of the role ' +
-        'implementer on claude and the model claude-sonnet-5-5 starts a session of its own\n',
+        'implementer on claude and the model claude-sonnet-5-6 starts a session of its own\n',
     ),
     result.stderr,
   );
@@ -360,13 +360,13 @@ test('a session a step gives that is not of the form is not kept, and the next s
   assert.notEqual(second.options[8], first.options[8]);
   const state = JSON.parse(read(`${runDirectoryOf(base).name}/state.json`));
   assert.deepEqual(state.sessions, [
-    { role: 'implementer', harness: 'claude', model: 'claude-sonnet-5-5', session: second.options[8] },
+    { role: 'implementer', harness: 'claude', model: 'claude-sonnet-5-6', session: second.options[8] },
   ]);
 });
 
 test('a session not of the form puts aside the one an earlier step of its role and harness gave', (t) => {
   const { base, read, write, agentrite, answer, calls } = project(t);
-  const thrice = { role: 'implementer', harness: 'claude', model: 'claude-sonnet-5-5' };
+  const thrice = { role: 'implementer', harness: 'claude', model: 'claude-sonnet-5-6' };
   write('thrice.json', JSON.stringify({ steps: [thrice, thrice, thrice] }));
   answer(1, claudePrinted(responseOf(DONE)));
   answer(2, claudePrinted(responseOf(DONE), '-bad'));
@@ -381,7 +381,7 @@ test('a session not of the form puts aside the one an earlier step of its role a
   assert.ok(![first.options[8], second.options[8]].includes(third.options[8]), third.options.join(' '));
   const state = JSON.parse(read(`${runDirectoryOf(base).name}/state.json`));
   assert.deepEqual(state.sessions, [
-    { role: 'implementer', harness: 'claude', model: 'claude-sonnet-5-5', session: third.options[8] },
+    { role: 'implementer', harness: 'claude', model: 'claude-sonnet-5-6', session: third.options[8] },
   ]);
 });
 

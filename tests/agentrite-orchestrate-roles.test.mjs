@@ -42,8 +42,8 @@ test('parseOrchestrateArgs gives overrides by name, from --role in both forms, s
   assert.deepEqual(overridesOf(), {});
   assert.deepEqual(overridesOf('--role', `implementer=opencode/${LOCAL}`), { implementer: LOCAL_OVERRIDE });
   assert.deepEqual(overridesOf(`--role=implementer=opencode/${LOCAL}`), { implementer: LOCAL_OVERRIDE });
-  assert.deepEqual(overridesOf('--role', 'reviewer=claude/claude-opus-5-5,high'), {
-    reviewer: { harness: 'claude', model: 'claude-opus-5-5', effort: 'high' },
+  assert.deepEqual(overridesOf('--role', 'reviewer=claude/claude-opus-5-6,high'), {
+    reviewer: { harness: 'claude', model: 'claude-opus-5-6', effort: 'high' },
   });
   assert.equal(overridesOf('--role', 'a=opencode/vertex/model:v1@2').a.model, 'vertex/model:v1@2');
   assert.deepEqual(overridesOf('--role', 'a=b/c,d,e'), { a: { harness: 'b', model: 'c,d', effort: 'e' } });
@@ -149,7 +149,7 @@ test('an overridden implementer runs as given in every round, and the other step
   for (const round of [2, 4, 6]) assert.equal(modelOf(calls[round]), 'openai/gpt-6.2-sol#high');
   assert.ok(!calls[1].options.includes('--session'), calls[1].options.join(' '));
   for (const round of [3, 5]) assert.ok(calls[round].options.includes('--session'), calls[round].options.join(' '));
-  assert.ok(calls[0].options.includes('--model=claude-opus-5-5'), calls[0].options.join(' '));
+  assert.ok(calls[0].options.includes('--model=claude-opus-5-6'), calls[0].options.join(' '));
   const lines = stepLines(result.stdout).filter((line) => line.includes('implementer'));
   assert.ok(lines.length >= 3);
   for (const line of lines) assert.ok(line.includes(`opencode, ${LOCAL}, effort low`), line);
@@ -158,7 +158,7 @@ test('an overridden implementer runs as given in every round, and the other step
   const state = stateOf(context, run);
   assert.deepEqual(state.overrides, { implementer: { harness: 'opencode', model: LOCAL, effort: 'low' } });
   assert.deepEqual(state.steps.map(stepKeysOf).slice(0, 3), [
-    ['planner', 'claude', 'claude-opus-5-5', 'medium'],
+    ['planner', 'claude', 'claude-opus-5-6', 'medium'],
     ['implementer', 'opencode', LOCAL, 'low'],
     ['reviewer', 'opencode', 'openai/gpt-6.2-sol', 'high'],
   ]);
@@ -173,15 +173,15 @@ test('an override without an effort runs a step that holds one at none', (testCo
     ['opencode', {}],
   ]);
 
-  const result = orchestrate(context, '--role', 'implementer=claude/claude-opus-5-5');
+  const result = orchestrate(context, '--role', 'implementer=claude/claude-opus-5-6');
 
   assert.equal(result.status, 0, `${result.stdout}${result.stderr}`);
   const implementer = context.calls()[1];
   assert.ok(!implementer.options.some((option) => option.startsWith('--effort')), implementer.options.join(' '));
-  assert.ok(stepLines(result.stdout).some((line) => line.includes('implementer, claude, claude-opus-5-5: started')));
+  assert.ok(stepLines(result.stdout).some((line) => line.includes('implementer, claude, claude-opus-5-6: started')));
   const state = stateOf(context, runOf(0));
   assert.equal(state.steps[1].effort, null);
-  assert.deepEqual(state.overrides.implementer, { harness: 'claude', model: 'claude-opus-5-5', effort: null });
+  assert.deepEqual(state.overrides.implementer, { harness: 'claude', model: 'claude-opus-5-6', effort: null });
 });
 
 test('two steps are overridden in one run', (testContext) => {
@@ -196,14 +196,14 @@ test('two steps are overridden in one run', (testContext) => {
     '--role',
     `implementer=opencode/${LOCAL}`,
     '--role',
-    'reviewer=claude/claude-opus-5-5',
+    'reviewer=claude/claude-opus-5-6',
   );
 
   assert.equal(result.status, 0, `${result.stdout}${result.stderr}`);
   assert.deepEqual(stateOf(context, runOf(0)).steps.map(stepKeysOf), [
-    ['planner', 'claude', 'claude-opus-5-5', 'medium'],
+    ['planner', 'claude', 'claude-opus-5-6', 'medium'],
     ['implementer', 'opencode', LOCAL, null],
-    ['reviewer', 'claude', 'claude-opus-5-5', null],
+    ['reviewer', 'claude', 'claude-opus-5-6', null],
   ]);
 });
 

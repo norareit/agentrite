@@ -474,25 +474,25 @@ test('plainOutput writes the line of each step and a blank line before the repor
 // Unit 0089, R10: the opening line of a resume.
 
 test('the opening line names the run resumed and the step rerun, by its head', () => {
-  const step = { role: 'implementer', harness: 'claude', model: 'claude-sonnet-5-5' };
+  const step = { role: 'implementer', harness: 'claude', model: 'claude-sonnet-5-6' };
   assert.equal(
     openingLine(`.orchestrator/${'0029-x'}/2026-10-21T10:00:00Z`, { number: 2, round: { at: 1, of: 3 }, step }),
     'Resuming the run .orchestrator/0029-x/2026-10-21T10:00:00Z/ at step 2, round 1 of 3, implementer, claude, ' +
-      'claude-sonnet-5-5',
+      'claude-sonnet-5-6',
   );
   assert.equal(
     openingLine('.orchestrator/0029-x--opus/2026-10-21T10:00:00Z', { number: 0, round: undefined, step }),
     'Resuming the run .orchestrator/0029-x--opus/2026-10-21T10:00:00Z/ at step 0, implementer, claude, ' +
-      'claude-sonnet-5-5',
+      'claude-sonnet-5-6',
   );
 });
 
 test('the opening line names the effort of the step rerun, after its model', () => {
-  const step = { role: 'implementer', harness: 'claude', model: 'claude-sonnet-5-5', effort: 'medium' };
+  const step = { role: 'implementer', harness: 'claude', model: 'claude-sonnet-5-6', effort: 'medium' };
   assert.equal(
     openingLine('.orchestrator/0029-x/2026-10-21T10:00:00Z', { number: 0, round: undefined, step }),
     'Resuming the run .orchestrator/0029-x/2026-10-21T10:00:00Z/ at step 0, implementer, claude, ' +
-      'claude-sonnet-5-5, effort medium',
+      'claude-sonnet-5-6, effort medium',
   );
 });
 

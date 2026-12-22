@@ -192,7 +192,7 @@ function reportingProject(testContext, definition) {
 }
 
 const COMPLETE_LINE = 'The run ran every item of the definition to its end.';
-const IMPLEMENTER_MESSAGE = 'step 0, implementer, claude, claude-sonnet-5-5';
+const IMPLEMENTER_MESSAGE = 'step 0, implementer, claude, claude-sonnet-5-6';
 
 test(
   'a run on a terminal reports working at each step and done before its report',
@@ -207,7 +207,7 @@ test(
     assert.equal(status, 0, output);
     assert.deepEqual(statesAndMessages(output), [
       ['working', IMPLEMENTER_MESSAGE],
-      ['working', 'step 1, reviewer, claude, claude-sonnet-5-5'],
+      ['working', 'step 1, reviewer, claude, claude-sonnet-5-6'],
       ['done', COMPLETE_LINE],
     ]);
     for (const { app, title } of reportsIn(output)) assert.deepEqual([app, title], ['agentrite', UNIT]);
@@ -281,7 +281,7 @@ test(
     assert.equal(status, 3, output);
     assert.deepEqual(statesAndMessages(output), [
       ['working', IMPLEMENTER_MESSAGE],
-      ['working', 'step 1, implementer, claude, claude-sonnet-5-5, asked again for its outcome'],
+      ['working', 'step 1, implementer, claude, claude-sonnet-5-6, asked again for its outcome'],
       ['error', endedLineOf(base, runDirectoryOf(base).name)],
     ]);
     assert.deepEqual(titledWorking(output), [`${UNIT} · implementer`, `${UNIT} · implementer`]);

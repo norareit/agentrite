@@ -162,7 +162,7 @@ test('the package ships the default agentrite.json, as a template', () => {
 // R4 of unit 0065: the default definition, as the spec writes it.
 const DEFAULT_DEFINITION = `{
   "steps": [
-    { "name": "planner", "role": "planner", "harness": "claude", "model": "claude-opus-5-5", "effort": "medium" },
+    { "name": "planner", "role": "planner", "harness": "claude", "model": "claude-opus-5-6", "effort": "medium" },
     {
       "repeat": {
         "name": "review",
@@ -173,7 +173,7 @@ const DEFAULT_DEFINITION = `{
             "name": "implementer",
             "role": "implementer",
             "harness": "claude",
-            "model": "claude-sonnet-5-5",
+            "model": "claude-sonnet-5-6",
             "effort": "medium",
             "prompt": "From round 2, this definition accepts review findings you agree with. Propose declining others."
           },

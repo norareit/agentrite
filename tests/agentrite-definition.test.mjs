@@ -33,7 +33,7 @@ function refuses(definition, message, context = CONTEXT) {
   assert.throws(() => parse(definition, context), { message: `${context.path}: ${message}` }, message);
 }
 
-const step = (overrides = {}) => ({ role: 'implementer', harness: 'claude', model: 'claude-sonnet-5-5', ...overrides });
+const step = (overrides = {}) => ({ role: 'implementer', harness: 'claude', model: 'claude-sonnet-5-6', ...overrides });
 const repeat = (overrides = {}) => ({ repeat: { name: 'review', times: 2, steps: [step()], ...overrides } });
 
 // R4
@@ -41,7 +41,7 @@ const repeat = (overrides = {}) => ({ repeat: { name: 'review', times: 2, steps:
 test('the default definition is taken with the roles and harnesses of the default file, as typed', () => {
   assert.deepEqual(parse(DEFAULT), {
     steps: [
-      { name: 'planner', role: 'planner', harness: 'claude', model: 'claude-opus-5-5', effort: 'medium' },
+      { name: 'planner', role: 'planner', harness: 'claude', model: 'claude-opus-5-6', effort: 'medium' },
       {
         repeat: {
           name: 'review',
@@ -52,7 +52,7 @@ test('the default definition is taken with the roles and harnesses of the defaul
               name: 'implementer',
               role: 'implementer',
               harness: 'claude',
-              model: 'claude-sonnet-5-5',
+              model: 'claude-sonnet-5-6',
               effort: 'medium',
               prompt:
                 "From round 2, this definition accepts review findings you agree with. Propose declining others.",

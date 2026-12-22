@@ -53,9 +53,9 @@ test('a run whose every item ends runs the default definition and exits 0', (tes
   assert.equal(result.status, 0, result.stderr);
   const lines = stepLines(result.stdout);
   assert.equal(lines.length, 6);
-  assert.equal(lines[0], 'step 0, planner, claude, claude-opus-5-5, effort medium: started');
-  assert.match(lines[1], /^step 0, planner, claude, claude-opus-5-5, effort medium: done after 0m 0\ds$/);
-  assert.equal(lines[2], 'step 1, round 1 of 3, implementer, claude, claude-sonnet-5-5, effort medium: started');
+  assert.equal(lines[0], 'step 0, planner, claude, claude-opus-5-6, effort medium: started');
+  assert.match(lines[1], /^step 0, planner, claude, claude-opus-5-6, effort medium: done after 0m 0\ds$/);
+  assert.equal(lines[2], 'step 1, round 1 of 3, implementer, claude, claude-sonnet-5-6, effort medium: started');
   assert.equal(lines[4], 'step 2, round 1 of 3, reviewer, opencode, openai/gpt-6.2-sol, effort high: started');
   assert.match(lines[5], /^step 2, round 1 of 3, reviewer, opencode, openai\/gpt-6\.2-sol, effort high: done after /);
 
@@ -75,7 +75,7 @@ test('a run whose every item ends runs the default definition and exits 0', (tes
     '--print',
     '--agent',
     'planner',
-    '--model=claude-opus-5-5',
+    '--model=claude-opus-5-6',
     '--effort=medium',
     '--output-format',
     'stream-json',
@@ -83,8 +83,8 @@ test('a run whose every item ends runs the default definition and exits 0', (tes
   ]);
   assert.equal(planner.options[8], '--session-id');
   assert.match(planner.options[9], UUID);
-  assert.ok(implementer.options.includes('--model=claude-sonnet-5-5'));
-  assert.equal(implementer.options[implementer.options.indexOf('--model=claude-sonnet-5-5') + 1], '--effort=medium');
+  assert.ok(implementer.options.includes('--model=claude-sonnet-5-6'));
+  assert.equal(implementer.options[implementer.options.indexOf('--model=claude-sonnet-5-6') + 1], '--effort=medium');
   assert.ok(planner.prompt.startsWith(`The unit is changes/${UNIT}/.\n\n${REQUEST_LINE}, and reads`), planner.prompt);
   assert.ok(implementer.prompt.startsWith(`The unit is changes/${UNIT}/.\n\n${IMPLEMENTER_PROMPT}\n\n`));
   assert.ok(implementer.prompt.includes(`${REQUEST_LINE}, in round 1 of a repeat of at most 3 rounds, and reads`));
@@ -119,8 +119,8 @@ test('a run whose every item ends runs the default definition and exits 0', (tes
   assert.equal(state.branch, null);
   assert.deepEqual(state.at, { number: 2, item: 1, round: { at: 1, of: 3 }, index: 1, place: null, asked: false });
   assert.deepEqual(state.sessions, [
-    { role: 'planner', harness: 'claude', model: 'claude-opus-5-5', session: planner.options[9] },
-    { role: 'implementer', harness: 'claude', model: 'claude-sonnet-5-5', session: implementer.options[9] },
+    { role: 'planner', harness: 'claude', model: 'claude-opus-5-6', session: planner.options[9] },
+    { role: 'implementer', harness: 'claude', model: 'claude-sonnet-5-6', session: implementer.options[9] },
     { role: 'reviewer', harness: 'opencode', model: 'openai/gpt-6.2-sol', session: 'ses_test' },
   ]);
   const line = 'The run ran every item of the definition to its end.';
@@ -289,7 +289,7 @@ test('a run whose repeat ends at its first round goes on with the item after the
             steps: [{ role: 'reviewer', harness: 'opencode', model: 'm' }],
           },
         },
-        { role: 'planner', harness: 'claude', model: 'claude-opus-5-5' },
+        { role: 'planner', harness: 'claude', model: 'claude-opus-5-6' },
       ],
     }),
   );
@@ -306,7 +306,7 @@ test('a run whose repeat ends at its first round goes on with the item after the
       ['claude', 'planner'],
     ],
   );
-  assert.equal(stepLines(result.stdout)[2], 'step 1, planner, claude, claude-opus-5-5: started');
+  assert.equal(stepLines(result.stdout)[2], 'step 1, planner, claude, claude-opus-5-6: started');
   assert.ok(readdirSync(runDirectoryOf(base).path).includes('01-planner.outcome.json'));
 });
 
@@ -474,7 +474,7 @@ test('a step without a block is asked again in its session, and the run goes on 
 
   const lines = stepLines(result.stdout);
   assert.equal(lines.length, 8);
-  const implementer = 'implementer, claude, claude-sonnet-5-5, effort medium';
+  const implementer = 'implementer, claude, claude-sonnet-5-6, effort medium';
   assert.match(lines[3], new RegExp(`^step 1, round 1 of 3, ${implementer}: no outcome after `));
   const head = `step 2, round 1 of 3, ${implementer}, asked again for its outcome`;
   assert.equal(lines[4], `${head}: started`);
@@ -482,7 +482,7 @@ test('a step without a block is asked again in its session, and the run goes on 
   assert.equal(lines[6], 'step 3, round 1 of 3, reviewer, opencode, openai/gpt-6.2-sol, effort high: started');
   const rows = result.stdout.split('\n').filter((line) => /^\d  /.test(line));
   assert.equal(rows.length, 4);
-  assert.match(rows[2], /^2  implementer  claude {4}claude-sonnet-5-5, effort medium {2}0m 0\ds {2}asked again$/);
+  assert.match(rows[2], /^2  implementer  claude {4}claude-sonnet-5-6, effort medium {2}0m 0\ds {2}asked again$/);
   for (const row of [rows[0], rows[1], rows[3]]) assert.ok(!row.endsWith(' ') && !row.includes('asked'), row);
 
   const run = runDirectoryOf(base);
@@ -551,14 +551,14 @@ test('a step with a block not of the form is asked again with its fault in a run
   assert.ok(!asked.prompt.includes(IMPLEMENTER_PROMPT));
 
   const lines = stepLines(result.stdout);
-  const implementer = 'implementer, claude, claude-sonnet-5-5, effort medium';
+  const implementer = 'implementer, claude, claude-sonnet-5-6, effort medium';
   const form = new RegExp(`^step 1, round 1 of 3, ${implementer}: an outcome not of the form asked for after `);
   assert.match(lines[3], form);
   const head = `step 2, round 1 of 3, ${implementer}, asked again for its outcome`;
   assert.equal(lines[4], `${head}: started`);
   assert.match(lines[5], new RegExp(`^${head}: done after 0m 0\\ds$`));
   const rows = result.stdout.split('\n').filter((line) => /^\d  /.test(line));
-  assert.match(rows[2], /^2  implementer  claude {4}claude-sonnet-5-5, effort medium {2}0m 0\ds {2}asked again$/);
+  assert.match(rows[2], /^2  implementer  claude {4}claude-sonnet-5-6, effort medium {2}0m 0\ds {2}asked again$/);
 
   const run = runDirectoryOf(base);
   assert.equal(read(`${run.name}/01-implementer.response.md`), LABEL_FOR_FINDING);

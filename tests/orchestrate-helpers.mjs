@@ -259,7 +259,7 @@ function zombie(pid) {
   }
 }
 
-export const ONE_STEP = { steps: [{ role: 'implementer', harness: 'claude', model: 'claude-sonnet-5-5' }] };
+export const ONE_STEP = { steps: [{ role: 'implementer', harness: 'claude', model: 'claude-sonnet-5-6' }] };
 
 // Each command of a test of a resume runs at an instant of its own, minutes after the first run, so that no two of one
 // variant make the same directory.
@@ -302,7 +302,7 @@ export const NO_OUTCOME = () => [
   claudePrinted(NO_BLOCK, 'implementer-session'),
   claudePrinted('I still give no block.'),
 ];
-export const IMPLEMENTER_ROUND_1 = 'step 1, round 1 of 3, implementer, claude, claude-sonnet-5-5, effort medium';
+export const IMPLEMENTER_ROUND_1 = 'step 1, round 1 of 3, implementer, claude, claude-sonnet-5-6, effort medium';
 export const REVIEWER_ROUND_1 = 'step 2, round 1 of 3, reviewer, opencode, openai/gpt-6.2-sol, effort high';
 export const rerunPrompt = (...parts) => [`The unit is changes/${UNIT}/.`, ...parts].join('\n\n');
 
@@ -384,7 +384,7 @@ export const NOT_MADE = (path, found, kind) =>
 
 export const TWO_STEPS = {
   steps: [
-    { role: 'implementer', harness: 'claude', model: 'claude-sonnet-5-5' },
-    { role: 'reviewer', harness: 'claude', model: 'claude-sonnet-5-5' },
+    { role: 'implementer', harness: 'claude', model: 'claude-sonnet-5-6' },
+    { role: 'reviewer', harness: 'claude', model: 'claude-sonnet-5-6' },
   ],
 };

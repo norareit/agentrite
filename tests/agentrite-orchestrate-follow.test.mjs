@@ -13,11 +13,11 @@ import { HEARTBEAT_FORM, dim, runDirectoryOf, stepLines, gone, ONE_STEP } from '
 
 const FOLLOWED = {
   steps: [
-    { role: 'implementer', harness: 'claude', model: 'claude-sonnet-5-5' },
+    { role: 'implementer', harness: 'claude', model: 'claude-sonnet-5-6' },
     { role: 'reviewer', harness: 'opencode', model: 'openai/gpt-6.1-sol' },
   ],
 };
-const IMPLEMENTER_HEAD = 'step 0, implementer, claude, claude-sonnet-5-5';
+const IMPLEMENTER_HEAD = 'step 0, implementer, claude, claude-sonnet-5-6';
 const REVIEWER_HEAD = 'step 1, reviewer, opencode, openai/gpt-6.1-sol';
 const HIDDEN = ['TOOL RESULT', 'REASONING'];
 
@@ -220,7 +220,7 @@ test('a run with --follow ends, writes its directory and exits as the same run w
   const withoutHeartbeat = (run) => run.contents.filter((content, index) => index !== heartbeatAt);
   assert.deepEqual(withoutHeartbeat(followed), withoutHeartbeat(plain));
   assert.deepEqual(JSON.parse(followed.contents.at(-1)).sessions, [
-    { role: 'implementer', harness: 'claude', model: 'claude-sonnet-5-5', session: 'claude-session' },
+    { role: 'implementer', harness: 'claude', model: 'claude-sonnet-5-6', session: 'claude-session' },
     { role: 'reviewer', harness: 'opencode', model: 'openai/gpt-6.1-sol', session: 'ses_follow' },
   ]);
 });

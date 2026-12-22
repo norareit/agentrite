@@ -173,16 +173,16 @@ test('the installed release runs the units of this repository with two reviewers
     .sort((one, other) => Number(one.slice('call-'.length)) - Number(other.slice('call-'.length)))
     .map((name) => readFileSync(join(fakes, name), 'utf-8'));
   const starts = calls.map(startOf);
-  const implementer = 'claude --agent implementer --model=claude-sonnet-5-5 --effort=medium';
+  const implementer = 'claude --agent implementer --model=claude-sonnet-5-6 --effort=medium';
   const reviewers = [
     'opencode --agent reviewer --model=openai/gpt-6.2-sol#high',
     'opencode --agent reviewer --model=openai/gpt-6.3-astra#high',
   ];
-  const merger = 'claude --agent review-merger --model=claude-sonnet-5-5 --effort=medium';
+  const merger = 'claude --agent review-merger --model=claude-sonnet-5-6 --effort=medium';
   const round = [implementer, ...reviewers, merger];
   // The two reviewers of a round are compared in the order of their names.
   for (const first of [2, 6]) starts.splice(first, 2, ...starts.slice(first, first + 2).sort());
-  assert.deepEqual(starts, ['claude --agent planner --model=claude-opus-5-5 --effort=medium', ...round, ...round]);
+  assert.deepEqual(starts, ['claude --agent planner --model=claude-opus-5-6 --effort=medium', ...round, ...round]);
   const prompt = 'From round 2, this definition accepts review findings you agree with. Propose declining others.';
   for (const call of [calls[1], calls[5]]) assert.ok(call.includes(prompt), call);
 });
