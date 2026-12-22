@@ -44,5 +44,8 @@ supersedes: 0194-challenge-a-review-finding
   withdrew, also when another says it is corrected. `F3`: the Context gives 19 of the 28 unlikely findings the human
   declined as marked blocking, counted again from the raw data of the research. `F4`: R1, R4 and R5 name the role files
   by their role and not by a path. The status stays `draft`
+- 2026-12-22T00:51:24Z [OpenCode, openai/gpt-6.3-astra] as the spec-reviewer, reviewed `spec.md` and `record.md` at
+  `32887eaa` as a delta from `1046848b`. No findings. The review is in
+  `.reviews/0207-dispute-a-blocking-finding/spec-review-2026-12-22T005113Z-openai-gpt-6.3-astra.md`.
 
 ## Amendments
