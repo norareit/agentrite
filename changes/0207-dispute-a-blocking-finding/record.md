@@ -24,5 +24,9 @@ supersedes: 0194-challenge-a-review-finding
 - 2026-12-21T23:56:15Z [Claude Code, anthropic/claude-opus-5-6] as the specifier, on the human's decision, took the
   limit of 170 words out of R8 and recorded the expected 150 words as an estimate among the decisions, which no finding
   can rest on. The status stays `draft`
+- 2026-12-22T00:08:00Z [Claude Code, anthropic/claude-opus-5-6] as the specifier, on the human's decision, reworded R1
+  to say that a dispute is of a finding the last review lists as blocking, which the implementer judges to be listed so
+  by mistake. The human also decided that a convinced reviewer may withdraw a finding as well as lower it to not
+  blocking, as R4 has it. The status stays `draft`
 
 ## Amendments

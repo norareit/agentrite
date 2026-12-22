@@ -21,9 +21,10 @@ them, at the cost of as few words in the kit's instruction files as possible.
 
 ## Requirements
 
-- R1: `roles/implementer.md` says that the implementer may dispute a blocking finding of the last review of its run that
-  it judges to meet neither of the two cases in which `process.md` says a finding blocks. It does so by one log entry
-  for each such finding, whose text opens with ``disputed `<label>`: `` and then says why neither case holds
+- R1: `roles/implementer.md` says that the implementer may dispute a finding that the last review of its run lists as
+  blocking, when it judges that the reviewer is mistaken and that neither of the two cases in which `process.md` says a
+  finding blocks holds. It does so by one log entry for each such finding, whose text opens with
+  ``disputed `<label>`: `` and then says why neither case holds
 - R2: The same text says that a disputed finding stays open, is not among the `declines` of the step's outcome, and is
   answered by the next review. A dispute therefore stops no run and asks nothing of the human
 - R3: The same text says that a finding is disputed at most once in a run, and never after its decline was proposed.
