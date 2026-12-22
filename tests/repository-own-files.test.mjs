@@ -115,8 +115,9 @@ done
 `;
 
 // A copy of this repository with an approved unit, and a PATH that holds a fake of each harness the definition names.
-// The calls 1 to 9 are the planner and then two rounds of the implementer, the two reviewers and the
-// review-merger, whose merged review holds a finding that does not block in the first round and none in the second.
+// The calls 1 to 11 are the planner and then two rounds of the implementer, the two reviewers, the review-merger,
+// whose merged review holds a finding that does not block in the first round and none in the second, and the blocking
+// judge, which copies the findings of the merged review.
 function projectWithFakeHarnesses(testContext, release) {
   const { copy } = copyOfRepository(testContext, release);
   const fakes = join(copy, 'fakes');
@@ -137,12 +138,14 @@ function projectWithFakeHarnesses(testContext, release) {
     1: claudePrinted(done),
     2: claudePrinted(done),
     5: claudePrinted(responseOf({ ...DONE, findings: [MINOR] })),
-    6: claudePrinted(done),
-    9: claudePrinted(done),
+    6: claudePrinted(responseOf({ ...DONE, findings: [MINOR] })),
+    7: claudePrinted(done),
+    10: claudePrinted(done),
+    11: claudePrinted(done),
     opencode: opencodePrinted(done),
   };
   for (const [call, printed] of Object.entries(answers)) writeFileSync(join(fakes, `out-${call}`), printed);
-  for (const calls of [[3, 4], [7, 8]]) {
+  for (const calls of [[3, 4], [8, 9]]) {
     for (const call of calls) writeFileSync(join(fakes, `before-${call}`), reviewsBesideTheOthers(calls));
   }
   const env = { PATH: bin, FAKE_DIR: fakes, XDG_STATE_HOME: temporaryDirectory(testContext, 'agentrite-state-') };
@@ -179,12 +182,13 @@ test('the installed release runs the units of this repository with two reviewers
     'opencode --agent reviewer --model=openai/gpt-6.3-astra#high',
   ];
   const merger = 'claude --agent review-merger --model=claude-sonnet-5-6 --effort=medium';
-  const round = [implementer, ...reviewers, merger];
+  const judge = 'claude --agent blocking-judge --model=claude-opus-5-6 --effort=medium';
+  const round = [implementer, ...reviewers, merger, judge];
   // The two reviewers of a round are compared in the order of their names.
-  for (const first of [2, 6]) starts.splice(first, 2, ...starts.slice(first, first + 2).sort());
+  for (const first of [2, 7]) starts.splice(first, 2, ...starts.slice(first, first + 2).sort());
   assert.deepEqual(starts, ['claude --agent planner --model=claude-opus-5-6 --effort=medium', ...round, ...round]);
   const prompt = 'From round 2, this definition accepts review findings you agree with. Propose declining others.';
-  for (const call of [calls[1], calls[5]]) assert.ok(call.includes(prompt), call);
+  for (const call of [calls[1], calls[6]]) assert.ok(call.includes(prompt), call);
 });
 
 // Unit 0067, R2
@@ -225,12 +229,22 @@ test('the installed release lists the spec reviewer, naming the working tree fil
   const { roles } = JSON.parse(output);
   assert.deepEqual(
     roles.map((role) => role.name),
-    ['specifier', 'planner', 'implementer', 'reviewer', 'review-merger', 'spec-reviewer', 'security-reviewer'],
+    [
+      'specifier',
+      'planner',
+      'implementer',
+      'reviewer',
+      'review-merger',
+      'spec-reviewer',
+      'security-reviewer',
+      'blocking-judge',
+    ],
   );
   assert.equal(roles[4].path, 'node_modules/agentrite/roles/review-merger.md');
   assert.equal(roles[5].path, 'roles/spec-reviewer.md');
-  assert.equal(roles.at(-1).path, 'extra-roles/security-reviewer.md');
-  assert.notEqual(roles.at(-1).description, '');
+  assert.equal(roles[6].path, 'extra-roles/security-reviewer.md');
+  assert.notEqual(roles[6].description, '');
+  assert.equal(roles[7].path, 'extra-roles/blocking-judge.md');
 });
 
 // Unit 0054, R25

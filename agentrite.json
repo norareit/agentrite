@@ -14,7 +14,8 @@
     "reviewer": "node_modules/agentrite/roles/reviewer.md",
     "review-merger": "node_modules/agentrite/roles/review-merger.md",
     "spec-reviewer": "roles/spec-reviewer.md",
-    "security-reviewer": "extra-roles/security-reviewer.md"
+    "security-reviewer": "extra-roles/security-reviewer.md",
+    "blocking-judge": "extra-roles/blocking-judge.md"
   },
   "extensions": {},
   "wrapWidth": 120

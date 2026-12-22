@@ -18,3 +18,4 @@ edited by hand. To use another file, change `agentrite.json` and run `npx agentr
 * review-merger: [`node_modules/agentrite/roles/review-merger.md`](../node_modules/agentrite/roles/review-merger.md)
 * spec-reviewer: [`roles/spec-reviewer.md`](../roles/spec-reviewer.md)
 * security-reviewer: [`extra-roles/security-reviewer.md`](../extra-roles/security-reviewer.md)
+* blocking-judge: [`extra-roles/blocking-judge.md`](../extra-roles/blocking-judge.md)
