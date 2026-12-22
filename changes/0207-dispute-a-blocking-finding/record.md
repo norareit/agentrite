@@ -38,5 +38,11 @@ supersedes: 0194-challenge-a-review-finding
   at `1046848b`. Returned `F1` to `F4`. The findings are in
   `.reviews/0207-dispute-a-blocking-finding/spec-review-2026-12-22T004334Z-openai-gpt-6.3-astra.md`. Could not verify
   the word count of the uncommitted trial wording.
+- 2026-12-22T00:50:19Z [Claude Code, anthropic/claude-opus-5-6] as the specifier, revised the spec for the spec review
+  of `1046848b`, on the human's request to process it. `F1`: R4 lets a disputed finding whose reasons fail be seen
+  corrected, as any other finding. `F2`: R6 has the review-merger name a finding that at least one source review
+  withdrew, also when another says it is corrected. `F3`: the Context gives 19 of the 28 unlikely findings the human
+  declined as marked blocking, counted again from the raw data of the research. `F4`: R1, R4 and R5 name the role files
+  by their role and not by a path. The status stays `draft`
 
 ## Amendments

@@ -11,8 +11,8 @@ from 2026-10-22 to 2026-12-21:
 
 * 84 units had at least one stop on a proposed decline or a repeat that ran out of rounds, and 40 of the 54 run-outs
   circled one issue
-* Unlikely, contrived cases were the largest class of the 143 items labelled, with 61. Of those, 22 of the 30 declined
-  ones were marked blocking, and so were all 29 that ended in a run-out
+* Unlikely, contrived cases were the largest class of the 143 items labelled, with 61. The human declined 28 of them, of
+  which 19 were marked blocking, and 29 were runs that ran out on blocking findings
 * Of the 38 blocking proposed declines the human decided, 4 were decided to be fixed. Some of the findings an
   implementer argues against are therefore real
 
@@ -21,7 +21,8 @@ them, at the cost of as few words in the kit's instruction files as possible.
 
 ## Requirements
 
-- R1: `roles/implementer.md` says that the implementer may dispute a finding that the last review of its run lists as
+- R1: The implementer's role file says that the implementer may dispute a finding that the last review of its run lists
+  as
   blocking, when it judges that the reviewer is mistaken and that neither of the two cases in which `process.md` says a
   finding blocks holds. It does so by one log entry for each such finding, whose text opens with
   ``disputed `<label>`: `` and then says why neither case holds
@@ -30,16 +31,16 @@ them, at the cost of as few words in the kit's instruction files as possible.
 - R3: The same text says that a finding is disputed at most once in a run, and never after its decline was proposed.
   When the review after the dispute still lists the finding as blocking, the implementer fixes it or proposes to decline
   it, as today
-- R4: `roles/reviewer.md` says that the reviewer checks the reasons of a disputed finding against the spec, the rule and
-  the work. Only where they show that the finding meets neither case does the reviewer withdraw it, or report it again
-  as not blocking when it is still worth a fix. Otherwise it reports the finding again as blocking and answers the
-  reasons, in its findings file
-- R5: `roles/review-merger.md` says that a finding is no longer open when every source review says that it is corrected
-  or withdrawn and none reports it again. A finding that any source review still reports as blocking stays blocking, as
-  today
-- R6: The record entry of a review that withdraws a finding names its label, and so does the review-merger's entry for a
-  finding withdrawn in the merged review, so that `record.md` shows each finding that was dropped without a fix or a
-  decision of the human
+- R4: The reviewer's role file says that the reviewer checks the reasons of a disputed finding against the spec, the
+  rule and the work. Where they show that the finding meets neither case, the reviewer withdraws it, or reports it again
+  as not blocking when it is still worth a fix. Where they do not, the finding is seen corrected or reported again as
+  any other finding of the last review is, and when it is reported again the findings file answers the reasons
+- R5: The review-merger's role file says that a finding is no longer open when every source review says that it is
+  corrected or withdrawn and none reports it again. A finding that any source review still reports as blocking stays
+  blocking, as today
+- R6: The record entry of a review that withdraws a finding names its label. The review-merger's entry names each
+  finding that is no longer open and that at least one source review withdrew, also when another says that it is
+  corrected. So `record.md` shows each finding that a reviewer dropped without a fix or a decision of the human
 - R7: The kit's default definition, this project's definition and the example in `ORCHESTRATOR.md` no longer tell the
   implementer to propose declining every finding it disagrees with, and leave the answer to its role file
 - R8: Of the files in scope of "The length of the kit's instructions" in `standards.project.md`, only the three role
