@@ -34,5 +34,9 @@ supersedes: 0194-challenge-a-review-finding
   of "Beyond the request" as a condition on setting the unit to `implemented` and merging it. It is among the decisions
   and not the requirements, since a review of the work would otherwise block until the trial has run. The status stays
   `draft`
+- 2026-12-22T00:44:07Z [OpenCode, openai/gpt-6.3-astra] as the spec-reviewer, reviewed `spec.md` and `record.md` in full
+  at `1046848b`. Returned `F1` to `F4`. The findings are in
+  `.reviews/0207-dispute-a-blocking-finding/spec-review-2026-12-22T004334Z-openai-gpt-6.3-astra.md`. Could not verify
+  the word count of the uncommitted trial wording.
 
 ## Amendments
