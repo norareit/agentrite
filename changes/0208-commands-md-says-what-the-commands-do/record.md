@@ -1,0 +1,118 @@
+---
+kind: task
+status: draft
+timestamp: 2026-12-22T12:40:46Z
+---
+
+# 0208 COMMANDS.md says what the commands do
+
+Correct `COMMANDS.md` in twelve places where it says something else than the command does, or leaves out part of it. An
+audit of the repository against its own rules found the places, and each was checked against the tree at `003321d3`. In
+each the code does what is intended, so only the document changes.
+
+## What will be true
+
+Each item names the section of `COMMANDS.md` it is about, and says what that section states once the task is done.
+
+**`sandbox.sh`**
+
+1. The table of environment variables has a row for `XDG_CONFIG_HOME`: the directory in which the token files of Junie
+   and Copilot CLI, `agentrite/junie-token` and `agentrite/copilot-token`, are read, in place of `~/.config`. It says
+   nothing of OpenCode's configuration, which is read under `~/.config` whatever the variable holds
+2. The build arguments that are the kit's to set, and that a project's `sandbox/compose.project.yml` is refused for
+   setting, include `HARNESS_INSTALLS`, beside `HARNESS_PACKAGES`, `HARNESS_RECORD`, `HARNESS_DIRECTORIES` and
+   `KIT_ALLOWLIST`
+3. In a project whose `harnesses` names `agy`, a `sandbox/compose.project.yml` that gives `AGY_VERSION` is refused
+   whatever the value, an exact version too, since Antigravity CLI is always installed at its latest release. Both
+   places that tell of a refused version say so or cover it: the paragraph on what is refused before anything is built,
+   and the list of what exits with `1`
+4. What a start reads of the host for Claude Code, Junie and Copilot CLI is described, beside what it reads for
+   OpenCode. Every form but `--connect` reads it, before it asks the host's harnesses, Docker or npm anything:
+   * With `claude` in `harnesses`, `cleanupPeriodDays` of the host's `~/.claude/settings.json`, and nothing else of that
+     file. Without the file or the key the start goes on. It refuses, with `1` and starting nothing, a file that cannot
+     be read or is not a JSON object, and a value that is not a whole number of 1 or more
+   * With `junie` or `copilot` in `harnesses`, that harness's token file, in the directory of item 1. When the file is
+     missing or holds only white space, the start goes on and says on standard error that the harness will not be logged
+     in. It refuses, with `1` and starting nothing, a file that cannot be read, one with a token that the file's group
+     or others may read, and a token with a tab or a line break inside it. The message names the file and never the
+     token
+   * The list of what exits with `1` names these two kinds of file at fault, beside the host's OpenCode configuration
+
+**`agentrite approve`**
+
+5. The refusals that exit with `1` include a `record.md` whose `kind` is not `feature`, `bug` or `task`, as the lists of
+   `log`, `cancel` and `complete` do
+
+**`agentrite complete`**
+
+6. In the ordered list of refusals, the one of a lock that is not free after 60 seconds stands directly after the one of
+   `changes/` holding no directory for the unit or more than one, and directly before the one of a `record.md` that is
+   missing or at fault. Its text stays, and the other refusals keep their order
+
+**`agentrite log` and `agentrite cancel`**
+
+7. Each of the two sections says that a value that opens with `-` is given joined to its option, as
+   `--text="-1 is the limit"` for `log` and `--reason="<text>"` for `cancel`, and that given as an argument of its own
+   it counts as left out, so that the command prints what is wrong and its usage and exits `2`. It holds for `--author`,
+   `--role`, `--text` and `--message` of `log`, and for `--reason` and `--by` of `cancel`
+8. The refusals of `log` that exit with `1` include, with `--message`, a `record.md` that has a merge conflict in the
+   index, which can be there with no merge, cherry-pick, revert or rebase under way, as after `git stash pop`
+
+**`agentrite refresh`**
+
+9. `.agentrite/instructions.md` is written whatever a regular file at its path holds. Something other than a regular
+   file there, such as a directory or a symbolic link, is left and named on standard error, the other files are still
+   refreshed, and the command exits `1`, as the section says of `.reviews/.gitignore`. The section no longer says that
+   the list is written whatever is at its path
+
+**`agentrite roles`**
+
+10. The command exits `2` for an argument other than `--json`, and for `--json` given more than once
+
+**`agentrite run`**
+
+11. What the harness is given includes `--share-anonymous-statistics=false` for Junie, in a session and in a headless
+    run, before the role and the other options. The sentence on what a harness gets with no `--` or nothing after it,
+    which ends in "and nothing else", allows for the options the kit gives every run of a harness
+
+**`agentrite orchestrate`**
+
+12. After a session that is not of the form of one, the next step of the same role, harness and model starts a session
+    of its own. The section no longer gives the role and the harness alone, since a step of the role on that harness
+    with another model may continue the session of its own model
+
+## How it is checked
+
+* Besides this unit's directory, the unit changes `COMMANDS.md` alone
+* Each item is compared with the code that does it, and no statement of `COMMANDS.md` that is true today is removed or
+  changed in meaning
+* `npm test` and `npm run check-changes` pass. No test is added, since no logic is
+
+## Decisions
+
+* The code stays as it is in each of the twelve. Item 7 documents the refusal and does not lift it: a word that opens
+  with `-` after an option is taken for the next option, which catches a value that was forgotten, and the joined form
+  gives every value
+* The wording and the place within a section are the implementer's, but for the order of item 6
+* What a start reads of the host is described in `COMMANDS.md` although `SANDBOX.md` and `HARNESSES.md` tell of the
+  files too, since a reader of `COMMANDS.md` asks what the command takes, does and exits with
+
+## Beyond the request
+
+Found while the twelve were checked, and left out unless the human takes them. Each changes `COMMANDS.md` alone.
+
+1. The section of `run` says that the prompt gets a `--` in front of it but for Antigravity CLI and Copilot CLI. Junie's
+   prompt is joined to its option too, `--prompt=<prompt>` in a session and `--task=<prompt>` headless, and the words
+   that make a run headless, `--print` for Claude Code, `exec` for Codex and `run` for OpenCode, are not named. It costs
+   a sentence or two. Without it, a reader who wants the exact command line of these harnesses is told wrongly for Junie
+   and not in full for the others
+2. The rule of item 7 holds for every option with a value of `run` and `orchestrate` as well, and is stated for
+   `run --prompt` alone. It costs a sentence in each section. Without it, the command says
+   that the option was given no value, and the developer has to guess the joined form
+3. The rule of item 9 holds for the wrappers and `sandbox.sh` too, and is not stated for them. It costs a few words.
+   Without it, the command still names the path it left
+
+## Log
+
+- 2026-12-22T12:40:46Z [Claude Code, anthropic/claude-opus-5-6] as the specifier, drafted the task after an audit of the
+  repository against its own rules, with the twelve places each confirmed in the tree. The status is `draft`
