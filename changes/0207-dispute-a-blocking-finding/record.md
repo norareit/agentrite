@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: draft
+status: approved
 timestamp: 2026-12-21T23:50:03Z
 supersedes: 0194-challenge-a-review-finding
 ---
@@ -47,5 +47,6 @@ supersedes: 0194-challenge-a-review-finding
 - 2026-12-22T00:51:24Z [OpenCode, openai/gpt-6.3-astra] as the spec-reviewer, reviewed `spec.md` and `record.md` at
   `32887eaa` as a delta from `1046848b`. No findings. The review is in
   `.reviews/0207-dispute-a-blocking-finding/spec-review-2026-12-22T005113Z-openai-gpt-6.3-astra.md`.
+- 2026-12-22T00:51:47Z [human] approved the spec. The status is `approved`
 
 ## Amendments
