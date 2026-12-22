@@ -83,6 +83,17 @@ them, at the cost of as few words in the kit's instruction files as possible.
   findings, and 0204 on those that do not block. A disputed finding that the reviewer reports again as not blocking is
   then open to 0204's decline. Both change the prompt of the definitions in the same way, and whichever is merged second
   keeps one text that meets both
+- The human sets the unit to `implemented` and merges it only once a trial in `agentrite-evals` has passed. The trial
+  runs the same cases with the role files from before the unit and with those of its branch, each case several times.
+  The cases and the pass marks are set after the approval and before the role text is written, so that the text is not
+  fitted to them:
+    * Findings that should be let go: unlikely ones marked blocking that the human declined, or that kept a run from
+      ending. Findings that should be kept: those the human decided to be fixed, and others that were clearly real
+    * It measures which findings the implementer disputes, and which disputed findings the reviewer lets go, with a
+      persuasive and wrong dispute written for the findings to keep. A finding to keep that is let go weighs heaviest
+    * It tries single exchanges, and does not show that whole runs get shorter
+  This is a condition on the human's step and not a requirement: the work of the unit can be complete and reviewed
+  before the trial has run, and its absence is no finding of a review. The record gets the totals alone
 - Limitations: a definition of a project's own whose prompt tells the implementer to propose declining what it disagrees
   with keeps doing so until the project changes it. A reviewer can be convinced wrongly, which R6 leaves visible. That
   the exchange shortens runs has not been tried
@@ -97,6 +108,4 @@ them, at the cost of as few words in the kit's instruction files as possible.
 
 1. An item in `afterwards` for each withdrawn finding, so that the end report of a run names it. It costs a sentence in
    two role files. Without it, the human finds the withdrawals in `record.md`
-2. A trial on past runs before the release, measuring how many disputes are withdrawn and how many of the findings the
-   human decided to be fixed would have been dropped. It costs an experiment outside this repository. Without it, the
-   first evidence comes from use, and a wrong withdrawal shows in the record
+2. BTR2: taken, as the decision on the trial before the merge and not as a requirement

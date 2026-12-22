@@ -30,5 +30,9 @@ supersedes: 0194-challenge-a-review-finding
   blocking, as R4 has it. The status stays `draft`
 - 2026-12-22T00:37:51Z [Claude Code, anthropic/claude-opus-5-6] as the specifier, the human decided to leave item 1 of
   "Beyond the request" out of the unit. The status stays `draft`
+- 2026-12-22T00:40:19Z [Claude Code, anthropic/claude-opus-5-6] as the specifier, on the human's decision, took item 2
+  of "Beyond the request" as a condition on setting the unit to `implemented` and merging it. It is among the decisions
+  and not the requirements, since a review of the work would otherwise block until the trial has run. The status stays
+  `draft`
 
 ## Amendments
