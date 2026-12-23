@@ -24,5 +24,11 @@ timestamp: 2026-12-22T21:32:25Z
   refusal to fall back on the saved login with the refusal of an empty file, and the check in the sandbox before the
   unit is built. The token is of the machine, as Junie's is, and the copying of the saved login stays as it is. BTR2 now
   names Claude Code's own error, since the line it named is left out. The status is `draft`
+- 2026-12-23T13:13:57Z [OpenCode, openai/gpt-6.3-astra] as the spec-reviewer, reviewed `spec.md` and `record.md` in full
+  at `ffda57d6455aeaea0f5c424f37c29d9608fb97d1`. Findings F1 to F3 are in
+  `.reviews/0211-claude-code-logs-in-by-a-token-of-the-host/spec-review-2026-12-23T131325Z-openai-gpt-6.3-astra.md`. Had
+  the recorded scope but not the original request. Could not independently verify the reported failures, the host runs
+  or the eight-hour measurement on 2.1.356. Did not check live sandbox authentication, renewal, fallback, what Junie
+  saves of this variable or whether a token can be revoked.
 
 ## Amendments
