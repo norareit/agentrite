@@ -443,6 +443,9 @@ from the sandbox's shell is kept.
 A login is made once per project for every run, variants among them, and one made or renewed in a variant holds for the
 later runs too, but for a login that OpenCode renews there, which stays in the variant.
 
+* Claude Code is given the token of your file `agentrite/claude-token` on the host at each start, where you keep one,
+  and uses its saved login where you do not. "Logging in" of Claude Code's section of
+  [`HARNESSES.md`](HARNESSES.md#claude-code) says how the token is made
 * Junie asks in its first session of a project's log directory whether to import the configuration of Claude Code or
   Codex. Choose `Skip`: the kit's instructions reach Junie through `.junie/AGENTS.md` and its wrappers already, and
   the question is not asked again
@@ -821,8 +824,21 @@ What the sandbox keeps on the host, where it is and how it is removed:
 | The home volume   | `<project>_agent-home`                                | `docker volume rm <project>_agent-home` |
 | The image         | `<image>`                                             | `docker image rm <image>`               |
 | The kit's image   | `<image>-base`                                        | `docker image rm <image>-base`          |
+| Claude's token    | `<config>/agentrite/claude-token`                     | `rm` of the file                        |
 | Junie's token     | `<config>/agentrite/junie-token`                      | `rm` of the file                        |
 | Copilot's token   | `<config>/agentrite/copilot-token`                    | `rm` of the file                        |
+
+**Claude Code's token**
+
+The file of the developer's that Claude Code's token is read from, in a project that names `claude`. `<config>` is
+`$XDG_CONFIG_HOME` when that is set and `~/.config` when it is not. The file holds the token alone, with white space
+around it allowed, and is the developer's alone, as `chmod 600`. The wrapper only reads it, at each start, and never
+writes, copies or moves it. "Logging in" of Claude Code's section of [`HARNESSES.md`](HARNESSES.md#claude-code) says
+how it is made.
+
+A harness other than Claude Code that the developer starts by hand in the sandbox's shell has the token in its
+environment. One that records its environment, as Junie does in the files of its sessions, may then keep a copy in the
+log directory, which removing the token's file does not remove.
 
 **Junie's token**
 
@@ -959,7 +975,7 @@ A variant shares these with the project's other runs, each a path below the home
 
 | Harness         | Logins                                                                                       | Settings                                                                                                                    |
 |-----------------|----------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------|
-| Claude Code     | `.claude/.credentials.json`                                                                  | `.claude.json`, `.claude/settings.json`, `.claude/plugins`, `.claude/skills`                                                |
+| Claude Code     | `.claude/.credentials.json`, and the token on the host, as in every run                      | `.claude.json`, `.claude/settings.json`, `.claude/plugins`, `.claude/skills`                                                |
 | OpenCode        | The login's tables of `.local/share/opencode/opencode.db`                                    | `.config/opencode`, `.local/state/opencode/model.json`                                                                      |
 | Codex           | `.codex/auth.json`                                                                           | `.codex/config.toml`, `.codex/skills`                                                                                       |
 | Junie           | `.junie/secure_credentials.json`, and the token on the host, as in every run                 | `.junie/settings.json`                                                                                                      |

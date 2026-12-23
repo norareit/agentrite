@@ -1101,6 +1101,9 @@ on the host and in the sandbox alike, so that what it logs is not taken for part
 from. The variable of the harness started is passed on as it is. This holds for every step of the orchestrator, which
 starts each one through `run`.
 
+Every harness but Claude Code is started without `CLAUDE_CODE_OAUTH_TOKEN`, the variable of its token, on the host and
+in the sandbox alike.
+
 The command reads none of the arguments it passes on: it does not look whether one repeats or undoes an argument of
 its own, such as a second `--model`, and what the harness makes of that is the harness's. With no `--`, or with
 nothing after it, the harness gets the role, the prompt and what the options give, and nothing else.

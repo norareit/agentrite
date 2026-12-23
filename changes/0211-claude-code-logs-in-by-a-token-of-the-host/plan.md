@@ -93,17 +93,17 @@ Code:
 
 Documents:
 
-- [ ] In "Logging in" of Claude Code's section of `HARNESSES.md`, say everything R5 lists: `claude setup-token` makes
+- [x] In "Logging in" of Claude Code's section of `HARNESSES.md`, say everything R5 lists: `claude setup-token` makes
   the
   token, the file and its `chmod 600`, that a new token is written over the old one and that removing the file ends its
   use, each from the next start, and the limits and the warning of R5. Keep the text on `/login`, as what holds without
   the file. Correct Claude Code's row in the table at the top of `HARNESSES.md`, which names only the shell (R5)
-- [ ] In `SANDBOX.md`, name the token in "Logging in", in the table and in a paragraph of its own of "Where things are
+- [x] In `SANDBOX.md`, name the token in "Logging in", in the table and in a paragraph of its own of "Where things are
   kept on the host", before Junie's, and in Claude Code's row of the table of "A variant's home". Put R6's text on a
   harness started by hand in that paragraph, with what removing the file does not remove (R6)
-- [ ] In "agentrite run" of `COMMANDS.md`, beside the paragraph on the variables of the session trace, say that every
+- [x] In "agentrite run" of `COMMANDS.md`, beside the paragraph on the variables of the session trace, say that every
   harness but Claude Code is started without `CLAUDE_CODE_OAUTH_TOKEN`, on the host and in the sandbox alike (R7)
-- [ ] In `CONTRIBUTING.md`, describe `start.ownVariables` after `start.typedPrompt`, and name Claude Code's token where
+- [x] In `CONTRIBUTING.md`, describe `start.ownVariables` after `start.typedPrompt`, and name Claude Code's token where
   the member `host` names Junie's (R1, R7)
 
 ## Verification
@@ -118,4 +118,4 @@ Documents:
 
 - [x] The tests. Only those of the token, of `start.ownVariables` and of the environment of a start fail here
 - [x] The code, with which the full suite passes
-- [ ] The documents
+- [x] The documents

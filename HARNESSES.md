@@ -7,7 +7,7 @@ holds for every harness is in [`SETUP.md`](SETUP.md), [`SANDBOX.md`](SANDBOX.md)
 
 | Harness         | Name       | Logging in                                                    |
 |-----------------|------------|---------------------------------------------------------------|
-| Claude Code     | `claude`   | From the sandbox's shell, once per home volume                |
+| Claude Code     | `claude`   | A token in a file on the host, or from the sandbox's shell    |
 | OpenCode        | `opencode` | From the sandbox's shell, once per log directory              |
 | Codex           | `codex`    | A device code or an API key, once per log directory           |
 | Junie           | `junie`    | A token you make and put in a file on the host                |
@@ -28,11 +28,25 @@ The name is the one `npx agentrite init` takes and `harnesses` of `agentrite.jso
 
 ### Logging in
 
-* On the host, the kit depends on no login of Claude Code's: a run on the host uses Claude Code's own
-* In the sandbox, Claude Code is logged in from the sandbox's shell, and the login is kept. It is logged in once per
-  home volume: start `claude` there, run `/login` and follow what it asks. That one login serves every run of the
-  project, variants among them
-* Where the login is kept is in
+* On the host, the kit depends on no login of Claude Code's: a run on the host uses Claude Code's own, and the kit
+  gives it no token there
+* In the sandbox, Claude Code can be logged in by a token that the kit reads from a file of yours on the host. Every
+  start of a sandbox of a project that names `claude` gives it to the run as `CLAUDE_CODE_OAUTH_TOKEN`, which Claude
+  Code reads before its saved login: in a session, a unit run, a variant and a resumed run alike
+* Make the token on the host with `claude setup-token`. It needs a subscription, and the token is valid for one year
+* Put it in the file `agentrite/claude-token` under `$XDG_CONFIG_HOME`, or under `~/.config` when that is not set. The
+  file holds the token alone, with white space around it allowed, and is to be yours alone, as
+  `chmod 600 ~/.config/agentrite/claude-token`. A start of the sandbox refuses a file that others can read, and says so
+* To replace the token, write the new one over the old one in the file. To end its use, remove the file. Each holds
+  from the next start
+* A token of `claude setup-token` does not work with `--bare`, with Remote Control or with the connectors of claude.ai
+* The agent in the sandbox can read the token, as it can read the saved login. The token lasts a year, where the saved
+  login's access token lasts 8 hours and is renewed by a refresh token that the agent can read as well
+* The wrapper reads the file at each start, and puts the token in no command line, no file and no message
+* Without the file, or with one that holds nothing but white space, Claude Code is logged in from the sandbox's shell,
+  and the login is kept. It is logged in once per home volume: start `claude` there, run `/login` and follow what it
+  asks. That one login serves every run of the project, variants among them
+* Where the token and the login are kept is in
   ["Where things are kept on the host"](SANDBOX.md#where-things-are-kept-on-the-host) of `SANDBOX.md`
 
 ### Hosts

@@ -475,6 +475,8 @@ How a run starts in a role, and the format of the role wrappers, are the module'
 * `start.typedPrompt`: whether a session is given no prompt, `true` for OpenCode. For such a harness
   `start.interactive` leaves the prompt out, and `agentrite run` prints it, to be given as the first message, and waits
   for Enter before it starts the harness
+* `start.ownVariables`: the names of the variables that a start of another harness is not given, as
+  `CLAUDE_CODE_OAUTH_TOKEN` of Claude Code, and none for the other harnesses
 * `wrappers.ownAgents`: the names of the agents the harness has of its own, which a role is refused in every project,
   whatever harnesses it names, since a wrapper of that name and the harness's agent would take each other's place
 * `wrappers.extension`: what the name of a wrapper ends with after the role's name, as `.md`, or `.toml` for Codex
@@ -522,8 +524,8 @@ The member group `sandbox` asks of a new harness:
   developer or stops, given with `"bell": true`
 * `host`: what a run gives it besides from the host's home, as Claude Code's status line and how long it keeps its
   sessions, or nothing. It may give secrets: an environment variable whose value is in no command line, since the
-  wrapper passes it to the run by its name alone, as Junie's token from a file of the developer's, which
-  `scripts/agentrite-token-file.mjs` reads for a harness whose credential is in such a file
+  wrapper passes it to the run by its name alone, as Claude Code's and Junie's tokens from files of the developer's,
+  which `scripts/agentrite-token-file.mjs` reads for a harness whose credential is in such a file
 
 A file it needs in the sandbox that is not code of the kit's commands, such as a hook or a configuration, is in its
 own directory `container/harnesses/<name>/`, and a mount of `kit` names it by its path in that directory. The image,
