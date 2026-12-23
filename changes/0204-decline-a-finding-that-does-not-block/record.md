@@ -37,5 +37,9 @@ timestamp: 2026-12-20T21:55:35Z
   of 0207, whose branch changed the role file with it. `F6`: the example of the context names neither its project nor
   its unit, and gives the human's judgement of the input as a judgement. The spec went from 2095 words to 2197. The
   status stays `draft`
+- 2026-12-23T18:53:44Z [OpenCode, openai/gpt-6.3-astra] as the spec-reviewer, reviewed `spec.md` and `record.md` at
+  `bb2d81db` as a delta from `fa5a6939`. No findings. The review is in
+  `.reviews/0204-decline-a-finding-that-does-not-block/spec-review-2026-12-23T185327Z-openai-gpt-6.3-astra.md`. Could
+  verify the decision in the example but not the human’s reason for it.
 
 ## Amendments
