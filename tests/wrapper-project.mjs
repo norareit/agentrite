@@ -24,6 +24,7 @@ import {
   updateMounts,
   writeJunieToken,
   writeCopilotToken,
+  writeClaudeToken,
   writeStartSettings,
 } from './wrapper-fixture.mjs';
 import { HARNESS_NAMES } from '../scripts/agentrite-harness.mjs';
@@ -132,6 +133,7 @@ export function setUp(
   mkdirSync(home);
   writeJunieToken(home);
   writeCopilotToken(home);
+  writeClaudeToken(home);
   const host = fakeHost(base, [
     'AGENTRITE_CONTAINER',
     'SANDBOX_HARNESS_PACKAGES',

@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: approved
+status: in-progress
 timestamp: 2026-12-22T21:32:25Z
 ---
 
@@ -55,5 +55,7 @@ timestamp: 2026-12-22T21:32:25Z
   `fdc726c5`. Every requirement has a task and every task a requirement. The variable of the token goes into a new
   member of the contract of a harness, `start.ownVariables`, and not into `session.variables`, whose names the test of
   C32 asks the section of `agentrite log` to hold. The status stays `approved`
+- 2026-12-23T13:27:39Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, began the work from the plan. The
+  status is `in-progress`
 
 ## Amendments

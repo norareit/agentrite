@@ -411,7 +411,7 @@ test('each harness shares its logins and its settings with a variant, and nothin
 
 // R2
 
-test('the contract holds its forty-three members, each with a kind and a purpose', () => {
+test('the contract holds its forty-four members, each with a kind and a purpose', () => {
   assert.deepEqual(
     HARNESS_CONTRACT.map(({ member }) => member),
     [
@@ -433,6 +433,7 @@ test('the contract holds its forty-three members, each with a kind and a purpose
       'start.effortRefusal',
       'start.interactiveConfiguration',
       'start.typedPrompt',
+      'start.ownVariables',
       'headless.arguments',
       'headless.read',
       'headless.follower',
@@ -820,15 +821,19 @@ const STATUS_LINE = {
   notes: [],
 };
 
+/** The start of a developer who has no token file of Claude Code. */
+const NO_TOKEN_FILE = { config: '/config', readPrivate: () => MISSING };
+const claudeHost = (read) => claude.sandbox.host(HOME, read, NO_TOKEN_FILE);
+
 test("Claude Code is given the host's status line when the script is a file that can be read", () => {
   const read = hostReader({ '.claude/statusline-command.sh': found('echo status\n') });
-  assert.deepEqual(claude.sandbox.host(HOME, read), STATUS_LINE);
+  assert.deepEqual(claudeHost(read), STATUS_LINE);
 });
 
 test('Claude Code is given no status line for a script that is missing, a directory or unreadable', () => {
   const nothing = { environment: [], mounts: [], files: [], secrets: [], notes: [] };
-  assert.deepEqual(claude.sandbox.host(HOME, hostReader({})), nothing);
-  assert.deepEqual(claude.sandbox.host(HOME, hostReader({ '.claude/statusline-command.sh': UNREADABLE })), nothing);
+  assert.deepEqual(claudeHost(hostReader({})), nothing);
+  assert.deepEqual(claudeHost(hostReader({ '.claude/statusline-command.sh': UNREADABLE })), nothing);
 });
 
 const CORRECT = 'Correct the file, or remove the key cleanupPeriodDays from it';
@@ -836,7 +841,7 @@ const SETTINGS = `${HOME}/.claude/settings.json`;
 
 test("Claude Code is given the host's cleanupPeriodDays as a file of managed settings", () => {
   const read = hostReader({ '.claude/settings.json': found('{"cleanupPeriodDays": 365, "env": {"TOKEN": "x"}}') });
-  assert.deepEqual(claude.sandbox.host(HOME, read), {
+  assert.deepEqual(claudeHost(read), {
     environment: [],
     mounts: [],
     files: [
@@ -853,17 +858,17 @@ test("Claude Code is given the host's cleanupPeriodDays as a file of managed set
 
 test('Claude Code is given no cleanup period for settings that are missing or lack the key', () => {
   const nothing = { environment: [], mounts: [], files: [], secrets: [], notes: [] };
-  assert.deepEqual(claude.sandbox.host(HOME, hostReader({})), nothing);
+  assert.deepEqual(claudeHost(hostReader({})), nothing);
   const withoutKey = hostReader({ '.claude/settings.json': found('{"model": "x"}') });
-  assert.deepEqual(claude.sandbox.host(HOME, withoutKey), nothing);
+  assert.deepEqual(claudeHost(withoutKey), nothing);
 });
 
 test("Claude Code's host refuses settings at fault and settings that cannot be read, with today's messages", () => {
   const atFault = hostReader({ '.claude/settings.json': found('{"cleanupPeriodDays": 0}') });
-  assert.throws(() => claude.sandbox.host(HOME, atFault), {
+  assert.throws(() => claudeHost(atFault), {
     message: `${SETTINGS}: cleanupPeriodDays is 0. It must be a whole number of 1 or more. ${CORRECT}`,
   });
-  assert.throws(() => claude.sandbox.host(HOME, hostReader({ '.claude/settings.json': UNREADABLE })), {
+  assert.throws(() => claudeHost(hostReader({ '.claude/settings.json': UNREADABLE })), {
     message: `cannot read ${SETTINGS}: ${UNREADABLE.error}. ${CORRECT}`,
   });
 });
@@ -873,7 +878,7 @@ test('Claude Code is given the status line and the cleanup period together', () 
     '.claude/statusline-command.sh': found('echo status\n'),
     '.claude/settings.json': found('{"cleanupPeriodDays": 7}'),
   });
-  const given = claude.sandbox.host(HOME, read);
+  const given = claudeHost(read);
   assert.deepEqual(given.mounts, STATUS_LINE.mounts);
   assert.deepEqual(given.files.map((file) => file.name), ['claude-cleanup-period-7.json']);
 });
@@ -1583,72 +1588,124 @@ test("every notice of Junie's instruction file names the file and ends with the 
   }
 });
 
-// 0129 R12, R13: the token
+// 0129 R12, R13: the token; 0211 R1 to R4: Claude Code's is read as Junie's is
 
-const TOKEN_FILE = '/config/agentrite/junie-token';
-const TOKEN_START = (read) => ({
+const tokenStart = (file, read) => ({
   modelServer: false,
   readKit: () => MISSING,
   config: '/config',
   readPrivate: (path) => {
-    assert.equal(path, TOKEN_FILE);
+    assert.equal(path, file);
     return read;
   },
 });
-const NO_TOKEN_NOTE =
-  `Junie will not be logged in: there is no token in ${TOKEN_FILE}. ` +
-  'HARNESSES.md says how to make one and put it there';
-const junieHost = (read) => junie.sandbox.host(HOME, unread, TOKEN_START(read));
 
-test('Junie is given the token of the file, with the white space around it taken off, as JUNIE_API_KEY', () => {
-  for (const text of ['the-token', 'the-token\n', '  \tthe-token \r\n\n']) {
-    assert.deepEqual(junieHost({ found: true, text, shared: false }), {
-      environment: [],
-      mounts: [],
-      files: [],
-      secrets: [{ name: 'JUNIE_API_KEY', value: 'the-token' }],
-      notes: [],
+const TOKEN_HARNESSES = [
+  { harness: junie, title: 'Junie', file: '/config/agentrite/junie-token', variable: 'JUNIE_API_KEY', read: unread },
+  {
+    harness: claude,
+    title: 'Claude Code',
+    file: '/config/agentrite/claude-token',
+    variable: 'CLAUDE_CODE_OAUTH_TOKEN',
+    read: hostReader({}),
+  },
+];
+
+for (const { harness, title, file, variable, read } of TOKEN_HARNESSES) {
+  const hostOf = (found) => harness.sandbox.host(HOME, read, tokenStart(file, found));
+
+  test(`${title} is given the token of the file, without the white space around it, as ${variable}`, () => {
+    for (const text of ['the-token', 'the-token\n', '  \tthe-token \r\n\n']) {
+      assert.deepEqual(hostOf({ found: true, text, shared: false }), {
+        environment: [],
+        mounts: [],
+        files: [],
+        secrets: [{ name: variable, value: 'the-token' }],
+        notes: [],
+      });
+    }
+  });
+
+  test(`a token file of ${title} that the group or others can read is refused, with the command to close it`, () => {
+    assert.throws(() => hostOf({ found: true, text: 'the-token\n', shared: true }), {
+      message:
+        `${file} can be read by users other than you, and it holds ${title}'s token. ` +
+        `Make it yours alone with: chmod 600 '${file}'`,
     });
+    assert.throws(
+      () => hostOf({ found: true, text: 'the-token\n', shared: true }),
+      (error) => !error.message.includes('the-token'),
+    );
+  });
+
+  test(`a token file of ${title} that cannot be read is refused, naming the file and why`, () => {
+    for (const why of ['EACCES: permission denied', 'EISDIR: illegal operation on a directory']) {
+      assert.throws(() => hostOf({ found: true, error: why }), {
+        message: `${file} cannot be read: ${why}. ${title}'s token is read from it`,
+      });
+    }
+  });
+
+  test(`a token of ${title} with a tab or a line break inside it is refused, naming the file and not it`, () => {
+    for (const text of ['alpha\tbeta', 'alpha\nbeta\n']) {
+      assert.throws(
+        () => hostOf({ found: true, text, shared: false }),
+        (error) => {
+          assert.ok(error.message.startsWith(`${file} holds a token with a tab or a line break`), error.message);
+          assert.ok(!error.message.includes('alpha') && !error.message.includes('beta'), error.message);
+          return true;
+        },
+      );
+    }
+  });
+}
+
+const BLANK_TOKEN_FILES = [
+  MISSING,
+  { found: true, text: '', shared: false },
+  { found: true, text: ' \n\t\n', shared: false },
+];
+
+test('Junie is given no token, and a note says where the file belongs, for no file and for white space only', () => {
+  const [{ file }] = TOKEN_HARNESSES;
+  const note =
+    `Junie will not be logged in: there is no token in ${file}. ` +
+    'HARNESSES.md says how to make one and put it there';
+  const nothingGiven = { environment: [], mounts: [], files: [], secrets: [], notes: [note] };
+  for (const found of BLANK_TOKEN_FILES) {
+    assert.deepEqual(junie.sandbox.host(HOME, unread, tokenStart(file, found)), nothingGiven);
   }
 });
 
-test('Junie is given no token, and a note says where the file belongs, for no file and for white space only', () => {
-  const nothingGiven = { environment: [], mounts: [], files: [], secrets: [], notes: [NO_TOKEN_NOTE] };
-  const blank = (text) => ({ found: true, text, shared: false });
-  for (const read of [MISSING, blank(''), blank(' \n\t\n')]) assert.deepEqual(junieHost(read), nothingGiven);
+test('Claude Code with no token file, an empty one or one of white space is given what it was, and no note', () => {
+  const read = hostReader({
+    '.claude/statusline-command.sh': found('echo status\n'),
+    '.claude/settings.json': found('{"cleanupPeriodDays": 7}'),
+  });
+  const withoutToken = claudeHost(read);
+  assert.deepEqual(withoutToken.secrets, []);
+  assert.deepEqual(withoutToken.notes, []);
+  for (const file of BLANK_TOKEN_FILES) {
+    assert.deepEqual(claude.sandbox.host(HOME, read, tokenStart(TOKEN_HARNESSES[1].file, file)), withoutToken);
+  }
 });
 
-test('a token file that the group or others can read is refused, with the command to make it yours alone', () => {
-  assert.throws(() => junieHost({ found: true, text: 'the-token\n', shared: true }), {
-    message:
-      `${TOKEN_FILE} can be read by users other than you, and it holds Junie's token. ` +
-      `Make it yours alone with: chmod 600 '${TOKEN_FILE}'`,
+test('Claude Code is given its token beside the status line and the cleanup period', () => {
+  const read = hostReader({
+    '.claude/statusline-command.sh': found('echo status\n'),
+    '.claude/settings.json': found('{"cleanupPeriodDays": 7}'),
   });
-  assert.throws(
-    () => junieHost({ found: true, text: 'the-token\n', shared: true }),
-    (error) => !error.message.includes('the-token'),
-  );
-});
-
-test('a token file that cannot be read is refused, naming the file and why', () => {
-  assert.throws(() => junieHost({ found: true, error: 'EACCES: permission denied' }), {
-    message: `${TOKEN_FILE} cannot be read: EACCES: permission denied. Junie's token is read from it`,
-  });
-  assert.throws(() => junieHost({ found: true, error: 'EISDIR: illegal operation on a directory' }), {
-    message: `${TOKEN_FILE} cannot be read: EISDIR: illegal operation on a directory. Junie's token is read from it`,
+  const start = tokenStart(TOKEN_HARNESSES[1].file, { found: true, text: 'the-token\n', shared: false });
+  assert.deepEqual(claude.sandbox.host(HOME, read, start), {
+    ...claudeHost(read),
+    secrets: [{ name: 'CLAUDE_CODE_OAUTH_TOKEN', value: 'the-token' }],
   });
 });
 
-test('a token with a tab or a line break inside it is refused, naming the file and not the token', () => {
-  for (const text of ['alpha\tbeta', 'alpha\nbeta\n']) {
-    assert.throws(
-      () => junieHost({ found: true, text, shared: false }),
-      (error) => {
-        assert.ok(error.message.startsWith(`${TOKEN_FILE} holds a token with a tab or a line break`), error.message);
-        assert.ok(!error.message.includes('alpha') && !error.message.includes('beta'), error.message);
-        return true;
-      },
-    );
+test('Claude Code alone keeps a variable of its own from the start of another harness', () => {
+  assert.deepEqual(claude.start.ownVariables, ['CLAUDE_CODE_OAUTH_TOKEN']);
+  for (const harness of HARNESSES.filter((entry) => entry !== claude)) {
+    assert.deepEqual(harness.start.ownVariables, [], harness.name);
   }
 });
 

@@ -14,6 +14,8 @@ import {
   updateEnvironment,
   updateMounts,
   copilotToken,
+  claudeToken,
+  writeClaudeToken,
   writeStartSettings,
 } from './wrapper-fixture.mjs';
 import { parseCleanupPeriod } from '../scripts/agentrite-cleanup-period.mjs';
@@ -334,6 +336,67 @@ test('a start without the token file of Copilot CLI goes on, and says where the 
   assert.match(result.stderr, /Copilot CLI will not be logged in: there is no token in .*copilot-token/);
   assert.ok(dockerCalls().some((call) => call.includes('run --rm ')));
   assert.ok(dockerCalls().every((call) => !call.includes('COPILOT_GITHUB_TOKEN')));
+});
+
+// Unit 0211, R1 to R3: the token of Claude Code.
+
+const claudeTokenPath = (home) => join(home, '.config', 'agentrite', 'claude-token');
+
+test('a start gives Claude Code its token by the name of the variable alone, never the token', (testContext) => {
+  const { root, run, dockerCalls } = setUp(testContext, kitPath);
+
+  const result = run(root, '--in-place', 'echo', 'hi');
+
+  assert.equal(result.status, 0, result.stderr);
+  const runs = dockerCalls().filter((call) => call.includes('run --rm '));
+  assert.ok(runs.length > 0);
+  assert.ok(runs.every((call) => call.includes('--env CLAUDE_CODE_OAUTH_TOKEN ')));
+  assert.ok(dockerCalls().every((call) => !call.includes(claudeToken)));
+  assert.ok(!`${result.stdout}${result.stderr}`.includes(claudeToken));
+});
+
+test('a start refuses a token file of Claude Code that others can read, and starts no container', (testContext) => {
+  const { root, home, run, dockerCalls } = setUp(testContext, kitPath);
+  chmodSync(claudeTokenPath(home), 0o644);
+
+  const result = run(root, '--in-place', 'echo', 'hi');
+
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /claude-token can be read by users other than you/);
+  assert.ok(!result.stderr.includes(claudeToken), result.stderr);
+  assert.ok(dockerCalls().every((call) => !call.includes(' run ')));
+});
+
+for (const [what, leave] of [
+  ['no token file', (home) => rmSync(claudeTokenPath(home))],
+  ['a token file of white space', (home) => writeClaudeToken(home, ' \n\t\n')],
+]) {
+  test(`a start with ${what} of Claude Code gives no token and prints nothing of it`, (testContext) => {
+    const { root, home, run, dockerCalls } = setUp(testContext, kitPath);
+    leave(home);
+
+    const result = run(root, '--in-place', 'echo', 'hi');
+
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(result.stderr, '');
+    assert.ok(dockerCalls().some((call) => call.includes('run --rm ')));
+    assert.ok(dockerCalls().every((call) => !call.includes('CLAUDE_CODE_OAUTH_TOKEN')));
+  });
+}
+
+test('with XDG_CONFIG_HOME set, the token of Claude Code is read under it, not ~/.config', (testContext) => {
+  const { base, root, home, runWith, dockerCalls } = setUp(testContext, kitPath);
+  writeStartSettings(root, { harnesses: ['claude'] });
+  chmodSync(claudeTokenPath(home), 0o644);
+  const config = join(base, 'config');
+  mkdirSync(join(config, 'agentrite'), { recursive: true });
+  writeFileSync(join(config, 'agentrite', 'claude-token'), 'the-token-under-xdg\n', { mode: 0o600 });
+
+  const result = runWith({ env: { XDG_CONFIG_HOME: config } }, root, '--in-place', 'echo', 'hi');
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.ok(dockerCalls().some((call) => call.includes('--env CLAUDE_CODE_OAUTH_TOKEN ')));
+  assert.ok(dockerCalls().every((call) => !call.includes('the-token-under-xdg')));
 });
 
 const hostSettingsWithNumber = (days) => JSON.stringify({ cleanupPeriodDays: days, env: { TOKEN: 'secret' } });

@@ -15,10 +15,12 @@ import { test } from 'node:test';
 import { kitSettingsText } from './installed-kit.mjs';
 import {
   assertFormsListed,
+  claudeToken,
   hostVersions,
   imageLabelsText,
   variantDirectory,
   variantHomeCall,
+  writeClaudeToken,
 } from './wrapper-fixture.mjs';
 import {
   kitPath,
@@ -480,6 +482,27 @@ for (const [run, args] of [
     assert.ok(result.stderr.includes(`and /shared/logs is ${host.logs}.`), result.stderr);
   });
 }
+
+// Unit 0211, R1, R3: the token of Claude Code.
+test('a unit run, a variant and a run in a kept clone are each given the token of Claude Code', (testContext) => {
+  const host = setUp(testContext);
+  writeClaudeToken(host.home);
+  // A file that is not committed keeps the clone, so that the next run of the unit resumes it.
+  host.agent('echo kept > kept.txt');
+
+  for (const args of [[branch], [branch, '--variant', 'opus'], [branch]]) {
+    const before = host.dockerCalls().length;
+
+    const result = host.run([...args, 'echo', 'hi']);
+
+    assert.equal(result.status, 0, result.stderr);
+    const runs = host.dockerCalls().slice(before).filter((call) => call.endsWith('sandbox echo hi'));
+    assert.equal(runs.length, 1, result.stderr);
+    assert.ok(runs[0].includes('--env CLAUDE_CODE_OAUTH_TOKEN '), runs[0]);
+    assert.ok(existsSync(host.clone), 'the clone is kept');
+  }
+  assert.ok(host.dockerCalls().every((call) => !call.includes(claudeToken)));
+});
 
 test("a variant's directory holds its log directories and the record of its logins is kept", (testContext) => {
   const host = setUp(testContext);

@@ -177,7 +177,7 @@ export function bellEnvironment(names = STANDARD_NAMES) {
 }
 
 // The flags of the environment a run is given for the secrets of the harnesses named `names`, by name alone, each
-// followed by a space, as the wrapper gives them with the token file of `writeJunieToken` in the home. Read from the
+// followed by a space, as the wrapper gives them with a token file of each harness in the home. Read from the
 // harnesses' modules, which are asked with a reader that finds a token, so that a harness that takes a secret is
 // found without an edit here.
 export function secretEnvironment(names = STANDARD_NAMES) {
@@ -262,6 +262,13 @@ export const copilotToken = 'another-token-of-the-suite';
 
 export function writeCopilotToken(home, text = `${copilotToken}\n`) {
   writeTokenFile(home, 'copilot-token', text);
+}
+
+// The token of Claude Code, as `junieToken` is Junie's.
+export const claudeToken = 'a-third-token-of-the-suite';
+
+export function writeClaudeToken(home, text = `${claudeToken}\n`) {
+  writeTokenFile(home, 'claude-token', text);
 }
 
 function writeTokenFile(home, name, text) {

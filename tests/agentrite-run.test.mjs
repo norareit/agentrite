@@ -1603,30 +1603,39 @@ const SESSION_VARIABLES = {
 };
 const SESSION_ENVIRONMENT = Object.fromEntries(Object.values(SESSION_VARIABLES).map((name) => [name, `of-${name}`]));
 
+// 0211 R7: and without the token of Claude Code, unless it is Claude Code
+const TOKEN_VARIABLE = 'CLAUDE_CODE_OAUTH_TOKEN';
+const OTHER_TOKENS = { JUNIE_API_KEY: 'of-junie', COPILOT_GITHUB_TOKEN: 'of-copilot' };
+
 for (const harness of HARNESS_NAMES) {
-  test(`environmentOfStart for ${harness} keeps its own session variable and lacks the others`, () => {
-    const given = { PATH: '/bin', OTHER_SESSION_ID: 'x', ...SESSION_ENVIRONMENT };
+  test(`environmentOfStart for ${harness} keeps its own variables and lacks those of the others`, () => {
+    const token = { [TOKEN_VARIABLE]: 'of-claude' };
+    const given = { PATH: '/bin', OTHER_SESSION_ID: 'x', ...OTHER_TOKENS, ...token, ...SESSION_ENVIRONMENT };
     const copy = { ...given };
     const own = SESSION_VARIABLES[harness];
     assert.deepEqual(environmentOfStart(harness, given), {
       PATH: '/bin',
       OTHER_SESSION_ID: 'x',
+      ...OTHER_TOKENS,
+      ...(harness === 'claude' ? token : {}),
       ...(own === undefined ? {} : { [own]: `of-${own}` }),
     });
     assert.deepEqual(given, copy);
   });
 }
 
-test('run starts each harness, in each mode, with its own session variable alone', (testContext) => {
+test('run starts each harness, in each mode, with its own variables alone', (testContext) => {
   const { base, write, agentrite } = project(testContext);
-  const names = Object.values(SESSION_VARIABLES);
+  const names = [...Object.values(SESSION_VARIABLES), TOKEN_VARIABLE];
   const script = names.map((name) => `if [ -n "\${${name}+set}" ]; then echo ${name}; fi`).join('\n');
   for (const harness of HARNESS_NAMES) write(`bin/${harness}`, `#!/bin/sh\n${script}\n`);
   for (const key of HARNESS_NAMES.flatMap((harness) => [harness, `${harness} --headless`])) {
-    const result = agentrite(reviewerRun(key), { env: SESSION_ENVIRONMENT, input: '\n' });
+    const env = { ...SESSION_ENVIRONMENT, [TOKEN_VARIABLE]: 'a-token' };
+    const result = agentrite(reviewerRun(key), { env, input: '\n' });
     assert.equal(result.status, 0, `${base} ${key}: ${result.stderr}`);
-    const own = SESSION_VARIABLES[key.split(' ')[0]];
-    const printed = asked(key, UNIT_PROMPT) + (own === undefined ? '' : `${own}\n`);
-    assert.equal(result.stdout, printed, key);
+    const harness = key.split(' ')[0];
+    const own = [SESSION_VARIABLES[harness], harness === 'claude' ? TOKEN_VARIABLE : undefined];
+    const printed = own.filter(Boolean).map((name) => `${name}\n`).join('');
+    assert.equal(result.stdout, asked(key, UNIT_PROMPT) + printed, key);
   }
 });

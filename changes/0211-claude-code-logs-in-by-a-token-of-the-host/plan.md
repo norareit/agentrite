@@ -50,31 +50,31 @@ in `HARNESSES.md`.
 
 Tests:
 
-- [ ] In `tests/agentrite-harness.test.mjs`, give every existing call of `claude.sandbox.host` a start whose
+- [x] In `tests/agentrite-harness.test.mjs`, give every existing call of `claude.sandbox.host` a start whose
   `readPrivate` finds nothing. These tests pass before and after the code (R3)
-- [ ] There, run the tests of Junie's token file, under "0129 R12, R13: the token", for Claude Code too, from a table of
+- [x] There, run the tests of Junie's token file, under "0129 R12, R13: the token", for Claude Code too, from a table of
   the harness, its title, its file and its variable: the token with white space around it, the file others can read, the
   file that cannot be read, and the token with a tab or a line break, with no token in a message. The test of Junie's
   note stays Junie's alone (R2, R4)
-- [ ] There, test that Claude Code with a missing file, an empty one and one of white space is given exactly what it is
+- [x] There, test that Claude Code with a missing file, an empty one and one of white space is given exactly what it is
   given without the token, with no secret and no note, and that with a token it is given the status line and the
   cleanup period beside it (R1, R3, R4)
-- [ ] There, add `start.ownVariables` to the expected list of the contract's members, after `start.typedPrompt`, and
+- [x] There, add `start.ownVariables` to the expected list of the contract's members, after `start.typedPrompt`, and
   test that it is `['CLAUDE_CODE_OAUTH_TOKEN']` for Claude Code and empty for every other harness (R7)
-- [ ] In `tests/agentrite-run.test.mjs`, extend the test of `environmentOfStart` for each harness: with
+- [x] In `tests/agentrite-run.test.mjs`, extend the test of `environmentOfStart` for each harness: with
   `CLAUDE_CODE_OAUTH_TOKEN` in the environment, Claude Code keeps it and each other harness lacks it, while
   `JUNIE_API_KEY` and `COPILOT_GITHUB_TOKEN` stay for all. Extend "run starts each harness, in each mode, with its own
   session variable alone" the same way for the token, by the variable's name and never its value (R7)
-- [ ] In `tests/wrapper-fixture.mjs`, add `claudeToken` and `writeClaudeToken` beside Copilot CLI's, and correct the
+- [x] In `tests/wrapper-fixture.mjs`, add `claudeToken` and `writeClaudeToken` beside Copilot CLI's, and correct the
   comment of `secretEnvironment`, which names Junie's file alone. Call `writeClaudeToken` in `setUp` of
   `tests/wrapper-project.mjs`, so that the exact calls the wrapper's tests expect hold the variable in the forms
   `--in-place` and `--workdir` (R1)
-- [ ] In `tests/sandbox-wrapper-host-files.test.mjs`, test for Claude Code, as for Copilot CLI: the variable is given by
+- [x] In `tests/sandbox-wrapper-host-files.test.mjs`, test for Claude Code, as for Copilot CLI: the variable is given by
   its name alone and the token is in no call and in nothing printed; a file others can read is refused and no container
   starts; with no file, and with one of white space, the start succeeds, gives no `CLAUDE_CODE_OAUTH_TOKEN` and prints
   nothing on standard error. Test too that with `XDG_CONFIG_HOME` set, in a project that names `claude` alone, the
   file under it is read and not the one under `~/.config` (R1, R2, R3)
-- [ ] In `tests/sandbox-unit-run-variants.test.mjs`, test that a unit run, a variant and a second run of the unit in its
+- [x] In `tests/sandbox-unit-run-variants.test.mjs`, test that a unit run, a variant and a second run of the unit in its
   kept clone each give `--env CLAUDE_CODE_OAUTH_TOKEN `, with no token in a call. The other tests of that file have no
   token file and pass unchanged, which shows R3 for a unit run (R1, R3)
 
@@ -112,6 +112,6 @@ Documents:
 
 ## Commit Points
 
-- [ ] The tests. Only those of the token, of `start.ownVariables` and of the environment of a start fail here
+- [x] The tests. Only those of the token, of `start.ownVariables` and of the environment of a start fail here
 - [ ] The code, with which the full suite passes
 - [ ] The documents
