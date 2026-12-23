@@ -37,5 +37,10 @@ timestamp: 2026-12-22T21:32:25Z
   recommendation, and the human's decision on it is still to come. F2, confirmed in `scripts/agentrite-token-file.mjs`:
   R2 now asks for Claude Code's name only where Junie's message names Junie. F3: BTR2 and BTR4 now allow for a fall back
   on the saved login, which BTR6 leaves open. The spec grew from 1,212 words to 1,458
+- 2026-12-23T13:17:32Z [Claude Code, anthropic/claude-fable-5-2] as the specifier, on the human's decision on F1, which
+  takes BTR8 since it is a small change, moved it into the requirements as R7. Every start of a harness by
+  `npx agentrite run`, the orchestrator's among them, goes through `environmentOfStart`, which drops the session
+  variables of the other harnesses already, so R7 is one more rule there and its test. The limitation that is left is of
+  a harness started by hand in the sandbox's shell. The spec is 1457 words
 
 ## Amendments

@@ -34,9 +34,12 @@ was run in the sandbox.
   sandbox can read the token, as it can read the saved login today, and that the token lasts a year where the saved
   login's access token lasts 8 hours and is renewed by a refresh token the agent can read as well
 - R6: `SANDBOX.md` names the token where it names Junie's and Copilot CLI's: in "Logging in", in the table and the
-  text of "Where things are kept on the host", and in the table of "A variant's home". It says that every
-  harness of the run has the token in its environment, and that one that records its environment, as Junie does in the
-  files of its sessions, may keep a copy in the log directory, which removing the token's file does not remove
+  text of "Where things are kept on the host", and in the table of "A variant's home". It says that a harness
+  other than Claude Code that the developer starts by hand in the sandbox's shell has the token in its environment, and
+  that one that records its environment, as Junie does in the files of its sessions, may then keep a copy in the log
+  directory, which removing the token's file does not remove
+- R7: `npx agentrite run`, and so the orchestrator, starts every harness but Claude Code without
+  `CLAUDE_CODE_OAUTH_TOKEN` in its environment, and a unit test shows it for each harness (was BTR8)
 
 ## Decisions
 
@@ -50,10 +53,11 @@ was run in the sandbox.
 - **Limitation: a token that Claude Code refuses shows Claude Code's own error.** The kit adds no message of its own,
   and whether Claude Code then falls back on the saved login is not known and not prevented. BTR5 and BTR6 hold both
 - **Limitation: R2 is on what the kit writes, and not on what a harness writes.** The token is in the environment of
-  the whole run, so of every harness started in it. Junie writes its environment into the files of its sessions, which
-  are the developer's alone, as unit 0129 found for its own token. Whether it writes this variable was not checked. In
-  a project that names both, a copy of the token may so stay in the log directory. Keeping the variable from the other
-  harnesses is BTR8
+  the run's command, so of a harness the developer starts by hand in the sandbox's shell. Junie writes its environment
+  into the files of its sessions, which are the developer's alone, as unit 0129 found for its own token. Whether it
+  writes this variable was not checked. R7 keeps the token from the harnesses the kit starts, by the one way every start
+  of `npx agentrite run` already drops the session variables of the other harnesses. The tokens of Junie and Copilot
+  CLI stay in every harness's environment as they are, since nobody asked for that change
 - **Limitation: nothing is checked in the sandbox before the unit is built.** Whether the token holds through a long
   run, and with the sandbox's version of Claude Code, is seen in the human's next series of variants. A failure there
   is a new unit. BTR7 holds the check
@@ -91,7 +95,4 @@ was run in the sandbox.
 7. A check in the sandbox before the unit is built: two variants at the same time on the token for over 8 hours, the
    time a saved login's access token lasts. It costs a day of the human's subscription and attention. Without it, the
    first real series of variants is the check
-8. No token in the environment of another harness: `npx agentrite run` and the orchestrator start every harness but
-   Claude Code without the variable. It costs a rule in the start of a harness and its test, and a harness that the
-   developer starts by hand in the sandbox's shell still has the token. Without it, a harness that records its
-   environment may keep a copy of the token in its session files, which are the developer's alone
+8. BTR8: taken, now R7
