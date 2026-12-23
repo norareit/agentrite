@@ -14,5 +14,10 @@ supersedes: 0178-exclude-files-from-wrap
   `["changes"]` by default, with paths and a `*` within one component as its entries, a named file outside it skipped
   with a line, and no instruction file changed. It replaces draft unit 0178, which the human is to cancel with `--by`
   this unit. The status is `draft`
+- 2026-12-23T13:25:20Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, on the human's request, narrowed the
+  default of `wrapPaths` from `changes` to the unit documents,
+  `["changes/*/spec.md", "changes/*/plan.md", "changes/*/record.md"]`, so that other Markdown of a unit's directory is
+  the project's to list, and this repository's list to that default with `roles`, `extra-roles`, `templates` and `*.md`.
+  The status stays `draft`
 
 ## Amendments
