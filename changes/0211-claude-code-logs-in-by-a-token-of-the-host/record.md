@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: in-progress
+status: implemented
 timestamp: 2026-12-22T21:32:25Z
 ---
 
@@ -134,5 +134,6 @@ timestamp: 2026-12-22T21:32:25Z
   `.reviews/0211-claude-code-logs-in-by-a-token-of-the-host/merged-2026-12-23T135134Z-anthropic-claude-sonnet-5-6.md`,
   of the source reviews `review-2026-12-23T135008Z-openai-gpt-6.3-astra.md` and
   `review-2026-12-23T135032Z-openai-gpt-6.2-sol.md`
+- 2026-12-23T14:15:05Z [human] set the unit to implemented, on the review at `7df7179d`. The status is `implemented`
 
 ## Amendments
