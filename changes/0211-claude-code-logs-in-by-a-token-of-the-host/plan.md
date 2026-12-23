@@ -44,6 +44,7 @@ in `HARNESSES.md`.
 - `tests/wrapper-fixture.mjs`, `tests/wrapper-project.mjs`: a token file of Claude Code in the home of the wrapper's
   tests
 - `tests/sandbox-wrapper-host-files.test.mjs`, `tests/sandbox-unit-run-variants.test.mjs`: the token through the wrapper
+- `tests/sandbox-wrapper-start.test.mjs`: the variable in the run written out in full
 - `HARNESSES.md`, `SANDBOX.md`, `COMMANDS.md`, `CONTRIBUTING.md`: the documents
 
 ## Tasks
@@ -80,12 +81,15 @@ Tests:
 
 Code:
 
-- [ ] In `scripts/harnesses/claude.mjs`, give the token as "The token" above says, and say it in the comment of
+- [x] In `scripts/harnesses/claude.mjs`, give the token as "The token" above says, and say it in the comment of
   `claudeHost` (R1, R2, R3)
-- [ ] Add `start.ownVariables` to the type `Harness` and to `HARNESS_CONTRACT` in `scripts/agentrite-harness.mjs`, and
+- [x] Add `start.ownVariables` to the type `Harness` and to `HARNESS_CONTRACT` in `scripts/agentrite-harness.mjs`, and
   to the six modules of `scripts/harnesses/`. The variable's name is one constant in `claude.mjs`, used by both (R7)
-- [ ] In `scripts/agentrite-run.mjs`, have `environmentOfStart` drop the `start.ownVariables` of the other harnesses
+- [x] In `scripts/agentrite-run.mjs`, have `environmentOfStart` drop the `start.ownVariables` of the other harnesses
   too, and say so in its comment (R7)
+- [x] In `tests/sandbox-wrapper-start.test.mjs`, the run written out in full holds `--env CLAUDE_CODE_OAUTH_TOKEN`,
+  since
+  its home holds the token file of `setUp` (R1)
 
 Documents:
 
@@ -113,5 +117,5 @@ Documents:
 ## Commit Points
 
 - [x] The tests. Only those of the token, of `start.ownVariables` and of the environment of a start fail here
-- [ ] The code, with which the full suite passes
+- [x] The code, with which the full suite passes
 - [ ] The documents

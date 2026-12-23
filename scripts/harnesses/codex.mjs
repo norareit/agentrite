@@ -298,6 +298,7 @@ export const codex = {
     effortRefusal: () => undefined,
     interactiveConfiguration: () => undefined,
     typedPrompt: false,
+    ownVariables: [],
   },
   headless: {
     // A new run chooses no session: Codex makes the thread, whose id it prints. Its options stand before `resume`.

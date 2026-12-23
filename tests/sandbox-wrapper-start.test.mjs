@@ -241,6 +241,7 @@ test('the run of a project of claude and opencode, with everything a run can be 
       'run --rm --name project-sandbox-run-<run> --env TERM=xterm-256color ' +
       '--env DISABLE_AUTOUPDATER=1 --env DISABLE_UPDATES=1 --env OPENCODE_CONFIG=/etc/opencode/opencode.json ' +
       '--env OPENCODE_CONFIG_CONTENT={"plugins":["/etc/agentrite/bell/opencode-plugin"]} ' +
+      '--env CLAUDE_CODE_OAUTH_TOKEN ' +
       `--volume ${root}:/work ` +
       `--volume ${container}/harnesses/opencode/opencode.json:/etc/opencode/opencode.json:ro ` +
       `--volume ${home}/.claude/statusline-command.sh:/etc/claude-code/statusline-command.sh:ro ` +

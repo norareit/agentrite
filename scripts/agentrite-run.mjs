@@ -265,14 +265,18 @@ export function harnessCommand(run) {
 
 /**
  * The environment a harness is started with: a copy without the session variables of every other harness, so that what
- * it runs is not taken for part of a session this command was started from.
+ * it runs is not taken for part of a session this command was started from, and without the variables that are every
+ * other harness's own, as a token of its login.
  *
  * @param {string} harness
  * @param {Record<string, string | undefined>} environment
  * @returns {Record<string, string | undefined>}
  */
 export function environmentOfStart(harness, environment) {
-  const others = HARNESSES.filter(({ name }) => name !== harness).flatMap(({ session }) => session.variables);
+  const others = HARNESSES.filter(({ name }) => name !== harness).flatMap(({ session, start }) => [
+    ...session.variables,
+    ...start.ownVariables,
+  ]);
   return Object.fromEntries(Object.entries(environment).filter(([name]) => !others.includes(name)));
 }
 

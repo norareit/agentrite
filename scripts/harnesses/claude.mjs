@@ -4,15 +4,20 @@ import { cleanupPeriodOf } from '../agentrite-cleanup-period.mjs';
 import { callFollowed, isRecord, jsonRecord, jsonRecords, stringOrNone, textFollowed } from '../agentrite-headless.mjs';
 import { INSTRUCTIONS_SECTION, instructionPaths, isOwnStandards, STANDARDS_PATH } from '../agentrite-instructions.mjs';
 import { descriptionBlock, isKitWrapper, refreshedWrapper, wrapperBody } from '../agentrite-roles.mjs';
+import { tokenFileGiven } from '../agentrite-token-file.mjs';
 
 /** The variable by which a process finds itself inside a session. */
 const SESSION_VARIABLE = 'CLAUDE_CODE_SESSION_ID';
+
+/** The variable Claude Code reads the token of `claude setup-token` from, before its saved login. */
+const TOKEN_VARIABLE = 'CLAUDE_CODE_OAUTH_TOKEN';
 
 /**
  * @typedef {import('../agentrite-headless.mjs').Call} Call
  * @typedef {import('../agentrite-headless.mjs').Followed} Followed
  * @typedef {import('../agentrite-instructions.mjs').ProjectFile} ProjectFile
  * @typedef {import('../agentrite-roles.mjs').Role} Role
+ * @typedef {import('../agentrite-harness.mjs').Start} Start
  * @typedef {import('../agentrite-harness.mjs').Given} Given
  */
 
@@ -229,18 +234,20 @@ const LOGIN_FILE = '.claude/.credentials.json';
 const ACCOUNT_FILE = '.claude.json';
 
 /**
- * What Claude Code in the sandbox is given of the host: the developer's own status line, and how long the host keeps
- * its sessions. The status line is the host's script and the kit's managed settings, whose one setting runs it, both
- * or neither, and only for a script that is a file that can be read: a managed status line with no script to run
- * would blank one set inside the sandbox. The number of days is the `cleanupPeriodDays` of the host's
+ * What Claude Code in the sandbox is given of the host: the developer's own status line, how long the host keeps
+ * its sessions, and the token of the developer's file `agentrite/claude-token` in the configuration directory, as
+ * `CLAUDE_CODE_OAUTH_TOKEN`. The status line is the host's script and the kit's managed settings, whose one setting
+ * runs it, both or neither, and only for a script that is a file that can be read: a managed status line with no
+ * script to run would blank one set inside the sandbox. The number of days is the `cleanupPeriodDays` of the host's
  * `~/.claude/settings.json`, and nothing else of that file crosses, since it can hold secrets. It is a drop-in of the
  * managed settings, which stand above the home volume's, so the agent cannot change it.
  *
  * @param {string} home
  * @param {(path: string) => ProjectFile} read
+ * @param {Start} start
  * @returns {Given}
  */
-function claudeHost(home, read) {
+function claudeHost(home, read, start) {
   const script = read(STATUS_LINE_SCRIPT);
   const statusLine =
     'text' in script
@@ -268,7 +275,10 @@ function claudeHost(home, read) {
             target: '/etc/claude-code/managed-settings.d/agentrite-cleanup-period.json',
           },
         ];
-  return { environment: [], mounts: statusLine, files: cleanupPeriod, secrets: [], notes: [] };
+  // The note of a missing file is dropped: Claude Code has its saved login, so it would be false.
+  const token = { title: 'Claude Code', file: 'agentrite/claude-token', variable: TOKEN_VARIABLE };
+  const { secrets } = tokenFileGiven(token, start);
+  return { environment: [], mounts: statusLine, files: cleanupPeriod, secrets, notes: [] };
 }
 
 export const claude = {
@@ -297,6 +307,7 @@ export const claude = {
     effortRefusal: () => undefined,
     interactiveConfiguration: () => undefined,
     typedPrompt: false,
+    ownVariables: [TOKEN_VARIABLE],
   },
   headless: {
     arguments(session) {

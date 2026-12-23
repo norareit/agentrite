@@ -329,6 +329,7 @@ export const agy = {
     effortRefusal: () => undefined,
     interactiveConfiguration: () => undefined,
     typedPrompt: false,
+    ownVariables: [],
   },
   headless: {
     // A new run chooses no conversation: `agy` makes it and prints its id on the `init` line.

@@ -163,6 +163,7 @@ export const copilot = {
     effortRefusal: () => undefined,
     interactiveConfiguration: () => undefined,
     typedPrompt: false,
+    ownVariables: [],
   },
   headless: {
     arguments(session) {

@@ -335,6 +335,7 @@ export const junie = {
     effortRefusal: () => undefined,
     interactiveConfiguration: () => undefined,
     typedPrompt: false,
+    ownVariables: [],
   },
   headless: {
     // A new run chooses no session: Junie makes it and prints its id on the first line.

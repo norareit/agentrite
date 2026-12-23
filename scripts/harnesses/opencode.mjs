@@ -445,6 +445,7 @@ export const opencode = {
     effortRefusal: opencodeEffortRefusal,
     interactiveConfiguration: opencodeInteractiveConfiguration,
     typedPrompt: true,
+    ownVariables: [],
   },
   headless: {
     arguments(session) {

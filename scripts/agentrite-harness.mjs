@@ -124,7 +124,7 @@ import { opencode } from './harnesses/opencode.mjs';
  * option before it takes it for a value, and where it is joined to its option, none is needed. An option the harness
  * gives every run, as an anonymous statistics switch, is put by `interactive` and `headless` before `options`, which
  * end with what the developer gives after `--`. A harness whose `typedPrompt` is true is given no prompt by
- * `interactive`, which leaves it out.
+ * `interactive`, which leaves it out. `ownVariables` names the variables that a start of another harness is not given.
  *
  * In `instructions`, `readers` holds the titles of the project's harnesses whose `instructions.file` is the same file,
  * in the order of `HARNESSES`. `init` and `refresh` are run once for them all, through the first of them.
@@ -153,6 +153,7 @@ import { opencode } from './harnesses/opencode.mjs';
  *       environment: Record<string, string | undefined>,
  *     ) => Record<string, string> | undefined,
  *     typedPrompt: boolean,
+ *     ownVariables: string[],
  *   },
  *   headless: {
  *     arguments: (session: string | undefined) => { args: string[], session: string | undefined },
@@ -283,6 +284,11 @@ export const HARNESS_CONTRACT = [
     purpose:
       'whether an interactive start is given no prompt, which the developer gives as the first message instead, as ' +
       'the kit prints it before the start',
+  },
+  {
+    member: 'start.ownVariables',
+    kind: 'strings',
+    purpose: 'the names of the variables that a start of another harness is not given',
   },
   {
     member: 'headless.arguments',
