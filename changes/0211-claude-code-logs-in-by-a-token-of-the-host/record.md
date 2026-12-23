@@ -47,5 +47,8 @@ timestamp: 2026-12-22T21:32:25Z
   F1 to F3 and finding F4 are in
   `.reviews/0211-claude-code-logs-in-by-a-token-of-the-host/spec-review-2026-12-23T131834Z-openai-gpt-6.3-astra.md`.
   Could not verify whether Junie saves this variable in its session files.
+- 2026-12-23T13:19:28Z [Claude Code, anthropic/claude-fable-5-2] as the specifier, on the human's request to process the
+  delta spec review of `341e2e27`, accepted F4: the limitation on R2 no longer says by which means R7 is built, which is
+  the plan's. The spec is 1438 words
 
 ## Amendments

@@ -55,9 +55,8 @@ was run in the sandbox.
 - **Limitation: R2 is on what the kit writes, and not on what a harness writes.** The token is in the environment of
   the run's command, so of a harness the developer starts by hand in the sandbox's shell. Junie writes its environment
   into the files of its sessions, which are the developer's alone, as unit 0129 found for its own token. Whether it
-  writes this variable was not checked. R7 keeps the token from the harnesses the kit starts, by the one way every start
-  of `npx agentrite run` already drops the session variables of the other harnesses. The tokens of Junie and Copilot
-  CLI stay in every harness's environment as they are, since nobody asked for that change
+  writes this variable was not checked. R7 keeps the token from the harnesses the kit starts. The tokens of Junie and
+  Copilot CLI stay in every harness's environment as they are, since nobody asked for that change
 - **Limitation: nothing is checked in the sandbox before the unit is built.** Whether the token holds through a long
   run, and with the sandbox's version of Claude Code, is seen in the human's next series of variants. A failure there
   is a new unit. BTR7 holds the check
