@@ -65,5 +65,9 @@ timestamp: 2026-12-22T21:32:25Z
   statement of R5 and R6 was read against `HARNESSES.md` and `SANDBOX.md`. No real token was used and nothing was run in
   a Docker sandbox, so what Claude Code does with the token there is not verified, and neither are the statements of R5
   on `claude setup-token` and its token, which are the spec's. The status stays `in-progress`
+- 2026-12-23T13:36:58Z [OpenCode, openai/gpt-6.2-sol] as the reviewer, reviewed the unit at `435505e8` for merging as a
+  full review. Returned `C1`. The findings are in
+  `.reviews/0211-claude-code-logs-in-by-a-token-of-the-host/review-2026-12-23T133635Z-openai-gpt-6.2-sol.md`. Did not
+  verify live Claude Code authentication in Docker.
 
 ## Amendments
