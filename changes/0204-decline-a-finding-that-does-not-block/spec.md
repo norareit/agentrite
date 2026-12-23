@@ -7,30 +7,36 @@ it disagrees with in only two ways: it fixes it or proposes to decline it, and e
 until the human decides it. A finding that need not be fixed still stops the run, which in an unattended run can hold
 the work for hours over a decision whose answer is obvious.
 
-In unit 0008 of MarvinTPA, a project on the kit, the merged review had seven findings. The implementer fixed the six
-blocking ones and proposed to decline S2, which did not block: a settings file that is a symbolic link whose target is
-gone. Nobody uses the program that way. The run stopped for that one decision, and the human declined S2.
+In a unit of a project on the kit, the merged review had seven findings. The implementer fixed the six blocking ones
+and proposed to decline the seventh, which did not block: a failure on an input that the human judged nobody would
+supply. The run stopped for that one decision, and the human declined the finding.
 
 The human wants the implementer to decline such a finding on its own, without stopping the run, with the decline kept
 visible in `record.md` and open to the human's later decision. A blocking finding stays as it is.
 
 ## Requirements
 
-- R1: The implementer may decline, without the human, a finding of the last review of its run that the
-  `Blocking findings:` sentence of that review's record entry does not list. It writes one log entry for each such
+- R1: The implementer may decline, without the human, a finding of the last review of its run that it disagrees with
+  and that the `Blocking findings:` sentence of that review's record entry does not list. A finding it agrees with is
+  applied as before. It writes one log entry for each such
   finding, whose text opens with ``declined `<label>`, which does not block: ``, with the finding's label, and then
   gives the reason. Such a decline is not a proposed decline: it is not among the `declines` of the step's outcome,
   needs no decision of the human and does not stop the run
 - R2: The decline of R1 is not open for a finding the human has decided, for one whose proposed decline awaits the
-  human's decision, or for one the implementer declined before in the run and a later review reported again. Such a
-  finding, and every blocking finding, is fixed or proposed for declining as before
+  human's decision, or for one the implementer declined before in the run and a later review reported again. A finding
+  the human has decided is handled as the decision says. Each of the others, and every blocking finding, is fixed or
+  proposed for declining as before
 - R3: The human may decide a decline of R1 at any time, by an entry of `[human]` with no role whose text opens with
   ``decided the decline of `<label>`: `` followed by `declined` or `to be fixed`. A decision `to be fixed` reopens the
-  finding: the implementer applies it, and a review after the decision sees it, as for a proposed decline decided `to be
-  fixed`. A decision `declined` keeps the finding declined, now by the human
+  finding, also when a review since the decline took it as settled and lists it no more: the implementer takes it from
+  the review that reported it and applies it under its label, and the next review of the run verifies the fix as it
+  verifies a finding of the last review. A decision `declined` makes the decline the human's: no review reports the
+  finding again, whatever evidence a reviewer has
 - R4: A later review of the run treats a finding declined under R1 as settled, as it treats one the human declined,
-  unless the human decided it `to be fixed` or the reviewer has evidence that the reason of the decline does not answer.
-  A reviewer that reports it again names that evidence, keeps the finding's label and says whether it blocks. The
+  with two exceptions. One the human decided `to be fixed` is open until a review sees its fix, and reporting it again
+  needs no evidence. One the human has not decided is reported again by a reviewer that has evidence that the reason of
+  the decline does not answer, and that names the evidence. A finding reported again keeps its label, with whether it
+  blocks. The
   review-merger marks such a finding settled when no source review reports it again and the human has not decided it
   `to be fixed`
 - R5: `complete`, on the unit's branch and on a variant's, takes a decline of R1 as needing no decision of the human
@@ -96,8 +102,9 @@ visible in `record.md` and open to the human's later decision. A blocking findin
   differently. Three things rest on how a role behaves, and are what the trial tries: that the implementer does not
   decline alone what was worth its fix, now that a decline stops nothing, that a reviewer leaves a finding whose
   decline answers it and reports again one whose decline does not, and what taking the instruction to propose declining
-  out of the prompt of the definitions does, as R6 asks. In the trial of 0207 that change of the prompt alone took the
-  implementer's proposed declines of blocking findings from 40 of 85 answers to 16:
+  out of the prompt of the definitions does, as R6 asks. In the trial of 0207 the implementer's proposed declines of
+  blocking findings went from 40 of 85 answers to 16. Its
+  branch changed the role file and that prompt together, so the trial did not tell the effect of one from the other:
     * The cases and the pass marks are set after the approval and before the text of the role files is written, so that
       the text is not fitted to them. The human confirms this by an entry in the record, and the work on the role files
       waits for that entry. The plan and the work on the code do not

@@ -28,5 +28,14 @@ timestamp: 2026-12-20T21:55:35Z
   at `fa5a6939`. Returned `F1` to `F6`. The findings are in
   `.reviews/0204-decline-a-finding-that-does-not-block/spec-review-2026-12-23T175723Z-openai-gpt-6.3-astra.md`. Could
   not verify the claim about actual usage in the example.
+- 2026-12-23T18:51:12Z [Claude Code, anthropic/claude-fable-5-2] as the specifier, on `master`, on the human's request,
+  settled the findings `F1` to `F6` of the spec review, all by a change to the spec. `F1`: R3 says where the implementer
+  takes a finding decided `to be fixed` from when a review since the decline lists it no more, and that the next review
+  verifies the fix. `F2`: R3 and R2 say that a decline the human confirmed is reported by no review again. `F3`: R1 is
+  open only for a finding the implementer disagrees with. `F4`: R4 asks for evidence only where the human has not
+  decided. `F5`: the decision on the trial no longer says that the prompt alone moved the proposed declines in the trial
+  of 0207, whose branch changed the role file with it. `F6`: the example of the context names neither its project nor
+  its unit, and gives the human's judgement of the input as a judgement. The spec went from 2095 words to 2197. The
+  status stays `draft`
 
 ## Amendments
