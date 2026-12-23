@@ -59,5 +59,11 @@ timestamp: 2026-12-22T21:32:25Z
   status is `in-progress`
 - 2026-12-23T13:30:16Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, added to the plan
   `tests/sandbox-wrapper-start.test.mjs`, whose run written out in full now holds the token's variable
+- 2026-12-23T13:33:17Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, built every task of the plan. On
+  `efd501c8`, `npm test` passed with 3,543 tests, none failed and 41 skipped, and `npm run check-changes` passed. The
+  tests of the token, of `start.ownVariables` and of the environment of a start were seen to fail before the code. Each
+  statement of R5 and R6 was read against `HARNESSES.md` and `SANDBOX.md`. No real token was used and nothing was run in
+  a Docker sandbox, so what Claude Code does with the token there is not verified, and neither are the statements of R5
+  on `claude setup-token` and its token, which are the spec's. The status stays `in-progress`
 
 ## Amendments

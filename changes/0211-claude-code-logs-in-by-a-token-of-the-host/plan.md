@@ -108,11 +108,11 @@ Documents:
 
 ## Verification
 
-- [ ] `npm test` passes on the final tree. The tests that need Docker are skipped in the sandbox
-- [ ] `npm run check-changes` passes
-- [ ] `npx agentrite wrap` was run on the Markdown files changed, and no changed line of code is longer than 120
+- [x] `npm test` passes on the final tree. The tests that need Docker are skipped in the sandbox
+- [x] `npm run check-changes` passes
+- [x] `npx agentrite wrap` was run on the Markdown files changed, and no changed line of code is longer than 120
   characters
-- [ ] Each statement of R5 and of R6 is found in `HARNESSES.md` and `SANDBOX.md`, read against the spec
+- [x] Each statement of R5 and of R6 is found in `HARNESSES.md` and `SANDBOX.md`, read against the spec
 
 ## Commit Points
 
