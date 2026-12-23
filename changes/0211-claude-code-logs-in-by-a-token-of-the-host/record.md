@@ -42,5 +42,10 @@ timestamp: 2026-12-22T21:32:25Z
   `npx agentrite run`, the orchestrator's among them, goes through `environmentOfStart`, which drops the session
   variables of the other harnesses already, so R7 is one more rule there and its test. The limitation that is left is of
   a harness started by hand in the sandbox's shell. The spec is 1457 words
+- 2026-12-23T13:18:51Z [OpenCode, openai/gpt-6.3-astra] as the spec-reviewer, reviewed `spec.md` and `record.md` at
+  `341e2e27e7abdb2dfefb8451fd50e6a7aabb312a` as a delta from `ffda57d6455aeaea0f5c424f37c29d9608fb97d1`. Verification of
+  F1 to F3 and finding F4 are in
+  `.reviews/0211-claude-code-logs-in-by-a-token-of-the-host/spec-review-2026-12-23T131834Z-openai-gpt-6.3-astra.md`.
+  Could not verify whether Junie saves this variable in its session files.
 
 ## Amendments
