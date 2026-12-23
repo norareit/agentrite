@@ -105,9 +105,14 @@ visible in `record.md` and open to the human's later decision. A blocking findin
   out of the prompt of the definitions does, as R6 asks. In the trial of 0207 the implementer's proposed declines of
   blocking findings went from 40 of 85 answers to 16. Its
   branch changed the role file and that prompt together, so the trial did not tell the effect of one from the other:
-    * The cases and the pass marks are set after the approval and before the text of the role files is written, so that
-      the text is not fitted to them. The human confirms this by an entry in the record, and the work on the role files
-      waits for that entry. The plan and the work on the code do not
+    * The cases and the pass marks are set before the text of the role files is written, so that the text is not fitted
+      to them, and are run first with the role files and the prompt from before the unit. The human confirms this by an
+      entry in the record, and the work on the role files waits for that entry
+    * The text of the role files and the prompt of the definitions are the first work on the unit's branch, written by a
+      session that has not read the cases. The trial runs on that text, and the rest of the work, the code and the
+      documents, waits until the human has recorded in the record that it passed. A trial that fails then costs that
+      text and not a built unit: 0207 was built and reviewed before its trial failed. The plan is written as for any
+      unit, and puts that text first
     * The cases are findings of past reviews that did not block: some that the human declined, and some that were fixed
       and were worth the fix. For each, a decline whose reason answers the finding and one whose reason does not are
       written and fixed before any run
@@ -118,8 +123,8 @@ visible in `record.md` and open to the human's later decision. A blocking findin
       does not answer it, weighs heaviest. A reviewer that reports again a finding whose decline answers it fails too,
       since a repeat that ends on no findings then runs out of rounds
     * It tries single answers, and does not show that whole runs stop less often
-  This is a condition on the human's step and not a requirement: the work of the unit can be complete and reviewed
-  before the trial has run, and its absence is no finding of a review. The record gets the totals alone
+  This is a condition on the order of the work and on the human's step, and not a requirement: no finding of a review
+  rests on the trial or on its absence. The record gets the totals alone
 
 ## Non-goals
 

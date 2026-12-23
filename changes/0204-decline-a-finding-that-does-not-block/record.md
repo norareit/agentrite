@@ -41,5 +41,11 @@ timestamp: 2026-12-20T21:55:35Z
   `bb2d81db` as a delta from `fa5a6939`. No findings. The review is in
   `.reviews/0204-decline-a-finding-that-does-not-block/spec-review-2026-12-23T185327Z-openai-gpt-6.3-astra.md`. Could
   verify the decision in the example but not the human’s reason for it.
+- 2026-12-23T19:02:33Z [Claude Code, anthropic/claude-fable-5-2] as the specifier, on `master`, on the human's decision,
+  revised the decision on the trial in `agentrite-evals`: the cases and the pass marks are set and run against the role
+  files from before the unit first, the text of the role files and the prompt of the definitions are the first work on
+  the unit's branch, and the code and the documents wait until the human has recorded that the trial passed on that
+  text. The requirements are unchanged. The human decided that this revision gets no further spec review. The spec went
+  from 2197 words to 2289, which the human accepted. The status stays `draft`
 
 ## Amendments
