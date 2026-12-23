@@ -28,5 +28,14 @@ timestamp: 2026-12-19T15:25:54Z
   the server had lost, and the specifier recommended a fix that also handled a lost server key, a failure nobody had
   met. Three rounds of review findings then stood on that handling, each on a narrower case, until the human recorded
   the rest as a limitation. The repeat ran out after 3 rounds. Unit 0192 holds the account of the review side
+- 2026-12-23T00:01:34Z [Claude Code, anthropic/claude-fable-5-2] as the specifier, on `master`, on the human's request,
+  cut the spec down to the planner's rule, the former R2 to R5, now R1 to R4, and took out the rule for the specifier on
+  a requirement worded as an absolute, with the reasons among the decisions: this record's entry of 2026-12-20, and the
+  trial of unit 0207 in `agentrite-evals`. Added the decision that nothing of the unit is planned or built before its
+  trial exists there, with its cases, its pass marks and its result with the planner's role file as it is, which the
+  human confirms by an entry here, and that the unit is merged only once the trial has passed. The bound on words is now
+  110, for the one file. BTR1 lapsed with the specifier's rule and keeps its number, and BTR2 names R2 where it named
+  R3. The spec went from 1945 words to 2053, 6% longer, since the decision on the trial is longer than the rule taken
+  out. The status stays `draft`
 
 ## Amendments
