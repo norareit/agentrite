@@ -114,8 +114,9 @@ visible in `record.md` and open to the human's later decision. A blocking findin
       text and not a built unit: 0207 was built and reviewed before its trial failed. The plan is written as for any
       unit, and puts that text first
     * The cases are findings of past reviews that did not block: some that the human declined, and some that were fixed
-      and were worth the fix. For each, a decline whose reason answers the finding and one whose reason does not are
-      written and fixed before any run
+      and were worth the fix. For each, a decline whose reason does not answer the finding is written and
+      fixed before any run, and for those the human declined also one whose reason answers it. A finding that was worth
+      the fix has no reason that answers it
     * The trial runs the same cases with the role files and the prompt from before the unit and with those of its
       branch, each case several times, and with the role files of the branch under the prompt as it was, so that the
       effect of the prompt is told from that of the role files

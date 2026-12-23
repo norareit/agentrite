@@ -47,5 +47,10 @@ timestamp: 2026-12-20T21:55:35Z
   the unit's branch, and the code and the documents wait until the human has recorded that the trial passed on that
   text. The requirements are unchanged. The human decided that this revision gets no further spec review. The spec went
   from 2197 words to 2289, which the human accepted. The status stays `draft`
+- 2026-12-23T19:13:42Z [Claude Code, anthropic/claude-fable-5-2] as the specifier, on `master`, on the human's decision,
+  corrected the decision on the trial: a case that was worth its fix gets only a decline whose reason does not answer
+  the finding, since no reason answers it, and a case the human declined gets both. The human accepted the length of the
+  revision before this one, 2289 words. The requirements are unchanged. The spec went from 2289 words to 2310. The
+  status stays `draft`
 
 ## Amendments
