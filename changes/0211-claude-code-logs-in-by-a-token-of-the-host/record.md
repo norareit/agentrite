@@ -86,5 +86,16 @@ timestamp: 2026-12-22T21:32:25Z
   run is given. `C2`: `COMMANDS.md` names the variable in the row of `agentrite run` and `XDG_CONFIG_HOME` among those
   of `sandbox.sh`. `C3`: an entry of `SANDBOX.md` says what to do for a token file that cannot be read, against what the
   plan says of that section
+- 2026-12-23T13:43:25Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, regression run of `S1`: at
+  `4784bc25`, without the fix, `tests/sandbox-wrapper-host-files.test.mjs` failed in 1 test
+- 2026-12-23T13:43:25Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, regression run of `C1`: none, the
+  finding is settled by the tests alone, with no change to the code for a commit to lack. With the new test on
+  `aa9545f5` and the value the wrapper exports replaced, neither committed, the test of the three runs in
+  `tests/sandbox-unit-run-variants.test.mjs` failed
+- 2026-12-23T13:43:25Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, fixed `S1`, `C1`, `C2` and `C3`.
+  On `16930a8e`, `npm test` passed with 3,544 tests, none failed and 41 skipped, and `npm run check-changes` passed.
+  `S1` was run with `BASH_COMPAT=50` on the sandbox's Bash, not on a Bash before 5.1. The row of `agentrite run` says
+  that Claude Code's token is kept apart and does not name the variable, unlike what the entry that accepted `C2` says,
+  since a row's text is at most 60 characters. The status stays `in-progress`
 
 ## Amendments
