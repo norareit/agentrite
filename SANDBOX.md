@@ -1373,6 +1373,14 @@ What to do: make the token and put it in the file as "Logging in" of Junie's sec
 [`HARNESSES.md`](HARNESSES.md#junie) says, and start again.
 The next start reads the file again, with no rebuild.
 
+**A start says that `agentrite/claude-token` cannot be read, and Claude Code's token is read from it.**
+
+Why: the project names `claude`, and what is at the token's place cannot be read as a file, such as a directory or a
+file whose mode keeps you from reading it. What to do: make it a file of yours alone that you can read, as with
+`chmod 600`, holding the token as "Logging in" of Claude Code's section of
+[`HARNESSES.md`](HARNESSES.md#claude-code) says, or remove what is at the path, so that Claude Code uses its saved
+login. Then start again.
+
 **Copilot CLI is not logged in, or refuses its token.**
 
 Why: the file `agentrite/copilot-token` holds no token `copilot` can use. What is seen tells which:

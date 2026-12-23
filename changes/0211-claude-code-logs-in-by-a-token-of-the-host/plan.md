@@ -108,12 +108,12 @@ Documents:
 
 ## Review findings
 
-- [ ] A test in `tests/sandbox-wrapper-host-files.test.mjs` that no file a shell of the wrapper reads from holds the
+- [x] A test in `tests/sandbox-wrapper-host-files.test.mjs` that no file a shell of the wrapper reads from holds the
   token, then the start's lines read through a pipe in `container/sandbox.sh` (`S1`)
-- [ ] In `tests/sandbox-unit-run-variants.test.mjs`, the agent compares the token it is given (`C1`)
-- [ ] In `COMMANDS.md`, the row of `agentrite run` in the table at the top and `XDG_CONFIG_HOME` in the table of
+- [x] In `tests/sandbox-unit-run-variants.test.mjs`, the agent compares the token it is given (`C1`)
+- [x] In `COMMANDS.md`, the row of `agentrite run` in the table at the top and `XDG_CONFIG_HOME` in the table of
   `sandbox.sh` (`C2`)
-- [ ] In "When something goes wrong" of `SANDBOX.md`, an entry for Claude Code's token file that cannot be read, which
+- [x] In "When something goes wrong" of `SANDBOX.md`, an entry for Claude Code's token file that cannot be read, which
   replaces what "The documents" above says of that section (`C3`)
 
 ## Verification
