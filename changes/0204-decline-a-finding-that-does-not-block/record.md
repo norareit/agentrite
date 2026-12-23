@@ -19,5 +19,10 @@ timestamp: 2026-12-20T21:55:35Z
 - 2026-12-22T00:40:19Z [Claude Code, anthropic/claude-opus-5-6] as the specifier, on the human's request, removed the
   decision on how the unit fits 0192, which is cancelled, and its mention in the non-goals. The requirements are
   unchanged. The status stays `draft`
+- 2026-12-23T00:04:05Z [Claude Code, anthropic/claude-fable-5-2] as the specifier, on `master`, on the human's request,
+  added the decision that the unit is merged only once a trial in `agentrite-evals` has passed, whose cases and pass
+  marks are set after the approval and before the text of the role files is written, which the human confirms by an
+  entry here. Brought the decision on unit 0207 up to date: it is built and not merged, and this unit is built without
+  it. The requirements are unchanged. The spec went from 1646 words to 2095. The status stays `draft`
 
 ## Amendments

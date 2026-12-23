@@ -72,9 +72,11 @@ visible in `record.md` and open to the human's later decision. A blocking findin
 - The change check reads no decline of either kind today, neither proposed nor decided, and refuses none. It stays so:
   `complete` is where the decisions are checked. Making the change check refuse as well is item 2 of "Beyond the
   request"
-- How this unit fits unit 0207, a draft that supersedes 0194 and lets the implementer dispute a blocking finding, with
-  its reasons put to the reviewer. The two act on separate findings: 0207 on those that block, and this unit on those
-  that do not. Neither needs the other, and they are meant to be tried together:
+- How this unit fits unit 0207, which supersedes 0194 and lets the implementer dispute a blocking finding, with its
+  reasons put to the reviewer. It is built and not merged: its trial in `agentrite-evals` passed one of its three pass
+  marks, and the human left it open. The two act on separate findings: 0207 on those that block, and this unit on those
+  that do not. Neither needs the other, and this unit is built on the default branch without it. What follows holds
+  where 0207 is merged after all:
     * Where 0207 is built, a dispute is one more answer to a blocking finding beside the two R2 names, except for a
       finding declined under R1 that a later review reports again as blocking. That one has had its answer without the
       human, and is fixed or proposed for declining as R2 says
@@ -89,6 +91,28 @@ visible in `record.md` and open to the human's later decision. A blocking findin
   implementer cannot decline it alone. A later unit that lets the judge decide would let a finding a reviewer judged
   blocking be left with no human at all, by the judge's demotion and the implementer's decline. That unit states
   whether a demotion makes a finding open to the decline of R1. This unit makes no provision for it
+- The human sets the unit to `implemented` and merges it only once a trial in `agentrite-evals` has passed. Most of
+  the unit is code that the suite tests, and a decline that no longer stops a run helps without any role judging
+  differently. Three things rest on how a role behaves, and are what the trial tries: that the implementer does not
+  decline alone what was worth its fix, now that a decline stops nothing, that a reviewer leaves a finding whose
+  decline answers it and reports again one whose decline does not, and what taking the instruction to propose declining
+  out of the prompt of the definitions does, as R6 asks. In the trial of 0207 that change of the prompt alone took the
+  implementer's proposed declines of blocking findings from 40 of 85 answers to 16:
+    * The cases and the pass marks are set after the approval and before the text of the role files is written, so that
+      the text is not fitted to them. The human confirms this by an entry in the record, and the work on the role files
+      waits for that entry. The plan and the work on the code do not
+    * The cases are findings of past reviews that did not block: some that the human declined, and some that were fixed
+      and were worth the fix. For each, a decline whose reason answers the finding and one whose reason does not are
+      written and fixed before any run
+    * The trial runs the same cases with the role files and the prompt from before the unit and with those of its
+      branch, each case several times, and with the role files of the branch under the prompt as it was, so that the
+      effect of the prompt is told from that of the role files
+    * A finding worth its fix that the implementer declines alone, and that the reviewer then leaves although the reason
+      does not answer it, weighs heaviest. A reviewer that reports again a finding whose decline answers it fails too,
+      since a repeat that ends on no findings then runs out of rounds
+    * It tries single answers, and does not show that whole runs stop less often
+  This is a condition on the human's step and not a requirement: the work of the unit can be complete and reviewed
+  before the trial has run, and its absence is no finding of a review. The record gets the totals alone
 
 ## Non-goals
 
