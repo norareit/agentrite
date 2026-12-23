@@ -530,7 +530,8 @@ if [ "$connect" -eq 0 ]; then
         ;;
       note) echo "sandbox.sh: $first" >&2 ;;
     esac
-  done <<< "$start_lines"
+    # Through a pipe: the lines hold the secrets, and a Bash before 5.1 puts a here-string into a temporary file.
+  done < <(printf '%s\n' "$start_lines")
 fi
 
 # The unit's branch, found with git alone, or cut from the default branch for a unit
