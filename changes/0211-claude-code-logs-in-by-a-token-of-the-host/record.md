@@ -51,5 +51,9 @@ timestamp: 2026-12-22T21:32:25Z
   delta spec review of `341e2e27`, accepted F4: the limitation on R2 no longer says by which means R7 is built, which is
   the plan's. The spec is 1438 words
 - 2026-12-23T13:24:14Z [human] approved the spec. The status is `approved`
+- 2026-12-23T13:27:25Z [Claude Code, anthropic/claude-opus-5-6] as the planner, wrote `plan.md` against the tree at
+  `fdc726c5`. Every requirement has a task and every task a requirement. The variable of the token goes into a new
+  member of the contract of a harness, `start.ownVariables`, and not into `session.variables`, whose names the test of
+  C32 asks the section of `agentrite log` to hold. The status stays `approved`
 
 ## Amendments
