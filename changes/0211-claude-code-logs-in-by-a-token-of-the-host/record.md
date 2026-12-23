@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: draft
+status: approved
 timestamp: 2026-12-22T21:32:25Z
 ---
 
@@ -50,5 +50,6 @@ timestamp: 2026-12-22T21:32:25Z
 - 2026-12-23T13:19:28Z [Claude Code, anthropic/claude-fable-5-2] as the specifier, on the human's request to process the
   delta spec review of `341e2e27`, accepted F4: the limitation on R2 no longer says by which means R7 is built, which is
   the plan's. The spec is 1438 words
+- 2026-12-23T13:24:14Z [human] approved the spec. The status is `approved`
 
 ## Amendments
