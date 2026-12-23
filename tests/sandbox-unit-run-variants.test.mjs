@@ -488,7 +488,8 @@ test('a unit run, a variant and a run in a kept clone are each given the token o
   const host = setUp(testContext);
   writeClaudeToken(host.home);
   // A file that is not committed keeps the clone, so that the next run of the unit resumes it.
-  host.agent('echo kept > kept.txt');
+  // The agent ends with a failure when the value it is given is not the token of the file.
+  host.agent(`echo kept > kept.txt\n[ "$CLAUDE_CODE_OAUTH_TOKEN" = '${claudeToken}' ]`);
 
   for (const args of [[branch], [branch, '--variant', 'opus'], [branch]]) {
     const before = host.dockerCalls().length;

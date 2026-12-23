@@ -367,6 +367,24 @@ test('a start refuses a token file of Claude Code that others can read, and star
   assert.ok(dockerCalls().every((call) => !call.includes(' run ')));
 });
 
+// Bash before 5.1 puts a here-string into a temporary file, which BASH_COMPAT=50 makes a later Bash do as well. The
+// trap runs before each command of the wrapper and looks whether its input is a file that holds the token.
+test('a start reads the token through no file, also with a Bash whose here-string is one', (testContext) => {
+  const { base, root, runWith } = setUp(testContext, kitPath);
+  const [looked, leaked, trap] = ['looked', 'leaked', 'trap.sh'].map((name) => join(base, name));
+  writeFileSync(
+    trap,
+    `trap 'case "$BASH_COMMAND" in secret_values*) : > "${looked}" ;; esac
+if [[ -f /dev/stdin && "$(< /dev/stdin)" == *${claudeToken}* ]]; then : > "${leaked}"; fi' DEBUG\n`,
+  );
+
+  const result = runWith({ env: { BASH_ENV: trap, BASH_COMPAT: '50' } }, root, '--in-place', 'echo', 'hi');
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.ok(existsSync(looked), 'the trap did not see the wrapper take a secret');
+  assert.ok(!existsSync(leaked), 'a command of the wrapper had the token in a file as its input');
+});
+
 for (const [what, leave] of [
   ['no token file', (home) => rmSync(claudeTokenPath(home))],
   ['a token file of white space', (home) => writeClaudeToken(home, ' \n\t\n')],
