@@ -20,10 +20,11 @@ was run in the sandbox.
 - R1: In a project that names `claude`, every start of the sandbox gives the token in the developer's file
   `agentrite/claude-token`, under `$XDG_CONFIG_HOME` or under `~/.config` when that is not set, to the command of the
   run as `CLAUDE_CODE_OAUTH_TOKEN`: in a session, a unit run, a variant and a resumed run alike
-- R2: The file is read, refused and passed as Junie's is, with Junie's messages naming this file and Claude Code: the
+- R2: The file is read, refused and passed as Junie's is, with Junie's messages, which name this file and, where Junie's
+  name Junie, Claude Code: the
   token is the file's text without the white space around it, and a file that cannot be read, that another user can
-  read, or whose token holds a tab or a line break is refused. The kit puts the token in no command line, no file and
-  no message
+  read, or whose token holds a tab or a line break is refused. The kit itself puts the token in no command line, no file
+  and no message
 - R3: Where the file is missing or holds nothing but white space, a start does what it did before this unit and
   prints nothing of a token, so Claude Code uses its saved login or asks for `/login`
 - R4: The unit tests of Junie's token file cover Claude Code's too, and a test shows R3
@@ -33,19 +34,26 @@ was run in the sandbox.
   sandbox can read the token, as it can read the saved login today, and that the token lasts a year where the saved
   login's access token lasts 8 hours and is renewed by a refresh token the agent can read as well
 - R6: `SANDBOX.md` names the token where it names Junie's and Copilot CLI's: in "Logging in", in the table and the
-  text of "Where things are kept on the host", and in the table of "A variant's home"
+  text of "Where things are kept on the host", and in the table of "A variant's home". It says that every
+  harness of the run has the token in its environment, and that one that records its environment, as Junie does in the
+  files of its sessions, may keep a copy in the log directory, which removing the token's file does not remove
 
 ## Decisions
 
 - **The usage supported.** A developer with a subscription runs Claude Code in the sandbox, in one run or several at
   the same time, on a token of their own. The secrecy of R2 defends against other users of the host and against what
-  is committed or logged, as for Junie's token, and not against the agent in the sandbox, which has the token in its
-  environment
+  the kit commits, writes or prints, as for Junie's token, and not against the agent in the sandbox, which has the
+  token in its environment
 - **The token is of the machine**, as Junie's and Copilot CLI's are. A token per project is BTR1
 - **No note for a missing file.** Junie's file gives a note that Junie will not be logged in. Here that would be
   false, since Claude Code has its saved login, and it would be printed at every start of a project that uses `/login`
 - **Limitation: a token that Claude Code refuses shows Claude Code's own error.** The kit adds no message of its own,
   and whether Claude Code then falls back on the saved login is not known and not prevented. BTR5 and BTR6 hold both
+- **Limitation: R2 is on what the kit writes, and not on what a harness writes.** The token is in the environment of
+  the whole run, so of every harness started in it. Junie writes its environment into the files of its sessions, which
+  are the developer's alone, as unit 0129 found for its own token. Whether it writes this variable was not checked. In
+  a project that names both, a copy of the token may so stay in the log directory. Keeping the variable from the other
+  harnesses is BTR8
 - **Limitation: nothing is checked in the sandbox before the unit is built.** Whether the token holds through a long
   run, and with the sandbox's version of Claude Code, is seen in the human's next series of variants. A failure there
   is a new unit. BTR7 holds the check
@@ -66,12 +74,14 @@ was run in the sandbox.
    with two subscriptions swaps the one file, or runs one project on `/login`
 2. A warning at a start when the token's year is nearly over. The kit does not know when a token was made, so it
    would go by the file's time of change, which a copy or a restore resets. Without it, the runs fail after a year
-   with Claude Code's own error, and the human makes a new token in a minute
+   with Claude Code's own error, or go on with the saved login where Claude Code falls back on it, and the human makes a
+   new token in a minute
 3. A command of the kit that takes the token on its standard input and writes the file as the developer's alone.
    It costs a command, its section in `COMMANDS.md` and its tests. Without it, the human writes the file by hand, as
    for Junie's and Copilot CLI's, and a start refuses a file that others can read
 4. No copying of Claude Code's saved login into a variant's home, and none back, in a run that has the token. It
-   costs a case in the copying and its tests. Without it, the copies are made and not used
+   costs a case in the copying and its tests. Without it, the copies are made, and used only where Claude Code falls
+   back on the saved login
 5. A line of the kit's after Claude Code's error, in a headless run that fails to authenticate with the token, which
    names the token and its file. It costs telling an authentication error from Claude Code's output, and a test.
    Without it, the human reads Claude Code's own error
@@ -81,3 +91,7 @@ was run in the sandbox.
 7. A check in the sandbox before the unit is built: two variants at the same time on the token for over 8 hours, the
    time a saved login's access token lasts. It costs a day of the human's subscription and attention. Without it, the
    first real series of variants is the check
+8. No token in the environment of another harness: `npx agentrite run` and the orchestrator start every harness but
+   Claude Code without the variable. It costs a rule in the start of a harness and its test, and a harness that the
+   developer starts by hand in the sandbox's shell still has the token. Without it, a harness that records its
+   environment may keep a copy of the token in its session files, which are the developer's alone

@@ -30,5 +30,12 @@ timestamp: 2026-12-22T21:32:25Z
   the recorded scope but not the original request. Could not independently verify the reported failures, the host runs
   or the eight-hour measurement on 2.1.356. Did not check live sandbox authentication, renewal, fallback, what Junie
   saves of this variable or whether a token can be revoked.
+- 2026-12-23T13:15:25Z [Claude Code, anthropic/claude-fable-5-2] as the specifier, revised the spec for the spec review
+  of `ffda57d6`, on the human's request to process its findings. F1, confirmed by reading `environmentOfStart` of
+  `scripts/agentrite-run.mjs`: recorded as a limitation that R2 is on what the kit writes and not on what a harness
+  writes, with a sentence of it in R6 and keeping the variable from the other harnesses as BTR8. This is the specifier's
+  recommendation, and the human's decision on it is still to come. F2, confirmed in `scripts/agentrite-token-file.mjs`:
+  R2 now asks for Claude Code's name only where Junie's message names Junie. F3: BTR2 and BTR4 now allow for a fall back
+  on the saved login, which BTR6 leaves open. The spec grew from 1,212 words to 1,458
 
 ## Amendments
