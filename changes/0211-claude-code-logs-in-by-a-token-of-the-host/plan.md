@@ -5,8 +5,9 @@
 The path a secret takes from a file of the host to the command of a run is there already: a harness's `sandbox.host`
 returns it in `secrets`, `scripts/agentrite-sandbox.mjs` prints it, and `see_container_out` of `container/sandbox.sh`
 gives it by name to every run it starts, a session, a unit run and a variant's alike. A command of `--connect` inherits
-it from the container. So the wrapper, the entrypoint and the helper do not change, and Claude Code's module only has to
-return the secret.
+it from the container. So the entrypoint and the helper do not change, Claude Code's module only has to return the
+secret, and the wrapper changes only in how it reads the start's lines: through a pipe, since a Bash before 5.1 puts a
+here-string into a temporary file, and the lines hold the secrets.
 
 ### The token (R1, R2, R3)
 
@@ -39,6 +40,7 @@ in `HARNESSES.md`.
 - `scripts/harnesses/opencode.mjs`, `codex.mjs`, `junie.mjs`, `agy.mjs`, `copilot.mjs`: an empty `start.ownVariables`
 - `scripts/agentrite-harness.mjs`: `start.ownVariables` in the type `Harness` and in `HARNESS_CONTRACT`
 - `scripts/agentrite-run.mjs`: `environmentOfStart` and its comment
+- `container/sandbox.sh`: the start's lines read through a pipe
 - `tests/agentrite-harness.test.mjs`: the member, Claude Code's `host` with a start, the tests of the token file
 - `tests/agentrite-run.test.mjs`: the environment of a start
 - `tests/wrapper-fixture.mjs`, `tests/wrapper-project.mjs`: a token file of Claude Code in the home of the wrapper's
@@ -115,6 +117,9 @@ Documents:
   `sandbox.sh` (`C2`)
 - [x] In "When something goes wrong" of `SANDBOX.md`, an entry for Claude Code's token file that cannot be read, which
   replaces what "The documents" above says of that section (`C3`)
+- [x] In the table at the top of `COMMANDS.md`, the rows of the four forms of `sandbox.sh` that start a sandbox say that
+  it is given tokens (`C2`)
+- [x] In "Approach" and "Files" of this plan, the change of `container/sandbox.sh` (`P1`)
 
 ## Verification
 

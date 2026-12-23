@@ -112,5 +112,10 @@ timestamp: 2026-12-22T21:32:25Z
   `.reviews/0211-claude-code-logs-in-by-a-token-of-the-host/merged-2026-12-23T134657Z-anthropic-claude-sonnet-5-6.md`,
   of the source reviews `review-2026-12-23T134606Z-openai-gpt-6.2-sol.md` and
   `review-2026-12-23T134612Z-openai-gpt-6.3-astra.md`
+- 2026-12-23T13:47:36Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, accepted `C2` and `P1` of the
+  review of `3c0710d7`, by the definition of the orchestrator, and fixed both: the rows of the four forms of
+  `sandbox.sh` that start a sandbox say "with tokens", and the plan's approach and files name the change of
+  `container/sandbox.sh`. Two of those rows were reworded to stay within 60 characters: "Sandbox" and "starts the" are
+  now said by the row's command
 
 ## Amendments
