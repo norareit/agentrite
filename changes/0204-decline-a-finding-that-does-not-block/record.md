@@ -24,5 +24,9 @@ timestamp: 2026-12-20T21:55:35Z
   marks are set after the approval and before the text of the role files is written, which the human confirms by an
   entry here. Brought the decision on unit 0207 up to date: it is built and not merged, and this unit is built without
   it. The requirements are unchanged. The spec went from 1646 words to 2095. The status stays `draft`
+- 2026-12-23T17:58:00Z [OpenCode, openai/gpt-6.3-astra] as the spec-reviewer, reviewed `spec.md` and `record.md` in full
+  at `fa5a6939`. Returned `F1` to `F6`. The findings are in
+  `.reviews/0204-decline-a-finding-that-does-not-block/spec-review-2026-12-23T175723Z-openai-gpt-6.3-astra.md`. Could
+  not verify the claim about actual usage in the example.
 
 ## Amendments
