@@ -148,7 +148,7 @@ roles it binds, and which test guards it.
   reviews of the run that are not source reviews. Relied on by `complete`, which pairs a decline, proposed or not, with
   the human's decision by the label, and for a decline without the human reads whether the label blocked in the review
   before it, by the implementer and by the human
-* **Stated at**: `roles/reviewer.md` 95 to 99 and 148 to 150, `roles/review-merger.md` 46 to 48;
+* **Stated at**: `roles/reviewer.md` 102 to 106 and 153 to 155, `roles/review-merger.md` 46 to 48;
   `scripts/agentrite-complete.mjs` 360 in the code
 * **Breaks**: a decision on a label settles every proposal of that label, so a second finding that shares it is taken as
   decided
