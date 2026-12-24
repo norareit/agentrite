@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
   declineDecision,
+  implementerDecline,
+  implementerDeclineDecision,
   isSourceReview,
   logEntries,
   proposedDecline,
@@ -211,6 +213,43 @@ test('declineDecision refuses an agent, another word and a word that only starts
   assert.equal(declineDecision(entry('human', 'decided the proposed decline of `S2`: accepted')), null);
   assert.equal(declineDecision(entry('human', 'decided the proposed decline of `S2`: to be fixedly')), null);
   assert.equal(declineDecision(entry('human', 'decided the proposed decline of `S2`: declined.')) !== null, true);
+});
+
+test('implementerDecline reads the label of a decline made without the human, and no other text', () => {
+  assert.equal(implementerDecline('declined `S2`, which does not block: a reason'), 'S2');
+  assert.equal(implementerDecline('declined `S2`, which does not block:'), 'S2');
+  assert.equal(implementerDecline('proposed to decline `S2`: a reason'), null);
+  assert.equal(implementerDecline('declined `S2`: a reason'), null);
+  assert.equal(implementerDecline('declined `S2`, which does not block:a reason'), null);
+});
+
+test('implementerDeclineDecision reads the decision of the human, on one line and wrapped', () => {
+  const text = record(
+    '## Log',
+    '',
+    '- 2026-11-22T10:00:00Z [human] decided the decline of `S2`: declined',
+    '- 2026-11-22T10:01:00Z [human] on the variant `opus`, decided the decline of `C1`: to be',
+    '  fixed. Thanks',
+  );
+  const [first, second] = logEntries(text);
+  assert.deepEqual(implementerDeclineDecision(first), { label: 'S2', decision: 'declined' });
+  assert.deepEqual(implementerDeclineDecision(second), { label: 'C1', decision: 'to be fixed' });
+});
+
+test('implementerDeclineDecision refuses an agent, a role, another word and the other decision', () => {
+  const entry = (author, text, role = null) => ({ timestamp: 't', author, role, variant: null, text });
+  const text = 'decided the decline of `S2`: declined';
+  assert.equal(implementerDeclineDecision(entry('Claude Code, x/y', text)), null);
+  assert.equal(implementerDeclineDecision(entry('human', text, 'implementer')), null);
+  assert.equal(implementerDeclineDecision(entry('human', 'decided the decline of `S2`: accepted')), null);
+  assert.equal(implementerDeclineDecision(entry('human', 'decided the decline of `S2`: to be fixedly')), null);
+  assert.equal(implementerDeclineDecision(entry('human', 'decided the proposed decline of `S2`: declined')), null);
+});
+
+test('the readers of a proposed decline take neither form of a decline made without the human', () => {
+  const entry = { timestamp: 't', author: 'human', role: null, variant: null };
+  assert.equal(proposedDecline('declined `S2`, which does not block: a reason'), null);
+  assert.equal(declineDecision({ ...entry, text: 'decided the decline of `S2`: declined' }), null);
 });
 
 test('isSourceReview tells a review made for merging, which holds no sentence of blocking findings', () => {

@@ -120,6 +120,23 @@ export function proposedDecline(text) {
 }
 
 /**
+ * @param {string} text the text of an entry
+ * @returns {string | null} the label of the finding the implementer declines without the human, or `null`
+ */
+export function implementerDecline(text) {
+  return null;
+}
+
+/**
+ * @param {LogEntry} entry
+ * @returns {{ label: string, decision: 'declined' | 'to be fixed' } | null} what the human decided of a decline the
+ *   implementer made without them, or `null` for any other entry
+ */
+export function implementerDeclineDecision(entry) {
+  return null;
+}
+
+/**
  * @param {LogEntry} entry
  * @returns {{ label: string, decision: 'declined' | 'to be fixed' } | null} what the human decided of a proposed
  *   decline, or `null` for any other entry

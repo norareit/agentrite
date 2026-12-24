@@ -20,6 +20,8 @@ import {
 } from '../scripts/agentrite-complete.mjs';
 import {
   declineDecision,
+  implementerDecline,
+  implementerDeclineDecision,
   isSourceReview,
   logEntries,
   proposedDecline,
@@ -451,6 +453,42 @@ contract('C6 and C7', 'the example entries of the implementer are read as a prop
     refusalOf([proposalEntry('S1'), decisionEntry('S1', 'to be fixed'), closed]),
     undefined,
     because('C7', 'a decision to fix that a review follows holds nothing back'),
+  );
+});
+
+contract('C36 and C37', 'the example entries of a decline without the human and of its decision are read', () => {
+  const blocks = fencedBlocks(read('roles/implementer.md')).filter((block) => block.info === 'markdown');
+  const example = (/** @type {string} */ id, /** @type {(entry: LogEntry) => boolean} */ reads) => {
+    const found = blocks.flatMap((block) => entriesOfBlock(block.content).slice(0, 1)).find(reads);
+    assert.ok(found !== undefined, because(id, 'roles/implementer.md gives an example entry of this form'));
+    return found;
+  };
+  const decline = example('C36', (entry) => implementerDecline(entry.text) !== null);
+  assert.equal(implementerDecline(decline.text), 'C3', because('C36', 'the label of the example is read'));
+  assert.equal(decline.role, 'implementer', because('C36', 'the decline is written as the implementer'));
+  const decision = example('C37', (entry) => implementerDeclineDecision(entry) !== null);
+  assert.deepEqual(
+    implementerDeclineDecision(decision),
+    { label: 'C3', decision: 'to be fixed' },
+    because('C37', 'implementerDeclineDecision reads the example'),
+  );
+  const agent = { ...decision, author: 'Harness, provider/model' };
+  assert.equal(implementerDeclineDecision(agent), null, because('C37', 'only an entry of [human] is a decision'));
+  const refusalOf = (/** @type {string[]} */ entries) => {
+    const logged = logEntries(recordWith(entries));
+    return decisionsRefusal(logged, null, lastReview(logged, null, 'the unit'));
+  };
+  const declined = `- 2026-11-22T11:00:00Z [A, b/c] as the implementer, ${decline.text}`;
+  const closed = review('Blocking findings: none.');
+  assert.equal(
+    refusalOf([closed, declined]),
+    undefined,
+    because('C36', 'a decline of a finding the review before does not list holds nothing back'),
+  );
+  assert.match(
+    refusalOf([review('Blocking findings: `C3`.'), declined, closed]) ?? '',
+    /C3/,
+    because('C36', 'a decline of a finding the review before lists as blocking holds the unit back'),
   );
 });
 

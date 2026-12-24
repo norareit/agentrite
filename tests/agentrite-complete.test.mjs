@@ -477,6 +477,72 @@ test('decisionsRefusal gives the blocking findings before the undecided declines
   );
 });
 
+const OPUS = 'on the variant `opus`, ';
+const declinedAlone = (label, variant = '') =>
+  `- 2026-11-22T11:00:00Z ${AGENT} as the implementer, ${variant}declined \`${label}\`, which does not block: a reason`;
+const decidedAlone = (label, decision, variant = '') =>
+  `- 2026-11-22T12:00:00Z [human] ${variant}decided the decline of \`${label}\`: ${decision}`;
+const reviewed = (blocking = 'none', variant = '') => review('2026-11-22T10:00:00Z', 'aaaaaaa', blocking, variant);
+const notShown = (label) => `the review before the decline of ${label} does not show that it does not block, and the `
+  + 'human decides it';
+
+test('decisionsRefusal passes a decline without the human of a finding the review before it does not list', () => {
+  assert.equal(refusal(null, reviewed(), declinedAlone('S2')), undefined);
+  assert.equal(refusal(null, reviewed('`S1`'), declinedAlone('S2'), reviewed()), undefined);
+  assert.equal(refusal('opus', reviewed('none', OPUS), declinedAlone('S2', OPUS)), undefined);
+});
+
+for (const [name, variant, before] of [
+  ['of a label the review before it lists as blocking', null, [reviewed('`S2`')]],
+  ['with no review before it', null, []],
+  ['with only a source review before it', null, [sourceReview('2026-11-22T09:00:00Z', 'aaaaaaa')]],
+  ['with only a review of another run before it', null, [reviewed('none', OPUS)]],
+  ['with a review before it that is not of the form', null, [`${reviewed().split('Blocking')[0]}Returned P1`]],
+  ['on a variant, with only a review of the unit branch before it', 'opus', [reviewed()]],
+  ['of a label the review directly before it lists, and an older one not', null, [reviewed(), reviewed('`S2`')]],
+]) {
+  test(`decisionsRefusal refuses a decline without the human ${name}, until the human decides it`, () => {
+    const phrase = variant === null ? '' : OPUS;
+    const other = variant === null ? OPUS : '';
+    const decline = declinedAlone('S2', phrase);
+    const after = reviewed('none', phrase);
+    assert.equal(refusal(variant, ...before, decline, after), notShown('S2'));
+    for (const useless of [
+      [decidedAlone('S2', 'declined', phrase), decline],
+      [decline, decidedAlone('S1', 'declined', phrase)],
+      [decline, decidedAlone('S2', 'declined', other)],
+      [decline, decided('S2', 'declined', phrase)],
+    ]) {
+      assert.equal(refusal(variant, ...before, ...useless, after), notShown('S2'), useless.join('\n'));
+    }
+    assert.equal(refusal(variant, ...before, decline, decidedAlone('S2', 'declined', phrase), after), undefined);
+  });
+}
+
+test('decisionsRefusal names each refused decline without the human once', () => {
+  assert.equal(
+    refusal(null, declinedAlone('S2'), declinedAlone('C1'), declinedAlone('S2'), reviewed()),
+    'the reviews before the declines of S2, C1 do not show that they do not block, and the human decides them',
+  );
+});
+
+test('decisionsRefusal judges a decline without the human by the review before it, not by the last', () => {
+  assert.equal(refusal(null, reviewed(), declinedAlone('S2'), reviewed('`S1`'), reviewed()), undefined);
+});
+
+test('decisionsRefusal refuses a decision to fix a decline without the human until a review follows', () => {
+  const message = 'the human decided S2 to be fixed after the last review, and the fix is reviewed first';
+  const decision = decidedAlone('S2', 'to be fixed');
+  assert.equal(refusal(null, reviewed(), declinedAlone('S2'), decision), message);
+  assert.equal(refusal(null, reviewed(), declinedAlone('S2'), decision, reviewed()), undefined);
+  assert.equal(refusal(null, reviewed(), declinedAlone('S2'), decidedAlone('S2', 'declined')), undefined);
+});
+
+test('decisionsRefusal asks the decision of a proposed decline that does not block, in its own form', () => {
+  const message = 'the proposed declines of S2 have no decision of the human, and the human decides them';
+  assert.equal(refusal(null, reviewed(), proposed('S2'), decidedAlone('S2', 'declined'), reviewed()), message);
+});
+
 test('completionEntry, completionMessage and completedLine are the texts of the command', () => {
   assert.equal(
     completionEntry('2026-11-22T14:02:11Z', 'ff437ce'),
@@ -731,6 +797,24 @@ test('complete sets a unit to implemented on a variant branch by the reviews of 
   const before = stateOf(given);
   assertCompleted(given, before, runIn(given, [UNIT]), `${BRANCH}--opus`);
 });
+
+for (const [where, branch, variant] of [
+  ["its branch", BRANCH, ''],
+  ["a variant's branch", `${BRANCH}--opus`, 'on the variant `opus`, '],
+]) {
+  test(`complete on ${where} sets a unit with a decline without the human and no decision`, (testContext) => {
+    const given = { ...fixture(testContext), kind: 'feature' };
+    given.named = given.reviewed.slice(0, 7);
+    if (branch !== BRANCH) git(given.base, given.project, 'checkout', '--quiet', '-b', branch);
+    logEntry(
+      given,
+      reviewLine(given.named, 'none', variant),
+      `- 2026-11-22T11:00:00Z ${IMPLEMENTER} ${variant}declined \`S2\`, which does not block: a reason`,
+    );
+    const before = stateOf(given);
+    assertCompleted(given, before, runIn(given, [UNIT]), branch);
+  });
+}
 
 test('complete wraps the entry within 120 characters for a commit of 40 characters', (testContext) => {
   const given = fixture(testContext);
@@ -1292,6 +1376,23 @@ const REFUSALS = [
     (given) => {
       logEntry(given, reviewLine(given.reviewed));
       logEntry(given, '- 2026-11-22T11:00:00Z [human] decided the proposed decline of `S2`: to be fixed');
+    },
+    /the human decided S2 to be fixed after the last review, and the fix is reviewed first/,
+  ],
+  [
+    'a decline without the human of a blocking finding that the next review no longer lists',
+    (given) => {
+      logEntry(given, reviewLine(given.reviewed, '`S2`'));
+      logEntry(given, `- 2026-11-22T10:30:00Z ${IMPLEMENTER} declined \`S2\`, which does not block: a reason`);
+      logEntry(given, reviewLine(given.reviewed));
+    },
+    /the review before the decline of S2 does not show that it does not block/,
+  ],
+  [
+    'a decision to fix a decline without the human after the last review',
+    (given) => {
+      logEntry(given, reviewLine(given.reviewed));
+      logEntry(given, '- 2026-11-22T11:00:00Z [human] decided the decline of `S2`: to be fixed');
     },
     /the human decided S2 to be fixed after the last review, and the fix is reviewed first/,
   ],

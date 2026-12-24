@@ -109,13 +109,13 @@ Part 2:
   `lastReview` whether an entry is a review of the run that is not a source review, and in
   `scripts/agentrite-log-forms.mjs`, take out of `declineDecision` the reading of a label and a decision by a pattern.
   The existing tests pass unchanged (R5)
-- [ ] In `tests/agentrite-log-forms.test.mjs`, test the two new readers. `implementerDecline(text)` gives the label of
+- [x] In `tests/agentrite-log-forms.test.mjs`, test the two new readers. `implementerDecline(text)` gives the label of
   ``declined `S2`, which does not block: a reason``, and `null` for a proposed decline, for a text without
   `, which does not block:` and for one with no space or end after the colon. `implementerDeclineDecision(entry)` gives
   the label and the decision, on one line and wrapped, on the unit's branch and with a variant, and `null` for an agent,
   for an entry with a role, for another word, for a word that only starts with one of the two, and for the decision on a
   proposed decline. `proposedDecline` and `declineDecision` give `null` for the new forms (R1, R3)
-- [ ] In `tests/agentrite-complete.test.mjs`, test `decisionsRefusal` for a decline of R1, on the unit's branch and on a
+- [x] In `tests/agentrite-complete.test.mjs`, test `decisionsRefusal` for a decline of R1, on the unit's branch and on a
   variant's (R5):
     - passes when the review before it does not list the label, with the decline after the last review and with a review
       after it
@@ -129,10 +129,10 @@ Part 2:
       with a review after it
     - a proposed decline of a finding that does not block still needs its decision, and a decision of R3 does not settle
       it
-- [ ] There, add to the runs of the command itself a unit completed with a decline of R1 and no decision, on the unit's
+- [x] There, add to the runs of the command itself a unit completed with a decline of R1 and no decision, on the unit's
   branch and on a variant's, and to `REFUSALS` a decline of a blocking finding that the next review no longer lists, and
   a decision of R3 `to be fixed` after the last review (R5)
-- [ ] In `tests/contracts.test.mjs`, add `C36` for the implementer's decline and `C37` for the human's decision on it.
+- [x] In `tests/contracts.test.mjs`, add `C36` for the implementer's decline and `C37` for the human's decision on it.
   Each reads its example from `roles/implementer.md` with the reader of the form and pins what `decisionsRefusal` does
   with it: a decline of a label that the review before lists as blocking holds the unit back, one it does not list does
   not, and an entry that is not of `[human]` is no decision (R7)
@@ -178,7 +178,7 @@ Part 2:
   example, with all tests passing. The trial runs on this text
 - [x] `feature-0204 Name the declines without the human in the end report`: the role file, for R8
 - [x] `feature-0204 Share the reading of reviews and decisions`: the refactoring, with no test changed
-- [ ] `feature-0204 Test the declines without the human in complete`: the three test files of part 2, and the two
+- [x] `feature-0204 Test the declines without the human in complete`: the three test files of part 2, and the two
   readers as stubs that give `null`, so that the files load and only the new tests fail
 - [ ] `feature-0204 Check the declines without the human in complete`: the scripts
 - [ ] `feature-0204 Describe the declines without the human`: `process.md`, `CONTRACTS.md`, `COMMANDS.md` and
