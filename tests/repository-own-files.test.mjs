@@ -187,8 +187,10 @@ test('the installed release runs the units of this repository with two reviewers
   // The two reviewers of a round are compared in the order of their names.
   for (const first of [2, 7]) starts.splice(first, 2, ...starts.slice(first, first + 2).sort());
   assert.deepEqual(starts, ['claude --agent planner --model=claude-opus-5-6 --effort=medium', ...round, ...round]);
-  const prompt = 'From round 2, this definition accepts review findings you agree with. Propose declining others.';
+  const prompt = 'From round 2, this definition accepts review findings you agree with.';
   for (const call of [calls[1], calls[6]]) assert.ok(call.includes(prompt), call);
+  // Unit 0204, R6
+  for (const call of calls) assert.ok(!call.includes('Propose declining'), call);
 });
 
 // Unit 0067, R2

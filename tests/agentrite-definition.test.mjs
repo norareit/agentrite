@@ -55,7 +55,7 @@ test('the default definition is taken with the roles and harnesses of the defaul
               model: 'claude-sonnet-5-6',
               effort: 'medium',
               prompt:
-                "From round 2, this definition accepts review findings you agree with. Propose declining others.",
+                "From round 2, this definition accepts review findings you agree with.",
             },
             { name: 'reviewer', role: 'reviewer', harness: 'opencode', model: 'openai/gpt-6.2-sol', effort: 'high' },
           ],

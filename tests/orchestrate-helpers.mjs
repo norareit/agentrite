@@ -172,7 +172,7 @@ export function stepLines(stdout) {
 
 export const REQUEST_LINE = "AgentRite's orchestrator runs this step";
 export const IMPLEMENTER_PROMPT =
-  "From round 2, this definition accepts review findings you agree with. Propose declining others.";
+  "From round 2, this definition accepts review findings you agree with.";
 
 export const NO_BLOCK = 'I did the work, and give no block.';
 

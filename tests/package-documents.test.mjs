@@ -175,7 +175,7 @@ const DEFAULT_DEFINITION = `{
             "harness": "claude",
             "model": "claude-sonnet-5-6",
             "effort": "medium",
-            "prompt": "From round 2, this definition accepts review findings you agree with. Propose declining others."
+            "prompt": "From round 2, this definition accepts review findings you agree with."
           },
           {
             "name": "reviewer",
