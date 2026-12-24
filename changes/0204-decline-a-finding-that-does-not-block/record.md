@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: in-progress
+status: implemented
 timestamp: 2026-12-20T21:55:35Z
 ---
 
@@ -203,5 +203,7 @@ timestamp: 2026-12-20T21:55:35Z
   rule where they stand, and those of the rule on labels in the same entry, which were off before this unit's
   shortening. At `848aa670`, `npm test` ran 3606 tests: 3602 passed, 4 were skipped and none failed, and
   `npm run check-changes` passed. The status stays `in-progress`
+- 2026-12-24T13:30:39Z [human] set the unit to implemented by force on
+  `feature-0204-decline-a-finding-that-does-not-block`, without the checks of the review. The status is `implemented`
 
 ## Amendments
