@@ -122,8 +122,8 @@ A unit may be set to `implemented`, whether built by hand or by the orchestrator
   variant, and those of the unit's branch name none
 * That review lists no blocking finding still open
 * Every proposed decline of the run has the human's decision
-* Every decline of the run that the implementer made without the human is of a finding that the last review before it
-  did not list as blocking, or has the human's decision
+* Every decline of the run made without the human, as the role files allow, is of a finding that the last review before
+  it did not list as blocking, or has the human's decision
 * A finding the human decided to be fixed, on a decline of either kind, was reviewed after the decision
 * Every task in `plan.md` is ticked, where the unit has one
 
