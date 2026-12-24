@@ -136,10 +136,10 @@ Part 2:
   Each reads its example from `roles/implementer.md` with the reader of the form and pins what `decisionsRefusal` does
   with it: a decline of a label that the review before lists as blocking holds the unit back, one it does not list does
   not, and an entry that is not of `[human]` is no decision (R7)
-- [ ] Fill in `implementerDecline` and `implementerDeclineDecision` in `scripts/agentrite-log-forms.mjs`, stubs until
+- [x] Fill in `implementerDecline` and `implementerDeclineDecision` in `scripts/agentrite-log-forms.mjs`, stubs until
   here, the second reading
   only an entry of `human` with no role. `declineDecision` keeps what it accepts today (R1, R3)
-- [ ] In `decisionsRefusal`, after the proposed declines with no decision and before the decisions to fix, refuse the
+- [x] In `decisionsRefusal`, after the proposed declines with no decision and before the decisions to fix, refuse the
   declines of R1 that need a decision and have none, naming each label once:
   `the review before the decline of S2 does not show that it does not block, and the human decides it`, with a plural
   for several labels.
@@ -180,6 +180,6 @@ Part 2:
 - [x] `feature-0204 Share the reading of reviews and decisions`: the refactoring, with no test changed
 - [x] `feature-0204 Test the declines without the human in complete`: the three test files of part 2, and the two
   readers as stubs that give `null`, so that the files load and only the new tests fail
-- [ ] `feature-0204 Check the declines without the human in complete`: the scripts
+- [x] `feature-0204 Check the declines without the human in complete`: the scripts
 - [ ] `feature-0204 Describe the declines without the human`: `process.md`, `CONTRACTS.md`, `COMMANDS.md` and
   `ORCHESTRATOR.md`

@@ -2011,7 +2011,7 @@ function checkReviewedCommits(root, prefix, directory, opening, timestamp) {
  * Sets a unit to `implemented` when its record shows that the rule for it holds, logs it, and commits the record
  * alone on the branch checked out, which is the unit's branch or a variant's. Nothing is written when a refusal comes
  * first, and when the commit fails the record is put back as it was. With `force`, any branch will do and neither the
- * branch nor the reviews, the proposed declines and the decisions of the run are checked.
+ * branch nor the reviews, the declines and the decisions of the run are checked.
  *
  * @param {string} root
  * @param {{ unit: string, force: boolean }} parsed
@@ -2061,8 +2061,9 @@ function checkWorkDone(root, { prefix, directory, kind, status }) {
 }
 
 /**
- * Throws unless the last review of the run was of the work as it stands, with no blocking finding open and every
- * proposed decline decided. These are the checks that `--force` skips.
+ * Throws unless the last review of the run was of the work as it stands, with no blocking finding open, every proposed
+ * decline decided, every decline without the human either of a finding that did not block or decided, and every
+ * decision to fix reviewed. These are the checks that `--force` skips.
  *
  * @param {string} root
  * @param {{ prefix: string, directory: string, text: string, variant: string | null }} run

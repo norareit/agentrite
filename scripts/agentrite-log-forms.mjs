@@ -23,6 +23,8 @@ const MERGE_OPENING = /^merged the reviews of the unit at `([0-9a-f]{7,40})` /;
 const BLOCKING_SENTENCE = /\. Blocking findings: (none|`[^\s`]+`(?:, `[^\s`]+`)*)\.(?: |$)/;
 const PROPOSED_DECLINE = /^proposed to decline `([^\s`]+)`:(?: |$)/;
 const DECLINE_DECISION = /^decided the proposed decline of `([^\s`]+)`: (declined|to be fixed)(?=$| |\.)/;
+const IMPLEMENTER_DECLINE = /^declined `([^\s`]+)`, which does not block:(?: |$)/;
+const IMPLEMENTER_DECLINE_DECISION = /^decided the decline of `([^\s`]+)`: (declined|to be fixed)(?=$| |\.)/;
 
 /**
  * The entries of `## Log` of a record, in their order. An entry opens at a line that starts with `- ` and takes each
@@ -124,7 +126,7 @@ export function proposedDecline(text) {
  * @returns {string | null} the label of the finding the implementer declines without the human, or `null`
  */
 export function implementerDecline(text) {
-  return null;
+  return IMPLEMENTER_DECLINE.exec(text)?.[1] ?? null;
 }
 
 /**
@@ -133,7 +135,8 @@ export function implementerDecline(text) {
  *   implementer made without them, or `null` for any other entry
  */
 export function implementerDeclineDecision(entry) {
-  return null;
+  if (entry.author !== 'human' || entry.role !== null) return null;
+  return labelDecision(IMPLEMENTER_DECLINE_DECISION, entry.text);
 }
 
 /**

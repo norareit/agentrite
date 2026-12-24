@@ -1,5 +1,13 @@
 import { parseArgs } from 'node:util';
-import { declineDecision, isSourceReview, proposedDecline, reviewForm, runEntries } from './agentrite-log-forms.mjs';
+import {
+  declineDecision,
+  implementerDecline,
+  implementerDeclineDecision,
+  isSourceReview,
+  proposedDecline,
+  reviewForm,
+  runEntries,
+} from './agentrite-log-forms.mjs';
 import { VARIANT_PATTERN } from './agentrite-orchestrate.mjs';
 import { commitPrefix, loggedRecord } from './agentrite-record.mjs';
 import { optionError } from './agentrite-run.mjs';
@@ -295,8 +303,54 @@ export function changedAfterRefusal({ directory, timestamp, commit, files }) {
 }
 
 /**
+ * @param {import('./agentrite-log-forms.mjs').LogEntry[]} before the entries of a run that stand before a decline
+ * @param {string} label
+ * @returns {boolean} whether the last review among them lists the label as not blocking: `false` when there is no such
+ *   review, or it is not of the form
+ */
+function shownNotToBlock(before, label) {
+  const reviewed = before.findLast(isMergedOrSingleReview);
+  if (reviewed === undefined) return false;
+  const form = reviewForm(reviewed.text, /** @type {'reviewer' | 'review-merger'} */ (reviewed.role));
+  return form !== null && !form.blocking.includes(label);
+}
+
+/**
+ * @param {import('./agentrite-log-forms.mjs').LogEntry[]} run the entries of a run
+ * @returns {string[]} the labels of the declines without the human that need a decision and have none, each once
+ */
+function refusedDeclines(run) {
+  const labels = run.flatMap((entry, position) => {
+    const label = implementerDecline(entry.text);
+    if (label === null || shownNotToBlock(run.slice(0, position), label)) return [];
+    const decided = run.slice(position + 1).some((later) => implementerDeclineDecision(later)?.label === label);
+    return decided ? [] : [label];
+  });
+  return [...new Set(labels)];
+}
+
+/**
+ * @param {string[]} labels at least one
+ * @returns {string}
+ */
+function declinesRefusal(labels) {
+  if (labels.length === 1) {
+    return (
+      `the review before the decline of ${labels[0]} does not show that it does not block, and the human ` +
+      'decides it'
+    );
+  }
+  return (
+    `the reviews before the declines of ${labels.join(', ')} do not show that they do not block, and the human ` +
+    'decides them'
+  );
+}
+
+/**
  * What the record still holds back after the last review, in order: a blocking finding still open, a proposed
- * decline the human has not decided, and a decision to fix a finding that no review has seen applied.
+ * decline the human has not decided, a decline without the human that the review before it does not show to be of a
+ * finding that does not block and that the human has not decided, and a decision to fix a finding that no review has
+ * seen applied.
  *
  * @param {import('./agentrite-log-forms.mjs').LogEntry[]} entries every entry of `## Log`
  * @param {string | null} variant
@@ -317,10 +371,10 @@ export function decisionsRefusal(entries, variant, review) {
     const labels = [...new Set(undecided)];
     return `the proposed declines of ${labels.join(', ')} have no decision of the human, and the human decides them`;
   }
-  const toFix = entries
-    .slice(review.index + 1)
-    .filter((entry) => entry.variant === variant)
-    .flatMap((entry) => declineDecision(entry) ?? [])
+  const refused = refusedDeclines(run);
+  if (refused.length > 0) return declinesRefusal(refused);
+  const toFix = runEntries(entries.slice(review.index + 1), variant)
+    .flatMap((entry) => declineDecision(entry) ?? implementerDeclineDecision(entry) ?? [])
     .filter(({ decision }) => decision === 'to be fixed');
   if (toFix.length > 0) {
     const labels = toFix.map(({ label }) => label);
