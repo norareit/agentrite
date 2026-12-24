@@ -167,5 +167,9 @@ timestamp: 2026-12-20T21:55:35Z
 - 2026-12-24T01:53:14Z [Claude Code, anthropic/claude-opus-5-6] as the implementer, at `a54c5845`, `npm test` ran 3606
   tests: 3602 passed, 4 were skipped and none failed, and `npm run check-changes` passed. The status stays
   `in-progress`, and the change since `c80fa0fa` has had no review
+- 2026-12-24T12:21:35Z [Claude Code, anthropic/claude-opus-5-6] as the specifier, on the human's decision, corrected R3
+  and R4: a decision `to be fixed` on a decline made without the human is covered when it comes before the next review
+  of the run, and one that comes later is recorded as a limitation. The human found text for that rare case not worth
+  its words at every reading. `spec.md` went from 2455 words to 2576. The status stays `in-progress`
 
 ## Amendments

@@ -27,14 +27,15 @@ visible in `record.md` and open to the human's later decision. A blocking findin
   the human has decided is handled as the decision says. Each of the others, and every blocking finding, is fixed or
   proposed for declining as before
 - R3: The human may decide a decline of R1 at any time, by an entry of `[human]` with no role whose text opens with
-  ``decided the decline of `<label>`: `` followed by `declined` or `to be fixed`. A decision `to be fixed` reopens the
-  finding, also when a review since the decline took it as settled and lists it no more: the implementer takes it from
-  the review that reported it and applies it under its label, and the next review of the run verifies the fix as it
-  verifies a finding of the last review. A decision `declined` makes the decline the human's: no review reports the
+  ``decided the decline of `<label>`: `` followed by `declined` or `to be fixed`. A decision `to be fixed` that comes
+  before the next review of the run reopens the finding: the implementer applies it under its label, and that review
+  verifies the fix as it verifies any finding of the last review. One that comes later is a limitation among the
+  decisions. A decision `declined` makes the decline the human's: no review reports the
   finding again, whatever evidence a reviewer has
 - R4: A later review of the run treats a finding declined under R1 as settled, as it treats one the human declined,
-  with two exceptions. One the human decided `to be fixed` is open until a review sees its fix, and reporting it again
-  needs no evidence. One the human has not decided is reported again by a reviewer that has evidence that the reason of
+  with two exceptions. One the human decided `to be fixed` before that review is open as any finding of the last review
+  is, and reporting it again needs no evidence. One the human has not decided is reported again by a reviewer that has
+  evidence that the reason of
   the decline does not answer, and that names the evidence. A finding reported again keeps its label, with whether it
   blocks. The
   review-merger marks such a finding settled when no source review reports it again and the human has not decided it
@@ -85,6 +86,12 @@ visible in `record.md` and open to the human's later decision. A blocking findin
   have it report again what the human declined. Recorded as a limitation, which the human accepted with the outcome of
   the trial: the decline stays open to the human by R3, and R8 names it in the end report of the run. The sentence of
   R8 was added to the implementer's role file after the trial, which did not try it
+- A decision `to be fixed` that comes after a review took the decline as settled, so that the last review lists the
+  finding no more, is not covered by the role files. The human then names the finding and the file of the review that
+  reported it when asking for the fix, and asks the reviewer to verify it. `complete` still refuses until a review
+  follows the decision, and does not check that this review looked at the fix. Recorded as a limitation, which the human
+  accepted: the case is rare and easily handled when it arises, while text for it in three role files is paid for at
+  every reading. `COMMANDS.md` says what to do, where the human reads the form of the decision
 - The change check reads no decline of either kind today, neither proposed nor decided, and refuses none. It stays so:
   `complete` is where the decisions are checked. Making the change check refuse as well is item 2 of "Beyond the
   request"

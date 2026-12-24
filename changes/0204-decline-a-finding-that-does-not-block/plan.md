@@ -167,6 +167,15 @@ Part 2:
   strength. Check the change against R1 to R8 and the units that wrote the text, and bring the line numbers under
   "Stated at" of `CONTRACTS.md` that it shifts up to date (R7)
 
+The spec's correction of R3 and R4 during this part takes the later decision `to be fixed`, on a finding the last review
+lists no more, out of the role files. The tasks of part 1 that put it there no longer hold for it.
+
+- [ ] Take the text for that decision out of `roles/implementer.md`, `roles/reviewer.md`, `roles/review-merger.md` and
+  C34 of `CONTRACTS.md`, and say in "agentrite complete" of `COMMANDS.md` what the human does with it (R3, R4)
+- [ ] In `roles/implementer.md`, give the human's decision on both kinds of decline in one bullet with one example. The
+  contract test of C37 takes the opening from the role file's text, as that of C4 does, in place of the example, with
+  its assertions unchanged (R3, R7)
+
 ## Verification
 
 - [x] Each clause of R1 to R4 is found in the role file of the role it binds, read beside the spec, and the three role
@@ -192,3 +201,6 @@ Part 2:
 - [x] `feature-0204 Describe the declines without the human`: `process.md`, `CONTRACTS.md`, `COMMANDS.md` and
   `ORCHESTRATOR.md`
 - [x] `feature-0204 Shorten the instructions on declines`: the four instruction files and `CONTRACTS.md`
+- [ ] `feature-0204 Read the opening of the decision on a decline from the text in its contract test`: the test alone
+- [ ] `feature-0204 Take the rare case and the second example out of the role files`: the role files, `CONTRACTS.md` and
+  `COMMANDS.md`
