@@ -158,6 +158,22 @@ export function filesOutside(diffOutput, prefix, directory) {
 }
 
 /**
+ * @param {import('./agentrite-log-forms.mjs').LogEntry} entry
+ * @returns {boolean} whether it is of the reviewer or the review-merger
+ */
+function isReviewing(entry) {
+  return entry.role === 'reviewer' || entry.role === 'review-merger';
+}
+
+/**
+ * @param {import('./agentrite-log-forms.mjs').LogEntry} entry
+ * @returns {boolean} whether it is a review that is not a source review
+ */
+function isMergedOrSingleReview(entry) {
+  return isReviewing(entry) && !(entry.role === 'reviewer' && isSourceReview(entry.text));
+}
+
+/**
  * The last review of a run: its last entry of the reviewer or the review-merger that is not a source review. Refused
  * when the run has none, when a source review stands after it or stands with none before it, and when it is not of the
  * form of a review.
@@ -169,13 +185,9 @@ export function filesOutside(diffOutput, prefix, directory) {
  *   blocking and still open, and the place of its entry among `entries`
  */
 export function lastReview(entries, variant, runName) {
-  const reviewing = runEntries(entries, variant).filter(
-    (entry) => entry.role === 'reviewer' || entry.role === 'review-merger',
-  );
-  const isSource = (/** @type {import('./agentrite-log-forms.mjs').LogEntry} */ entry) =>
-    entry.role === 'reviewer' && isSourceReview(entry.text);
-  const last = reviewing.findLast((entry) => !isSource(entry));
-  const unmerged = reviewing.slice(last === undefined ? 0 : reviewing.indexOf(last) + 1).some(isSource);
+  const reviewing = runEntries(entries, variant).filter(isReviewing);
+  const last = reviewing.findLast(isMergedOrSingleReview);
+  const unmerged = !reviewing.slice(last === undefined ? 0 : reviewing.indexOf(last) + 1).every(isMergedOrSingleReview);
   if (last === undefined && !unmerged) {
     throw new Error(`the run of ${runName} has no review, and the reviewer reviews the unit first`);
   }

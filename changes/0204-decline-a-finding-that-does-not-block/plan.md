@@ -105,7 +105,7 @@ Part 2:
 
 - [x] In "Review findings" of `roles/implementer.md`, say that in a step of the orchestrator the outcome holds one item
   in `afterwards` for each decline of R1 made in that step, naming its label (R8)
-- [ ] Without a change of behavior, prepare the shared pieces: in `scripts/agentrite-complete.mjs`, take out of
+- [x] Without a change of behavior, prepare the shared pieces: in `scripts/agentrite-complete.mjs`, take out of
   `lastReview` whether an entry is a review of the run that is not a source review, and in
   `scripts/agentrite-log-forms.mjs`, take out of `declineDecision` the reading of a label and a decision by a pattern.
   The existing tests pass unchanged (R5)
@@ -177,7 +177,7 @@ Part 2:
 - [x] `feature-0204 Let the implementer decline a finding that does not block`: the role files, the definitions and the
   example, with all tests passing. The trial runs on this text
 - [x] `feature-0204 Name the declines without the human in the end report`: the role file, for R8
-- [ ] `feature-0204 Share the reading of reviews and decisions`: the refactoring, with no test changed
+- [x] `feature-0204 Share the reading of reviews and decisions`: the refactoring, with no test changed
 - [ ] `feature-0204 Test the declines without the human in complete`: the three test files of part 2, and the two
   readers as stubs that give `null`, so that the files load and only the new tests fail
 - [ ] `feature-0204 Check the declines without the human in complete`: the scripts

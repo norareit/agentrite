@@ -126,7 +126,16 @@ export function proposedDecline(text) {
  */
 export function declineDecision(entry) {
   if (entry.author !== 'human') return null;
-  const matched = DECLINE_DECISION.exec(entry.text);
+  return labelDecision(DECLINE_DECISION, entry.text);
+}
+
+/**
+ * @param {RegExp} pattern a form of a decision, capturing the label and then the decision
+ * @param {string} text
+ * @returns {{ label: string, decision: 'declined' | 'to be fixed' } | null}
+ */
+function labelDecision(pattern, text) {
+  const matched = pattern.exec(text);
   if (matched === null) return null;
   return { label: matched[1], decision: /** @type {'declined' | 'to be fixed'} */ (matched[2]) };
 }
