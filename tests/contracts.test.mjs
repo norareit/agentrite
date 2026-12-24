@@ -474,13 +474,31 @@ contract('C36 and C37', 'the example entries of a decline without the human and 
   assert.equal(implementerDeclineDecision(agent), null, because('C37', 'only an entry of [human] is a decision'));
   const declined = `- 2026-11-22T11:00:00Z [A, b/c] as the implementer, ${decline.text}`;
   const closed = review('Blocking findings: none.');
+  const decided = `- 2026-11-22T12:00:00Z [human] ${decision.text}`;
+  const notDecided = `- 2026-11-22T12:00:00Z [Harness, provider/model] ${decision.text}`;
+  const blocked = review('Blocking findings: `C3`.');
+  assert.equal(
+    refusalOf([blocked, declined, decided, closed]),
+    undefined,
+    because('C37', 'a decision of the human settles a decline that needs it'),
+  );
+  assert.match(
+    refusalOf([blocked, declined, notDecided, closed]) ?? '',
+    /does not show that it does not block/,
+    because('C37', 'an entry of an agent is no decision to complete'),
+  );
+  assert.match(
+    refusalOf([closed, declined, decided]) ?? '',
+    /C3 to be fixed after the last review/,
+    because('C37', 'a decision to fix, with no review after it, holds the unit back'),
+  );
   assert.equal(
     refusalOf([closed, declined]),
     undefined,
     because('C36', 'a decline of a finding the review before does not list holds nothing back'),
   );
   assert.match(
-    refusalOf([review('Blocking findings: `C3`.'), declined, closed]) ?? '',
+    refusalOf([blocked, declined, closed]) ?? '',
     /C3/,
     because('C36', 'a decline of a finding the review before lists as blocking holds the unit back'),
   );
