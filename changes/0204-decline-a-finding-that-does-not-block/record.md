@@ -113,5 +113,24 @@ timestamp: 2026-12-20T21:55:35Z
   `.reviews/0204-decline-a-finding-that-does-not-block/merged-2026-12-24T010830Z-anthropic-claude-sonnet-5-6.md`, of the
   source reviews `review-2026-12-24T010721Z-openai-gpt-6.3-astra.md` and
   `review-2026-12-24T010726Z-openai-gpt-6.2-sol.md`
+- 2026-12-24T01:12:13Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, accepted by the definition of the
+  orchestrator the findings `S1`, `S2`, `S3`, `P1`, `P2`, `C1`, `C2` and `C3` of the merged review of `95f24396`, and
+  fixed each. No decline is proposed
+- 2026-12-24T01:12:13Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, regression run of `P2`: none, the
+  finding is a gap in a test, which passes with the code unchanged. With the reading of `implementerDeclineDecision`
+  taken out of `decisionsRefusal` in the working tree for the run, the contract test of `C36` and `C37` failed, and with
+  the code restored it passed
+- 2026-12-24T01:12:13Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, regression run of `C2`: none, the
+  fix shares two helpers of the contract tests and changes no behavior. The 28 tests of `tests/contracts.test.mjs`
+  passed after it
+- 2026-12-24T01:12:13Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, for `C1`, checked the reworded
+  text of `process.md` as well: `git log -S` gave 0117 (`3c005c41`) and 0121 (`e4c9fc03`), and the history of the file
+  also 0134 (`cb4937e5`), which restored line breaks. For `roles/implementer.md` it gave 0121 (`4f5fd90a`) besides the
+  units named before. Checked against the requirements of 0117 and 0121 and the text as those commits wrote it: each
+  proposed decline still needs the human's decision, one entry is still written for each finding declined, the human's
+  decision still names the variant, and a finding decided to be fixed is still reviewed after the decision
+- 2026-12-24T01:12:14Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, for `C3`, reworded the summary of
+  `complete` in the table of `COMMANDS.md` within its limit of 60 characters. At `298514d3` `npm test` ran 3606 tests:
+  3565 passed, 41 were skipped and none failed, and `npm run check-changes` passed
 
 ## Amendments
