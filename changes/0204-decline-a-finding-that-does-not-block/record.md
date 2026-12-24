@@ -171,5 +171,20 @@ timestamp: 2026-12-20T21:55:35Z
   and R4: a decision `to be fixed` on a decline made without the human is covered when it comes before the next review
   of the run, and one that comes later is recorded as a limitation. The human found text for that rare case not worth
   its words at every reading. `spec.md` went from 2455 words to 2576. The status stays `in-progress`
+- 2026-12-24T12:23:01Z [Claude Code, anthropic/claude-opus-5-6] as the implementer, on the human's decision, took the
+  rare case that the spec now records as a limitation out of the role files, and gave the human's decision on both kinds
+  of decline in one bullet with one example, at `833dd3fe`. The words of `process.md`, `roles/implementer.md`,
+  `roles/reviewer.md` and `roles/review-merger.md` went from 2293, 1765, 2402 and 1016 to 2293, 1664, 2377 and 1000.
+  Together they are 7334, against 6966 on the commit the branch is cut from. `COMMANDS.md` says what the human does in
+  the rare case
+- 2026-12-24T12:23:01Z [Claude Code, anthropic/claude-opus-5-6] as the implementer, checked this second shortening
+  against R1 to R8 as corrected and against the requirements of 0117, 0125 and 0185 named above. The reviewer's bullet
+  on a finding decided `to be fixed` is taken out as said by the bullet before it, which has every finding of the last
+  review that is not settled seen corrected or reported again. The contract test of C37 takes the opening of the
+  decision from the text of the role file, with its assertions unchanged. The line numbers under "Stated at" that the
+  edits shifted are set to where the text stands
+- 2026-12-24T12:23:01Z [Claude Code, anthropic/claude-opus-5-6] as the implementer, at `833dd3fe`, `npm test` ran 3606
+  tests: 3602 passed, 4 were skipped and none failed, and `npm run check-changes` passed. The status stays
+  `in-progress`, and the change since `c80fa0fa` has had no review
 
 ## Amendments
