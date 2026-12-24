@@ -61,5 +61,7 @@ timestamp: 2026-12-20T21:55:35Z
   on that text, then the code and the documents. It reads R5 so that a review before a decline that is not of the form
   `complete` reads does not show that the finding does not block. The full suite and the change check passed before the
   plan was written. The status stays `approved`
+- 2026-12-24T00:05:42Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, began part 1 of the plan, without
+  having read the cases of the trial and without opening anything of `agentrite-evals`. The status is `in-progress`
 
 ## Amendments
