@@ -161,14 +161,14 @@ Part 2:
 
 ## Verification
 
-- [ ] Each clause of R1 to R4 is found in the role file of the role it binds, read beside the spec, and the three role
+- [x] Each clause of R1 to R4 is found in the role file of the role it binds, read beside the spec, and the three role
   files, `process.md`, `CONTRACTS.md` and `COMMANDS.md` give the two forms alike
-- [ ] `grep -rn "Propose declining"` finds nothing outside `changes/`, `node_modules/` and the assertion that it is gone
-- [ ] `git diff --name-only` against the default branch lists, besides the unit's documents, the files of "Files" and
+- [x] `grep -rn "Propose declining"` finds nothing outside `changes/`, `node_modules/` and the assertion that it is gone
+- [x] `git diff --name-only` against the default branch lists, besides the unit's documents, the files of "Files" and
   nothing else, and at the last commit of part 1 only those of part 1
-- [ ] `npx agentrite wrap` was run on the Markdown files of each commit before it, and no line but a table row is longer
+- [x] `npx agentrite wrap` was run on the Markdown files of each commit before it, and no line but a table row is longer
   than 120 characters
-- [ ] `npm test` and `npm run check-changes` pass on the final tree
+- [x] `npm test` and `npm run check-changes` pass on the final tree
 
 ## Commit Points
 

@@ -90,5 +90,12 @@ timestamp: 2026-12-20T21:55:35Z
 - 2026-12-24T01:00:26Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, found the entry that says the
   trial passed on the text of `885c4cd0`, and no change of the role files or the prompt since. Added to `plan.md` the
   task and the commit point for R8, which the plan was written before
+- 2026-12-24T01:04:34Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, built part 2 of the plan and R8.
+  At `7cad93ce`, which holds the tests of the declines without the human and the two readers as stubs, the three test
+  files of part 2 ran 216 tests and 14 failed. At `a0cd3c50`, `npm test` ran 3606 tests: 3565 passed, 41 were skipped
+  and none failed, and `npm run check-changes` passed. At `56cfbac0` one test had failed, since the new bullet of
+  `process.md` named a role
+- 2026-12-24T01:04:35Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, moved the line numbers under
+  "Stated at" of `CONTRACTS.md` by the lines this unit shifted, and checked no other number there
 
 ## Amendments
