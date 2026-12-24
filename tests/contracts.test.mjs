@@ -460,15 +460,17 @@ contract('C6 and C7', 'the example entries of the implementer are read as a prop
   );
 });
 
-contract('C36 and C37', 'the example entries of a decline without the human and of its decision are read', () => {
+contract('C36 and C37', 'the example of a decline without the human and the opening of its decision are read', () => {
   const decline = implementerExample('C36', (entry) => implementerDecline(entry.text) !== null);
   assert.equal(implementerDecline(decline.text), 'C3', because('C36', 'the label of the example is read'));
   assert.equal(decline.role, 'implementer', because('C36', 'the decline is written as the implementer'));
-  const decision = implementerExample('C37', (entry) => implementerDeclineDecision(entry) !== null);
+  const opening = /``(decided the decline of `<label>`: )``/.exec(read('roles/implementer.md'))?.[1];
+  assert.ok(opening !== undefined, because('C37', 'roles/implementer.md gives the opening of the decision'));
+  const [decision] = entriesOfBlock(`- ${instant} [human] ${opening.replace('<label>', 'C3')}to be fixed`);
   assert.deepEqual(
     implementerDeclineDecision(decision),
     { label: 'C3', decision: 'to be fixed' },
-    because('C37', 'implementerDeclineDecision reads the example'),
+    because('C37', 'implementerDeclineDecision reads the opening'),
   );
   const agent = { ...decision, author: 'Harness, provider/model' };
   assert.equal(implementerDeclineDecision(agent), null, because('C37', 'only an entry of [human] is a decision'));
