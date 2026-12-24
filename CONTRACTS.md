@@ -101,7 +101,7 @@ roles it binds, and which test guards it.
 * **Written by, relied on by**: written by the implementer, one for each finding it disagrees with and does not decline
   without the human (C36), but for one the human has decided. Read by `complete`, which refuses while a proposed decline
   has no decision of the human, and by the human, who decides it
-* **Stated at**: `roles/implementer.md` 105 to 113; `scripts/agentrite-log-forms.mjs` 24 and 120 and
+* **Stated at**: `roles/implementer.md` 104 to 112; `scripts/agentrite-log-forms.mjs` 24 and 120 and
   `scripts/agentrite-complete.mjs` 360 in the code
 * **Breaks**: a proposal in another form is not seen by `complete`, so that the unit is set to implemented with a
   finding that the human has not decided
@@ -115,7 +115,7 @@ roles it binds, and which test guards it.
 * **Written by, relied on by**: written by the human, or by an agent for the human's decision. Read by `complete`, which
   takes a proposed decline as decided by it and, for `to be fixed`, requires a review after it, by the implementer, who
   acts on it, and by the reviewer, who treats a declined finding as settled
-* **Stated at**: `roles/implementer.md` 117 to 123 and 134 to 139; `scripts/agentrite-log-forms.mjs` 25 and 147 and
+* **Stated at**: `roles/implementer.md` 116 to 122 and 133 to 138; `scripts/agentrite-log-forms.mjs` 25 and 147 and
   `scripts/agentrite-complete.mjs` 360 in the code
 * **Breaks**: a decision in another form leaves the proposed decline open to `complete`, and an agent entry that is not
   `[human]` is no decision
@@ -562,7 +562,7 @@ roles it binds, and which test guards it.
   which has it report the finding again, by the review-merger, which marks it settled when the human decided it
   `declined`, or when no source review reports it again and the human has not decided it `to be fixed`, and by the
   human, who may decide it
-* **Stated at**: `roles/implementer.md` 87 to 103, `roles/reviewer.md` 132 to 139 and `roles/review-merger.md` 49 to 56;
+* **Stated at**: `roles/implementer.md` 87 to 102, `roles/reviewer.md` 132 to 139 and `roles/review-merger.md` 49 to 56;
   `scripts/agentrite-log-forms.mjs` 26 and 128 and `scripts/agentrite-complete.mjs` 311 and 322 in the code
 * **Breaks**: a decline in another form is not seen by `complete`, so that a decline of a blocking finding leaves the
   unit free to be set to implemented once a review settles it, and a reviewer or review-merger that settles it without
@@ -577,7 +577,7 @@ roles it binds, and which test guards it.
 * **Written by, relied on by**: written by the human, or by an agent for the human's decision. Read by `complete`, which
   takes the decline as decided by it and, for `to be fixed`, requires a review after it, by the implementer, who acts on
   it, and by the reviewer and the review-merger, which treat the finding as settled or open by it
-* **Stated at**: `roles/implementer.md` 125 to 139; `scripts/agentrite-log-forms.mjs` 27 and 137 and
+* **Stated at**: `roles/implementer.md` 124 to 138; `scripts/agentrite-log-forms.mjs` 27 and 137 and
   `scripts/agentrite-complete.mjs` 360 in the code
 * **Breaks**: a decision in another form leaves a finding to be fixed unreviewed to `complete`, or a refused decline
   undecided

@@ -47,7 +47,7 @@ run that are not source reviews, the last review among them, which you need for 
   does one reported again by its label in an earlier review of the run that is not a source review. Any other takes the
   next number of its axis in the run, following the numbering of the reviews of the run that are not source reviews
 * Mark each finding of the review before yours, and each that the human decided `to be fixed` and whose fix no review
-  has seen, also when that review does not list it, by the declines and decisions in `record.md`, in the forms the
+  has seen, by the declines and decisions in `record.md`, in the forms the
   implementer's role file gives:
     * settled, when the human decided it `declined`, or when the implementer declined it without the human, no source
       review reports it again and the human has not decided it `to be fixed`

@@ -161,7 +161,7 @@ Part 2:
 
 ### Part 3: the length of the instructions
 
-- [ ] In the text this unit added or reworded in `process.md`, `roles/implementer.md`, `roles/reviewer.md` and
+- [x] In the text this unit added or reworded in `process.md`, `roles/implementer.md`, `roles/reviewer.md` and
   `roles/review-merger.md`, take out what is said twice or in more words than its meaning needs. The forms of the
   entries and their examples stay, and so does every sentence whose shortening would lose meaning, a condition or
   strength. Check the change against R1 to R8 and the units that wrote the text, and bring the line numbers under
@@ -191,4 +191,4 @@ Part 2:
 - [x] `feature-0204 Check the declines without the human in complete`: the scripts
 - [x] `feature-0204 Describe the declines without the human`: `process.md`, `CONTRACTS.md`, `COMMANDS.md` and
   `ORCHESTRATOR.md`
-- [ ] `feature-0204 Shorten the instructions on declines`: the four instruction files and `CONTRACTS.md`
+- [x] `feature-0204 Shorten the instructions on declines`: the four instruction files and `CONTRACTS.md`
