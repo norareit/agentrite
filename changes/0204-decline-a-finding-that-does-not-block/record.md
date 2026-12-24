@@ -145,5 +145,8 @@ timestamp: 2026-12-20T21:55:35Z
   `.reviews/0204-decline-a-finding-that-does-not-block/merged-2026-12-24T011424Z-anthropic-claude-sonnet-5-6.md`, of the
   source reviews `review-2026-12-24T011344Z-openai-gpt-6.2-sol.md` and
   `review-2026-12-24T011353Z-openai-gpt-6.3-astra.md`
+- 2026-12-24T01:51:45Z [Claude Code, anthropic/claude-opus-5-6] as the implementer, added part 3 to `plan.md` on the
+  human's request: the text this unit added to `process.md` and the role files is shortened before the unit is set to
+  `implemented`, since its words are paid for at every reading
 
 ## Amendments
