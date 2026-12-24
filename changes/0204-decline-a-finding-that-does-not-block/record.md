@@ -87,5 +87,8 @@ timestamp: 2026-12-20T21:55:35Z
   reviewer leaves a decline whose reason holds on the evidence, also where the human would have decided the finding to
   be fixed. `plan.md` has no task for R8 yet, which is the planner's or the implementer's to add before part 2. The spec
   went from 2310 words to 2455. The status stays `in-progress`
+- 2026-12-24T01:00:26Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, found the entry that says the
+  trial passed on the text of `885c4cd0`, and no change of the role files or the prompt since. Added to `plan.md` the
+  task and the commit point for R8, which the plan was written before
 
 ## Amendments

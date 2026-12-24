@@ -93,8 +93,9 @@ The reviewer returns findings and does not edit files, so applying them is yours
 
   Write one entry for each, by hand as in a step of the orchestrator. Its text opens with
   ``declined `<label>`, which does not block: ``, with the finding's label, and then gives the reason. It is not among
-  the `declines` of the step's outcome, needs no decision of the human and does not stop the run. An entry reads as in
-  this one:
+  the `declines` of the step's outcome, needs no decision of the human and does not stop the run. In a step of the
+  orchestrator, give in the outcome's `afterwards` one item for each you made in that step, naming its label. An entry
+  reads as in this one:
 
   ```markdown
   - 2026-11-22T14:20:00Z [Claude Code, anthropic/claude-opus-5-5] as the implementer, declined `C3`, which does not
