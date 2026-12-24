@@ -74,5 +74,18 @@ timestamp: 2026-12-20T21:55:35Z
 - 2026-12-24T00:08:20Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, stopped at the plan's stop for the
   trial: no entry of `[human]` says that it passed. Part 2 is not begun, and the unit is not ready for review. The
   status is `in-progress`
+- 2026-12-24T00:57:53Z [human] decided that the trial in `agentrite-evals` passed on the text of `885c4cd0`, with a
+  limitation, and that the rest of the work may be built. Of its four pass marks, set before the run, two passed and two
+  failed, in 380 answers. The implementer proposed to decline in none of 150 answers, where it did in 37 of 75 before,
+  and declined alone 6 of the 8 findings the human had declined and 1 of the 4 that were worth their fix. Both reviewers
+  reported again every finding whose decline did not answer it, 8 of 8, and all 4 that were worth their fix. Failed:
+  both reviewers left 2 of the 3 findings the human had decided to be fixed against the implementer's reason, and one of
+  the two reviewers left 4 of the 8 findings whose decline answered, where 6 were asked. The human accepted the first as
+  a limitation and took item 1 of "Beyond the request"
+- 2026-12-24T00:57:53Z [Claude Code, anthropic/claude-fable-5-2] as the specifier, on the human's decision, corrected
+  the spec after the trial: item 1 of "Beyond the request" is taken as R8, and a decision records as a limitation that a
+  reviewer leaves a decline whose reason holds on the evidence, also where the human would have decided the finding to
+  be fixed. `plan.md` has no task for R8 yet, which is the planner's or the implementer's to add before part 2. The spec
+  went from 2310 words to 2455. The status stays `in-progress`
 
 ## Amendments

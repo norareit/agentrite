@@ -51,6 +51,9 @@ visible in `record.md` and open to the human's later decision. A blocking findin
 - R7: The process's rule for setting a unit to `implemented`, the role files of the implementer, the reviewer and the
   review-merger, the description of `complete` and the documented contracts agree with R1 to R6, the contracts holding
   the two forms of R1 and R3 with their tests
+- R8: In a step of the orchestrator, the implementer's outcome holds one item in `afterwards` for each decline of R1
+  it made in that step, naming the finding's label, so that the end report of the run names the declines the human may
+  want to decide (was BTR1)
 
 ## Decisions
 
@@ -75,6 +78,13 @@ visible in `record.md` and open to the human's later decision. A blocking findin
 - The orchestrator's code and the prompt it adds to a step do not change: the decline of R1 is simply not one of
   `declines`. A model that lists it there anyway stops the run, which the human sees and resumes. Recorded as a
   limitation
+- A reviewer leaves a decline of R1 whose reason holds on the evidence of the review, also where the human would have
+  decided the finding to be fixed. In the trial both reviewers left two of the three findings that the human had once
+  decided to be fixed against the implementer's reason, and so the trial failed its first pass mark as it was set. No
+  reviewer can tell such a reason from one the human would follow, and a text that had it report these again would
+  have it report again what the human declined. Recorded as a limitation, which the human accepted with the outcome of
+  the trial: the decline stays open to the human by R3, and R8 names it in the end report of the run. The sentence of
+  R8 was added to the implementer's role file after the trial, which did not try it
 - The change check reads no decline of either kind today, neither proposed nor decided, and refuses none. It stays so:
   `complete` is where the decisions are checked. Making the change check refuse as well is item 2 of "Beyond the
   request"
@@ -136,9 +146,7 @@ visible in `record.md` and open to the human's later decision. A blocking findin
 
 ## Beyond the request
 
-1. An item in `afterwards` of the implementer's outcome for each decline of R1, so that the end report of an
-   orchestrated run names the declines the human may want to decide. It costs a sentence of the implementer's role
-   file. Without it, the human finds the declines only in `record.md`, and can still decide any of them later
+1. BTR1: taken, now R8
 2. The change check refusing an implemented unit whose record holds a decline of R1 of a blocking finding, or a
    proposed decline, without the human's decision. It costs the record's parsing in the change check, and its tests.
    Without it, only `complete --force` or a status edited by hand sets such a unit to `implemented`, both of them the
