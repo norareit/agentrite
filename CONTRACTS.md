@@ -129,9 +129,11 @@ roles it binds, and which test guards it.
   its label, and its `Blocking findings:` sentence lists every blocking finding still open after it, those it found and
   those it reported again
 * **Written by, relied on by**: written by the reviewer and the review-merger. Relied on by `complete`, which reads the
-  last review of the run alone and so treats a blocking finding that its sentence omits as closed
+  blocking findings still open from the last review of the run alone and so treats one that its sentence omits as
+  closed. Whether a decline without the human needs a decision, it reads from the review before the decline (C36)
 * **Stated at**: `roles/reviewer.md` 121 to 131 and `roles/review-merger.md` 45 to 51; `scripts/agentrite-complete.mjs`
-  195 and 360 in the code, which reads the last review only. The rule itself is not stated in the code
+  195 and 360 in the code, which reads the open blocking findings of the last review only. The rule itself is not stated
+  in the code
 * **Breaks**: a review that leaves out a blocking finding of the one before lets the unit be set to implemented with
   that finding open
 * **Binds**: the reviewer, the review-merger, the implementer, which reads the findings of the last review
@@ -144,8 +146,8 @@ roles it binds, and which test guards it.
   finding reported again keeps its label
 * **Written by, relied on by**: written by the reviewer and the review-merger, which continue the numbering of the
   reviews of the run that are not source reviews. Relied on by `complete`, which pairs a decline, proposed or not, with
-  the human's decision by the label, and reads whether it blocked in the review before it, by the implementer and by the
-  human
+  the human's decision by the label, and for a decline without the human reads whether the label blocked in the review
+  before it, by the implementer and by the human
 * **Stated at**: `roles/reviewer.md` 95 to 99 and 148 to 150, `roles/review-merger.md` 46 to 48;
   `scripts/agentrite-complete.mjs` 360 in the code
 * **Breaks**: a decision on a label settles every proposal of that label, so a second finding that shares it is taken as
@@ -210,7 +212,7 @@ roles it binds, and which test guards it.
   `npm run spec-review-stats` reads the file of a spec review that such an entry names, and relies on neither its name
   nor its frontmatter. The judge's file is read by the human, and by the blocking judge for the reviews it judged and
   the rulings left empty
-* **Stated at**: `process.md` 155 to 175, `roles/reviewer.md` 111 to 113, `roles/review-merger.md` 62 to 67,
+* **Stated at**: `process.md` 154 to 174, `roles/reviewer.md` 111 to 113, `roles/review-merger.md` 62 to 67,
   `roles/spec-reviewer.md` 97 to 98, `extra-roles/security-reviewer.md` 209 to 215 and
   `extra-roles/blocking-judge.md` 34 to 51 for the writers, and `roles/implementer.md` 77 to 78, `roles/reviewer.md` 129
   to 132, `roles/review-merger.md` 14 to 22 and `AGENTS.md` for
@@ -318,7 +320,7 @@ roles it binds, and which test guards it.
   the variant with, by the wrapper's `own_directory_of_branch` and the orchestrator's `ownDirectoryName`, which name the
   run's own directory of `.reviews` and `.orchestrator` after it, and by each role, which takes its variant from its
   branch
-* **Stated at**: `process.md` 170 to 172 and 188 to 189; `scripts/agentrite-complete.mjs` 77,
+* **Stated at**: `process.md` 169 to 171 and 187 to 188; `scripts/agentrite-complete.mjs` 77,
   `scripts/agentrite-orchestrate.mjs` 738 and 757 and `container/unit-clone.sh` 95, 173 and 189 in the code
 * **Breaks**: a branch of another form is refused by `complete` without `--force`, and a variant's findings are taken
   from the wrong run
@@ -555,12 +557,16 @@ roles it binds, and which test guards it.
 * **Form**: an entry whose text opens with ``declined `<label>`, which does not block: `` and then the reason
 * **Written by, relied on by**: written by the implementer, one for each finding that does not block and that it
   declines without the human. Read by `complete`, which asks the human's decision when the last review of the run before
-  the entry does not show that the label did not block, by the reviewer and the review-merger, which treat the finding
-  as settled, and by the human, who may decide it
-* **Stated at**: `roles/implementer.md` 87 to 103; `scripts/agentrite-log-forms.mjs` 26 and 128 and
-  `scripts/agentrite-complete.mjs` 311 and 322 in the code
+  the entry does not show that the label did not block, by the reviewer, which treats the finding as settled unless the
+  human decided it `to be fixed`, or has not decided it and the reviewer has evidence that the reason does not answer,
+  which has it report the finding again, by the review-merger, which marks it settled when the human decided it
+  `declined`, or when no source review reports it again and the human has not decided it `to be fixed`, and by the
+  human, who may decide it
+* **Stated at**: `roles/implementer.md` 87 to 103, `roles/reviewer.md` 132 to 139 and `roles/review-merger.md` 49 to 56;
+  `scripts/agentrite-log-forms.mjs` 26 and 128 and `scripts/agentrite-complete.mjs` 311 and 322 in the code
 * **Breaks**: a decline in another form is not seen by `complete`, so that a decline of a blocking finding leaves the
-  unit free to be set to implemented once a review settles it
+  unit free to be set to implemented once a review settles it, and a reviewer or review-merger that settles it without
+  these exceptions drops a finding that is open
 * **Binds**: the implementer, the reviewer, the review-merger
 * **Guarded by**: `C36` of `tests/contracts.test.mjs`
 
