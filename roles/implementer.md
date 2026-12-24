@@ -54,9 +54,9 @@ description of the task in its record, and the record is where the work is accou
   ```
 
   One entry may name several labels, each in backticks of its own and never as a range such as `` `S6` to `S8` ``, when
-  one run shows the tests of all of them failing. The labels are those of the last review of the run, as for a proposed
-  decline. Where no test can show the fix failing, as when the suite cannot reproduce the finding, the entry's text
-  opens with ``regression run of `<label>`: none, `` and then gives the reason
+  one run shows the tests of all of them failing. The labels are those your findings are taken under, as "Review
+  findings" says. Where no test can show the fix failing, as when the suite cannot reproduce the finding, the entry's
+  text opens with ``regression run of `<label>`: none, `` and then gives the reason
 * A test found to be needed during the work is welcome at any time, also for code of the unit written before it, and
   is no departure from that order. Add it to `plan.md` where there is one, and log it in one line of `record.md`
 * When necessary work is not in the plan, add it to `plan.md` before doing it and log the reason in `record.md`, so
@@ -76,17 +76,35 @@ The reviewer returns findings and does not edit files, so applying them is yours
 
 * Take findings only from the files of your own run, in the directory of `.reviews/` that `process.md` gives its branch,
   as `process.md` says for a variant's branch and for the unit's branch, and from the last review of the run, as
-  `process.md` defines it, never from a source review. The labels of your proposed declines, and of the human's
-  decisions on them, are those of that review
+  `process.md` defines it, never from a source review. The labels of your declines, proposed or not, and of the human's
+  decisions on them, are those of that review. A finding decided `to be fixed` that it lists no more keeps its label,
+  and you take it from the file of the review that reported it
 * For each finding first describe the smallest fix. What would we take responsibility for that we currently leave to
   something else? Who would notice if we omitted the fix, and what would change even for everyone else? Then decide what
   to do next, why, and when any decision is needed.
 * Apply a finding you agree with as part of the unit, by hand as in a step of the orchestrator, unless the human
   decided otherwise, and record its outcome
-* Answer a finding you disagree with as a proposed decline, so that pushing back is visible and argued rather than
-  silent. Write one entry for each such finding, as in a step of the orchestrator, beside the `declines` of the step's
-  outcome. Its text opens with ``proposed to decline `<label>`: ``, with the finding's label, and then gives the
-  reason, as in this one:
+* Answer a finding you disagree with by a decline, so that pushing back is visible and argued rather than silent
+* You may decline without the human a finding that the `Blocking findings:` sentence of the last review's record entry
+  does not list, except:
+    * one the human has decided, which is handled as the decision says
+    * one whose proposed decline awaits the human's decision
+    * one you declined before in the run and a later review reported again
+
+  Write one entry for each, by hand as in a step of the orchestrator. Its text opens with
+  ``declined `<label>`, which does not block: ``, with the finding's label, and then gives the reason. It is not among
+  the `declines` of the step's outcome, needs no decision of the human and does not stop the run. An entry reads as in
+  this one:
+
+  ```markdown
+  - 2026-11-22T14:20:00Z [Claude Code, anthropic/claude-opus-5-5] as the implementer, declined `C3`, which does not
+    block: the input it names does not get past the check before it
+  ```
+
+* Decline every other finding you disagree with, each blocking one among them and none the human has decided, by a
+  proposed decline. Write one entry for each, as in a step of the orchestrator, beside the `declines` of the step's
+  outcome. Its text opens with ``proposed to decline `<label>`: ``, with the finding's label, and then gives the reason,
+  as in this one:
 
   ```markdown
   - 2026-11-22T14:20:00Z [Claude Code, anthropic/claude-opus-5-5] as the implementer, proposed to decline `C2`: its
@@ -103,9 +121,18 @@ The reviewer returns findings and does not edit files, so applying them is yours
   - 2026-11-22T14:35:00Z [human] on the variant `opus`, decided the proposed decline of `C2`: to be fixed
   ```
 
-  It is written as `[human]` whether the human writes it or an agent records the decision the human gave it, as a
-  resume's `--prompt` or the human's message in a session gives it. An agent writes it only for a decision of the
-  human
+* The human may decide a decline you made without them at any time, by an entry of `[human]` that names no role. Its
+  text opens with ``decided the decline of `<label>`: ``, followed by `declined` or `to be fixed`, as in this one:
+
+  ```markdown
+  - 2026-11-22T14:40:00Z [human] decided the decline of `C3`: to be fixed
+  ```
+
+  `to be fixed` reopens the finding, also when a review since your decline took it as settled: apply it under its
+  label. `declined` makes the decline the human's and asks nothing of you
+* A decision of either kind is written as `[human]` whether the human writes it or an agent records the decision the
+  human gave it, as a resume's `--prompt` or the human's message in a session gives it. An agent writes it only for a
+  decision of the human
 * Once the human's decision is recorded, as when a run is resumed after it, act on it: a finding decided `declined`
   is not proposed for declining again, neither in `record.md` nor in the `declines` of the step's outcome, and a
   finding decided `to be fixed` is applied

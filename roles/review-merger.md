@@ -43,12 +43,18 @@ run that are not source reviews, the last review among them, which you need for 
 * Findings that contradict each other are separate merged findings, each naming the other
 * A merged finding blocks when any source finding it holds that reports it open blocks, with the case of `process.md`
   and the requirement or rule that source names. You drop no finding and make none non-blocking
-* A merged finding that a source review reports again by its label in the review before yours keeps that label. Any
-  other takes the next number of its axis in the run, following the numbering of the reviews of the run that are not
-  source reviews
-* Mark each finding of the review before yours as settled, when the human declined it in `record.md`, as corrected,
-  when every source review says so and none reports it again, and otherwise as open. Only an open finding is a finding
-  of the merged review
+* A merged finding that a source review reports again by its label in the review before yours keeps that label, and so
+  does one reported again by its label in an earlier review of the run that is not a source review. Any other takes the
+  next number of its axis in the run, following the numbering of the reviews of the run that are not source reviews
+* Mark each finding of the review before yours, and each that the human decided `to be fixed` and whose fix no review
+  has seen, also when that review does not list it, by the declines and decisions in `record.md`, in the forms the
+  implementer's role file gives:
+    * settled, when the human decided it `declined`, or when the implementer declined it without the human, no source
+      review reports it again and the human has not decided it `to be fixed`
+    * otherwise corrected, when every source review says so and none reports it again
+    * otherwise open
+
+  Only an open finding is a finding of the merged review
 * Every note of a source review is carried into the merged review as a note
 
 ## The merged review

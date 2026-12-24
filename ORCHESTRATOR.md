@@ -40,7 +40,7 @@ non-blocking findings lets the run end, with those findings listed in the end re
             "harness": "claude",
             "model": "claude-sonnet-5-6",
             "effort": "medium",
-            "prompt": "From round 2, this definition accepts review findings you agree with. Propose declining others."
+            "prompt": "From round 2, this definition accepts review findings you agree with."
           },
           {
             "name": "reviewer",

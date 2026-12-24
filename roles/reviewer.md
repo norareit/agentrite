@@ -112,9 +112,10 @@ Save your complete findings in the directory of `.reviews/` that `process.md` gi
 `review` and the name and the frontmatter that `process.md` gives. Save them as well as reporting them: the response is
 what the human reads now, and the file is what survives the session being closed or interrupted.
 
-The implementer applies the findings it agrees with and proposes declining the others, and the human decides a proposed
-decline. Reporting and fixing in one pass loses the record of what was wrong. If you are reviewing work you did
-yourself, that separation matters more, not less: you fix nothing you reported.
+The implementer applies the findings it agrees with. As its role file says, it declines some that do not block without
+the human and proposes declining the others, and the human decides a proposed decline. Reporting and fixing in one pass
+loses the record of what was wrong. If you are reviewing work you did yourself, that separation matters more, not less:
+you fix nothing you reported.
 
 ## Re-reviewing a unit
 
@@ -125,10 +126,17 @@ work getting worse when only the sampling changed.
 A delta review does two things and stops:
 
 * Verify every finding of the last review of its run, as `process.md` defines it, in a delta review and in a full one
-  alike, and not only the accepted ones. A finding whose proposed decline the human decided `declined`, in the form
-  the implementer's role file gives, is settled and is not reported again. Every other is seen corrected in the diff,
-  or reported again by the label it had, with whether it blocks. That review is looked for only among the files of
-  your own run, as `process.md` says
+  alike, and not only the accepted ones. That review is looked for only among the files of your own run, as
+  `process.md` says. Every finding is seen corrected in the diff, or reported again by the label it had, with whether it
+  blocks, unless it is settled
+* A decline and the human's decision on it, in the forms the implementer's role file gives, hold for every finding of
+  the run, also one the last review does not list. A finding reported again keeps its label, with whether it blocks:
+    * A finding the human decided `declined` is settled: it is never reported again, whatever the evidence
+    * One the human decided `to be fixed` is open until a review sees its fix. Until then you verify it, and report it
+      again without needing evidence
+    * One the implementer declined without the human, and the human has not decided, is settled: report it neither under
+      its label nor as a new finding, unless you have evidence that the reason of the decline does not answer, and name
+      that evidence in the finding
 * Review the diff since the commit that review named, on all three axes, as you would review any diff
 
 Say that the review was a delta and name the commit you compared against. The `Blocking findings:` sentence of your
