@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: draft
+status: approved
 timestamp: 2026-12-20T21:55:35Z
 ---
 
@@ -55,5 +55,6 @@ timestamp: 2026-12-20T21:55:35Z
 - 2026-12-23T19:21:01Z [human] confirmed the cases, the pass marks and the models of the trial, set in `agentrite-evals`
   at its commit `d3cc599`, before any text of the role files is written. That the four cases fixed without argument were
   worth their fix is assumed and not remembered. The status stays `draft`
+- 2026-12-24T00:01:58Z [human] approved the spec. The status is `approved`
 
 ## Amendments
