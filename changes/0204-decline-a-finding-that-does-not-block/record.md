@@ -198,5 +198,10 @@ timestamp: 2026-12-20T21:55:35Z
   `.reviews/0204-decline-a-finding-that-does-not-block/review-2026-12-24T131300Z-openai-gpt-6.3-astra.md`. The full
   suite and the change check passed. Did not verify the four skipped cases, the private trial, access to its cases or
   the historical pre-commit checks.
+- 2026-12-24T13:27:58Z [Claude Code, anthropic/claude-opus-5-6] as the implementer, accepted the finding `P3` of the
+  review of `1470e3b5` and fixed it at `848aa670`: C9 of `CONTRACTS.md` names the lines of the source-review numbering
+  rule where they stand, and those of the rule on labels in the same entry, which were off before this unit's
+  shortening. At `848aa670`, `npm test` ran 3606 tests: 3602 passed, 4 were skipped and none failed, and
+  `npm run check-changes` passed. The status stays `in-progress`
 
 ## Amendments
