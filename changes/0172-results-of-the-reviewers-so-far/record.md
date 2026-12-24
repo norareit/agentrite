@@ -218,5 +218,18 @@ reviewers would rank the same under both specifiers.
   of 61. The costs are list prices of the rounds, without $2.77 of reviews outside them. The conditions of the added
   units, by their recorded usage: Fable 5.2 specified them but for agentrite 0203, which Opus 5.5 specified, Opus 5.5
   planned, Sonnet 5.5 implemented and merged the reviews
+- 2026-12-24T13:34:58Z [Claude Code, anthropic/claude-opus-5-5] as the implementer, logged set I, Sol and Astra on
+  OpenCode, over 18 units, 46 rounds and 53 accepted blocking findings, the 8 of the last entry and agentrite 0199,
+  0200, 0203, 0204, 0207 and 0211 and agentrite-variants 0007, 0008, 0009 and 0010. Astra found 42 (79%), 24 of them
+  alone; Sol 29 (55%), 11 alone. Astra is first under every weight and in 98% of the resamples. Sol led in the units
+  first reviewed on 2026-12-17 and 2026-12-18, 16 to 13 of 20, and Astra in every later unit that had a blocking
+  finding, 29 to 13 of 33. Of the units Fable 5.2 specified, Astra found 25 and Sol 15 of 30, and of those Opus 5.5
+  specified, Astra 12 and Sol 11 of 22. A test that failed before the fix proves 19 of the 53: Sol 11 of 29, Astra 13
+  of 42. The blocking judge, a shadow since unit 0203, judged the rounds of 0204 and 0211: of 9 blocking findings it
+  would keep 8, the six Astra raised alone among them, and demote one Sol raised alone. Costs are not given:
+  `harness-usage units` stopped at its statement timeout for every period tried, down to one day. The conditions: since
+  2026-12-22 the planner runs on Opus 5.6 and the implementer and the review-merger on Sonnet 5.6, which holds for 0204,
+  0207 and 0211, where Astra found 8 and Sol 3 of 9; before that Opus 5.5 planned and Sonnet 5.5 implemented the work
+  the rounds reviewed
 
 ## Amendments
