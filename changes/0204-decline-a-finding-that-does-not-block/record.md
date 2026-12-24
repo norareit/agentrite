@@ -148,5 +148,24 @@ timestamp: 2026-12-20T21:55:35Z
 - 2026-12-24T01:51:45Z [Claude Code, anthropic/claude-opus-5-6] as the implementer, added part 3 to `plan.md` on the
   human's request: the text this unit added to `process.md` and the role files is shortened before the unit is set to
   `implemented`, since its words are paid for at every reading
+- 2026-12-24T01:53:13Z [Claude Code, anthropic/claude-opus-5-6] as the implementer, shortened the text this unit added
+  or reworded in the four instruction files, at `a54c5845`. The words before, at `b962f078`, and after: `process.md`
+  2309 and 2293, `roles/implementer.md` 1797 and 1765, `roles/reviewer.md` 2422 and 2402, `roles/review-merger.md` 1024
+  and 1016, together 76 fewer. The line numbers of `roles/implementer.md` that this shifted are brought up to date in
+  C6, C7, C36 and C37 of `CONTRACTS.md`
+- 2026-12-24T01:53:13Z [Claude Code, anthropic/claude-opus-5-6] as the implementer, checked the shortened text against
+  R1 to R8 and against the text and requirements of the units `git log -S` gave for it: 0117 (`3c005c41`), 0121
+  (`e4c9fc03`), 0125 (`5d824eae` and `70fbcb37`), 0185 (`3e27b78a`), and `03112fb7`, which has no unit, besides the
+  commits of this unit, `885c4cd0`, `418fc295` and `56cfbac0`. Where a clause was taken out as said elsewhere, it still
+  stands there: that a decided finding is handled as decided, in the last bullet of "Review findings", that a finding to
+  be fixed keeps its label, in the first bullet there, and that a finding reported again keeps its label and says
+  whether it blocks, in "Reporting" of `roles/reviewer.md`
+- 2026-12-24T01:53:14Z [Claude Code, anthropic/claude-opus-5-6] as the implementer, opened nothing of
+  `../agentrite-evals` and read none of the cases or results of the trial there for the shortening, so that the text is
+  not fitted to them. Read `spec.md` in full, whose decisions describe the trial and one outcome of it, and passed over
+  the entries of this record that a search for the trial found
+- 2026-12-24T01:53:14Z [Claude Code, anthropic/claude-opus-5-6] as the implementer, at `a54c5845`, `npm test` ran 3606
+  tests: 3602 passed, 4 were skipped and none failed, and `npm run check-changes` passed. The status stays
+  `in-progress`, and the change since `c80fa0fa` has had no review
 
 ## Amendments
