@@ -362,7 +362,9 @@ The run stops, and runs nothing after the step, when:
 * a repeat with `until` ran out. A repeat with `"no-findings"` whose last round leaves only non-blocking findings did
   not run out, and stops no run
 
-`afterwards` stops no run. A run that ran every item to its end exits 0 also when a step left items in it.
+`afterwards` stops no run. A run that ran every item to its end exits 0 also when a step left items in it. A finding
+that the implementer declines without the human, as its role file allows, is not among `declines` and stops no run, and
+the role file has it named in `afterwards`.
 
 A step whose harness exited with 0 and no signal, within its time limit, and reported no error, and whose session is
 known, is asked again when its final response holds no block marked `json`, when the harness gave no final response,

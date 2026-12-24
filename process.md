@@ -95,8 +95,8 @@ Every entry under `## Log` and under `## Amendments` of `record.md` is a list it
 * Then comes who made it, in square brackets: `[<harness>, <provider>/<model>]` for an agent, and `[human]` for a
   human-only action
 * Then, for an agent acting in a role, comes `as the <role>`. A human's entry has none
-* Then comes the text. On a variant's branch, defined below, an agent's entry and the human's decision on a proposed
-  decline name the variant, as "on the variant `opus`". An entry on the unit's branch names none
+* Then comes the text. On a variant's branch, defined below, an agent's entry and the human's decision on a decline,
+  proposed or not, name the variant, as "on the variant `opus`". An entry on the unit's branch names none
 * In `templates/changes/record.md` the brackets around who made the entry are written as they are, and its other
   brackets mark what is to be filled in
 
@@ -121,13 +121,15 @@ A unit may be set to `implemented`, whether built by hand or by the orchestrator
   any since touches a file outside the unit's directory under `changes/`. The entries of a variant's run name the
   variant, and those of the unit's branch name none
 * That review lists no blocking finding still open
-* Every proposed decline of the run has the human's decision, and a finding decided to be fixed was reviewed after
-  the decision
+* Every proposed decline of the run has the human's decision
+* Every decline of the run that the implementer made without the human is of a finding that the last review before it
+  did not list as blocking, or has the human's decision
+* A finding the human decided to be fixed, on a decline of either kind, was reviewed after the decision
 * Every task in `plan.md` is ticked, where the unit has one
 
-The role files give the forms of the entries of a review, a proposed decline and its decision. A finding accepted
-and fixed needs no decision of the human, since the review after the fix verifies it. A finding blocks in exactly two
-cases:
+The role files give the forms of the entries of a review, of a decline, proposed or not, and of the human's decision on
+each. A finding accepted and fixed needs no decision of the human, since the review after the fix verifies it. A finding
+blocks in exactly two cases:
 
 * A requirement in `spec.md` is false, under the usage the spec says the unit supports and the threat model it
   states. One that fails only outside that usage is not false

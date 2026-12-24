@@ -145,18 +145,18 @@ Part 2:
   for several labels.
   Take the decisions to fix after the last review from both forms, with the message as it is. Bring the comments of
   `decisionsRefusal`, and of `complete` and `reviewedCommit` in `scripts/agentrite.mjs`, up to date (R5)
-- [ ] In `process.md`, add to the rule for `implemented` that a decline of the implementer without the human is of a
+- [x] In `process.md`, add to the rule for `implemented` that a decline of the implementer without the human is of a
   finding that the last review before it did not list as blocking, or has the human's decision. Let the bullet on
   decisions to be fixed, the sentence that names the forms the role files give, and the sentence on what names the
   variant cover both kinds of decline and decision (R7)
-- [ ] In `CONTRACTS.md`, add the entries `C36` and `C37` at the end, each with every field the others have. Bring C6 in
+- [x] In `CONTRACTS.md`, add the entries `C36` and `C37` at the end, each with every field the others have. Bring C6 in
   line, which says that every finding disagreed with is proposed, and C2, C7, C8, C9 and C34 where they name declines,
   what settles a finding or the labels of the last review. Bring the line numbers under "Stated at" that the unit moved
   up to date in every entry (R7)
-- [ ] In "agentrite complete" of `COMMANDS.md`, give the two forms with an example each, change the count of the forms
+- [x] In "agentrite complete" of `COMMANDS.md`, give the two forms with an example each, change the count of the forms
   read from five to seven, say that a decline not of the form is not seen, add the new refusal at its place in the list,
   let the last refusal cover both decisions, and let the text on `--force` cover the declines of both kinds (R5, R7)
-- [ ] In "How a run ends" of `ORCHESTRATOR.md`, say that a finding the implementer declines without the human, as its
+- [x] In "How a run ends" of `ORCHESTRATOR.md`, say that a finding the implementer declines without the human, as its
   role file allows, is not among `declines` and stops no run (R6)
 
 ## Verification
@@ -181,5 +181,5 @@ Part 2:
 - [x] `feature-0204 Test the declines without the human in complete`: the three test files of part 2, and the two
   readers as stubs that give `null`, so that the files load and only the new tests fail
 - [x] `feature-0204 Check the declines without the human in complete`: the scripts
-- [ ] `feature-0204 Describe the declines without the human`: `process.md`, `CONTRACTS.md`, `COMMANDS.md` and
+- [x] `feature-0204 Describe the declines without the human`: `process.md`, `CONTRACTS.md`, `COMMANDS.md` and
   `ORCHESTRATOR.md`

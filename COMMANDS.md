@@ -832,7 +832,7 @@ entry is the newest commit reachable from the commit checked out at which `recor
 and including its role, at the start of more lines than at each of its parents, and the commits after it are those
 reachable from the commit checked out and not from it. The commit the entry names need not exist in the repository,
 so that a rebase of the branch, or a fresh clone of it, does not change the answer. What a commit touches is read the
-same whatever the `diff.*` settings of git say, and no external diff or textconv driver runs. The command reads five
+same whatever the `diff.*` settings of git say, and no external diff or textconv driver runs. The command reads seven
 forms. The text of each is given after the phrase of the variant on a variant's branch.
 
 The reviewer's entry opens with ``reviewed the unit at `<commit>` ``, with the commit by its hash, of 7 to 40
@@ -875,10 +875,25 @@ The human's decision on it is an entry of `[human]`, whoever writes it, with no 
 - 2026-11-22T14:35:00Z [human] on the variant `opus`, decided the proposed decline of `C2`: to be fixed
 ```
 
+The implementer's decline of a finding that does not block, made without the human, one entry for each finding, opens
+with ``declined `<label>`, which does not block: ``, with the finding's label, and then gives the reason. The command
+reads it of an entry of any author:
+
+```text
+- 2026-11-22T14:20:00Z [Claude Code, anthropic/claude-opus-5-5] as the implementer, declined `C3`, which does not
+  block: the input it names does not get past the check before it
+```
+
+The human's decision on it is an entry of `[human]`, whoever writes it, with no role, that opens with
+``decided the decline of `<label>`: `` followed by `declined` or `to be fixed`:
+
+```text
+- 2026-11-22T14:40:00Z [human] decided the decline of `C3`: to be fixed
+```
+
 A record written before these forms has none of them in its entries, and without `--force` the command refuses a last
-review that is not
-of the form of the reviewer's entry, so that a review in the form, as a delta review of the commit checked out, lets
-it go on. A proposed decline that is not of the form is not seen.
+review that is not of the form of the reviewer's entry, so that a review in the form, as a delta review of the commit
+checked out, lets it go on. A decline, proposed or not, that is not of the form is not seen.
 
 It writes in the unit's `record.md` and nowhere else. The `status` field of the front matter becomes `implemented`,
 and nothing else of the front matter changes. An entry is added to `## Log`, directly after its last entry, with the
@@ -911,7 +926,7 @@ changes/0042-a-unit/ is implemented on feature-0042-a-unit, in 1a2b3c4 feature-0
 ```
 
 With `--force`, the command sets the unit to `implemented` on any branch checked out, without the check of the branch
-and without the checks of the reviews, the proposed declines and the decisions of the run, so that the human sets a
+and without the checks of the reviews, the declines of both kinds and the decisions of the run, so that the human sets a
 unit they judge done. It still refuses as the list of refusals below says, but for the refusals that the list names as
 made without `--force` alone. Its entry is an entry of `[human]` that says the unit was set to `implemented` by force,
 names the branch checked out and says that the checks of the review were not made, wrapped the same way. It takes the
@@ -975,8 +990,11 @@ for the first of these that holds, in this order:
 * the last review lists a blocking finding still open. The message names its labels
 * a proposed decline of the run has no entry of the human's decision of the same run after it with the same label. The
   message names each such decline by its label, and says that the human decides it
-* an entry of the human's decision of the run that decides a finding `to be fixed` stands after the last review. The
-  message names it, and says that the fix is reviewed first
+* a decline of the run made without the human has no entry of the human's decision on it of the same run after it with
+  the same label, and the last review of the run before its entry does not exist, is not of the form given above or
+  lists the label as blocking. The message names each such label, and says that the human decides it
+* an entry of the human's decision of the run, on a decline of either kind, that decides a finding `to be fixed` stands
+  after the last review. The message names it, and says that the fix is reviewed first
 
 With no `<unit>`, a second one, a second `--force`, a value given to `--force`, or any other option, it prints what is
 wrong, then its usage, and exits 2.
