@@ -186,5 +186,12 @@ timestamp: 2026-12-20T21:55:35Z
 - 2026-12-24T12:23:01Z [Claude Code, anthropic/claude-opus-5-6] as the implementer, at `833dd3fe`, `npm test` ran 3606
   tests: 3602 passed, 4 were skipped and none failed, and `npm run check-changes` passed. The status stays
   `in-progress`, and the change since `c80fa0fa` has had no review
+- 2026-12-24T13:11:25Z [human] decided that the trial holds on the shortened instructions. It was run again on the role
+  files of `f8b7ea5f`, 305 answers and 40 more on one case: the implementer still declined alone six of the eight
+  findings that were declined and proposed nothing, and each reviewer still reported again every decline whose reason
+  does not answer. The limitation recorded among the decisions grew: a reviewer now left all three of the findings that
+  were decided to be fixed in most trials, where it left two of the three before the shortening. That is accepted under
+  the same limitation, since each such decline is named in the report at the end of the run and waits for the human's
+  decision
 
 ## Amendments
