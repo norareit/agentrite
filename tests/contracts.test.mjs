@@ -405,14 +405,22 @@ contract('C5', 'the example entry of the review-merger is of the form complete r
   );
 });
 
-contract('C6 and C7', 'the example entries of the implementer are read as a proposed decline and its decision', () => {
+/** The first example entry of `roles/implementer.md` that `reads` takes, and a failure that names `id` without one. */
+function implementerExample(/** @type {string} */ id, /** @type {(entry: LogEntry) => boolean} */ reads) {
   const blocks = fencedBlocks(read('roles/implementer.md')).filter((block) => block.info === 'markdown');
-  const example = (/** @type {string} */ id, /** @type {(entry: LogEntry) => boolean} */ reads) => {
-    const found = blocks.flatMap((block) => entriesOfBlock(block.content).slice(0, 1)).find(reads);
-    assert.ok(found !== undefined, because(id, 'roles/implementer.md gives an example entry of this form'));
-    return found;
-  };
-  const proposal = example('C6', (entry) => proposedDecline(entry.text) !== null);
+  const found = blocks.flatMap((block) => entriesOfBlock(block.content).slice(0, 1)).find(reads);
+  assert.ok(found !== undefined, because(id, 'roles/implementer.md gives an example entry of this form'));
+  return found;
+}
+
+/** What `complete` holds back of the unit's branch with these entries in its log, or `undefined`. */
+function refusalOf(/** @type {string[]} */ entries) {
+  const logged = logEntries(recordWith(entries));
+  return decisionsRefusal(logged, null, lastReview(logged, null, 'the unit'));
+}
+
+contract('C6 and C7', 'the example entries of the implementer are read as a proposed decline and its decision', () => {
+  const proposal = implementerExample('C6', (entry) => proposedDecline(entry.text) !== null);
   assert.equal(proposedDecline(proposal.text), 'C2', because('C6', 'proposedDecline reads the label of the example'));
   assert.equal(proposal.role, 'implementer', because('C6', 'the proposal is written as the implementer'));
   const undecided = logEntries(recordWith([review('Blocking findings: none.'), proposalEntry('S1')]));
@@ -421,7 +429,7 @@ contract('C6 and C7', 'the example entries of the implementer are read as a prop
     /proposed declines of S1 have no decision/,
     because('C6', 'a proposed decline without a decision of the human holds the unit back'),
   );
-  const decision = example('C7', (entry) => declineDecision(entry) !== null);
+  const decision = implementerExample('C7', (entry) => declineDecision(entry) !== null);
   assert.deepEqual(
     declineDecision(decision),
     { label: 'C2', decision: 'to be fixed' },
@@ -429,10 +437,6 @@ contract('C6 and C7', 'the example entries of the implementer are read as a prop
   );
   const agent = { ...decision, author: 'Harness, provider/model' };
   assert.equal(declineDecision(agent), null, because('C7', 'only an entry of [human] is a decision'));
-  const refusalOf = (/** @type {string[]} */ entries) => {
-    const logged = logEntries(recordWith(entries));
-    return decisionsRefusal(logged, null, lastReview(logged, null, 'the unit'));
-  };
   const closed = review('Blocking findings: none.');
   assert.equal(
     refusalOf([proposalEntry('S1'), decisionEntry('S1'), closed]),
@@ -457,16 +461,10 @@ contract('C6 and C7', 'the example entries of the implementer are read as a prop
 });
 
 contract('C36 and C37', 'the example entries of a decline without the human and of its decision are read', () => {
-  const blocks = fencedBlocks(read('roles/implementer.md')).filter((block) => block.info === 'markdown');
-  const example = (/** @type {string} */ id, /** @type {(entry: LogEntry) => boolean} */ reads) => {
-    const found = blocks.flatMap((block) => entriesOfBlock(block.content).slice(0, 1)).find(reads);
-    assert.ok(found !== undefined, because(id, 'roles/implementer.md gives an example entry of this form'));
-    return found;
-  };
-  const decline = example('C36', (entry) => implementerDecline(entry.text) !== null);
+  const decline = implementerExample('C36', (entry) => implementerDecline(entry.text) !== null);
   assert.equal(implementerDecline(decline.text), 'C3', because('C36', 'the label of the example is read'));
   assert.equal(decline.role, 'implementer', because('C36', 'the decline is written as the implementer'));
-  const decision = example('C37', (entry) => implementerDeclineDecision(entry) !== null);
+  const decision = implementerExample('C37', (entry) => implementerDeclineDecision(entry) !== null);
   assert.deepEqual(
     implementerDeclineDecision(decision),
     { label: 'C3', decision: 'to be fixed' },
@@ -474,10 +472,6 @@ contract('C36 and C37', 'the example entries of a decline without the human and 
   );
   const agent = { ...decision, author: 'Harness, provider/model' };
   assert.equal(implementerDeclineDecision(agent), null, because('C37', 'only an entry of [human] is a decision'));
-  const refusalOf = (/** @type {string[]} */ entries) => {
-    const logged = logEntries(recordWith(entries));
-    return decisionsRefusal(logged, null, lastReview(logged, null, 'the unit'));
-  };
   const declined = `- 2026-11-22T11:00:00Z [A, b/c] as the implementer, ${decline.text}`;
   const closed = review('Blocking findings: none.');
   assert.equal(
