@@ -56,5 +56,10 @@ timestamp: 2026-12-20T21:55:35Z
   at its commit `d3cc599`, before any text of the role files is written. That the four cases fixed without argument were
   worth their fix is assumed and not remembered. The status stays `draft`
 - 2026-12-24T00:01:58Z [human] approved the spec. The status is `approved`
+- 2026-12-24T00:05:21Z [Claude Code, anthropic/claude-opus-5-6] as the planner, wrote `plan.md`. It puts the text of the
+  role files and the prompt of the definitions first, then a stop until an entry of `[human]` says that the trial passed
+  on that text, then the code and the documents. It reads R5 so that a review before a decline that is not of the form
+  `complete` reads does not show that the finding does not block. The full suite and the change check passed before the
+  plan was written. The status stays `approved`
 
 ## Amendments
