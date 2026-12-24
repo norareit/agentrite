@@ -55,23 +55,23 @@ Part 2:
 
 ### Part 1: the text the trial runs on
 
-- [ ] In the four test files of part 1, expect the new prompt, and in the test of `orchestrator.project.json` in
+- [x] In the four test files of part 1, expect the new prompt, and in the test of `orchestrator.project.json` in
   `tests/repository-own-files.test.mjs` also assert that no call holds `Propose declining`. See the tests of the three
   definitions fail (R6)
-- [ ] Change the prompt in `orchestrator.json`, `orchestrator.project.json` and the example of `ORCHESTRATOR.md` (R6)
-- [ ] In "Review findings" of `roles/implementer.md`, split the answer to a finding the implementer disagrees with. A
+- [x] Change the prompt in `orchestrator.json`, `orchestrator.project.json` and the example of `ORCHESTRATOR.md` (R6)
+- [x] In "Review findings" of `roles/implementer.md`, split the answer to a finding the implementer disagrees with. A
   finding that the `Blocking findings:` sentence of the last review's entry does not list may be declined without the
   human, in one entry for each, with the opening of R1 and the reason, and with an example entry in a `markdown` block.
   Say that such a decline is not among the `declines` of the outcome, needs no decision and does not stop the run (R1)
-- [ ] There, name the three findings that are not open to it, as R2 gives them, and that each of these and every
+- [x] There, name the three findings that are not open to it, as R2 gives them, and that each of these and every
   blocking finding is fixed or proposed for declining as today, a decided one being handled as the decision says. Keep
   the form of the proposed decline and its example as they are (R2)
-- [ ] There, give the human's decision on such a decline, with the opening of R3 and an example entry, written by an
+- [x] There, give the human's decision on such a decline, with the opening of R3 and an example entry, written by an
   agent only for a decision of the human, as for the existing one. Say what each outcome asks of the implementer:
   `to be fixed` is applied under its label, from the file of the review that reported it when the last review lists it
   no more, and `declined` asks nothing. Make the two places that tie labels to the last review of the run, the first
   bullet of the section and the bullet on the regression run, allow for that finding (R3)
-- [ ] In `roles/reviewer.md`, change the sentence of "Reporting" that says the implementer proposes declining the
+- [x] In `roles/reviewer.md`, change the sentence of "Reporting" that says the implementer proposes declining the
   others, and the bullet of "Re-reviewing a unit" on verifying the findings of the last review. The rule holds in a
   delta and in a full review, and for every decline of the run and not only of a finding the last review lists (R3, R4):
     - a finding the implementer declined under R1 is settled, and is not reported under its label or as a new finding
@@ -81,17 +81,17 @@ Part 2:
     - one the human has not decided is reported again only with evidence that the decline's reason does not answer,
       which the finding names
     - a finding reported again keeps its label, with whether it blocks
-- [ ] In "How you merge" of `roles/review-merger.md`, mark a finding declined under R1 as settled when no source review
+- [x] In "How you merge" of `roles/review-merger.md`, mark a finding declined under R1 as settled when no source review
   reports it again and the human has not decided it `to be fixed`, and as settled when the human decided it `declined`.
   Count a finding decided `to be fixed` among those to mark, also when the review before does not list it: it is
   corrected or open by the existing rule. Let a finding reported again by a label of an earlier review of the run than
   the last keep that label (R3, R4)
-- [ ] Read the three files together against R1 to R4 and against "Instruction files" of `standards.md`. Each rule is
+- [x] Read the three files together against R1 to R4 and against "Instruction files" of `standards.md`. Each rule is
   said once, in the file of the role that follows it, and the reviewer and the merger point to the implementer's file
   for the forms. Check the reworded text against the units that wrote it, found by `git log -S`, and name them in
   `record.md`, as `standards.project.md` asks. Keep the phrases of these files that `tests/contracts.test.mjs` matches
   on one line (R7)
-- [ ] Run `npm test` and log the result with the commit the trial is to run on
+- [x] Run `npm test` and log the result with the commit the trial is to run on
 
 ### The stop for the trial
 
@@ -170,9 +170,9 @@ Part 2:
 
 ## Commit Points
 
-- [ ] `feature-0204 Expect the prompt that leaves declining to the role file`: the four test files of part 1, where only
+- [x] `feature-0204 Expect the prompt that leaves declining to the role file`: the four test files of part 1, where only
   the tests that expect the new prompt fail
-- [ ] `feature-0204 Let the implementer decline a finding that does not block`: the role files, the definitions and the
+- [x] `feature-0204 Let the implementer decline a finding that does not block`: the role files, the definitions and the
   example, with all tests passing. The trial runs on this text
 - [ ] `feature-0204 Share the reading of reviews and decisions`: the refactoring, with no test changed
 - [ ] `feature-0204 Test the declines without the human in complete`: the three test files of part 2, and the two

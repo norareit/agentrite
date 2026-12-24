@@ -63,5 +63,16 @@ timestamp: 2026-12-20T21:55:35Z
   plan was written. The status stays `approved`
 - 2026-12-24T00:05:42Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, began part 1 of the plan, without
   having read the cases of the trial and without opening anything of `agentrite-evals`. The status is `in-progress`
+- 2026-12-24T00:08:20Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, built part 1 of the plan. At
+  `6afca273`, which holds the tests of the new prompt and the old definitions, `npm test` reported 12 failures, the
+  tests that expect the new prompt. At `885c4cd0` it ran 3585 tests: 3544 passed, 41 were skipped and none failed, and
+  `npm run check-changes` passed. The trial is to run on `885c4cd0`
+- 2026-12-24T00:08:20Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, checked the reworded text of the
+  three role files against the units whose commits `git log -S` gave for it: 0117, 0125, 0180 and 0185, and the commit
+  `03112fb7`, which has no unit. The sentences that have every finding disagreed with proposed for declining, and that
+  tie labels to the last review alone, are changed as R1 to R4 of this unit ask. The rest of their meaning is kept
+- 2026-12-24T00:08:20Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, stopped at the plan's stop for the
+  trial: no entry of `[human]` says that it passed. Part 2 is not begun, and the unit is not ready for review. The
+  status is `in-progress`
 
 ## Amendments
