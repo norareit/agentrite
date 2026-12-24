@@ -132,8 +132,6 @@ A delta review does two things and stops:
 * A decline and the human's decision on it, in the forms the implementer's role file gives, hold for every finding of
   the run, also one the last review does not list:
     * A finding the human decided `declined` is settled and never reported again, whatever the evidence
-    * One the human decided `to be fixed` is open until a review sees its fix: verify it, and report it
-      again without needing evidence
     * One the implementer declined without the human, and the human has not decided, is settled: report it neither under
       its label nor as a new finding, unless you have evidence that the decline's reason does not answer, which the
       finding names

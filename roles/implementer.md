@@ -77,8 +77,7 @@ The reviewer returns findings and does not edit files, so applying them is yours
 * Take findings only from the files of your own run, in the directory of `.reviews/` that `process.md` gives its branch,
   as `process.md` says for a variant's branch and for the unit's branch, and from the last review of the run, as
   `process.md` defines it, never from a source review. The labels of your declines, proposed or not, and of the human's
-  decisions on them, are those of that review. A finding decided `to be fixed` that it lists no more is taken,
-  under its label, from the file of the review that reported it
+  decisions on them, are those of that review
 * For each finding first describe the smallest fix. What would we take responsibility for that we currently leave to
   something else? Who would notice if we omitted the fix, and what would change even for everyone else? Then decide what
   to do next, why, and when any decision is needed.
@@ -113,26 +112,18 @@ The reviewer returns findings and does not edit files, so applying them is yours
 
 * Only the human turns a proposed decline into a decision. Until they do, the finding is open, and a later review
   treats only the recorded decision as settled, never the proposal
-* The human's decision on a proposed decline is an entry of `[human]`, and names no role. Its text opens with
-  ``decided the proposed decline of `<label>`: ``, with the label of the proposed decline, followed by `declined` when
-  the finding is declined or `to be fixed` when it is to be applied, as in this one:
+* The human's decision on a decline is an entry of `[human]`, and names no role. Its text opens with
+  ``decided the proposed decline of `<label>`: ``, or, for a decline you made without them, which they may decide at any
+  time, with ``decided the decline of `<label>`: ``. Then comes `declined` when the finding is declined or `to be fixed`
+  when it is to be applied, as in this one:
 
   ```markdown
   - 2026-11-22T14:35:00Z [human] on the variant `opus`, decided the proposed decline of `C2`: to be fixed
   ```
 
-* The human may decide a decline you made without them at any time, by an entry of `[human]` that names no role. Its
-  text opens with ``decided the decline of `<label>`: ``, followed by `declined` or `to be fixed`, as in this one:
-
-  ```markdown
-  - 2026-11-22T14:40:00Z [human] decided the decline of `C3`: to be fixed
-  ```
-
-  `to be fixed` reopens the finding, also when a review since your decline took it as settled. `declined` makes the
-  decline the human's and asks nothing of you
-* A decision of either kind is written as `[human]` whether the human writes it or an agent records the decision the
-  human gave it, as a resume's `--prompt` or the human's message in a session gives it. An agent writes it only for a
-  decision of the human
+  It is written as `[human]` whether the human writes it or an agent records the decision the human gave it, as a
+  resume's `--prompt` or the human's message in a session gives it. An agent writes it only for a decision of the
+  human
 * Once the human's decision is recorded, as when a run is resumed after it, act on it: a finding decided `declined`
   is not proposed for declining again, neither in `record.md` nor in the `declines` of the step's outcome, and a
   finding decided `to be fixed` is applied

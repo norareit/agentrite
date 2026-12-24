@@ -891,6 +891,10 @@ The human's decision on it is an entry of `[human]`, whoever writes it, with no 
 - 2026-11-22T14:40:00Z [human] decided the decline of `C3`: to be fixed
 ```
 
+When a review since the decline took it as settled, no role takes up a finding decided `to be fixed` by itself. Name the
+finding and the file of the review that reported it when asking for the fix, and ask the reviewer to verify it: the
+command requires a review after the decision, and does not check that the review looked at the fix.
+
 A record written before these forms has none of them in its entries, and without `--force` the command refuses a last
 review that is not of the form of the reviewer's entry, so that a review in the form, as a delta review of the commit
 checked out, lets it go on. A decline, proposed or not, that is not of the form is not seen.
