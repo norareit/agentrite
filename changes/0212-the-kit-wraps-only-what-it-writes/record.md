@@ -30,5 +30,9 @@ supersedes: 0205-wrap-only-the-paths-a-project-lists
   R7 be described; F7, the commands commit through an index of their own, `log` only with `--message`; F8, the context
   says 0205 is cancelled. The spec grew from 3,782 to 4,285 words. The status stays `draft`
 - 2026-12-26T22:27:05Z [human] declined BTR1, BTR2, BTR3 and BTR4
+- 2026-12-26T22:32:46Z [OpenCode, openai/gpt-6.3-astra] as the spec-reviewer, reviewed `spec.md` and `record.md` at
+  `896ee2c3` as a delta from `b8bcc8ff`. Findings: `F2`, `F9`, `F10`, `F11`, `F12`. Saved in
+  `.reviews/0212-the-kit-wraps-only-what-it-writes/spec-review-2026-12-26T223212Z-openai-gpt-6.3-astra.md`. Could not
+  verify the historical claim that no such unbreakable entry has ever been written.
 
 ## Amendments
