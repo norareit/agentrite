@@ -17,5 +17,9 @@ timestamp: 2026-12-20T00:37:23Z
   to R11, run by hand, and left to the human how the unit depends on it and what result lets it be set to `implemented`.
   Put the security reviewer, the record entry, `HARNESSES.md`, the spec reviewer and trials on a second harness under
   "Beyond the request". Left at `draft` for the human
+- 2026-12-26T22:31:45Z [Claude Code, anthropic/claude-fable-5-2] as the specifier, revised `spec.md` on the human's
+  decision to take BTR1: the security reviewer's role file gets the same sentences, word for word, for the diff of a
+  unit review, as R12. Narrowed R6 to allow that file, and recorded as a limitation that the evaluation stays on the
+  reviewer's file alone, which the human also decided. The spec grew from 2613 to 2957 words
 
 ## Amendments

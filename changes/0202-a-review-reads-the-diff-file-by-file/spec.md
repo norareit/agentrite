@@ -34,7 +34,9 @@ Not established:
 
 What goes wrong at runtime without this unit: on a harness that cuts a command's output, a review of a unit whose diff
 is longer than the cap rests on a part of the diff, its record entry reads as that of any review, and `implemented` may
-follow from it.
+follow from it. A unit review of the security reviewer reads the same diff with one command, on whichever harness the
+human dispatches it in, and its role file asks for no reading of the changed files themselves. No security review with a
+cut diff was observed.
 
 ## Requirements
 
@@ -50,8 +52,9 @@ follow from it.
   other section
 - R5: The text of R1 to R3 is added sentences. The unit rewords and removes no sentence that `roles/reviewer.md` holds,
   and the file gains at most 90 words
-- R6: The unit changes no other file that an agent loads as an instruction: not `process.md`, `standards.md`, another
-  file under `roles/` or `extra-roles/`, nor a template under `templates/`
+- R6: The unit changes no file that an agent loads as an instruction but `roles/reviewer.md` and
+  `extra-roles/security-reviewer.md`: not `process.md`, `standards.md`, another file under `roles/` or `extra-roles/`,
+  nor a template under `templates/`
 - R7: The unit adds no command, no option, no status, no key of a review's frontmatter, no form of a record entry and
   no check of a script. The statement of R3 is free text that no command reads
 - R8: Before the unit is set to `implemented`, its `record.md` holds an entry with the result of the role evaluation
@@ -73,18 +76,38 @@ follow from it.
   finding a review reports graded real or not. The entry of R8 says for it whether the reviews with the text report
   more, as many or fewer of the keyed findings, and how many findings graded not real each configuration reports. It
   holds back `implemented` only as the decision on a worse outcome below says
+- R12: `extra-roles/security-reviewer.md` holds the sentences that R1 to R3 add to `roles/reviewer.md`, word for word
+  and once, placed so that they are on the diff of a unit review and not on an audit. They are added sentences: the unit
+  rewords and removes no sentence that the file holds, and the file gains at most 90 words (was BTR1)
 
 ## Decisions
 
-- The usage this unit supports: an agent that takes on the reviewer's role under the kit's own role file, in a harness
-  that lets it run a command on one file's diff and read a file outside the working tree in parts, by hand or in a
-  step of the orchestrator. A project that replaced the reviewer's role file by one of its own is outside it. So is a
+- The usage this unit supports: an agent that takes on the reviewer's role, or the security reviewer's in a unit review,
+  under the kit's own role file, in a harness that lets it run a command on one file's diff and read a file outside the
+  working tree in parts, by hand or in a step of the orchestrator. A project that replaced either role file by one of
+  its own is outside it for that role. So is a
   changed file whose diff cannot be read whole by either means of R2, as a file of one very long line: R3 has it named,
   and nothing more is asked
 - The unit is a feature and not a bug. The reviewer did what its role file says, and the cause of the missed findings
   is not established. It is no task, since what is in scope, how a cut is made visible and what the evaluation must
   show are decisions
-- The rule is the reviewer's and goes in its role file, not in `process.md`, whose words every session pays for
+- The rule is of the two roles that review the diff of the work and goes in their role files, not in `process.md`,
+  whose words every session pays for and whose rules are those every role follows
+- The security reviewer gets the rule in this unit, though no security review with a cut diff was observed. The two
+  role files are alike today in naming one command for the diff and saying nothing on a cut, the cap is the harness's
+  and not the role's, and a rule in one of them alone would leave the review whose misses cost most as the one that may
+  rest on a part of the diff unseen. What follows from it:
+    * The sentences are the same word for word, so that the text R9 evaluates is the text both files hold, and a change
+      of it after the evaluation changes both
+    * The evaluation is of the reviewer alone. That the text has the same effect in the security reviewer's file is
+      reasoned from the same harness and the same sentences and is not tested. Recorded as a limitation. Trials of the
+      security reviewer were rejected: they need cases with keyed security findings, which the evaluation does not have
+    * An audit reads the tree and no diff, so the rule is on a unit review alone
+    * The statement of R3 is in the security reviewer's response and its findings file. Its record entry keeps its one
+      fixed text. A diff not read whole is no finding, so the rule of this repository on security findings does not
+      bear on the statement
+    * Rejected: a sentence in the security reviewer's file that points to "What you read" of the reviewer's. It keeps
+      the two alike by itself, and costs every security review a reading of another role's file to save about 70 words
 - R4 is met by where the text stands. "What you read" is on everything the reviewer reads, and the delta review has the
   reviewer review its diff as it would review any diff, so the text holds there without a second statement. A source
   review is made by the same rules
@@ -108,7 +131,8 @@ follow from it.
 - The role file already has the reviewer say in its record entry what it could not verify. A diff not read whole is
   that, and this unit adds no sentence on the record entry. Whether a reviewer writes it there is not tested, and an
   explicit sentence is BTR2
-- R5 allows only additions, so that the rule of this repository on rewording text of an instruction file, with its
+- R5 and R12 allow only additions, so that the rule of this repository on rewording text of an instruction file, with
+  its
   check of the commits that wrote the text, does not come into play. The sentence that names `git diff` against the
   merge base among the commands stays as it is, and the new text says how its output is read. The bound of 90 words is
   from the text drafted for the evaluation, of about 70 words, with room for the second half of R3
@@ -143,7 +167,6 @@ follow from it.
 
 ## Non-goals
 
-- No change to `extra-roles/security-reviewer.md`, which also reads a diff against the default branch. It is BTR1
 - No change to `roles/spec-reviewer.md`, whose delta review reads the diff of the unit's documents. It is BTR4
 - No change to `roles/review-merger.md`. The merger compares commits by the files that differ and reads no diff of the
   work
@@ -156,9 +179,7 @@ follow from it.
 
 ## Beyond the request
 
-1. The same text in `extra-roles/security-reviewer.md`, for the diff of a unit review. It costs about as many words
-   there, in a file in scope, and is not covered by the evaluation. Without it a security review on a harness that cuts
-   may rest on a part of the diff unseen. No such review was observed
+1. BTR1: taken, now R12
 2. A sentence in "Record that you reviewed" of `roles/reviewer.md` that the record entry names the files whose diffs
    were not read whole. It costs about 15 words. Without it the statement of R3 is sure to be only in the response and
    in the review's file, which is ignored and stays on the machine it was written on, and the committed record shows
