@@ -40,5 +40,8 @@ timestamp: 2026-12-15T20:03:55Z
   report nothing and the suite as it is today passes. Debian's version was not run. The plan skips one test of `refresh`
   in a sandbox whose image holds another `reference-transaction` hook than the working tree, as any change to that hook
   makes it fail there. The status stays `approved`
+- 2026-12-26T22:32:14Z [Claude Code, anthropic/claude-opus-5-6] as the planner, corrected the count in `plan.md` and in
+  the entry above: 5 of the 18 scripts have findings, not 6. The output of 0.12.0 on the shim's template was not looked
+  at before its fix. The status stays `approved`
 
 ## Amendments
