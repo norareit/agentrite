@@ -47,8 +47,8 @@ unit of its own that makes ShellCheck part of how this repository is checked.
   software, and not from the kit's image, which every project on the kit builds and which needs no ShellCheck for them.
   Rejected: an npm package as a development dependency, which would need no install on the host. `shellcheck` fetches
   the program from GitHub, which the sandbox's allowlist does not admit. `shellcheck-binaries` holds the programs in
-  the package, but was last published in 2022, so its ShellCheck is older than Debian's, is about 150 MB unpacked, and
-  its programs are built by a third party and not by Debian or the ShellCheck project
+  the package, as the ShellCheck project released them, but was last published in 2022 and holds ShellCheck 0.8.0, and
+  is about 150 MB unpacked
 - Limitation: the sandbox's image is built from the `sandbox/Dockerfile` of the checkout the sandbox is started from,
   also for a unit run. A sandbox started from a checkout without the file has no ShellCheck, so the test of R1 fails
   there, as it does for this unit's own run until the file is in that checkout

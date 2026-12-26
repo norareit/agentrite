@@ -29,5 +29,9 @@ timestamp: 2026-12-15T20:03:55Z
 - 2026-12-26T22:22:28Z [OpenCode, openai/gpt-6.3-astra] as the spec-reviewer, reviewed `spec.md` and `record.md` as a
   delta from `7cf0d60a83592691d2ed9887c840cfe7dfa79a15` at `b8bcc8ff1e26d07445188cf0c5cb99d8b77ab812`. Finding: F5, in
   `.reviews/0183-lint-the-shell-scripts-with-shellcheck/spec-review-2026-12-26T222202Z-openai-gpt-6.3-astra.md`.
+- 2026-12-26T22:23:09Z [Claude Code, anthropic/claude-fable-5-2] as the specifier, corrected `spec.md` after the delta
+  spec review of `b8bcc8ff`. F5: `shellcheck-binaries` holds the programs as the ShellCheck project released them, so
+  the decision no longer calls them a third party's build, and rejects the package for its age, ShellCheck 0.8.0 last
+  published in 2022, and its size. F1 still waits for the human's decision. The status stays `draft`
 
 ## Amendments
