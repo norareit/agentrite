@@ -45,5 +45,10 @@ timestamp: 2026-12-20T00:37:23Z
   the spec review. The pushed commit that names the other project's unit and variants is left as it is, and no history
   is rewritten. The counting of R11, in which a keyed finding reported as not blocking counts as reported, stands. The
   candidate text of the evaluation names `git diff --name-only` since commit `eba727d` of `agentrite-evals`, as R1 does
+- 2026-12-26T22:45:32Z [Claude Code, anthropic/claude-fable-5-2] as the specifier, on the human's decision, had the
+  candidate text of the evaluation say both halves of R3: that the diff of every changed file was read whole, or which
+  files' diffs were not. It stands at commit `d36b274` of `agentrite-evals`, and adds 89 words to the reviewer's file of
+  9.7.0, within the bound of R5. On the human's request, folded an entry that corrected the commit named in the entry
+  before this one into that entry
 
 ## Amendments
