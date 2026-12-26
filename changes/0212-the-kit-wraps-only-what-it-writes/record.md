@@ -20,5 +20,15 @@ supersedes: 0205-wrap-only-the-paths-a-project-lists
   `.reviews/0212-the-kit-wraps-only-what-it-writes/spec-review-2026-12-26T222220Z-openai-gpt-6.3-astra.md`. Could not
   verify the exact historical 619-file trial, changes in rumdl defaults across releases or the original request beyond
   the unit documents.
+- 2026-12-26T22:27:05Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, on the human's request, settled the
+  spec review's findings by fixing all eight: F1, R5 forbids only code that wraps or checks the wrapping of Markdown,
+  and the process's readers stay; F2, an entry whose text holds a pipe or a tab is broken by R13, which keeps a line
+  from reading as a table's header, R2 keeps today's lines wherever today's kit breaks, `.rumdl.toml` gains
+  `code-spans = false`, checked with rumdl 0.4.4, and an entry the kit cannot break and rumdl reports is a limitation,
+  recovered by `log --no-commit`; F3, C38 lets the spaces between two words become one; F4, R17 names a project's own
+  hook that calls `wrap --check`; F5, a commit with no Markdown goes through without rumdl; F6, R14 lets the removal of
+  R7 be described; F7, the commands commit through an index of their own, `log` only with `--message`; F8, the context
+  says 0205 is cancelled. The spec grew from 3,782 to 4,285 words. The status stays `draft`
+- 2026-12-26T22:27:05Z [human] declined BTR1, BTR2, BTR3 and BTR4
 
 ## Amendments
