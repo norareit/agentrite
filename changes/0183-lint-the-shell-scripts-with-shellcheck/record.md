@@ -56,5 +56,10 @@ timestamp: 2026-12-15T20:03:55Z
 - 2026-12-26T22:36:41Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, the build of `sandbox/Dockerfile`
   and the run with the ShellCheck of Debian are left to the human, on the host: `./sandbox.sh --in-place npm test`, from
   a checkout that holds the file
+- 2026-12-26T22:39:43Z [OpenCode, openai/gpt-6.3-astra] as the reviewer, reviewed the unit at `9382e248` for merging as
+  a full review. Returned `S1`, `S2`, `C1`, `C2`, `C3` and `C4`. The findings are in
+  `.reviews/0183-lint-the-shell-scripts-with-shellcheck/review-2026-12-26T223901Z-openai-gpt-6.3-astra.md`. With
+  ShellCheck 0.8.0, `npm test` passed 3570 tests and skipped 42. The change check passed. Could not verify the Docker
+  build, Debian’s ShellCheck or the skipped tests.
 
 ## Amendments
