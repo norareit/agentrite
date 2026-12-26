@@ -157,5 +157,10 @@ timestamp: 2026-12-15T20:03:55Z
   0.8.0, `npm test` passed: 3572 tests passed, 42 were skipped and none failed. Without ShellCheck on the `PATH`, the 4
   tests of `tests/shell-scripts.test.mjs` that start it failed, and no other. The ShellCheck of Debian was not run, and
   `sandbox/Dockerfile` was not built
+- 2026-12-26T23:49:00Z [OpenCode, openai/gpt-6.2-sol] as the reviewer, reviewed the unit at
+  `b39d99e95a261d6cb9cc1cea714f6ba106aadf53` for merging as a delta review from
+  `2e176eb93d3aed9ecee891c674edc564d66bc1f3`. Returned `C6`. The findings are in
+  `.reviews/0183-lint-the-shell-scripts-with-shellcheck/review-2026-12-26T234900Z-openai-gpt-6.2-sol.md`. Did not verify
+  the Docker image build or the suite with the Debian package of ShellCheck.
 
 ## Amendments
