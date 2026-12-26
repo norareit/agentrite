@@ -189,5 +189,10 @@ timestamp: 2026-12-15T20:03:55Z
   `b39d99e95a261d6cb9cc1cea714f6ba106aadf53`. Returned no findings. The review is in
   `.reviews/0183-lint-the-shell-scripts-with-shellcheck/review-2026-12-26T235219Z-openai-gpt-6.2-sol.md`. Did not verify
   the Docker image build or the suite with the Debian package of ShellCheck.
+- 2026-12-26T23:52:47Z [Claude Code, anthropic/claude-sonnet-5-6] as the review-merger, merged the reviews of the unit
+  at `e7c3c4e4` into one. Returned no findings. Blocking findings: none. The merged review is
+  `.reviews/0183-lint-the-shell-scripts-with-shellcheck/merged-2026-12-26T235247Z-anthropic-claude-sonnet-5-6.md`, of
+  the source reviews `review-2026-12-26T235209Z-openai-gpt-6.3-astra.md` and
+  `review-2026-12-26T235219Z-openai-gpt-6.2-sol.md`. None was left out
 
 ## Amendments
