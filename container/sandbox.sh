@@ -848,7 +848,9 @@ read_merged_configuration() {
   fi
   project_versions=()
   {
-    read -r _
+    # The first line has been acted on above, and is read to get to the next.
+    # shellcheck disable=SC2034
+    read -r outcome
     read -r image
     read -r project
     while read -r line && [ "$line" != sandbox.sh/end-of-the-versions ]; do

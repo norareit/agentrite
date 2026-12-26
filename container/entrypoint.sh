@@ -217,7 +217,9 @@ iptables -A OUTPUT -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
 # and no-new-privileges keeps setuid binaries from making them so.
 iptables -A OUTPUT -p udp --dport 53 -m owner --uid-owner 0 -j ACCEPT
 iptables -A OUTPUT -p tcp --dport 53 -m owner --uid-owner 0 -j ACCEPT
-while read -r _ ns rest; do
+# The keyword of a line is read to get to the address, and nothing reads it.
+# shellcheck disable=SC2034
+while read -r keyword ns rest; do
   [ -n "${ns:-}" ] || continue
   iptables -A OUTPUT -p udp -d "$ns" --dport 53 -j ACCEPT
   iptables -A OUTPUT -p tcp -d "$ns" --dport 53 -j ACCEPT
@@ -342,7 +344,7 @@ setsid setpriv --reuid="$PROXY_USER" --regid="$PROXY_USER" --clear-groups -- \
 proxy_pid=$!
 # Checked through /proc rather than kill -0: what is asked is whether the process exists,
 # and that must not depend on which capabilities root holds towards another uid.
-for _ in $(seq 50); do
+for attempt in $(seq 50); do
   grep -q '\[egress-proxy\] listening' "$PROXY_LOG" && break
   [ -d "/proc/$proxy_pid" ] || die "the egress proxy exited at start-up: $(cat "$PROXY_LOG")"
   sleep 0.1
@@ -354,8 +356,10 @@ log "egress proxy listening on 127.0.0.1:$PROXY_PORT as $PROXY_USER"
 # IPv4 only (IPv6 is dropped, and letting curl stall on it first would slow every
 # start), a few retries so one dropped packet is not a false alarm.
 reachable() {
-  local host="$1"
-  for _ in 1 2 3; do
+  local host="$1" attempt
+  # The loop counts its tries, and nothing reads the count.
+  # shellcheck disable=SC2034
+  for attempt in 1 2 3; do
     curl -4 -sS --connect-timeout 8 --max-time 25 -o /dev/null "https://$host" && return 0
     sleep 2
   done
