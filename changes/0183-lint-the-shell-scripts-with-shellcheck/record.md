@@ -43,5 +43,7 @@ timestamp: 2026-12-15T20:03:55Z
 - 2026-12-26T22:32:14Z [Claude Code, anthropic/claude-opus-5-6] as the planner, corrected the count in `plan.md` and in
   the entry above: 5 of the 18 scripts have findings, not 6. The output of 0.12.0 on the shim's template was not looked
   at before its fix. The status stays `approved`
+- 2026-12-26T22:32:38Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, began the work. The status is
+  `in-progress`
 
 ## Amendments
