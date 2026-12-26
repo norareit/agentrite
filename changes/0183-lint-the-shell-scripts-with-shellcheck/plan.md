@@ -27,7 +27,8 @@ tests" of `CONTRIBUTING.md`.
 
 The sandbox has no ShellCheck yet, so the findings were counted from outside the repository with 0.8.0, of the npm
 package `shellcheck-binaries`, and 0.12.0, of `@vscode-shellcheck/shellcheck-wasm`. Debian trixie's version was not run.
-Both report on the same 6 of the 18 scripts, and 0.12.0 reports nothing that 0.8.0 does not. Below is their union. All
+5 of the 18 scripts have findings. On the 17 scripts besides the shim's template, whose output of 0.12.0 was not looked
+at before its fix, 0.12.0 reports nothing that 0.8.0 does not. Below are those of 0.8.0. All
 of it was tried on a copy of the tree: both versions then report nothing, and the suite passes but for what "The test of
 the image's hooks" is about.
 
