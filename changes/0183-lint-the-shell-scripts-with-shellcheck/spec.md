@@ -16,15 +16,15 @@ unit of its own that makes ShellCheck part of how this repository is checked.
   hooks. A script that gains or loses such a name or first line is in or out of the test without a change to it
 - R2: The test fails when ShellCheck reports a finding of severity `info` or above, and its message holds what
   ShellCheck reported: the file, the line, the code and the text of each finding
-- R3: When `shellcheck` is not on the `PATH`, the test is skipped, and the reason of the skip says that ShellCheck is
-  not installed and names where `CONTRIBUTING.md` says how to install it
+- R3: When `shellcheck` is not on the `PATH`, the test fails, and its message says that ShellCheck is not installed and
+  names where `CONTRIBUTING.md` says how to install it
 - R4: The sandbox of this repository has ShellCheck, from the Debian package of the image, so that `npm test` in a unit
   run of this repository runs the test of R1
 - R5: The scripts pass the test once the unit is done. A finding is fixed in the script, or, where the script is right
   as it is, silenced by a directive on the line before it with a comment that says why. What the scripts do does not
   change, which the suite shows as it passed before
 - R6: `CONTRIBUTING.md` says that `npm test` runs ShellCheck, how a developer installs it on the host, and that the
-  test is skipped without it. "What the repository holds besides the package" names this repository's
+  test fails without it. "What the repository holds besides the package" names this repository's
   `sandbox/Dockerfile`
 
 ## Decisions
@@ -35,8 +35,13 @@ unit of its own that makes ShellCheck part of how this repository is checked.
   implementer before handing over and the reviewer on what it reviews, so the scripts are checked each time with no new
   instruction. Rejected: an `npm run shellcheck` beside the suite, which a role runs only when an instruction file tells
   it to, and those words are paid for at every reading
-- Without ShellCheck the test is skipped and not failed, as the tests that need Docker are, so that a contributor who
-  has not installed it still runs the suite. The sandbox always has it, so a unit run and a review there never skip it
+- Without ShellCheck the test fails and is not skipped, so everyone who works on the kit has ShellCheck. The repository
+  has no CI, so the host and the sandbox are the only places the suite runs, and a skip on a host without ShellCheck
+  would leave the scripts unchecked there with one line of output that nobody acts on, as the four units of the context
+  left them. ShellCheck is one package on Linux and on macOS, the hosts the kit supports, and the message of R3 names
+  how to install it. Rejected: skipping as the tests that need Docker do. Those skip because the sandbox cannot hold
+  Docker, and no such reason holds here. The cost is that a contributor without ShellCheck has a failing suite, also
+  for a change that touches no shell, until they install it
 - The sandbox gets ShellCheck from a `sandbox/Dockerfile` of this repository, the way the kit offers any project to add
   software, and not from the kit's image, which every project on the kit builds and which needs no ShellCheck for them.
   Rejected: an npm package, since the npm wrappers of ShellCheck fetch its program from GitHub, which the sandbox's
