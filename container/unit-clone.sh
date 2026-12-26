@@ -1,3 +1,6 @@
+# The file is sourced and has no `#!` line, so ShellCheck is told its shell.
+# shellcheck shell=bash
+#
 # The git work of a unit run: the functions container/sandbox.sh calls to find the unit's
 # branch, to make the clone it mounts at /work and to bring the work back. It also holds
 # the git work of a run on a branch in a sandbox-only project, which finds or cuts the

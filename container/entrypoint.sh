@@ -53,9 +53,9 @@ PROXY_LOG=/run/egress-proxy.log
 agent_uid="$(id -u agent)"
 agent_gid="$(id -g agent)"
 proxy_uid="$(id -u "$PROXY_USER")" || die "the $PROXY_USER account is missing from the image"
-[ "$agent_uid" -ne 0 ] && [ "$agent_gid" -ne 0 ] \
+{ [ "$agent_uid" -ne 0 ] && [ "$agent_gid" -ne 0 ]; } \
   || die "the agent account is uid/gid 0; refusing to drop into it as if it were unprivileged"
-[ "$proxy_uid" -ne 0 ] && [ "$proxy_uid" -ne "$agent_uid" ] \
+{ [ "$proxy_uid" -ne 0 ] && [ "$proxy_uid" -ne "$agent_uid" ]; } \
   || die "the $PROXY_USER account is uid $proxy_uid; it must be neither root nor the agent"
 
 # How a home volume that the agent cannot write is recovered, which is what a refusal of
@@ -217,7 +217,7 @@ iptables -A OUTPUT -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
 # and no-new-privileges keeps setuid binaries from making them so.
 iptables -A OUTPUT -p udp --dport 53 -m owner --uid-owner 0 -j ACCEPT
 iptables -A OUTPUT -p tcp --dport 53 -m owner --uid-owner 0 -j ACCEPT
-while read -r keyword ns rest; do
+while read -r _ ns rest; do
   [ -n "${ns:-}" ] || continue
   iptables -A OUTPUT -p udp -d "$ns" --dport 53 -j ACCEPT
   iptables -A OUTPUT -p tcp -d "$ns" --dport 53 -j ACCEPT
@@ -270,6 +270,8 @@ iptables -A OUTPUT -p tcp --dport 443 -m owner --uid-owner "$proxy_uid" -j ACCEP
 #
 # The timeout is short and fixed, since a failed check adds at most that to a start.
 probe_model_server() {
+  # The inner bash expands its own arguments, which are given after its name.
+  # shellcheck disable=SC2016
   timeout 3 bash -c 'exec 3<>"/dev/tcp/$1/$2"' probe "$1" "$2" 2>/dev/null
 }
 # The IPv4 subnet of the container's own network, which is what the host's firewall has
@@ -340,7 +342,7 @@ setsid setpriv --reuid="$PROXY_USER" --regid="$PROXY_USER" --clear-groups -- \
 proxy_pid=$!
 # Checked through /proc rather than kill -0: what is asked is whether the process exists,
 # and that must not depend on which capabilities root holds towards another uid.
-for attempt in $(seq 50); do
+for _ in $(seq 50); do
   grep -q '\[egress-proxy\] listening' "$PROXY_LOG" && break
   [ -d "/proc/$proxy_pid" ] || die "the egress proxy exited at start-up: $(cat "$PROXY_LOG")"
   sleep 0.1
@@ -352,8 +354,8 @@ log "egress proxy listening on 127.0.0.1:$PROXY_PORT as $PROXY_USER"
 # IPv4 only (IPv6 is dropped, and letting curl stall on it first would slow every
 # start), a few retries so one dropped packet is not a false alarm.
 reachable() {
-  local host="$1" attempt
-  for attempt in 1 2 3; do
+  local host="$1"
+  for _ in 1 2 3; do
     curl -4 -sS --connect-timeout 8 --max-time 25 -o /dev/null "https://$host" && return 0
     sleep 2
   done

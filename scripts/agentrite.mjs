@@ -478,13 +478,15 @@ function processOwnedFiles(harnesses, standards, roles) {
 
 // What the shim passes the kit's wrapper before the project root, with the comment that says what it is for: nothing
 // in a project with the process, which keeps the shim every release before the mode wrote, and the mode in a
-// sandbox-only project.
+// sandbox-only project. The template is to parse as shell, for ShellCheck, so its placeholders are not words of their
+// own: `root_argument` closes the quote of the wrapper's path and leaves that of the root open, and `mode_comment` opens
+// with the line break that puts it on a line of its own.
 const SHIM_MODES = {
-  process: { mode: '', mode_comment: '' },
+  process: { root_argument: '" "$here', mode_comment: '' },
   sandboxOnly: {
-    mode: '--sandbox-only ',
+    root_argument: '" --sandbox-only "$here',
     mode_comment:
-      '# Before it comes --sandbox-only, which tells the wrapper that this project uses the\n' +
+      '\n# Before it comes --sandbox-only, which tells the wrapper that this project uses the\n' +
       '# sandbox without the change process.',
   },
 };

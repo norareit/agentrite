@@ -32,7 +32,7 @@ const checker = join(kit, 'scripts', 'check-changes.mjs');
 const TEMPLATE = readFileSync(join(kit, 'templates', 'project', 'agentrite.json'), 'utf-8');
 // The shim of a project with the process, the template filled as refresh fills it.
 const SHIM = fillTemplate(readFileSync(join(kit, 'templates', 'project', 'sandbox.sh'), 'utf-8'), {
-  mode: '',
+  root_argument: '" "$here',
   mode_comment: '',
 });
 const LIST = '.agentrite/instructions.md';

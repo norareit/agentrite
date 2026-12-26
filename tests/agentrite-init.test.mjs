@@ -2636,7 +2636,7 @@ test('init without --sandbox-only writes process true and the shim of a project 
   const shim = read('sandbox.sh');
   assert.ok(shim.split('\n').includes(PROCESS_EXEC), shim);
   assert.doesNotMatch(shim, /sandbox-only|\{\{/);
-  assert.equal(shim, fillTemplate(templates['sandbox.sh'], { mode: '', mode_comment: '' }));
+  assert.equal(shim, fillTemplate(templates['sandbox.sh'], { root_argument: '" "$here', mode_comment: '' }));
 });
 
 // Unit 0100, R4, R5, R16: a project that names Codex

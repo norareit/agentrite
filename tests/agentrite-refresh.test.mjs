@@ -48,7 +48,7 @@ const CLAUDE_READERS = ['Claude Code'];
 const TEMPLATE = readFileSync(new URL('../templates/project/agentrite.json', import.meta.url), 'utf-8');
 const SHIM_TEMPLATE = readFileSync(new URL('../templates/project/sandbox.sh', import.meta.url), 'utf-8');
 // The shim of a project with the process, and that of a sandbox-only project, as unit 0095 has them.
-const SHIM = fillTemplate(SHIM_TEMPLATE, { mode: '', mode_comment: '' });
+const SHIM = fillTemplate(SHIM_TEMPLATE, { root_argument: '" "$here', mode_comment: '' });
 const SANDBOX_ONLY_EXEC = 'exec "$here/node_modules/agentrite/container/sandbox.sh" --sandbox-only "$here" "$@"';
 const HOOK_TEMPLATE = readFileSync(new URL('../templates/project/commit-msg', import.meta.url), 'utf-8');
 const PRE_COMMIT_TEMPLATE = readFileSync(new URL('../templates/project/pre-commit', import.meta.url), 'utf-8');

@@ -469,7 +469,6 @@ fi
 # The project's log directory, named after the project root's directory. Only the path is
 # made here, for the module to look in; the directory is made further down.
 logs="${XDG_DATA_HOME:-${HOME:?}/.local/share}/agentrite/$(basename "$root")"
-bell=false
 model_server=false
 harness_names=()
 harness_titles=()
@@ -494,7 +493,8 @@ if [ "$connect" -eq 0 ]; then
   start_lines="$(node "$here/../scripts/agentrite-sandbox.mjs" start "$root" "${HOME:-}" "$logs")" || exit 1
   while IFS=$'\t' read -r kind first second third fourth fifth sixth seventh; do
     case "$kind" in
-      bell) bell="$first" ;;
+      # A line the start prints, and nothing here reads.
+      bell) ;;
       modelServer) model_server="$first" ;;
       harness)
         harness_names+=("$first")
@@ -736,8 +736,8 @@ differs_from_image() {
 needs_build() {
   local harness="$1" held="$2" wanted="$3" origin="$4" index="$5"
   if [ -z "$origin" ]; then
-    ! version_fits "$index" "$held"
-    return
+    if version_fits "$index" "$held"; then return 1; fi
+    return 0
   fi
   differs_from_image "$harness" "$held" "$wanted" "$origin"
 }
@@ -784,6 +784,8 @@ read_merged_configuration() {
     SANDBOX_HARNESS_RECORD="$unheld" SANDBOX_HARNESS_DIRECTORIES="$unheld" SANDBOX_HARNESS_ALLOWLIST="$unheld" \
     SANDBOX_MODEL_SERVER_ADMITTED="$unheld" SANDBOX_AGENTRITE_VERSION="$unheld" \
     "${compose[@]}" config --format json)"
+  # The text in single quotes is JavaScript, which the shell is to leave as it is.
+  # shellcheck disable=SC2016
   merged="$(node -e '
     const [baseFile, marker, ...versionArguments] = process.argv.slice(1);
     let json = "";
@@ -846,7 +848,7 @@ read_merged_configuration() {
   fi
   project_versions=()
   {
-    read -r outcome
+    read -r _
     read -r image
     read -r project
     while read -r line && [ "$line" != sandbox.sh/end-of-the-versions ]; do
@@ -1097,10 +1099,10 @@ for ((index = 0; index < ${#harness_names[@]}; index++)); do
   if [ -n "$origin" ]; then
     refusal_origin=project
     [ "$origin" != "the host" ] || refusal_origin=host
-    refusal="$(node "$here/../scripts/agentrite-sandbox.mjs" refusal "${harness_names[$index]}" \
+    version_refusal="$(node "$here/../scripts/agentrite-sandbox.mjs" refusal "${harness_names[$index]}" \
       "$refusal_origin" "$wanted")" || exit 1
-    if [ -n "$refusal" ]; then
-      echo "sandbox.sh: $refusal." >&2
+    if [ -n "$version_refusal" ]; then
+      echo "sandbox.sh: $version_refusal." >&2
       exit 1
     fi
   fi
@@ -1153,7 +1155,7 @@ if [ "$build" -eq 0 ]; then
     held_names=()
     held_versions=()
     for word in ${record_words[@]+"${record_words[@]}"}; do
-      [[ "$word" == *@* ]] && is_recorded_version "${word#*@}" || continue
+      { [[ "$word" == *@* ]] && is_recorded_version "${word#*@}"; } || continue
       held_names+=("${word%%@*}")
       held_versions+=("${word#*@}")
     done
