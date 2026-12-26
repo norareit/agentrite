@@ -21,7 +21,7 @@ What the transcripts of Antigravity CLI show, by the write-up of the evaluation 
   the next reviewer, two calls read it, so that the whole diff reached the model, and the review still reported neither
   of the two findings
 * The reviewer did read the role file, the unit's documents, the earlier reviews and the changed source and test files
-  whole, with the tool that reads a file, which gives up to 46,080 bytes a call and takes an offset for the rest
+  whole, with the tool that reads a file
 * None of the saved reviews says that a diff was cut
 
 The diffs of the three variants with findings of the next reviewer are 33,383, 74,515 and 76,517 bytes against their
@@ -44,7 +44,7 @@ cut diff was observed.
 ## Requirements
 
 - R1: `roles/reviewer.md` says, once, under "What you read", that the reviewer takes the changed files from
-  `git diff --name-only` and reads the diff of each file with a command of its own
+  `git diff --name-status` and reads the diff of each file with a command of its own
 - R2: The same text says that a harness may cut the output of a command, that the reviewer looks in each output for a
   mark that it was cut, and that it reads a diff that was cut in parts, or writes it to a file outside the working tree
   and reads that file
@@ -159,10 +159,10 @@ cut diff was observed.
   The human, who has both repositories, settles those. Recorded as a limitation
 - The evaluation may be run before the approval, with the text of R1 to R3 as drafted there, and its entry logged in
   `record.md` then. The requirements hold whichever comes first
-- The cases were reviewed under release 9.7.0, whose reviewer's file differs from this repository's by what units 0200
-  and 0204 changed in it since, on what blocks and on a proposed decline. The evaluation takes the file of 9.7.0 as the
-  configuration without the text, and that file with the text added as the other. No difference is on reading a diff,
-  and they are taken as immaterial
+- The cases were reviewed under release 9.7.0, whose reviewer's file differs from this repository's by one word that
+  unit 0200 changed and by what unit 0204 changed in it since, on a proposed decline. The evaluation takes the file of
+  9.7.0 as the configuration without the text, and that file with the text added as the other. No difference is on
+  reading a diff, and they are taken as immaterial
 - What is concluded from the second measure:
     * More keyed findings with the text, and no more findings graded not real: the record says that the evaluation
       showed it, for this harness, this model and these three cases, and no further
@@ -179,12 +179,18 @@ cut diff was observed.
 - R10 counts the files outside `changes/`, while the rule of R1 to R3 is on every changed file. The unit's documents are
   read whole with the tool that reads a file whatever becomes of their diff, so a cut of their diff loses nothing the
   measure is for
-- R1 names `git diff --name-only`, which gives each path whole on a line of its own. `git diff --stat` was rejected: it
-  shortens a long path, and a shortened path given back to git matches no file and gives an empty diff, which reads as
-  a diff read whole. A list that the harness cuts is an output of R2 like any other
+- R1 names `git diff --name-status`, which gives each path whole on a line of its own, and a renamed file with both
+  its paths. A list that the harness cuts is an output of R2 like any other. Rejected:
+    * `git diff --stat`, which shortens a long path. A shortened path given back to git matches no file and gives an
+      empty diff, which reads as a diff read whole
+    * `git diff --name-only`, which gives a renamed file by its new path alone, so that nothing shows the reviewer that
+      the file was renamed
+- How the reviewer reads the diff of a renamed file is left to it, and the text has no sentence on it. One that gives
+  git the new path alone gets the whole file as added, which is more to read and not less, and does not see which
+  lines the rename came with. The list shows it both paths, so it can ask for the diff of the two together. Recorded as
+  a limitation: the statement of R3 is on diffs that were cut, and a rename read as an added file is not one
 - The evaluation is on one harness and one model. That the rule does no harm on a harness whose cap a diff does not
-  reach is
-  reasoned from its cost in commands and is not tested. A test of it is BTR5
+  reach is reasoned from its cost in commands and is not tested. A test of it is BTR5
 - Of the reference documents only `HARNESSES.md` changes, by R13. `README.md` describes the reviewer by its input and
   output, which stay the same. The note of R13 gives the month it was seen in, since the cap is that of the release of
   Antigravity CLI the series ran on and a later one may differ. It is taken because a reference document is read when

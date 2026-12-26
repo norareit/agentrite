@@ -54,5 +54,13 @@ timestamp: 2026-12-20T00:37:23Z
   `19d533720463` as a delta from `877c0daf7c1c`. Returned `F10`, `F11` and `F12`. The findings are in
   `.reviews/0202-a-review-reads-the-diff-file-by-file/spec-review-2026-12-26T224626Z-openai-gpt-6.3-astra.md`. Could not
   independently check the original transcripts, tool limits or human instructions beyond the record.
+- 2026-12-26T22:48:41Z [Claude Code, anthropic/claude-fable-5-2] as the specifier, revised `spec.md` after the delta
+  spec review at `19d533720463`, the human having left the findings to the specifier but for what needs their decision.
+  `F10`: R1 names `git diff --name-status`, which shows a renamed file with both its paths, and how the reviewer reads
+  such a file's diff is recorded as a limitation, with no sentence added to the role files. The candidate text of the
+  evaluation follows at commit `29f12cb` of `agentrite-evals`, still 89 words. `F11`: the context no longer gives the
+  limit of a call of the tool that reads a file, which the write-up does not hold. `F12`: the difference from the
+  reviewer's file of 9.7.0 is one word that unit 0200 changed and what unit 0204 changed on a proposed decline. The spec
+  is 3531 words
 
 ## Amendments
