@@ -172,5 +172,12 @@ timestamp: 2026-12-15T20:03:55Z
   `.reviews/0183-lint-the-shell-scripts-with-shellcheck/merged-2026-12-26T234926Z-anthropic-claude-sonnet-5-6.md`, of
   the source reviews `review-2026-12-26T234900Z-openai-gpt-6.2-sol.md` and
   `review-2026-12-26T234839Z-openai-gpt-6.3-astra.md`. None was left out
+- 2026-12-26T23:50:35Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, accepted `C6` of the merged review
+  of `b39d99e9` by the definition of the orchestrator, which accepts from round 2 the findings the implementer agrees
+  with, and fixed it in `65254cc4`: `CONTRIBUTING.md` limits the first-line exclusion to files without an extension. The
+  fix is in documentation only, so it has no regression run
+- 2026-12-26T23:50:35Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, on `65254cc4` with ShellCheck
+  0.8.0, `npm test` passed: 3572 tests passed, 42 were skipped and none failed. The ShellCheck of Debian was not run,
+  and `sandbox/Dockerfile` was not built
 
 ## Amendments
