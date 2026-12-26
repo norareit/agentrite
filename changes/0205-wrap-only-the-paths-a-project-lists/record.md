@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: draft
+status: cancelled
 timestamp: 2026-12-21T00:02:26Z
 supersedes: 0178-exclude-files-from-wrap
 ---
@@ -19,5 +19,8 @@ supersedes: 0178-exclude-files-from-wrap
   `["changes/*/spec.md", "changes/*/plan.md", "changes/*/record.md"]`, so that other Markdown of a unit's directory is
   the project's to list, and this repository's list to that default with `roles`, `extra-roles`, `templates` and `*.md`.
   The status stays `draft`
+- 2026-12-26T22:12:38Z [human] cancelled the unit: Replaced by a unit in which the kit wraps only the entries it writes
+  itself and leaves every other file to the project. The unit `0212-the-kit-wraps-only-what-it-writes` did the work or
+  made it moot. The status is `cancelled`
 
 ## Amendments
