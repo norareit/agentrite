@@ -143,5 +143,19 @@ timestamp: 2026-12-15T20:03:55Z
   assignment as outside the supported usage. The reading of the options, operands and assignments of `env` that
   `d88ac23e` and `69716558` built is thereby more than R1 asks, and its removal is left to the implementer. The spec is
   1230 words, where the approved one was 1077
+- 2026-12-26T23:46:57Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, on the prompt of the step, removed
+  the reading of the options, operands and assignments of `env`, its test and its lines of `plan.md` in `01c4ca48`, so
+  that `S1` of the merged review of `2e176eb9` is settled by `spec.md` as `e86c103c` corrected it. `CONTRIBUTING.md`
+  says which first lines are read
+- 2026-12-26T23:46:57Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, regression run of `S1`: at
+  `d025693e`, without the change, `tests/shell-scripts.test.mjs` failed in 1 test with ShellCheck 0.8.0, which linted a
+  file that opens with `#!/usr/bin/env -S bash -eu`
+- 2026-12-26T23:46:57Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, reads R1 as telling the form of a
+  first line by its program, and for `env` by the next word, and not by what follows them, so that a file that opens
+  with `#!/bin/sh -e` is linted, as before. No tracked file has such a line
+- 2026-12-26T23:46:57Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, on `01c4ca48` with ShellCheck
+  0.8.0, `npm test` passed: 3572 tests passed, 42 were skipped and none failed. Without ShellCheck on the `PATH`, the 4
+  tests of `tests/shell-scripts.test.mjs` that start it failed, and no other. The ShellCheck of Debian was not run, and
+  `sandbox/Dockerfile` was not built
 
 ## Amendments
