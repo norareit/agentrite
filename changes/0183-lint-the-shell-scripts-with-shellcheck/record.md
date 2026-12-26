@@ -93,5 +93,10 @@ timestamp: 2026-12-15T20:03:55Z
   tests of `tests/shell-scripts.test.mjs` that start it failed, and no other. ShellCheck 0.12.0, as WebAssembly,
   reported nothing on `container/entrypoint.sh`, `container/sandbox.sh` and the `reference-transaction` hook at
   `8b47f812`. The ShellCheck of Debian was not run
+- 2026-12-26T22:47:32Z [OpenCode, openai/gpt-6.3-astra] as the reviewer, reviewed the unit at `a0bf3325` for merging as
+  a delta review from `9382e248`. Returned `S1`. The findings are in
+  `.reviews/0183-lint-the-shell-scripts-with-shellcheck/review-2026-12-26T224707Z-openai-gpt-6.3-astra.md`. With
+  ShellCheck 0.8.0, `npm test` passed 3573 tests and skipped 42. The change check passed. Could not verify the Docker
+  build, the ShellCheck of Debian or the skipped tests.
 
 ## Amendments
