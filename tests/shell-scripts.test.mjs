@@ -15,9 +15,17 @@ function directoryWith(testContext, contents) {
   return base;
 }
 
+// A repository at which the files of `contents` are tracked.
+function repositoryWith(testContext, contents) {
+  const base = directoryWith(testContext, contents);
+  execFileSync('git', ['init', '--quiet'], { cwd: base });
+  execFileSync('git', ['add', '--', '.'], { cwd: base });
+  return base;
+}
+
 // Unit 0183, R1
 test('the shell scripts are the tracked .sh files and the extensionless files that a shell runs', (testContext) => {
-  const base = directoryWith(testContext, {
+  const base = repositoryWith(testContext, {
     'plain.sh': 'echo plain\n',
     'sh-hook': '#!/bin/sh\n',
     'bash-hook': '#!/usr/bin/env bash\n',
@@ -28,8 +36,6 @@ test('the shell scripts are the tracked .sh files and the extensionless files th
     'untracked.sh': 'echo untracked\n',
   });
   const git = (...args) => execFileSync('git', args, { cwd: base });
-  git('init', '--quiet');
-  git('add', '--', '.');
   git('rm', '--quiet', '--cached', '--', 'untracked.sh');
 
   assert.deepEqual(trackedShellScripts(base), ['bash-hook', 'plain.sh', 'sh-hook']);
@@ -44,22 +50,18 @@ test('the shell scripts are the tracked .sh files and the extensionless files th
 
 // Unit 0183, R1
 test('a file without an extension whose env splits the rest of the line is told by the shell there', (testContext) => {
-  const base = directoryWith(testContext, {
+  const base = repositoryWith(testContext, {
     'attached-hook': '#!/usr/bin/env -Sbash -eu\n',
     'split-hook': '#!/usr/bin/env -S bash -eu\n',
     'split-node': '#!/usr/bin/env -S node --no-warnings\n',
   });
-  execFileSync('git', ['init', '--quiet'], { cwd: base });
-  execFileSync('git', ['add', '--', '.'], { cwd: base });
 
   assert.deepEqual(trackedShellScripts(base), ['attached-hook', 'split-hook']);
 });
 
 // Unit 0183, R1
 test('a file named .sh is a shell script without a #! line', (testContext) => {
-  const base = directoryWith(testContext, { '.sh': 'echo plain\n' });
-  execFileSync('git', ['init', '--quiet'], { cwd: base });
-  execFileSync('git', ['add', '--', '.'], { cwd: base });
+  const base = repositoryWith(testContext, { '.sh': 'echo plain\n' });
 
   assert.deepEqual(trackedShellScripts(base), ['.sh']);
 });
