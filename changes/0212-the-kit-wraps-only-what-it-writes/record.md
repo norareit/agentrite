@@ -15,5 +15,10 @@ supersedes: 0205-wrap-only-the-paths-a-project-lists
   contract, C38, says what the readers of `record.md` rely on when a project's formatter rewraps it; `SETUP.md` gives
   rumdl as an example; and this repository moves to rumdl 0.4.4 with a pre-commit hook of its own that checks. It
   replaces draft unit 0205, which the human is to cancel with `--by` this unit. The status is `draft`
+- 2026-12-26T22:23:08Z [OpenCode, openai/gpt-6.3-astra] as the spec-reviewer, reviewed `spec.md` and `record.md` fully
+  at `b8bcc8ff`. Findings: `F1`, `F2`, `F3`, `F4`, `F5`, `F6`, `F7`, `F8`. Saved in
+  `.reviews/0212-the-kit-wraps-only-what-it-writes/spec-review-2026-12-26T222220Z-openai-gpt-6.3-astra.md`. Could not
+  verify the exact historical 619-file trial, changes in rumdl defaults across releases or the original request beyond
+  the unit documents.
 
 ## Amendments
