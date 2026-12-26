@@ -30,5 +30,16 @@ timestamp: 2026-12-20T00:37:23Z
   `.reviews/0202-a-review-reads-the-diff-file-by-file/spec-review-2026-12-26T223658Z-openai-gpt-6.3-astra.md`. Could not
   check the original Antigravity CLI transcripts or tool limits independently, or the original request beyond the
   record.
+- 2026-12-26T22:40:42Z [Claude Code, anthropic/claude-fable-5-2] as the specifier, revised `spec.md` after the spec
+  review at `877c0daf7c1c`, the human having left the findings to the specifier but for what needs their decision. Fixed
+  all nine. `F1`: the context and the entry of R8 name no unit, series or variant of the other project, and a decision
+  says so. Whether the commit already pushed that holds those names is left as it is, is put to the human. `F2`: R1
+  names `git diff --name-only`, which gives each path whole, and the candidate text of the evaluation is to follow it
+  before a trial is run. `F3`: R10 counts the changed files outside `changes/`, as the write-up does. `F4`: R11 and the
+  tolerance count findings and not trials, and a keyed finding reported as not blocking counts as reported. `F5` and
+  `F6`: the context follows the corrected write-up, in which one review read the whole diff back and one case's code
+  changed in one file. `F7`: the difference from the reviewer's file of 9.7.0 names units 0200 and 0204. `F8`: the unit
+  no longer says what the runner of `agentrite-evals` supports and depends on neither way of running the trials. `F9`:
+  BTR5 no longer says that Claude Code or OpenCode cut nothing. The spec is 3415 words
 
 ## Amendments
