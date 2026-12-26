@@ -54,9 +54,19 @@ test('a file without an extension whose env splits the rest of the line is told 
     'attached-hook': '#!/usr/bin/env -Sbash -eu\n',
     'split-hook': '#!/usr/bin/env -S bash -eu\n',
     'split-node': '#!/usr/bin/env -S node --no-warnings\n',
+    'assigned-hook': '#!/usr/bin/env -S LC_ALL=C bash\n',
+    'long-split-hook': '#!/usr/bin/env --split-string=bash -eu\n',
+    'unset-hook': '#!/usr/bin/env -S -u BASH_ENV bash\n',
+    'unset-node': '#!/usr/bin/env -S -u bash node\n',
   });
 
-  assert.deepEqual(trackedShellScripts(base), ['attached-hook', 'split-hook']);
+  assert.deepEqual(trackedShellScripts(base), [
+    'assigned-hook',
+    'attached-hook',
+    'long-split-hook',
+    'split-hook',
+    'unset-hook',
+  ]);
 });
 
 // Unit 0183, R1
