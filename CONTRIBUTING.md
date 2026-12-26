@@ -40,7 +40,7 @@ What the package holds is in "What is here" of `README.md`. The repository holds
 | `agentrite.json`              | This repository's own settings, which the kit's commands read                                     |
 | `orchestrator.project.json`   | The orchestrator's definition for this repository's own units, which `agentrite.json` names       |
 | `sandbox.sh`                  | The shim that runs the sandbox of the installed release                                           |
-| `sandbox/`                    | This repository's `compose.project.yml`                                                           |
+| `sandbox/`                    | This repository's `compose.project.yml`, and `Dockerfile`, which adds ShellCheck to the sandbox   |
 | `sandbox-dev.sh`              | Runs the sandbox of the working copy                                                              |
 | `generate-diagrams.sh`        | Generates the SVGs of `diagrams/`, which `npm run diagrams` runs                                  |
 | `spec-review-stats.mjs`       | Prints the statistics of the spec reviews of `changes/`, which `npm run spec-review-stats` runs   |
@@ -318,11 +318,23 @@ npm test
 * It needs `npm ci` first: the tests that run the installed release to judge this repository's own files against it, as
   "The kit's own copy of the kit" says, fail, naming `npm ci`, when `node_modules/agentrite` is missing. The test of the
   wrapping of Markdown, `tests/agentrite-wrap-judge.test.mjs`, imports `markdown-it`, a devDependency that the package
-  does not ship, so it needs `npm ci` too. The other tests need no install
+  does not ship, so it needs `npm ci` too. The test of the shell scripts needs ShellCheck, as below. The other tests
+  need no install
+* It runs ShellCheck, by `tests/shell-scripts.test.mjs`, on every shell script git tracks: each file whose name ends in
+  `.sh`, and each file without an extension whose `#!` line names `sh` or `bash`, as the git hooks. A finding of the
+  severity `info` or above fails it. Fix the finding, or, where the script is right as it is, silence it with a
+  `# shellcheck disable=SC<number>` directive on the line before it, and a comment that says why
+* Without `shellcheck` on the `PATH` that test fails, and is not skipped. Install it on the host with
+  `sudo apt-get install shellcheck` on Debian and Ubuntu, or `brew install shellcheck` on macOS. The sandbox of this
+  repository has it from `sandbox/Dockerfile`
 * The git processes that the tests start take none of the git configuration that the sandbox sets in the environment, so
   a
   test's repository runs its own hooks in the sandbox as on the host. A test that commits after `init` or `refresh`
   gives the project what its hooks need, or commits without them
+
+The test that `refresh` writes no pre-commit hook in the image's hooks directory is skipped in a sandbox whose image
+holds another `reference-transaction` hook than the working tree. It runs in the sandbox of `./sandbox-dev.sh`, and in
+that of `./sandbox.sh` once the release that holds the hook is installed.
 
 A host other than Linux skips some of the tests. Each is skipped for what it needs and the host lacks:
 
