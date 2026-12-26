@@ -95,62 +95,62 @@ the spec's limitation says.
 
 Tests:
 
-- [ ] In `tests/shell-scripts.test.mjs`, test `trackedShellScripts` in a repository in a `temporaryDirectory`: it gives
+- [x] In `tests/shell-scripts.test.mjs`, test `trackedShellScripts` in a repository in a `temporaryDirectory`: it gives
   a tracked `.sh` file without a `#!` line, and files without an extension that open with `#!/bin/sh` and
   `#!/usr/bin/env bash`. It leaves out one of `node`, one of `zsh`, one with no `#!` line, a file with another extension
   that opens with `#!/bin/sh`, and an untracked `.sh` file. A file whose first line becomes one of `sh` is then in, and
   one renamed from `.sh` to `.txt` is out (R1)
-- [ ] There, test `assertShellCheckPasses` on a script with an unquoted expansion: it fails, and the message holds the
+- [x] There, test `assertShellCheckPasses` on a script with an unquoted expansion: it fails, and the message holds the
   file, the line, `SC2086` and ShellCheck's text. A script whose only finding is of the severity `style`, as backticks
   for `$(…)`, SC2006, passes (R2)
-- [ ] There, test `assertShellCheckPasses` with a `PATH` that names an empty directory: it fails, and the message says
+- [x] There, test `assertShellCheckPasses` with a `PATH` that names an empty directory: it fails, and the message says
   that ShellCheck is not installed and names `CONTRIBUTING.md` and its section. This test needs no ShellCheck (R3)
-- [ ] There, run `assertShellCheckPasses` on `trackedShellScripts` of this repository (R1, R5)
-- [ ] Write `tests/shell-scripts.mjs` as "The test" says (R1, R2, R3)
-- [ ] In `tests/agentrite-init.test.mjs`, compare the shim that `init claude` and `init --sandbox-only claude` write
+- [x] There, run `assertShellCheckPasses` on `trackedShellScripts` of this repository (R1, R5)
+- [x] Write `tests/shell-scripts.mjs` as "The test" says (R1, R2, R3)
+- [x] In `tests/agentrite-init.test.mjs`, compare the shim that `init claude` and `init --sandbox-only claude` write
   with its text written out in full. Both pass before the template changes (R5)
-- [ ] In `tests/agentrite-refresh.test.mjs`, add the skip of "The test of the image's hooks" to `inImage`. The test
+- [x] In `tests/agentrite-refresh.test.mjs`, add the skip of "The test of the image's hooks" to `inImage`. The test
   still runs here, as the hook has not changed yet (R5)
 
 Code:
 
-- [ ] Fix each finding of the table in the three scripts of `container/` and in the hook, each directive on the line
+- [x] Fix each finding of the table in the three scripts of `container/` and in the hook, each directive on the line
   before what it silences, with a comment that says why (R5)
-- [ ] Change the shim's template and `SHIM_MODES` as "The shim's template" says, and the values that
+- [x] Change the shim's template and `SHIM_MODES` as "The shim's template" says, and the values that
   `tests/agentrite-init.test.mjs`, `tests/agentrite-refresh.test.mjs` and `tests/settings-update.test.mjs` fill the
   template with. The two shims written out in full pass unchanged (R5)
-- [ ] Add `sandbox/Dockerfile` (R4)
+- [x] Add `sandbox/Dockerfile` (R4)
 
 Documents:
 
-- [ ] In "The kit's own tests" of `CONTRIBUTING.md`, say that `npm test` runs ShellCheck on every tracked shell script
+- [x] In "The kit's own tests" of `CONTRIBUTING.md`, say that `npm test` runs ShellCheck on every tracked shell script
   and fails on a finding of `info` or above, that it fails without ShellCheck, and how to install it:
   `sudo apt-get install shellcheck` on Debian and Ubuntu, `brew install shellcheck` on macOS, and that the sandbox has
   it from `sandbox/Dockerfile`. Say how a script that is right is silenced. Correct "The other tests need no install"
   there, which is then false (R3, R6)
-- [ ] There, add to what the tests skip that the test of the image's hooks is skipped in a sandbox whose image holds
+- [x] There, add to what the tests skip that the test of the image's hooks is skipped in a sandbox whose image holds
   another `reference-transaction` hook than the working tree (R5)
-- [ ] In "What the repository holds besides the package", name `Dockerfile`, which adds ShellCheck to the sandbox,
+- [x] In "What the repository holds besides the package", name `Dockerfile`, which adds ShellCheck to the sandbox,
   beside `compose.project.yml` in the row of `sandbox/` (R6)
 
 ## Verification
 
-- [ ] With ShellCheck on the `PATH`, `npm test` passes on the final tree. Where the sandbox has none, make a directory
+- [x] With ShellCheck on the `PATH`, `npm test` passes on the final tree. Where the sandbox has none, make a directory
   outside the repository, run `npm pack shellcheck-binaries@0.8.0` in it, unpack the archive there, and put its
   `package/binaries/linux/<architecture>` first on the `PATH` of `npm test`. It is not installed in the repository. Log
   in `record.md` which version ran, so that the reviewer can do the same
-- [ ] Without ShellCheck on the `PATH`, only the tests of `tests/shell-scripts.test.mjs` that start it fail, with the
+- [x] Without ShellCheck on the `PATH`, only the tests of `tests/shell-scripts.test.mjs` that start it fail, with the
   message of R3
-- [ ] `git diff` of the shell scripts shows only the changes of the table
-- [ ] `npm run check-changes` passes
-- [ ] `npx agentrite wrap` was run on the Markdown files changed, and no changed line of code is longer than 120
+- [x] `git diff` of the shell scripts shows only the changes of the table
+- [x] `npm run check-changes` passes
+- [x] `npx agentrite wrap` was run on the Markdown files changed, and no changed line of code is longer than 120
   characters
-- [ ] Log in `record.md` that the build of `sandbox/Dockerfile` and the run with Debian's ShellCheck are left to the
+- [x] Log in `record.md` that the build of `sandbox/Dockerfile` and the run with Debian's ShellCheck are left to the
   human, on the host: `./sandbox.sh --in-place npm test`, from a checkout that holds the file
 
 ## Commit Points
 
-- [ ] The tests. Only those of `tests/shell-scripts.test.mjs` that start ShellCheck fail here: for want of it, or, with
+- [x] The tests. Only those of `tests/shell-scripts.test.mjs` that start ShellCheck fail here: for want of it, or, with
   it, the one on this repository for its findings
-- [ ] The scripts, the shim's template and `sandbox/Dockerfile`, with which the full suite passes where ShellCheck is
-- [ ] The documents
+- [x] The scripts, the shim's template and `sandbox/Dockerfile`, with which the full suite passes where ShellCheck is
+- [x] The documents

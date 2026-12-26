@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: approved
+status: in-progress
 timestamp: 2026-12-15T20:03:55Z
 ---
 
@@ -45,5 +45,16 @@ timestamp: 2026-12-15T20:03:55Z
   at before its fix. The status stays `approved`
 - 2026-12-26T22:32:38Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, began the work. The status is
   `in-progress`
+- 2026-12-26T22:36:40Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, built the plan in `5ede25b1`,
+  `004baaf3` and `41248f90`. On `41248f90` with ShellCheck 0.8.0 of the npm package `shellcheck-binaries@0.8.0`,
+  unpacked outside the repository and first on the `PATH`, `npm test` passed: 3570 tests passed, 42 were skipped and
+  none failed. Without ShellCheck on the `PATH`, the 3 tests of `tests/shell-scripts.test.mjs` that start it failed with
+  the message of R3, and no other test failed. No other version of ShellCheck was run
+- 2026-12-26T22:36:41Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, the test that `refresh` writes no
+  pre-commit hook in the hooks directory of the image is among the skipped ones in this sandbox, whose image holds the
+  hook of the installed release, as the plan says
+- 2026-12-26T22:36:41Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, the build of `sandbox/Dockerfile`
+  and the run with the ShellCheck of Debian are left to the human, on the host: `./sandbox.sh --in-place npm test`, from
+  a checkout that holds the file
 
 ## Amendments
