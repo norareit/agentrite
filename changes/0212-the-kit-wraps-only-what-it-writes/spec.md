@@ -75,14 +75,14 @@ The documents of the kit:
   `reference-transaction` hooks as those the kit writes, and give the notices of R8. The section of `refresh` gives
   the removal of R7 and its line
 - R13: The section of `log` in `COMMANDS.md` gives the rules by which an entry is broken without naming `wrap`: at a
-  space or a run of spaces, which the break replaces, so that no line is longer than `wrapWidth` but one in which a
-  word, or a construct named below, longer than a line leaves no break, each line after the first indented by two
-  spaces, never inside a code span, the destination or title of a link, an autolink or an HTML tag, and never where the
-  next line would open as a block of Markdown does or would make the lines before it a heading or the header of a table;
-  and that with `null` the entry is one line. A pipe or a tab in the text does not keep a line whole. It keeps that an
-  entry is supported while its opening, through the role, fits on one line. The sections of `approve`, `cancel` and
-  `complete` say their entries are broken as that of `log` is, and the paragraphs of the four on the commit name the
-  kit's `commit-msg` hook, and no `pre-commit` hook of the kit, among the hooks the commit runs
+  space or a run of spaces, which the break replaces, so that no line is longer than `wrapWidth` but one in which the
+  rules below leave no break that would shorten it, each line after the first indented by two spaces, never inside a
+  code span, the destination or title of a link, an autolink or an HTML tag, and never where the next line would open as
+  a block of Markdown does or would make the lines before it a heading or the header of a table; and that with `null`
+  the entry is one line. A pipe or a tab in the text does not keep a line whole. It keeps that an entry is supported
+  while its opening, through the role, fits on one line. The sections of `approve`, `cancel` and `complete` say their
+  entries are broken as that of `log` is, and the paragraphs of the four on the commit name the kit's `commit-msg` hook,
+  and no `pre-commit` hook of the kit, among the hooks the commit runs
 - R14: `SETUP.md`, "Installing it into a project" and "Git hooks": no row, mark or command of a `pre-commit` hook of the
   kit, and no paragraph on one but the removal of R7; the count of the kit's hooks is two; what `init` and `refresh` do
   with the hooks gives R7 and R8; and the paragraph of a sandbox-only project no longer says that the hooks enforce a
@@ -206,9 +206,11 @@ The tests:
   today's lines wherever they meet R13; where they do not, as for a text with two spaces between its words, which
   today's kit does not break at, R13 decides. Rejected: today's lines for such entries too, a line R13 says cannot occur
 - **The lines the kit cannot break pass rumdl.** A line that a word, a code span, the title of a link or an HTML tag
-  longer than the width makes too long, alone on a line after the first, passes rumdl 0.4.4 at R20, checked for each.
-  Should a later version report one, this repository's hook refuses the commit of the command, and the developer writes
-  the entry with `log --no-commit`, breaks the line by hand and commits
+  longer than the width makes too long, alone on a line after the first, passes rumdl 0.4.4 at R20, checked for each. A
+  line the kit leaves too long because each break that would shorten it would open a block, as before a `>`, is reported
+  by rumdl. It takes two words that together pass the width with nothing but spaces between them. Should rumdl report a
+  line of an entry, this repository's hook refuses the commit of the command, and the developer writes the entry with
+  `log --no-commit`, breaks the line by hand and commits
 - **C38 is a new entry.** C2 is the form the kit writes. What a formatter must keep is a separate form with a separate
   outside party, and an entry of its own lets a project that adds a formatter read one entry. Line breaks are free:
   every reader joins an entry's lines, but for the opening of a review, which `complete` finds the adding commit by.

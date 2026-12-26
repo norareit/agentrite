@@ -44,5 +44,10 @@ supersedes: 0205-wrap-only-the-paths-a-project-lists
 - 2026-12-26T22:37:05Z [OpenCode, openai/gpt-6.3-astra] as the spec-reviewer, reviewed `spec.md` and `record.md` at
   `3f322a52` as a delta from `896ee2c3`. Finding: `F13`. Saved in
   `.reviews/0212-the-kit-wraps-only-what-it-writes/spec-review-2026-12-26T223641Z-openai-gpt-6.3-astra.md`.
+- 2026-12-26T22:37:52Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, on the human's request, settled F13 of
+  the second delta spec review as a limitation: R13 lets a line pass the width wherever its rules leave no break that
+  would shorten it, rather than only for a word or a construct longer than a line, and the decision on the lines the kit
+  cannot break records that rumdl reports a line left long because every such break would open a block, which takes two
+  words that together pass the width, recovered by `log --no-commit`. The status stays `draft`
 
 ## Amendments
