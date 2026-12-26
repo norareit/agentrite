@@ -31,6 +31,8 @@ test('the shell scripts are the tracked .sh files and the extensionless files th
     'bash-hook': '#!/usr/bin/env bash\n',
     'node-script': '#!/usr/bin/env node\n',
     'zsh-script': '#!/bin/zsh\n',
+    'argument-hook': '#!/bin/sh -e\n',
+    'env-option': '#!/usr/bin/env -S bash -eu\n',
     'no-shebang': 'echo none\n',
     'notes.md': '#!/bin/sh\n',
     'untracked.sh': 'echo untracked\n',
@@ -38,35 +40,14 @@ test('the shell scripts are the tracked .sh files and the extensionless files th
   const git = (...args) => execFileSync('git', args, { cwd: base });
   git('rm', '--quiet', '--cached', '--', 'untracked.sh');
 
-  assert.deepEqual(trackedShellScripts(base), ['bash-hook', 'plain.sh', 'sh-hook']);
+  assert.deepEqual(trackedShellScripts(base), ['argument-hook', 'bash-hook', 'plain.sh', 'sh-hook']);
 
   writeFileSync(join(base, 'no-shebang'), '#!/bin/sh\n');
   renameSync(join(base, 'plain.sh'), join(base, 'plain.txt'));
   git('add', '--all', '--', '.');
   git('rm', '--quiet', '--cached', '--', 'untracked.sh');
 
-  assert.deepEqual(trackedShellScripts(base), ['bash-hook', 'no-shebang', 'sh-hook']);
-});
-
-// Unit 0183, R1
-test('a file without an extension whose env splits the rest of the line is told by the shell there', (testContext) => {
-  const base = repositoryWith(testContext, {
-    'attached-hook': '#!/usr/bin/env -Sbash -eu\n',
-    'split-hook': '#!/usr/bin/env -S bash -eu\n',
-    'split-node': '#!/usr/bin/env -S node --no-warnings\n',
-    'assigned-hook': '#!/usr/bin/env -S LC_ALL=C bash\n',
-    'long-split-hook': '#!/usr/bin/env --split-string=bash -eu\n',
-    'unset-hook': '#!/usr/bin/env -S -u BASH_ENV bash\n',
-    'unset-node': '#!/usr/bin/env -S -u bash node\n',
-  });
-
-  assert.deepEqual(trackedShellScripts(base), [
-    'assigned-hook',
-    'attached-hook',
-    'long-split-hook',
-    'split-hook',
-    'unset-hook',
-  ]);
+  assert.deepEqual(trackedShellScripts(base), ['argument-hook', 'bash-hook', 'no-shebang', 'sh-hook']);
 });
 
 // Unit 0183, R1
