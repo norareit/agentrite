@@ -41,5 +41,8 @@ supersedes: 0205-wrap-only-the-paths-a-project-lists
   word, a code span, a link title and an HTML tag longer than the width alone on a line, each checked; F11, a word
   longer than 120 needs nothing, since `fmt` puts it on a line of its own, which `check` passes; F12, the decision on
   Prettier says rumdl changes line breaks and runs of spaces. The spec is 4,330 words. The status stays `draft`
+- 2026-12-26T22:37:05Z [OpenCode, openai/gpt-6.3-astra] as the spec-reviewer, reviewed `spec.md` and `record.md` at
+  `3f322a52` as a delta from `896ee2c3`. Finding: `F13`. Saved in
+  `.reviews/0212-the-kit-wraps-only-what-it-writes/spec-review-2026-12-26T223641Z-openai-gpt-6.3-astra.md`.
 
 ## Amendments
