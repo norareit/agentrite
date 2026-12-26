@@ -1,8 +1,9 @@
 // The lint of the shell scripts the repository tracks, with ShellCheck.
 import assert from 'node:assert/strict';
-import { execFileSync, spawnSync } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { basename, extname, join } from 'node:path';
+import { trackedFiles } from './tracked-files.mjs';
 
 const SHELLS = ['sh', 'bash'];
 
@@ -42,12 +43,7 @@ function isShellScript(path) {
  * @returns {string[]}
  */
 export function trackedShellScripts(root) {
-  // The repository may be shown as another user's in the sandbox, where the suite leaves out the setting that admits
-  // it.
-  const listing = execFileSync('git', ['-c', 'safe.directory=*', 'ls-files', '-z'], { cwd: root, encoding: 'utf-8' });
-  return listing
-    .split('\0')
-    .filter((path) => path !== '' && existsSync(join(root, path)) && isShellScript(join(root, path)));
+  return trackedFiles(root).filter((path) => isShellScript(join(root, path)));
 }
 
 /**

@@ -28,6 +28,7 @@ import {
 } from './orchestrate-project.mjs';
 import { markdownLinks } from './document-links.mjs';
 import { temporaryDirectory } from './temporary-directory.mjs';
+import { trackedFiles } from './tracked-files.mjs';
 
 const root = join(import.meta.dirname, '..');
 const installed = join(root, 'node_modules', 'agentrite');
@@ -45,11 +46,7 @@ function installedRelease() {
 // A directory with the files git tracks here, and the release linked where the project installs it.
 function copyOfRepository(testContext, release) {
   const copy = temporaryDirectory(testContext, 'repository-own-files-');
-  // This repository may be shown as another user's in the sandbox, where the suite leaves out the setting that admits
-  // it.
-  const listing = execFileSync('git', ['-c', 'safe.directory=*', 'ls-files', '-z'], { cwd: root, encoding: 'utf-8' });
-  const tracked = listing.split('\0');
-  const files = tracked.filter((path) => path !== '' && existsSync(join(root, path)));
+  const files = trackedFiles(root);
   for (const path of files) {
     mkdirSync(dirname(join(copy, path)), { recursive: true });
     copyFileSync(join(root, path), join(copy, path));
