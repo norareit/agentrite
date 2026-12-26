@@ -2,9 +2,9 @@
 
 ## Context
 
-About 2900 lines of the kit are shell: the sandbox's wrapper and its git functions, the container's entrypoint, the
+About 3200 lines of the kit are shell: the sandbox's wrapper and its git functions, the container's entrypoint, the
 install scripts of harnesses, the shims and the git hooks. They are checked by `bash -n` and by what the suite happens
-to run. The scripts already carry `# shellcheck` directives, and planners keep scheduling a ShellCheck run, but
+to run. The scripts already carry `# shellcheck` directives, and the plan of 0179 scheduled a ShellCheck run, but
 ShellCheck is installed neither on the developer's host nor in the sandbox: the records of 0034, 0045, 0097 and 0179
 each note that it could not be run, and 0179 removed the task from its plan for that reason. The human asked for a
 unit of its own that makes ShellCheck part of how this repository is checked.
@@ -31,7 +31,8 @@ unit of its own that makes ShellCheck part of how this repository is checked.
 
 - The supported usage is a developer or an agent working on the kit itself, in this repository, on the host or in its
   sandbox. ShellCheck reads the scripts and runs none of them, so the unit claims nothing on safety
-- ShellCheck runs as a test of `npm test`, not as a command of its own. The suite is what every role runs already, the
+- ShellCheck runs as a test of `npm test`, not as a command of its own. The suite is what the roles that build and
+  review a unit run already, the
   implementer before handing over and the reviewer on what it reviews, so the scripts are checked each time with no new
   instruction. Rejected: an `npm run shellcheck` beside the suite, which a role runs only when an instruction file tells
   it to, and those words are paid for at every reading
@@ -44,8 +45,13 @@ unit of its own that makes ShellCheck part of how this repository is checked.
   for a change that touches no shell, until they install it
 - The sandbox gets ShellCheck from a `sandbox/Dockerfile` of this repository, the way the kit offers any project to add
   software, and not from the kit's image, which every project on the kit builds and which needs no ShellCheck for them.
-  Rejected: an npm package, since the npm wrappers of ShellCheck fetch its program from GitHub, which the sandbox's
-  allowlist does not admit
+  Rejected: an npm package as a development dependency, which would need no install on the host. `shellcheck` fetches
+  the program from GitHub, which the sandbox's allowlist does not admit. `shellcheck-binaries` holds the programs in
+  the package, but was last published in 2022, so its ShellCheck is older than Debian's, is about 150 MB unpacked, and
+  its programs are built by a third party and not by Debian or the ShellCheck project
+- Limitation: the sandbox's image is built from the `sandbox/Dockerfile` of the checkout the sandbox is started from,
+  also for a unit run. A sandbox started from a checkout without the file has no ShellCheck, so the test of R1 fails
+  there, as it does for this unit's own run until the file is in that checkout
 - The severity is `info` and above, which ShellCheck calls `info`, `warning` and `error`. `info` holds SC2086, the
   unquoted expansion that splits a path on its spaces, which is the mistake most worth catching in these scripts.
   `style` is left out: its findings are on how a line is written and not on what it does. See BTR2

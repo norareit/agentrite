@@ -19,5 +19,12 @@ timestamp: 2026-12-15T20:03:55Z
   at `7cf0d60a83592691d2ed9887c840cfe7dfa79a15`. The findings are F1, F2, F3 and F4 in
   `.reviews/0183-lint-the-shell-scripts-with-shellcheck/spec-review-2026-12-26T221608Z-openai-gpt-6.3-astra.md`. Could
   not run the initial lint because neither the host nor the sandbox image has ShellCheck.
+- 2026-12-26T22:20:13Z [Claude Code, anthropic/claude-fable-5-2] as the specifier, corrected `spec.md` after the spec
+  review of `7cf0d60a`. F2: the rejection of an npm package now names `shellcheck-binaries`, which holds the programs in
+  the package, and why it is rejected all the same. F3: the suite is run by the roles that build and review, not by
+  every role. F4: only the plan of 0179 scheduled a ShellCheck run. Corrected the count of the context to about 3200
+  lines, in 14 `.sh` files and 4 hooks, a hook having been added since the first count. Added the limitation that a
+  sandbox started from a checkout without the `sandbox/Dockerfile` has no ShellCheck. F1 waits for the human's decision.
+  The status stays `draft`
 
 ## Amendments
