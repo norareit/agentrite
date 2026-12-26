@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: draft
+status: approved
 timestamp: 2026-12-15T20:03:55Z
 ---
 
@@ -33,5 +33,6 @@ timestamp: 2026-12-15T20:03:55Z
   spec review of `b8bcc8ff`. F5: `shellcheck-binaries` holds the programs as the ShellCheck project released them, so
   the decision no longer calls them a third party's build, and rejects the package for its age, ShellCheck 0.8.0 last
   published in 2022, and its size. F1 still waits for the human's decision. The status stays `draft`
+- 2026-12-26T22:24:24Z [human] approved the spec. The status is `approved`
 
 ## Amendments
