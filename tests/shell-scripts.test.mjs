@@ -42,6 +42,28 @@ test('the shell scripts are the tracked .sh files and the extensionless files th
   assert.deepEqual(trackedShellScripts(base), ['bash-hook', 'no-shebang', 'sh-hook']);
 });
 
+// Unit 0183, R1
+test('a file without an extension whose env splits the rest of the line is told by the shell there', (testContext) => {
+  const base = directoryWith(testContext, {
+    'attached-hook': '#!/usr/bin/env -Sbash -eu\n',
+    'split-hook': '#!/usr/bin/env -S bash -eu\n',
+    'split-node': '#!/usr/bin/env -S node --no-warnings\n',
+  });
+  execFileSync('git', ['init', '--quiet'], { cwd: base });
+  execFileSync('git', ['add', '--', '.'], { cwd: base });
+
+  assert.deepEqual(trackedShellScripts(base), ['attached-hook', 'split-hook']);
+});
+
+// Unit 0183, R1
+test('a file named .sh is a shell script without a #! line', (testContext) => {
+  const base = directoryWith(testContext, { '.sh': 'echo plain\n' });
+  execFileSync('git', ['init', '--quiet'], { cwd: base });
+  execFileSync('git', ['add', '--', '.'], { cwd: base });
+
+  assert.deepEqual(trackedShellScripts(base), ['.sh']);
+});
+
 // Unit 0183, R2
 test('a finding of ShellCheck fails with the file, the line, the code and the text', (testContext) => {
   const base = directoryWith(testContext, { 'unquoted.sh': '#!/bin/sh\nrm $1\n' });
@@ -56,6 +78,14 @@ test('a finding of the severity style passes', (testContext) => {
   const base = directoryWith(testContext, { 'backticks.sh': '#!/bin/sh\necho "`date`"\n' });
 
   assertShellCheckPasses(base, ['backticks.sh'], process.env);
+});
+
+// Unit 0183, R2
+test('SHELLCHECK_OPTS of the environment silences no finding', (testContext) => {
+  const base = directoryWith(testContext, { 'unquoted.sh': '#!/bin/sh\nrm $1\n' });
+  const environment = { ...process.env, SHELLCHECK_OPTS: '--exclude=SC2086' };
+
+  assert.throws(() => assertShellCheckPasses(base, ['unquoted.sh'], environment), { message: /\[SC2086\]/ });
 });
 
 // Unit 0183, R3
