@@ -1466,8 +1466,13 @@ function writable(path) {
   }
 }
 const imageLacking = !exists(IMAGE_HOOKS) || writable(IMAGE_HOOKS);
+// An image of a release with another hook than the working tree: refresh would rewrite it, and cannot.
+const imageHook = join(IMAGE_HOOKS, 'reference-transaction');
+const imageOutdated = !imageLacking && exists(imageHook) && readFileSync(imageHook, 'utf-8') !== REFERENCE_HOOK;
 const inImage = {
-  skip: imageLacking && 'needs the sandbox image\'s hooks directory, which cannot be written',
+  skip:
+    (imageLacking && 'needs the sandbox image\'s hooks directory, which cannot be written') ||
+    (imageOutdated && 'needs a sandbox image with the reference-transaction hook of the working tree'),
 };
 
 // R17

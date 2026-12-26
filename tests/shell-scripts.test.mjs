@@ -1,0 +1,74 @@
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, renameSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { test } from 'node:test';
+import { assertShellCheckPasses, trackedShellScripts } from './shell-scripts.mjs';
+import { temporaryDirectory } from './temporary-directory.mjs';
+
+const root = join(import.meta.dirname, '..');
+
+// A directory with the files of `contents`, by their names.
+function directoryWith(testContext, contents) {
+  const base = temporaryDirectory(testContext, 'shell-scripts-');
+  for (const [path, content] of Object.entries(contents)) writeFileSync(join(base, path), content);
+  return base;
+}
+
+// Unit 0183, R1
+test('the shell scripts are the tracked .sh files and the extensionless files that a shell runs', (testContext) => {
+  const base = directoryWith(testContext, {
+    'plain.sh': 'echo plain\n',
+    'sh-hook': '#!/bin/sh\n',
+    'bash-hook': '#!/usr/bin/env bash\n',
+    'node-script': '#!/usr/bin/env node\n',
+    'zsh-script': '#!/bin/zsh\n',
+    'no-shebang': 'echo none\n',
+    'notes.md': '#!/bin/sh\n',
+    'untracked.sh': 'echo untracked\n',
+  });
+  const git = (...args) => execFileSync('git', args, { cwd: base });
+  git('init', '--quiet');
+  git('add', '--', '.');
+  git('rm', '--quiet', '--cached', '--', 'untracked.sh');
+
+  assert.deepEqual(trackedShellScripts(base), ['bash-hook', 'plain.sh', 'sh-hook']);
+
+  writeFileSync(join(base, 'no-shebang'), '#!/bin/sh\n');
+  renameSync(join(base, 'plain.sh'), join(base, 'plain.txt'));
+  git('add', '--all', '--', '.');
+  git('rm', '--quiet', '--cached', '--', 'untracked.sh');
+
+  assert.deepEqual(trackedShellScripts(base), ['bash-hook', 'no-shebang', 'sh-hook']);
+});
+
+// Unit 0183, R2
+test('a finding of ShellCheck fails with the file, the line, the code and the text', (testContext) => {
+  const base = directoryWith(testContext, { 'unquoted.sh': '#!/bin/sh\nrm $1\n' });
+
+  assert.throws(() => assertShellCheckPasses(base, ['unquoted.sh'], process.env), {
+    message: /^unquoted\.sh:2:\d+: note: Double quote to prevent globbing and word splitting\. \[SC2086\]$/m,
+  });
+});
+
+// Unit 0183, R2
+test('a finding of the severity style passes', (testContext) => {
+  const base = directoryWith(testContext, { 'backticks.sh': '#!/bin/sh\necho "`date`"\n' });
+
+  assertShellCheckPasses(base, ['backticks.sh'], process.env);
+});
+
+// Unit 0183, R3
+test('without ShellCheck on the PATH the failure says so and names where to read how to install it', (testContext) => {
+  const empty = join(temporaryDirectory(testContext, 'shell-scripts-'), 'bin');
+  mkdirSync(empty);
+
+  assert.throws(() => assertShellCheckPasses(root, ['sandbox.sh'], { PATH: empty }), {
+    message: /ShellCheck is not installed\. "The kit's own tests" of CONTRIBUTING\.md says how to install it/,
+  });
+});
+
+// Unit 0183, R1, R5
+test('the shell scripts of this repository pass ShellCheck', () => {
+  assertShellCheckPasses(root, trackedShellScripts(root), process.env);
+});

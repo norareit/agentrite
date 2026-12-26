@@ -2362,6 +2362,38 @@ for (const version of ['2.27.0', '2.30.0']) {
 const SANDBOX_ONLY = '--sandbox-only';
 const PROCESS_EXEC = 'exec "$here/node_modules/agentrite/container/sandbox.sh" "$here" "$@"';
 const SANDBOX_ONLY_EXEC = 'exec "$here/node_modules/agentrite/container/sandbox.sh" --sandbox-only "$here" "$@"';
+// The shim as `init` writes it, around the lines that differ by the mode of the project.
+const shimText = (modeComment, execLine) => `#!/usr/bin/env bash
+#
+# The sandbox is AgentRite's. This shim keeps it one command from the repository
+# root; it holds no configuration of its own. The command is described in the kit's
+# COMMANDS.md and the sandbox in its SANDBOX.md, and this project's half of the
+# configuration is in sandbox/compose.project.yml.
+set -euo pipefail
+
+here="$(cd "$(dirname "\${BASH_SOURCE[0]}")" && pwd)"
+# The kit's wrapper takes the project root as its first argument, because where npm
+# installs the kit says nothing reliable about where the project is.
+${modeComment}${execLine}
+`;
+const SANDBOX_ONLY_COMMENT = `# Before it comes --sandbox-only, which tells the wrapper that this project uses the
+# sandbox without the change process.
+`;
+
+// Unit 0183, R5
+test('init writes the shim of each mode to the byte', (testContext) => {
+  for (const [args, expected] of [
+    [['claude'], shimText('', PROCESS_EXEC)],
+    [[SANDBOX_ONLY, 'claude'], shimText(SANDBOX_ONLY_COMMENT, SANDBOX_ONLY_EXEC)],
+  ]) {
+    const { run, read } = project(testContext);
+
+    assert.equal(run('init', ...args).status, 0);
+
+    assert.equal(read('sandbox.sh'), expected, args.join(' '));
+  }
+});
+
 // The settings `init --sandbox-only` writes for `harnesses`, as `init` writes the other keys.
 function sandboxOnlySettings(harnesses, defaultBranch = 'master') {
   return kitSettingsText({ defaultBranch, harnesses, process: false, sandbox: true, orchestrator: false });
