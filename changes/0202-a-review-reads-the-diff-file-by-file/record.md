@@ -41,5 +41,9 @@ timestamp: 2026-12-20T00:37:23Z
   changed in one file. `F7`: the difference from the reviewer's file of 9.7.0 names units 0200 and 0204. `F8`: the unit
   no longer says what the runner of `agentrite-evals` supports and depends on neither way of running the trials. `F9`:
   BTR5 no longer says that Claude Code or OpenCode cut nothing. The spec is 3415 words
+- 2026-12-26T22:43:51Z [Claude Code, anthropic/claude-fable-5-2] as the specifier, recorded the human's decisions after
+  the spec review. The pushed commit that names the other project's unit and variants is left as it is, and no history
+  is rewritten. The counting of R11, in which a keyed finding reported as not blocking counts as reported, stands. The
+  candidate text of the evaluation names `git diff --name-only` since commit `eba727d` of `agentrite-evals`, as R1 does
 
 ## Amendments
