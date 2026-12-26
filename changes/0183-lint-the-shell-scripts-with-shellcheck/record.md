@@ -136,5 +136,12 @@ timestamp: 2026-12-15T20:03:55Z
   `.reviews/0183-lint-the-shell-scripts-with-shellcheck/merged-2026-12-26T225258Z-anthropic-claude-sonnet-5-6.md`, of
   the source reviews `review-2026-12-26T225205Z-openai-gpt-6.3-astra.md` and
   `review-2026-12-26T225231Z-openai-gpt-6.2-sol.md`. None was left out
+- 2026-12-26T23:18:18Z [Claude Code, anthropic/claude-fable-5-2] as the specifier, corrected `spec.md` on the human's
+  decision on `S1` of the merged review of `2e176eb9`, after the run ended with it open: R1 names the two forms of a
+  first line it reads, a program named `sh` or `bash`, or `env` with one of them as its next word, and a file without an
+  extension with any other first line is not linted. A decision records a first line that gives `env` an option or an
+  assignment as outside the supported usage. The reading of the options, operands and assignments of `env` that
+  `d88ac23e` and `69716558` built is thereby more than R1 asks, and its removal is left to the implementer. The spec is
+  1230 words, where the approved one was 1077
 
 ## Amendments

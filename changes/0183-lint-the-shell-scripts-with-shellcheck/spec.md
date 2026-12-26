@@ -12,8 +12,10 @@ unit of its own that makes ShellCheck part of how this repository is checked.
 ## Requirements
 
 - R1: `npm test` holds a test that runs ShellCheck on every shell script the repository tracks: each file whose name
-  ends in `.sh`, and each file without an extension whose first line is a `#!` line of `sh` or `bash`, as the git
-  hooks. A script that gains or loses such a name or first line is in or out of the test without a change to it
+  ends in `.sh`, and each file without an extension whose first line is `#!` and the path of a program named `sh` or
+  `bash`, or `#!` and the path of a program named `env` whose next word is `sh` or `bash`, as the git hooks. A file
+  without an extension with any other first line is not linted. A script that gains or loses such a name or first line
+  is in or out of the test without a change to it
 - R2: The test fails when ShellCheck reports a finding of severity `info` or above, and its message holds what
   ShellCheck reported: the file, the line, the code and the text of each finding
 - R3: When `shellcheck` is not on the `PATH`, the test fails, and its message says that ShellCheck is not installed and
@@ -43,6 +45,12 @@ unit of its own that makes ShellCheck part of how this repository is checked.
   how to install it. Rejected: skipping as the tests that need Docker do. Those skip because the sandbox cannot hold
   Docker, and no such reason holds here. The cost is that a contributor without ShellCheck has a failing suite, also
   for a change that touches no shell, until they install it
+- R1 reads two forms of a first line and no other. The hooks open with `#!/bin/sh`, and the scripts that name `env`
+  there give it `bash` alone, as `#!/usr/bin/env bash`. A first line that gives `env` an option or an assignment before
+  the shell, as `env -S bash -eu`, is outside the supported usage: no tracked file has one, and such a file is linted
+  once it has a `.sh` name or one of the two forms. Rejected: reading the command line of `env`, with its options,
+  their operands, its assignments and the quoting of `-S`, which each of three rounds of review found incomplete.
+  Limitation: nothing reports a file that is left out for its first line
 - The sandbox gets ShellCheck from a `sandbox/Dockerfile` of this repository, the way the kit offers any project to add
   software, and not from the kit's image, which every project on the kit builds and which needs no ShellCheck for them.
   Rejected: an npm package as a development dependency, which would need no install on the host. `shellcheck` fetches
