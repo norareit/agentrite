@@ -34,5 +34,11 @@ timestamp: 2026-12-15T20:03:55Z
   the decision no longer calls them a third party's build, and rejects the package for its age, ShellCheck 0.8.0 last
   published in 2022, and its size. F1 still waits for the human's decision. The status stays `draft`
 - 2026-12-26T22:24:24Z [human] approved the spec. The status is `approved`
+- 2026-12-26T22:32:05Z [Claude Code, anthropic/claude-opus-5-6] as the planner, wrote `plan.md`. Counted the findings of
+  a first run from outside the repository with ShellCheck 0.8.0 and 0.12.0, since the sandbox has none: both report on 6
+  of the 18 scripts, and the plan names the fix of each. Tried the fixes on a copy of the tree, where both versions then
+  report nothing and the suite as it is today passes. Debian's version was not run. The plan skips one test of `refresh`
+  in a sandbox whose image holds another `reference-transaction` hook than the working tree, as any change to that hook
+  makes it fail there. The status stays `approved`
 
 ## Amendments
