@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: draft
+status: approved
 timestamp: 2026-12-26T22:11:54Z
 supersedes: 0205-wrap-only-the-paths-a-project-lists
 ---
@@ -49,5 +49,6 @@ supersedes: 0205-wrap-only-the-paths-a-project-lists
   would shorten it, rather than only for a word or a construct longer than a line, and the decision on the lines the kit
   cannot break records that rumdl reports a line left long because every such break would open a block, which takes two
   words that together pass the width, recovered by `log --no-commit`. The status stays `draft`
+- 2026-12-26T22:42:14Z [human] approved the spec. The status is `approved`
 
 ## Amendments
