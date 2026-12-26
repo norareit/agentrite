@@ -17,15 +17,19 @@ const SHELLCHECK_ARGUMENTS = [
   '--',
 ];
 
-// The program of a `#!` line, or the one `env` is given there.
+// The program of a `#!` line, or the one `env` is given there: its first argument that is no option, also when `-S`
+// splits it off the rest of the line.
 function interpreterOf(firstLine) {
   if (!firstLine.startsWith('#!')) return '';
-  const [program = '', argument = ''] = firstLine.slice(2).trim().split(/\s+/);
-  return basename(basename(program) === 'env' ? argument : program);
+  const [program = '', ...words] = firstLine.slice(2).trim().split(/\s+/);
+  if (basename(program) !== 'env') return basename(program);
+  const argument = words.map((word) => word.replace(/^-S/, '')).find((word) => word !== '' && !word.startsWith('-'));
+  return basename(argument ?? '');
 }
 
 function isShellScript(path) {
-  if (extname(path) === '.sh') return true;
+  // Not by `extname`, which gives a file named `.sh` no extension.
+  if (path.endsWith('.sh')) return true;
   if (extname(path) !== '') return false;
   const [firstLine] = readFileSync(path, 'utf-8').split('\n', 1);
   return SHELLS.includes(interpreterOf(firstLine));
@@ -54,9 +58,11 @@ export function trackedShellScripts(root) {
  * @param {Record<string, string | undefined>} environment
  */
 export function assertShellCheckPasses(root, scripts, environment) {
+  // ShellCheck takes options from this variable, as `--exclude`, which `--norc` does not keep out.
+  const { SHELLCHECK_OPTS: _ignored, ...inherited } = environment;
   const result = spawnSync('shellcheck', [...SHELLCHECK_ARGUMENTS, ...scripts], {
     cwd: root,
-    env: environment,
+    env: inherited,
     encoding: 'utf-8',
   });
   if (result.error?.code === 'ENOENT') {
