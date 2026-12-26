@@ -27,7 +27,8 @@ The width of the kit's entries:
   whole file, naming the file and the key and saying what it must hold, `null` among it. `config` and `init` write
   `120`, as today
 - R2: With a number, each entry that `log`, `approve`, `cancel` and `complete` write is broken by the rules of R13.
-  Where today's kit breaks an entry, it is broken into the same lines as today for the same text and width
+  Where the lines today's kit breaks an entry into meet those rules, it is broken into the same lines as today for the
+  same text and width; where they do not, R13 decides
 - R3: With `null`, each such entry is written on one line, whatever its length
 
 What goes:
@@ -56,13 +57,13 @@ What the kit's readers of `record.md` rely on:
   `record.md` rely on of a record that a project's formatter rewraps. Its form holds the front matter of C1 as written,
   `## Log` and `## Amendments` as headings of that form, each entry opening at the start of a line with `- `, each line
   that continues it indented and not blank, no blank line within or between the entries of a section, the text of each
-  entry changed in nothing but where its lines break and how many spaces stand between two words, as with no character
-  escaped, no backtick dropped and no list marker changed, and the opening of an entry of the reviewer and of the
-  review-merger, through its role, on its first line. It names as relied on by `logEntries` for `complete`, the reading
-  of the entries by the change check, the search of `complete` for the commit that added a review, and the readers of
-  the front matter of C1; as stated at the section of `SETUP.md` of R16 and the code; what breaks for each part, an
-  entry that is missing to `complete`, a review, decline or decision that is not read, a review refused for its opening,
-  or a change check that fails; that it binds no role, since it binds a project's formatter; and its test
+  entry changed in nothing but where its lines break and a run of spaces between two words made one space, as with no
+  character escaped, no backtick dropped and no list marker changed, and the opening of an entry of the reviewer and of
+  the review-merger, through its role, on its first line. It names as relied on by `logEntries` for `complete`, the
+  reading of the entries by the change check, the search of `complete` for the commit that added a review, and the
+  readers of the front matter of C1; as stated at the section of `SETUP.md` of R16 and the code; what breaks for each
+  part, an entry that is missing to `complete`, a review, decline or decision that is not read, a review refused for its
+  opening, or a change check that fails; that it binds no role, since it binds a project's formatter; and its test
 - R11: The test `C38` of `tests/contracts.test.mjs` shows that an entry whose lines are broken at other spaces, its
   opening kept on its first line, is read by `logEntries` as the same entry, and is the same entry to the change
   check
@@ -73,15 +74,15 @@ The documents of the kit:
   `config`, `init` and `refresh` say what `wrapWidth` is by R1 to R3, name only the `commit-msg` and
   `reference-transaction` hooks as those the kit writes, and give the notices of R8. The section of `refresh` gives
   the removal of R7 and its line
-- R13: The section of `log` in `COMMANDS.md` gives the rules by which an entry is broken without naming `wrap`: at
-  spaces, so that no line is longer than `wrapWidth` but one in which a word, or a construct named below, longer than a
-  line leaves no break, each line after the first indented by two spaces, never inside a code span, the destination or
-  title of a link, an autolink or an HTML tag, and never where the next line would open as a block of Markdown does or
-  would make the lines before it a heading or the header of a table; and that with `null` the entry is one line. A pipe
-  or a tab in the text does not keep a line whole. It keeps that an entry is supported while its opening, through the
-  role, fits on one line. The sections of `approve`, `cancel` and `complete` say their entries are broken as that of
-  `log` is, and the paragraphs of the four on the commit name the kit's `commit-msg` hook, and no `pre-commit` hook of
-  the kit, among the hooks the commit runs
+- R13: The section of `log` in `COMMANDS.md` gives the rules by which an entry is broken without naming `wrap`: at a
+  space or a run of spaces, which the break replaces, so that no line is longer than `wrapWidth` but one in which a
+  word, or a construct named below, longer than a line leaves no break, each line after the first indented by two
+  spaces, never inside a code span, the destination or title of a link, an autolink or an HTML tag, and never where the
+  next line would open as a block of Markdown does or would make the lines before it a heading or the header of a table;
+  and that with `null` the entry is one line. A pipe or a tab in the text does not keep a line whole. It keeps that an
+  entry is supported while its opening, through the role, fits on one line. The sections of `approve`, `cancel` and
+  `complete` say their entries are broken as that of `log` is, and the paragraphs of the four on the commit name the
+  kit's `commit-msg` hook, and no `pre-commit` hook of the kit, among the hooks the commit runs
 - R14: `SETUP.md`, "Installing it into a project" and "Git hooks": no row, mark or command of a `pre-commit` hook of the
   kit, and no paragraph on one but the removal of R7; the count of the kit's hooks is two; what `init` and `refresh` do
   with the hooks gives R7 and R8; and the paragraph of a sandbox-only project no longer says that the hooks enforce a
@@ -155,10 +156,11 @@ This repository:
 The tests:
 
 - R25: Tests cover R1, `null` taken and each kind of other value refused; R2, by the cases of the entries tested today,
-  and an entry with a pipe or a tab broken; R3, for each of the four commands; R4; R6 and R7, a marked hook removed with
-  its line and an unmarked file and a symbolic link left with none; and R21, a staged file rumdl reports refused, one it
-  leaves let through, the index judged and not the work tree, a commit made with `git commit -- <path>`, one made by
-  `log --message`, a commit with no Markdown with and without rumdl, and rumdl missing
+  and an entry with a pipe, a tab or two spaces between its words broken; R3, for each of the four commands; R4; R6 and
+  R7, a marked hook removed with its line and an unmarked file and a symbolic link left with none; and R21, a staged
+  file rumdl reports refused, one it leaves let through, the index judged and not the work tree, a commit made with
+  `git commit -- <path>`, one made by `log --message`, a commit with no Markdown with and without rumdl, and rumdl
+  missing
 
 ## Decisions
 
@@ -201,12 +203,12 @@ The tests:
   rumdl at R20 reports and this repository's hook would refuse. `log --message` then writes nothing, so there is nothing
   on disk to fix, and running it again is refused again. An entry is one list item that the kit writes whole and holds
   no table, so it is broken by the rules of R13, which keep a line from reading as the header of a table. R2 keeps
-  today's lines wherever today's kit breaks the entry. Rejected: today's lines for such entries too, a line R13 says
-  cannot occur
-- **An entry the kit cannot break and rumdl reports is a limitation.** A line that only an HTML tag or the title of a
-  link longer than the width makes too long is left by the kit and reported by rumdl, so this repository's hook refuses
-  the commit of the command. The developer writes such an entry with `log --no-commit`, breaks the line by hand and
-  commits. No such entry has been written
+  today's lines wherever they meet R13; where they do not, as for a text with two spaces between its words, which
+  today's kit does not break at, R13 decides. Rejected: today's lines for such entries too, a line R13 says cannot occur
+- **The lines the kit cannot break pass rumdl.** A line that a word, a code span, the title of a link or an HTML tag
+  longer than the width makes too long, alone on a line after the first, passes rumdl 0.4.4 at R20, checked for each.
+  Should a later version report one, this repository's hook refuses the commit of the command, and the developer writes
+  the entry with `log --no-commit`, breaks the line by hand and commits
 - **C38 is a new entry.** C2 is the form the kit writes. What a formatter must keep is a separate form with a separate
   outside party, and an entry of its own lets a project that adds a formatter read one entry. Line breaks are free:
   every reader joins an entry's lines, but for the opening of a review, which `complete` finds the adding commit by.
@@ -215,8 +217,8 @@ The tests:
   formatters no project has named
 - **Prettier stays kept off Markdown in `SETUP.md`.** What the section says of Prettier joining the `@` lines of
   `CLAUDE.md` and changing the files `refresh` writes back is still true, and Prettier rewrites more of Markdown than
-  its line breaks, as its markers of emphasis, which C38 rules out. rumdl with only MD013 changes line breaks alone. It
-  is given as an example and not as the kit's choice
+  its line breaks, as its markers of emphasis, which C38 rules out. rumdl with only MD013 changes line breaks and runs
+  of spaces alone. It is given as an example and not as the kit's choice
 - **This repository's hook checks, and does not fix.** A hook that rewrote files would change a commit while git makes
   it, and for a partial commit would rewrite and stage hunks the developer left out. The kit's own commands commit
   through an index of their own, by `git commit -- <path>` or, for `log`, by an index file it makes, which a fixing hook
@@ -239,9 +241,8 @@ The tests:
   it: a line that a code span longer than the width makes too long is one neither the kit nor `fmt` can break, and
   `npx agentrite wrap` left it alone. rumdl 0.4.4 reports such a line without it and passes it with it, and with
   `stern = true` passes a line that is one word longer than the width
-- **A word longer than 120 is a limitation.** With `stern = true`, `check` reports a line that holds a word longer
-  than the width, as a long URL, which `fmt` cannot break and `npx agentrite wrap` left alone. Such a link is written
-  as a link reference definition, which rumdl does not report
+- **A word longer than 120 needs nothing.** `fmt` puts such a word, as a long URL, on a line of its own, which `check`
+  with `stern = true` passes, as `npx agentrite wrap` left such a line alone
 - **Agents in the sandbox run rumdl by the standards.** `process.md` no longer tells them to run a command, and the
   sandbox runs no hook of the repository, so the rule in `standards.project.md` names the command. Without it, the units
   built in the sandbox would commit Markdown over 120, found only by the review as a broken rule

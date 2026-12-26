@@ -34,5 +34,12 @@ supersedes: 0205-wrap-only-the-paths-a-project-lists
   `896ee2c3` as a delta from `b8bcc8ff`. Findings: `F2`, `F9`, `F10`, `F11`, `F12`. Saved in
   `.reviews/0212-the-kit-wraps-only-what-it-writes/spec-review-2026-12-26T223212Z-openai-gpt-6.3-astra.md`. Could not
   verify the historical claim that no such unbreakable entry has ever been written.
+- 2026-12-26T22:35:21Z [Claude Code, anthropic/claude-opus-5-5] as the specifier, on the human's request, settled the
+  delta spec review's findings by fixing all five: F2, R2 keeps today's lines only where they meet R13, and R13 breaks
+  at a run of spaces as at one; F9, C38 lets a run of spaces become one space and no more, so no space is added to a
+  phrase a reader matches; F10, the limitation on entries the kit cannot break goes, since rumdl 0.4.4 at R20 passes a
+  word, a code span, a link title and an HTML tag longer than the width alone on a line, each checked; F11, a word
+  longer than 120 needs nothing, since `fmt` puts it on a line of its own, which `check` passes; F12, the decision on
+  Prettier says rumdl changes line breaks and runs of spaces. The spec is 4,330 words. The status stays `draft`
 
 ## Amendments
