@@ -72,5 +72,26 @@ timestamp: 2026-12-15T20:03:55Z
   `.reviews/0183-lint-the-shell-scripts-with-shellcheck/merged-2026-12-26T224132Z-anthropic-claude-sonnet-5-6.md`, of
   the source reviews `review-2026-12-26T223901Z-openai-gpt-6.3-astra.md` and
   `review-2026-12-26T224041Z-openai-gpt-6.2-sol.md`. None was left out
+- 2026-12-26T22:45:16Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, accepted `S1`, `S2`, `C1`, `C2`,
+  `C3` and `C4` of the merged review of `9382e248` by the definition of the orchestrator, which accepts from round 2 the
+  findings the implementer agrees with, and fixed them: `S1`, `S2` and `C4` in `d88ac23e`, `C1` in `8b47f812`, `C2` in
+  `72df5bec` and `C3` in `f3d27f39`
+- 2026-12-26T22:45:16Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, regression run of `S1`, `S2` and
+  `C4`: at `ec4c38d2`, without the fix, `tests/shell-scripts.test.mjs` failed in 3 tests with ShellCheck 0.8.0
+- 2026-12-26T22:45:16Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, regression run of `C1`: none, the
+  finding is on the names of variables, which change nothing a test can observe
+- 2026-12-26T22:45:16Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, regression run of `C2`: none, the
+  finding is on the length of a comment line, which no test of the suite reads
+- 2026-12-26T22:45:17Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, regression run of `C3`: none, the
+  finding is on a repeated listing, and sharing it changes no behavior
+- 2026-12-26T22:45:17Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, corrected `plan.md`: for `C1` the
+  unused values keep a full name under a `SC2034` directive, where the plan had `_`; added the test of `S1`, `S2` and
+  `C4` and `tests/tracked-files.mjs`. The loop of the egress proxy needs no directive: ShellCheck 0.8.0 and 0.12.0
+  report `attempt` only at the loop of `reachable`
+- 2026-12-26T22:45:17Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, on `f3d27f39` with ShellCheck
+  0.8.0, `npm test` passed: 3573 tests passed, 42 were skipped and none failed. Without ShellCheck on the `PATH`, the 4
+  tests of `tests/shell-scripts.test.mjs` that start it failed, and no other. ShellCheck 0.12.0, as WebAssembly,
+  reported nothing on `container/entrypoint.sh`, `container/sandbox.sh` and the `reference-transaction` hook at
+  `8b47f812`. The ShellCheck of Debian was not run
 
 ## Amendments

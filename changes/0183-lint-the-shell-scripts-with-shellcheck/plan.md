@@ -23,6 +23,10 @@ format `gcc` prints the file, the line, the text and the code of a finding on on
 A start that fails with `ENOENT` is ShellCheck not on the `PATH`, and the message says so and names "The kit's own
 tests" of `CONTRIBUTING.md`.
 
+A file without an extension is also one of `sh` or `bash` when `env` is given an option before the shell, as `-S`, and
+`assertShellCheckPasses` leaves `SHELLCHECK_OPTS` out of what ShellCheck gets. `tests/tracked-files.mjs` lists the
+tracked files that are in the working tree, for `trackedShellScripts` and `tests/repository-own-files.test.mjs`.
+
 ### The findings (R5)
 
 The sandbox has no ShellCheck yet, so the findings were counted from outside the repository with 0.8.0, of the npm
@@ -35,17 +39,17 @@ the image's hooks" is about.
 | Script                                  | Finding                                   | Fix                                                                                         |
 |-----------------------------------------|-------------------------------------------|---------------------------------------------------------------------------------------------|
 | `container/entrypoint.sh`               | SC2015, the two checks of the uids        | Braces around the two tests, `{ [ … ] && [ … ]; } \|\| die`                                 |
-| `container/entrypoint.sh`               | SC2034, `keyword` of the resolvers' loop  | `read -r _ ns rest`                                                                         |
+| `container/entrypoint.sh`               | SC2034, `keyword` of the resolvers' loop  | A directive: the keyword is read to get to the address                                      |
 | `container/entrypoint.sh`               | SC2016, `probe_model_server`              | A directive: the inner bash expands its own arguments                                       |
-| `container/entrypoint.sh`               | SC2034, `attempt`                         | `for _ in` in both loops that count with it, and no `local attempt` in `reachable`          |
+| `container/entrypoint.sh`               | SC2034, `attempt`                         | A directive on the loop of `reachable`, where it is reported: the loop counts its tries     |
 | `container/sandbox.sh`                  | SC2034, `bell`                            | No variable `bell`: nothing reads it. The arm `bell) ;;` stays, for a line that is printed  |
 | `container/sandbox.sh`                  | SC2251, `needs_build`                     | An `if` on `version_fits` that returns 1, and `return 0` after it                           |
 | `container/sandbox.sh`                  | SC2016, the `node -e` of `merged`         | A directive: the text is JavaScript                                                         |
-| `container/sandbox.sh`                  | SC2034, `outcome`                         | `read -r _`                                                                                 |
+| `container/sandbox.sh`                  | SC2034, `outcome`                         | A directive: the line is read to get to the next                                            |
 | `container/sandbox.sh`                  | SC2178 and SC2128, `refusal`              | The text of a refused version is named `version_refusal`, as `refusal` is an array above it |
 | `container/sandbox.sh`                  | SC2015, the loop over the recorded words  | Braces around the two tests before `\|\| continue`                                          |
 | `container/unit-clone.sh`               | SC2148                                    | `# shellcheck shell=bash` before any code: the file is sourced and has no `#!` line         |
-| `container/hooks/reference-transaction` | SC2034, `old`                             | `read -r _ new ref`                                                                         |
+| `container/hooks/reference-transaction` | SC2034, `old`                             | A directive: the old value is read to get to the new one                                    |
 | `templates/project/sandbox.sh`          | Parse errors and SC1083, the placeholders | "The shim's template" below                                                                 |
 
 ### The shim's template (R5)
@@ -82,6 +86,8 @@ the spec's limitation says.
 ## Files
 
 - `tests/shell-scripts.mjs`, `tests/shell-scripts.test.mjs`: new, the lint and its tests
+- `tests/tracked-files.mjs`: new, the listing of the tracked files, which `tests/repository-own-files.test.mjs` takes
+  too
 - `tests/agentrite-init.test.mjs`: the two shims written out in full, and the values of the template
 - `tests/agentrite-refresh.test.mjs`: the skip of the image's hooks, and the values of the template
 - `tests/settings-update.test.mjs`: the values of the template
@@ -106,6 +112,8 @@ Tests:
 - [x] There, test `assertShellCheckPasses` with a `PATH` that names an empty directory: it fails, and the message says
   that ShellCheck is not installed and names `CONTRIBUTING.md` and its section. This test needs no ShellCheck (R3)
 - [x] There, run `assertShellCheckPasses` on `trackedShellScripts` of this repository (R1, R5)
+- [x] In `tests/shell-scripts.test.mjs`, test that a file whose `env` takes `-S` before the shell and a file named `.sh`
+  without a `#!` line are in, and that `SHELLCHECK_OPTS` silences no finding (R1, R2)
 - [x] Write `tests/shell-scripts.mjs` as "The test" says (R1, R2, R3)
 - [x] In `tests/agentrite-init.test.mjs`, compare the shim that `init claude` and `init --sandbox-only claude` write
   with its text written out in full. Both pass before the template changes (R5)
