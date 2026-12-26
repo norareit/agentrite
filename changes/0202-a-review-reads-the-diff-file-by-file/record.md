@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: draft
+status: approved
 timestamp: 2026-12-20T00:37:23Z
 ---
 
@@ -69,5 +69,6 @@ timestamp: 2026-12-20T00:37:23Z
   spec review at `00e57deea858`, which returned one minor finding and no serious one. `F13`: the decision on R1 says
   that `git diff --name-status` gives each changed file on a line of its own, and a renamed file with both its paths on
   its line
+- 2026-12-26T22:51:16Z [human] approved the spec. The status is `approved`
 
 ## Amendments
