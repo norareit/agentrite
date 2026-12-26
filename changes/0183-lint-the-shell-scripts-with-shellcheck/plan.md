@@ -23,8 +23,9 @@ format `gcc` prints the file, the line, the text and the code of a finding on on
 A start that fails with `ENOENT` is ShellCheck not on the `PATH`, and the message says so and names "The kit's own
 tests" of `CONTRIBUTING.md`.
 
-A file without an extension is also one of `sh` or `bash` when `env` is given an option before the shell, as `-S`, and
-`assertShellCheckPasses` leaves `SHELLCHECK_OPTS` out of what ShellCheck gets. `tests/tracked-files.mjs` lists the
+A file without an extension is also one of `sh` or `bash` when `env` is given options, their operands or
+assignments before the shell, as in `-S -u NAME LC_ALL=C bash`, and `assertShellCheckPasses` leaves `SHELLCHECK_OPTS`
+out of what ShellCheck gets. `tests/tracked-files.mjs` lists the
 tracked files that are in the working tree, for `trackedShellScripts` and `tests/repository-own-files.test.mjs`.
 
 ### The findings (R5)
@@ -112,8 +113,9 @@ Tests:
 - [x] There, test `assertShellCheckPasses` with a `PATH` that names an empty directory: it fails, and the message says
   that ShellCheck is not installed and names `CONTRIBUTING.md` and its section. This test needs no ShellCheck (R3)
 - [x] There, run `assertShellCheckPasses` on `trackedShellScripts` of this repository (R1, R5)
-- [x] In `tests/shell-scripts.test.mjs`, test that a file whose `env` takes `-S` before the shell and a file named `.sh`
-  without a `#!` line are in, and that `SHELLCHECK_OPTS` silences no finding (R1, R2)
+- [x] In `tests/shell-scripts.test.mjs`, test that a file whose `env` takes `-S`, an option with its operand or an
+  assignment before the shell and a file named `.sh` without a `#!` line are in, and that `SHELLCHECK_OPTS` silences no
+  finding (R1, R2)
 - [x] Write `tests/shell-scripts.mjs` as "The test" says (R1, R2, R3)
 - [x] In `tests/agentrite-init.test.mjs`, compare the shim that `init claude` and `init --sandbox-only claude` write
   with its text written out in full. Both pass before the template changes (R5)
