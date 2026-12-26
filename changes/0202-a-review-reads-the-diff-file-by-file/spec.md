@@ -179,8 +179,9 @@ cut diff was observed.
 - R10 counts the files outside `changes/`, while the rule of R1 to R3 is on every changed file. The unit's documents are
   read whole with the tool that reads a file whatever becomes of their diff, so a cut of their diff loses nothing the
   measure is for
-- R1 names `git diff --name-status`, which gives each path whole on a line of its own, and a renamed file with both
-  its paths. A list that the harness cuts is an output of R2 like any other. Rejected:
+- R1 names `git diff --name-status`, which gives each changed file on a line of its own with its path whole, and a
+  renamed file with both its paths on its line. A list that the harness cuts is an output of R2 like any other.
+  Rejected:
     * `git diff --stat`, which shortens a long path. A shortened path given back to git matches no file and gives an
       empty diff, which reads as a diff read whole
     * `git diff --name-only`, which gives a renamed file by its new path alone, so that nothing shows the reviewer that

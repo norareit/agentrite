@@ -65,5 +65,9 @@ timestamp: 2026-12-20T00:37:23Z
 - 2026-12-26T22:50:06Z [OpenCode, openai/gpt-6.3-astra] as the spec-reviewer, reviewed `spec.md` and `record.md` at
   `00e57deea858` as a delta from `19d533720463`. Returned `F13`. The findings are in
   `.reviews/0202-a-review-reads-the-diff-file-by-file/spec-review-2026-12-26T224950Z-openai-gpt-6.3-astra.md`.
+- 2026-12-26T22:50:56Z [Claude Code, anthropic/claude-fable-5-2] as the specifier, revised `spec.md` after the delta
+  spec review at `00e57deea858`, which returned one minor finding and no serious one. `F13`: the decision on R1 says
+  that `git diff --name-status` gives each changed file on a line of its own, and a renamed file with both its paths on
+  its line
 
 ## Amendments
