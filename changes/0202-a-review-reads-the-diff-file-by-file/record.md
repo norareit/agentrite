@@ -25,5 +25,10 @@ timestamp: 2026-12-20T00:37:23Z
   decisions on the other items of "Beyond the request": BTR3, the note on Antigravity CLI in `HARNESSES.md`, is taken as
   R13, and BTR2, BTR4 and BTR5 are left out. BTR2 is left out so that the reviewer's role file does not grow for it. The
   spec is 3017 words
+- 2026-12-26T22:37:51Z [OpenCode, openai/gpt-6.3-astra] as the spec-reviewer, reviewed `spec.md` and `record.md` in full
+  at `877c0daf7c1c`. Returned `F1`, `F2`, `F3`, `F4`, `F5`, `F6`, `F7`, `F8` and `F9`. The findings are in
+  `.reviews/0202-a-review-reads-the-diff-file-by-file/spec-review-2026-12-26T223658Z-openai-gpt-6.3-astra.md`. Could not
+  check the original Antigravity CLI transcripts or tool limits independently, or the original request beyond the
+  record.
 
 ## Amendments
