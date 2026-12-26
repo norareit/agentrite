@@ -15,5 +15,9 @@ timestamp: 2026-12-15T20:03:55Z
 - 2026-12-26T22:13:47Z [Claude Code, anthropic/claude-fable-5-2] as the specifier, revised `spec.md` on the human's
   decision that the test fails when ShellCheck is not installed, where it was skipped: R3, R6 and the decision on a
   host without ShellCheck. The status stays `draft`
+- 2026-12-26T22:16:25Z [OpenCode, openai/gpt-6.3-astra] as the spec-reviewer, fully reviewed `spec.md` and `record.md`
+  at `7cf0d60a83592691d2ed9887c840cfe7dfa79a15`. The findings are F1, F2, F3 and F4 in
+  `.reviews/0183-lint-the-shell-scripts-with-shellcheck/spec-review-2026-12-26T221608Z-openai-gpt-6.3-astra.md`. Could
+  not run the initial lint because neither the host nor the sandbox image has ShellCheck.
 
 ## Amendments
