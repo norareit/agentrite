@@ -18,14 +18,26 @@ const SHELLCHECK_ARGUMENTS = [
   '--',
 ];
 
-// The program of a `#!` line, or the one `env` is given there: its first argument that is no option, also when `-S`
-// splits it off the rest of the line.
+// The options of `env` whose operand is the word after them.
+const ENV_OPTIONS_WITH_OPERAND = ['-a', '--argv0', '-C', '--chdir', '-u', '--unset'];
+
+// The command `env` runs: its first word that is no option, operand of one or assignment, also when `-S` splits it off
+// the rest of the line.
+function commandOfEnv(words) {
+  const split = words.map((word) => word.replace(/^(-S|--split-string=)/, '')).filter((word) => word !== '');
+  for (let index = 0; index < split.length; index += 1) {
+    const word = split[index];
+    if (ENV_OPTIONS_WITH_OPERAND.includes(word)) index += 1;
+    else if (!word.startsWith('-') && !word.includes('=')) return word;
+  }
+  return '';
+}
+
+// The program of a `#!` line, or the one `env` is given there.
 function interpreterOf(firstLine) {
   if (!firstLine.startsWith('#!')) return '';
   const [program = '', ...words] = firstLine.slice(2).trim().split(/\s+/);
-  if (basename(program) !== 'env') return basename(program);
-  const argument = words.map((word) => word.replace(/^-S/, '')).find((word) => word !== '' && !word.startsWith('-'));
-  return basename(argument ?? '');
+  return basename(basename(program) === 'env' ? commandOfEnv(words) : program);
 }
 
 function isShellScript(path) {
