@@ -21,5 +21,9 @@ timestamp: 2026-12-20T00:37:23Z
   decision to take BTR1: the security reviewer's role file gets the same sentences, word for word, for the diff of a
   unit review, as R12. Narrowed R6 to allow that file, and recorded as a limitation that the evaluation stays on the
   reviewer's file alone, which the human also decided. The spec grew from 2613 to 2957 words
+- 2026-12-26T22:34:24Z [Claude Code, anthropic/claude-fable-5-2] as the specifier, revised `spec.md` on the human's
+  decisions on the other items of "Beyond the request": BTR3, the note on Antigravity CLI in `HARNESSES.md`, is taken as
+  R13, and BTR2, BTR4 and BTR5 are left out. BTR2 is left out so that the reviewer's role file does not grow for it. The
+  spec is 3017 words
 
 ## Amendments

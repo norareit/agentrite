@@ -79,6 +79,9 @@ cut diff was observed.
 - R12: `extra-roles/security-reviewer.md` holds the sentences that R1 to R3 add to `roles/reviewer.md`, word for word
   and once, placed so that they are on the diff of a unit review and not on an audit. They are added sentences: the unit
   rewords and removes no sentence that the file holds, and the file gains at most 90 words (was BTR1)
+- R13: `HARNESSES.md` says, under "What is particular to it" of Antigravity CLI, that its command tool keeps about
+  10,000 characters of a command's output and replaces the rest by a notice that names a file with the whole output, and
+  that this was seen in December 2026 (was BTR3)
 
 ## Decisions
 
@@ -162,8 +165,11 @@ cut diff was observed.
 - Nine trials of a configuration are few. A difference of one trial in the second measure is read as no difference
 - The evaluation is on one harness and one model. That the rule does no harm on a harness that cuts nothing is
   reasoned from its cost in commands and is not tested. A test of it is BTR5
-- No reference document changes. `README.md` describes the reviewer by its input and output, which stay the same.
-  `HARNESSES.md` holds nothing on the cap today, and a note of it is BTR3
+- Of the reference documents only `HARNESSES.md` changes, by R13. `README.md` describes the reviewer by its input and
+  output, which stay the same. The note of R13 gives the month it was seen in, since the cap is that of the release of
+  Antigravity CLI the series ran on and a later one may differ. It is taken because a reference document is read when
+  it is needed and not at every session, and without it the next person who doubts a review of that harness finds the
+  cap in the transcripts again
 
 ## Non-goals
 
@@ -184,9 +190,7 @@ cut diff was observed.
    were not read whole. It costs about 15 words. Without it the statement of R3 is sure to be only in the response and
    in the review's file, which is ignored and stays on the machine it was written on, and the committed record shows
    the cut only where the reviewer takes it as something it could not verify
-3. A note in "What is particular to it" of Antigravity CLI in `HARNESSES.md`, that its command tool cuts long output
-   and names a file with the whole. It costs a few lines of a reference document. Without it the next person who
-   doubts a review of that harness finds the cap in the transcripts again
+3. BTR3: taken, now R13
 4. The same rule in `roles/spec-reviewer.md` for the diff of a delta spec review. A long spec's diff can pass the cap
    seen here. It costs about 40 words. Without it a delta spec review on a harness that cuts may miss a changed part of
    the documents, though the spec reviewer reads the documents themselves whole. Not observed
