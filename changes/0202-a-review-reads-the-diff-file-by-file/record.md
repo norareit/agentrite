@@ -130,5 +130,9 @@ timestamp: 2026-12-20T00:37:23Z
   in the plan and this unit's documents. `npx agentrite wrap` was not run before the commit that began the work, whose
   one Markdown change is the log command's entry and the status; the later runs on `record.md` changed nothing. The unit
   stays `in-progress` for its review
+- 2026-12-27T21:21:28Z [OpenCode, openai/gpt-6.2-sol] as the reviewer, reviewed the unit at `56093172e369` for merging
+  as a full review. Returned `P1`. The findings are in
+  `.reviews/0202-a-review-reads-the-diff-file-by-file/review-2026-12-27T212127Z-openai-gpt-6.2-sol.md`. Could not verify
+  the figures or the evaluated passage in `agentrite-evals` independently.
 
 ## Amendments
