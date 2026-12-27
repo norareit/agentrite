@@ -78,5 +78,13 @@ timestamp: 2026-12-20T00:37:23Z
   the text evaluated be the one the role files hold. Planned the line numbers of `CONTRACTS.md` that the added text
   moves as following from it, though the spec names `HARNESSES.md` as the only reference document that changes. The
   suite passed on the tree of `3793aa7a`, with 42 tests skipped
+- 2026-12-27T12:56:25Z [Claude Code, anthropic/claude-fable-5-2] as the specifier, gave the text of R1 to R3 for the
+  implementer, as the planner's step asked, word for word as the candidate text of the evaluation stands at commit
+  `29f12cb` of `agentrite-evals`, in 89 words. The text, between the two marks: >>> Read the diff file by file: take the
+  changed files from `git diff --name-status`, and read each file's diff with a command of its own. A harness may cut a
+  command's output, so look in each output for a mark that it was cut. Read a diff that was cut in parts, or write it to
+  a file outside the working tree and read that file. Say in the review that you read the diff of every changed file
+  whole, or name every file whose diff you did not. <<< The result of the evaluation is not logged yet: no trial has
+  been run
 
 ## Amendments
