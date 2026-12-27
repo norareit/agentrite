@@ -86,5 +86,24 @@ timestamp: 2026-12-20T00:37:23Z
   a file outside the working tree and read that file. Say in the review that you read the diff of every changed file
   whole, or name every file whose diff you did not. <<< The result of the evaluation is not logged yet: no trial has
   been run
+- 2026-12-27T18:22:16Z [Claude Code, anthropic/claude-fable-5-2] as the specifier, ran the role evaluation
+  `reviewer-diff-cut` of `agentrite-evals` on 2026-12-27, for R8 to R11. The write-up with the results is
+  `experiments/reviewer-diff-cut/README.md` at commit `807bc1b` there. The candidate is the reviewer role of kit 9.7.0
+  with the text of R1 to R3 as this record holds it, word for word, at commit `29f12cb` there. The 18 trials are valid,
+  three for each case and configuration. One further trial ended when the harness's quota was used up, was invalid and
+  was run again. The cases are named by their place in the write-up's table of cases, and each has 9 changed files
+  outside `changes/`. The first measure, the files whose diff reached the model whole in each of the three trials:
+  without the text 9, 1 and 0 of 9 in the first case, 0, 0 and 0 in the second and 0, 0 and 0 in the third, and with the
+  text 9, 9 and 9 of 9 in each of the three cases. The second measure, the keyed findings reported in each of the three
+  trials: without the text 0, 0 and 0 of 2 in the first case, 0, 0 and 0 of 1 in the second and 0, 0 and 0 of 2 in the
+  third, and with the text the same. For R10: without the text a diff was cut in every trial of each case. With the
+  text, in all nine trials, no changed file had a diff that was cut and never read whole, and every review says that the
+  diff of every changed file was read whole. With the text the share of the diff read whole is larger in each case: 27
+  of 27 files against 10 of 27 in the first, and against 0 of 27 in the second and the third. For R11: the reviews with
+  the text report as many of the keyed findings as those without it, none in either. Neither configuration reports a
+  finding graded not real: the reviews without the text report 10 other findings and those with it 8, all graded real.
+  So an effect of the text on the findings is not shown, and by the decision on that outcome the unit may be set to
+  `implemented` on R10. One review without the text reports a real blocking problem that the key does not hold for its
+  case, and no review with the text reports it. It is one trial of three
 
 ## Amendments
