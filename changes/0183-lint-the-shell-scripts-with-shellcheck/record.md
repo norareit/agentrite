@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: in-progress
+status: implemented
 timestamp: 2026-12-15T20:03:55Z
 ---
 
@@ -197,5 +197,6 @@ timestamp: 2026-12-15T20:03:55Z
 - 2026-12-27T00:44:09Z [human] ran `./sandbox.sh --in-place npm test` from a checkout of the unit's branch, which built
   `sandbox/Dockerfile` and ran the suite with the ShellCheck of Debian: 3572 tests passed, 42 were skipped and none
   failed
+- 2026-12-27T00:44:57Z [human] set the unit to implemented, on the review at `e7c3c4e4`. The status is `implemented`
 
 ## Amendments
