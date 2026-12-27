@@ -27,6 +27,7 @@ import {
   responseOf,
 } from './orchestrate-project.mjs';
 import { markdownLinks } from './document-links.mjs';
+import { sections } from './markdown.mjs';
 import { temporaryDirectory } from './temporary-directory.mjs';
 import { trackedFiles } from './tracked-files.mjs';
 
@@ -279,3 +280,20 @@ test(
     assert.deepEqual(pathsUnder(copy).sort(), [...files, reviewsIgnore].sort());
   },
 );
+
+test('both roles that review a diff hold the same passage on reading it file by file', () => {
+  const normalised = (text) => text.replace(/\s+/g, ' ').trim();
+  const occurrences = (text, passage) => normalised(text).split(passage).length - 1;
+  const reviewer = readFileSync(join(root, 'roles/reviewer.md'), 'utf-8');
+  const securityReviewer = readFileSync(join(root, 'extra-roles/security-reviewer.md'), 'utf-8');
+
+  const whatYouRead = sections(reviewer).sections.find(({ title }) => title === 'What you read').text;
+  const passages = whatYouRead.split('\n\n').filter((paragraph) => paragraph.includes('git diff --name-status'));
+  assert.equal(passages.length, 1, 'one paragraph of "What you read" names git diff --name-status');
+  const passage = normalised(passages[0]);
+
+  assert.equal(occurrences(reviewer, passage), 1);
+  assert.equal(occurrences(securityReviewer, passage), 1);
+  const unitReview = securityReviewer.split('* **A unit review**')[1].split('* **An audit**')[0];
+  assert.equal(occurrences(unitReview, passage), 1, 'the passage is in the bullet of a unit review');
+});
