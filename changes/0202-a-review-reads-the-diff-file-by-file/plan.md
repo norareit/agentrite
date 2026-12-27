@@ -56,7 +56,7 @@ These points of the tree shape the work:
 - [x] In `HARNESSES.md`, under "What is particular to it" of "Antigravity CLI", add a bullet before the one on a
   headless run without a login: `Its command tool keeps about 10,000 characters of a command's output and replaces the
   rest by a notice that names a file with the whole output, as seen in December 2026` (R13)
-- [ ] Compare the passage in both role files with the one in the entry of `2026-12-27T12:56:25Z`, with whitespace
+- [x] Compare the passage in both role files with the one in the entry of `2026-12-27T12:56:25Z`, with whitespace
   normalised, and log that the text evaluated is the text both files hold, so that the entry of `2026-12-27T18:22:16Z`
   stands for it. Where they differ, correct the role files and not the entry (R8, R9, R10, R11)
 

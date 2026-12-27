@@ -119,5 +119,10 @@ timestamp: 2026-12-20T00:37:23Z
 - 2026-12-27T21:17:59Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, noticed that the citation
   `roles/reviewer.md` 95 to 99 of `CONTRACTS.md`, moved to 100 to 104, pointed at the paragraph on reopening a decision
   before this unit, and not at the labelling of requirements its entry is on. Left as it is, being outside this unit
+- 2026-12-27T21:18:04Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, compared the passage in both role
+  files with the one between the marks in the entry of `2026-12-27T12:56:25Z`, with whitespace normalised: it stands
+  once in each, in 89 words, so the text evaluated is the text both files hold, and the entry of `2026-12-27T18:22:16Z`
+  stands for it. The figures of that entry and the text at `agentrite-evals` itself were not checked, since the sandbox
+  does not hold that project
 
 ## Amendments
