@@ -70,5 +70,13 @@ timestamp: 2026-12-20T00:37:23Z
   that `git diff --name-status` gives each changed file on a line of its own, and a renamed file with both its paths on
   its line
 - 2026-12-26T22:51:16Z [human] approved the spec. The status is `approved`
+- 2026-12-27T00:48:06Z [Claude Code, anthropic/claude-opus-5-6] as the planner, wrote `plan.md` and found the spec to
+  fit the tree. Two things are not in this repository, and the work after the plan cannot do without them, so the step
+  stopped for the human: the text of R1 to R3, which stands as the candidate text at commit `29f12cb` of
+  `agentrite-evals` and is to be logged here word for word, and the entry of R8 with the result of the evaluation,
+  without which every review of the unit has a blocking finding. Planned no text in place of the candidate, since R9 has
+  the text evaluated be the one the role files hold. Planned the line numbers of `CONTRACTS.md` that the added text
+  moves as following from it, though the spec names `HARNESSES.md` as the only reference document that changes. The
+  suite passed on the tree of `3793aa7a`, with 42 tests skipped
 
 ## Amendments
