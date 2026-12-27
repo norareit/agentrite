@@ -62,13 +62,13 @@ These points of the tree shape the work:
 
 ## Verification
 
-- [ ] `npx agentrite wrap` was run on the Markdown files of each commit before it
-- [ ] `git diff --numstat` against the merge base shows no removed line in `roles/reviewer.md` and
+- [x] `npx agentrite wrap` was run on the Markdown files of each commit before it
+- [x] `git diff --numstat` against the merge base shows no removed line in `roles/reviewer.md` and
   `extra-roles/security-reviewer.md`, and `wc -w` of each file grew by at most 90 (R5, R12)
-- [ ] `git diff --name-only` against the merge base lists only the files of "Files" and this unit's documents, so that
+- [x] `git diff --name-only` against the merge base lists only the files of "Files" and this unit's documents, so that
   no other instruction file, template or script changed (R6, R7)
-- [ ] `npm test` passes on the final tree
-- [ ] `npm run check-changes` passes once the work is committed
+- [x] `npm test` passes on the final tree
+- [x] `npm run check-changes` passes once the work is committed
 
 ## Commit Points
 

@@ -124,5 +124,11 @@ timestamp: 2026-12-20T00:37:23Z
   once in each, in 89 words, so the text evaluated is the text both files hold, and the entry of `2026-12-27T18:22:16Z`
   stands for it. The figures of that entry and the text at `agentrite-evals` itself were not checked, since the sandbox
   does not hold that project
+- 2026-12-27T21:18:57Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, finished the plan. On the tree of
+  `9366d152` `npm test` passes, 3573 tests with 42 skipped, and `npm run check-changes` passes. Against the merge base
+  `3793aa7a` no line of either role file is removed, each grew by 89 words, and the changed files are those of "Files"
+  in the plan and this unit's documents. `npx agentrite wrap` was not run before the commit that began the work, whose
+  one Markdown change is the log command's entry and the status; the later runs on `record.md` changed nothing. The unit
+  stays `in-progress` for its review
 
 ## Amendments
