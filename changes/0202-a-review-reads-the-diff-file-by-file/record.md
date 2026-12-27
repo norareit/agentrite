@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: approved
+status: in-progress
 timestamp: 2026-12-20T00:37:23Z
 ---
 
@@ -110,5 +110,7 @@ timestamp: 2026-12-20T00:37:23Z
   as it stands, and the entry of the evaluation holds what R8 to R11 ask. The tasks that waited for the two are gone,
   and one that compares the text in both role files with the text evaluated took their place. The figures, and that the
   text evaluated is the one logged here, could not be checked in the sandbox, which does not hold `agentrite-evals`
+- 2026-12-27T21:17:26Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, began the work. The status is
+  `in-progress`
 
 ## Amendments
