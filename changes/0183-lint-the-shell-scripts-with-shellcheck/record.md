@@ -194,5 +194,8 @@ timestamp: 2026-12-15T20:03:55Z
   `.reviews/0183-lint-the-shell-scripts-with-shellcheck/merged-2026-12-26T235247Z-anthropic-claude-sonnet-5-6.md`, of
   the source reviews `review-2026-12-26T235209Z-openai-gpt-6.3-astra.md` and
   `review-2026-12-26T235219Z-openai-gpt-6.2-sol.md`. None was left out
+- 2026-12-27T00:44:09Z [human] ran `./sandbox.sh --in-place npm test` from a checkout of the unit's branch, which built
+  `sandbox/Dockerfile` and ran the suite with the ShellCheck of Debian: 3572 tests passed, 42 were skipped and none
+  failed
 
 ## Amendments
