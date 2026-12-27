@@ -138,5 +138,10 @@ timestamp: 2026-12-20T00:37:23Z
   in a full review. Returned `P1` and `C1`. The findings are in
   `.reviews/0202-a-review-reads-the-diff-file-by-file/review-2026-12-27T212104Z-openai-gpt-6.3-astra.md`. Could not
   independently verify the evaluation figures, R9, the original harness transcripts or the history of wrap commands.
+- 2026-12-27T21:21:58Z [Claude Code, anthropic/claude-sonnet-5-6] as the review-merger, merged the reviews of the unit
+  at `56093172e369` into one. Returned `P1` and `C1`. Blocking findings: `P1`, `C1`. The merged review is
+  `.reviews/0202-a-review-reads-the-diff-file-by-file/merged-2026-12-27T212158Z-anthropic-claude-sonnet-5-6.md`, of the
+  source reviews `review-2026-12-27T212127Z-openai-gpt-6.2-sol.md` and
+  `review-2026-12-27T212104Z-openai-gpt-6.3-astra.md`. None was left out.
 
 ## Amendments
