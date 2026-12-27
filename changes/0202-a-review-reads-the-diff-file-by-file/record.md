@@ -151,5 +151,8 @@ timestamp: 2026-12-20T00:37:23Z
   `5c4cf2c1` holds it, changes nothing
 - 2026-12-27T21:22:49Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, regression run of `C1`: none,
   since the fix adds a comment to a test, which no test can see
+- 2026-12-27T21:23:37Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, after the fix of `P1` and `C1`, on
+  the tree of `8f1ec7d2` `npm test` passes, 3573 tests with 42 skipped, and `npm run check-changes` passes. The unit
+  stays `in-progress`
 
 ## Amendments
