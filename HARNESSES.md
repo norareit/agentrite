@@ -371,6 +371,8 @@ See [`agentrite run`](COMMANDS.md#agentrite-run) of `COMMANDS.md`.
 * Google's terms allow a headless run of `agy`, also as a subagent of another harness, and forbid using its
   credentials in other software and sharing a subscription between people
 * Telemetry is turned off in the account, with `/config` in an interactive `agy`. The kit does not turn it off
+* Its command tool keeps about 10,000 characters of a command's output and replaces the rest by a notice that names a
+  file with the whole output, as seen in December 2026
 * For a headless run without a login, see "When something goes wrong" of
   [`SANDBOX.md`](SANDBOX.md#when-something-goes-wrong)
 * The role wrappers list tools by the names of `agy`'s documentation. A release that does not know a name may make a

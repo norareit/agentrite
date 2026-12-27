@@ -53,7 +53,7 @@ These points of the tree shape the work:
 - [x] In `CONTRACTS.md`, move every line number under "Stated at" of `roles/reviewer.md` and of
   `extra-roles/security-reviewer.md` that stands below the passage by the lines it added, and check each against the
   text it cites. Log in one line of `record.md` that this follows from the added lines (R1, R12)
-- [ ] In `HARNESSES.md`, under "What is particular to it" of "Antigravity CLI", add a bullet before the one on a
+- [x] In `HARNESSES.md`, under "What is particular to it" of "Antigravity CLI", add a bullet before the one on a
   headless run without a login: `Its command tool keeps about 10,000 characters of a command's output and replaces the
   rest by a notice that names a file with the whole output, as seen in December 2026` (R13)
 - [ ] Compare the passage in both role files with the one in the entry of `2026-12-27T12:56:25Z`, with whitespace
@@ -74,4 +74,4 @@ These points of the tree shape the work:
 
 - [x] The test of the passage, which fails there and alone may fail
 - [x] The passage in both role files, with the line numbers of `CONTRACTS.md`
-- [ ] The bullet of `HARNESSES.md`
+- [x] The bullet of `HARNESSES.md`
