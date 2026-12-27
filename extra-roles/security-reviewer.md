@@ -30,6 +30,11 @@ You work in one of two modes, by what you are given:
   against the default branch, `git diff origin/<default branch>...HEAD`, where the default branch is the one
   `defaultBranch` of `agentrite.json` names, at the commit of the branch you review. The clone of a unit run has the
   host's default branch as `origin/<default branch>` and no local branch of that name
+
+  Read the diff file by file: take the changed files from `git diff --name-status`, and read each file's diff with a
+  command of its own. A harness may cut a command's output, so look in each output for a mark that it was cut. Read a
+  diff that was cut in parts, or write it to a file outside the working tree and read that file. Say in the review that
+  you read the diff of every changed file whole, or name every file whose diff you did not.
 * **An audit**, given no unit. You review the tree of the default branch, as a whole, at the commit you audit,
   unless the human limits the audit to certain files or areas, and then you review those. Code outside them that
   they call, or that calls them, you may read to judge a finding within them, and your findings are of them alone

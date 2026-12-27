@@ -112,5 +112,12 @@ timestamp: 2026-12-20T00:37:23Z
   text evaluated is the one logged here, could not be checked in the sandbox, which does not hold `agentrite-evals`
 - 2026-12-27T21:17:26Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, began the work. The status is
   `in-progress`
+- 2026-12-27T21:17:48Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, moved the line numbers under
+  "Stated at" of `CONTRACTS.md` for both role files by the 5 lines the passage adds to each, which follows from the
+  added lines and changes no form. Compared the cited text before and after for each range of the two files and found it
+  the same
+- 2026-12-27T21:17:59Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, noticed that the citation
+  `roles/reviewer.md` 95 to 99 of `CONTRACTS.md`, moved to 100 to 104, pointed at the paragraph on reopening a decision
+  before this unit, and not at the labelling of requirements its entry is on. Left as it is, being outside this unit
 
 ## Amendments

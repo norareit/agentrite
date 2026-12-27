@@ -42,15 +42,15 @@ These points of the tree shape the work:
 
 ## Tasks
 
-- [ ] In `tests/repository-own-files.test.mjs`, add a test that takes the one paragraph of "What you read" of
+- [x] In `tests/repository-own-files.test.mjs`, add a test that takes the one paragraph of "What you read" of
   `roles/reviewer.md` that holds `git diff --name-status`, and asserts, with whitespace normalised, that the paragraph
   stands once in that file, that it stands once in `extra-roles/security-reviewer.md`, and that there it stands between
   `* **A unit review**` and `* **An audit**`. Read the sections with `sections` of `tests/markdown.mjs`. See it fail
   because no paragraph is found (R4, R12)
-- [ ] Add the passage to `roles/reviewer.md` at the place "Approach" gives, changing no other line (R1, R2, R3, R4, R5)
-- [ ] Add the same passage to `extra-roles/security-reviewer.md` at the place "Approach" gives, changing no other line,
+- [x] Add the passage to `roles/reviewer.md` at the place "Approach" gives, changing no other line (R1, R2, R3, R4, R5)
+- [x] Add the same passage to `extra-roles/security-reviewer.md` at the place "Approach" gives, changing no other line,
   and see the test pass (R12)
-- [ ] In `CONTRACTS.md`, move every line number under "Stated at" of `roles/reviewer.md` and of
+- [x] In `CONTRACTS.md`, move every line number under "Stated at" of `roles/reviewer.md` and of
   `extra-roles/security-reviewer.md` that stands below the passage by the lines it added, and check each against the
   text it cites. Log in one line of `record.md` that this follows from the added lines (R1, R12)
 - [ ] In `HARNESSES.md`, under "What is particular to it" of "Antigravity CLI", add a bullet before the one on a
@@ -72,6 +72,6 @@ These points of the tree shape the work:
 
 ## Commit Points
 
-- [ ] The test of the passage, which fails there and alone may fail
-- [ ] The passage in both role files, with the line numbers of `CONTRACTS.md`
+- [x] The test of the passage, which fails there and alone may fail
+- [x] The passage in both role files, with the line numbers of `CONTRACTS.md`
 - [ ] The bullet of `HARNESSES.md`
