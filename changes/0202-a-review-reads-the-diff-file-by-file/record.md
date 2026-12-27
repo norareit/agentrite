@@ -143,5 +143,13 @@ timestamp: 2026-12-20T00:37:23Z
   `.reviews/0202-a-review-reads-the-diff-file-by-file/merged-2026-12-27T212158Z-anthropic-claude-sonnet-5-6.md`, of the
   source reviews `review-2026-12-27T212127Z-openai-gpt-6.2-sol.md` and
   `review-2026-12-27T212104Z-openai-gpt-6.3-astra.md`. None was left out.
+- 2026-12-27T21:22:48Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, accepted `P1` and `C1` of the
+  merged review at `56093172e369`, as accepted by the definition of the orchestrator. `C1`: the test of the passage now
+  names its unit and requirements. `P1`: the ticked verification of `plan.md` now says that `npx agentrite wrap` was not
+  run before `5c4cf2c1`. That omission stands, as no commit is rewritten, and only the human can record an exception to
+  the rule of `process.md` for it, which is put to them. `npx agentrite wrap`, run on a copy of `record.md` as
+  `5c4cf2c1` holds it, changes nothing
+- 2026-12-27T21:22:49Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, regression run of `C1`: none,
+  since the fix adds a comment to a test, which no test can see
 
 ## Amendments

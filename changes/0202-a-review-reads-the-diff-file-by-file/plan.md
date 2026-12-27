@@ -62,7 +62,8 @@ These points of the tree shape the work:
 
 ## Verification
 
-- [x] `npx agentrite wrap` was run on the Markdown files of each commit before it
+- [x] `npx agentrite wrap` was run on the Markdown files of each commit of the implementation before it, but for
+  `5c4cf2c1`, the commit that began the work, as `record.md` says
 - [x] `git diff --numstat` against the merge base shows no removed line in `roles/reviewer.md` and
   `extra-roles/security-reviewer.md`, and `wc -w` of each file grew by at most 90 (R5, R12)
 - [x] `git diff --name-only` against the merge base lists only the files of "Files" and this unit's documents, so that
