@@ -37,6 +37,8 @@ R4 keeps, so `npx agentrite refresh` is not run.
 - [ ] Log in `record.md` that the reworded sentences of the role file were checked against unit 0203, whose commit
   `4a666373` wrote them, by its R5, R6 and R9: the file still holds nothing but the form given, and the items of the
   report keep the path, the labels and the condition they had (R2, R4, R7)
+- [ ] Before the commit, see by `git status --short` that no file but the two of "Files" and the unit's documents has
+  changed, and take back any other change (R6)
 
 ## Verification
 
