@@ -23,5 +23,8 @@ timestamp: 2026-12-28T00:18:59Z
   findings. The review is in
   `.reviews/0213-contracts-cite-headings-and-not-line-numbers/spec-review-2026-12-28T142139Z-openai-gpt-6.3-astra.md`.
 - 2026-12-28T14:22:14Z [human] approved the spec. The status is `approved`
+- 2026-12-28T15:05:07Z [Claude Code, anthropic/claude-opus-5-6] as the planner, wrote `plan.md`. It gives the heading
+  for each citation, looked up on this branch, and found no wrong citation beside that of `C19`. It has `AGENTS.md` in
+  `C12`, cited today without lines, name its section too, since R1 is on each citation of a Markdown file
 
 ## Amendments
