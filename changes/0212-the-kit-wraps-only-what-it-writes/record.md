@@ -98,5 +98,10 @@ supersedes: 0205-wrap-only-the-paths-a-project-lists
   the plan find only what it allows, and `npm pack --dry-run` lists none of the files it names. In a scratch project set
   up by the installed release, `refresh` of the working tree printed `removed .git/hooks/pre-commit`, and a second one
   nothing of it.
+- 2026-12-28T16:42:58Z [OpenCode, openai/gpt-6.3-astra] as the reviewer, reviewed the unit at
+  `73cd6e00bbdc564e973a6e48d1c767e60af68c72` for merging in full. Returned `S1`, `S2`, `S3`, `S4`, `P1`, `C1`, `C2` and
+  `C3`. The findings are in
+  `.reviews/0212-the-kit-wraps-only-what-it-writes/review-2026-12-28T164204Z-openai-gpt-6.3-astra.md`. Could not verify
+  the exact scratch comparison and migration, the final handover or the skipped environments.
 
 ## Amendments
