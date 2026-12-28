@@ -1,6 +1,6 @@
 ---
 kind: task
-status: in-progress
+status: implemented
 timestamp: 2026-12-22T12:43:34Z
 ---
 
@@ -204,3 +204,5 @@ Found while the fourteen were checked, and left out unless the human takes them.
   `.reviews/0209-contracts-md-says-what-the-code-and-the-roles-do/merged-2026-12-28T154427Z-anthropic-claude-sonnet-5-6.md`,
   of the source reviews `review-2026-12-28T154331Z-openai-gpt-6.2-sol.md` and
   `review-2026-12-28T154347Z-openai-gpt-6.3-astra.md`. No source review was left out
+- 2026-12-28T15:45:04Z [human] set the unit to implemented, on the review at `36a94e4b056cc7e73c4dfd39415242a2728dd725`.
+  The status is `implemented`
