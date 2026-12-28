@@ -28,7 +28,8 @@ A heading says what to search for and moves with its text.
   part in words, as "the frontmatter" or "the opening", and holds no line number
 - R4: The citation of `roles/reviewer.md` in the entry `C19` names the section that states how a finding is labelled
 - R5: The opening of `CONTRACTS.md` says how a citation is read: a Markdown file is cited by a heading, and a code file
-  by line numbers, for which what the document says today of a line number that has moved still holds
+  by its name, with line numbers where the citation gives them, for which what the document says today of a line number
+  that has moved still holds
 - R6: Nothing else of an entry changes: its id, its form, who writes and relies on it, what breaks, what it binds, its
   test, and its citations of code files with their line numbers as they stand
 - R7: Where two citations of one entry name the same section of one file after R1, the entry names that section once
@@ -65,7 +66,7 @@ A heading says what to search for and moves with its text.
    the same staleness for the about 50 citations of code. Cost: each is read and named by hand, some cite a line
    outside any function, and the unit about doubles. Without it they go stale as today, and the document already says
    to search where a line has moved
-2. A test in `tests/contracts.test.mjs` that every heading cited in `CONTRACTS.md` is a heading of the file named.
+2. A test, among those of the contracts, that every heading cited in `CONTRACTS.md` is a heading of the file named.
    Cost: a parser of the citations and a fixed form for them, perhaps 60 lines of test, and a little rigidity in how an
    entry may word a citation. Without it a renamed heading leaves a citation stale until a reader notices, which costs
    that reader a search
