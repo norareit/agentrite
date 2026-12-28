@@ -3,7 +3,6 @@
  * function of an entry and a width: it reads no file and runs no program.
  */
 
-const ATX_HEADING = /^#{1,6}(?:[ \t]|$)/;
 const SETEXT_UNDERLINE = /^(?:=+|-+)[ \t]*$/;
 const THEMATIC_BREAK = /^([-*_])(?:[ \t]*\1){2,}[ \t]*$/;
 const TABLE_DELIMITER = /^\|?[ \t]*:?-+:?[ \t]*(?:\|[ \t]*:?-+:?[ \t]*)*\|?[ \t]*$/;
@@ -169,13 +168,22 @@ function forbiddenSpaces(text) {
   let openers = [];
   for (let at = 0; at < text.length; ) {
     const step = inlineStep(text, at, openers);
-    for (const [from, to] of step.spans) {
-      for (let index = from; index < to; index += 1) if (text[index] === ' ') spaces.add(index);
-    }
+    for (const span of step.spans) addSpaces(spaces, text, span);
     ({ openers } = step);
     at = step.end;
   }
   return spaces;
+}
+
+/**
+ * Adds to `spaces` the positions of the spaces in the stretch of the text.
+ *
+ * @param {Set<number>} spaces
+ * @param {string} text
+ * @param {[number, number]} span
+ */
+function addSpaces(spaces, text, [from, to]) {
+  for (let index = from; index < to; index += 1) if (text[index] === ' ') spaces.add(index);
 }
 
 /**
