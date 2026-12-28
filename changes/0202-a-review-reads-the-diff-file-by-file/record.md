@@ -255,5 +255,13 @@ timestamp: 2026-12-20T00:37:23Z
   configuration reports a finding graded not real, with 6 other findings against 10. So an effect of the text on the
   findings is not shown, and the unit may be set to `implemented` on R10 once the work is brought to this text and
   reviewed
+- 2026-12-28T14:45:52Z [Claude Code, anthropic/claude-opus-5-6] as the planner, brought `plan.md` to the narrower text
+  of the corrected spec, which fits the tree. The tasks on the test, the two role files, the line numbers of
+  `CONTRACTS.md` and the comparison with the text evaluated are open again and say what replaces the first text, as are
+  the verification and two commit points. The bullet of `HARNESSES.md` stands as built. Tried on a copy, the passage has
+  70 words and takes 3 lines in each role file against 4 of the first text, so the line numbers below it fall by 1. The
+  test is to look for a paragraph that opens with the new text, since the first text holds the same words further in and
+  would pass a looser one. That the text is the one evaluated at `agentrite-evals` could not be checked in the sandbox,
+  which does not hold that project
 
 ## Amendments
