@@ -1,6 +1,6 @@
 ---
 kind: task
-status: draft
+status: approved
 timestamp: 2026-12-22T12:40:46Z
 ---
 
@@ -144,3 +144,4 @@ Found while the twelve were checked, and left out unless the human takes them. E
   review at `a71b783b`, the human having asked for its findings to be settled. `F6` and `F7` are fixed in item 4:
   without a token file Claude Code uses its saved login or asks for `/login`, and without the host's script a status
   line set inside the sandbox stays. The status is `draft`
+- 2026-12-28T14:24:17Z [human] approved the record. The status is `approved`
