@@ -66,5 +66,7 @@ supersedes: 0205-wrap-only-the-paths-a-project-lists
   spec, which fits the tree. The way the hook of R21 calls rumdl was tried with rumdl 0.4.4: a staged file read from the
   index, through `git commit -- <path>` too, and a rumdl without its package for the platform. The status stays
   `approved`
+- 2026-12-28T16:24:51Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, began the work. The status is
+  `in-progress`
 
 ## Amendments
