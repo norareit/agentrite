@@ -171,5 +171,19 @@ timestamp: 2026-12-20T00:37:23Z
   `.reviews/0202-a-review-reads-the-diff-file-by-file/merged-2026-12-28T004747Z-anthropic-claude-sonnet-5-6.md`, of the
   source reviews `review-2026-12-28T004657Z-openai-gpt-6.2-sol.md` and
   `review-2026-12-28T004715Z-openai-gpt-6.3-astra.md`. None was left out.
+- 2026-12-28T03:52:10Z [Claude Code, anthropic/claude-fable-5-2] as the specifier, ran the evaluation
+  `reviewer-diff-cut` on two more harnesses on 2026-12-28, at the human's request, to see whether the text makes a
+  reviewer worse where the cut was not seen. No requirement asks for it. The same cases, configurations and text, three
+  trials each: 18 on Claude Code with `claude-opus-5-6` and 18 on OpenCode with `openai/gpt-6.2-sol`, all 36 valid. The
+  results are in the write-up at commit `31ee160` of `agentrite-evals`, under "Other harnesses". The first measure was
+  not taken, since its script reads the transcript of Antigravity CLI alone. Every review with the text says that the
+  diff of every changed file was read whole. The keyed findings reported, of 15 chances over the nine trials: on Claude
+  Code 5 without the text and 4 with it, on OpenCode 3 without and 2 with. The other findings: on Claude Code 15 without
+  and 10 with, on OpenCode 12 without and 10 with, all graded real, so neither configuration reports a finding graded
+  not real on either harness. By the tolerance of the write-up, a difference of one, the reviews with the text report as
+  many keyed findings on each harness. The difference has the same sign on both and in both counts, 6 keyed findings
+  against 8 and 20 other findings against 27 over the two, which with three trials a case neither shows nor rules out
+  that the text costs findings. The median time of a trial is no longer with the text. The decision on `implemented` is
+  the human's
 
 ## Amendments
