@@ -266,5 +266,10 @@ timestamp: 2026-12-20T00:37:23Z
 - 2026-12-28T14:47:40Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, lowered by 1 the line numbers
   under "Stated at" of `CONTRACTS.md` below the passage in both role files, which follows from the changed lines and
   changes no form. Compared the text of each lowered range before and after and found it the same
+- 2026-12-28T14:47:45Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, compared the passage in both role
+  files with the one in the entry of `2026-12-28T14:40:25Z` that corrected the spec, with whitespace normalised: it
+  stands once in each, in 70 words, so the text evaluated is the text both files hold, and the second entry of that time
+  stands for it. The text at `agentrite-evals` and the figures of the entry were not checked, since the sandbox does not
+  hold that project
 
 ## Amendments
