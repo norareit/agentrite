@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: draft
+status: approved
 timestamp: 2026-12-28T18:22:33Z
 ---
 
@@ -27,5 +27,6 @@ timestamp: 2026-12-28T18:22:33Z
 - 2026-12-28T23:12:08Z [OpenCode, openai/gpt-6.3-astra] as the spec-reviewer, reviewed `spec.md` and `record.md` at
   `41e4472b` as a delta from `bb2574ac`. No findings. The review is in
   `.reviews/0214-the-blocking-judge-says-when-a-run-circles/spec-review-2026-12-28T231153Z-openai-gpt-6.3-astra.md`.
+- 2026-12-28T23:12:39Z [human] approved the spec. The status is `approved`
 
 ## Amendments
