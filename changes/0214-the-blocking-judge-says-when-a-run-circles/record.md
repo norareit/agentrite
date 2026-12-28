@@ -24,5 +24,8 @@ timestamp: 2026-12-28T18:22:33Z
   its circles. `F3`: declined and recorded as a limitation, the example being the text of the trial. `F4`, `F5` and
   `F6`: fixed, the counts and the pass marks corrected. `F7`: fixed for the experiment, named without its path, and the
   role file stays named in R1 as in unit 0203
+- 2026-12-28T23:12:08Z [OpenCode, openai/gpt-6.3-astra] as the spec-reviewer, reviewed `spec.md` and `record.md` at
+  `41e4472b` as a delta from `bb2574ac`. No findings. The review is in
+  `.reviews/0214-the-blocking-judge-says-when-a-run-circles/spec-review-2026-12-28T231153Z-openai-gpt-6.3-astra.md`.
 
 ## Amendments
