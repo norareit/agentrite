@@ -57,5 +57,10 @@ timestamp: 2026-12-28T00:18:59Z
   the same in the same order at `3ec41e69` and `4742ea97`. The fix is in the record only, so it has no regression run
 - 2026-12-28T15:12:21Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, ran the suites at `5d0e9e455bf9`:
   `npm test` reported 3573 tests passed, 0 failed and 42 skipped, and `npm run check-changes` passed
+- 2026-12-28T15:14:03Z [OpenCode, openai/gpt-6.3-astra] as the reviewer, reviewed the unit at
+  `f724693d1b1812e542eb677853e5c57aa9e43843` for merging as a delta review from
+  `0ebddf251814b538b9b9efb62d75de0b356c1b12`. Returned no findings. The review is in
+  `.reviews/0213-contracts-cite-headings-and-not-line-numbers/review-2026-12-28T151311Z-openai-gpt-6.3-astra.md`. The
+  suite skipped 42 tests.
 
 ## Amendments
