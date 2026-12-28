@@ -9,7 +9,7 @@ test('wrappedEntry keeps an entry that fits one line', () => {
 });
 
 test('wrappedEntry wraps at the width and indents each line after the first by two spaces', () => {
-  const words = Array.from({ length: 70 }, (_, index) => `w${index}`);
+  const words = Array.from({ length: 70 }, (unused, index) => `w${index}`);
   for (const width of [100, 120]) {
     const lines = wrappedEntry(`- ${words.join(' ')}`, width);
     assert.ok(lines.length >= 3, `${width}`);

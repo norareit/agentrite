@@ -26,7 +26,7 @@ const FEATURE = '0010-a-feature';
 const RECORD_PATH = `changes/${FEATURE}/record.md`;
 
 // Thirty words that are 214 characters on one line, so more than the width of 120.
-const WORDS = Array.from({ length: 30 }, (_, index) => `word${index}`);
+const WORDS = Array.from({ length: 30 }, (unused, index) => `word${index}`);
 const TOO_LONG = `${WORDS.join(' ')}\n`;
 
 function recordText(entry) {

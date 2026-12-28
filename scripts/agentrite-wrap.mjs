@@ -183,7 +183,7 @@ function forbiddenSpaces(text) {
  * @returns {number[]}
  */
 function spacesIn(text, [from, to]) {
-  return Array.from({ length: to - from }, (_, offset) => from + offset).filter((index) => text[index] === ' ');
+  return Array.from({ length: to - from }, (unused, offset) => from + offset).filter((index) => text[index] === ' ');
 }
 
 /**
