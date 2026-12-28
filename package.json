@@ -101,6 +101,7 @@
   },
   "devDependencies": {
     "agentrite": "9.7.0",
-    "markdown-it": "15.0.3"
+    "markdown-it": "15.0.3",
+    "rumdl": "0.4.4"
   }
 }

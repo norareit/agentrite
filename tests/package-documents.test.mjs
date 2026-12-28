@@ -423,6 +423,13 @@ test('markdown-it is a pinned devDependency of the tests and is not shipped', ()
   assert.deepEqual(packageJson.files.filter((path) => /markdown-it|judge|node_modules|tests/.test(path)), []);
 });
 
+// Unit 0212: this repository's Markdown is wrapped by rumdl, at a pinned version and a configuration and a hook of
+// its own, none of which is part of the package.
+test('rumdl is a devDependency at exactly 0.4.4, and neither its configuration nor the hook is shipped', () => {
+  assert.equal(packageJson.devDependencies.rumdl, '0.4.4');
+  assert.deepEqual(packageJson.files.filter((path) => /rumdl|pre-commit\.sh/.test(path)), []);
+});
+
 // R2 of unit 0149: every repeat the documents show is named, and the definitions and fragments they show are valid.
 function jsonBlocks(document) {
   const blocks = [];
