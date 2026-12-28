@@ -229,18 +229,18 @@ roles it binds, and which test guards it.
 
 * **Form**: a file under `.reviews/<unit-directory>/` for a review of the unit's branch and under
   `.reviews/<unit-directory>--<name>/` for one of the variant `<name>`, named `<prefix>-<instant>-<model>.md`.
-  `<instant>` is the UTC instant by `date -u +%Y-%m-%dT%H%M%SZ` and `<model>` the model id
-  with each `/` and each run of `-` written as one `-`. The prefix is `review`, `spec-review`, `merged`,
-  `security-review`, `judge` or, for an audit, `security-audit` in `.reviews/security-audits/`. A file of a review opens
-  with YAML frontmatter of `harness`, `model`, `variant`, `commit` and `kind`, and `from`, `merging` or `sources`
-  where `process.md` says. A merged review opens, after its frontmatter, with a table of a row for each merged finding
-  and a
-  column for each source review, whose cell gives the labels the finding has there, whether a delta source reports it
-  again or says it is corrected, and `-` for none. A file whose name opens with `security-` is read by the security
-  reviewer alone. The file of the blocking judge, `judge-`, is no review: its frontmatter is `commit` and `review`, the
-  name of the review's file, alone, and after it stands a line `- <label>: KEEP. <reason>` or
-  `- <label>: DEMOTE. <reason>` for each open blocking finding, with the line `  Ruling:` under each `DEMOTE`, completed
-  with `upheld` or `overruled`
+  `<instant>` is the UTC instant by `date -u +%Y-%m-%dT%H%M%SZ` and `<model>` the model id with each `/` and each run of
+  `-` written as one `-`. The prefix is `review`, `spec-review`, `merged`, `security-review`, `judge` or, for an audit,
+  `security-audit` in `.reviews/security-audits/`. A file of a review opens with YAML frontmatter of `harness`, `model`,
+  `variant`, `commit` and `kind`, and `from`, `merging` or `sources` where `process.md` says. A merged review opens,
+  after its frontmatter, with a table of a row for each merged finding and a column for each source review, whose cell
+  gives the labels the finding has there, whether a delta source reports it again or says it is corrected, and `-` for
+  none. A file whose name opens with `security-` is read by the security reviewer alone. The file of the blocking judge,
+  `judge-`, is no review: its frontmatter is `commit` and `review`, the name of the review's file, alone, and after it
+  stands a line `- <label>: KEEP. <reason>` or `- <label>: DEMOTE. <reason>` for each open blocking finding, with the
+  line `  Ruling:` under each `DEMOTE`, completed with `upheld` or `overruled`. After the verdict lines, or alone where
+  there is none, stands one line `- Circle: none.`, or for each thread the judge calls a line
+  `- Circle: <labels>. <reason>` with the line `  Ruling:` under it, completed as the one under a `DEMOTE`
 * **Written by, relied on by**: written by the reviewer, the review-merger, the spec-reviewer, the security reviewer and
   the blocking judge, and the `Ruling:` lines of the judge's file by the human.
   Read by the implementer, the reviewer, the review-merger and the human, who take findings only from the files of their

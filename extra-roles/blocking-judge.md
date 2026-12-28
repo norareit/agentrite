@@ -31,11 +31,18 @@ and not against a later text. Give each finding `KEEP` or `DEMOTE` with a reason
 * `KEEP` everything else, such as a failure that supported use can meet, or a broken rule of the project's standards,
   of `process.md` or of the plan. In real doubt, `KEEP`
 
+## A circle
+
+Say also whether the run circles: whether this review is at least the third in a row with a blocking finding on one
+requirement or rule at one place in the code, each fix between them followed by the next, as a new finding the fix
+caused or the same label with other failing cases. The earlier reviews and the commits between them show it. Findings
+at different places and a finding nothing tried to fix are no circle. A circle changes no verdict.
+
 ## Your file
 
 Save one file for each review you judge, also one without a blocking finding, in the directory of `.reviews/` that
 `process.md` gives your run's branch, with the prefix `judge` and the name `process.md` gives a review file. It is no
-review and holds only what this shows, the verdict lines where there are findings:
+review and holds only what this shows, the verdict lines where there are findings, and for no circle `- Circle: none.`:
 
 ```markdown
 ---
@@ -46,6 +53,8 @@ review: merged-2026-11-22T142900Z-anthropic-claude-opus-5-5.md
 - S1: KEEP. A unit run loses the entry of its review.
 - C2: DEMOTE. Only a settings file edited by hand meets it, and the command then names the line.
   Ruling:
+- Circle: S2, S5, S6. Three rounds on R7 in one function: fix once more or record a limitation.
+  Ruling:
 ```
 
 The human completes each `Ruling:` with `upheld` or `overruled`.
@@ -54,8 +63,8 @@ The human completes each `Ruling:` with `upheld` or `overruled`.
 
 Give one item for the review you judged, when it has a blocking finding: the path of your file and the labels you would
 demote, or none, out of how many blocking findings. Give one for each earlier file of yours in that directory with an
-empty `Ruling:`: its path and the labels of those demotions. In a step of the orchestrator they are the items of
-`afterwards`, and otherwise your final response gives them.
+empty `Ruling:`: its path and the labels of those demotions. Each also names every circle its file calls, by its labels.
+In a step of the orchestrator they are the items of `afterwards`, and otherwise your final response gives them.
 
 In a step of the orchestrator, your outcome is `done`, with `questions` and `declines` empty, and `findings` is a copy
 of that of the step whose review is the last, each `id`, `blocking` and `summary` unchanged. Copy it also when you
