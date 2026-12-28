@@ -84,7 +84,6 @@ import {
   recordFields,
   uncommittedFiles,
   uncommittedRefusal,
-  wrappedEntry,
 } from './agentrite-record.mjs';
 import {
   inWords,
@@ -98,6 +97,7 @@ import {
 import { HARNESS_NAMES, HARNESSES, harnessNamed, plannedFiles, wrapperDirectories } from './agentrite-harness.mjs';
 import { parseWrapArgs, WRAP_FORM } from './agentrite-wrap-command.mjs';
 import { wrapFiles } from './agentrite-wrap-files.mjs';
+import { wrappedEntry } from './agentrite-wrap.mjs';
 import {
   foreignHookNotice,
   imageHooksNotice,

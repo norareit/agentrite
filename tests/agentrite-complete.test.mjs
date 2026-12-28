@@ -37,7 +37,7 @@ import {
   runAfterLock,
   write,
 } from './record-command.mjs';
-import { wrappedEntry } from '../scripts/agentrite-record.mjs';
+import { wrappedEntry } from '../scripts/agentrite-wrap.mjs';
 import { temporaryDirectory } from './temporary-directory.mjs';
 
 test('parseCompleteArgs gives the unit as it was given', () => {

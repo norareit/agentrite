@@ -1037,3 +1037,15 @@ function isOrderedText(line) {
 function continuesParagraph(text) {
   return text.trim() !== '' && !ATX_HEADING.test(text) && !FENCE.test(text) && !MARKER.test(text);
 }
+
+/**
+ * The lines of the entry, a list item, wrapped as `npx agentrite wrap` wraps it at `width`, so that a record with the
+ * entry in it is one that `wrap --check` leaves as it is.
+ *
+ * @param {string} entry
+ * @param {number} width
+ * @returns {string[]}
+ */
+export function wrappedEntry(entry, width) {
+  return wrapMarkdown(`${entry}\n`, width).slice(0, -1).split('\n');
+}

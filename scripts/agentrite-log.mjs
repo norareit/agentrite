@@ -1,6 +1,7 @@
 import { parseArgs } from 'node:util';
-import { COMMIT_PREFIXES, commitPrefix, wrappedEntry } from './agentrite-record.mjs';
+import { COMMIT_PREFIXES, commitPrefix } from './agentrite-record.mjs';
 import { optionError } from './agentrite-run.mjs';
+import { wrappedEntry } from './agentrite-wrap.mjs';
 
 /** How `log` is run, on one line. */
 export const LOG_FORM =

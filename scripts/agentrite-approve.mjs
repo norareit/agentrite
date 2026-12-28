@@ -1,6 +1,7 @@
 import { parseArgs } from 'node:util';
 import { optionError } from './agentrite-run.mjs';
-import { commitPrefix, loggedRecord, wrappedEntry } from './agentrite-record.mjs';
+import { commitPrefix, loggedRecord } from './agentrite-record.mjs';
+import { wrappedEntry } from './agentrite-wrap.mjs';
 
 /** How `approve` is run, on one line. */
 export const APPROVE_FORM = 'usage: agentrite approve <unit>';
