@@ -103,5 +103,10 @@ supersedes: 0205-wrap-only-the-paths-a-project-lists
   `C3`. The findings are in
   `.reviews/0212-the-kit-wraps-only-what-it-writes/review-2026-12-28T164204Z-openai-gpt-6.3-astra.md`. Could not verify
   the exact scratch comparison and migration, the final handover or the skipped environments.
+- 2026-12-28T16:44:20Z [OpenCode, openai/gpt-6.2-sol] as the reviewer, reviewed the unit at
+  `73cd6e00bbdc564e973a6e48d1c767e60af68c72` for merging as a full review. Returned `S1`, `S2`, `S3`, `S4`, `P1` and
+  `C1`. The findings are in
+  `.reviews/0212-the-kit-wraps-only-what-it-writes/review-2026-12-28T164343Z-openai-gpt-6.2-sol.md`. Did not
+  independently rerun the historical wrapping corpus or verify Docker-only, macOS or Bash 3.2 behavior.
 
 ## Amendments
