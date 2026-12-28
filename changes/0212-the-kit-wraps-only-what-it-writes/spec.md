@@ -53,7 +53,7 @@ What goes:
 
 What the kit's readers of `record.md` rely on:
 
-- R10: `CONTRACTS.md` gives C30 as its heading and the line `Removed`, and has a new entry, C38, for what the readers of
+- R10: `CONTRACTS.md` gives C30 as its heading and the line `Removed`, and has a new entry, C39, for what the readers of
   `record.md` rely on of a record that a project's formatter rewraps. Its form holds the front matter of C1 as written,
   `## Log` and `## Amendments` as headings of that form, each entry opening at the start of a line with `- `, each line
   that continues it indented and not blank, no blank line within or between the entries of a section, the text of each
@@ -64,7 +64,7 @@ What the kit's readers of `record.md` rely on:
   readers of the front matter of C1; as stated at the section of `SETUP.md` of R16 and the code; what breaks for each
   part, an entry that is missing to `complete`, a review, decline or decision that is not read, a review refused for its
   opening, or a change check that fails; that it binds no role, since it binds a project's formatter; and its test
-- R11: The test `C38` of `tests/contracts.test.mjs` shows that an entry whose lines are broken at other spaces, its
+- R11: The test `C39` of `tests/contracts.test.mjs` shows that an entry whose lines are broken at other spaces, its
   opening kept on its first line, is read by `logEntries` as the same entry, and is the same entry to the change
   check
 
@@ -91,12 +91,13 @@ The documents of the kit:
   it writes at, or `null`, read by `log`, `approve`, `cancel` and `complete`; the bullet of `wrapWidth` says R1 to R3
   and that a project's formatter that wraps Markdown uses the same width, as the section of R16 says; and under what to
   run after a change of a setting, that a change of `wrapWidth` needs nothing, holds from the next entry the kit
-  writes, and leaves the entries written before as they are
+  writes, and leaves the entries written before as they are. The bullet on what reads `agentrite.json` names neither
+  `wrap` nor the `pre-commit` hook as a reader of it
 - R16: `SETUP.md`, "Using Prettier or another formatter", says what the kit writes and commits itself: the entries of
   `record.md` that `log` with `--message`, `approve`, `cancel` and `complete` commit at once, through an index of their
   own, broken at `wrapWidth` or on one line with `null`, and the files `refresh` writes back. It says that a formatter
   that wraps Markdown uses `wrapWidth` as its width, or with `null` leaves the records unwrapped, and keeps the form of
-  C38, and what happens when it does not. It keeps what the section says today of Prettier and of `CLAUDE.md`,
+  C39, and what happens when it does not. It keeps what the section says today of Prettier and of `CLAUDE.md`,
   `.agentrite/instructions.md` and the role wrappers, but for the `pre-commit` hook. It gives rumdl, the npm package
   `rumdl`, as an example for a project that wants its Markdown wrapped: the `.rumdl.toml` of R20 with `line-length` set
   to `wrapWidth`, that `npx rumdl fmt` wraps and `npx rumdl check` checks, that it leaves a paragraph whose lines all
@@ -166,7 +167,7 @@ The tests:
 
 - **Supported usage.** Developers and agents run the kit's commands in a project with the process, on the host or in
   the sandbox. Whatever a project does to its Markdown is its own, by a tool it chooses or none. The kit writes its
-  entries for a project that formats its records with no tool, with a tool that keeps the form of C38 at `wrapWidth`,
+  entries for a project that formats its records with no tool, with a tool that keeps the form of C39 at `wrapWidth`,
   or with `null` and a tool that does not wrap them. This repository's hook runs for its developers on the host; in the
   sandbox git runs the image's hooks alone, so agents there run rumdl as `standards.project.md` says. `.rumdl.toml` is
   a committed file as any other, and a change of it on a unit's branch is outside what the kit defends against, as the
@@ -211,7 +212,7 @@ The tests:
   by rumdl. It takes two words that together pass the width with nothing but spaces between them. Should rumdl report a
   line of an entry, this repository's hook refuses the commit of the command, and the developer writes the entry with
   `log --no-commit`, breaks the line by hand and commits
-- **C38 is a new entry.** C2 is the form the kit writes. What a formatter must keep is a separate form with a separate
+- **C39 is a new entry.** C2 is the form the kit writes. What a formatter must keep is a separate form with a separate
   outside party, and an entry of its own lets a project that adds a formatter read one entry. Line breaks are free:
   every reader joins an entry's lines, but for the opening of a review, which `complete` finds the adding commit by.
   The rest, the marker, the indent and the text, is matched literally, so a formatter that escapes a character or
@@ -219,7 +220,7 @@ The tests:
   formatters no project has named
 - **Prettier stays kept off Markdown in `SETUP.md`.** What the section says of Prettier joining the `@` lines of
   `CLAUDE.md` and changing the files `refresh` writes back is still true, and Prettier rewrites more of Markdown than
-  its line breaks, as its markers of emphasis, which C38 rules out. rumdl with only MD013 changes line breaks and runs
+  its line breaks, as its markers of emphasis, which C39 rules out. rumdl with only MD013 changes line breaks and runs
   of spaces alone. It is given as an example and not as the kit's choice
 - **This repository's hook checks, and does not fix.** A hook that rewrote files would change a commit while git makes
   it, and for a partial commit would rewrite and stage hunks the developer left out. The kit's own commands commit

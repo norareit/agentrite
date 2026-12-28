@@ -56,5 +56,11 @@ supersedes: 0205-wrap-only-the-paths-a-project-lists
   of a spec review", in `a5eb57c7`. `CONTRACTS.md` says that an id never changes and is never given to another entry, so
   the spec cannot be built as written. The next id that no entry has had is `C39`. No `plan.md` was written, and the
   unit goes back to the specifier and the human. The status stays `approved`
+- 2026-12-28T16:11:49Z [Claude Code, anthropic/claude-fable-5-2] as the specifier, on the human's decision, corrected
+  `spec.md` to fit the tree as it is since units 0209 and 0210: the new contract entry and its test are `C39` wherever
+  the spec named `C38`, which unit 0209 gave to another entry in `a5eb57c7`, and R15 gains that the bullet of "The
+  project's settings" on what reads `agentrite.json` names neither `wrap` nor the `pre-commit` hook, a sentence unit
+  0210 added in `fd04ad92`. Every other section the spec names was checked against the changes since the approval and
+  needs nothing. The spec grew from 4,366 to 4,384 words. The status stays `approved`
 
 ## Amendments
