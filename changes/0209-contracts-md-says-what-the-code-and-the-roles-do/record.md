@@ -166,3 +166,7 @@ Found while the fourteen were checked, and left out unless the human takes them.
   C25 had moved and point at their text again, and the other ones the document cites were compared with the tree and
   left. On `a5eb57c7`, `npm test` reported 3615 tests, 3573 passed, 0 failed and 42 skipped, and `npm run check-changes`
   exited 0. No test was added, since no logic is
+- 2026-12-28T15:38:31Z [OpenCode, openai/gpt-6.3-astra] as the reviewer, reviewed the unit at
+  `0658867b182afc3c3d3abd304816cfd94c166911` for merging as a full review. Returned `S1` and `C1`. The findings are in
+  `.reviews/0209-contracts-md-says-what-the-code-and-the-roles-do/review-2026-12-28T153808Z-openai-gpt-6.3-astra.md`.
+  The suite skipped 42 tests.
