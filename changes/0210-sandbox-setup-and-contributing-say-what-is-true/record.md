@@ -235,4 +235,10 @@ Found while the fifteen were checked, and left out unless the human takes them. 
   at `c78282d4d2803f28a10193c5c7737a74ce008c11` into one. Returned `C2`. Blocking findings: `C2`. The merged review is
   `merged-2026-12-28T155610Z-anthropic-claude-sonnet-5-6.md`, of the source reviews
   `review-2026-12-28T155457Z-openai-gpt-6.2-sol.md` and `review-2026-12-28T155533Z-openai-gpt-6.3-astra.md`
+- 2026-12-28T15:57:51Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, accepted `C2`, as accepted by the
+  definition of the orchestrator, and fixed it in `59928ee0`: the entry of the first merge names its merged review by
+  its file name. The two entries of the spec-reviewer, each of 121 characters and so over the same limit, lost the
+  period after their path, which stays in full since `spec-review-stats.mjs` reads it. The finding is settled in the
+  record, so it has no test. On the tree of `59928ee0`, `npm test` passed with 3573 tests passing, none failing and 42
+  skipped, and `npm run check-changes` passed. The fix has had no review. The status stays `in-progress`
 
