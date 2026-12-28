@@ -216,4 +216,9 @@ Found while the fifteen were checked, and left out unless the human takes them. 
   `.reviews/0210-sandbox-setup-and-contributing-say-what-is-true/merged-2026-12-28T155248Z-anthropic-claude-sonnet-5-6.md`,
   of the source reviews `review-2026-12-28T155135Z-openai-gpt-6.3-astra.md` and
   `review-2026-12-28T155220Z-openai-gpt-6.2-sol.md`
+- 2026-12-28T15:54:03Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, accepted `C1`, as accepted by the
+  definition of the orchestrator, and fixed it in `388abbd6`: in "A version of a harness breaks something" of
+  `SANDBOX.md` the exception for Antigravity CLI now stands with holding a version alone, and not after both remedies.
+  The finding is settled in documentation, so it has no test. On the tree of `388abbd6`, `npm test` passed with 3573
+  tests passing, none failing and 42 skipped, and `npm run check-changes` passed. The status stays `in-progress`
 
