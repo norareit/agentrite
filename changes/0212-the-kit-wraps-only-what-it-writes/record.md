@@ -210,5 +210,11 @@ supersedes: 0205-wrap-only-the-paths-a-project-lists
   `96fac2097f5b40d112eb453cbf9155443d4d834f`. Returned `P3`. The findings are in
   `.reviews/0212-the-kit-wraps-only-what-it-writes/review-2026-12-28T190344Z-openai-gpt-6.2-sol.md`. Did not verify the
   skipped environments.
+- 2026-12-28T19:04:18Z [Claude Code, anthropic/claude-sonnet-5-6] as the review-merger, merged the reviews of the unit
+  at `1dfadcad94ef39bf9e1a245fa55b89e887ee350e` into one. Returned `P3`; `C6` is corrected, and `C7` is settled by the
+  exception the human recorded. Blocking findings: none. The merged review is
+  `.reviews/0212-the-kit-wraps-only-what-it-writes/merged-2026-12-28T190417Z-anthropic-claude-sonnet-5-6.md`, of the
+  source reviews `review-2026-12-28T190331Z-openai-gpt-6.3-astra.md` and
+  `review-2026-12-28T190344Z-openai-gpt-6.2-sol.md`; none was left out
 
 ## Amendments
