@@ -1046,8 +1046,8 @@ test("the names of Copilot CLI's own agents are refused as a role's in a project
 
 // R6, R23
 
-test('wrapWidth holds the value for a whole number of 100 or more', () => {
-  for (const width of [100, 120, 140]) {
+test('wrapWidth holds the value for a whole number of 100 or more, and for null', () => {
+  for (const width of [100, 120, 140, null]) {
     assert.equal(parseWrapWidth(textOf(withKey('wrapWidth', width))), width);
     assert.equal(parseSettings(textOf(withKey('wrapWidth', width))).wrapWidth, width);
   }
@@ -1055,18 +1055,19 @@ test('wrapWidth holds the value for a whole number of 100 or more', () => {
 
 test('wrapWidth is refused when it is missing, naming the file and the key, with the line to add', () => {
   const message =
-    'agentrite.json: wrapWidth is missing. It must hold a whole number of 100 or more, the width Markdown is ' +
-    'wrapped at. Add the line "wrapWidth": 120';
+    'agentrite.json: wrapWidth is missing. It must hold a whole number of 100 or more, the width the kit breaks its ' +
+    'entries at, or null, for entries on one line. Add the line "wrapWidth": 120';
   assert.throws(() => parseWrapWidth(textOf(withKey('wrapWidth', undefined))), { message });
   assert.throws(() => parseSettings(textOf(withKey('wrapWidth', undefined))), { message });
   assert.throws(() => parseWrapWidth('{}'), { message });
 });
 
 test('wrapWidth is refused when it is not a whole number of 100 or more, naming the file and the key', () => {
-  for (const value of [99, 0, -120, 100.5, '120', null, true, [120]]) {
+  for (const value of [99, 0, -120, 100.5, '120', false, true, [120]]) {
     const message =
       `agentrite.json: wrapWidth is ${JSON.stringify(value)}. ` +
-      'It must hold a whole number of 100 or more, the width Markdown is wrapped at';
+      'It must hold a whole number of 100 or more, the width the kit breaks its entries at, or null, for entries on ' +
+      'one line';
     assert.throws(() => parseWrapWidth(textOf(withKey('wrapWidth', value))), { message });
     assert.throws(() => parseSettings(textOf(withKey('wrapWidth', value))), { message });
   }

@@ -176,6 +176,18 @@ test('approve wraps its entry at the wrapWidth of the project, which wrap --chec
   assertWrapCheckPasses(given, `changes/${FEATURE}/record.md`);
 });
 
+test('approve writes its entry on one line with a wrapWidth of null', (context) => {
+  const given = fixture(context);
+  commitWrapWidth(given, null);
+
+  const result = approveIn(given, '0010');
+
+  assert.equal(result.status, 0, result.stderr);
+  const lines = stateOf(given).record.split('\n');
+  const start = lines.findIndex((line) => line.includes('[human] approved'));
+  assert.ok(start !== -1 && !lines[start + 1].startsWith('  '), lines.join('\n'));
+});
+
 const INSTANT_FORM = /\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z/;
 
 for (const [unit, directory, kind, message] of [

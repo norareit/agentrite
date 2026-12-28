@@ -281,6 +281,19 @@ test('cancel wraps its entry at the wrapWidth of the project, which wrap --check
   assertWrapCheckPasses(given, `changes/${FEATURE}/record.md`);
 });
 
+test('cancel writes its entry on one line with a wrapWidth of null', (context) => {
+  const given = fixture(context);
+  commitWrapWidth(given, null);
+  const before = stateOf(given);
+
+  const result = cancelIn(given, '0010', '--reason', LONG_REASON, '--by', '0012');
+
+  assert.equal(result.status, 0, result.stderr);
+  const entry = entryOf(before.record, stateOf(given).record, 'draft');
+  assert.equal(entry.split('\n').length, 2, entry);
+  assert.ok(entry.length > 121, entry);
+});
+
 test('cancel moves no branch but the one checked out', (context) => {
   const given = fixture(context);
   const { base, project } = given;

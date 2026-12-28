@@ -847,6 +847,21 @@ test('complete at a wrapWidth of 100 reads a review wrapped there and wraps its 
   assertWrapCheckPasses(given, `changes/${UNIT}/record.md`);
 });
 
+test('complete at a wrapWidth of null reads a review on one line and writes its entry on one line', (testContext) => {
+  const given = fixture(testContext);
+  commitWrapWidth(given, null);
+  const full = git(given.base, given.project, 'rev-parse', 'HEAD').trim();
+  logEntry(given, reviewLine(full));
+
+  const result = runIn(given, [UNIT]);
+
+  assert.equal(result.status, 0, result.stderr);
+  const lines = stateOf(given).record.trimEnd().split('\n');
+  const start = lines.findIndex((line) => line.includes('set the unit to implemented'));
+  assert.equal(lines.length - start, 1);
+  assert.ok(lines[start].length > 120, lines[start]);
+});
+
 test('complete passes after a commit that changes only the record, and for a bug without a plan', (testContext) => {
   const given = fixture(testContext, { kind: 'bug', plan: undefined });
   logEntry(given, reviewLine(given.reviewed));

@@ -286,6 +286,18 @@ test('log wraps the entry at the wrapWidth of the project, which wrap --check le
   assertWrapCheckPasses(given, RECORD_PATH);
 });
 
+test('log writes its entry on one line with a wrapWidth of null', (context) => {
+  const given = fixture(context);
+  commitWrapWidth(given, null);
+  const text = 'word '.repeat(40).trim();
+
+  const result = logIn(given, '0010', '--author', 'Ada', '--text', text, '--message', 'Log');
+
+  assert.equal(result.status, 0, result.stderr);
+  const entry = workingRecord(given).split('\n').find((line) => line.includes('[Ada]'));
+  assert.ok(entry.endsWith(`[Ada] ${text}`), entry);
+});
+
 test('log writes the role, and on a variant branch the variant, into the entry', (context) => {
   const given = fixture(context);
   const { base, project } = given;
