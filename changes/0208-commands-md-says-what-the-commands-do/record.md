@@ -192,3 +192,9 @@ Found while the twelve were checked, and left out unless the human takes them. E
   `.reviews/0208-commands-md-says-what-the-commands-do/review-2026-12-28T152907Z-openai-gpt-6.2-sol.md`. Did not verify
   live Docker or Claude Code behavior. This corrects the mistyped commit in my preceding entry; both entries name the
   same source review file.
+- 2026-12-28T15:30:36Z [Claude Code, anthropic/claude-sonnet-5-6] as the review-merger, merged the reviews of the unit
+  at `0d9d3e1b0169b5555d405dd204a4f6787fcfb672` into one. Returned no findings, `C1` and `C2` being corrected. Blocking
+  findings: none. The merged review is
+  `.reviews/0208-commands-md-says-what-the-commands-do/merged-2026-12-28T153036Z-anthropic-claude-sonnet-5-6.md`, of the
+  source reviews `review-2026-12-28T152855Z-openai-gpt-6.3-astra.md` and
+  `review-2026-12-28T152907Z-openai-gpt-6.2-sol.md`. None was left out
