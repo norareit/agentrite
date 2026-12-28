@@ -18,5 +18,9 @@ timestamp: 2026-12-28T00:18:59Z
   review, by the human's decision to fix both findings. `F1`: R5 says a code file is cited by its name, with line
   numbers where the citation gives them, so that it holds for the entries that cite code without any. `F2`: BTR2 names
   no file path. The spec is 955 words, against the 944 of the first version
+- 2026-12-28T14:21:52Z [OpenCode, openai/gpt-6.3-astra] as the spec-reviewer, reviewed `spec.md` and `record.md` at
+  `9e70b23a69e3c7765e659238588a95a0f5b0c3aa` as a delta from `9501be2cd0d141fb50230132372256281308f9d6`. Returned no
+  findings. The review is in
+  `.reviews/0213-contracts-cite-headings-and-not-line-numbers/spec-review-2026-12-28T142139Z-openai-gpt-6.3-astra.md`.
 
 ## Amendments
