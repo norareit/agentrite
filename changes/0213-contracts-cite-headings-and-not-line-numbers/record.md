@@ -31,5 +31,10 @@ timestamp: 2026-12-28T00:18:59Z
 - 2026-12-28T15:06:14Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, corrected the citation of
   `roles/reviewer.md` in `C19`, which was wrong: its lines held the section on recorded decisions, and it now names
   "Reporting", where a finding is labelled
+- 2026-12-28T15:07:06Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, verified the implementation at
+  `4742ea975551`. `npm test` reported 3573 tests passed, 0 failed and 42 skipped, and `npm run check-changes` and
+  `npx agentrite wrap --check CONTRACTS.md` passed. The command of "Verification" in `plan.md` printed its two expected
+  lines of `C10` and no other. A comparison of the citations of code files before and after found their 73 line numbers
+  and ranges the same
 
 ## Amendments

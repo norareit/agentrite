@@ -117,7 +117,7 @@ twice, as in `C12`.
 
 ## Verification
 
-- [ ] Save this outside the repository, as `/tmp/check-citations.mjs`, and run `node /tmp/check-citations.mjs` at the
+- [x] Save this outside the repository, as `/tmp/check-citations.mjs`, and run `node /tmp/check-citations.mjs` at the
   root. It prints two lines, both of `C10`, and no other: that entry writes the heading before the file, as "What
   .orchestrator holds" of `ORCHESTRATOR.md`, which the command does not read and which is a heading of that file (R1,
   R2)
@@ -141,11 +141,11 @@ twice, as in `C12`.
   }
   ```
 
-- [ ] `git diff --stat` against the commit before the implementation names `CONTRACTS.md` and the unit's documents alone
+- [x] `git diff --stat` against the commit before the implementation names `CONTRACTS.md` and the unit's documents alone
   (R6)
-- [ ] `npx agentrite wrap --check CONTRACTS.md` passes
-- [ ] `npm test` passes
-- [ ] `npm run check-changes` passes, once the work is committed
+- [x] `npx agentrite wrap --check CONTRACTS.md` passes
+- [x] `npm test` passes
+- [x] `npm run check-changes` passes, once the work is committed
 
 ## Commit Points
 
