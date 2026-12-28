@@ -164,3 +164,9 @@ Found while the twelve were checked, and left out unless the human takes them. E
   as a full review. Returned `C1`. The findings are in
   `.reviews/0208-commands-md-says-what-the-commands-do/review-2026-12-28T152601Z-openai-gpt-6.2-sol.md`. Did not verify
   live Docker or Claude Code behavior.
+- 2026-12-28T15:26:44Z [Claude Code, anthropic/claude-sonnet-5-6] as the review-merger, merged the reviews of the unit
+  at `c7a54970c83075be2991542f1252936c14c26700` into one. Returned `C1` and `C2`. Blocking findings: none. The merged
+  review is
+  `.reviews/0208-commands-md-says-what-the-commands-do/merged-2026-12-28T152644Z-anthropic-claude-sonnet-5-6.md`, of the
+  source reviews `review-2026-12-28T152552Z-openai-gpt-6.3-astra.md` and
+  `review-2026-12-28T152601Z-openai-gpt-6.2-sol.md`. None was left out
