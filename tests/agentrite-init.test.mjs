@@ -24,7 +24,6 @@ import { agy, agyInitNotice } from '../scripts/harnesses/agy.mjs';
 import { junie, junieInitNotice } from '../scripts/harnesses/junie.mjs';
 import { opencodeInitNotice, opencodeKitStandardsNotice, opencodeVerdict } from '../scripts/harnesses/opencode.mjs';
 import {
-  imageHooksNotice,
   KIT_HOOKS,
   missingImageHookNotice,
   noRepositoryNotice,
@@ -76,7 +75,6 @@ const OPENCODE =
   `  "instructions": [\n    "${PROCESS}",\n    "${STANDARDS}"\n  ]\n}\n`;
 const EXCEPTION = `!${KIT_CONTAINER}/**`;
 const HOOK_TEMPLATE = readFileSync(new URL('../templates/project/commit-msg', import.meta.url), 'utf-8');
-const PRE_COMMIT_TEMPLATE = readFileSync(new URL('../templates/project/pre-commit', import.meta.url), 'utf-8');
 // The notice of R11 of unit 0078, which every project of the suite that is not a git repository gets.
 const REFERENCE_HOOK = readFileSync(new URL('../container/hooks/reference-transaction', import.meta.url), 'utf-8');
 const NO_REPOSITORY = noRepositoryNotice('the project is not inside a git repository');
@@ -259,7 +257,6 @@ test('parseArgs gives the usage of every command for no command and for one that
     '       agentrite init\n' +
     '       agentrite config\n' +
     '       agentrite refresh\n' +
-    '       agentrite wrap [--check] [<file>...]\n' +
     '       agentrite roles [--json]\n' +
     '       agentrite units [<number>] [--open | --status <status>] [--kind <kind>] [--limit <count>] [--json]\n' +
     '       agentrite log <unit> --author <author> [--role <role>] --text <text> ' +
@@ -2140,31 +2137,31 @@ test('init writes the commit-msg hook into the repository hooks directory, execu
   assert.ok(!result.stdout.includes(NO_REPOSITORY), result.stdout);
 });
 
-// R15
-test('init writes the pre-commit hook beside the commit-msg hook, executable by the owner', (testContext) => {
-  const { base, run, read } = repositoryProject(testContext);
+// Unit 0212, R6, R7
+test('init writes no pre-commit hook', (testContext) => {
+  const { base, run } = repositoryProject(testContext);
 
   const result = run('init', 'claude');
 
   assert.equal(result.status, 0, result.stderr);
-  assert.equal(read('.git/hooks/pre-commit'), PRE_COMMIT_TEMPLATE);
-  assert.notEqual(statSync(join(base, '.git/hooks/pre-commit')).mode & 0o100, 0);
-  assert.match(result.stdout, /^wrote \.git\/hooks\/commit-msg\nwrote \.git\/hooks\/pre-commit$/m);
+  assert.equal(exists(join(base, '.git/hooks/pre-commit')), false);
+  assert.doesNotMatch(result.stdout, /pre-commit/);
 });
 
-// R15
-test('init writes the pre-commit hook where core.hooksPath points, and skips one that is there', (testContext) => {
+// Unit 0212, R7
+test('init leaves a pre-commit hook that is there, the earlier kit\'s among them, with no line', (testContext) => {
   const { base, run, read } = repositoryProject(testContext);
   git(base, 'config', 'core.hooksPath', 'tools/hooks');
   mkdirSync(join(base, 'tools/hooks'), { recursive: true });
-  writeFileSync(join(base, 'tools/hooks/pre-commit'), '#!/bin/sh\necho ours\n');
+  const earlier = '#!/bin/sh\n# agentrite: pre-commit hook\nexit 0\n';
+  writeFileSync(join(base, 'tools/hooks/pre-commit'), earlier);
 
-  const first = run('init', 'claude');
+  const result = run('init', 'claude');
 
-  assert.equal(first.status, 0, first.stderr);
-  assert.equal(read('tools/hooks/pre-commit'), '#!/bin/sh\necho ours\n');
-  assert.match(first.stdout, /^skipped tools\/hooks\/pre-commit, which exists$/m);
-  assert.match(first.stdout, /^wrote tools\/hooks\/commit-msg$/m);
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(read('tools/hooks/pre-commit'), earlier);
+  assert.doesNotMatch(result.stdout, /pre-commit/);
+  assert.match(result.stdout, /^wrote tools\/hooks\/commit-msg$/m);
 });
 
 // R15
@@ -2176,7 +2173,7 @@ test('init outside a git repository gives the one notice for both hooks', (testC
   assert.equal(result.status, 0, result.stderr);
   assert.equal(exists(join(base, '.git')), false);
   assert.equal(result.stdout.split(NO_REPOSITORY).length, 2, result.stdout);
-  assert.doesNotMatch(result.stdout, /pre-commit$/m);
+  assert.doesNotMatch(result.stdout, /pre-commit/);
 });
 
 // R17: the sandbox image's hooks directory, which belongs to root, exists only where the image does.
@@ -2195,7 +2192,7 @@ const inImage = {
 };
 
 // R17
-test('init writes no pre-commit hook in the image\'s hooks directory, and says why', inImage, (testContext) => {
+test('init writes no pre-commit hook in the image\'s hooks directory, and says nothing of one', inImage, (testContext) => {
   const { base, run } = repositoryProject(testContext);
   git(base, 'config', 'core.hooksPath', IMAGE_HOOKS);
 
@@ -2204,10 +2201,10 @@ test('init writes no pre-commit hook in the image\'s hooks directory, and says w
   assert.equal(result.status, 0, result.stderr);
   assert.equal(exists(join(IMAGE_HOOKS, 'pre-commit')), false);
   assert.match(result.stdout, new RegExp(`^skipped ${IMAGE_HOOKS}/commit-msg, which exists$`, 'm'));
-  assert.ok(result.stdout.includes(imageHooksNotice(`${IMAGE_HOOKS}/pre-commit`)), result.stdout);
+  assert.doesNotMatch(result.stdout, /pre-commit/);
   // Unit 0186, R3: an image of an earlier kit holds no reference-transaction hook, and none can be written there.
   const path = `${IMAGE_HOOKS}/reference-transaction`;
-  const said = exists(path) ? `skipped ${path}, which exists` : missingImageHookNotice(path, KIT_HOOKS[2]);
+  const said = exists(path) ? `skipped ${path}, which exists` : missingImageHookNotice(path, KIT_HOOKS[1]);
   assert.ok(result.stdout.includes(said), result.stdout);
 });
 

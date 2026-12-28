@@ -134,15 +134,14 @@ test('a project with the wrappers, the sandbox and no agentrite.json gets one in
   const refreshed = command('refresh');
   assert.equal(refreshed.status, 0, refreshed.stderr);
   const wrappers = plannedFiles(['claude', 'opencode'], KIT_ROLES).map((file) => `up to date ${file.path}`);
-  // The project is a git repository, so refresh writes the commit-msg hook of unit 0078, the pre-commit hook of
-  // unit 0134 and the reference-transaction hook of unit 0186, which a clone lacks.
+  // The project is a git repository, so refresh writes the commit-msg hook of unit 0078 and the reference-transaction
+  // hook of unit 0186, which a clone lacks.
   assert.deepEqual(linesOf(refreshed), [
     ...wrappers,
     `wrote ${LIST}`,
     'wrote .reviews/.gitignore',
     'up to date sandbox.sh',
     'wrote .git/hooks/commit-msg',
-    'wrote .git/hooks/pre-commit',
     'wrote .git/hooks/reference-transaction',
   ]);
   // A project set up before the release that loads the kit's instructions has neither file that loads them, nor an

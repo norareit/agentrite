@@ -1315,7 +1315,6 @@ test(
       '       agentrite init\n' +
       '       agentrite config\n' +
       '       agentrite refresh\n' +
-      '       agentrite wrap [--check] [<file>...]\n' +
       '       agentrite roles [--json]\n' +
       '       agentrite units [<number>] [--open | --status <status>] [--kind <kind>] [--limit <count>] [--json]\n' +
       '       agentrite log <unit> --author <author> [--role <role>] --text <text> ' +
@@ -1331,6 +1330,8 @@ test(
 
     const alone = agentrite([]);
     const unknown = agentrite(['list-roles']);
+    // Unit 0212: the kit has no wrap command, and its name is as any other that names none.
+    const wrap = agentrite(['wrap', '--check']);
 
     assert.equal(alone.status, 2);
     assert.equal(alone.stdout, '');
@@ -1338,6 +1339,9 @@ test(
     assert.equal(unknown.status, 2);
     assert.equal(unknown.stdout, '');
     assert.equal(unknown.stderr, `unknown command: list-roles\n${usage}`);
+    assert.equal(wrap.status, 2);
+    assert.equal(wrap.stdout, '');
+    assert.equal(wrap.stderr, `unknown command: wrap\n${usage}`);
   },
 );
 

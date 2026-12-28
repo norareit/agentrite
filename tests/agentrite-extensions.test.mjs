@@ -540,7 +540,6 @@ test('every other command does with an extension at fault what it does without o
     [0, ['roles']],
     [0, ['units']],
     [0, ['runs']],
-    [0, ['wrap', '--check']],
     [0, ['log', '0010', '--author', 'human', '--text', 'noted', '--message', 'Note']],
     [0, ['approve', '0010']],
     [0, ['init']],

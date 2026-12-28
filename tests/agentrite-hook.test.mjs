@@ -4,7 +4,6 @@ import { test } from 'node:test';
 import {
   foreignHookNotice,
   IMAGE_HOOKS_DIRECTORY,
-  imageHooksNotice,
   isImageHooksDirectory,
   isKitHook,
   isWrittenHook,
@@ -15,10 +14,9 @@ import {
   printedHookPath,
 } from '../scripts/agentrite-hook.mjs';
 
-const [COMMIT_MSG, PRE_COMMIT, REFERENCE_TRANSACTION] = KIT_HOOKS;
+const [COMMIT_MSG, REFERENCE_TRANSACTION] = KIT_HOOKS;
 const HOOK_MARK = COMMIT_MSG.mark;
 const template = readFileSync(new URL('../templates/project/commit-msg', import.meta.url), 'utf-8');
-const preCommitTemplate = readFileSync(new URL('../templates/project/pre-commit', import.meta.url), 'utf-8');
 
 // R10
 test('isKitHook accepts a text that holds the mark as a line of its own', () => {
@@ -37,15 +35,11 @@ test('isKitHook refuses a text that holds the mark inside another line, or not a
 // R7
 test('the template of the hook holds the mark', () => {
   assert.equal(isKitHook(template, COMMIT_MSG), true);
-  assert.equal(isKitHook(preCommitTemplate, PRE_COMMIT), true);
-  assert.equal(PRE_COMMIT.mark, '# agentrite: pre-commit hook');
-  assert.equal(preCommitTemplate.split('\n')[1], PRE_COMMIT.mark);
 });
 
 // R15
 test('a mark is the kit\'s hook of its own name only', () => {
-  assert.equal(isKitHook(template, PRE_COMMIT), false);
-  assert.equal(isKitHook(preCommitTemplate, COMMIT_MSG), false);
+  assert.equal(isKitHook(template, REFERENCE_TRANSACTION), false);
 });
 
 // R7
@@ -71,23 +65,15 @@ test('the notice of a hook of the project names its path, what is then not check
   for (const line of notice.split('\n')) assert.ok(line.length <= 120, line);
 });
 
-// R15
-test('the notice of a pre-commit hook of the project says that Markdown goes unchecked unless it calls wrap', () => {
-  const notice = foreignHookNotice('.git/hooks/pre-commit', PRE_COMMIT);
-  const text = notice.replaceAll('\n', ' ');
-  assert.match(text, /^\.git\/hooks\/pre-commit is not the kit's pre-commit hook, and refresh leaves it as it is\. /);
-  assert.match(text, /Markdown is not checked for lines that npx agentrite wrap would change unless that hook calls /);
-  assert.match(text, /npx agentrite wrap --check\. See "Git hooks" in node_modules\/agentrite\/SETUP\.md/);
-  for (const line of notice.split('\n')) assert.ok(line.length <= 120, line);
-});
-
 // R11
 test('the notice outside a git repository says that no hook was written and why', () => {
   const notice = noRepositoryNotice('the project is not inside a git repository');
   assert.match(notice, /^No git hook was written, because the project is not inside a git repository\./);
   const text = notice.replaceAll('\n', ' ');
   // Unit 0186: a sentence for each hook, and git in lower case within them.
-  assert.match(text, /Commit messages are not checked for the trailers the standards forbid\. Markdown is /);
+  assert.match(text, /Commit messages are not checked for the trailers the standards forbid\. Git does not check /);
+  // Unit 0212, R8
+  assert.doesNotMatch(text, /pre-commit|Markdown/);
   assert.doesNotMatch(text, /, and Git /);
   assert.match(text, /until npx agentrite refresh writes the hooks in a git repository\./);
   assert.ok(notice.endsWith('\n'));
@@ -110,21 +96,11 @@ test('the image hooks directory is told by its path and by being unwritable', ()
   assert.equal(isImageHooksDirectory('/usr/local/lib/agentrite/no-hooks', false), false);
 });
 
-// R17
-test('the notice of the image says that no pre-commit hook was written, why, and what to run', () => {
-  const notice = imageHooksNotice('/usr/local/lib/agentrite/hooks/pre-commit');
-  const text = notice.replaceAll('\n', ' ');
-  assert.match(text, /^No pre-commit hook was written at \/usr\/local\/lib\/agentrite\/hooks\/pre-commit, because /);
-  assert.match(text, /the sandbox image's, which cannot be written\. The sandbox runs no hook/);
-  assert.match(text, /run npx agentrite wrap before a commit, as process\.md says\./);
-  for (const line of notice.split('\n')) assert.ok(line.length <= 120, line);
-});
-
-// R17; unit 0186, R3
-test('the kit holds in the image its commit-msg and reference-transaction hooks, and no pre-commit hook', () => {
+// Unit 0212, R6
+test('the kit has two hooks, commit-msg and reference-transaction, and no pre-commit hook', () => {
   assert.deepEqual(
-    KIT_HOOKS.map((hook) => [hook.name, hook.inImage]),
-    [['commit-msg', true], ['pre-commit', false], ['reference-transaction', true]],
+    KIT_HOOKS.map((hook) => hook.name),
+    ['commit-msg', 'reference-transaction'],
   );
 });
 
@@ -164,11 +140,9 @@ test('the notice of a hook the image lacks names its path, what is then not chec
 });
 
 // Unit 0186, R3
-test('every hook is written where the directory is not the image\'s, and there only one the image holds', () => {
-  assert.equal(isWrittenHook(PRE_COMMIT, false, false), true);
-  assert.equal(isWrittenHook(REFERENCE_TRANSACTION, false, false), true);
-  assert.equal(isWrittenHook(PRE_COMMIT, true, false), false);
-  assert.equal(isWrittenHook(PRE_COMMIT, true, true), false);
-  assert.equal(isWrittenHook(REFERENCE_TRANSACTION, true, true), true);
-  assert.equal(isWrittenHook(REFERENCE_TRANSACTION, true, false), false);
+test('every hook is written where the directory is not the image\'s, and there only one that is there', () => {
+  assert.equal(isWrittenHook(false, false), true);
+  assert.equal(isWrittenHook(false, true), true);
+  assert.equal(isWrittenHook(true, true), true);
+  assert.equal(isWrittenHook(true, false), false);
 });

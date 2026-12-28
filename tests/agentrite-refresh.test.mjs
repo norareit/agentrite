@@ -25,14 +25,13 @@ import { junieRefreshNotice } from '../scripts/harnesses/junie.mjs';
 import { opencodeKitStandardsNotice, opencodeRefreshNotice } from '../scripts/harnesses/opencode.mjs';
 import {
   foreignHookNotice,
-  imageHooksNotice,
   KIT_HOOKS,
   missingImageHookNotice,
   noRepositoryNotice,
   oldGitNotice,
 } from '../scripts/agentrite-hook.mjs';
 
-const [COMMIT_MSG, PRE_COMMIT_HOOK, REFERENCE_TRANSACTION] = KIT_HOOKS;
+const [COMMIT_MSG, REFERENCE_TRANSACTION] = KIT_HOOKS;
 const HOOK_MARK = COMMIT_MSG.mark;
 import { plannedFiles } from '../scripts/agentrite-harness.mjs';
 import { refreshedWrapper } from '../scripts/agentrite-roles.mjs';
@@ -51,8 +50,8 @@ const SHIM_TEMPLATE = readFileSync(new URL('../templates/project/sandbox.sh', im
 const SHIM = fillTemplate(SHIM_TEMPLATE, { root_argument: '" "$here', mode_comment: '' });
 const SANDBOX_ONLY_EXEC = 'exec "$here/node_modules/agentrite/container/sandbox.sh" --sandbox-only "$here" "$@"';
 const HOOK_TEMPLATE = readFileSync(new URL('../templates/project/commit-msg', import.meta.url), 'utf-8');
-const PRE_COMMIT_TEMPLATE = readFileSync(new URL('../templates/project/pre-commit', import.meta.url), 'utf-8');
 const PRE_COMMIT = '.git/hooks/pre-commit';
+const EARLIER_HOOK = '#!/bin/sh\n# agentrite: pre-commit hook\nexit 0\n';
 const REFERENCE_HOOK = readFileSync(new URL('../container/hooks/reference-transaction', import.meta.url), 'utf-8');
 // The notice of R11 of unit 0078, which every project of the suite that is not a git repository gets.
 const NO_REPOSITORY = noRepositoryNotice('the project is not inside a git repository');
@@ -1425,34 +1424,58 @@ test('refresh leaves a hook without the mark as it is, with a notice after the o
   assert.ok(notices.indexOf('AGENTS.md') < notices.indexOf(foreignHookNotice(HOOK, COMMIT_MSG)), notices);
 });
 
-// R15
-test('refresh writes the pre-commit hook where there is none, and finds it up to date after', (testContext) => {
-  const { base, refresh, read } = repositoryProject(testContext);
-  rmSync(join(base, '.git/hooks'), { recursive: true, force: true });
+// Unit 0212, R7
+test('refresh removes the pre-commit hook of the earlier kit, and says so once', (testContext) => {
+  const { base, refresh, write } = repositoryProject(testContext);
+  write(PRE_COMMIT, EARLIER_HOOK);
 
   const first = refresh(['claude']);
 
   assert.equal(first.status, 0, first.stderr);
-  assert.equal(read(PRE_COMMIT), PRE_COMMIT_TEMPLATE);
-  assert.ok(executable(join(base, PRE_COMMIT)));
-  assert.match(first.stdout, /^wrote \.git\/hooks\/pre-commit$/m);
-  assert.match(refresh(['claude']).stdout, /^up to date \.git\/hooks\/pre-commit$/m);
+  assert.equal(exists(join(base, PRE_COMMIT)), false);
+  assert.match(first.stdout, /^removed \.git\/hooks\/pre-commit$/m);
+  assert.doesNotMatch(refresh(['claude']).stdout, /pre-commit/);
+  assert.equal(exists(join(base, PRE_COMMIT)), false);
 });
 
-// R15
-test('refresh rewrites a marked pre-commit hook, and leaves one without the mark with a notice', (testContext) => {
-  const { base, refresh, read, write } = repositoryProject(testContext);
-  write(PRE_COMMIT, '#!/bin/sh\n# agentrite: pre-commit hook\nexit 0\n');
-  assert.match(refresh(['claude']).stdout, /^refreshed \.git\/hooks\/pre-commit$/m);
-  assert.equal(read(PRE_COMMIT), PRE_COMMIT_TEMPLATE);
+// Unit 0212, R7
+test('refresh removes the earlier hook where core.hooksPath points, printing it as the hooks are', (testContext) => {
+  const { base, refresh, write } = repositoryProject(testContext);
+  git(base, 'config', 'core.hooksPath', 'tools/hooks');
+  write('tools/hooks/pre-commit', EARLIER_HOOK);
 
+  const result = refresh(['claude']);
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(exists(join(base, 'tools/hooks/pre-commit')), false);
+  assert.match(result.stdout, /^removed tools\/hooks\/pre-commit$/m);
+});
+
+// Unit 0212, R7
+test('refresh leaves a pre-commit hook without the mark as it is, with no line and no notice', (testContext) => {
+  const { base, refresh, read, write } = repositoryProject(testContext);
   const own = '#!/bin/sh\nnpx lint\n';
   write(PRE_COMMIT, own);
-  chmodSync(join(base, PRE_COMMIT), 0o644);
+
   const result = refresh(['claude']);
+
+  assert.equal(result.status, 0, result.stderr);
   assert.equal(read(PRE_COMMIT), own);
-  assert.doesNotMatch(linesOf(result).join('\n'), /pre-commit/);
-  assert.ok(noticesOf(result).includes(foreignHookNotice(PRE_COMMIT, PRE_COMMIT_HOOK)), result.stdout);
+  assert.doesNotMatch(result.stdout, /pre-commit/);
+});
+
+// Unit 0212, R7
+test('refresh leaves a symbolic link at pre-commit, also to a file with the mark', (testContext) => {
+  const { base, refresh, write } = repositoryProject(testContext);
+  write('hooks/earlier', EARLIER_HOOK);
+  mkdirSync(join(base, '.git/hooks'), { recursive: true });
+  symlinkSync(join(base, 'hooks/earlier'), join(base, PRE_COMMIT));
+
+  const result = refresh(['claude']);
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(lstatSync(join(base, PRE_COMMIT)).isSymbolicLink(), true);
+  assert.doesNotMatch(result.stdout, /pre-commit/);
 });
 
 // R17: the sandbox image's hooks directory, which belongs to root, exists only where the image does.
@@ -1476,7 +1499,7 @@ const inImage = {
 };
 
 // R17
-test('refresh writes no pre-commit hook in the image\'s hooks directory, and says why', inImage, (testContext) => {
+test('refresh writes no pre-commit hook in the image\'s hooks directory, and says nothing of one', inImage, (testContext) => {
   const { base, refresh } = repositoryProject(testContext);
   git(base, 'config', 'core.hooksPath', IMAGE_HOOKS);
 
@@ -1484,16 +1507,16 @@ test('refresh writes no pre-commit hook in the image\'s hooks directory, and say
 
   assert.equal(result.status, 0, result.stderr);
   assert.equal(exists(join(IMAGE_HOOKS, 'pre-commit')), false);
-  assert.ok(noticesOf(result).includes(imageHooksNotice(`${IMAGE_HOOKS}/pre-commit`)), result.stdout);
+  assert.doesNotMatch(result.stdout, /pre-commit/);
   // Unit 0186, R3: an image of an earlier kit holds no reference-transaction hook, and none can be written there.
   const path = `${IMAGE_HOOKS}/reference-transaction`;
   const said = exists(path) ? `up to date ${path}` : missingImageHookNotice(path, REFERENCE_TRANSACTION);
   assert.ok(result.stdout.includes(said), result.stdout);
 });
 
-// R17
-test('refresh writes no pre-commit hook into a sandbox-only project', (testContext) => {
-  const { base, run, write } = repositoryProject(testContext);
+// R17; unit 0212, R7
+test('refresh leaves the pre-commit hook of an earlier kit in a sandbox-only project', (testContext) => {
+  const { base, run, read, write } = repositoryProject(testContext);
   const settings = {
     defaultBranch: 'master',
     harnesses: ['claude'],
@@ -1502,12 +1525,14 @@ test('refresh writes no pre-commit hook into a sandbox-only project', (testConte
     orchestrator: false,
   };
   write('agentrite.json', kitSettingsText(settings));
+  write(PRE_COMMIT, EARLIER_HOOK);
 
   const result = run('refresh');
 
   assert.equal(result.status, 0, result.stderr);
   assert.doesNotMatch(result.stdout, /pre-commit/);
-  assert.equal(exists(join(base, PRE_COMMIT)), false);
+  assert.equal(exists(join(base, PRE_COMMIT)), true);
+  assert.equal(read(PRE_COMMIT), EARLIER_HOOK);
 });
 
 // R10, R21

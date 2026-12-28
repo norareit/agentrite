@@ -112,8 +112,6 @@ test('package.json keeps the one command and the files the package holds', () =>
     'scripts/agentrite-approve.mjs',
     'scripts/agentrite-record.mjs',
     'scripts/agentrite-wrap.mjs',
-    'scripts/agentrite-wrap-command.mjs',
-    'scripts/agentrite-wrap-files.mjs',
     'scripts/agentrite-cancel.mjs',
     'scripts/agentrite-log-forms.mjs',
     'scripts/agentrite-log.mjs',
@@ -415,19 +413,12 @@ test('the package does not ship diagrams/', () => {
   assert.deepEqual(listed, [], `files holds ${packageJson.files.join(', ')}`);
 });
 
-// Unit 0134: the tests judge the wrapping of Markdown by markdown-it, which is a development dependency and no part of
-// the package, as the kit has no dependency.
-test('markdown-it is a pinned devDependency of the tests and is not shipped', () => {
-  assert.match(packageJson.devDependencies['markdown-it'], /^\d+\.\d+\.\d+$/);
-  assert.equal(packageJson.dependencies, undefined);
-  assert.deepEqual(packageJson.files.filter((path) => /markdown-it|judge|node_modules|tests/.test(path)), []);
-});
-
 // Unit 0212: this repository's Markdown is wrapped by rumdl, at a pinned version and a configuration and a hook of
-// its own, none of which is part of the package.
+// its own, none of which is part of the package, as the kit has no dependency.
 test('rumdl is a devDependency at exactly 0.4.4, and neither its configuration nor the hook is shipped', () => {
   assert.equal(packageJson.devDependencies.rumdl, '0.4.4');
-  assert.deepEqual(packageJson.files.filter((path) => /rumdl|pre-commit\.sh/.test(path)), []);
+  assert.equal(packageJson.dependencies, undefined);
+  assert.deepEqual(packageJson.files.filter((path) => /rumdl|pre-commit\.sh|node_modules|tests/.test(path)), []);
 });
 
 // R2 of unit 0149: every repeat the documents show is named, and the definitions and fragments they show are valid.
