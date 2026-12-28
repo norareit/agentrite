@@ -169,5 +169,10 @@ supersedes: 0205-wrap-only-the-paths-a-project-lists
   `npm run check-changes` passed, `npx rumdl check` passed on every Markdown file the unit changed, `npm pack --dry-run`
   lists neither `.rumdl.toml` nor a `pre-commit` file, and the search for the removed names finds only the line of
   `SETUP.md` that R17 asks for.
+- 2026-12-28T18:32:09Z [OpenCode, openai/gpt-6.2-sol] as the reviewer, reviewed the unit at
+  `96fac2097f5b40d112eb453cbf9155443d4d834f` for merging as a delta review from
+  `4ab7f3d017c392ddd4e9963d29cf2adf8d67f81e`. Returned no findings. The review is in
+  `.reviews/0212-the-kit-wraps-only-what-it-writes/review-2026-12-28T183149Z-openai-gpt-6.2-sol.md`. Did not verify the
+  skipped environments.
 
 ## Amendments
