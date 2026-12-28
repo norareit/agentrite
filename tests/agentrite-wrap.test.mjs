@@ -164,3 +164,34 @@ test('wrappedEntry leaves a line long where only breaks that open a block are le
 test('wrappedEntry keeps the spaces at the end of the entry, which are no part of its length', () => {
   assert.deepEqual(wrappedEntry('- aaa bbb  ', 9), ['- aaa bbb  ']);
 });
+
+for (const [name, text] of [
+  ['a tag that opens no block', '<em>important</em>'],
+  ['a tag that is not closed', '<limit'],
+  ['a version in angle brackets', '<v2.0.0'],
+]) {
+  test(`wrappedEntry breaks before ${name}`, () => {
+    const head = 'x'.repeat(97);
+    const lines = wrappedEntry(`- ${head} ${text}`, 100);
+    assert.deepEqual(lines, [`- ${head}`, `  ${text}`]);
+  });
+}
+
+for (const opener of ['<!--name@example.com-->', '</div>', '<pre>', '<!DOCTYPE', '<![CDATA[']) {
+  test(`wrappedEntry starts no line with ${JSON.stringify(opener)} where only that break fits`, () => {
+    const lines = wrappedEntry(`- ${'a'.repeat(96)} ${opener} after`, 100);
+    for (const line of lines.slice(1)) assert.ok(!line.slice(2).startsWith(opener), lines.join('\n'));
+  });
+}
+
+const TITLE = 'long title '.repeat(12);
+
+for (const [name, link] of [
+  ['a destination that ends in a backslash', `[x](foo\\ "${TITLE}")`],
+  ['an image that holds a link', `[![a [b](url)](img)](dest "${TITLE}")`],
+]) {
+  test(`wrappedEntry makes no break inside the title of ${name}`, () => {
+    const lines = wrappedEntry(`- ${link}`, 100);
+    assert.ok(lines.some((line) => line.includes(`"${TITLE}"`)), lines.join('\n'));
+  });
+}

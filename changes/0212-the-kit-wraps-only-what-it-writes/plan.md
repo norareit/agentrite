@@ -248,6 +248,17 @@ The contracts and the documents:
   that the test of the repository's hook needs `npm ci` for rumdl, and name the test of `refresh` in the image's hooks
   directory by what it now shows (R23)
 
+## Review findings of round 1
+
+- [x] 32. Add tests that fail for `S1`, `S2`, `S3` and `S5`, and see them fail on a commit
+- [ ] 33. `S1`: forbid a break only before what opens an HTML block in a paragraph. `S2`: take a backslash before a
+  space in a link's destination as text, and keep the openers of links outside an open image
+- [ ] 34. `S3`: join the name to `--stdin-filename` in `pre-commit.sh`. `S5`: link the hook by the absolute path of the
+  script, in `CONTRIBUTING.md` and its test
+- [ ] 35. `S4`: name the readers of C39 and where they are. `P1`: in task 9, say what the `approve` case can show
+- [ ] 36. `C1`: wrap the long lines. `C2` and `C3`: take the reading of a span's spaces out of the scanner's loop and
+  delete the unused pattern, changing no behavior
+
 ## Verification
 
 - [x] `npm test` passes, with ShellCheck on the `PATH`, and the tests skipped are only those that need Docker or another

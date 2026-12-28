@@ -20,7 +20,8 @@ import { temporaryDirectory } from './temporary-directory.mjs';
 
 const root = join(import.meta.dirname, '..');
 const agentrite = join(root, 'scripts', 'agentrite.mjs');
-const LINK_COMMAND = 'ln -sf ../../pre-commit.sh "$(git rev-parse --git-path hooks)/pre-commit"';
+const LINK_COMMAND =
+  'ln -sf "$(git rev-parse --show-toplevel)/pre-commit.sh" "$(git rev-parse --git-path hooks)/pre-commit"';
 const FEATURE = '0010-a-feature';
 const RECORD_PATH = `changes/${FEATURE}/record.md`;
 
@@ -87,6 +88,32 @@ test('a staged file with a line over 120 is refused, naming the file and npx rum
   assert.match(output(refused), /^notes\.md:1:\d+: \[MD013\]/m);
   assert.match(output(refused), /npx rumdl fmt/);
   assert.equal(readFileSync(join(given.project, 'notes.md'), 'utf-8'), TOO_LONG);
+});
+
+test('a staged file whose name begins with a hyphen is judged, clean or not', (testContext) => {
+  const given = repository(testContext);
+  given.stage('./-notes.md', 'A short line.\n');
+  const before = given.head();
+  assertMade(given.commit(), given, before);
+
+  given.stage('./-long.md', TOO_LONG);
+  const after = given.head();
+  const refused = given.commit();
+  assertRefused(refused, given, after);
+  assert.match(output(refused), /^-long\.md:1:\d+: \[MD013\]/m);
+});
+
+test('the link command of CONTRIBUTING.md makes a hook in a hooks directory outside the repository', (testContext) => {
+  const given = repository(testContext);
+  const hooks = join(given.base, 'elsewhere', 'deeper', 'hooks');
+  mkdirSync(hooks, { recursive: true });
+  assert.ok(readFileSync(join(root, 'CONTRIBUTING.md'), 'utf-8').includes(`\n${LINK_COMMAND}\n`));
+  given.ok('config', 'core.hooksPath', hooks);
+  execFileSync('sh', ['-c', LINK_COMMAND], { cwd: given.project, env: environment(given.base) });
+  given.stage('notes.md', TOO_LONG);
+  const before = given.head();
+
+  assertRefused(given.commit(), given, before);
 });
 
 test('two such files are both named, one of them with a space in its path', (testContext) => {
