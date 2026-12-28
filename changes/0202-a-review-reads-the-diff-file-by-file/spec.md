@@ -122,7 +122,8 @@ cut diff was observed.
   review is made by the same rules
 - The text does not ask for reading the diff file by file where nothing was cut. The spec as approved did, with the
   changed files taken from `git diff --name-status` and a command for each file's diff, and that text was built and
-  evaluated first. On Antigravity CLI it met R10 and changed nothing in the findings. On Claude Code, which the human
+  evaluated first. On Antigravity CLI it met R10 and showed no effect on the keyed findings. On Claude Code, which the
+  human
   had tried as well, the reviews with it reported the keyed findings in 8 of 18 chances against 12 of 18 without a
   text, over two cases with six trials each, more than the tolerance below. The human then decided to try a narrower
   text and, on its result, that the unit ends up with it: R1 to R3 are corrected to it. With the narrower text R10 holds

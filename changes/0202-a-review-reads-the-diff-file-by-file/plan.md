@@ -5,10 +5,9 @@
 One passage, the text of R1 to R3, goes word for word into two role files, and one bullet goes into `HARNESSES.md`. No
 code changes.
 
-**The branch holds the first text, and the work left replaces it.** The spec was corrected to a narrower text after the
-first one was built and reviewed. The two role files, the test and the line numbers of `CONTRACTS.md` are brought to it,
-and the bullet of `HARNESSES.md` stays as it is. An open box below is work left, and a ticked one is work that the
-correction does not touch.
+**The branch held the first text, and the work that was left replaced it.** The spec was corrected to a narrower text
+after the first one was built and reviewed. The two role files, the test and the line numbers of `CONTRACTS.md` were
+brought to it, and the bullet of `HARNESSES.md` stayed as it was. A ticked box below is work that is done.
 
 **The passage is taken from `record.md`.** It stands whole in the first of the two entries of `2026-12-28T14:40:25Z`,
 the one that corrected the spec, between the double quotes after "word for word", which are not part of it. It opens

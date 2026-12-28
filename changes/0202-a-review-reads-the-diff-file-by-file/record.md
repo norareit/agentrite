@@ -281,5 +281,10 @@ timestamp: 2026-12-20T00:37:23Z
   `.reviews/0202-a-review-reads-the-diff-file-by-file/review-2026-12-28T145942Z-openai-gpt-6.2-sol.md`. Could not
   independently verify the evaluation figures or the evaluated passage in `agentrite-evals`, or when historical wrap
   commands ran.
+- 2026-12-28T15:02:01Z [Claude Code, anthropic/claude-fable-5-2] as the specifier, corrected two sentences after the
+  review of `dc4027de58e8`, at the human's decision. For `S1`: the spec said that the first text changed nothing in the
+  findings on Antigravity CLI, and now says that it showed no effect on the keyed findings, which is what the record
+  holds. For `P2`: the plan's paragraph on the tree before the correction is put in the past tense, since the work it
+  announced is done. Both are in the unit's documents, and no file outside them changes
 
 ## Amendments
