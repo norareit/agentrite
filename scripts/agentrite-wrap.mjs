@@ -13,14 +13,14 @@ const BLOCK_TAGS =
   'menuitem|nav|noframes|ol|optgroup|option|p|param|search|section|source|summary|table|tbody|td|tfoot|th|thead|' +
   'title|tr|track|ul';
 /**
- * What opens an HTML block that ends a paragraph: raw text, a comment, a processing instruction, a declaration, CDATA
- * or a block tag. Any other tag, complete or not, is text of the paragraph.
+ * What opens an HTML block that ends a paragraph: raw text or a block tag, whose name is read in either case, and a
+ * comment, a processing instruction, a declaration or CDATA. Any other tag, complete or not, is text of the paragraph.
  */
-const HTML_BLOCK_START = new RegExp(
-  String.raw`^<(?:(?:pre|script|style|textarea)(?:[ \t>]|$)|!--|\?|![A-Za-z]|!\[CDATA\[` +
-    String.raw`|/?(?:${BLOCK_TAGS})(?:[ \t]|/?>|$))`,
+const HTML_BLOCK_TAG = new RegExp(
+  String.raw`^<(?:(?:pre|script|style|textarea)(?:[ \t>]|$)|/?(?:${BLOCK_TAGS})(?:[ \t]|/?>|$))`,
   'i',
 );
+const HTML_BLOCK_MARKUP = /^<(?:!--|\?|![A-Za-z]|!\[CDATA\[)/;
 const AUTOLINK = /^<(?:[A-Za-z][A-Za-z0-9+.-]{1,31}:[^<>\s]*|[^\s<>@]+@[^\s<>]+)>/;
 const ATTRIBUTE = String.raw`\s+[A-Za-z_:][\w.:-]*(?:\s*=\s*(?:[^\s"'=<>\x60]+|'[^']*'|"[^"]*"))?`;
 const OPEN_TAG_START = String.raw`[A-Za-z][A-Za-z0-9-]*(?:${ATTRIBUTE})*`;
@@ -140,7 +140,7 @@ function isForbiddenBreak(rest, run, inConstruct, previous) {
 /** Whether a line that begins with this opens a block, in a paragraph or after one. */
 function opensBlock(tail) {
   if (BLOCK_OPENERS.some((pattern) => pattern.test(tail))) return true;
-  if (HTML_BLOCK_START.test(tail)) return true;
+  if (HTML_BLOCK_TAG.test(tail) || HTML_BLOCK_MARKUP.test(tail)) return true;
   // Three backticks that open a code span are no fence, since its closing backticks are on the same line.
   return tail.startsWith('```') && codeSpan(tail, 0).unclosed;
 }
@@ -168,7 +168,7 @@ function forbiddenSpaces(text) {
   let openers = [];
   for (let at = 0; at < text.length; ) {
     const step = inlineStep(text, at, openers);
-    for (const span of step.spans) addSpaces(spaces, text, span);
+    for (const index of step.spans.flatMap((span) => spacesIn(text, span))) spaces.add(index);
     ({ openers } = step);
     at = step.end;
   }
@@ -176,14 +176,14 @@ function forbiddenSpaces(text) {
 }
 
 /**
- * Adds to `spaces` the positions of the spaces in the stretch of the text.
+ * The positions of the spaces in the stretch of the text.
  *
- * @param {Set<number>} spaces
  * @param {string} text
  * @param {[number, number]} span
+ * @returns {number[]}
  */
-function addSpaces(spaces, text, [from, to]) {
-  for (let index = from; index < to; index += 1) if (text[index] === ' ') spaces.add(index);
+function spacesIn(text, [from, to]) {
+  return Array.from({ length: to - from }, (_, offset) => from + offset).filter((index) => text[index] === ' ');
 }
 
 /**
@@ -197,7 +197,8 @@ function addSpaces(spaces, text, [from, to]) {
 function inlineStep(text, at, openers) {
   const plain = (end) => ({ end, spans: [], openers });
   if (text[at] === '\\') return plain(at + 2);
-  if (text[at] === '[') return { end: at + 1, spans: [], openers: [...openers, { image: text[at - 1] === '!' }] };
+  const image = text.startsWith('![', at);
+  if (image || text[at] === '[') return { end: at + (image ? 2 : 1), spans: [], openers: [...openers, { image }] };
   if (text[at] === ']') return closingBracket(text, at, openers);
   if (text[at] !== '`' && text[at] !== '<') return plain(at + 1);
   const construct = unbreakableConstruct(text, at);

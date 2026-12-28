@@ -57,17 +57,19 @@ hook.
   gives the hook `GIT_INDEX_FILE`, so the script sets no index of its own and judges the right one for
   `git commit -- <path>` and for `log --message`. With no path it exits 0 before it looks for `node` or rumdl
 - Each file is read by `git cat-file blob ":0:$path"` and piped into `node <top>/node_modules/rumdl/bin/rumdl check`,
-  with the options `--no-cache`, `--quiet`, `--config <top>/.rumdl.toml`, `--stdin` and `--stdin-filename "$path"`.
-  Nothing is written: `--no-cache` keeps rumdl from making `.rumdl_cache/`. Checked with 0.4.4: it prints
-  `<path>:<line>:<column>: [MD013] ...` on standard output and exits 1, for paths with spaces too
+  with the options `--no-cache`, `--quiet`, `--config <top>/.rumdl.toml`, `--stdin` and `--stdin-filename="$path"`,
+  joined so that a name that begins with `-` is read as a name. Nothing is written: `--no-cache` keeps rumdl from making
+  `.rumdl_cache/`. Checked with 0.4.4: it prints `<path>:<line>:<column>: [MD013] ...` on standard output and exits 1,
+  for paths with spaces too
 - Every file is judged before the script refuses, so that one run names them all. It then says to run `npx rumdl fmt` on
   them and stage them
 - rumdl that cannot run also exits non-zero, with nothing on standard output, as when its package for the platform is
   missing. The script then refuses with what rumdl said, and does not say to run `fmt`. A failure of git refuses too
 
-The link is made by `ln -sf ../../pre-commit.sh "$(git rev-parse --git-path hooks)/pre-commit"`, run at the root on the
-host. The target is relative to the hooks directory of the main work tree, so it also holds when the command is run in a
-linked worktree.
+The link is made by
+`ln -sf "$(git rev-parse --show-toplevel)/pre-commit.sh" "$(git rev-parse --git-path hooks)/pre-commit"`, run at the
+root of the main work tree on the host. The target is the script's absolute path, so it also holds for a hooks directory
+that `core.hooksPath` puts elsewhere, and the command is run again after the repository moves.
 
 ### What the implementer meets on the way
 
@@ -263,9 +265,9 @@ The contracts and the documents:
 ## Review findings of round 2
 
 - [x] 37. Add tests that fail for `S1` and `S6`, and see them fail on a commit
-- [ ] 38. `S1`: read the CDATA opener, and the other openers that are no tag name, as written. `S6`: take `![` as an
+- [x] 38. `S1`: read the CDATA opener, and the other openers that are no tag name, as written. `S6`: take `![` as an
   image opener only where the scanner reads the `!`
-- [ ] 39. `C4`: return the positions of a span's spaces rather than add them to an argument. `P2`: give the hook's
+- [x] 39. `C4`: return the positions of a span's spaces rather than add them to an argument. `P2`: give the hook's
   argument and link as built in "This repository's hook"
 
 ## Verification
