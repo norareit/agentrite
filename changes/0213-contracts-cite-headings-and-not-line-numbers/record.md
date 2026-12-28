@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: draft
+status: approved
 timestamp: 2026-12-28T00:18:59Z
 ---
 
@@ -22,5 +22,6 @@ timestamp: 2026-12-28T00:18:59Z
   `9e70b23a69e3c7765e659238588a95a0f5b0c3aa` as a delta from `9501be2cd0d141fb50230132372256281308f9d6`. Returned no
   findings. The review is in
   `.reviews/0213-contracts-cite-headings-and-not-line-numbers/spec-review-2026-12-28T142139Z-openai-gpt-6.3-astra.md`.
+- 2026-12-28T14:22:14Z [human] approved the spec. The status is `approved`
 
 ## Amendments
