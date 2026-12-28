@@ -152,3 +152,7 @@ Found while the twelve were checked, and left out unless the human takes them. E
   token files. The status is `approved`
 - 2026-12-28T15:21:33Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, began the work. The status is
   `in-progress`
+- 2026-12-28T15:24:13Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, made the twelve corrections in
+  `COMMANDS.md` at `dc93b49d`, and reflowed the paragraphs they touch with `npx agentrite wrap`. Each was compared with
+  the code, and the refusals of items 7 and 10 were also seen by running the commands. At `dc93b49d`, `npm test`
+  reported 3615 tests, 3573 passed, 0 failed and 42 skipped, and `npm run check-changes` exited 0. No test was added
