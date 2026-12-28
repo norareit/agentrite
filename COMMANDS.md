@@ -1662,12 +1662,13 @@ it must hold, and starts nothing. `bell` is judged first, then `modelServer`, th
 settings" in `SETUP.md`.
 
 Before it builds anything, it refuses a project's `sandbox/compose.project.yml` that gives a harness's version, such as
-`CLAUDE_CODE_VERSION`, that is not an exact version, in a project whose `harnesses` names `agy` one that gives
-`AGY_VERSION`, whatever the value, since Antigravity CLI is always installed at its latest release, and one that sets
-`HARNESS_PACKAGES`, `HARNESS_INSTALLS`, `HARNESS_RECORD`, `HARNESS_DIRECTORIES` or `KIT_ALLOWLIST`, which are the kit's
-to set. The message names the file, the argument and what to do. See "Holding a harness version" and "Reaching more
-hosts" in `SANDBOX.md`. It refuses one that sets `MODEL_SERVER_ADMITTED` too, with a message that names the file, that
-the variable is the kit's to set, and that `modelServer` in `agentrite.json` admits the local model server.
+`CLAUDE_CODE_VERSION`, that is not an exact version, and one that sets `HARNESS_PACKAGES`, `HARNESS_INSTALLS`,
+`HARNESS_RECORD`, `HARNESS_DIRECTORIES` or `KIT_ALLOWLIST`, which are the kit's to set. In a project whose `harnesses`
+names `agy`, it refuses one that gives `AGY_VERSION` too, whatever the value, an exact version among them, since
+Antigravity CLI is always installed at its latest release. The message names the file, the argument and what to do. See
+"Holding a harness version" and "Reaching more hosts" in `SANDBOX.md`. It refuses one that sets `MODEL_SERVER_ADMITTED`
+too, with a message that names the file, that the variable is the kit's to set, and that `modelServer` in
+`agentrite.json` admits the local model server.
 
 In a project whose `agentrite.json` holds `"modelServer": true` and whose `harnesses` names `opencode`, every form but
 `--connect` reads the host's OpenCode configuration at each start, before it asks the host's harnesses, Docker or npm
@@ -1685,9 +1686,10 @@ model where there is one, what is wrong and what to do.
 Every form but `--connect` also reads the following of the host for Claude Code, Junie and Copilot CLI at each start,
 before it asks the host's harnesses, Docker or npm anything:
 
-* With `claude` in `harnesses`, `cleanupPeriodDays` of the host's `~/.claude/settings.json`, and nothing else of that
-  file. Without the file or the key the start goes on. It refuses, with `1` and starting nothing, a file that cannot be
-  read or is not a JSON object, and a value that is not a whole number of 1 or more
+* With `claude` in `harnesses`, the host's `~/.claude/settings.json`, which is read and parsed whole and of which only
+  `cleanupPeriodDays` is given to the sandbox. Without the file or the key the start goes on. It refuses, with `1` and
+  starting nothing, a file that cannot be read or is not a JSON object, and a value that is not a whole number of 1 or
+  more
 * With `claude` in `harnesses`, whether `~/.claude/statusline-command.sh` is a file that can be read. When it is, Claude
   Code in the sandbox is given it as its status line. When it is not, the start goes on and gives none, so that a status
   line set inside the sandbox stays. The start refuses nothing of it
