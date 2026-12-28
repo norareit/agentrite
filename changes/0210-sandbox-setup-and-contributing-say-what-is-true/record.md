@@ -44,11 +44,12 @@ Each item names the section it is about, and says what that section states once 
 5. **The contents list at the top**. It has an entry for every `##` heading of the document, in their order, each a link
    to its heading. Today two are missing: "Two implementations of one unit", which goes between "Two agents on one unit"
    and "Running on the tree as it is", and "The bell", between "The status line" and "The local model server"
-6. **"What the sandbox defends against", the table of what of the host is reachable**. The table holds these four rows
+6. **"What the sandbox defends against", the table of what of the host is reachable**. The table holds these five rows
    besides those it has:
 
    | Of the host | Mounted | In `SANDBOX.md` |
    |---|---|---|
+   | Claude Code's token, in a project that names `claude`, when its file holds one | No | "Where things are kept on the host" |
    | Junie's token, in a project that names `junie`, when its file holds one | No | "Where things are kept on the host" |
    | Copilot CLI's token, in a project that names `copilot`, when its file holds one | No | "Where things are kept on the host" |
    | Of the developer's Claude Code settings, the number `cleanupPeriodDays` alone, in a project that names `claude`, when `~/.claude/settings.json` holds it | No | "Where things are kept on the host" |
@@ -61,7 +62,7 @@ Each item names the section it is about, and says what that section states once 
    same bullet gives it, and Antigravity CLI's as "Antigravity CLI" below it gives it, the vendor's manifest
 8. **"Adding software to the sandbox", what the project's Dockerfile must not do**
    * The bullet on installing or upgrading a harness holds for every harness of the kit, and not for Claude Code and
-     OpenCode alone. Its reason and its remedy stay
+     OpenCode alone. Its reason and its remedy stay, and holding a version is for a harness other than Antigravity CLI
    * The bullet on variables names what keeps each harness from updating itself: `DISABLE_AUTOUPDATER` and
      `DISABLE_UPDATES` for Claude Code, `OPENCODE_CONFIG` for OpenCode, `JUNIE_SKIP_UPDATE_CHECK` for Junie,
      `AGY_CLI_DISABLE_AUTO_UPDATE` for Antigravity CLI and `COPILOT_AUTO_UPDATE` for Copilot CLI, and for Codex no
@@ -69,10 +70,12 @@ Each item names the section it is about, and says what that section states once 
      project that names the harness, and stands above what the file sets
 9. **"Where things are kept on the host", what the log directory and a variant's home hold**
    * Where the section says what goes with the log directory when it is removed, and where "The home volume" says which
-     logins are in the log directory and not in the volume, the logins named are those of OpenCode, Codex and
-     Antigravity CLI, and what Junie keeps in `.junie/secure_credentials.json`
-   * In the table at the top of the section, the row of a variant's home gives both of its directories,
-     `<data>/agentrite/<name>/variants/<branch>` and `<data>/agentrite/<name>/variant-logins/<branch>`, the record of
+     logins are in the log directory and not in the volume, the logins named are those of OpenCode and Codex,
+     Antigravity CLI's `.gemini/antigravity-cli/antigravity-oauth-token` and what Junie keeps in
+     `.junie/secure_credentials.json`
+   * In the table at the top of the section, the row of a variant's home gives both of its paths, the directory
+     `<data>/agentrite/<name>/variants/<branch>` and the file `<data>/agentrite/<name>/variant-logins/<branch>`, the
+     record of
      the logins and settings the variant was given, and says that `rm -rf` of both removes it, as "A variant's home"
      below says already
 10. **Refusals whose message says why and what to do**. These five passages are gone, since a rule of
@@ -139,7 +142,8 @@ Each item names the section it is about, and says what that section states once 
   would stay false without the row
 * **Junie's `secure_credentials.json` is named in item 9** beside the three logins, since the table of what a variant
   shares gives it as a login of Junie's, and it lies in the log directory. Junie's token is not lost with the directory:
-  its file is elsewhere on the host
+  its file is elsewhere on the host. Antigravity CLI's login is named by its file, since its other login file,
+  `.config/antigravity/credential-user-scope`, is in the home volume
 * **Item 10 takes out the refusal of `sudo` although the record of 0026 lists it.** That task wrote it into `README.md`,
   and 0094 moved it, with its wording, into `SANDBOX.md`. The rule on refusals is the one for `SANDBOX.md`, and the
   instruction, which is what a reader acts on, stays
@@ -172,4 +176,10 @@ Found while the fifteen were checked, and left out unless the human takes them. 
   `.reviews/0210-sandbox-setup-and-contributing-say-what-is-true/spec-review-2026-12-28T142654Z-openai-gpt-6.3-astra.md`.
   Could not verify live harness login, cross-project session listing or resumption, or whether each harness honors its
   update settings.
+- 2026-12-28T14:35:46Z [Claude Code, anthropic/claude-fable-5-2] as the specifier, revised the record on the spec
+  review, the human having decided to fix all four findings. F1: item 6 holds a fifth row, for Claude Code's token,
+  which 0211 added after the tree the items were checked at. F2: item 9 gives a variant's `variant-logins/<branch>` as a
+  file. F3: item 8 keeps the remedy of holding a version for a harness other than Antigravity CLI. F4: item 9 names
+  Antigravity CLI's login by its file, the other login file being in the home volume. The status is
+  `draft`
 
