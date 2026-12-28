@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: in-progress
+status: implemented
 timestamp: 2026-12-28T00:18:59Z
 ---
 
@@ -73,5 +73,7 @@ timestamp: 2026-12-28T00:18:59Z
   `.reviews/0213-contracts-cite-headings-and-not-line-numbers/merged-2026-12-28T151418Z-anthropic-claude-sonnet-5-6.md`,
   of the source reviews `review-2026-12-28T151311Z-openai-gpt-6.3-astra.md` and
   `review-2026-12-28T151334Z-openai-gpt-6.2-sol.md`. None was left out
+- 2026-12-28T15:19:54Z [human] set the unit to implemented, on the review at `f724693d1b1812e542eb677853e5c57aa9e43843`.
+  The status is `implemented`
 
 ## Amendments
