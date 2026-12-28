@@ -152,5 +152,22 @@ supersedes: 0205-wrap-only-the-paths-a-project-lists
   `.reviews/0212-the-kit-wraps-only-what-it-writes/merged-2026-12-28T182812Z-anthropic-claude-sonnet-5-6.md`, of the
   source reviews `review-2026-12-28T182642Z-openai-gpt-6.3-astra.md` and
   `review-2026-12-28T182715Z-openai-gpt-6.2-sol.md`; none was left out
+- 2026-12-28T18:30:10Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, regression run of `S1` and `S6`:
+  at `77c06d9d`, without the fix, `tests/agentrite-wrap.test.mjs` failed in 2 tests, one of each.
+- 2026-12-28T18:30:10Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, regression run of `C4`: none,
+  since a helper that returns the positions rather than adding them to its argument changes no behavior.
+- 2026-12-28T18:30:10Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, fixed `S1`, `S6`, `P2`, `C4` and
+  `C5`, each accepted by the definition of the orchestrator. `S1`: the tag names of an HTML block are read in either
+  case and the other openers as written. `S6`: `![` is an image opener only where the scanner reads the `!`. `P2`: the
+  plan gives the hook's argument and link as built. `C4`: the positions of the spaces of a span are returned. `C5`: the
+  comparison of the entry of 2026-12-28T18:24:44Z was over 4,431 list items of all sections of the records, not over
+  4,431 entries of `## Log`, of which `172088bb` holds 4,392. Over those 4,392 alone, at 100 and 120, the lines are the
+  same before and after the fixes of this round.
+- 2026-12-28T18:30:10Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, verified on `775c7cb0`.
+  `npm test`, with ShellCheck on the `PATH`, reported 3608 tests, 3566 passed, 0 failed and 42 skipped: 39 need Docker,
+  one a sandbox image with the `reference-transaction` hook of the working tree, and two are junie pre-release cases.
+  `npm run check-changes` passed, `npx rumdl check` passed on every Markdown file the unit changed, `npm pack --dry-run`
+  lists neither `.rumdl.toml` nor a `pre-commit` file, and the search for the removed names finds only the line of
+  `SETUP.md` that R17 asks for.
 
 ## Amendments
