@@ -108,5 +108,11 @@ supersedes: 0205-wrap-only-the-paths-a-project-lists
   `C1`. The findings are in
   `.reviews/0212-the-kit-wraps-only-what-it-writes/review-2026-12-28T164343Z-openai-gpt-6.2-sol.md`. Did not
   independently rerun the historical wrapping corpus or verify Docker-only, macOS or Bash 3.2 behavior.
+- 2026-12-28T16:44:58Z [Claude Code, anthropic/claude-sonnet-5-6] as the review-merger, merged the reviews of the unit
+  at `73cd6e00bbdc564e973a6e48d1c767e60af68c72` into one. Returned `S1`, `S2`, `S3`, `S4`, `S5`, `P1`, `C1`, `C2` and
+  `C3`. Blocking findings: `S1`, `S2`, `S3`, `S4`, `S5`, `C1`, `C2`, `C3`. The merged review is
+  `.reviews/0212-the-kit-wraps-only-what-it-writes/merged-2026-12-28T164458Z-anthropic-claude-sonnet-5-6.md`, of the
+  source reviews `review-2026-12-28T164204Z-openai-gpt-6.3-astra.md` and
+  `review-2026-12-28T164343Z-openai-gpt-6.2-sol.md`; none was left out
 
 ## Amendments
