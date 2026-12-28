@@ -50,5 +50,11 @@ supersedes: 0205-wrap-only-the-paths-a-project-lists
   cannot break records that rumdl reports a line left long because every such break would open a block, which takes two
   words that together pass the width, recovered by `log --no-commit`. The status stays `draft`
 - 2026-12-26T22:42:14Z [human] approved the spec. The status is `approved`
+- 2026-12-28T16:03:13Z [Claude Code, anthropic/claude-opus-5-6] as the planner, stopped before writing `plan.md`, since
+  the spec no longer fits the tree. R10 and R11 ask for a new entry `C38` of `CONTRACTS.md` and a test `C38`, and R16
+  and two decisions name it, but since the approval unit 0209 gave `C38` to another entry, "The decision on the findings
+  of a spec review", in `a5eb57c7`. `CONTRACTS.md` says that an id never changes and is never given to another entry, so
+  the spec cannot be built as written. The next id that no entry has had is `C39`. No `plan.md` was written, and the
+  unit goes back to the specifier and the human. The status stays `approved`
 
 ## Amendments
