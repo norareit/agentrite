@@ -37,7 +37,7 @@ fi
 reported=()
 for path in "${paths[@]}"; do
   report=$(git cat-file blob ":0:$path" |
-    node "$rumdl" check --no-cache --quiet --config "$top/.rumdl.toml" --stdin --stdin-filename "$path")
+    node "$rumdl" check --no-cache --quiet --config "$top/.rumdl.toml" --stdin --stdin-filename="$path")
   status=$?
   [ "$status" -eq 0 ] && continue
   # rumdl that cannot run reports nothing on standard output, and says why on standard error.

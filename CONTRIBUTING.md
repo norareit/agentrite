@@ -95,11 +95,12 @@ This repository's own `pre-commit` hook. git runs it through a symbolic link in 
 run at the root of the repository, makes:
 
 ```sh
-ln -sf ../../pre-commit.sh "$(git rev-parse --git-path hooks)/pre-commit"
+ln -sf "$(git rev-parse --show-toplevel)/pre-commit.sh" "$(git rev-parse --git-path hooks)/pre-commit"
 ```
 
 It replaces the `pre-commit` hook of the earlier kit there. Run it on the host: the sandbox runs the image's hooks and
-no hook of the repository. The link makes the committed script the hook, so a change of the script needs no new link.
+no hook of the repository. The link makes the committed script the hook, so a change of the script needs no new link. It
+holds the script's absolute path, so make it in the main work tree, and again after the repository moves.
 
 The hook judges the Markdown files that a commit adds, copies, changes or renames, as the index holds them and not the
 work tree, and refuses the commit when rumdl, at `.rumdl.toml`, reports one of them. Run `npx rumdl fmt` on the files it

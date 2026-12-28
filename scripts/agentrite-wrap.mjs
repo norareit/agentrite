@@ -7,7 +7,21 @@ const ATX_HEADING = /^#{1,6}(?:[ \t]|$)/;
 const SETEXT_UNDERLINE = /^(?:=+|-+)[ \t]*$/;
 const THEMATIC_BREAK = /^([-*_])(?:[ \t]*\1){2,}[ \t]*$/;
 const TABLE_DELIMITER = /^\|?[ \t]*:?-+:?[ \t]*(?:\|[ \t]*:?-+:?[ \t]*)*\|?[ \t]*$/;
-const HTML_START = /^<(?:[A-Za-z]|\/[A-Za-z]|\?|!(?:--|\[CDATA\[|[A-Za-z]))/;
+/** The names of the tags that open an HTML block in a paragraph, as CommonMark and its parsers list them. */
+const BLOCK_TAGS =
+  'address|article|aside|base|basefont|blockquote|body|caption|center|col|colgroup|dd|details|dialog|dir|div|dl|dt|' +
+  'fieldset|figcaption|figure|footer|form|frame|frameset|h[1-6]|head|header|hr|html|iframe|legend|li|link|main|menu|' +
+  'menuitem|nav|noframes|ol|optgroup|option|p|param|search|section|source|summary|table|tbody|td|tfoot|th|thead|' +
+  'title|tr|track|ul';
+/**
+ * What opens an HTML block that ends a paragraph: raw text, a comment, a processing instruction, a declaration, CDATA
+ * or a block tag. Any other tag, complete or not, is text of the paragraph.
+ */
+const HTML_BLOCK_START = new RegExp(
+  String.raw`^<(?:(?:pre|script|style|textarea)(?:[ \t>]|$)|!--|\?|![A-Za-z]|!\[CDATA\[` +
+    String.raw`|/?(?:${BLOCK_TAGS})(?:[ \t]|/?>|$))`,
+  'i',
+);
 const AUTOLINK = /^<(?:[A-Za-z][A-Za-z0-9+.-]{1,31}:[^<>\s]*|[^\s<>@]+@[^\s<>]+)>/;
 const ATTRIBUTE = String.raw`\s+[A-Za-z_:][\w.:-]*(?:\s*=\s*(?:[^\s"'=<>\x60]+|'[^']*'|"[^"]*"))?`;
 const OPEN_TAG_START = String.raw`[A-Za-z][A-Za-z0-9-]*(?:${ATTRIBUTE})*`;
@@ -127,7 +141,7 @@ function isForbiddenBreak(rest, run, inConstruct, previous) {
 /** Whether a line that begins with this opens a block, in a paragraph or after one. */
 function opensBlock(tail) {
   if (BLOCK_OPENERS.some((pattern) => pattern.test(tail))) return true;
-  if (HTML_START.test(tail) && !AUTOLINK.test(tail)) return true;
+  if (HTML_BLOCK_START.test(tail)) return true;
   // Three backticks that open a code span are no fence, since its closing backticks are on the same line.
   return tail.startsWith('```') && codeSpan(tail, 0).unclosed;
 }
@@ -189,8 +203,10 @@ function closingBracket(text, at, openers) {
   const link = opener && text[at + 1] === '(' ? inlineLink(text, at + 1) : null;
   const before = openers.slice(0, -1);
   if (!link) return { end: at + 1, spans: [], openers: before };
-  // A link holds no other link, so no opener before this one makes one, but for an image.
-  const left = opener.image ? before : before.filter((earlier) => earlier.image);
+  // A link holds no other link, so no opener before this one makes one, but for an image. A parser may still let a link
+  // that holds an image with a link in it, so the openers outside an open image stay.
+  const lastImage = before.findLastIndex((earlier) => earlier.image);
+  const left = opener.image ? before : before.filter((earlier, index) => earlier.image || index < lastImage);
   return { end: link.end, spans: link.spans, openers: left };
 }
 
@@ -233,7 +249,8 @@ function destinationClose(text, at) {
   let depth = 0;
   let index = at;
   for (; index < text.length && !/[ \t]/.test(text[index]); index += 1) {
-    if (text[index] === '\\') index += 1;
+    // A backslash escapes no space, which ends the destination.
+    if (text[index] === '\\' && !/[ \t]/.test(text[index + 1] ?? '')) index += 1;
     else if (text[index] === '(') depth += 1;
     else if (text[index] === ')' && depth-- === 0) return index;
   }
