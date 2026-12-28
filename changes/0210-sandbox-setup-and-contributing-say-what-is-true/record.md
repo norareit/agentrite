@@ -196,4 +196,10 @@ Found while the fifteen were checked, and left out unless the human takes them. 
   Docker skipped. The status stays `approved`
 - 2026-12-28T15:48:17Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, began the work. The status is
   `in-progress`
+- 2026-12-28T15:49:52Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, made the fifteen corrections in
+  `SETUP.md`, `SANDBOX.md` and `CONTRIBUTING.md` in `fd04ad92`. For item 10, the refusals of a run as root, of a second
+  run on a branch, of a kit-set `KIT_ALLOWLIST` or build argument and of `AGY_VERSION` were read in
+  `container/sandbox.sh`, and each says why and what to do. On the tree of `fd04ad92`, `npm test` passed with 3573 tests
+  passing, none failing and 42 skipped, and `npm run check-changes` passed. No test was added, as the record says. The
+  status stays `in-progress`
 
