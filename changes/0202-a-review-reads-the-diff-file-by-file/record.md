@@ -223,5 +223,11 @@ timestamp: 2026-12-20T00:37:23Z
   and not 12 and 10 as the entry on the two more harnesses says, since two reviews that give their findings in bold
   lines were left out of the count. No keyed finding was among them. The narrower text changes R1, and the correction of
   the spec is put to the human
+- 2026-12-28T14:39:40Z [Claude Code, anthropic/claude-fable-5-2] as the specifier, ran 9 trials of the narrower text on
+  OpenCode with `openai/gpt-6.2-sol` on 2026-12-28, at the human's request, all valid. The results are in the write-up
+  at commit `bfc29b1` of `agentrite-evals`, under "On OpenCode". The keyed findings are reported in 3 of 15 chances, as
+  without a text and against 2 with the first text. The other findings are 11, against 15 without a text and 12 with the
+  first, and two not seen before were not graded. Every review says that the diff was read whole. The human decided that
+  the unit ends up with the narrower text, by a correction of the spec
 
 ## Amendments
