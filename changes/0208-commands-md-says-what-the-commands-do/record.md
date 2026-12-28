@@ -186,3 +186,9 @@ Found while the twelve were checked, and left out unless the human takes them. E
   as a delta review from `c7a54970c83075be2991542f1252936c14c26700`. Returned no findings. The review is in
   `.reviews/0208-commands-md-says-what-the-commands-do/review-2026-12-28T152907Z-openai-gpt-6.2-sol.md`. Did not verify
   live Docker or Claude Code behavior.
+- 2026-12-28T15:30:18Z [OpenCode, openai/gpt-6.2-sol] as the reviewer, reviewed the unit at
+  `0d9d3e1b0169b5555d405dd204a4f6787fcfb672` for merging as a delta review from
+  `c7a54970c83075be2991542f1252936c14c26700`. Returned no findings. The review is in
+  `.reviews/0208-commands-md-says-what-the-commands-do/review-2026-12-28T152907Z-openai-gpt-6.2-sol.md`. Did not verify
+  live Docker or Claude Code behavior. This corrects the mistyped commit in my preceding entry; both entries name the
+  same source review file.
