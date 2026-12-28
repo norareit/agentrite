@@ -338,7 +338,7 @@ npm test
 * It runs node's built-in test runner over `tests/`
 * It needs `npm ci` first: the tests that run the installed release to judge this repository's own files against it, as
   "The kit's own copy of the kit" says, fail, naming `npm ci`, when `node_modules/agentrite` is missing. The test of the
-  wrapping of Markdown, `tests/agentrite-wrap-judge.test.mjs`, imports `markdown-it`, a devDependency that the package
+  repository's `pre-commit` hook, `tests/repository-pre-commit.test.mjs`, runs rumdl, a devDependency that the package
   does not ship, so it needs `npm ci` too. The test of the shell scripts needs ShellCheck, as below. The other tests
   need no install
 * It runs ShellCheck, by `tests/shell-scripts.test.mjs`, on every shell script git tracks: each file whose name ends in
@@ -355,9 +355,9 @@ npm test
   test's repository runs its own hooks in the sandbox as on the host. A test that commits after `init` or `refresh`
   gives the project what its hooks need, or commits without them
 
-The test that `refresh` writes no pre-commit hook in the image's hooks directory is skipped in a sandbox whose image
-holds another `reference-transaction` hook than the working tree. It runs in the sandbox of `./sandbox-dev.sh`, and in
-that of `./sandbox.sh` once the release that holds the hook is installed.
+The test of what `refresh` writes and says where git's hooks directory is the image's is skipped in a sandbox whose
+image holds another `reference-transaction` hook than the working tree. It runs in the sandbox of `./sandbox-dev.sh`,
+and in that of `./sandbox.sh` once the release that holds the hook is installed.
 
 A host other than Linux skips some of the tests. Each is skipped for what it needs and the host lacks:
 

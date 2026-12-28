@@ -50,7 +50,6 @@ of them:
 | `sandbox.sh`                  | The shim that runs the kit's sandbox from the project root. See "Before the first run" in `SANDBOX.md` | Written                   |
 | `sandbox/compose.project.yml` | The project's half of the sandbox configuration                                                        | Written                   |
 | `.git/hooks/commit-msg`       | The hook that refuses a commit message the standards forbid. See "Git hooks"                           | Not written               |
-| `.git/hooks/pre-commit`       | The hook that refuses a commit while `npx agentrite wrap` would change a Markdown file. See "Git hooks"| Not written               |
 | `.git/hooks/reference-transaction` | The hook that refuses to move a branch to a commit with a forbidden trailer. See "Git hooks"      | Not written               |
 
 * Every generated file is the project's own once written, and the project may edit any of them, but for the list
@@ -321,7 +320,7 @@ the sandbox admits the hosts they need itself. See "Reaching more hosts" of `SAN
 runs the wrapper from `node_modules`, though, so a fresh clone needs `npm ci` on the host before its sandbox can
 start.
 
-A clone does not copy git's hooks, so a fresh clone has no `commit-msg`, `pre-commit` or `reference-transaction`
+A clone does not copy git's hooks, so a fresh clone has no `commit-msg` or `reference-transaction`
 hook until `npx agentrite refresh` writes them. See [Git hooks](#git-hooks).
 
 The kit is a development dependency. An install that leaves those out, as `npm ci --omit=dev` and an `npm ci` with
@@ -342,20 +341,14 @@ the orchestrator in the sandbox and `orch 0029 --resume` resumes it.
 
 ## Git hooks
 
-The kit puts three git hooks in a project:
+The kit puts two git hooks in a project:
 
 | Hook                    | When git runs it                                             | What it refuses |
 |-------------------------|--------------------------------------------------------------|-----------------|
 | `commit-msg`            | After a commit message is written, before the commit is made | A message that holds a trailer the standards forbid, `Co-Authored-By` or `Claude-Session`, by the checker of [check-commit-message](COMMANDS.md#check-commit-message) |
-| `pre-commit`            | Before a commit message is asked for                         | A commit while a staged Markdown file would be changed by `npx agentrite wrap`, which the hook runs with `--check`, as [agentrite wrap](COMMANDS.md#agentrite-wrap) says |
 | `reference-transaction` | Before a ref is changed, by whatever command                 | A move of a local branch to a commit that holds such a trailer and is not known yet, by the checker of [check-branch-commits](COMMANDS.md#check-branch-commits) |
 
-When `commit-msg` or `pre-commit` refuses, git makes no commit and shows what the hook printed. A refusal of
-`pre-commit` names each file that would change
-and says to run `npx agentrite wrap` on them and stage them. The hook judges the files as the index holds them, so it
-checks what the commit would hold. It writes nothing, since a hook that rewrote files would change a commit while git
-makes it, and for a partial commit would write hunks the developer left out. The command wraps at `wrapWidth` of
-`agentrite.json`, as "The project's settings" says.
+When `commit-msg` refuses, git makes no commit and shows what the hook printed.
 
 Each hook is written into the hooks directory that git uses for the project: `.git/hooks` unless the project sets
 `core.hooksPath`, which git then reads in its place, a directory outside the project included. In a linked worktree
@@ -366,20 +359,17 @@ A hook is a shell script the owner may execute. Its second line is the kit's mar
 
 ```sh
 # agentrite: commit-msg hook
-# agentrite: pre-commit hook
 # agentrite: reference-transaction hook
 ```
 
-`commit-msg` and `pre-commit` find the top of the work tree that git runs them in. `commit-msg` runs
-`node <top>/node_modules/agentrite/container/check-commit-message.mjs` with the path git gives it, and `pre-commit` runs
-`node <top>/node_modules/agentrite/scripts/agentrite.mjs wrap --check` from the top, so each uses the kit installed in
-that work tree. When it cannot run its command it refuses the commit too, and says which of the two it is and what to
-do, with its own name before the colon:
+`commit-msg` finds the top of the work tree that git runs it in, and runs
+`node <top>/node_modules/agentrite/container/check-commit-message.mjs` with the path git gives it, so it uses the kit
+installed in that work tree. When it cannot run its command it refuses the commit too, and says which of the two it is
+and what to do, with its own name before the colon:
 
-* `commit-msg: the commit message checker is not at <path>.` and `pre-commit: the kit's command is not at <path>.`,
-  when the work tree has no kit under `node_modules`. Its dependencies are installed in that
-  work tree, as with `npm ci`, and the commit is made again. Each worktree needs its own, as the project's other
-  commands do
+* `commit-msg: the commit message checker is not at <path>.`, when the work tree has no kit under `node_modules`. Its
+  dependencies are installed in that work tree, as with `npm ci`, and the commit is made again. Each worktree needs its
+  own, as the project's other commands do
 * `<hook>: node is not on the PATH that git gives the hook, ...`, when git was started with a `PATH` that holds no
   `node`, as a git client outside a terminal may be. `node` is made reachable from git, and the commit is made again
 
@@ -448,13 +438,14 @@ What `init` and `refresh` do with each hook:
 * Outside a git repository neither writes a hook. Each prints one notice that no hook was written and why, that the
   project is not inside a git repository or that git could not be run, with what git said. The notice changes
   neither what else they write nor their exit status
-* Where git's hooks directory is the sandbox image's, which belongs to root and cannot be written, neither writes a
-  `pre-commit` hook. Each prints a notice that none was written, why, that the sandbox runs no hook that checks the
-  Markdown, and that `process.md` says to run `npx agentrite wrap` before a commit. The `commit-msg` and
-  `reference-transaction` hooks are the image's there, and each keeps its behavior for them. An image built by a kit
-  that had no `reference-transaction` hook holds none, and each prints a notice that none was written and why, and that
-  an image built from this version of the kit holds it. These notices change neither what else they write nor their
-  exit status
+* Where git's hooks directory is the sandbox image's, which belongs to root and cannot be written, the `commit-msg`
+  and `reference-transaction` hooks are the image's, and each of the two commands keeps its behavior for them. An image
+  built by a kit that had no `reference-transaction` hook holds none, and each prints a notice that none was written and
+  why, and that an image built from this version of the kit holds it. The notice changes neither what else they write
+  nor their exit status
+* `refresh` also removes the `pre-commit` hook that an earlier kit wrote, a regular file that holds the line
+  `# agentrite: pre-commit hook`, and prints `removed <path>`. Anything else at that path, a file without the line or a
+  symbolic link among it, it leaves as it is, with no line and no notice. `init` neither writes nor removes such a hook
 
 A project with a hook of its own keeps it, and calls the kit from it, from the top of the work tree:
 
@@ -465,12 +456,6 @@ node node_modules/agentrite/container/check-commit-message.mjs "$1" || exit 1
 for `commit-msg`, and
 
 ```sh
-node node_modules/agentrite/scripts/agentrite.mjs wrap --check || exit 1
-```
-
-for `pre-commit`, and
-
-```sh
 node_modules/agentrite/container/hooks/reference-transaction "$@" || exit 1
 ```
 
@@ -479,12 +464,11 @@ the changed refs from.
 
 A project that does not want a hook puts a file of its own at its path, which `refresh` then leaves as it is.
 
-A sandbox-only project gets no hook: neither `init` nor `refresh` writes, reads or notices one there, and a hook a
-project has is left as it is. The trailer checks enforce a rule of the kit's standards, and the wrapping one of its
-process, which such a project has not taken on, and the sandbox runs no `commit-msg` and no `reference-transaction`
-hook for it either.
+A sandbox-only project gets no hook: neither `init` nor `refresh` writes, reads, removes or notices one there, and a
+hook a project has is left as it is. The trailer checks enforce a rule of the kit's standards, which such a project has
+not taken on, and the sandbox runs no `commit-msg` and no `reference-transaction` hook for it either.
 
-`git commit --no-verify` skips `commit-msg` and `pre-commit`, and not `reference-transaction`. A commit that git makes
+`git commit --no-verify` skips `commit-msg`, and not `reference-transaction`. A commit that git makes
 without running `commit-msg`, as some steps of `cherry-pick`, `revert` and `rebase` do, is checked by
 `reference-transaction` alone, when a branch is moved to it. The standards forbid skipping a hook. The hooks in the
 sandbox are the image's, and the clone's are not run there. See "Commit messages" in [`SANDBOX.md`](SANDBOX.md).
@@ -501,18 +485,60 @@ By default, Prettier uses one `.prettierignore` at a time: the `prettier` comman
 in, and the plugins of IntelliJ and VS Code search for one. Run the command at the root, or pass the file with
 `--ignore-path`. A project with more than one such file puts the line in each.
 
-`npx agentrite wrap` wraps the Markdown of the project, and the `pre-commit` hook checks it. Without the line:
+Without the line:
 
 * Prettier with `proseWrap` set to `always` or `never` can join `@` lines of `CLAUDE.md`, which have to stand on a
   line each. `refresh` then says that `CLAUDE.md` does not load the kit's instructions, and the lines are put back by
   hand
 * Prettier changes `.agentrite/instructions.md`, and with some settings the role wrappers too, and `refresh` writes them
   back
-* Prettier with `proseWrap` set to `never`, or to `always` with a `printWidth` above `wrapWidth`, writes lines that the
-  `pre-commit` hook refuses
 
-Another formatter that changes Markdown is kept off it in the same way, by its own settings. Without plugins, Prettier
-changes no other file that `refresh` writes back.
+Another formatter that would change `CLAUDE.md` or a file that `refresh` writes back is kept off those files in the same
+way, by its own settings. Without plugins, Prettier changes no other file that `refresh` writes back.
+
+The kit wraps and checks no Markdown that it did not write. It writes and commits by itself the entries of `record.md`
+that `log` with `--message`, `approve`, `cancel` and `complete` commit at once, through an index of their own, each
+broken at `wrapWidth` of `agentrite.json`, or on one line where it is `null`, and it writes back the files `refresh`
+writes. A formatter that wraps the Markdown of the project:
+
+* Uses `wrapWidth` as its width, or with `null` leaves the records unwrapped
+* Keeps the form of C39 in [CONTRACTS.md](CONTRACTS.md#c39-a-record-that-a-projects-formatter-rewraps)
+
+With another width, a later commit that runs the formatter may rewrap entries the kit wrote, or a hook that only checks
+may refuse the commit the kit makes of an entry, which leaves `record.md` as it was. A formatter that changes more of a
+record than where its lines break and a run of spaces between two words can make an entry missing to `complete`, a
+review, a decline or a decision unread, or the change check fail.
+
+For a project that wants its Markdown wrapped, [rumdl](https://github.com/rvben/rumdl), the npm package `rumdl`, is an
+example. A project pins its version, since its defaults have changed between versions:
+
+```sh
+npm install --save-dev --save-exact rumdl@0.4.4
+```
+
+with a `.rumdl.toml` at the root that holds, with `line-length` set to `wrapWidth`:
+
+```toml
+[global]
+enable = ["MD013"]
+
+[MD013]
+line-length = 120
+reflow = true
+reflow-mode = "default"
+stern = true
+code-spans = false
+```
+
+* `npx rumdl fmt` wraps the files it is given, and `npx rumdl check` checks them
+* It leaves a paragraph whose lines all fit, and rewraps the whole of a paragraph that holds a line too long, joining
+  the spaces between two words into one where it does
+* `fmt` breaks no table, code block or heading, while `check` reports a heading or a line of code longer than the width
+* Without `stern = true`, the last word of a heading or of a line of code may run past the width unreported
+* `code-spans = false` keeps `check` from reporting a line that only a code span makes too long, which neither the kit
+  nor rumdl can break
+
+A hook that a project writes to run its formatter is its own, which the kit leaves as it is.
 
 A sandbox-only project does not need the line: the kit writes no Markdown there and checks none.
 
@@ -532,7 +558,7 @@ A project's settings are in `agentrite.json` at the project root, a JSON object 
 | `orchestrator`  | The path of the orchestrator's definition, or `false` | `orchestrate`                                                            |
 | `roles`         | Each role's name, with the path of its file in use    | `init`, `refresh`, `roles`, `run`, `log` and `orchestrate`               |
 | `extensions`    | The npm packages that extend the kit in the project   | `refresh` and their commands                                             |
-| `wrapWidth`     | The width `npx agentrite wrap` wraps Markdown at      | `wrap`, `log`, `approve`, `cancel`, `complete` and the `pre-commit` hook |
+| `wrapWidth`     | The width of the entries the kit writes, or `null`    | `log`, `approve`, `cancel` and `complete`                                |
 
 The default file, which `npx agentrite config` writes, and `npx agentrite init claude opencode` too:
 
@@ -583,11 +609,12 @@ The default file, which `npx agentrite config` writes, and `npx agentrite init c
   Docker networks, which the kit does not do: see "The host's firewall" there. It is `false` in the file `config` and
   `init` write, and a project that uses a local model server sets it to `true`. It is read at each start of the
   sandbox, so a change holds from the next start, with no rebuild of the image. It has no effect outside the sandbox
-* `wrapWidth` is the width above which `npx agentrite wrap` breaks a line of Markdown prose, and the `pre-commit` hook
-  checks it at, a whole number of 100 or more. It is `120` in the file `config` and `init` write. A value that is not a
-  whole number of 100 or more, as `99` or `"120"`, is refused by every command that reads the whole file, and by
-  `wrap`, naming the file and the key. A file that lacks the key is refused the same way, with the line to add. The
-  entries that `log`, `approve`, `cancel` and `complete` write are wrapped at it
+* `wrapWidth` is the width the kit breaks the entries that `log`, `approve`, `cancel` and `complete` write at, a whole
+  number of 100 or more, or `null`, with which each entry is one line. It is `120` in the file `config` and `init`
+  write. A value that is neither, as `99` or `"120"`, is refused by every command that reads the whole file, naming the
+  file and the key and saying what it must hold. A file that lacks the key is refused the same way. A formatter of the
+  project that wraps Markdown uses the same width, as
+  [Using Prettier or another formatter](#using-prettier-or-another-formatter) says
 * `orchestrator` names the definition that `agentrite orchestrate` runs, or holds `false` for a project that does not
   use the orchestrator, which `init --no-orchestrator` writes. It is `false` or a path, not a string that says
   `false`. The file `config` and `init` write names the kit's default definition, and a project that wants another
@@ -631,7 +658,7 @@ The default file, which `npx agentrite config` writes, and `npx agentrite init c
   reads `bell`, `modelServer` and `harnesses` at each start, and judges no other key of the file, unless a unit run, or
   a run on a branch in a sandbox-only project, cuts a branch or makes a new clone, which reads the whole file.
   `--connect` does not read it. Each command named here reads and judges the whole file, but for `./sandbox.sh` as just
-  said. `agentrite wrap`, and so the `pre-commit` hook, reads the file too, and judges `wrapWidth` and no other key
+  said.
 * A command that reads the file refuses in a project that has none, and names `npx agentrite config` as the command that
   writes one. One that reads the whole file refuses a file that is not valid too, also when what is wrong is a key the
   command does not use, and names the file, the key, what is wrong with it and what it must hold. A path that names no
@@ -651,9 +678,8 @@ A setting is changed by editing the file by hand. What to run afterwards:
 * `defaultBranch`: nothing
 * `bell`: nothing. It holds from the next start of the sandbox
 * `modelServer`: nothing. It holds from the next start of the sandbox
-* `wrapWidth`: nothing. It holds from the next run of `npx agentrite wrap`. A narrower width makes it break the lines of
-  files wrapped at the old width that are now too long, when it is next run on them, and a wider one leaves them as
-  they are, since the command joins no lines
+* `wrapWidth`: nothing. It holds from the next entry the kit writes, and leaves the entries written before as they
+  are
 * `orchestrator`: nothing. It holds from the next run of `agentrite orchestrate`
 * A harness added to `harnesses`: `npx agentrite refresh` writes its wrappers. The wrapper directories that the
   project's `AGENTS.md` lists are the project's to bring up to date. The next start of the sandbox builds its image
@@ -921,9 +947,8 @@ refused. The line, after `bell`, with `true` for a project that uses a local mod
 ```
 
 A project whose `agentrite.json` lacks `extensions` adds it before any command that reads the whole file runs again:
-until then every such command refuses the file. `npx agentrite wrap` and a start of the sandbox that cuts no branch and
-makes no new clone read
-keys of their own alone, and are not refused for it. The line, after `roles`:
+until then every such command refuses the file. A start of the sandbox that cuts no branch and makes no new clone reads
+keys of its own alone, and is not refused for it. The line, after `roles`:
 
 ```json
   "extensions": {},
@@ -932,8 +957,7 @@ keys of their own alone, and are not refused for it. The line, after `roles`:
 Where no key follows `roles` in the file, add a comma after the `}` that closes it, and leave out the one after `{}`.
 
 A project whose `agentrite.json` lacks `wrapWidth` adds it before any command that reads the whole file runs again:
-until then every such command refuses the file. Unlike `extensions`, `npx agentrite wrap` and the `pre-commit` hook
-refuse the file too, since both need the width. The line, after `extensions`, with the comma before it added to the
+until then every such command refuses the file. The line, after `extensions`, with the comma before it added to the
 line it follows:
 
 ```json
@@ -959,7 +983,7 @@ npx agentrite refresh
 ```
 
 It rewrites the role wrappers of the harnesses that `agentrite.json` names, the list `.agentrite/instructions.md`,
-`.reviews/.gitignore`, `sandbox.sh`, and the `commit-msg`, `pre-commit` and `reference-transaction` hooks when they
+`.reviews/.gitignore`, `sandbox.sh`, and the `commit-msg` and `reference-transaction` hooks when they
 carry the kit's mark, as the new release writes them, writes any that are missing, and prints each file as written,
 refreshed or up to date. A hook of the project's own
 is left as it is, with a notice, as [Git hooks](#git-hooks) says. The list and `.reviews/.gitignore` are committed with
@@ -969,6 +993,12 @@ git does not show that file and there is nothing to commit of it. Without it
 those copies stay as an older release wrote them, and nothing says so. In a project whose `agentrite.json` says
 `sandbox` `false`, it leaves `sandbox.sh` out, so that one the project removed on purpose is not written back. In a
 sandbox-only project it writes `sandbox.sh` alone.
+
+In a project with the process, `refresh` also removes the `pre-commit` hook that an earlier kit wrote, and until it has
+run, that hook refuses every commit with `unknown command: wrap`. A hook of the project's own that calls `wrap --check`,
+as "Git hooks" gave it before, refuses every commit the same way until the project removes that call. A project that
+wants its Markdown kept wrapped sets up a formatter, as
+[Using Prettier or another formatter](#using-prettier-or-another-formatter) says.
 
 * A model pinned in a wrapper survives: a line in its frontmatter that opens with `model:` is kept, as written, after
   the kit's own keys. In a Codex wrapper, a line before its `developer_instructions` that opens with the key `model` is

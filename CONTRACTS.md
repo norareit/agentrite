@@ -32,7 +32,7 @@ roles it binds, and which test guards it.
   loop of `container/unit-clone.sh` that finds `kind` and `status` on the default branch
 * **Stated at**: `process.md` "Changes", `templates/changes/record.md` the frontmatter and "[Change title]" for the
   writer;
-  `scripts/agentrite-record.mjs` 28, `scripts/check-changes.mjs` 198 and 211 and `scripts/agentrite-units.mjs` 174 to
+  `scripts/agentrite-record.mjs` 27, `scripts/check-changes.mjs` 198 and 211 and `scripts/agentrite-units.mjs` 174 to
   188 for the readers, and `container/unit-clone.sh` 59 to 68. No code reads `timestamp` or `supersedes`: they are
   implied
 * **Breaks**: `recordFields` refuses a record without `kind` or `status`, without a `## Log` heading, or with a kind
@@ -55,7 +55,7 @@ roles it binds, and which test guards it.
   the first spec review, and by `findSplitEntries` of `check-changes.mjs`, which refuses
   an entry after a blank line that the branch adds
 * **Stated at**: `process.md` "Changes", and `scripts/agentrite-log-forms.mjs` 17 to 19 and 37,
-  `scripts/agentrite-log.mjs` 108, `scripts/agentrite-approve.mjs` 65 to 67, `scripts/agentrite-cancel.mjs` 98 to 101,
+  `scripts/agentrite-log.mjs` 109, `scripts/agentrite-approve.mjs` 66 to 68, `scripts/agentrite-cancel.mjs` 98 to 101,
   `scripts/agentrite-complete.mjs` 391 to 408, `spec-review-stats.mjs` 179 to 184 and 379, and
   `scripts/check-changes.mjs` 95 and 144 in the code
 * **Breaks**: an entry that `logEntries` cannot read is missing to `complete`, which then finds no review, no proposed
@@ -77,7 +77,7 @@ roles it binds, and which test guards it.
   last review's entry lists and no other
 * **Stated at**: `roles/reviewer.md` "Record that you reviewed" for the writer and `extra-roles/blocking-judge.md` "What
   you judge" for the blocking judge; `scripts/agentrite-log-forms.mjs` 20, 23 and 107,
-  `scripts/agentrite-complete.mjs` 195 and 225, `scripts/agentrite.mjs` 1917 in the code
+  `scripts/agentrite-complete.mjs` 195 and 225, `scripts/agentrite.mjs` 1927 in the code
 * **Breaks**: an entry that is not of the form is refused by `complete` as not of the form it reads, and a wrapped
   opening is refused for the commit search. A blocking finding that the sentence does not list is not judged by the
   blocking judge
@@ -294,7 +294,7 @@ roles it binds, and which test guards it.
   `parallelizable: true`, and by `startup-context.mjs`, a script of this repository alone, to count what a session takes
   in
 * **Stated at**: `SETUP.md` "Replacing a role or the standards" for a project and `scripts/agentrite-roles.mjs` 26,
-  `scripts/agentrite.mjs` 1132, 1256, 1367 to 1369, 2166 and 2261 and `startup-context.mjs` 202 to 211 in the code; the
+  `scripts/agentrite.mjs` 1127, 1251, 1377 to 1379, 2176 and 2271 and `startup-context.mjs` 202 to 211 in the code; the
   kit's own
   role files hold the form in their first lines
 * **Breaks**: a role file with another front matter is refused by `init`, `refresh`, `roles` and `run`, and by the
@@ -310,7 +310,7 @@ roles it binds, and which test guards it.
   its kind, and the number is that of its directory
 * **Written by, relied on by**: written by every role in its commits. Read by `log`, which adds the prefix to a subject
   and refuses another prefix, and by `complete`, which finds the branch of the unit by it
-* **Stated at**: `process.md` "Commits"; `scripts/agentrite-record.mjs` 16 and `scripts/agentrite-log.mjs` 136 in the
+* **Stated at**: `process.md` "Commits"; `scripts/agentrite-record.mjs` 15 and `scripts/agentrite-log.mjs` 137 in the
   code
 * **Breaks**: a prefix that differs from the kind's is refused by `log`, and the branch of C20 is not found
 * **Binds**: every role that commits
@@ -396,7 +396,7 @@ roles it binds, and which test guards it.
   Read by `complete`, which refuses without `--force` a unit whose last review is not of the work as it stands
 * **Stated at**: `process.md` "Changes" and `roles/reviewer.md` "Record that you reviewed";
   `scripts/agentrite-complete.mjs` 163 and
-  `scripts/agentrite.mjs` 1963 in the code
+  `scripts/agentrite.mjs` 1973 in the code
 * **Breaks**: a review whose commit holds other work is refused by `complete` without `--force`, and the reviewer
   reviews again
 * **Binds**: the reviewer, the review-merger
@@ -414,7 +414,7 @@ roles it binds, and which test guards it.
   every
   directory there that holds a `record.md` and whose name does not open with `_`
 * **Stated at**: `process.md` "Changes"; `scripts/agentrite-units.mjs` 162, `scripts/agentrite-complete.mjs` 132,
-  `scripts/agentrite.mjs` 1390 to 1408, `scripts/agentrite-run.mjs` 190, `scripts/check-changes.mjs` 222 and
+  `scripts/agentrite.mjs` 1400 to 1418, `scripts/agentrite-run.mjs` 190, `scripts/check-changes.mjs` 222 and
   `container/unit-clone.sh` 40 in the code
 * **Breaks**: a directory that does not open with four digits is not listed by `units` and not found by the sandbox by a
   unit's number, and
@@ -464,8 +464,8 @@ roles it binds, and which test guards it.
 * **Written by, relied on by**: written by the orchestrator. Relied on by the reviewer, which makes a source review as
   C4 gives it, by the review-merger, which gives its findings as above, and by a role that says `parallelizable: true`,
   which does what `SETUP.md` says of it
-* **Stated at**: `scripts/agentrite-outcome.mjs` 136, 141 and 146 to 148, appended at `scripts/agentrite.mjs` 2899 to
-  2915, and read at `scripts/agentrite-orchestrate.mjs` 99 to 101; `roles/reviewer.md` "Reviewing for merging" and
+* **Stated at**: `scripts/agentrite-outcome.mjs` 136, 141 and 146 to 148, appended at `scripts/agentrite.mjs` 2909 to
+  2925, and read at `scripts/agentrite-orchestrate.mjs` 99 to 101; `roles/reviewer.md` "Reviewing for merging" and
   `SETUP.md` "Replacing a role or the standards"
 * **Breaks**: a reviewer that is not asked for a source review makes a review that the merger does not take, and a role
   in a group that commits breaks the working tree of the group, and a review-merger whose `findings` omit a blocking
@@ -675,3 +675,20 @@ Removed
   corrected can go unseen
 * **Binds**: the specifier, the spec-reviewer
 * **Guarded by**: no test: no code reads or writes the entry
+
+## C39 A record that a project's formatter rewraps
+
+* **Form**: the front matter of C1 as written; the headings `## Log` and `## Amendments` of that form; each entry
+  opening at the start of a line with `- `; each continuation line of an entry indented and not blank; no blank line
+  within an entry or between the entries of a section; the text of each entry changed in nothing but where its lines
+  break and a run of spaces between two words made one space, with no character escaped, no backtick dropped and no
+  list marker changed; and the opening of an entry of the reviewer and the review-merger, through its role, on its
+  first line
+* **Written by, relied on by**: written by a formatter that a project runs on its records. Relied on by `logEntries`,
+  through which `complete` and the change check read the entries, by `complete` where it searches for the commit that
+  added a review, and by the readers of the front matter of C1
+* **Stated at**: `SETUP.md` "Using Prettier or another formatter"; `scripts/agentrite-record.mjs` in the code
+* **Breaks**: an entry is missing to `complete`; a review, a decline or a decision is not read; a review is refused
+  for its opening; the change check fails
+* **Binds**: no role. It binds a project's formatter
+* **Guarded by**: `C39` of `tests/contracts.test.mjs`

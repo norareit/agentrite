@@ -9,7 +9,6 @@ takes.
 | `npx agentrite init`                                                                                                                                                                                   | Sets a project up again from its `agentrite.json`              | [agentrite init](#agentrite-init)                       |
 | `npx agentrite config`                                                                                                                                                                                 | Writes the default `agentrite.json` into a project             | [agentrite config](#agentrite-config)                   |
 | `npx agentrite refresh`                                                                                                                                                                                | Brings the kit's files in a project up to date                 | [agentrite refresh](#agentrite-refresh)                 |
-| `npx agentrite wrap [--check] [<file>...]`                                                                                                                                                             | Breaks the lines of Markdown prose that are too long           | [agentrite wrap](#agentrite-wrap)                       |
 | `npx agentrite roles [--json]`                                                                                                                                                                         | Lists the roles of the project                                 | [agentrite roles](#agentrite-roles)                     |
 | `npx agentrite units [<number>] [--open \| --status <status>] [--kind <kind>] [--limit <count>] [--json]`                                                                                              | Lists the units of `changes/`, with their status               | [agentrite units](#agentrite-units)                     |
 | `npx agentrite log <unit> --author <author> [--role <role>] --text <text> (--message <subject> \| --no-commit)`                                                                                        | Writes an entry of `## Log`, and its line of session trace     | [agentrite log](#agentrite-log)                         |
@@ -40,7 +39,7 @@ npx agentrite init
 
 Sets a project up, from its root: writes `agentrite.json`, the wrappers of every role `roles` names, the list of the
 instruction files in use, `.reviews/.gitignore`, the project's agent instructions, the sandbox's files and the
-`commit-msg`, `pre-commit` and `reference-transaction` hooks, writes or
+`commit-msg` and `reference-transaction` hooks, writes or
 amends `opencode.json` with `opencode`, writes a missing `.codex/config.toml` with `codex`, writes a missing
 `.junie/AGENTS.md` with `junie`, writes a missing `.agents/AGENTS.md` with `agy`, and prints each file it wrote, changed
 or skipped. The hooks are written as [Git hooks](SETUP.md#git-hooks) says. The first form is for a project with no
@@ -62,7 +61,8 @@ In a project with no `agentrite.json`:
   `--no-sandbox` is given and `true` when it is not, with `defaultBranch` as the name given, or `master`, with
   `orchestrator` as `false` when `--no-orchestrator` is given and as the kit's default definition,
   `node_modules/agentrite/orchestrator.json`, when it is not, with `bell` as `true`, `modelServer` as `false`,
-  `extensions` as `{}` and `wrapWidth` as `120`, and with `standards` and `roles` naming the kit's own files, as the
+  `extensions` as `{}` and `wrapWidth` as `120`, a key that holds a whole number of 100 or more or `null`, as
+  [agentrite config](#agentrite-config) says, and with `standards` and `roles` naming the kit's own files, as the
   default file does, `standards` as the list of the one path `node_modules/agentrite/standards.md`. `roles` holds the
   four roles and, after them, the review-merger and the spec-reviewer, with the paths of the kit's
   `roles/review-merger.md` and `roles/spec-reviewer.md`. No command requires either there, and a project may take either
@@ -172,11 +172,10 @@ agents then do not learn from it which role and standards files the project uses
 The notices come in this order: the sections of `AGENTS.md`, the notice of `AGENTS.md` and the list, the lines
 `CLAUDE.md` lacks, the kit's standards in `CLAUDE.md`, an `opencode.json` that cannot be amended, the kit's standards in
 `opencode.json`, the paths `.codex/config.toml` lacks, the kit's standards in it, the paths `.junie/AGENTS.md` lacks,
-the kit's standards in it, the lines `.agents/AGENTS.md` lacks, the kit's standards in it, and last the hooks': that
-no hook was written, outside a git repository, or else, where git's hooks directory is the sandbox image's, that no
-`pre-commit` hook was written and that none was written of a hook the image lacks, and then that git is older than
-2.28. With `copilot` and without `claude`, the two notices of `CLAUDE.md` come after those of `.agents/AGENTS.md`
-instead.
+the kit's standards in it, the lines `.agents/AGENTS.md` lacks, the kit's standards in it, and last the hooks': that no
+hook was written, outside a git repository, or else, where git's hooks directory is the sandbox image's, that none was
+written of a hook the image lacks, and then that git is older than 2.28. With `copilot` and without `claude`, the two
+notices of `CLAUDE.md` come after those of `.agents/AGENTS.md` instead.
 
 With `--no-sandbox`, or with `sandbox` `false` in the file, `init` writes the role wrappers, the list,
 `.reviews/.gitignore`, `AGENTS.md`, `CLAUDE.md` and the hooks, amends `package.json`, writes or amends `opencode.json`
@@ -210,7 +209,7 @@ it writes passes `--sandbox-only` to the kit's wrapper before the project root, 
 as the forms of a sandbox-only project in [sandbox.sh](#sandboxsh) say. It does not write, change or read the role
 wrappers, `.agentrite/instructions.md`, `.reviews/.gitignore`, `AGENTS.md`, `CLAUDE.md` or `opencode.json`, does not add
 the `check-changes`
-script to `package.json`, and does not write the `commit-msg`, `pre-commit` or `reference-transaction` hook. It reads no
+script to `package.json`, and does not write the `commit-msg` or `reference-transaction` hook. It reads no
 role file, prints no
 line and no notice
 for any of them, and leaves one that exists as it is. It still checks that each path of `standards`, `orchestrator`
@@ -231,8 +230,11 @@ npx agentrite config
 Writes the default `agentrite.json` into a project that has none, from the project root. It takes no argument: given
 one, it prints its usage, writes nothing and exits 2. The default file holds `"modelServer": false`, so the sandbox
 admits no local model server until the project sets it to `true`,
-`"standards": ["node_modules/agentrite/standards.md"]`, `"extensions": {}`, and `"wrapWidth": 120`, the width that
-[agentrite wrap](#agentrite-wrap) wraps Markdown at. Its `roles` holds the four roles, the review-merger and the
+`"standards": ["node_modules/agentrite/standards.md"]`, `"extensions": {}`, and `"wrapWidth": 120`, the width that the
+kit breaks the entries it writes in `record.md` at, as [agentrite log](#agentrite-log) says. `wrapWidth` holds a whole
+number of 100 or more, or `null`, with which each entry is one line. A file that holds anything else there, or lacks the
+key, is refused by every command that reads the whole file, which names the file and the key and says what it must hold.
+`init` writes `120` too. Its `roles` holds the four roles, the review-merger and the
 spec-reviewer, the last with the path `node_modules/agentrite/roles/spec-reviewer.md`, and no command requires the last
 two.
 
@@ -276,11 +278,13 @@ and rewrites it when it holds anything else than the two lines [agentrite init](
 symbolic link, it leaves and names on standard error, still refreshes the other files and exits 1. With `sandbox` `true`
 it refreshes `sandbox.sh` too, and writes one that is missing. With `sandbox` `false`, `sandbox.sh` is not read or
 written and no line is printed for it: what is at its path, a symbolic link or a directory included, changes neither
-what `refresh` prints nor its exit status. After them it writes the `commit-msg`, `pre-commit` and
+what `refresh` prints nor its exit status. After them it writes the `commit-msg` and
 `reference-transaction` hooks where there are none, and rewrites one that carries the kit's mark, as [Git
-hooks](SETUP.md#git-hooks) says. Where git's hooks directory is the sandbox image's, which cannot be written, it writes
-no `pre-commit` hook and prints a notice. A file that lacks `wrapWidth` is refused, as `refresh` refuses any file that
-is not valid.
+hooks](SETUP.md#git-hooks) says. It then removes from git's hooks directory a `pre-commit` hook that an earlier kit
+wrote there, a regular file that holds the line `# agentrite: pre-commit hook`, and prints `removed <path>`, the path
+printed as the paths of the hooks are. Anything else at that path, a file without the line or a symbolic link among it,
+is left as it is, with no line and no notice. A file whose `wrapWidth` is not a whole number of 100 or more or `null`,
+or that lacks the key, is refused, as `refresh` refuses any file that is not valid.
 
 In a sandbox-only project, one whose `agentrite.json` holds `"process": false`, `refresh` writes `sandbox.sh` as the
 shim of a sandbox-only project, which passes `--sandbox-only` to the kit's wrapper, and writes or reads nothing else. It
@@ -325,8 +329,8 @@ standards files the project uses, that `refresh` does not change `AGENTS.md`, an
 hold. The notices come in this order: the lines `CLAUDE.md` lacks, the kit's standards in it, what `opencode.json`
 lacks, the kit's standards in it, what `.codex/config.toml` lacks, the kit's standards in it, what `.junie/AGENTS.md`
 lacks, the kit's standards in it, what `.agents/AGENTS.md` lacks, the kit's standards in it, `AGENTS.md`, then the
-hooks': none written outside a git repository, or else, in the sandbox image's hooks directory, no `pre-commit` hook
-written and none written of a hook the image lacks, then a git older than 2.28, and last a hook of the project's own at
+hooks': none written outside a git repository, or else, in the sandbox image's hooks directory, none written of a hook
+the image lacks, then a git older than 2.28, and last a hook of the project's own at
 its path. With `copilot` and without `claude`, the two notices of `CLAUDE.md` come after
 those of `.agents/AGENTS.md` instead. None of them changes what `refresh` writes or its exit status.
 
@@ -334,80 +338,6 @@ It exits with `0`, `1` when it refuses or fails, and `2` for an argument, as [Ex
 
 See "Updating a project to a newer kit", "Git hooks", "How the kit's instructions reach an agent", "The project's
 settings" and "Replacing a role or the standards" in `SETUP.md`.
-
-## agentrite wrap
-
-```sh
-npx agentrite wrap [--check] [<file>...]
-```
-
-Breaks the lines of prose in Markdown files that are longer than the width that `wrapWidth` in `agentrite.json` sets,
-and prints each file it wrote. With `--check` it writes nothing and says which files it would change. It changes
-whitespace only: it does not change the words, the order of anything, or the spaces inside a line other than at the
-breaks it makes. It joins no lines, so a line that is short enough stays as it is, however it was wrapped.
-
-| Argument or option | What it is                                                                                         |
-|--------------------|----------------------------------------------------------------------------------------------------|
-| `<file>...`        | Markdown files to wrap, each by a name that ends in `.md`. With none, the staged files, as below   |
-| `--check`          | Writes nothing, prints each file that would change and exits `1` where there is one, as below     |
-
-Which files:
-
-* A file named is read from disk, from the directory the command runs in. With no file named, the files are the staged
-  files that git lists as added, copied, modified or renamed, whose name ends in `.md`, taken from the top of the work
-  tree whatever directory the command runs in. A staged file of another kind is not read
-* Without `--check`, the files are read from the work tree and a staged file that is no longer there is skipped. With
-  `--check` and no file named, each staged file is read as the index holds it, not as the work tree does, so that the
-  check judges what a commit would hold, and the index decides whether the file exists and what kind of file it is
-* A file named that does not end in `.md`, a file or `--check` given twice, and an option other than `--check` are wrong
-  arguments: the command prints its form, writes nothing and exits `2`
-* A file, named or staged, that cannot be read, or that is a symbolic link or lies under one, ends the command with `1`,
-  naming the path and the reason. It reads every file before it writes any, so that nothing is written then. It never
-  reads or writes through a symbolic link
-* With no file named, the command runs git. In a directory that is not in a git repository, or where git cannot be run,
-  it exits `1` and prints what git said. With files named, git is not run
-
-The width:
-
-* The width is `wrapWidth` of `agentrite.json`, a whole number of 100 or more. The command reads `agentrite.json` in
-  the directory it runs in when files are named, and at the top of the work tree when none is, which is where the hook
-  reads it. A value that is not a whole number of 100 or more, or a file that is not valid JSON, ends the command with
-  `1`, naming the file and, for a value, the key. A file that lacks the key, or a project with no such file, is refused
-  the same way, naming what is missing and, for the key, the line to add
-
-What it breaks:
-
-* Each line of prose that is longer than the width, at a space, and no other line. A line is cut at the last space where
-  the part before it fits the width, and the rest is cut again in the same way while it is too long. A word that is
-  longer than the width stands on a line of its own and is not cut
-* No break is made inside an inline code span, the destination of a link or an image, an autolink or an inline HTML tag,
-  nor where the next line would start with what Markdown reads as the start of a block, nor after a backslash. The line
-  is broken at an earlier space, and when there is none it goes past the width. The rest of a paragraph after a code
-  span left open, or after the destination of a link or an image that is followed by a title, is left as it is
-* A line that ends with a hard break keeps it, on the last part of the line
-* A part after the first has the quote markers and the indentation of its line, with each list marker as spaces, so it
-  lies in the containers its line lies in. A line whose leading characters the command does not read this way is left as
-  it is
-* The line endings of a file are kept, and a file whose text would not change is not written
-* Running the command again on its output changes nothing
-
-What it leaves as it is, byte for byte: fenced and indented code, headings, thematic breaks, link reference definitions,
-footnote definition lines, HTML, the front matter at the top of a file, any line that holds a tab, and tables: every
-line of a block that holds a table delimiter row, and every other line with a pipe outside an inline code span. A line
-it does not recognise as prose is left as it is too. The lines it leaves as they are can be longer than the width.
-
-What it prints:
-
-* Without `--check`, `wrapped <path>` for each file it wrote, the path as it was named, or from the top of the work tree
-  for a staged file, and nothing when no file changes. It stages nothing, so the developer adds what it wrote
-* With `--check`, `would change <path>` for each file that would change, and then a line that says to run
-  `npx agentrite wrap` on them and stage them, and nothing when no file would change
-
-It exits with `0` when it did what it was asked, and with `0` and nothing printed for `--check` when no file would
-change. It exits `1` for `--check` when a file would change, and when it refuses or fails, and `2` for wrong arguments,
-as [Exit statuses](#exit-statuses) says.
-
-The `pre-commit` hook of the kit runs `npx agentrite wrap --check`. See "Git hooks" in `SETUP.md`.
 
 ## agentrite roles
 
@@ -523,9 +453,18 @@ the branch checked out is a variant's, and the text:
   unit at `1a2b3c4` in full. Blocking findings: none.
 ```
 
-The entry is wrapped by the rules of [agentrite wrap](#agentrite-wrap), at the `wrapWidth` of `agentrite.json`: its
-line is broken at spaces, with each line after the first indented by two spaces, so that `record.md`
-is as `npx agentrite wrap --check` leaves it. A word longer than a line is not broken. An entry is supported while its
+The entry is broken at the `wrapWidth` of `agentrite.json`, into lines no longer than it, each line after the first
+indented by two spaces:
+
+* A line is broken at a space or a run of spaces, which the break replaces
+* No break is made inside an inline code span, the destination or title of a link, an autolink or an HTML tag, nor where
+  the next line would open as a block of Markdown does, or would make the lines before it a heading or the header of a
+  table
+* A line is longer than the width only where these rules leave no break that would shorten it, as with a word longer
+  than a line. A pipe or a tab in the text does not keep a line whole
+* With `wrapWidth` `null`, the entry is one line, whatever its length
+
+An entry is supported while its
 opening, through the role, fits on one line at `wrapWidth`, which a `wrapWidth` of 100 or more gives for any usual name
 of a harness and a model, since `complete` reads the opening of a review's entry on its first line. The command writes
 the text as it is given, and changes neither the status nor any other
@@ -535,16 +474,14 @@ With `--message`, the command commits `record.md` alone, on the branch checked o
 commits, as `feature-0127`, a space and the subject as its message. A subject that opens with the unit's own prefix and
 a space is committed with the prefix once: the command removes the prefix and the spaces after it, and the line of
 success shows the message committed. One that then holds nothing, or opens with a prefix again, is refused, as said
-below. The command adds the entry to each of the three versions of
-`record.md`, and to nothing else of them: the commit holds `record.md` as the commit checked out holds it, with the
-entry, the index holds it as the index held it, with the entry, and the working tree holds it as the working tree held
-it, with the entry. A change of `record.md` staged before the command stays staged, and one only in the working tree
-stays there, and neither is in the commit. Whatever else the working tree or the index holds is left as it was. The
-commit is made as any `git commit` of the developer is, with their identity and the repository's hooks, the
-`commit-msg`
-and `pre-commit` hooks of the kit among them. When the commit fails, as when a hook refuses it, `record.md` and the
-index
-are as they were before the command, what git printed goes to standard error, and the command exits 1.
+below. The command adds the entry to each of the three versions of `record.md`, and to nothing else of them: the commit
+holds `record.md` as the commit checked out holds it, with the entry, the index holds it as the index held it, with the
+entry, and the working tree holds it as the working tree held it, with the entry. A change of `record.md` staged before
+the command stays staged, and one only in the working tree stays there, and neither is in the commit. Whatever else the
+working tree or the index holds is left as it was. The commit is made as any `git commit` of the developer is, with
+their identity and the repository's hooks, the `commit-msg` hook of the kit among them. When the commit fails, as when a
+hook refuses it, `record.md` and the index are as they were before the command, what git printed goes to standard error,
+and the command exits 1.
 
 With `--no-commit`, the command adds the entry to the working tree's `record.md` alone and commits nothing, so that the
 caller commits it with other changes.
@@ -678,13 +615,14 @@ instant the command runs, in UTC:
 ```
 
 A task has `approved the record` in place of `approved the spec`. The entry names the human whoever runs the command,
-and is wrapped as the entry of `agentrite log` is, at `wrapWidth`.
+and is broken as the entry of `agentrite log` is, at `wrapWidth`.
 
 It then commits `record.md` alone, on the default branch that `defaultBranch` in `agentrite.json` names, with the
 message `feature-<number> Approve the spec`, `bugfix-<number> Approve the spec` or `task-<number> Approve the record`,
 by the kind of the unit and the four digits of its directory. Whatever else the working tree or the index holds is
 left as it was, and is not in the commit. The commit is made as any `git commit` of the developer is, with their
-identity and the repository's hooks, the `commit-msg` and `pre-commit` hooks of the kit among them. When the commit
+identity and the repository's hooks, the `commit-msg` hook of the
+kit among them. When the commit
 fails, as when a
 hook refuses it, `record.md` and the index are as they were before the command, what git printed goes to standard
 error, and the command exits 1.
@@ -753,17 +691,16 @@ With `--by`, the entry names the directory of the unit that did the work or made
   moot. The status is `cancelled`
 ```
 
-The reason is the text of `--reason` with its surrounding white space and one final full stop removed, since the
-entry adds its own. The entry is wrapped as the entry of `agentrite log` is, at `wrapWidth`, by the rules of [agentrite
-wrap](#agentrite-wrap). The entry names the human whoever runs the command.
+The reason is the text of `--reason` with its surrounding white space and one final full stop removed, since the entry
+adds its own. The entry is broken as the entry of `agentrite log` is, at `wrapWidth`. The entry names the human whoever
+runs the command.
 
 It then commits `record.md` alone, on the branch checked out, with the message `feature-<number> Cancel the unit`,
-`bugfix-<number> Cancel the unit` or `task-<number> Cancel the unit`, by the kind of the unit and the four digits of
-its directory. Whatever else the working tree or the index holds is left as it was, and is not in the commit. The
-commit is made as any `git commit` of the developer is, with their identity and the repository's hooks, the
-`commit-msg` and
-`pre-commit` hooks of the kit among them. When the commit fails, as when a hook refuses it, `record.md` and the index
-are as they were before the command, what git printed goes to standard error, and the command exits 1.
+`bugfix-<number> Cancel the unit` or `task-<number> Cancel the unit`, by the kind of the unit and the four digits of its
+directory. Whatever else the working tree or the index holds is left as it was, and is not in the commit. The commit is
+made as any `git commit` of the developer is, with their identity and the repository's hooks, the `commit-msg` hook of
+the kit among them. When the commit fails, as when a hook refuses it, `record.md` and the index are as they were before
+the command, what git printed goes to standard error, and the command exits 1.
 
 It runs under the lock of the records that `agentrite log` describes, and waits for another call of `log`, `approve`,
 `cancel` or `complete` in the working tree to end before it reads `record.md`.
@@ -907,8 +844,8 @@ checked out, lets it go on. A decline, proposed or not, that is not of the form 
 
 It writes in the unit's `record.md` and nowhere else. The `status` field of the front matter becomes `implemented`,
 and nothing else of the front matter changes. An entry is added to `## Log`, directly after its last entry, with the
-instant the command runs, in UTC, and the commit of the last review as that review's entry names it, wrapped at
-`wrapWidth` as the entry of `agentrite cancel` is:
+instant the command runs, in UTC, and the commit of the last review as that review's entry names it, broken as the
+entry of `agentrite log` is, at `wrapWidth`:
 
 ```text
 - 2026-11-22T14:02:11Z [human] set the unit to implemented, on the review at `ff437ce`. The status is `implemented`
@@ -920,7 +857,8 @@ It then commits `record.md` alone, on the branch checked out, with the message `
 implemented`, `bugfix-<number> Set the unit to implemented` or `task-<number> Set the unit to implemented`, by the kind
 of the unit and the four digits of its directory. Whatever else the working tree or the index holds is left as it was,
 and is not in the commit. The commit is made as any `git commit` of the developer is, with their identity and the
-repository's hooks, the `commit-msg` and `pre-commit` hooks of the kit among them.
+repository's hooks, the `commit-msg` hook of the
+kit among them.
 When the commit fails, as when a hook refuses it,
 `record.md` and the index are as they were before the command, what git printed goes to standard error, and the command
 exits 1.
@@ -939,7 +877,7 @@ With `--force`, the command sets the unit to `implemented` on any branch checked
 and without the checks of the reviews, the declines of both kinds and the decisions of the run, so that the human sets a
 unit they judge done. It still refuses as the list of refusals below says, but for the refusals that the list names as
 made without `--force` alone. Its entry is an entry of `[human]` that says the unit was set to `implemented` by force,
-names the branch checked out and says that the checks of the review were not made, wrapped the same way. It takes the
+names the branch checked out and says that the checks of the review were not made, broken the same way. It takes the
 place of the entry of the review, and the commit, its message, the hooks, the lock and the line printed are those
 without `--force`. On `master` it is:
 
