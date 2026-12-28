@@ -188,5 +188,17 @@ timestamp: 2026-12-20T00:37:23Z
 - 2026-12-28T03:52:19Z [Claude Code, anthropic/claude-fable-5-2] as the specifier, corrected the entry before this one
   on the time of a trial: with the text the median trial is 40 seconds shorter on Claude Code and 10 seconds longer on
   OpenCode, so it is not shorter on both. The write-up says so from commit `2237648` of `agentrite-evals`
+- 2026-12-28T10:43:20Z [Claude Code, anthropic/claude-fable-5-2] as the specifier, ran 12 more trials of the evaluation
+  on Claude Code with `claude-opus-5-6` on 2026-12-28, at the human's request, on the second and third case, three more
+  for each case and configuration, all valid. They were to see whether the findings that the reviews with the text
+  reported less often are lost by chance. The results are in the write-up at commit `93da0a4` of `agentrite-evals`,
+  under "More trials on Claude Code". Over the six trials that each of the two cases now has for each configuration on
+  this harness: the keyed findings are reported in 12 of 18 chances without the text and in 8 of 18 with it, which is
+  more than the tolerance of one. Of the three keyed findings of these cases, two are reported less often with the text
+  and one more often. One kind of finding outside the key, found by measuring whole files and not by reading the diff,
+  is reported by 7 of 12 trials without the text and by 1 of 12 with it. The other findings of the 12 new trials are 10
+  in each configuration, and those not seen before were not graded. This is on a harness the requirements do not name:
+  R8 to R11 are of the evaluation on Antigravity CLI, whose result stands. It is put to the human before the unit is set
+  to `implemented`
 
 ## Amendments
