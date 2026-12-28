@@ -200,5 +200,13 @@ timestamp: 2026-12-20T00:37:23Z
   in each configuration, and those not seen before were not graded. This is on a harness the requirements do not name:
   R8 to R11 are of the evaluation on Antigravity CLI, whose result stands. It is put to the human before the unit is set
   to `implemented`
+- 2026-12-28T10:54:48Z [Claude Code, anthropic/claude-fable-5-2] as the specifier, began the trials of a narrower text,
+  which the human decided to try before the unit is set to `implemented`, since the text of R1 to R3 as evaluated costs
+  findings on Claude Code. The narrower text leaves out reading the diff file by file where nothing is cut, and keeps
+  looking for the mark of a cut, reading a cut diff in parts or from a file, and the statement of R3. It is
+  `experiments/reviewer-diff-cut/reviewer-candidate-narrow.md` at commit `a3a00c2` of `agentrite-evals`, 70 added words.
+  The trials are 9 on Antigravity CLI and 15 on Claude Code, against the trials without the text that were run before.
+  The spec and the role files stay as they are until the result is in: the narrower text changes R1, so it takes a
+  correction of the spec, which is put to the human with the result
 
 ## Amendments
