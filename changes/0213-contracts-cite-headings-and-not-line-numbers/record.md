@@ -50,5 +50,10 @@ timestamp: 2026-12-28T00:18:59Z
   `.reviews/0213-contracts-cite-headings-and-not-line-numbers/merged-2026-12-28T151059Z-anthropic-claude-sonnet-5-6.md`,
   of the source reviews `review-2026-12-28T151026Z-openai-gpt-6.2-sol.md` and
   `review-2026-12-28T151013Z-openai-gpt-6.3-astra.md`. None was left out
+- 2026-12-28T15:11:33Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, fixed `C1` of the merged review of
+  `0ebddf251814`, as accepted by the definition of the orchestrator, which accepts from round 2 the findings the
+  implementer agrees with. The count of 73 in the entry on the verification was wrong. Under "Stated at", the citations
+  of code files hold 82 line numbers and ranges, 67 numbers and 15 ranges, all distinct by entry, file and location, and
+  the same in the same order at `3ec41e69` and `4742ea97`. The fix is in the record only, so it has no regression run
 
 ## Amendments
