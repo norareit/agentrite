@@ -198,3 +198,9 @@ Found while the fourteen were checked, and left out unless the human takes them.
   `0658867b182afc3c3d3abd304816cfd94c166911`. Returned no findings. The review is in
   `.reviews/0209-contracts-md-says-what-the-code-and-the-roles-do/review-2026-12-28T154347Z-openai-gpt-6.3-astra.md`.
   The suite skipped 42 tests.
+- 2026-12-28T15:44:27Z [Claude Code, anthropic/claude-sonnet-5-6] as the review-merger, merged the reviews of the unit
+  at `36a94e4b056cc7e73c4dfd39415242a2728dd725` into one. Returned no findings, with `S1`, `S2`, `S3`, `S4` and `C1`
+  corrected. Blocking findings: none. The merged review is
+  `.reviews/0209-contracts-md-says-what-the-code-and-the-roles-do/merged-2026-12-28T154427Z-anthropic-claude-sonnet-5-6.md`,
+  of the source reviews `review-2026-12-28T154331Z-openai-gpt-6.2-sol.md` and
+  `review-2026-12-28T154347Z-openai-gpt-6.3-astra.md`. No source review was left out
