@@ -1,6 +1,6 @@
 ---
 kind: task
-status: in-progress
+status: implemented
 timestamp: 2026-12-22T12:46:55Z
 ---
 
@@ -255,4 +255,6 @@ Found while the fifteen were checked, and left out unless the human takes them. 
   at `87866d1aad21d5d40d5046dcd8706096c508226a` into one. No open findings. Blocking findings: none. The merged review
   is `merged-2026-12-28T155949Z-anthropic-claude-sonnet-5-6.md`, of the source reviews
   `review-2026-12-28T155901Z-openai-gpt-6.2-sol.md` and `review-2026-12-28T155920Z-openai-gpt-6.3-astra.md`
+- 2026-12-28T16:01:28Z [human] set the unit to implemented, on the review at `87866d1aad21d5d40d5046dcd8706096c508226a`.
+  The status is `implemented`
 
