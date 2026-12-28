@@ -67,5 +67,11 @@ timestamp: 2026-12-28T00:18:59Z
   `0ebddf251814b538b9b9efb62d75de0b356c1b12`. Verified the correction of `C1` and returned no findings. The review is in
   `.reviews/0213-contracts-cite-headings-and-not-line-numbers/review-2026-12-28T151334Z-openai-gpt-6.2-sol.md`. The
   suite skipped 42 tests.
+- 2026-12-28T15:14:18Z [Claude Code, anthropic/claude-sonnet-5-6] as the review-merger, merged the reviews of the unit
+  at `f724693d1b1812e542eb677853e5c57aa9e43843` into one. Returned no findings, and marked `C1` as corrected. Blocking
+  findings: none. The merged review is
+  `.reviews/0213-contracts-cite-headings-and-not-line-numbers/merged-2026-12-28T151418Z-anthropic-claude-sonnet-5-6.md`,
+  of the source reviews `review-2026-12-28T151311Z-openai-gpt-6.3-astra.md` and
+  `review-2026-12-28T151334Z-openai-gpt-6.2-sol.md`. None was left out
 
 ## Amendments
