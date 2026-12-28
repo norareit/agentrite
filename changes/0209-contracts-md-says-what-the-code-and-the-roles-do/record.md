@@ -1,6 +1,6 @@
 ---
 kind: task
-status: approved
+status: in-progress
 timestamp: 2026-12-22T12:43:34Z
 ---
 
@@ -161,3 +161,8 @@ Found while the fourteen were checked, and left out unless the human takes them.
   C25, now at 136, 141 and 146. The implementer compares every number again on the final tree. The status is `approved`
 - 2026-12-28T15:34:36Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, began the work. The status is
   `in-progress`
+- 2026-12-28T15:36:07Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, made the fourteen corrections of
+  `CONTRACTS.md` in `a5eb57c7`, the new entry being `C38`. Line numbers: those cited in C1, C3, C12, C20, C21, C22 and
+  C25 had moved and point at their text again, and the other ones the document cites were compared with the tree and
+  left. On `a5eb57c7`, `npm test` reported 3615 tests, 3573 passed, 0 failed and 42 skipped, and `npm run check-changes`
+  exited 0. No test was added, since no logic is
