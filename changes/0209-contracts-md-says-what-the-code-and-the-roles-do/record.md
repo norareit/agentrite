@@ -94,7 +94,9 @@ it and, for a role, `Binds`.
 * **Written by, relied on by**: written by the specifier, which revises the spec on the human's decision. Relied on by
   the next spec-reviewer, which verifies in a delta review the findings of the last spec review that such an entry says
   were accepted. No code reads it
-* **Stated at**: `roles/spec-reviewer.md`, "A second review", for the reader, with its line numbers. `process.md` says
+* **Stated at**: `roles/spec-reviewer.md`, "A second review", for the reader, cited as the opening of `CONTRACTS.md`
+  says a Markdown file is cited on the tree the task is built on: with its line numbers, or by the heading alone once
+  unit 0213 is built. `process.md` says
   that a record holds the outcome of each finding, and no file says that the specifier writes it for a spec review or
   that it names the labels: that side is `implied`
 * **Breaks**: an accepted finding that no entry names as accepted is not verified by the delta review, so that one not
@@ -143,3 +145,7 @@ Found while the fourteen were checked, and left out unless the human takes them.
 - 2026-12-28T14:25:18Z [OpenCode, openai/gpt-6.3-astra] as the spec-reviewer, reviewed `record.md` in full at
   `b5b2a8d8e398e53b0a6201bb19708a002bb6fe57`. Returned `F1`. The findings are in
   `.reviews/0209-contracts-md-says-what-the-code-and-the-roles-do/spec-review-2026-12-28T142506Z-openai-gpt-6.3-astra.md`.
+- 2026-12-28T14:30:37Z [Claude Code, anthropic/claude-fable-5-2] as the specifier, revised the record on the spec
+  review. `F1` was accepted by the human and fixed: the new entry of item 14 cites `roles/spec-reviewer.md` as the
+  opening of `CONTRACTS.md` says a Markdown file is cited on the tree the task is built on, so with line numbers, or by
+  the heading alone once unit 0213 is built. The status stays `draft`
