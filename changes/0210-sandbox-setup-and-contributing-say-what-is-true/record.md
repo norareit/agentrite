@@ -241,4 +241,9 @@ Found while the fifteen were checked, and left out unless the human takes them. 
   period after their path, which stays in full since `spec-review-stats.mjs` reads it. The finding is settled in the
   record, so it has no test. On the tree of `59928ee0`, `npm test` passed with 3573 tests passing, none failing and 42
   skipped, and `npm run check-changes` passed. The fix has had no review. The status stays `in-progress`
+- 2026-12-28T15:59:27Z [OpenCode, openai/gpt-6.2-sol] as the reviewer, reviewed the unit at
+  `87866d1aad21d5d40d5046dcd8706096c508226a` for merging as a delta review from
+  `c78282d4d2803f28a10193c5c7737a74ce008c11`. No findings. The review is in
+  `.reviews/0210-sandbox-setup-and-contributing-say-what-is-true/review-2026-12-28T155901Z-openai-gpt-6.2-sol.md`. The
+  suites passed with 42 tests skipped. Did not verify Docker-dependent behavior.
 
