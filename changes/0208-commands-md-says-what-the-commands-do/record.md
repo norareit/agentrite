@@ -135,3 +135,6 @@ Found while the twelve were checked, and left out unless the human takes them. E
   at `9501be2c`, by the human's decision on each finding. `F1`, `F2` and `F3` are fixed: items 1 and 4 cover the token
   file of Claude Code, item 2 no longer calls `KIT_ALLOWLIST` a build argument, and item 4 tells of the status line
   script. `F4` and `F5` are recorded as limitations among the decisions. The status is `draft`
+- 2026-12-28T14:23:21Z [OpenCode, openai/gpt-6.3-astra] as the spec-reviewer, reviewed `record.md` as a delta from
+  `9501be2c` at `a71b783b`. Findings `F6` and `F7` are in
+  `.reviews/0208-commands-md-says-what-the-commands-do/spec-review-2026-12-28T142256Z-openai-gpt-6.3-astra.md`
