@@ -194,4 +194,6 @@ Found while the fifteen were checked, and left out unless the human takes them. 
   files today. For item 14, the root's `agentrite.json` lacks no key of the default file of the installed release,
   9.7.0, and has none besides. The full suite and the change check passed before this entry, with the tests that need
   Docker skipped. The status stays `approved`
+- 2026-12-28T15:48:17Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, began the work. The status is
+  `in-progress`
 
