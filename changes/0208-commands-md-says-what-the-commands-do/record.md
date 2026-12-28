@@ -182,3 +182,7 @@ Found while the twelve were checked, and left out unless the human takes them. E
   `c7a54970c83075be2991542f1252936c14c26700`. Returned no findings. The review is in
   `.reviews/0208-commands-md-says-what-the-commands-do/review-2026-12-28T152855Z-openai-gpt-6.3-astra.md`. Did not run
   Docker or live harnesses.
+- 2026-12-28T15:30:03Z [OpenCode, openai/gpt-6.2-sol] as the reviewer, reviewed the unit at `0d9d3e1b016b` for merging
+  as a delta review from `c7a54970c83075be2991542f1252936c14c26700`. Returned no findings. The review is in
+  `.reviews/0208-commands-md-says-what-the-commands-do/review-2026-12-28T152907Z-openai-gpt-6.2-sol.md`. Did not verify
+  live Docker or Claude Code behavior.
