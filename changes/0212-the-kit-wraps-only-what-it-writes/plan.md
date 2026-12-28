@@ -218,7 +218,7 @@ What goes:
 
 The contracts and the documents:
 
-- [ ] 22. In `tests/contracts.test.mjs`, remove the test `C30` and the import of `wrapMarkdown`, and add the test `C39`:
+- [x] 22. In `tests/contracts.test.mjs`, remove the test `C30` and the import of `wrapMarkdown`, and add the test `C39`:
   entries of a reviewer, a review-merger, a proposed decline and its decision, laid out at 120 and again with breaks at
   other spaces and the opening on the first line, give equal results of `logEntries` in all but `firstLine`, which holds
   the opening in both, and a record whose rewrapped entry stood after a blank line at the base gives no violation of

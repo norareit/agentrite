@@ -41,6 +41,7 @@ import { orchestrate, ownDirectoryName } from '../scripts/agentrite-orchestrate.
 import { findingsOfFile, SPEC_REVIEW_KINDS } from '../spec-review-stats.mjs';
 import { observedRuns } from '../startup-context.mjs';
 import { commitPrefix, recordFields } from '../scripts/agentrite-record.mjs';
+import { wrappedEntry } from '../scripts/agentrite-wrap.mjs';
 import { agentsNamesList, instructionsList } from '../scripts/agentrite-instructions.mjs';
 import { parseRoleFrontMatter } from '../scripts/agentrite-roles.mjs';
 import {
@@ -1100,4 +1101,44 @@ contract('C35', 'the wrapper reads the lines the reference-transaction hook refu
     read('container/hooks/reference-transaction').includes('*"check-branch-commits: refused"*) exit 1'),
     because('C35', 'the hook takes that line for a refusal'),
   );
+});
+
+contract('C39', 'an entry whose lines are broken at other spaces is read as the same entry', () => {
+  const sentence = 'Saved in `.reviews/0001-x/full-2026-11-22T140211Z-model.md`, after the suites and the change check';
+  const entries = [
+    review(`${sentence}. Blocking findings: \`C1\`, \`C2\`. ${sentence}`),
+    merged(`${sentence}. Blocking findings: none. ${sentence}`),
+    proposalEntry('C1').replace('a reason', `${sentence}, ${sentence}`),
+    `${decisionEntry('C1', 'to be fixed')} ${sentence}`,
+  ];
+  // The opening through the role, or the instant and author of a human, and then one word a line.
+  const rewrapped = (/** @type {string} */ entry) => {
+    const [opening] = /^- \S+ \[[^\]]*\](?: as the [a-z-]+,)?/.exec(entry) ?? [''];
+    return [opening, ...entry.slice(opening.length + 1).split(' ').map((word) => `  ${word}`)];
+  };
+  for (const entry of entries) {
+    const written = wrappedEntry(entry, 120);
+    const other = rewrapped(entry);
+    assert.notDeepEqual(other, written, because('C39', 'the two layouts break at other spaces'));
+    const [first] = entriesOfBlock(written.join('\n'));
+    const [second] = entriesOfBlock(other.join('\n'));
+    assert.deepEqual(
+      { ...second, firstLine: '' },
+      { ...first, firstLine: '' },
+      because('C39', 'logEntries reads the same entry'),
+    );
+    for (const read1 of [first, second]) {
+      if (read1.role === null) continue;
+      const opening = reviewOpening(read1);
+      assert.ok(read1.firstLine.startsWith(opening), because('C39', 'the first line holds the opening'));
+    }
+    const record = (/** @type {string[]} */ lines) => ({
+      u: { status: 'in-progress', record: `## Log\n\n- x\n\n${lines.join('\n')}\n` },
+    });
+    assert.deepEqual(
+      findSplitEntries(record(written), record(other)),
+      [],
+      because('C39', 'the entry of the base, rewrapped, is the same entry to the change check'),
+    );
+  }
 });
