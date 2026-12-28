@@ -100,19 +100,19 @@ twice, as in `C12`.
 
 ## Tasks
 
-- [ ] In the opening of `CONTRACTS.md`, replace the bullet that opens with `A line number is the one of the commit` by
+- [x] In the opening of `CONTRACTS.md`, replace the bullet that opens with `A line number is the one of the commit` by
   the following: A Markdown file is cited by the innermost heading its text stands under, and text above the first
   heading by words, as "the frontmatter" or "the opening". A code file is cited by its name, with line numbers where the
   citation gives them. A line number is the one of the commit this document was last written on. Search for the text
   where a line has moved (R3, R5)
-- [ ] Under "Stated at" of `C1` to `C18`, replace the line numbers of each Markdown file by what the table gives, and
+- [x] Under "Stated at" of `C1` to `C18`, replace the line numbers of each Markdown file by what the table gives, and
   add the heading to `AGENTS.md` in `C12` (R1, R2, R3, R7)
-- [ ] In `C19`, do the same, with "Reporting" for `roles/reviewer.md`, where the text that opens
+- [x] In `C19`, do the same, with "Reporting" for `roles/reviewer.md`, where the text that opens
   `Label each finding by its axis` stands, and log in `record.md` that this citation was wrong and is corrected (R1, R2,
   R4)
-- [ ] Under "Stated at" of `C20` to `C37`, replace the line numbers of each Markdown file by what the table gives (R1,
+- [x] Under "Stated at" of `C20` to `C37`, replace the line numbers of each Markdown file by what the table gives (R1,
   R2, R7)
-- [ ] Run `npx agentrite wrap CONTRACTS.md`, and read `git diff --word-diff CONTRACTS.md`: beside the opening, only
+- [x] Run `npx agentrite wrap CONTRACTS.md`, and read `git diff --word-diff CONTRACTS.md`: beside the opening, only
   citations of Markdown files change, and every line number of a code file stands as it was (R6)
 
 ## Verification
@@ -149,5 +149,5 @@ twice, as in `C12`.
 
 ## Commit Points
 
-- [ ] `CONTRACTS.md`, whole, with the ticked tasks and the log entry on `C19`. No commit of tests comes before it, since
+- [x] `CONTRACTS.md`, whole, with the ticked tasks and the log entry on `C19`. No commit of tests comes before it, since
   none is planned

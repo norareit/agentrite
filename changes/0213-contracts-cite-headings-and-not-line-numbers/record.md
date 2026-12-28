@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: approved
+status: in-progress
 timestamp: 2026-12-28T00:18:59Z
 ---
 
@@ -26,5 +26,10 @@ timestamp: 2026-12-28T00:18:59Z
 - 2026-12-28T15:05:07Z [Claude Code, anthropic/claude-opus-5-6] as the planner, wrote `plan.md`. It gives the heading
   for each citation, looked up on this branch, and found no wrong citation beside that of `C19`. It has `AGENTS.md` in
   `C12`, cited today without lines, name its section too, since R1 is on each citation of a Markdown file
+- 2026-12-28T15:06:14Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, began the work. The status is
+  `in-progress`
+- 2026-12-28T15:06:14Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, corrected the citation of
+  `roles/reviewer.md` in `C19`, which was wrong: its lines held the section on recorded decisions, and it now names
+  "Reporting", where a finding is labelled
 
 ## Amendments
