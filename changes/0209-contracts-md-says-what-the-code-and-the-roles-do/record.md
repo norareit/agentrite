@@ -159,3 +159,5 @@ Found while the fourteen were checked, and left out unless the human takes them.
   numbers that now point at other text are those of `scripts/agentrite.mjs` in C3, C21, C22 and C25, of
   `container/unit-clone.sh` in C1, C12, C20 and C22, and of the three constants of `scripts/agentrite-outcome.mjs` in
   C25, now at 136, 141 and 146. The implementer compares every number again on the final tree. The status is `approved`
+- 2026-12-28T15:34:36Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, began the work. The status is
+  `in-progress`
