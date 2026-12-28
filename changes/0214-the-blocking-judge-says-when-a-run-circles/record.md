@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: approved
+status: in-progress
 timestamp: 2026-12-28T18:22:33Z
 ---
 
@@ -33,5 +33,9 @@ timestamp: 2026-12-28T18:22:33Z
   no test, since the unit adds no logic
 - 2026-12-28T23:14:11Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, began the work. The status is
   `in-progress`
+- 2026-12-28T23:15:14Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, checked the reworded sentences of
+  `extra-roles/blocking-judge.md` against unit 0203, whose commit `4a666373` wrote them, by its R5, R6 and R9: the file
+  of the judge still holds nothing but the form given, now with the line of a circle, and the items of the report keep
+  the path, the labels and the condition they had
 
 ## Amendments
