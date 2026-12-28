@@ -1,6 +1,6 @@
 ---
 kind: task
-status: in-progress
+status: implemented
 timestamp: 2026-12-22T12:40:46Z
 ---
 
@@ -198,3 +198,5 @@ Found while the twelve were checked, and left out unless the human takes them. E
   `.reviews/0208-commands-md-says-what-the-commands-do/merged-2026-12-28T153036Z-anthropic-claude-sonnet-5-6.md`, of the
   source reviews `review-2026-12-28T152855Z-openai-gpt-6.3-astra.md` and
   `review-2026-12-28T152907Z-openai-gpt-6.2-sol.md`. None was left out
+- 2026-12-28T15:31:22Z [human] set the unit to implemented, on the review at `0d9d3e1b0169b5555d405dd204a4f6787fcfb672`.
+  The status is `implemented`
