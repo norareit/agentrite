@@ -2192,7 +2192,8 @@ const inImage = {
 };
 
 // R17
-test('init writes no pre-commit hook in the image\'s hooks directory, and says nothing of one', inImage, (testContext) => {
+const IN_IMAGE_TITLE = 'init writes no pre-commit hook in the image\'s hooks directory, and says nothing of one';
+test(IN_IMAGE_TITLE, inImage, (testContext) => {
   const { base, run } = repositoryProject(testContext);
   git(base, 'config', 'core.hooksPath', IMAGE_HOOKS);
 

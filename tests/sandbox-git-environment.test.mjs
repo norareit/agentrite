@@ -24,7 +24,9 @@ function environmentOfTheSandbox() {
   return environment;
 }
 
-test("the tests that start init or refresh, or run a hook, pass with the sandbox's git environment configuration", () => {
+const FILES_TITLE =
+  "the tests that start init or refresh, or run a hook, pass with the sandbox's git environment configuration";
+test(FILES_TITLE, () => {
   assertTestFilesPass(FILES, environmentOfTheSandbox());
 });
 

@@ -1499,7 +1499,8 @@ const inImage = {
 };
 
 // R17
-test('refresh writes no pre-commit hook in the image\'s hooks directory, and says nothing of one', inImage, (testContext) => {
+const IN_IMAGE_TITLE = 'refresh writes no pre-commit hook in the image\'s hooks directory, and says nothing of one';
+test(IN_IMAGE_TITLE, inImage, (testContext) => {
   const { base, refresh } = repositoryProject(testContext);
   git(base, 'config', 'core.hooksPath', IMAGE_HOOKS);
 

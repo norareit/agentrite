@@ -87,7 +87,8 @@ for (const [name, construct] of [
   test(`wrappedEntry makes no break inside ${name}`, () => {
     for (const width of [10, 14, 18]) {
       const lines = wrappedEntry(`- ppp ${construct} qqq`, width);
-      const inside = construct.startsWith('[') || construct.startsWith('![') ? construct.slice(construct.indexOf('(') + 1) : construct;
+      const isLink = construct.startsWith('[') || construct.startsWith('![');
+      const inside = isLink ? construct.slice(construct.indexOf('(') + 1) : construct;
       const kept = inside.startsWith('y ') ? inside.slice(2) : inside;
       assert.ok(lines.some((line) => line.includes(kept)), `${width}: ${lines.join('\n')}`);
     }
