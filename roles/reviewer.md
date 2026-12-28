@@ -41,10 +41,9 @@ can be settled neither way, say that it could not be checked rather than accepti
 Run what you need in order to judge the work: `git diff` against the merge base, `git log`, `git show` and
 `git status` for history, and the suites on the tree under review, whether or not the record claims they passed.
 
-Read the diff file by file: take the changed files from `git diff --name-status`, and read each file's diff with a
-command of its own. A harness may cut a command's output, so look in each output for a mark that it was cut. Read a diff
-that was cut in parts, or write it to a file outside the working tree and read that file. Say in the review that you
-read the diff of every changed file whole, or name every file whose diff you did not.
+A harness may cut a command's output, so look in each output that holds a diff for a mark that it was cut. Read a diff
+that was cut again in parts, such as file by file, or write it to a file outside the working tree and read that file.
+Say in the review that you read the diff whole, or name every file whose diff you did not.
 
 Before you read the code, start the full suites on the tree under review, in the background where your harness can
 run a command so, with their output written to a file outside the working tree, and go on with the review while they

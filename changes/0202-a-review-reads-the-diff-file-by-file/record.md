@@ -263,5 +263,8 @@ timestamp: 2026-12-20T00:37:23Z
   test is to look for a paragraph that opens with the new text, since the first text holds the same words further in and
   would pass a looser one. That the text is the one evaluated at `agentrite-evals` could not be checked in the sandbox,
   which does not hold that project
+- 2026-12-28T14:47:40Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, lowered by 1 the line numbers
+  under "Stated at" of `CONTRACTS.md` below the passage in both role files, which follows from the changed lines and
+  changes no form. Compared the text of each lowered range before and after and found it the same
 
 ## Amendments

@@ -57,11 +57,11 @@ These points of the tree shape the work:
   which speaks of reading file by file, follow the new text. The other assertions stay: with whitespace normalised, the
   paragraph stands once in that file and once in `extra-roles/security-reviewer.md`, and there between
   `* **A unit review**` and `* **An audit**`. See it fail because no paragraph is found (R4, R12)
-- [ ] In `roles/reviewer.md`, replace the paragraph that opens with `Read the diff file by file` by the passage,
+- [x] In `roles/reviewer.md`, replace the paragraph that opens with `Read the diff file by file` by the passage,
   changing no other line (R1, R2, R3, R4, R5)
-- [ ] In `extra-roles/security-reviewer.md`, replace the same paragraph by the passage, indented by two spaces, changing
+- [x] In `extra-roles/security-reviewer.md`, replace the same paragraph by the passage, indented by two spaces, changing
   no other line, and see the test pass (R12)
-- [ ] In `CONTRACTS.md`, lower by 1 every line number under "Stated at" of `roles/reviewer.md` and of
+- [x] In `CONTRACTS.md`, lower by 1 every line number under "Stated at" of `roles/reviewer.md` and of
   `extra-roles/security-reviewer.md` that stands below the passage, the range that breaks over two lines in the entry on
   the files of `.reviews` among them, and check that each range cites the text it cited before. The ranges `20 to 27`
   and `24 to 27` of `roles/reviewer.md` stand above the passage and stay. Log in one line of `record.md` that this
@@ -89,5 +89,5 @@ These points of the tree shape the work:
 ## Commit Points
 
 - [x] The test of the passage, changed to the new text, which fails there and alone may fail
-- [ ] The passage in both role files, with the line numbers of `CONTRACTS.md`
+- [x] The passage in both role files, with the line numbers of `CONTRACTS.md`
 - [x] The bullet of `HARNESSES.md`
