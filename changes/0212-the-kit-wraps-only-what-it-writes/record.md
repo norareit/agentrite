@@ -62,5 +62,9 @@ supersedes: 0205-wrap-only-the-paths-a-project-lists
   project's settings" on what reads `agentrite.json` names neither `wrap` nor the `pre-commit` hook, a sentence unit
   0210 added in `fd04ad92`. Every other section the spec names was checked against the changes since the approval and
   needs nothing. The spec grew from 4,366 to 4,384 words. The status stays `approved`
+- 2026-12-28T16:24:36Z [Claude Code, anthropic/claude-opus-5-6] as the planner, wrote `plan.md` against the corrected
+  spec, which fits the tree. The way the hook of R21 calls rumdl was tried with rumdl 0.4.4: a staged file read from the
+  index, through `git commit -- <path>` too, and a rumdl without its package for the platform. The status stays
+  `approved`
 
 ## Amendments
