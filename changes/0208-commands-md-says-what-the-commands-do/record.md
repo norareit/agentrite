@@ -156,3 +156,7 @@ Found while the twelve were checked, and left out unless the human takes them. E
   `COMMANDS.md` at `dc93b49d`, and reflowed the paragraphs they touch with `npx agentrite wrap`. Each was compared with
   the code, and the refusals of items 7 and 10 were also seen by running the commands. At `dc93b49d`, `npm test`
   reported 3615 tests, 3573 passed, 0 failed and 42 skipped, and `npm run check-changes` exited 0. No test was added
+- 2026-12-28T15:26:12Z [OpenCode, openai/gpt-6.3-astra] as the reviewer, reviewed the unit at
+  `c7a54970c83075be2991542f1252936c14c26700` for merging in full. Returned `C1`. The findings are in
+  `.reviews/0208-commands-md-says-what-the-commands-do/review-2026-12-28T152552Z-openai-gpt-6.3-astra.md`. Did not run
+  Docker or verify a live Claude Code login.
