@@ -208,5 +208,20 @@ timestamp: 2026-12-20T00:37:23Z
   The trials are 9 on Antigravity CLI and 15 on Claude Code, against the trials without the text that were run before.
   The spec and the role files stay as they are until the result is in: the narrower text changes R1, so it takes a
   correction of the spec, which is put to the human with the result
+- 2026-12-28T13:46:25Z [Claude Code, anthropic/claude-fable-5-2] as the specifier, ran the trials of the narrower text
+  on 2026-12-28: 9 on Antigravity CLI and 15 on Claude Code, all valid. The results are in the write-up at commit
+  `4f54ea1` of `agentrite-evals`, under "A narrower paragraph". On Antigravity CLI, in each of the three cases and each
+  of the three trials, the diff of all 9 changed files outside `changes/` reached the model whole, as with the first
+  text and against 9, 1 and 0, then 0, 0 and 0, then 0, 0 and 0 without a text. Every review says that the diff was read
+  whole. No keyed finding is reported in any trial, as in the other two configurations, and no finding is graded not
+  real. The other findings are 6, against 10 without a text and 8 with the first. On Claude Code, over the second and
+  third case with six trials each: the keyed findings are reported in 11 of 18 chances, against 12 without a text and 8
+  with the first text, so within the tolerance of one of the reviews without a text. The finding found by measuring
+  whole files stays at 1 of 12 trials, as with the first text and against 7 of 12 without a text, so the narrower text
+  does not bring it back. The other findings are 18, against 22 and 16, and those not seen before were not graded. Also
+  corrected in the write-up: the other findings of the first trials on OpenCode are 15 without the text and 12 with it,
+  and not 12 and 10 as the entry on the two more harnesses says, since two reviews that give their findings in bold
+  lines were left out of the count. No keyed finding was among them. The narrower text changes R1, and the correction of
+  the spec is put to the human
 
 ## Amendments
