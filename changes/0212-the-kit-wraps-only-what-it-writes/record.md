@@ -86,5 +86,17 @@ supersedes: 0205-wrap-only-the-paths-a-project-lists
   its strength. The clause of the rule of `process.md` against wrapping by hand and then correcting goes with the rule,
   and Markdown is still wrapped by the command. Searched again for the final wording of the line limit, which the
   commits of this unit alone added
+- 2026-12-28T16:38:34Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, read the statement of R16 that
+  without `stern = true` the last word of a line may run past the width as holding for headings and lines of code, and
+  wrote it so in `SETUP.md`: with `reflow = true`, rumdl 0.4.4 reports a paragraph line whose last word runs past the
+  width with `stern` set to either value, and only a heading or a line of code goes unreported without it.
+- 2026-12-28T16:38:34Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, verified on the final tree.
+  `npm test`, with ShellCheck on the `PATH`, reported 3594 tests, 3552 passed, 0 failed and 42 skipped: 39 need Docker;
+  one needs a sandbox image with the `reference-transaction` hook of the working tree, which this unit does not change;
+  and two are the junie pre-release cases, which the tests skip by design for a harness not installed from npm.
+  `npm run check-changes` passed, and `npx rumdl check` passed on every Markdown file the unit changed. The searches of
+  the plan find only what it allows, and `npm pack --dry-run` lists none of the files it names. In a scratch project set
+  up by the installed release, `refresh` of the working tree printed `removed .git/hooks/pre-commit`, and a second one
+  nothing of it.
 
 ## Amendments

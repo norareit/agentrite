@@ -223,48 +223,48 @@ The contracts and the documents:
   other spaces and the opening on the first line, give equal results of `logEntries` in all but `firstLine`, which holds
   the opening in both, and a record whose rewrapped entry stood after a blank line at the base gives no violation of
   `findSplitEntries` (R11)
-- [ ] 23. In `CONTRACTS.md`, reduce C30 to its heading and the line `Removed`, and add C39 after C38 with the content of
+- [x] 23. In `CONTRACTS.md`, reduce C30 to its heading and the line `Removed`, and add C39 after C38 with the content of
   R10. Then check every line number the document cites of a file this unit changed, `scripts/agentrite.mjs`,
   `scripts/agentrite-record.mjs`, `scripts/agentrite-log.mjs`, `scripts/agentrite-approve.mjs` and `process.md` among
   them, against the final tree, and correct those that moved (R10)
-- [ ] 24. In `COMMANDS.md`, remove the row and the section of `wrap`, bring `init`, `config` and `refresh` to R12, give
+- [x] 24. In `COMMANDS.md`, remove the row and the section of `wrap`, bring `init`, `config` and `refresh` to R12, give
   the rules of R13 in the section of `log`, and in `approve`, `cancel` and `complete` say that their entries are broken
   as that of `log` is and name `commit-msg` alone among the kit's hooks that the commit runs. Links to `#agentrite-wrap`
   go with it (R12, R13)
-- [ ] 25. In `SETUP.md`, bring "Installing it into a project", "On a fresh clone" and "Git hooks" to R14: the row, the
+- [x] 25. In `SETUP.md`, bring "Installing it into a project", "On a fresh clone" and "Git hooks" to R14: the row, the
   count, the table, the marks, the messages, what each command does with the hooks, the call from a hook of the
   project's own, the sandbox-only paragraph and `--no-verify` (R14)
-- [ ] 26. In `SETUP.md`, "The project's settings", bring the row and the bullet of `wrapWidth`, the bullet on what reads
+- [x] 26. In `SETUP.md`, "The project's settings", bring the row and the bullet of `wrapWidth`, the bullet on what reads
   `agentrite.json`, and the one on what to run after a change to R15 (R15)
-- [ ] 27. In `SETUP.md`, rewrite "Using Prettier or another formatter" by R16, keeping its two points on `CLAUDE.md` and
+- [x] 27. In `SETUP.md`, rewrite "Using Prettier or another formatter" by R16, keeping its two points on `CLAUDE.md` and
   on the files `refresh` writes back. Try each statement on rumdl against 0.4.4 with the configuration of R20 before
   writing it (R16)
-- [ ] 28. In `SETUP.md`, "Updating a project to a newer kit", add the three points of R17, take `wrap` and the hook out
+- [x] 28. In `SETUP.md`, "Updating a project to a newer kit", add the three points of R17, take `wrap` and the hook out
   of the paragraphs of `extensions` and `wrapWidth`, and out of the list of the hooks that `refresh` rewrites (R17)
-- [ ] 29. In `SANDBOX.md`, remove the bullet on the `pre-commit` hook with its notice, and see that no other text there
+- [x] 29. In `SANDBOX.md`, remove the bullet on the `pre-commit` hook with its notice, and see that no other text there
   relied on it (R18)
-- [ ] 30. In `README.md`, change the row of `templates/project/` to one of the kit's git hooks, and nothing else (R19)
-- [ ] 31. In `CONTRIBUTING.md`, under "The kit's own tests", take out the test of the wrapping and `markdown-it`, say
+- [x] 30. In `README.md`, change the row of `templates/project/` to one of the kit's git hooks, and nothing else (R19)
+- [x] 31. In `CONTRIBUTING.md`, under "The kit's own tests", take out the test of the wrapping and `markdown-it`, say
   that the test of the repository's hook needs `npm ci` for rumdl, and name the test of `refresh` in the image's hooks
   directory by what it now shows (R23)
 
 ## Verification
 
-- [ ] `npm test` passes, with ShellCheck on the `PATH`, and the tests skipped are only those that need Docker or another
+- [x] `npm test` passes, with ShellCheck on the `PATH`, and the tests skipped are only those that need Docker or another
   host
-- [ ] `npm run check-changes` passes
-- [ ] `npx rumdl check` passes on each Markdown file this unit changed, but for lines that were there before and that
+- [x] `npm run check-changes` passes
+- [x] `npx rumdl check` passes on each Markdown file this unit changed, but for lines that were there before and that
   `fmt` cannot break, which are named in `record.md`
-- [ ] `git grep -nE` for each of `agentrite wrap`, `wrap --check`, `wrapMarkdown`, `parseWrapWidth`, `imageHooksNotice`
+- [x] `git grep -nE` for each of `agentrite wrap`, `wrap --check`, `wrapMarkdown`, `parseWrapWidth`, `imageHooksNotice`
   and `markdown-it`, outside `changes/` and `CHANGELOG.md`, finds only what R17 has `SETUP.md` say of the hook of the
   earlier kit and of a project's own, and tests that assert an absence
-- [ ] `git grep -n "pre-commit" -- . ':!changes' ':!CHANGELOG.md'` finds only the removal by `refresh`, this
+- [x] `git grep -n "pre-commit" -- . ':!changes' ':!CHANGELOG.md'` finds only the removal by `refresh`, this
   repository's own hook, a project's own hook, and tests
-- [ ] `npm pack --dry-run` lists neither `.rumdl.toml`, `pre-commit.sh`, `templates/project/pre-commit` nor the two
+- [x] `npm pack --dry-run` lists neither `.rumdl.toml`, `pre-commit.sh`, `templates/project/pre-commit` nor the two
   deleted scripts
-- [ ] In a scratch project set up by the installed release with `npm run kit -- init`, `refresh` of the working tree
+- [x] In a scratch project set up by the installed release with `npm run kit -- init`, `refresh` of the working tree
   prints `removed .git/hooks/pre-commit`, and a second one prints nothing of it
-- [ ] The last message of the implementer lists for the human, for after the merge and on the host: run `npm ci`, then
+- [x] The last message of the implementer lists for the human, for after the merge and on the host: run `npm ci`, then
   the command of `CONTRIBUTING.md` that links the hook
 
 ## Commit Points
@@ -278,5 +278,5 @@ The contracts and the documents:
   are not in it
 - [x] The removal of the command, the hook and the rule, with task 15, the removal of the test `C30` and of the text of
   C30 in `CONTRACTS.md`, which read what goes, and the entry of task 21 (tasks 15 to 21)
-- [ ] The test `C39`, which passes, since it pins what the readers do today (task 22)
-- [ ] `CONTRACTS.md`, `COMMANDS.md`, `SETUP.md`, `SANDBOX.md`, `README.md` and `CONTRIBUTING.md` (tasks 23 to 31)
+- [x] The test `C39`, which passes, since it pins what the readers do today (task 22)
+- [x] `CONTRACTS.md`, `COMMANDS.md`, `SETUP.md`, `SANDBOX.md`, `README.md` and `CONTRIBUTING.md` (tasks 23 to 31)
