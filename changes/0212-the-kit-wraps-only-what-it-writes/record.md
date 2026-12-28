@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: approved
+status: in-progress
 timestamp: 2026-12-26T22:11:54Z
 supersedes: 0205-wrap-only-the-paths-a-project-lists
 ---
