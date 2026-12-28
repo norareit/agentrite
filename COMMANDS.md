@@ -270,18 +270,17 @@ It refreshes the wrappers of every role `roles` names, the roles of the project'
 `roles` gives: its description, and a body that says to read that file. A role file that does not open with the front
 matter "Replacing a role or the standards" in `SETUP.md` gives is refused: `refresh` names the file and the form the
 front matter must have, writes nothing and exits 1. It then writes the list `.agentrite/instructions.md` from
-`standards` and `roles`, whatever is at its path. It writes `.reviews/.gitignore` when it is missing and rewrites it
-when it holds anything else than the two lines [agentrite init](#agentrite-init) gives, with `sandbox` `true` and
-`false`. Something other than a regular file at its path, such as a directory or a symbolic link, it leaves and names on
-standard error, still refreshes the other files and exits 1. With `sandbox` `true` it refreshes `sandbox.sh` too, and
-writes one
-that is missing. With `sandbox` `false`, `sandbox.sh` is not read or written and no line is printed for it: what is at
-its path, a symbolic link or a directory included, changes neither what `refresh` prints nor its exit status. After them
-it writes the `commit-msg`, `pre-commit` and `reference-transaction` hooks where there are none, and rewrites one that
-carries the kit's mark, as
-[Git hooks](SETUP.md#git-hooks) says. Where git's hooks directory is the sandbox image's, which cannot be written, it
-writes no `pre-commit` hook and prints a notice. A file that lacks `wrapWidth` is refused, as `refresh` refuses any
-file that is not valid.
+`standards` and `roles`, whatever a regular file at its path holds. It writes `.reviews/.gitignore` when it is missing
+and rewrites it when it holds anything else than the two lines [agentrite init](#agentrite-init) gives, with `sandbox`
+`true` and `false`. Something other than a regular file at the path of either of the two, such as a directory or a
+symbolic link, it leaves and names on standard error, still refreshes the other files and exits 1. With `sandbox` `true`
+it refreshes `sandbox.sh` too, and writes one that is missing. With `sandbox` `false`, `sandbox.sh` is not read or
+written and no line is printed for it: what is at its path, a symbolic link or a directory included, changes neither
+what `refresh` prints nor its exit status. After them it writes the `commit-msg`, `pre-commit` and
+`reference-transaction` hooks where there are none, and rewrites one that carries the kit's mark, as [Git
+hooks](SETUP.md#git-hooks) says. Where git's hooks directory is the sandbox image's, which cannot be written, it writes
+no `pre-commit` hook and prints a notice. A file that lacks `wrapWidth` is refused, as `refresh` refuses any file that
+is not valid.
 
 In a sandbox-only project, one whose `agentrite.json` holds `"process": false`, `refresh` writes `sandbox.sh` as the
 shim of a sandbox-only project, which passes `--sandbox-only` to the kit's wrapper, and writes or reads nothing else. It
@@ -432,8 +431,8 @@ standard output and exits 1.
 |--------------------|------------------------------------------------------------------------------|
 | `--json`           | Prints the same roles, in the same order, as one JSON document, for a script |
 
-It exits with `0`, `1` when it refuses or fails, and `2` for an argument other than `--json`, as
-[Exit statuses](#exit-statuses) says.
+It exits with `0`, `1` when it refuses or fails, and `2` for an argument other than `--json`, and for `--json` given
+more than once, as [Exit statuses](#exit-statuses) says.
 
 ## agentrite units
 
@@ -575,6 +574,8 @@ It prints nothing on standard output, writes nothing, commits nothing and exits 
   written by hand under `## Amendments`
 * with `--message`, `record.md`, with a `## Log` heading, is missing from the commit checked out or from the index, as
   for a unit whose record is staged and not yet committed. The line names the version
+* with `--message`, `record.md` has a merge conflict in the index, which can be there with no merge, cherry-pick, revert
+  or rebase under way, as after `git stash pop`
 * with `--message`, git is in the middle of a merge, a cherry-pick, a revert or a rebase that waits for its commit,
   which a commit of one entry would end with another tree. It says to finish or abort it, or to use `--no-commit`
 * the lock is not free after 60 seconds, as said above
@@ -597,8 +598,10 @@ of a frozen unit, comes first and exits 1.
 | `--message <subject>` | Commits `record.md` alone, with the unit's prefix and this subject. Give the subject without the prefix, which the command adds: the unit's own at its start is removed. Not with `--no-commit` |
 | `--no-commit`         | Commits nothing. Not given with `--message`                                                                                                                                                     |
 
-Each option that takes a value is also taken as `--name=<value>`. It exits with `0`, `1` when it refuses or fails, and
-`2` for a wrong argument, as [Exit statuses](#exit-statuses) says.
+Each option that takes a value is also taken as `--name=<value>`. A value of `--author`, `--role`, `--text` or
+`--message` that opens with `-` is given joined to its option, as `--text="-1 is the limit"`. Given as an argument of
+its own, it counts as left out: the command prints what is wrong and its usage and exits 2. It exits with `0`, `1` when
+it refuses or fails, and `2` for a wrong argument, as [Exit statuses](#exit-statuses) says.
 
 ### The session trace
 
@@ -702,8 +705,8 @@ It prints nothing on standard output, writes nothing, commits nothing and exits 
 * the project root is in no git repository, or the branch checked out is not the default branch. The line names the
   branch checked out, or that none is, and the default branch
 * `changes/` holds no directory for the unit, or more than one for its digits
-* the unit's `record.md` is missing, or has no `status` field, no `kind` field or no `## Log` heading. The line names
-  the file and what is missing
+* the unit's `record.md` is missing, or has no `status` field, no `kind` field or no `## Log` heading, or gives a kind
+  that is not `feature`, `bug` or `task`. The line names the file and what is wrong
 * the unit's status is not `draft`. The line names the status and says that an approval moves a unit from `draft`
 * the unit is a feature or a bug and has no `spec.md`. The line names the file and says that the approval of a
   feature or a bug is that of its spec
@@ -796,6 +799,9 @@ It prints nothing on standard output, writes nothing, commits nothing and exits 
 With no `<unit>`, a second one, no `--reason`, a `--reason` or a `--by` without its value or given twice, a `--reason`
 that is empty once its white space and final full stop are removed or that holds a line break, or an option it does not
 take, it prints what is wrong, then its usage, and exits 2.
+
+A value of `--reason` or `--by` that opens with `-` is given joined to its option, as `--reason="<text>"`. Given as an
+argument of its own, it counts as left out: the command prints what is wrong and its usage and exits 2.
 
 | Argument or option | What it is                                                                                          |
 |--------------------|-----------------------------------------------------------------------------------------------------|
@@ -949,6 +955,8 @@ for the first of these that holds, in this order:
 * the project root is in no git repository, or no branch is checked out, as on a detached `HEAD`. The message says
   which, and that a unit is set to `implemented` on its branch, or, with `--force`, by force on the branch checked out
 * `changes/` holds no directory for the unit, or more than one for its digits
+* the lock of the records is not free after 60 seconds. The message names the lock and says to remove it when no other
+  call of `log`, `approve`, `cancel` or `complete` runs
 * the unit's `record.md` is missing, or has no `status` field, no `kind` field or no `## Log` heading, or gives a kind
   that is not `feature`, `bug` or `task`. The message names the file and what is wrong
 * without `--force`, the branch checked out is neither the unit's branch nor a variant's branch of it. The message
@@ -967,8 +975,6 @@ for the first of these that holds, in this order:
   message names each file with its state, and says that the human completes what is committed, so that the files are
   committed or discarded first
 * the change check fails on the repository. The message gives what the check reported
-* the lock of the records is not free after 60 seconds. The message names the lock and says to remove it when no other
-  call of `log`, `approve`, `cancel` or `complete` runs
 * the refusals from this one to the end of the list are made without `--force` alone
 * the run of the branch checked out has no review. The message names the run, the unit's branch or the variant, and
   says that the reviewer reviews the unit first
@@ -1108,7 +1114,8 @@ What the harness is given, in this order:
    OpenCode reads it and kept. The command refuses an interactive start of OpenCode whose `OPENCODE_CONFIG_CONTENT` is
    no JSON object once read so, with a line that names the variable and what is wrong with it, starts no harness and
    exits 1. An empty one is taken as not set, and a headless start passes the variable on as it is and is not refused
-   for it
+   for it. Every run of Junie, in a session and headless, gets `--share-anonymous-statistics=false`, before the role and
+   the other options
 2. Every argument after the `--`, as it is written and in the order given
 3. The prompt, which is the last argument the harness gets, opening with the role for Codex and Antigravity CLI. Where
    the harness takes it as an argument of its own, the command puts a `--` in front of it, except Antigravity CLI, whose
@@ -1126,9 +1133,10 @@ starts each one through `run`.
 Every harness but Claude Code is started without `CLAUDE_CODE_OAUTH_TOKEN`, the variable of its token, on the host and
 in the sandbox alike.
 
-The command reads none of the arguments it passes on: it does not look whether one repeats or undoes an argument of
-its own, such as a second `--model`, and what the harness makes of that is the harness's. With no `--`, or with
-nothing after it, the harness gets the role, the prompt and what the options give, and nothing else.
+The command reads none of the arguments it passes on: it does not look whether one repeats or undoes an argument of its
+own, such as a second `--model`, and what the harness makes of that is the harness's. With no `--`, or with nothing
+after it, the harness gets the role, the prompt, what the options give and the options the kit gives every run of that
+harness, and nothing else.
 
 Stopping a run:
 
@@ -1342,9 +1350,9 @@ It takes no `--`: a step's harness gets the arguments the definition and the com
 
 While it runs, a run or a resume:
 
-* passes a session to a step's harness only when it is of the form above. A session a harness gives that is not is
-  kept neither among the run's sessions nor for a later step: the command says so on standard error, and the next
-  step of its role on that harness starts a session of its own
+* passes a session to a step's harness only when it is of the form above. A session a harness gives that is not is kept
+  neither among the run's sessions nor for a later step: the command says so on standard error, and the next step of its
+  role on that harness and model starts a session of its own
 * makes sure, before each write in the run's directory, that the directory, with every link resolved, is
   `<run>/` in the run's own directory of `.orchestrator`, in the project root. When it is not, the command writes
   nothing more, ends
@@ -1653,12 +1661,13 @@ the terminal's bell. With `"modelServer": true` the firewall admits the port of 
 it must hold, and starts nothing. `bell` is judged first, then `modelServer`, then `harnesses`. See "The project's
 settings" in `SETUP.md`.
 
-Before it builds anything, it refuses a project's `sandbox/compose.project.yml` that gives a harness's version, such
-as `CLAUDE_CODE_VERSION`, that is not an exact version, and one that sets `HARNESS_PACKAGES`, `HARNESS_RECORD`,
-`HARNESS_DIRECTORIES` or `KIT_ALLOWLIST`, which are the kit's to set. The message names the file, the argument and
-what to do. See "Holding a harness version" and "Reaching more hosts" in `SANDBOX.md`. It refuses one that sets
-`MODEL_SERVER_ADMITTED` too, with a message that names the file, that the variable is the kit's to set, and that
-`modelServer` in `agentrite.json` admits the local model server.
+Before it builds anything, it refuses a project's `sandbox/compose.project.yml` that gives a harness's version, such as
+`CLAUDE_CODE_VERSION`, that is not an exact version, in a project whose `harnesses` names `agy` one that gives
+`AGY_VERSION`, whatever the value, since Antigravity CLI is always installed at its latest release, and one that sets
+`HARNESS_PACKAGES`, `HARNESS_INSTALLS`, `HARNESS_RECORD`, `HARNESS_DIRECTORIES` or `KIT_ALLOWLIST`, which are the kit's
+to set. The message names the file, the argument and what to do. See "Holding a harness version" and "Reaching more
+hosts" in `SANDBOX.md`. It refuses one that sets `MODEL_SERVER_ADMITTED` too, with a message that names the file, that
+the variable is the kit's to set, and that `modelServer` in `agentrite.json` admits the local model server.
 
 In a project whose `agentrite.json` holds `"modelServer": true` and whose `harnesses` names `opencode`, every form but
 `--connect` reads the host's OpenCode configuration at each start, before it asks the host's harnesses, Docker or npm
@@ -1672,6 +1681,23 @@ It refuses, with `1` and starting nothing, a file that cannot be read, one that 
 comments and trailing commas are taken out, a `~/.config/opencode/` that holds both files, and a local provider whose
 `models`, or a model of them, is not a JSON object. The message names the file, or the two, the provider and the
 model where there is one, what is wrong and what to do.
+
+Every form but `--connect` also reads the following of the host for Claude Code, Junie and Copilot CLI at each start,
+before it asks the host's harnesses, Docker or npm anything:
+
+* With `claude` in `harnesses`, `cleanupPeriodDays` of the host's `~/.claude/settings.json`, and nothing else of that
+  file. Without the file or the key the start goes on. It refuses, with `1` and starting nothing, a file that cannot be
+  read or is not a JSON object, and a value that is not a whole number of 1 or more
+* With `claude` in `harnesses`, whether `~/.claude/statusline-command.sh` is a file that can be read. When it is, Claude
+  Code in the sandbox is given it as its status line. When it is not, the start goes on and gives none, so that a status
+  line set inside the sandbox stays. The start refuses nothing of it
+* With `claude`, `junie` or `copilot` in `harnesses`, that harness's token file, `agentrite/claude-token`,
+  `agentrite/junie-token` or `agentrite/copilot-token`, in the directory that `XDG_CONFIG_HOME` gives in the table
+  below, or else in `~/.config`. When the file is missing or holds only white space, the start goes on, and for Junie
+  and Copilot CLI it says on standard error that the harness will not be logged in. For Claude Code it says nothing, and
+  Claude Code uses the login it saved or asks for `/login`. It refuses, with `1` and starting nothing, a file that
+  cannot be read, one with a token that the file's group or others may read, and a token with a tab or a line break
+  inside it. The message names the file and never the token
 
 | Argument or option | What it is                                                                                   |
 |--------------------|----------------------------------------------------------------------------------------------|
@@ -1738,30 +1764,30 @@ forms printed. A unit or a command that opens with `-` goes after `--`. A comman
 after `--in-place COMMAND`, are the command's, and are passed on as they are.
 
 Before the command in the container starts, or the one of `--connect`, it exits with `2` for wrong arguments and with
-`1` for every other refusal or failure of its own: among them an `agentrite.json` at fault, a unit that names no
-branch, a unit given by a number that names no branch and that is draft, implemented or cancelled on the default
-branch, a run under way for the branch or none to connect to, a clone not yet brought back, a project's compose file
-that gives a version of another shape or sets what is the kit's to set, a version of OpenCode below 2, from the
-project's `sandbox/compose.project.yml` or from the host's `opencode`, the host's OpenCode configuration at fault,
-and Docker or npm that cannot be asked. A Docker
+`1` for every other refusal or failure of its own: among them an `agentrite.json` at fault, a unit that names no branch,
+a unit given by a number that names no branch and that is draft, implemented or cancelled on the default branch, a run
+under way for the branch or none to connect to, a clone not yet brought back, a project's compose file that gives a
+version of another shape, or gives `AGY_VERSION` where `harnesses` names `agy`, or sets what is the kit's to set, a
+version of OpenCode below 2, from the project's `sandbox/compose.project.yml` or from the host's `opencode`, the host's
+OpenCode configuration, Claude Code settings or a token file at fault, and Docker or npm that cannot be asked. A Docker
 command it runs before that which fails, as Compose reading the configuration or the build of the image, ends it with
-Docker's status, which it passes on. Once the command started, it passes on the command's status, as
-[Exit statuses](#exit-statuses) says. A unit run of a new clone that holds a `package-lock.json` installs the clone's
+Docker's status, which it passes on. Once the command started, it passes on the command's status, as [Exit
+statuses](#exit-statuses) says. A unit run of a new clone that holds a `package-lock.json` installs the clone's
 dependencies with `npm ci` in the container before the command, and when that install fails it starts no command and
 passes on npm's status.
 
 With a project's `sandbox/Dockerfile`, `--rebuild` builds that file anew on the image too. See "Adding software to
 the sandbox" in [`SANDBOX.md`](SANDBOX.md).
 
-| Environment variable | What it is                                                                                 |
-|----------------------|--------------------------------------------------------------------------------------------|
-| `SANDBOX_MEM_LIMIT`  | The memory limit, in place of the `8g` that `init` writes in `sandbox/compose.project.yml` |
-| `SANDBOX_CPUS`       | The CPU limit, in place of the `6` that `init` writes in `sandbox/compose.project.yml`     |
-| `TERM`               | The terminal type, passed to the command. One the image lacks becomes `xterm-256color`     |
-| `COLORTERM`          | Whether the terminal shows 24-bit colour. Passed to the command when set and not empty     |
-| `XDG_STATE_HOME`     | Where the clones of unit runs are kept, in place of `~/.local/state`                       |
-| `XDG_DATA_HOME`      | Where the project's log directory is, in place of `~/.local/share`                         |
-| `XDG_CONFIG_HOME`    | Where `agentrite/`, with the files of the tokens, is, in place of `~/.config`              |
+| Environment variable | What it is                                                                                                                                                                                       |
+|----------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `SANDBOX_MEM_LIMIT`  | The memory limit, in place of the `8g` that `init` writes in `sandbox/compose.project.yml`                                                                                                       |
+| `SANDBOX_CPUS`       | The CPU limit, in place of the `6` that `init` writes in `sandbox/compose.project.yml`                                                                                                           |
+| `TERM`               | The terminal type, passed to the command. One the image lacks becomes `xterm-256color`                                                                                                           |
+| `COLORTERM`          | Whether the terminal shows 24-bit colour. Passed to the command when set and not empty                                                                                                           |
+| `XDG_STATE_HOME`     | Where the clones of unit runs are kept, in place of `~/.local/state`                                                                                                                             |
+| `XDG_DATA_HOME`      | Where the project's log directory is, in place of `~/.local/share`                                                                                                                               |
+| `XDG_CONFIG_HOME`    | The directory in which the token files of Claude Code, Junie and Copilot CLI, `agentrite/claude-token`, `agentrite/junie-token` and `agentrite/copilot-token`, are read, in place of `~/.config` |
 
 See in `SANDBOX.md` "Before the first run", "Running a unit", "Running on a branch without the change process",
 "Getting the work back", "Two agents on one unit", "Two implementations of one unit", "Running on the tree as it is",

@@ -1,6 +1,6 @@
 ---
 kind: task
-status: approved
+status: in-progress
 timestamp: 2026-12-22T12:40:46Z
 ---
 
@@ -150,3 +150,5 @@ Found while the twelve were checked, and left out unless the human takes them. E
   the checks. All twelve fit the tree at `78408670`: they were compared with the code, and the refusals of items 7, 9
   and 10 were seen by running the commands. The row of item 1 is in the table already and does not yet name the three
   token files. The status is `approved`
+- 2026-12-28T15:21:33Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, began the work. The status is
+  `in-progress`
