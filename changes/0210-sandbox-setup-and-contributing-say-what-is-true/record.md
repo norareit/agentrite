@@ -1,6 +1,6 @@
 ---
 kind: task
-status: draft
+status: approved
 timestamp: 2026-12-22T12:46:55Z
 ---
 
@@ -185,4 +185,5 @@ Found while the fifteen were checked, and left out unless the human takes them. 
 - 2026-12-28T14:37:06Z [OpenCode, openai/gpt-6.3-astra] as the spec-reviewer, reviewed `record.md` at `429d3289` as a
   delta from `917cbd34`. No findings. Review saved in
   `.reviews/0210-sandbox-setup-and-contributing-say-what-is-true/spec-review-2026-12-28T143651Z-openai-gpt-6.3-astra.md`.
+- 2026-12-28T14:41:47Z [human] approved the record. The status is `approved`
 
