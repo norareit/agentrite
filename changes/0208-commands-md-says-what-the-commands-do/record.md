@@ -170,3 +170,10 @@ Found while the twelve were checked, and left out unless the human takes them. E
   `.reviews/0208-commands-md-says-what-the-commands-do/merged-2026-12-28T152644Z-anthropic-claude-sonnet-5-6.md`, of the
   source reviews `review-2026-12-28T152552Z-openai-gpt-6.3-astra.md` and
   `review-2026-12-28T152601Z-openai-gpt-6.2-sol.md`. None was left out
+- 2026-12-28T15:28:04Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, `C1` and `C2` of the merged
+  review, neither of them blocking, are accepted by the definition of the orchestrator and fixed in `COMMANDS.md` at
+  `d4f0f053`: the refusal of `AGY_VERSION` has a sentence of its own, and the bullet of item 4 says that the host's
+  `settings.json` is read and parsed whole and that only `cleanupPeriodDays` of it is given to the sandbox, which is
+  what item 4 means by nothing else of the file. Both are settled in documentation alone, so there is no regression run.
+  At `d4f0f053`, `npm test` reported 3615 tests, 3573 passed, 0 failed and 42 skipped, and `npm run check-changes`
+  exited 0
