@@ -1,6 +1,6 @@
 ---
 kind: task
-status: draft
+status: approved
 timestamp: 2026-12-22T12:43:34Z
 ---
 
@@ -149,3 +149,4 @@ Found while the fourteen were checked, and left out unless the human takes them.
   review. `F1` was accepted by the human and fixed: the new entry of item 14 cites `roles/spec-reviewer.md` as the
   opening of `CONTRACTS.md` says a Markdown file is cited on the tree the task is built on, so with line numbers, or by
   the heading alone once unit 0213 is built. The status stays `draft`
+- 2026-12-28T14:30:55Z [human] approved the record. The status is `approved`
