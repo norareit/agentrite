@@ -188,3 +188,8 @@ Found while the fourteen were checked, and left out unless the human takes them.
   unit's number of four digits, as `process.md` defines it: by such a number the sandbox does not find a directory that
   does not open with four digits, and C22 also says that given fewer digits it finds one that opens with them and a
   hyphen, as `container/unit-clone.sh` does
+- 2026-12-28T15:43:55Z [OpenCode, openai/gpt-6.2-sol] as the reviewer, reviewed the unit at
+  `36a94e4b056cc7e73c4dfd39415242a2728dd725` for merging as a delta review from
+  `0658867b182afc3c3d3abd304816cfd94c166911`. Returned no findings. The findings are in
+  `.reviews/0209-contracts-md-says-what-the-code-and-the-roles-do/review-2026-12-28T154331Z-openai-gpt-6.2-sol.md`. The
+  suite skipped 42 tests.
