@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: in-progress
+status: implemented
 timestamp: 2026-12-20T00:37:23Z
 ---
 
@@ -286,5 +286,6 @@ timestamp: 2026-12-20T00:37:23Z
   findings on Antigravity CLI, and now says that it showed no effect on the keyed findings, which is what the record
   holds. For `P2`: the plan's paragraph on the tree before the correction is put in the past tense, since the work it
   announced is done. Both are in the unit's documents, and no file outside them changes
+- 2026-12-28T15:02:24Z [human] set the unit to implemented, on the review at `dc4027de58e8`. The status is `implemented`
 
 ## Amendments
