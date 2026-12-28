@@ -145,3 +145,8 @@ Found while the twelve were checked, and left out unless the human takes them. E
   without a token file Claude Code uses its saved login or asks for `/login`, and without the host's script a status
   line set inside the sandbox stays. The status is `draft`
 - 2026-12-28T14:24:17Z [human] approved the record. The status is `approved`
+- 2026-12-28T15:21:20Z [Claude Code, anthropic/claude-opus-5-6] as the planner, found that the task needs no plan: it is
+  twelve independent corrections of `COMMANDS.md` alone, and the record gives the section and the content of each, with
+  the checks. All twelve fit the tree at `78408670`: they were compared with the code, and the refusals of items 7, 9
+  and 10 were seen by running the commands. The row of item 1 is in the table already and does not yet name the three
+  token files. The status is `approved`
