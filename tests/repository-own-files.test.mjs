@@ -282,15 +282,17 @@ test(
 );
 
 // Unit 0202, R4 and R12
-test('both roles that review a diff hold the same passage on reading it file by file', () => {
+test('both roles that review a diff hold the same passage on a diff that was cut', () => {
   const normalised = (text) => text.replace(/\s+/g, ' ').trim();
   const occurrences = (text, passage) => normalised(text).split(passage).length - 1;
   const reviewer = readFileSync(join(root, 'roles/reviewer.md'), 'utf-8');
   const securityReviewer = readFileSync(join(root, 'extra-roles/security-reviewer.md'), 'utf-8');
 
   const whatYouRead = sections(reviewer).sections.find(({ title }) => title === 'What you read').text;
-  const passages = whatYouRead.split('\n\n').filter((paragraph) => paragraph.includes('git diff --name-status'));
-  assert.equal(passages.length, 1, 'one paragraph of "What you read" names git diff --name-status');
+  const passages = whatYouRead
+    .split('\n\n')
+    .filter((paragraph) => paragraph.startsWith("A harness may cut a command's output"));
+  assert.equal(passages.length, 1, 'one paragraph of "What you read" opens on a cut of a command\'s output');
   const passage = normalised(passages[0]);
 
   assert.equal(occurrences(reviewer, passage), 1);

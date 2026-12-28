@@ -50,7 +50,7 @@ These points of the tree shape the work:
 
 ## Tasks
 
-- [ ] In `tests/repository-own-files.test.mjs`, change the test of the passage to the new text. It takes the one
+- [x] In `tests/repository-own-files.test.mjs`, change the test of the passage to the new text. It takes the one
   paragraph of "What you read" of `roles/reviewer.md` that opens with `A harness may cut a command's output`, in place
   of the one that holds `git diff --name-status`. That it opens so matters: the first text holds the same words further
   in, and a test that only looked for them would pass on it. The message of that assertion and the name of the test,
@@ -88,6 +88,6 @@ These points of the tree shape the work:
 
 ## Commit Points
 
-- [ ] The test of the passage, changed to the new text, which fails there and alone may fail
+- [x] The test of the passage, changed to the new text, which fails there and alone may fail
 - [ ] The passage in both role files, with the line numbers of `CONTRACTS.md`
 - [x] The bullet of `HARNESSES.md`
