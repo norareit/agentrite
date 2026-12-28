@@ -1464,8 +1464,8 @@ promises for no version, because none is checked:
 * that the developer's status line shows through the managed settings
 * that what a run is given does switch every harness's self-update off
 
-What to do, in the order of least effort: add the refused host to the project's `ALLOWLIST`, or hold a version that
-works in the project's `sandbox/compose.project.yml`, for a harness other than Antigravity CLI.
+What to do, in the order of least effort: add the refused host to the project's `ALLOWLIST`, or, for a harness other
+than Antigravity CLI, hold a version that works in the project's `sandbox/compose.project.yml`.
 
 **The container cannot reach the model of the local model server: the start warns that the connection to it failed,
 or a harness's request to it hangs, with no error.**
