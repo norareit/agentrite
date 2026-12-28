@@ -33,12 +33,14 @@ Each item names the section of `COMMANDS.md` it is about, and says what that sec
      file. Without the file or the key the start goes on. It refuses, with `1` and starting nothing, a file that cannot
      be read or is not a JSON object, and a value that is not a whole number of 1 or more
    * With `claude` in `harnesses`, whether `~/.claude/statusline-command.sh` is a file that can be read. When it is,
-     Claude Code in the sandbox is given it as its status line, and when it is not, the start goes on without one. The
+     Claude Code in the sandbox is given it as its status line, and when it is not, the start goes on and gives none, so
+     a status line set inside the sandbox stays. The
      start refuses nothing of it
    * With `claude`, `junie` or `copilot` in `harnesses`, that harness's token file, in the directory of item 1. When
      the file is missing or holds only white space, the start goes on, and for Junie and Copilot CLI it says on
-     standard error that the harness will not be logged in. For Claude Code it says nothing, since Claude Code has the
-     login it saved. It refuses, with `1` and starting nothing, a file that cannot be read, one with a token that the
+     standard error that the harness will not be logged in. For Claude Code it says nothing, and Claude Code uses the
+     login it saved or asks for `/login`. It refuses, with `1` and starting nothing, a file that cannot be read, one
+     with a token that the
      file's group or others may read, and a token with a tab or a line break inside it. The message names the file and
      never the token
    * The list of what exits with `1` names the two kinds of file at fault, the settings and a token file, beside the
@@ -138,3 +140,7 @@ Found while the twelve were checked, and left out unless the human takes them. E
 - 2026-12-28T14:23:21Z [OpenCode, openai/gpt-6.3-astra] as the spec-reviewer, reviewed `record.md` as a delta from
   `9501be2c` at `a71b783b`. Findings `F6` and `F7` are in
   `.reviews/0208-commands-md-says-what-the-commands-do/spec-review-2026-12-28T142256Z-openai-gpt-6.3-astra.md`
+- 2026-12-28T14:23:58Z [Claude Code, anthropic/claude-fable-5-2] as the specifier, revised the record on the delta spec
+  review at `a71b783b`, the human having asked for its findings to be settled. `F6` and `F7` are fixed in item 4:
+  without a token file Claude Code uses its saved login or asks for `/login`, and without the host's script a status
+  line set inside the sandbox stays. The status is `draft`
