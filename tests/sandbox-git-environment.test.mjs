@@ -8,7 +8,7 @@ const FILES = [
   'agentrite-refresh.test.mjs',
   'agentrite-run.test.mjs',
   'commit-msg-hook.test.mjs',
-  'pre-commit-hook.test.mjs',
+  'repository-pre-commit.test.mjs',
   'sandbox-only-setup.test.mjs',
   'sandbox-update.test.mjs',
   'settings-update.test.mjs',
@@ -24,7 +24,7 @@ function environmentOfTheSandbox() {
   return environment;
 }
 
-test("the tests that start init and refresh pass with the sandbox's git environment configuration", () => {
+test("the tests that start init or refresh, or run a hook, pass with the sandbox's git environment configuration", () => {
   assertTestFilesPass(FILES, environmentOfTheSandbox());
 });
 

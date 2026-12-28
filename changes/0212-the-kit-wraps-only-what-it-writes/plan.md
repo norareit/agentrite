@@ -180,12 +180,12 @@ The breaking of an entry and `null`:
 
 What goes:
 
-- [ ] 13. Change the tests of the command. `wrap` is refused with what an unknown name gives and exit status 2, the
+- [x] 13. Change the tests of the command. `wrap` is refused with what an unknown name gives and exit status 2, the
   usage texts in `tests/agentrite-init.test.mjs` and `tests/agentrite-run.test.mjs` lose its line,
   `tests/agentrite-extensions.test.mjs` loses its run, and the list in `tests/package-documents.test.mjs` loses the two
   scripts. The test there of `markdown-it` goes, and its assertion that the package has no `dependencies` stays, in the
   test of task 3 (R4, R5, R25)
-- [ ] 14. Change the tests of the hooks. `tests/agentrite-hook.test.mjs`: two hooks, no notice that names `pre-commit`
+- [x] 14. Change the tests of the hooks. `tests/agentrite-hook.test.mjs`: two hooks, no notice that names `pre-commit`
   or Markdown, and the one outside a git repository naming the two checks.
   `tests/agentrite-init.test.mjs`: no `pre-commit` hook written or printed, one that is there left with no line, and
   none in the image's directory or a sandbox-only project. `tests/agentrite-refresh.test.mjs`: a marked regular file
@@ -193,25 +193,25 @@ What goes:
   unmarked file, and a symbolic link to a marked file, left with no line and no notice; none written where there is
   none; and a marked one left in a sandbox-only project. `tests/settings-update.test.mjs`: without the line of the hook
   (R6, R7, R8, R25)
-- [ ] 15. Delete `tests/agentrite-wrap-command.test.mjs`, `tests/agentrite-wrap-judge.test.mjs`, `tests/wrap-judge.mjs`
+- [x] 15. Delete `tests/agentrite-wrap-command.test.mjs`, `tests/agentrite-wrap-judge.test.mjs`, `tests/wrap-judge.mjs`
   and `tests/pre-commit-hook.test.mjs`, the cases of `wrapMarkdown` in `tests/agentrite-wrap.test.mjs` and those of
   `parseWrapWidth` in `tests/agentrite-settings.test.mjs`. Remove `assertWrapCheckPasses` and rename the tests that
   called it, remove the `rmSync` of `pre-commit` from the two other hook tests, and swap the file in
   `tests/sandbox-git-environment.test.mjs`, whose test title then says that the files start `init` or `refresh` or run a
   hook (R5, R6)
-- [ ] 16. Remove `wrap` from `COMMANDS`, the two scripts, their entries in `files`, `parseWrapWidth` and
+- [x] 16. Remove `wrap` from `COMMANDS`, the two scripts, their entries in `files`, `parseWrapWidth` and
   `WRAP_WIDTH_KEY`, and `markdown-it` with `npm uninstall` (R4, R5)
-- [ ] 17. Reduce `scripts/agentrite-wrap.mjs` to what `wrappedEntry` uses, its opening comment included (R5)
-- [ ] 18. Remove `templates/project/pre-commit`, `pre-commit` of `KIT_HOOKS`, `inImage` and `imageHooksNotice`, and
+- [x] 17. Reduce `scripts/agentrite-wrap.mjs` to what `wrappedEntry` uses, its opening comment included (R5)
+- [x] 18. Remove `templates/project/pre-commit`, `pre-commit` of `KIT_HOOKS`, `inImage` and `imageHooksNotice`, and
   simplify `isWrittenHook` and `plannedHooks`, with the calls of `isWrittenHook` in `tests/agentrite-hook.test.mjs` (R6,
   R8)
-- [ ] 19. Have `refresh` remove the hook of the earlier kit after it has written the others: a regular file with the
+- [x] 19. Have `refresh` remove the hook of the earlier kit after it has written the others: a regular file with the
   mark, at `pre-commit` in the directory `hooksDirectory` gives, with `removed <path>` by `printedHookPath`. `init` does
   not look at the path (R7)
-- [ ] 20. Remove the bullet of `process.md` on `npx agentrite wrap`, and see with
+- [x] 20. Remove the bullet of `process.md` on `npx agentrite wrap`, and see with
   `grep -rn "agentrite wrap" process.md standards.md roles templates` that no instruction file or template of the
   package names it (R9)
-- [ ] 21. Log in `record.md` the check of the instruction files: `git log -S` finds `02ea3324` of unit 0134 for the rule
+- [x] 21. Log in `record.md` the check of the instruction files: `git log -S` finds `02ea3324` of unit 0134 for the rule
   of `process.md`, and `02ea3324` and `44e0359f` of units 0134 and 0200 for the line limit, whose text on headings and
   definitions goes back to `1cff30e2` of unit 0094. Run the search again on the final wording, check the change against
   the requirements of those units, and name what was found (R24)
@@ -274,9 +274,9 @@ The contracts and the documents:
 - [x] The move of `wrappedEntry` (task 7)
 - [x] The tests of tasks 8 and 9, which fail for `null` and the new breaks
 - [x] The settings key and `wrappedEntry` (tasks 10 to 12)
-- [ ] The changed tests of tasks 13 and 14, of which those on the command and the hook fail. The deletions of task 15
+- [x] The changed tests of tasks 13 and 14, of which those on the command and the hook fail. The deletions of task 15
   are not in it
-- [ ] The removal of the command, the hook and the rule, with task 15, the removal of the test `C30` and of the text of
+- [x] The removal of the command, the hook and the rule, with task 15, the removal of the test `C30` and of the text of
   C30 in `CONTRACTS.md`, which read what goes, and the entry of task 21 (tasks 15 to 21)
 - [ ] The test `C39`, which passes, since it pins what the readers do today (task 22)
 - [ ] `CONTRACTS.md`, `COMMANDS.md`, `SETUP.md`, `SANDBOX.md`, `README.md` and `CONTRIBUTING.md` (tasks 23 to 31)

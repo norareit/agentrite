@@ -47,7 +47,7 @@ function repository(testContext) {
   assert.equal(initialized.status, 0, initialized.stderr);
   assert.match(initialized.stdout, /^wrote \.git\/hooks\/commit-msg$/m);
   // The other hooks that init writes beside it have their own tests, and need more of the kit in the project.
-  for (const hook of ['pre-commit', 'reference-transaction']) rmSync(join(root, '.git', 'hooks', hook));
+  rmSync(join(root, '.git', 'hooks', 'reference-transaction'));
   ok(['add', '.']);
   ok(['commit', '--quiet', '--message', 'Set up the project']);
   const head = () => ok(['rev-parse', 'HEAD']);

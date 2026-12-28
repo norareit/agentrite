@@ -9,7 +9,6 @@ import { HARNESS_NAMES } from '../scripts/agentrite-harness.mjs';
 import {
   parseSettings,
   parseStart,
-  parseWrapWidth,
   readSettings,
   readStart,
   SETTINGS_FILE,
@@ -502,10 +501,9 @@ test('a value of an extension that is no object is refused with the name', () =>
   }
 });
 
-test('a start and wrap take a file without extensions', () => {
+test('a start takes a file without extensions', () => {
   const text = textOf(withKey('extensions', undefined));
   assert.equal(parseStart(text).bell, true);
-  assert.equal(parseWrapWidth(text), 120);
 });
 
 test('the module run by itself prints the branch of a project whose extension is not installed', (testContext) => {
@@ -1048,7 +1046,6 @@ test("the names of Copilot CLI's own agents are refused as a role's in a project
 
 test('wrapWidth holds the value for a whole number of 100 or more, and for null', () => {
   for (const width of [100, 120, 140, null]) {
-    assert.equal(parseWrapWidth(textOf(withKey('wrapWidth', width))), width);
     assert.equal(parseSettings(textOf(withKey('wrapWidth', width))).wrapWidth, width);
   }
 });
@@ -1057,9 +1054,7 @@ test('wrapWidth is refused when it is missing, naming the file and the key, with
   const message =
     'agentrite.json: wrapWidth is missing. It must hold a whole number of 100 or more, the width the kit breaks its ' +
     'entries at, or null, for entries on one line. Add the line "wrapWidth": 120';
-  assert.throws(() => parseWrapWidth(textOf(withKey('wrapWidth', undefined))), { message });
   assert.throws(() => parseSettings(textOf(withKey('wrapWidth', undefined))), { message });
-  assert.throws(() => parseWrapWidth('{}'), { message });
 });
 
 test('wrapWidth is refused when it is not a whole number of 100 or more, naming the file and the key', () => {
@@ -1068,14 +1063,8 @@ test('wrapWidth is refused when it is not a whole number of 100 or more, naming 
       `agentrite.json: wrapWidth is ${JSON.stringify(value)}. ` +
       'It must hold a whole number of 100 or more, the width the kit breaks its entries at, or null, for entries on ' +
       'one line';
-    assert.throws(() => parseWrapWidth(textOf(withKey('wrapWidth', value))), { message });
     assert.throws(() => parseSettings(textOf(withKey('wrapWidth', value))), { message });
   }
-});
-
-test('wrapWidth is read from text that is not JSON or not an object, naming the file', () => {
-  assert.throws(() => parseWrapWidth('not json'), /^Error: agentrite.json is not JSON: .*wrapWidth/s);
-  assert.throws(() => parseWrapWidth('[]'), { message: /^agentrite.json holds \[\], which is no JSON object/ });
 });
 
 // Unit 0200, R1 to R3: `standards` is a list of paths, and a string is read as the list of that one.

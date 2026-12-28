@@ -54,8 +54,6 @@ function repository(testContext) {
   });
   assert.equal(initialized.status, 0, initialized.stderr);
   assert.match(initialized.stdout, /^wrote \.git\/hooks\/reference-transaction$/m);
-  // The pre-commit hook that init writes beside it has its own test, and needs the kit's command in the project.
-  rmSync(join(root, '.git', 'hooks', 'pre-commit'));
   ok(['add', '.']);
   ok(['commit', '--quiet', '--message', 'Set up the project']);
 

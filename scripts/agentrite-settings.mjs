@@ -253,8 +253,6 @@ const MODEL_SERVER_KEY = keyNamed('modelServer');
 
 const HARNESSES_KEY = keyNamed('harnesses');
 
-const WRAP_WIDTH_KEY = keyNamed('wrapWidth');
-
 const BELL_MUST_HOLD = `It must hold ${BELL_KEY.must}`;
 
 /**
@@ -291,30 +289,6 @@ export function parseStart(text) {
     modelServer: /** @type {boolean} */ (values.modelServer),
     harnesses: HARNESS_NAMES.filter((name) => named.includes(name)),
   };
-}
-
-/**
- * The value of `wrapWidth` in the text of an `agentrite.json`. No other key is judged. Throws, naming the file and
- * the key, for a value that does not hold, with the line to add where the key is missing.
- *
- * @param {string} text
- * @returns {number | null}
- */
-export function parseWrapWidth(text) {
-  const must = `It must hold ${WRAP_WIDTH_KEY.must}`;
-  /** @type {unknown} */ let parsed;
-  try {
-    parsed = JSON.parse(text);
-  } catch (error) {
-    throw new Error(`${SETTINGS_FILE} is not JSON: ${messageOf(error)}, so wrapWidth cannot be read. ${must}`);
-  }
-  if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
-    const found = JSON.stringify(parsed);
-    throw new Error(`${SETTINGS_FILE} holds ${found}, which is no JSON object, so wrapWidth cannot be read. ${must}`);
-  }
-  const values = /** @type {Record<string, unknown>} */ (parsed);
-  checkKey(values, WRAP_WIDTH_KEY);
-  return /** @type {number | null} */ (values.wrapWidth);
 }
 
 /**

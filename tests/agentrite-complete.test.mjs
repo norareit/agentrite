@@ -29,7 +29,6 @@ import {
 import { logEntries } from '../scripts/agentrite-log-forms.mjs';
 import { installKit, kitSettingsText } from './installed-kit.mjs';
 import {
-  assertWrapCheckPasses,
   commitWrapWidth,
   environment,
   git,
@@ -767,7 +766,6 @@ test('complete --force wraps the entry within 120 characters on a branch with a 
   git(given.base, given.project, 'checkout', '--quiet', '-b', long);
   const before = stateOf(given);
   assertForcedCompleted(given, before, runIn(given, [UNIT, '--force']), long);
-  assertWrapCheckPasses(given, `changes/${UNIT}/record.md`);
 });
 
 test('complete --force puts the record back and exits 1 when a hook refuses the commit', (testContext) => {
@@ -844,7 +842,6 @@ test('complete at a wrapWidth of 100 reads a review wrapped there and wraps its 
 
   assert.equal(result.status, 0, result.stderr);
   for (const line of stateOf(given).record.split('\n')) assert.ok(line.length <= 100, line);
-  assertWrapCheckPasses(given, `changes/${UNIT}/record.md`);
 });
 
 test('complete at a wrapWidth of null reads a review on one line and writes its entry on one line', (testContext) => {

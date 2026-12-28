@@ -13,7 +13,6 @@ import {
 } from '../scripts/agentrite-approve.mjs';
 import { installKit, kitSettingsText } from './installed-kit.mjs';
 import {
-  assertWrapCheckPasses,
   commitRecord,
   commitWrapWidth,
   environment,
@@ -164,7 +163,7 @@ function stateOf({ base, project }, directory = FEATURE) {
   };
 }
 
-test('approve wraps its entry at the wrapWidth of the project, which wrap --check leaves as it is', (context) => {
+test('approve wraps its entry at the wrapWidth of the project', (context) => {
   const given = fixture(context);
   commitWrapWidth(given, 100);
 
@@ -173,7 +172,6 @@ test('approve wraps its entry at the wrapWidth of the project, which wrap --chec
   assert.equal(result.status, 0, result.stderr);
   const record = stateOf(given).record;
   for (const line of record.split('\n')) assert.ok(line.length <= 100, line);
-  assertWrapCheckPasses(given, `changes/${FEATURE}/record.md`);
 });
 
 test('approve writes its entry on one line with a wrapWidth of null', (context) => {

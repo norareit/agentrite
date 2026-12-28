@@ -38,7 +38,6 @@ import {
 import { HARNESSES } from '../scripts/agentrite-harness.mjs';
 import { sessionTraceFile, sessionTraceLine } from '../scripts/agentrite-session-trace.mjs';
 import { orchestrate, ownDirectoryName } from '../scripts/agentrite-orchestrate.mjs';
-import { wrapMarkdown } from '../scripts/agentrite-wrap.mjs';
 import { findingsOfFile, SPEC_REVIEW_KINDS } from '../spec-review-stats.mjs';
 import { observedRuns } from '../startup-context.mjs';
 import { commitPrefix, recordFields } from '../scripts/agentrite-record.mjs';
@@ -1002,15 +1001,6 @@ contract('C27', 'the statistics read the label and the kind from the heading the
     [{ label: 1, kind: 'unlabelled' }],
     because('C27', 'a finding of `No kind` is read with its label'),
   );
-});
-
-contract('C30', 'Markdown is wrapped by the command that the pre-commit hook checks with', () => {
-  assert.match(read('process.md'), /run `npx agentrite wrap`/, because('C30', 'process.md tells every role to wrap'));
-  assert.match(read('templates/project/pre-commit'), /wrap --check/, because('C30', 'the hook checks the wrapping'));
-  const long = `${'word '.repeat(60)}end\n`;
-  const wrapped = wrapMarkdown(long, 120);
-  assert.notEqual(wrapped, long, because('C30', 'a long line is wrapped'));
-  assert.equal(wrapMarkdown(wrapped, 120), wrapped, because('C30', 'what the command wrote it leaves as it is'));
 });
 
 contract('C31', 'the output of harness-usage is read as the contract of harness-telemetry gives it', () => {

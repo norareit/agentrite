@@ -14,7 +14,6 @@ import {
 } from '../scripts/agentrite-cancel.mjs';
 import { installKit, kitSettingsText } from './installed-kit.mjs';
 import {
-  assertWrapCheckPasses,
   commitRecord,
   commitWrapWidth,
   environment,
@@ -267,7 +266,7 @@ test('cancel names the unit by in a long entry wrapped within 120 characters', (
   assert.ok(entry.replaceAll('\n  ', ' ').includes(`The unit \`${DONE}\` did the work or made it moot. The status is`));
 });
 
-test('cancel wraps its entry at the wrapWidth of the project, which wrap --check leaves as it is', (context) => {
+test('cancel wraps its entry at the wrapWidth of the project', (context) => {
   const given = fixture(context);
   commitWrapWidth(given, 100);
   const before = stateOf(given);
@@ -278,7 +277,6 @@ test('cancel wraps its entry at the wrapWidth of the project, which wrap --check
   const lines = entryOf(before.record, stateOf(given).record, 'draft').split('\n').slice(0, -1);
   assert.ok(lines.length >= 2, lines.join('\n'));
   for (const line of lines) assert.ok(line.length <= 100, line);
-  assertWrapCheckPasses(given, `changes/${FEATURE}/record.md`);
 });
 
 test('cancel writes its entry on one line with a wrapWidth of null', (context) => {

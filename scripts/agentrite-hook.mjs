@@ -10,10 +10,10 @@ const NOTICE_WIDTH = 120;
  * The git hooks the kit writes, in the order `init` and `refresh` write them. `mark` is the line by which `refresh`
  * knows a hook as the kit's: a hook without it is the project's own, which the kit never writes over, since a project
  * may have had one at that path before it took the kit. `template` is the path of the hook's file in the kit,
- * `unchecked` says what goes unchecked where the hook is not the kit's, `calls` what the hook of the project must call
- * for it to be, and `inImage` whether the sandbox image holds the hook.
+ * `unchecked` says what goes unchecked where the hook is not the kit's, and `calls` what the hook of the project must
+ * call for it to be. The sandbox image holds each of them.
  *
- * @type {{ name: string, mark: string, template: string, unchecked: string, calls: string, inImage: boolean }[]}
+ * @type {{ name: string, mark: string, template: string, unchecked: string, calls: string }[]}
  */
 export const KIT_HOOKS = [
   {
@@ -22,15 +22,6 @@ export const KIT_HOOKS = [
     template: 'templates/project/commit-msg',
     unchecked: 'Commit messages are not checked for the trailers the standards forbid',
     calls: "the kit's checker",
-    inImage: true,
-  },
-  {
-    name: 'pre-commit',
-    mark: '# agentrite: pre-commit hook',
-    template: 'templates/project/pre-commit',
-    unchecked: 'Markdown is not checked for lines that npx agentrite wrap would change',
-    calls: 'npx agentrite wrap --check',
-    inImage: false,
   },
   {
     name: 'reference-transaction',
@@ -41,9 +32,14 @@ export const KIT_HOOKS = [
       'Git does not check the commits a branch is moved to for the trailers the standards forbid, so that a commit ' +
       'made with --no-verify is not refused',
     calls: 'node_modules/agentrite/container/hooks/reference-transaction',
-    inImage: true,
   },
 ];
+
+/**
+ * The `pre-commit` hook an earlier kit wrote, which ran the command that wrapped Markdown, and which `refresh`
+ * removes. It would refuse every commit, since the kit has that command no longer.
+ */
+export const EARLIER_HOOK = { name: 'pre-commit', mark: '# agentrite: pre-commit hook' };
 
 /** The directory of the hooks of the sandbox image, which a project in the sandbox has git use. */
 export const IMAGE_HOOKS_DIRECTORY = '/usr/local/lib/agentrite/hooks';
@@ -54,7 +50,7 @@ export const IMAGE_HOOKS_DIRECTORY = '/usr/local/lib/agentrite/hooks';
 
 /**
  * @param {string} text
- * @param {KitHook} hook
+ * @param {{ mark: string }} hook
  * @returns {boolean}
  */
 export function isKitHook(text, hook) {
@@ -63,7 +59,7 @@ export function isKitHook(text, hook) {
 
 /**
  * Whether `directory` is the image's hooks directory and cannot be written, as in the sandbox, where it belongs to
- * root. The kit's `pre-commit` hook is not written there.
+ * root.
  *
  * @param {string} directory
  * @param {boolean} writable
@@ -74,16 +70,15 @@ export function isImageHooksDirectory(directory, writable) {
 }
 
 /**
- * Whether `init` and `refresh` write the hook: every hook of the kit, and in the image's hooks directory only one that
- * the image holds, which an image of an earlier kit may lack.
+ * Whether `init` and `refresh` write a hook of the kit: every one, and in the image's hooks directory only one that is
+ * there, since an image of an earlier kit may lack it.
  *
- * @param {KitHook} hook
  * @param {boolean} inImage whether the hooks directory is the image's
  * @param {boolean} present whether a file is at the hook's path
  * @returns {boolean}
  */
-export function isWrittenHook(hook, inImage, present) {
-  return !inImage || (hook.inImage && present);
+export function isWrittenHook(inImage, present) {
+  return !inImage || present;
 }
 
 /**
@@ -133,21 +128,6 @@ export function noRepositoryNotice(reason) {
   return notice(
     `No git hook was written, because ${reason}. ${unchecked}. That is so until npx agentrite refresh writes the ` +
       `hooks in a git repository. ${SECTION}.`,
-  );
-}
-
-/**
- * What `init` and `refresh` tell a project whose git hooks directory is the sandbox image's, where no `pre-commit`
- * hook is written.
- *
- * @param {string} printedPath where the hook would have been written
- * @returns {string}
- */
-export function imageHooksNotice(printedPath) {
-  return notice(
-    `No pre-commit hook was written at ${printedPath}, because git's hooks directory here is the sandbox image's, ` +
-      'which cannot be written. The sandbox runs no hook that checks the Markdown that npx agentrite wrap would ' +
-      `change, so run npx agentrite wrap before a commit, as process.md says. ${SECTION}.`,
   );
 }
 

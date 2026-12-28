@@ -65,8 +65,6 @@
     "scripts/agentrite-approve.mjs",
     "scripts/agentrite-record.mjs",
     "scripts/agentrite-wrap.mjs",
-    "scripts/agentrite-wrap-command.mjs",
-    "scripts/agentrite-wrap-files.mjs",
     "scripts/agentrite-cancel.mjs",
     "scripts/agentrite-log-forms.mjs",
     "scripts/agentrite-log.mjs",
@@ -101,7 +99,6 @@
   },
   "devDependencies": {
     "agentrite": "9.7.0",
-    "markdown-it": "15.0.3",
     "rumdl": "0.4.4"
   }
 }

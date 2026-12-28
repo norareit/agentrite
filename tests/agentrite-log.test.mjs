@@ -5,7 +5,6 @@ import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { installKit, kitSettingsText } from './installed-kit.mjs';
 import {
-  assertWrapCheckPasses,
   commitRecord,
   commitWrapWidth,
   environment,
@@ -271,7 +270,7 @@ test('log refuses a subject with another unit prefix with exit 2, and writes and
   assert.deepEqual(state(), before);
 });
 
-test('log wraps the entry at the wrapWidth of the project, which wrap --check leaves as it is', (context) => {
+test('log wraps the entry at the wrapWidth of the project', (context) => {
   const given = fixture(context);
   commitWrapWidth(given, 100);
   const text = 'word '.repeat(40).trim();
@@ -283,7 +282,6 @@ test('log wraps the entry at the wrapWidth of the project, which wrap --check le
   const start = lines.findIndex((line) => line.includes('[Ada]'));
   assert.ok(lines[start + 1].startsWith('  word'), lines.join('\n'));
   for (const line of lines) assert.ok(line.length <= 100, line);
-  assertWrapCheckPasses(given, RECORD_PATH);
 });
 
 test('log writes its entry on one line with a wrapWidth of null', (context) => {

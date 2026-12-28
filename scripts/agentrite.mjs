@@ -95,12 +95,10 @@ import {
   stepsOf,
 } from './agentrite-definition.mjs';
 import { HARNESS_NAMES, HARNESSES, harnessNamed, plannedFiles, wrapperDirectories } from './agentrite-harness.mjs';
-import { parseWrapArgs, WRAP_FORM } from './agentrite-wrap-command.mjs';
-import { wrapFiles } from './agentrite-wrap-files.mjs';
 import { wrappedEntry } from './agentrite-wrap.mjs';
 import {
+  EARLIER_HOOK,
   foreignHookNotice,
-  imageHooksNotice,
   isImageHooksDirectory,
   isWrittenHook,
   isKitHook,
@@ -955,8 +953,8 @@ function isWritable(directory) {
 
 /**
  * The hooks to write or refresh in the hooks directory, each with its path, and the notices to print: the one for a
- * project with no hooks directory, the ones for the image's, which cannot be written and holds the kit's hooks except
- * `pre-commit`, or fewer when an earlier kit built it, and the one for a git that does not run every hook.
+ * project with no hooks directory, the ones for the image's, which cannot be written and holds the kit's hooks, or
+ * fewer when an earlier kit built it, and the one for a git that does not run every hook.
  *
  * @param {string} root
  * @param {ReturnType<typeof hooksDirectory>} planned
@@ -966,13 +964,10 @@ function plannedHooks(root, planned) {
   if ('reason' in planned) return { hooks: [], notices: [noRepositoryNotice(planned.reason)] };
   const inImage = isImageHooksDirectory(planned.directory, isWritable(planned.directory));
   const all = KIT_HOOKS.map((hook) => ({ hook, path: join(planned.directory, hook.name) }));
-  const hooks = all.filter(({ hook, path }) => isWrittenHook(hook, inImage, exists(path)));
+  const hooks = all.filter(({ path }) => isWrittenHook(inImage, exists(path)));
   const notices = all
     .filter((entry) => !hooks.includes(entry))
-    .map(({ hook, path }) => {
-      const printed = printedHookPath(root, path);
-      return hook.inImage ? missingImageHookNotice(printed, hook) : imageHooksNotice(printed);
-    });
+    .map(({ hook, path }) => missingImageHookNotice(printedHookPath(root, path), hook));
   const oldGit = oldGitNotice(spawnSync('git', ['--version'], { cwd: root, encoding: 'utf-8' }).stdout);
   if (oldGit !== undefined) notices.push(oldGit);
   return { hooks, notices };
@@ -1293,17 +1288,32 @@ function refresh(root) {
 
 /**
  * Makes each hook of the kit at the path git uses for the project at `root` the kit's, when nothing is there or what is
- * there carries the kit's mark, prints what it did, and returns the notices to print, those of `plannedHooks` among
- * them. Anything else at a path is the project's own and is left as it is. Neither case changes the status of
- * `refresh`.
+ * there carries the kit's mark, removes the hook of an earlier kit, prints what it did, and returns the notices to
+ * print, those of `plannedHooks` among them. Anything else at a path is the project's own and is left as it is.
+ * Neither case changes the status of `refresh`.
  *
  * @param {string} root
  * @returns {string[]}
  */
 function refreshHooks(root) {
-  const { hooks, notices } = plannedHooks(root, hooksDirectory(root));
+  const planned = hooksDirectory(root);
+  const { hooks, notices } = plannedHooks(root, planned);
   for (const { hook, path } of hooks) notices.push(...refreshHook(root, hook, path));
+  if (!('reason' in planned)) removeEarlierHook(root, join(planned.directory, EARLIER_HOOK.name));
   return notices;
+}
+
+/**
+ * Removes the hook at `path` when it is a regular file with the mark of the earlier kit's, and says so. A symbolic
+ * link, and a file without the mark, are the project's own.
+ *
+ * @param {string} root
+ * @param {string} path
+ */
+function removeEarlierHook(root, path) {
+  if (kindOf(path) !== 'file' || !isKitHook(readFileSync(path, 'utf-8'), EARLIER_HOOK)) return;
+  rmSync(path);
+  console.log(`removed ${printedHookPath(root, path)}`);
 }
 
 /**
@@ -4103,7 +4113,6 @@ const COMMANDS = {
     parse: noArgument(`${REFRESH_FORM}\nThe harnesses and the sandbox setting are read from ${SETTINGS_FILE}`),
     run: refresh,
   },
-  wrap: { form: WRAP_FORM, parse: parseWrapArgs, run: wrapFiles },
   roles: { form: ROLES_FORM, parse: parseRoles, run: roles },
   units: { form: UNITS_FORM, parse: parseUnitsArgs, run: units },
   log: { form: LOG_FORM, parse: parseLogArgs, run: log },

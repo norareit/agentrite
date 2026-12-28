@@ -550,13 +550,7 @@ roles it binds, and which test guards it.
 
 ## C30 Markdown wrapped by the command
 
-* **Form**: the Markdown of a commit is as `npx agentrite wrap` leaves it
-* **Written by, relied on by**: written by every role in the Markdown it commits. Refused by the `pre-commit` hook,
-  which runs `wrap --check`
-* **Stated at**: `process.md` "Commits" and `templates/project/pre-commit` 22
-* **Breaks**: a commit of Markdown that the command would change is refused
-* **Binds**: every role that commits Markdown
-* **Guarded by**: `C30` of `tests/contracts.test.mjs`
+Removed
 
 ## C31 The output of harness-usage
 

@@ -76,5 +76,15 @@ supersedes: 0205-wrap-only-the-paths-a-project-lists
   markdown-it, would read alike if broken further. No difference was a fault, so task 8 gained no case. Where the new
   lines read otherwise than the one line, each had a line that ends in a backslash, a break R13 does not forbid and the
   kit takes only when no other lets the line fit
+- 2026-12-28T16:33:34Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, checked the text removed from
+  `process.md` and reworded in `standards.project.md` with `git log -S`. The rule of `process.md` to run
+  `npx agentrite wrap` was written by `02ea3324` of unit 0134, whose R19 asked for it and which R9 of this unit removes.
+  The line limit was written by `02ea3324` and `44e0359f` of units 0134 and 0200, and its text on headings and
+  definitions and on a table's line goes back to `1cff30e2` of unit 0094. R20 of unit 0134 kept what is true of this
+  repository, the working tree's command at the default width, which R22 replaces by rumdl; R23 of unit 0200 moved the
+  section whole; R25 of unit 0094, that a line of a table may be longer in every document, holds in the new wording with
+  its strength. The clause of the rule of `process.md` against wrapping by hand and then correcting goes with the rule,
+  and Markdown is still wrapped by the command. Searched again for the final wording of the line limit, which the
+  commits of this unit alone added
 
 ## Amendments
