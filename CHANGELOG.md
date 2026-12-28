@@ -5,6 +5,90 @@ The numbers in parentheses are change units. Each is a directory under `changes/
 holds the reasoning and is not in the package. The changelog begins at 2.3.0, and first shipped in the release after
 it.
 
+## 9.8.0
+
+### What changed
+
+* The kit no longer wraps or checks a project's Markdown. The command `npx agentrite wrap`, the `pre-commit` hook that
+  ran it and the rule of `process.md` to run it before a commit are gone. How a project wraps its Markdown is its own
+  choice, and "Using Prettier or another formatter" of `SETUP.md` gives rumdl, with a configuration, as an example
+  (0212)
+* `wrapWidth` of `agentrite.json` is now the width of the entries the kit itself writes in `record.md`, by `log`,
+  `approve`, `cancel` and `complete`. It stays required and takes a whole number of 100 or more, as before, or `null`,
+  with which each entry is one line. An entry whose text holds a pipe, a tab or two spaces between words is now broken
+  as any other. `C39`, new in `CONTRACTS.md`, says what a project's formatter must leave as it is in a record (0212)
+* `standards` of `agentrite.json` takes a list of files, so a project can keep the kit's `standards.md` and add rules of
+  its own beside it. `init` and `config` write a list. A single path as a string stays valid.
+  `.agentrite/instructions.md`, the files `init` writes for each harness and the notices of `init` and `refresh` follow
+  every file of the list (0200)
+* `process.md` says where a rule of the project's own goes: one on what the committed result must look like in a
+  standards file, and where things are, which command to run and how an agent acts in `AGENTS.md`. A broken rule of a
+  standards file blocks `implemented`, and a finding that rests on a rule of `AGENTS.md` alone does not (0200)
+* The implementer may decline a finding that does not block without the human, with its reason in an entry of the
+  record. Such a decline does not stop a run of the orchestrator, and the end report names it. The human may still
+  decide it, by an entry that opens with ``decided the decline of `<label>`: ``. A later review reports the finding
+  again only on evidence that the reason does not answer. A blocking finding still needs the human's decision, and
+  `complete` refuses a decline made this way of a finding that the review before it did not show as not blocking (0204)
+* `npx agentrite orchestrate <unit> --resume --stale` resumes a run that ended without writing its end, as by a crash, a
+  power cut or a kill. It reruns the step the run was at, or every step of its group. "A stale run" of `ORCHESTRATOR.md`
+  says what to make sure of first (0199)
+* Claude Code in the sandbox can log in by a token of `claude setup-token`, which the kit reads at each start from
+  `agentrite/claude-token` under `$XDG_CONFIG_HOME` or `~/.config`. No run renews the token, so runs at the same time do
+  not depend on renewing one saved login. Without the file nothing changes. `run` and `orchestrate` start every other
+  harness without `CLAUDE_CODE_OAUTH_TOKEN`, on the host too. The sandbox's wrapper hands the tokens it reads on without
+  a temporary file, also in a Bash before 5.1 (0211)
+* The reviewer looks for a mark that its harness cut the output of a diff, reads a cut diff again in parts, and says in
+  the review that it read the diff whole or which files it did not. `HARNESSES.md` says where Antigravity CLI cuts a
+  command's output (0202)
+* The kit's default definition of the orchestrator runs the planner on `claude-opus-5-6`, in the place of
+  `claude-opus-5-5`, and the implementer on `claude-sonnet-5-6`, in the place of `claude-sonnet-5-5`
+* `COMMANDS.md`, `SANDBOX.md`, `SETUP.md` and `CONTRACTS.md` are corrected where they said something else than the kit
+  does, or left out part of it. `CONTRACTS.md` cites the kit's Markdown files by heading and no longer by line number
+  (0208, 0209, 0210, 0213)
+* The kit's shell scripts pass ShellCheck. What they do is unchanged (0183)
+* Not in the package: 0203 and 0214, a role that judges blocking findings as a shadow and decides nothing, of which the
+  package holds only what `CONTRACTS.md` says of it, and 0206, a place for research into the kit in its repository
+
+### Worth knowing when you update
+
+* Run `npx agentrite refresh` after the update and before the next commit. It removes the kit's `pre-commit` hook, which
+  until then refuses every commit with `unknown command: wrap`. Git's hooks are not committed, so each clone of the
+  project needs its own `refresh`. It also rewrites `sandbox.sh` and the `reference-transaction` hook, in which only
+  comments and blank lines changed
+* The worktrees of one repository share their hooks. A `refresh` in a work tree that still holds an earlier release
+  writes the `pre-commit` hook back, and the updated work trees then refuse every commit until `refresh` is run in one
+  of them
+* A `pre-commit` hook of the project's own that calls `wrap --check` refuses every commit until that call is removed. A
+  script or an instruction of the project that runs `npx agentrite wrap` fails in the same way
+* Nothing checks the wrapping of Markdown after the update. A project that wants it kept sets up a formatter, at the
+  width of `wrapWidth`, as "Using Prettier or another formatter" of `SETUP.md` says
+* An `agentrite.json` that is valid today stays valid. Once `standards` holds a list or `wrapWidth` holds `null`, an
+  earlier release refuses the file, as in a work tree whose `node_modules` was not updated
+* A project that keeps rules on its code or its text in `AGENTS.md` moves them into a standards file of its own if a
+  broken one is to block. "Updating a project to a newer kit" of `SETUP.md` gives the steps
+* `init` and `refresh` now take a file as naming a standards file only where its path stands whole, so a
+  `.codex/config.toml` or a `.junie/AGENTS.md` that passed before may get a notice. For a path that holds a space or
+  begins with `@` or `-` the notice is a best effort
+* A project with an orchestrator definition of its own whose prompt tells the implementer to propose declining the
+  findings it disagrees with, as the kit's default did with "Propose declining others.", takes that sentence out. With
+  it, such a finding still stops the run
+* A project with its own file for the implementer, the reviewer or the review-merger gets nothing of the new declines or
+  of the reading of a cut diff until it takes them over from the kit's files
+* Fewer findings reach the human before a run ends. In a trial of the new texts, reviewers mostly left a decline whose
+  reason held on the evidence, also where the human had once decided that the finding be fixed. Read the declines the
+  end report names. A decline decided `to be fixed` after a later review took it as settled is not taken up by itself:
+  "agentrite complete" of `COMMANDS.md` says what to do
+* A project on the kit's default definition that holds a version of Claude Code checks that the version takes the two
+  new models. `--role` runs a step on another model for one run
+* The token of Claude Code lasts a year, and the agent in the sandbox can read it, as it can read the saved login. No
+  login with it was tried in the sandbox, and what Claude Code does with a token it refuses is not known
+* `--resume --stale` cannot check that the earlier run is dead. Given while its harness still works, two agents work on
+  one tree. It was tested with a stand-in for a harness, and not after a real crash or with what a live harness keeps of
+  a turn that was cut off
+* The reading of a cut diff was tried on Antigravity CLI, where every review then read the whole diff. That reviews find
+  more by it was not shown
+* The first start of the sandbox after the update builds the image again, as after every update of the kit
+
 ## 9.7.0
 
 ### What changed
