@@ -185,5 +185,9 @@ supersedes: 0205-wrap-only-the-paths-a-project-lists
   `.reviews/0212-the-kit-wraps-only-what-it-writes/merged-2026-12-28T183233Z-anthropic-claude-sonnet-5-6.md`, of the
   source reviews `review-2026-12-28T183145Z-openai-gpt-6.3-astra.md` and
   `review-2026-12-28T183149Z-openai-gpt-6.2-sol.md`; none was left out
+- 2026-12-28T19:00:38Z [human] recorded an exception for finding `C7` of the merged review of `96fac209`: commit
+  `775c7cb0`, which holds the fixes of `S1` and `S6` of round 2 together with the refactoring of `C4`, stays as it is
+  and is not rewritten, as an exception to the rule of the standards that a commit changes what the code does or how it
+  is written and not both. The exception holds for that commit alone, and `C6` is still to be fixed
 
 ## Amendments
