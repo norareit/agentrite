@@ -42,6 +42,8 @@ What the package holds is in "What is here" of `README.md`. The repository holds
 | `sandbox.sh`                  | The shim that runs the sandbox of the installed release                                            |
 | `sandbox/`                    | This repository's `compose.project.yml`, and `Dockerfile`, which adds ShellCheck to the sandbox    |
 | `sandbox-dev.sh`              | Runs the sandbox of the working copy                                                               |
+| `.rumdl.toml`                 | The configuration of rumdl, by which this repository wraps its Markdown                            |
+| `pre-commit.sh`               | This repository's own `pre-commit` hook, which checks the staged Markdown with rumdl               |
 | `generate-diagrams.sh`        | Generates the SVGs of `diagrams/`, which `npm run diagrams` runs                                   |
 | `spec-review-stats.mjs`       | Prints the statistics of the spec reviews of `changes/`, which `npm run spec-review-stats` runs    |
 | `startup-context.mjs`         | Prints the context the kit takes at start-up, which `npm run startup-context` runs                 |
@@ -86,6 +88,24 @@ project that installs the kit is not affected. `npm run kit --` runs the install
 after `npm ci`, as for `npm run check-changes`.
 
 See "The kit's own copy of the kit".
+
+### pre-commit.sh
+
+This repository's own `pre-commit` hook. git runs it through a symbolic link in its hooks directory, which this command,
+run at the root of the repository, makes:
+
+```sh
+ln -sf ../../pre-commit.sh "$(git rev-parse --git-path hooks)/pre-commit"
+```
+
+It replaces the `pre-commit` hook of the earlier kit there. Run it on the host: the sandbox runs the image's hooks and
+no hook of the repository. The link makes the committed script the hook, so a change of the script needs no new link.
+
+The hook judges the Markdown files that a commit adds, copies, changes or renames, as the index holds them and not the
+work tree, and refuses the commit when rumdl, at `.rumdl.toml`, reports one of them. Run `npx rumdl fmt` on the files it
+names, stage them and commit again. It writes no file and stages nothing. It runs the rumdl of the work tree's
+dependencies, so run `npm ci` first: without it, or without `node` on the `PATH` git gives the hook, a commit that holds
+Markdown is refused. A commit that holds none goes through.
 
 ### npm run diagrams
 

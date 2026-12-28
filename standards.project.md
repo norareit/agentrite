@@ -6,11 +6,11 @@ These rules on what a commit of this repository must look like hold beside the k
 
 ### Line limit
 
-Wrap code by hand at 120 characters, the default of IntelliJ. Markdown is wrapped by `npx agentrite wrap`, as
-`process.md` says, this repository setting `wrapWidth` to 120. The lines the command leaves as they are, such as
-headings and link reference definitions, are held to 120 characters by hand. A line of a Markdown table may be longer,
-in every
-document of the repository, since a row cannot be wrapped and the command leaves it as it is.
+Wrap code by hand at 120 characters, the default of IntelliJ. Markdown is wrapped at 120 by rumdl as `.rumdl.toml`
+configures it: run `npx rumdl fmt` on the Markdown files of a commit before making it. The repository's `pre-commit`
+hook checks them. The lines rumdl does not break, such as headings, lines of code and link reference definitions, are
+held to 120 characters by hand. A line of a Markdown table may be longer, in every document of the repository, since a
+row cannot be wrapped and rumdl leaves it as it is.
 
 ## The documents
 
