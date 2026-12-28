@@ -7,8 +7,9 @@ timestamp: 2026-12-22T12:40:46Z
 # 0208 COMMANDS.md says what the commands do
 
 Correct `COMMANDS.md` in twelve places where it says something else than the command does, or leaves out part of it. An
-audit of the repository against its own rules found the places, and each was checked against the tree at `003321d3`. In
-each the code does what is intended, so only the document changes.
+audit of the repository against its own rules found the places, and each was checked against the tree at `003321d3`,
+and the section of `sandbox.sh` again at `70f825ed`, after unit 0211 changed it. In each the code does what is intended,
+so only the document changes.
 
 ## What will be true
 
@@ -16,12 +17,12 @@ Each item names the section of `COMMANDS.md` it is about, and says what that sec
 
 **`sandbox.sh`**
 
-1. The table of environment variables has a row for `XDG_CONFIG_HOME`: the directory in which the token files of Junie
-   and Copilot CLI, `agentrite/junie-token` and `agentrite/copilot-token`, are read, in place of `~/.config`. It says
-   nothing of OpenCode's configuration, which is read under `~/.config` whatever the variable holds
-2. The build arguments that are the kit's to set, and that a project's `sandbox/compose.project.yml` is refused for
-   setting, include `HARNESS_INSTALLS`, beside `HARNESS_PACKAGES`, `HARNESS_RECORD`, `HARNESS_DIRECTORIES` and
-   `KIT_ALLOWLIST`
+1. The table of environment variables has a row for `XDG_CONFIG_HOME`, as it has since unit 0211: the directory in which
+   the token files of Claude Code, Junie and Copilot CLI, `agentrite/claude-token`, `agentrite/junie-token` and
+   `agentrite/copilot-token`, are read, in place of `~/.config`. It says nothing of OpenCode's configuration, which is
+   read under `~/.config` whatever the variable holds
+2. What is the kit's to set, and what a project's `sandbox/compose.project.yml` is refused for setting, includes
+   `HARNESS_INSTALLS`, beside `HARNESS_PACKAGES`, `HARNESS_RECORD`, `HARNESS_DIRECTORIES` and `KIT_ALLOWLIST`
 3. In a project whose `harnesses` names `agy`, a `sandbox/compose.project.yml` that gives `AGY_VERSION` is refused
    whatever the value, an exact version too, since Antigravity CLI is always installed at its latest release. Both
    places that tell of a refused version say so or cover it: the paragraph on what is refused before anything is built,
@@ -31,12 +32,17 @@ Each item names the section of `COMMANDS.md` it is about, and says what that sec
    * With `claude` in `harnesses`, `cleanupPeriodDays` of the host's `~/.claude/settings.json`, and nothing else of that
      file. Without the file or the key the start goes on. It refuses, with `1` and starting nothing, a file that cannot
      be read or is not a JSON object, and a value that is not a whole number of 1 or more
-   * With `junie` or `copilot` in `harnesses`, that harness's token file, in the directory of item 1. When the file is
-     missing or holds only white space, the start goes on and says on standard error that the harness will not be logged
-     in. It refuses, with `1` and starting nothing, a file that cannot be read, one with a token that the file's group
-     or others may read, and a token with a tab or a line break inside it. The message names the file and never the
-     token
-   * The list of what exits with `1` names these two kinds of file at fault, beside the host's OpenCode configuration
+   * With `claude` in `harnesses`, whether `~/.claude/statusline-command.sh` is a file that can be read. When it is,
+     Claude Code in the sandbox is given it as its status line, and when it is not, the start goes on without one. The
+     start refuses nothing of it
+   * With `claude`, `junie` or `copilot` in `harnesses`, that harness's token file, in the directory of item 1. When
+     the file is missing or holds only white space, the start goes on, and for Junie and Copilot CLI it says on
+     standard error that the harness will not be logged in. For Claude Code it says nothing, since Claude Code has the
+     login it saved. It refuses, with `1` and starting nothing, a file that cannot be read, one with a token that the
+     file's group or others may read, and a token with a tab or a line break inside it. The message names the file and
+     never the token
+   * The list of what exits with `1` names the two kinds of file at fault, the settings and a token file, beside the
+     host's OpenCode configuration
 
 **`agentrite approve`**
 
@@ -96,6 +102,12 @@ Each item names the section of `COMMANDS.md` it is about, and says what that sec
 * The wording and the place within a section are the implementer's, but for the order of item 6
 * What a start reads of the host is described in `COMMANDS.md` although `SANDBOX.md` and `HARNESSES.md` tell of the
   files too, since a reader of `COMMANDS.md` asks what the command takes, does and exits with
+* Item 4 holds for a host with `HOME` set. With `HOME` unset and the XDG variables given, a start goes on and reads
+  nothing of the host's home or of the token files. `COMMANDS.md` does not describe that case, which is a limitation:
+  no developer's shell is without `HOME`
+* Item 3 holds for every value a developer writes. A version equal to the text the wrapper itself puts in place of a
+  version that is not given counts as not given, for every harness. `COMMANDS.md` does not say so, which is a
+  limitation: nobody writes that text
 
 ## Beyond the request
 
@@ -119,3 +131,7 @@ Found while the twelve were checked, and left out unless the human takes them. E
 - 2026-12-28T14:15:42Z [OpenCode, openai/gpt-6.3-astra] as the spec-reviewer, reviewed `record.md` in full at
   `9501be2c`. Findings `F1`, `F2`, `F3`, `F4` and `F5` are in
   `.reviews/0208-commands-md-says-what-the-commands-do/spec-review-2026-12-28T141514Z-openai-gpt-6.3-astra.md`
+- 2026-12-28T14:21:50Z [Claude Code, anthropic/claude-fable-5-2] as the specifier, revised the record on the spec review
+  at `9501be2c`, by the human's decision on each finding. `F1`, `F2` and `F3` are fixed: items 1 and 4 cover the token
+  file of Claude Code, item 2 no longer calls `KIT_ALLOWLIST` a build argument, and item 4 tells of the status line
+  script. `F4` and `F5` are recorded as limitations among the decisions. The status is `draft`
