@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: in-progress
+status: implemented
 timestamp: 2026-12-26T22:11:54Z
 supersedes: 0205-wrap-only-the-paths-a-project-lists
 ---
@@ -216,5 +216,7 @@ supersedes: 0205-wrap-only-the-paths-a-project-lists
   `.reviews/0212-the-kit-wraps-only-what-it-writes/merged-2026-12-28T190417Z-anthropic-claude-sonnet-5-6.md`, of the
   source reviews `review-2026-12-28T190331Z-openai-gpt-6.3-astra.md` and
   `review-2026-12-28T190344Z-openai-gpt-6.2-sol.md`; none was left out
+- 2026-12-28T19:04:58Z [human] set the unit to implemented, on the review at `1dfadcad94ef39bf9e1a245fa55b89e887ee350e`.
+  The status is `implemented`
 
 ## Amendments
