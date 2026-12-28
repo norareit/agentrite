@@ -50,13 +50,15 @@ This unit puts the text into the role file. The judge stays a shadow.
     Ruling:
   ```
 
-- R4: Nothing else of the role file changes: not its front matter, its criteria for `KEEP` and `DEMOTE`, what it
-  reports or its outcome in a step of the orchestrator
+- R4: Nothing else of the role file changes but what R7 asks: not its front matter, its criteria for `KEEP` and
+  `DEMOTE` or its outcome in a step of the orchestrator
 - R5: The entry of `CONTRACTS.md` on the files of `.reviews` gives the form of the judge's file as it now is: after the
   verdict lines one line `- Circle: none.`, or `- Circle: <labels>. <reason>` with the line `  Ruling:` under it, which
   the human completes as the one under a `DEMOTE`
 - R6: Nothing else of the kit changes: no code, no command, no other role file, no template, and not `process.md`,
   `standards.md`, `SETUP.md` or `ORCHESTRATOR.md`
+- R7: "What you report" of the role file says that the item for the review the judge judged also names a circle it
+  called, with its labels. The item for an earlier file of the judge stays on its demotions alone (was BTR1)
 
 ## Decisions
 
@@ -97,6 +99,11 @@ This unit puts the text into the role file. The judge stays a shadow.
   told apart by the line above it. Unit 0203 took a file whose verdict lines are each a `DEMOTE` for a round that
   would have been saved, and its pass marks count the rulings of demotions: both read the verdict lines of findings
   alone, and the line of a circle is none
+- The words R7 adds to "What you report" ran in no trial. The human took them all the same: they change what is
+  reported and not what is judged, and without them a circle is seen only by opening the judge's file. The implementer
+  writes them as few as the form needs. An earlier file whose `Ruling:` under a circle is empty is not reported
+  again, so that the items on earlier files stay as unit 0203 gave them
+- The human decided on 2026-12-28, with the figures above, that the judge stays a shadow for now and stops no run
 - A call of the judge with the text cost about USD 0.36 in the trial against about USD 0.28 without, at list price,
   since it reads the earlier reviews and the commits between them
 
@@ -109,8 +116,6 @@ This unit puts the text into the role file. The judge stays a shadow.
 
 ## Beyond the request
 
-1. The item the judge reports for the review it judged, in `afterwards` or its final response, also names a circle and
-   its labels. It costs about 15 words in "What you report" that no trial ran with, though they change what is
-   reported and not what is judged. Without it the human learns of a circle only by opening the judge's file
+1. BTR1: taken, now R7
 2. A baseline of today's role file on the set kept aside, about USD 40 of calls, to compare the share demoted on the
    same findings. Without it the unit rests for that share on the first set alone
