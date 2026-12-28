@@ -182,4 +182,7 @@ Found while the fifteen were checked, and left out unless the human takes them. 
   file. F3: item 8 keeps the remedy of holding a version for a harness other than Antigravity CLI. F4: item 9 names
   Antigravity CLI's login by its file, the other login file being in the home volume. The status is
   `draft`
+- 2026-12-28T14:37:06Z [OpenCode, openai/gpt-6.3-astra] as the spec-reviewer, reviewed `record.md` at `429d3289` as a
+  delta from `917cbd34`. No findings. Review saved in
+  `.reviews/0210-sandbox-setup-and-contributing-say-what-is-true/spec-review-2026-12-28T143651Z-openai-gpt-6.3-astra.md`.
 
