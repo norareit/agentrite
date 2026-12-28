@@ -154,5 +154,9 @@ timestamp: 2026-12-20T00:37:23Z
 - 2026-12-27T21:23:37Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, after the fix of `P1` and `C1`, on
   the tree of `8f1ec7d2` `npm test` passes, 3573 tests with 42 skipped, and `npm run check-changes` passes. The unit
   stays `in-progress`
+- 2026-12-28T00:18:06Z [human] decided on the remainder of `P1` of the merged review of `56093172e369`: commit
+  `5c4cf2c1` was made without `npx agentrite wrap` run before it, and that stands as an exception to the rule of
+  `process.md` on commits. The commit is not rewritten. The command changes nothing in the `record.md` that the commit
+  holds
 
 ## Amendments
