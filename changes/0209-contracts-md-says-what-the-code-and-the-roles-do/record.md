@@ -180,3 +180,11 @@ Found while the fourteen were checked, and left out unless the human takes them.
   `.reviews/0209-contracts-md-says-what-the-code-and-the-roles-do/merged-2026-12-28T154017Z-anthropic-claude-sonnet-5-6.md`,
   of the source reviews `review-2026-12-28T153808Z-openai-gpt-6.3-astra.md` and
   `review-2026-12-28T153916Z-openai-gpt-6.2-sol.md`. No source review was left out
+- 2026-12-28T15:42:15Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, `S1`, `S2`, `S3`, `S4` and `C1`
+  are accepted by the definition of the orchestrator and fixed in `CONTRACTS.md` in `ff1ab53e`. All five are settled in
+  documentation alone, so no regression run is owed. On `ff1ab53e`, `npm test` reported 3615 tests, 3573 passed, 0
+  failed and 42 skipped, and `npm run check-changes` exited 0
+- 2026-12-28T15:42:15Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, read item 9 as speaking of a
+  unit's number of four digits, as `process.md` defines it: by such a number the sandbox does not find a directory that
+  does not open with four digits, and C22 also says that given fewer digits it finds one that opens with them and a
+  hyphen, as `container/unit-clone.sh` does
