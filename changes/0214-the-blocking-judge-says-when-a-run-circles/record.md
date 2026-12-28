@@ -37,5 +37,11 @@ timestamp: 2026-12-28T18:22:33Z
   `extra-roles/blocking-judge.md` against unit 0203, whose commit `4a666373` wrote them, by its R5, R6 and R9: the file
   of the judge still holds nothing but the form given, now with the line of a circle, and the items of the report keep
   the path, the labels and the condition they had
+- 2026-12-28T23:16:02Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, built R1, R2, R3, R5 and R7 in
+  `7431410f`, the two files of the plan. On `f347e818`, `npm test` reported 3608 tests, 3566 passing, none failing and
+  42 skipped, and `npm run check-changes` exited 0. A script found the section of R1, the words of R2 and the two lines
+  of R3 as `spec.md` gives them, once each, and `git diff --name-only 306dfbb3` lists no file besides the unit's
+  documents and the two of the plan (R6). The judge with this text was not run, and the sentence of R7 ran in no trial.
+  The status stays `in-progress`
 
 ## Amendments
