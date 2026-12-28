@@ -114,5 +114,27 @@ supersedes: 0205-wrap-only-the-paths-a-project-lists
   `.reviews/0212-the-kit-wraps-only-what-it-writes/merged-2026-12-28T164458Z-anthropic-claude-sonnet-5-6.md`, of the
   source reviews `review-2026-12-28T164204Z-openai-gpt-6.3-astra.md` and
   `review-2026-12-28T164343Z-openai-gpt-6.2-sol.md`; none was left out
+- 2026-12-28T18:24:44Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, regression run of `S1`, `S2`, `S3`
+  and `S5`: at `974184ee`, without the fix, `tests/agentrite-wrap.test.mjs` failed in 6 tests, 4 of `S1` and 2 of `S2`,
+  and `tests/repository-pre-commit.test.mjs` in 2, one of `S3` and one of `S5`. The test of `S5` failed there because
+  `CONTRIBUTING.md` did not yet hold its command; with the earlier command in the test and that check taken out, on the
+  fixed tree, the commit with an overlong line went through.
+- 2026-12-28T18:24:44Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, regression run of `C1`, `C2` and
+  `C3`: none, since they are about the length of lines, the nesting of a function and an unused pattern, and change no
+  behavior.
+- 2026-12-28T18:24:44Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, fixed `S1`, `S2`, `S3`, `S4`,
+  `S5`, `P1`, `C1`, `C2` and `C3`, each accepted by the definition of the orchestrator, which accepts from round 2 the
+  findings the implementer agrees with. `S1`: a break is forbidden only before what opens an HTML block in a paragraph.
+  `S2`: a backslash before a space ends a destination, and the openers outside an open image are kept. `S3` and `S5`:
+  the hook joins the name to `--stdin-filename`, and the link holds the absolute path of the script. `S4`: C39 names its
+  readers and where they are. `P1`: task 9 says what the `approve` case shows. `C1`, `C2` and `C3`: the lines are
+  wrapped, the reading of the spaces of a span is a function of its own and the unused pattern is gone. The lines of
+  the 4431 entries of `## Log` in `changes/`, broken at 100 and 120, are the same before and after the fixes.
+- 2026-12-28T18:24:44Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, verified on `172088bb`.
+  `npm test`, with ShellCheck on the `PATH`, reported 3606 tests, 3564 passed, 0 failed and 42 skipped, the same kinds
+  as before: 39 need Docker, one a sandbox image with the `reference-transaction` hook of the working tree, and two are
+  junie pre-release cases. `npm run check-changes` passed, `npx rumdl check` passed on every Markdown file the unit
+  changed, `npm pack --dry-run` lists neither `.rumdl.toml` nor a `pre-commit` file, and the search for the removed
+  names finds only the line of `SETUP.md` that R17 asks for.
 
 ## Amendments
