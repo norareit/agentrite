@@ -173,7 +173,7 @@ Found while the fifteen were checked, and left out unless the human takes them. 
   `draft`
 - 2026-12-28T14:27:22Z [OpenCode, openai/gpt-6.3-astra] as the spec-reviewer, reviewed `record.md` in full at
   `917cbd34`. Findings F1, F2, F3 and F4 in
-  `.reviews/0210-sandbox-setup-and-contributing-say-what-is-true/spec-review-2026-12-28T142654Z-openai-gpt-6.3-astra.md`.
+  `.reviews/0210-sandbox-setup-and-contributing-say-what-is-true/spec-review-2026-12-28T142654Z-openai-gpt-6.3-astra.md`
   Could not verify live harness login, cross-project session listing or resumption, or whether each harness honors its
   update settings.
 - 2026-12-28T14:35:46Z [Claude Code, anthropic/claude-fable-5-2] as the specifier, revised the record on the spec
@@ -184,7 +184,7 @@ Found while the fifteen were checked, and left out unless the human takes them. 
   `draft`
 - 2026-12-28T14:37:06Z [OpenCode, openai/gpt-6.3-astra] as the spec-reviewer, reviewed `record.md` at `429d3289` as a
   delta from `917cbd34`. No findings. Review saved in
-  `.reviews/0210-sandbox-setup-and-contributing-say-what-is-true/spec-review-2026-12-28T143651Z-openai-gpt-6.3-astra.md`.
+  `.reviews/0210-sandbox-setup-and-contributing-say-what-is-true/spec-review-2026-12-28T143651Z-openai-gpt-6.3-astra.md`
 - 2026-12-28T14:41:47Z [human] approved the record. The status is `approved`
 - 2026-12-28T15:47:12Z [Claude Code, anthropic/claude-opus-5-6] as the planner, found that the task needs no plan: it is
   fifteen independent corrections of `SETUP.md`, `SANDBOX.md` and `CONTRIBUTING.md`, and the record gives the section
@@ -213,7 +213,7 @@ Found while the fifteen were checked, and left out unless the human takes them. 
   not verify Docker-dependent behavior or live harness login, session resumption or self-update.
 - 2026-12-28T15:52:48Z [Claude Code, anthropic/claude-sonnet-5-6] as the review-merger, merged the reviews of the unit
   at `606c1a332464d5f4b1c93852cf2f0a11c8995de7` into one. Returned `C1`. Blocking findings: none. The merged review is
-  `.reviews/0210-sandbox-setup-and-contributing-say-what-is-true/merged-2026-12-28T155248Z-anthropic-claude-sonnet-5-6.md`,
+  `merged-2026-12-28T155248Z-anthropic-claude-sonnet-5-6.md`,
   of the source reviews `review-2026-12-28T155135Z-openai-gpt-6.3-astra.md` and
   `review-2026-12-28T155220Z-openai-gpt-6.2-sol.md`
 - 2026-12-28T15:54:03Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, accepted `C1`, as accepted by the
