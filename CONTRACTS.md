@@ -685,9 +685,11 @@ Removed
   list marker changed; and the opening of an entry of the reviewer and the review-merger, through its role, on its
   first line
 * **Written by, relied on by**: written by a formatter that a project runs on its records. Relied on by `logEntries`,
-  through which `complete` and the change check read the entries, by `complete` where it searches for the commit that
-  added a review, and by the readers of the front matter of C1
-* **Stated at**: `SETUP.md` "Using Prettier or another formatter"; `scripts/agentrite-record.mjs` in the code
+  through which `complete` reads the entries, by `findSplitEntries`, through which the change check reads them, by
+  `complete` where it searches for the commit that added a review, and by the readers of the front matter of C1
+* **Stated at**: `SETUP.md` "Using Prettier or another formatter"; `scripts/agentrite-log-forms.mjs` 37,
+  `scripts/check-changes.mjs` 95 and 144, `scripts/agentrite.mjs` 1937, `scripts/agentrite-record.mjs` 27 and
+  `scripts/check-changes.mjs` 198 and 211 in the code
 * **Breaks**: an entry is missing to `complete`; a review, a decline or a decision is not read; a review is refused
   for its opening; the change check fails
 * **Binds**: no role. It binds a project's formatter

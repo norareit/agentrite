@@ -165,8 +165,9 @@ The breaking of an entry and `null`:
 - [x] 9. In `tests/agentrite-settings.test.mjs`, take `null` as a value of `wrapWidth` that `parseSettings` holds, and
   refuse `99`, `0`, `-120`, `100.5`, `"120"`, `false`, `true`, a list and a missing key, each message naming the file,
   the key and `null`. In the tests of `log`, `approve`, `cancel` and `complete`, add for each a project with `wrapWidth`
-  `null` whose entry is one line longer than 120, by `commitWrapWidth(given, null)`. For `complete` the review it reads
-  is one line too (R1, R3, R25)
+  `null` whose entry is one line, longer than 120 where the command's text can give that length, by
+  `commitWrapWidth(given, null)`. The text of `approve` is fixed and shorter than 100, so its case shows that the entry
+  is one line. For `complete` the review it reads is one line too (R1, R3, R25)
 - [x] 10. Take `null` in the key `wrapWidth` of `scripts/agentrite-settings.mjs`. What it must hold reads: a whole
   number of 100 or more, the width the kit breaks its entries at, or null, for entries on one line. `whenMissing` stays
   (R1)
@@ -255,8 +256,8 @@ The contracts and the documents:
   space in a link's destination as text, and keep the openers of links outside an open image
 - [x] 34. `S3`: join the name to `--stdin-filename` in `pre-commit.sh`. `S5`: link the hook by the absolute path of the
   script, in `CONTRIBUTING.md` and its test
-- [ ] 35. `S4`: name the readers of C39 and where they are. `P1`: in task 9, say what the `approve` case can show
-- [ ] 36. `C1`: wrap the long lines. `C2` and `C3`: take the reading of a span's spaces out of the scanner's loop and
+- [x] 35. `S4`: name the readers of C39 and where they are. `P1`: in task 9, say what the `approve` case can show
+- [x] 36. `C1`: wrap the long lines. `C2` and `C3`: take the reading of a span's spaces out of the scanner's loop and
   delete the unused pattern, changing no behavior
 
 ## Verification
