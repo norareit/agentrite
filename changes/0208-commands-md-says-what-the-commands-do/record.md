@@ -116,3 +116,6 @@ Found while the twelve were checked, and left out unless the human takes them. E
 
 - 2026-12-22T12:40:46Z [Claude Code, anthropic/claude-opus-5-6] as the specifier, drafted the task after an audit of the
   repository against its own rules, with the twelve places each confirmed in the tree. The status is `draft`
+- 2026-12-28T14:15:42Z [OpenCode, openai/gpt-6.3-astra] as the spec-reviewer, reviewed `record.md` in full at
+  `9501be2c`. Findings `F1`, `F2`, `F3`, `F4` and `F5` are in
+  `.reviews/0208-commands-md-says-what-the-commands-do/spec-review-2026-12-28T141514Z-openai-gpt-6.3-astra.md`
