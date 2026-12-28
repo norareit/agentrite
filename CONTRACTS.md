@@ -86,13 +86,14 @@ roles it binds, and which test guards it.
 
 ## C4 A source review's entry
 
-* **Form**: an entry as the `reviewer` whose text opens with ``reviewed the unit at `<commit>` for merging`` and holds
-  no `Blocking findings:` sentence
+* **Form**: an entry as the `reviewer` whose text opens with ``reviewed the unit at `<commit>` for merging``, names the
+  findings file of the review and holds no `Blocking findings:` sentence
 * **Written by, relied on by**: written by the reviewer when told that the review-merger merges its review. Read by
   `complete`, which does not count it as a review and refuses to go on while one stands after the last review that is
   not merged, and by the review-merger, which finds by the entries of the source reviews the reviews it merges, the
   commit each reviewed and the files that hold them
-* **Stated at**: `roles/reviewer.md` "Reviewing for merging" for the writer and `roles/review-merger.md` "Review-merger"
+* **Stated at**: `roles/reviewer.md` "Reviewing for merging" and "Record that you reviewed" for the writer and
+  `roles/review-merger.md` "Review-merger"
   and "What you merge" for the review-merger; `scripts/agentrite-log-forms.mjs` 21 and 97 in the code.
   The
   orchestrator asks for it in `MERGED_REVIEW_REQUEST` (C25)
@@ -138,7 +139,7 @@ roles it binds, and which test guards it.
   takes a proposed decline as decided by it and, for `to be fixed`, requires a review after it, by the implementer, who
   acts on it, by the reviewer, who treats a declined finding as settled, and by the review-merger, which marks a finding
   of the review before its own as settled when the human declined it, and merges nothing when a decision was made after
-  the oldest source review it would merge
+  the oldest source review it would merge, both for the decisions of its own run alone
 * **Stated at**: `roles/implementer.md` "Review findings", `roles/review-merger.md` "What you merge" and "How you
   merge"; `scripts/agentrite-log-forms.mjs` 25 and 147 and
   `scripts/agentrite-complete.mjs` 360 in the code
@@ -190,12 +191,14 @@ roles it binds, and which test guards it.
   key. `summary` is a string, `questions` and `afterwards` are lists of strings, a finding is an object of `id` and
   `summary`, strings, and `blocking`, true or false, and a decline of `finding` and `reason`, strings. The form includes
   the name of the file the orchestrator keeps an outcome in, `<number>-<role>.outcome.json` in the directory of the run
-* **Written by, relied on by**: written by every role that the orchestrator runs, told by the request that the
-  orchestrator adds to its prompt. Read by the orchestrator, by `readOutcome`, and by `runs` for the outcome files. The
+* **Written by, relied on by**: the block is written by every role that the orchestrator runs, told by the request that
+  the orchestrator adds to its prompt, and the outcome file by the orchestrator. Read by the orchestrator, by
+  `readOutcome`, and by `runs` for the outcome files. The
   blocking judge reads the outcome file of the step whose review it judges and copies its `findings`, finding the step
   by `steps` of `state.json` and, on a resume, `resumes`, and the outcome file by its name
 * **Stated at**: `scripts/agentrite-outcome.mjs` 31 to 76 for the writer, and 247, 261 and 392 for the readers. No role
-  file states the form: they are told it at run time. `extra-roles/blocking-judge.md` "What you report" and "What
+  file states the form of the block: they are told it at run time. `extra-roles/blocking-judge.md` "What you report" and
+  "What
   .orchestrator
   holds" of `ORCHESTRATOR.md` for the blocking judge's copy, and `scripts/agentrite-orchestrate.mjs` 890 to 892 for
   `stepFileName`, which names the outcome file
@@ -362,7 +365,9 @@ roles it binds, and which test guards it.
   the plan" and `roles/specifier.md`
   "Writing the spec";
   `templates/changes/spec.md` "Requirements" leaves the numbering to the specifier. No code reads them
-* **Breaks**: a requirement without a number cannot be named by a finding or a plan task
+* **Breaks**: a requirement without a number cannot be named by a finding or a plan task, a task without the numbers of
+  its requirements cannot be traced to them, and a merged finding without a label cannot be named by a decline or
+  tracked by its label in the next review
 * **Binds**: the specifier, the planner, the reviewer, the review-merger
 * **Guarded by**: no test: no code reads or writes the labels. The label of a finding that `complete` reads is C9
 
@@ -403,13 +408,16 @@ roles it binds, and which test guards it.
   its kind needs them. A feature is built by its `plan.md`
 * **Written by, relied on by**: written by the specifier and the planner. Read by `units`, `approve`, `complete` and
   `check-changes.mjs`, and by the sandbox, which finds the unit by its number. What a directory that does not open with
-  four digits is depends on the reader: `units` does not list it and the sandbox does not find it, while `approve` and
-  `complete` take any directory of `changes/` that is given by its whole name, and the change check judges every
+  four digits is depends on the reader: `units` does not list it and the sandbox does not find it by a unit's number,
+  which has four digits, though given fewer digits it finds a directory that opens with them and a hyphen. `approve` and
+  `complete`, by contrast, take any directory of `changes/` that is given by its whole name, and the change check judges
+  every
   directory there that holds a `record.md` and whose name does not open with `_`
 * **Stated at**: `process.md` "Changes"; `scripts/agentrite-units.mjs` 162, `scripts/agentrite-complete.mjs` 132,
   `scripts/agentrite.mjs` 1390 to 1408, `scripts/agentrite-run.mjs` 190, `scripts/check-changes.mjs` 222 and
   `container/unit-clone.sh` 40 in the code
-* **Breaks**: a directory that does not open with four digits is not listed by `units` and not found by the sandbox, and
+* **Breaks**: a directory that does not open with four digits is not listed by `units` and not found by the sandbox by a
+  unit's number, and
   a feature without `plan.md` is not
   completed
 * **Binds**: the specifier, the planner, the implementer
