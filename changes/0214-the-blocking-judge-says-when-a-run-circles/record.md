@@ -31,5 +31,7 @@ timestamp: 2026-12-28T18:22:33Z
 - 2026-12-28T23:13:44Z [Claude Code, anthropic/claude-opus-5-6] as the planner, wrote `plan.md` against the tree at
   `306dfbb3`: two files of text, `extra-roles/blocking-judge.md` and C12 of `CONTRACTS.md`, in one commit. It schedules
   no test, since the unit adds no logic
+- 2026-12-28T23:14:11Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, began the work. The status is
+  `in-progress`
 
 ## Amendments
