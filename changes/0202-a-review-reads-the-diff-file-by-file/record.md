@@ -276,5 +276,10 @@ timestamp: 2026-12-20T00:37:23Z
   Against the merge base `3793aa7a` each role file has 4 added lines and no removed one and grew by 70 words, nothing of
   the first text is left in the role files or the test, and the changed files are those of "Files" in the plan and this
   unit's documents. The unit stays `in-progress` for its review
+- 2026-12-28T15:00:07Z [OpenCode, openai/gpt-6.2-sol] as the reviewer, reviewed the unit at `dc4027de58e8` as a delta
+  review from `d83d5952d70f`. Returned `S1` and `P2`. Blocking findings: none. The findings are in
+  `.reviews/0202-a-review-reads-the-diff-file-by-file/review-2026-12-28T145942Z-openai-gpt-6.2-sol.md`. Could not
+  independently verify the evaluation figures or the evaluated passage in `agentrite-evals`, or when historical wrap
+  commands ran.
 
 ## Amendments
