@@ -150,3 +150,12 @@ Found while the fourteen were checked, and left out unless the human takes them.
   opening of `CONTRACTS.md` says a Markdown file is cited on the tree the task is built on, so with line numbers, or by
   the heading alone once unit 0213 is built. The status stays `draft`
 - 2026-12-28T14:30:55Z [human] approved the record. The status is `approved`
+- 2026-12-28T15:32:56Z [Claude Code, anthropic/claude-opus-5-6] as the planner, found that the task needs no plan: it is
+  fourteen corrections of `CONTRACTS.md` alone, and the record gives the entry and the content of each, with the checks.
+  All fourteen fit the tree at `a6dd9b3e`, compared with the code and the role files. Three things differ from
+  `76aff13b`, and the record settles each. Unit 0213 is built, so `roles/reviewer.md` is cited by headings and item 10
+  is left with the line numbers of code, and the new entry of item 14 cites `roles/spec-reviewer.md` by its heading
+  alone. `C36` and `C37` are taken by then, so the next id that no entry has had, which item 14 asks for, is `C38`. The
+  numbers that now point at other text are those of `scripts/agentrite.mjs` in C3, C21, C22 and C25, of
+  `container/unit-clone.sh` in C1, C12, C20 and C22, and of the three constants of `scripts/agentrite-outcome.mjs` in
+  C25, now at 136, 141 and 146. The implementer compares every number again on the final tree. The status is `approved`
