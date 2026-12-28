@@ -1038,14 +1038,214 @@ function continuesParagraph(text) {
   return text.trim() !== '' && !ATX_HEADING.test(text) && !FENCE.test(text) && !MARKER.test(text);
 }
 
+/** The marker of an entry and the indent of each line after the first, both as long. */
+const ENTRY_MARKER = '- ';
+const ENTRY_INDENT = '  ';
+
+/** What Markdown opens a block with, in a line that would begin so after the first line of a list item. */
+const BLOCK_OPENERS = [
+  /^(?:[-+*]|\d{1,9}[.)])(?:[ \t]|$)/,
+  /^#{1,6}(?:[ \t]|$)/,
+  /^>/,
+  /^~{3,}/,
+  DEFINITION_START,
+];
+
 /**
- * The lines of the entry, a list item, wrapped as `npx agentrite wrap` wraps it at `width`, so that a record with the
- * entry in it is one that `wrap --check` leaves as it is.
+ * The lines of an entry, a list item that opens with `- `. With a width, the entry is broken at spaces so that no line
+ * is longer than it, but where no break that shortens a line is allowed. With null, it is one line. A break replaces a
+ * run of spaces, and is made at none that is forbidden, by `isForbiddenBreak`. Of the others it takes one that only a
+ * single space is, outside what is not closed and not before what may start a block, before one of the rest.
  *
  * @param {string} entry
- * @param {number} width
+ * @param {number | null} width
  * @returns {string[]}
  */
 export function wrappedEntry(entry, width) {
-  return wrapMarkdown(`${entry}\n`, width).slice(0, -1).split('\n');
+  if (width === null) return [entry];
+  const body = entry.trimEnd();
+  const content = body.slice(ENTRY_MARKER.length);
+  const room = width - ENTRY_MARKER.length;
+  const forbidden = forbiddenSpaces(content);
+  const lines = [];
+  let start = 0;
+  while (content.length - start > room) {
+    const at = breakRun(content, start, room, forbidden, lines.at(-1) ?? '');
+    if (at === null) break;
+    lines.push(content.slice(start, at.start));
+    start = at.end;
+  }
+  lines.push(content.slice(start) + entry.slice(body.length));
+  return lines.map((line, index) => (index === 0 ? ENTRY_MARKER : ENTRY_INDENT) + line);
+}
+
+/**
+ * The run of spaces to break what is left of the content at, from `start`, or null when none may be broken: the last
+ * free one that lets the line fit `room`, else the last avoided one that does, else the first of either after it.
+ *
+ * @param {string} content
+ * @param {number} start
+ * @param {number} room
+ * @param {Set<number>} forbidden
+ * @param {string} previous the line before the one that is cut
+ * @returns {{ start: number, end: number } | null}
+ */
+function breakRun(content, start, room, forbidden, previous) {
+  const rest = content.slice(start);
+  const { blocked } = unbreakableSpaces(rest);
+  const runs = [...rest.matchAll(/ +/g)].map((match) => ({ start: match.index, end: match.index + match[0].length }));
+  const allowed = (run) => !isForbiddenBreak(rest, run, forbidden.has(start + run.start), previous);
+  const isFree = (run) => isBreakAcceptable(rest, run.start, blocked);
+  const fitting = runs.filter((run) => run.start <= room).reverse();
+  const found =
+    fitting.find((run) => isFree(run) && allowed(run)) ??
+    fitting.find(allowed) ??
+    runs.find((run) => run.start > room && allowed(run));
+  return found === undefined ? null : { start: start + found.start, end: start + found.end };
+}
+
+/**
+ * Whether no break may be made at the run: it lies in a construct, or the line it would leave or the one it would
+ * start is one that Markdown reads as other than the text of the item's paragraph.
+ *
+ * @param {string} rest
+ * @param {{ start: number, end: number }} run
+ * @param {boolean} inConstruct
+ * @param {string} previous
+ * @returns {boolean}
+ */
+function isForbiddenBreak(rest, run, inConstruct, previous) {
+  const head = rest.slice(0, run.start);
+  // A continuation line's own leading tabs do not stop it from opening a block.
+  const tail = rest.slice(run.end).replace(/^[ \t]+/, '');
+  if (inConstruct || head.trim() === '' || opensBlock(tail)) return true;
+  if (readsAsUnderline(head.trim()) || readsAsUnderline(tail.trim())) return true;
+  return isDelimiterRow(head, previous) || isDelimiterRow(tail, head);
+}
+
+/** Whether a line that begins with this opens a block, in a paragraph or after one. */
+function opensBlock(tail) {
+  if (BLOCK_OPENERS.some((pattern) => pattern.test(tail))) return true;
+  if (HTML_START.test(tail) && !AUTOLINK.test(tail)) return true;
+  // Three backticks that open a code span are no fence, since its closing backticks are on the same line.
+  return tail.startsWith('```') && codeSpan(tail, 0).unclosed;
+}
+
+/** Whether a line of nothing but this would be a setext underline or a thematic break. */
+function readsAsUnderline(line) {
+  return SETEXT_UNDERLINE.test(line) || THEMATIC_BREAK.test(line);
+}
+
+/** Whether the line and the one before it would read as the header and the delimiter row of a table. */
+function isDelimiterRow(line, before) {
+  return TABLE_DELIMITER.test(line.trim()) && `${before}${line}`.includes('|');
+}
+
+function forbiddenSpaces(text) {
+  const spaces = new Set();
+  /** The `[` that may still open a link or an image. */
+  let openers = [];
+  for (let at = 0; at < text.length; ) {
+    const step = inlineStep(text, at, openers);
+    for (const [from, to] of step.spans) {
+      for (let index = from; index < to; index += 1) if (text[index] === ' ') spaces.add(index);
+    }
+    ({ openers } = step);
+    at = step.end;
+  }
+  return spaces;
+}
+
+/**
+ * What is read at `at`: where it ends, the stretches of it that hold no break, and the openers of links after it.
+ *
+ * @param {string} text
+ * @param {number} at
+ * @param {{ image: boolean }[]} openers
+ * @returns {{ end: number, spans: [number, number][], openers: { image: boolean }[] }}
+ */
+function inlineStep(text, at, openers) {
+  const plain = (end) => ({ end, spans: [], openers });
+  if (text[at] === '\\') return plain(at + 2);
+  if (text[at] === '[') return { end: at + 1, spans: [], openers: [...openers, { image: text[at - 1] === '!' }] };
+  if (text[at] === ']') return closingBracket(text, at, openers);
+  if (text[at] !== '`' && text[at] !== '<') return plain(at + 1);
+  const construct = unbreakableConstruct(text, at);
+  if (construct === null || construct.unclosed) return plain(at + (text[at] === '`' ? runLength(text, at) : 1));
+  return { end: construct.end, spans: [[at, construct.end]], openers };
+}
+
+/** As `inlineStep`, for the `]` at `at`, which ends a link or an image when an opener and a destination go with it. */
+function closingBracket(text, at, openers) {
+  const opener = openers.at(-1);
+  const link = opener && text[at + 1] === '(' ? inlineLink(text, at + 1) : null;
+  const before = openers.slice(0, -1);
+  if (!link) return { end: at + 1, spans: [], openers: before };
+  // A link holds no other link, so no opener before this one makes one, but for an image.
+  const left = opener.image ? before : before.filter((earlier) => earlier.image);
+  return { end: link.end, spans: link.spans, openers: left };
+}
+
+/**
+ * The destination and title of the link whose `(` is at `open`, and where the link ends, or null when what follows is
+ * no inline link.
+ *
+ * @param {string} text
+ * @param {number} open
+ * @returns {{ spans: [number, number][], end: number } | null}
+ */
+function inlineLink(text, open) {
+  const destinationStart = afterSpaces(text, open + 1);
+  const destinationStop = destinationClose(text, destinationStart);
+  if (destinationStop === -1) return null;
+  let at = afterSpaces(text, destinationStop);
+  const spans = [[destinationStart, destinationStop]];
+  if (at > destinationStop && ['"', "'", '('].includes(text[at])) {
+    const titleStop = titleClose(text, at);
+    if (titleStop === -1) return null;
+    spans.push([at, titleStop]);
+    at = afterSpaces(text, titleStop);
+  }
+  return text[at] === ')' ? { spans, end: at + 1 } : null;
+}
+
+/** Where the white space that starts at `at` ends. */
+function afterSpaces(text, at) {
+  let index = at;
+  while (text[index] === ' ' || text[index] === '\t') index += 1;
+  return index;
+}
+
+/** Where the destination of a link that starts at `at` ends, -1 when it is none. */
+function destinationClose(text, at) {
+  if (text[at] === '<') return angleClose(text, at);
+  let depth = 0;
+  let index = at;
+  for (; index < text.length && !/[ \t]/.test(text[index]); index += 1) {
+    if (text[index] === '\\') index += 1;
+    else if (text[index] === '(') depth += 1;
+    else if (text[index] === ')' && depth-- === 0) return index;
+  }
+  return depth > 0 ? -1 : index;
+}
+
+/** Where the destination in angle brackets that starts at `at` ends, -1 when it is none. */
+function angleClose(text, at) {
+  for (let index = at + 1; index < text.length; index += 1) {
+    if (text[index] === '\\') index += 1;
+    else if (text[index] === '<') return -1;
+    else if (text[index] === '>') return index + 1;
+  }
+  return -1;
+}
+
+/** Where the title that opens at `at` ends, -1 when it is not closed. */
+function titleClose(text, at) {
+  const closer = text[at] === '(' ? ')' : text[at];
+  for (let index = at + 1; index < text.length; index += 1) {
+    if (text[index] === '\\') index += 1;
+    else if (text[index] === closer) return index + 1;
+    else if (closer === ')' && text[index] === '(') return -1;
+  }
+  return -1;
 }

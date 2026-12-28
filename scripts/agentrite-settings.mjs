@@ -26,7 +26,7 @@ export const NO_SETTINGS_FILE_MESSAGE =
  *   orchestrator: string | false,
  *   roles: RoleFiles,
  *   extensions: Record<string, Record<string, unknown>>,
- *   wrapWidth: number,
+ *   wrapWidth: number | null,
  * }} Settings
  * @typedef {Omit<Settings, 'standards'> & { standards: string | string[] }} SettingsFile The settings as the file
  *   holds them, once its keys are judged, where `standards` may be one path as a string.
@@ -145,8 +145,10 @@ const KEYS = [
   },
   {
     name: 'wrapWidth',
-    holds: (/** @type {unknown} */ value) => Number.isInteger(value) && /** @type {number} */ (value) >= 100,
-    must: 'a whole number of 100 or more, the width Markdown is wrapped at',
+    holds: (/** @type {unknown} */ value) =>
+      value === null || (Number.isInteger(value) && /** @type {number} */ (value) >= 100),
+    must:
+      'a whole number of 100 or more, the width the kit breaks its entries at, or null, for entries on one line',
     whenMissing: '. Add the line "wrapWidth": 120',
   },
 ];
@@ -296,7 +298,7 @@ export function parseStart(text) {
  * the key, for a value that does not hold, with the line to add where the key is missing.
  *
  * @param {string} text
- * @returns {number}
+ * @returns {number | null}
  */
 export function parseWrapWidth(text) {
   const must = `It must hold ${WRAP_WIDTH_KEY.must}`;
@@ -312,7 +314,7 @@ export function parseWrapWidth(text) {
   }
   const values = /** @type {Record<string, unknown>} */ (parsed);
   checkKey(values, WRAP_WIDTH_KEY);
-  return /** @type {number} */ (values.wrapWidth);
+  return /** @type {number | null} */ (values.wrapWidth);
 }
 
 /**

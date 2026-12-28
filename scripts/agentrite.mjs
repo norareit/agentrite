@@ -2086,7 +2086,7 @@ function reviewedCommit(root, { prefix, directory, text, variant }) {
  * Completes the unit in `directory`, with the lock on the records held.
  *
  * @param {string} root
- * @param {{ prefix: string, branch: string, directory: string, wrapWidth: number, force: boolean }} where
+ * @param {{ prefix: string, branch: string, directory: string, wrapWidth: number | null, force: boolean }} where
  */
 function completeUnit(root, { prefix, branch, directory, wrapWidth, force }) {
   const recordFile = `changes/${directory}/record.md`;

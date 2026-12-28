@@ -83,7 +83,7 @@ export function approvalMessage(kind, directory) {
  * @param {string} record
  * @param {string} kind
  * @param {string} instant
- * @param {number} width the width the entry is wrapped at
+ * @param {number | null} width the width the entry is wrapped at
  * @returns {string}
  */
 export function approvedRecord(record, kind, instant, width) {

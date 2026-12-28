@@ -68,5 +68,13 @@ supersedes: 0205-wrap-only-the-paths-a-project-lists
   `approved`
 - 2026-12-28T16:24:51Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, began the work. The status is
   `in-progress`
+- 2026-12-28T16:30:37Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, compared the new `wrappedEntry`
+  with that of the commit before it, at 100 and 120, by a scratch script that is not committed: 4,385 entries of
+  `## Log` in `changes/` and 20,000 generated texts. No entry whose old lines met R13 is broken otherwise, and none has
+  more characters past the width than before. Of the entries of the records, 17 results differ: 15 hold a pipe, a tab or
+  a run of spaces, and in the other 2 the old lines were longer than R13 allows. None of them has a line that a parser,
+  markdown-it, would read alike if broken further. No difference was a fault, so task 8 gained no case. Where the new
+  lines read otherwise than the one line, each had a line that ends in a backslash, a break R13 does not forbid and the
+  kit takes only when no other lets the line fit
 
 ## Amendments

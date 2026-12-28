@@ -129,9 +129,9 @@ Changed, documents:
 
 This repository moves to rumdl:
 
-- [ ] 1. Install rumdl with `npm install --save-dev --save-exact rumdl@0.4.4`, see that the lockfile holds its packages
+- [x] 1. Install rumdl with `npm install --save-dev --save-exact rumdl@0.4.4`, see that the lockfile holds its packages
   for every platform and not only this one, and add `.rumdl.toml` with the content of R20 (R20)
-- [ ] 2. Write `tests/repository-pre-commit.test.mjs`. Each case makes a temporary repository with `pre-commit.sh`,
+- [x] 2. Write `tests/repository-pre-commit.test.mjs`. Each case makes a temporary repository with `pre-commit.sh`,
   `.rumdl.toml`, a link to the installed rumdl and the hook linked by the command of `CONTRIBUTING.md`, with an
   environment free of the sandbox's git configuration, as `tests/pre-commit-hook.test.mjs` does. Cases: a staged file
   with a line over 120 refused, naming the file and `npx rumdl fmt`; two such files both named; a path with a space; a
@@ -140,39 +140,39 @@ This repository moves to rumdl:
   overlong line, with `record.md` and the index as they were; a commit with no Markdown let through with rumdl and
   without; rumdl missing and `node` missing each refused with what to do; and no `.rumdl_cache/` or other new file left
   (R21, R25)
-- [ ] 3. In `tests/package-documents.test.mjs`, assert that `rumdl` is a devDependency at exactly `0.4.4` and that
+- [x] 3. In `tests/package-documents.test.mjs`, assert that `rumdl` is a devDependency at exactly `0.4.4` and that
   `files` of `package.json` holds neither `.rumdl.toml` nor `pre-commit.sh` (R20)
-- [ ] 4. Write `pre-commit.sh`, executable, with a comment that says what it is and that `CONTRIBUTING.md` describes it,
+- [x] 4. Write `pre-commit.sh`, executable, with a comment that says what it is and that `CONTRIBUTING.md` describes it,
   and without the line `# agentrite: pre-commit hook`. `tests/shell-scripts.test.mjs` runs ShellCheck on it once git
   tracks it (R21)
-- [ ] 5. Reword the line limit of `standards.project.md` by R22 (R22)
-- [ ] 6. In `CONTRIBUTING.md`, add the rows of `.rumdl.toml` and `pre-commit.sh` to "What the repository holds besides
+- [x] 5. Reword the line limit of `standards.project.md` by R22 (R22)
+- [x] 6. In `CONTRIBUTING.md`, add the rows of `.rumdl.toml` and `pre-commit.sh` to "What the repository holds besides
   the package", and a section `### pre-commit.sh` under "Commands" with the command of the link, that it replaces the
   hook of the earlier kit, that it is run on the host, what the hook refuses, and that it needs `npm ci` (R21, R23)
 
 The breaking of an entry and `null`:
 
-- [ ] 7. Move `wrappedEntry` as it is from `scripts/agentrite-record.mjs` to `scripts/agentrite-wrap.mjs`, with the
+- [x] 7. Move `wrappedEntry` as it is from `scripts/agentrite-record.mjs` to `scripts/agentrite-wrap.mjs`, with the
   imports of its callers and tests, and its cases from `tests/agentrite-record.test.mjs` to
   `tests/agentrite-wrap.test.mjs` with their expected lines unchanged. Nothing changes in what it does, and every test
   passes (R2)
-- [ ] 8. Add to `tests/agentrite-wrap.test.mjs` for `wrappedEntry`: `null` gives one line whatever the length; a text
+- [x] 8. Add to `tests/agentrite-wrap.test.mjs` for `wrappedEntry`: `null` gives one line whatever the length; a text
   with a pipe, a tab or two spaces between its words is broken, each line within the width; a run of spaces is replaced
   by the break; a free space is taken before an avoided one that fits later; no break inside a code span, a destination,
   a title, an autolink or a tag; words after a link with a title and after an opener that is not closed are broken; no
   line opens a block or reads as a heading underline or, after a line with a pipe, as a table's delimiter row; and a
   line is left long where only such breaks are left (R2, R3, R13, R25)
-- [ ] 9. In `tests/agentrite-settings.test.mjs`, take `null` as a value of `wrapWidth` that `parseSettings` holds, and
+- [x] 9. In `tests/agentrite-settings.test.mjs`, take `null` as a value of `wrapWidth` that `parseSettings` holds, and
   refuse `99`, `0`, `-120`, `100.5`, `"120"`, `false`, `true`, a list and a missing key, each message naming the file,
   the key and `null`. In the tests of `log`, `approve`, `cancel` and `complete`, add for each a project with `wrapWidth`
   `null` whose entry is one line longer than 120, by `commitWrapWidth(given, null)`. For `complete` the review it reads
   is one line too (R1, R3, R25)
-- [ ] 10. Take `null` in the key `wrapWidth` of `scripts/agentrite-settings.mjs`. What it must hold reads: a whole
+- [x] 10. Take `null` in the key `wrapWidth` of `scripts/agentrite-settings.mjs`. What it must hold reads: a whole
   number of 100 or more, the width the kit breaks its entries at, or null, for entries on one line. `whenMissing` stays
   (R1)
-- [ ] 11. Give `wrappedEntry` the width `null` and the grades above, and type the width of its callers as a number or
+- [x] 11. Give `wrappedEntry` the width `null` and the grades above, and type the width of its callers as a number or
   `null`. `wrapMarkdown` keeps its behavior until task 17, since the command still uses it (R2, R3, R13)
-- [ ] 12. Compare the new lines with those of the base commit's `wrappedEntry` by a scratch script that is not
+- [x] 12. Compare the new lines with those of the base commit's `wrappedEntry` by a scratch script that is not
   committed: every entry of `## Log` in `changes/`, joined to one line, and some thousands of generated texts of words,
   runs of spaces, code spans, links with and without titles, tags, pipes, tabs and block openers, at 100 and 120. Where
   the old lines meet R13 the new ones are equal, and the new ones always meet R13. Record in `record.md` what was
@@ -269,11 +269,11 @@ The contracts and the documents:
 
 ## Commit Points
 
-- [ ] rumdl and `.rumdl.toml`, with the tests of tasks 2 and 3, of which those of the hook fail
-- [ ] `pre-commit.sh`, `standards.project.md` and the parts of `CONTRIBUTING.md` on them (tasks 4 to 6)
-- [ ] The move of `wrappedEntry` (task 7)
-- [ ] The tests of tasks 8 and 9, which fail for `null` and the new breaks
-- [ ] The settings key and `wrappedEntry` (tasks 10 to 12)
+- [x] rumdl and `.rumdl.toml`, with the tests of tasks 2 and 3, of which those of the hook fail
+- [x] `pre-commit.sh`, `standards.project.md` and the parts of `CONTRIBUTING.md` on them (tasks 4 to 6)
+- [x] The move of `wrappedEntry` (task 7)
+- [x] The tests of tasks 8 and 9, which fail for `null` and the new breaks
+- [x] The settings key and `wrappedEntry` (tasks 10 to 12)
 - [ ] The changed tests of tasks 13 and 14, of which those on the command and the hook fail. The deletions of task 15
   are not in it
 - [ ] The removal of the command, the hook and the rule, with task 15, the removal of the test `C30` and of the text of

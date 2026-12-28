@@ -103,7 +103,7 @@ function afterTokensError(positionals, value, noCommit) {
 /**
  * @param {string} instant
  * @param {{ author: string, role: string | undefined, variant: string | null, text: string }} entry
- * @param {number} width
+ * @param {number | null} width
  * @returns {string[]} the lines of the entry, wrapped at the width
  */
 export function logEntry(instant, { author, role, variant, text }, width) {
