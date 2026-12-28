@@ -181,7 +181,7 @@ files, filling in each `{{placeholder}}` itself.
 ### How the kit's instructions reach an agent
 
 A harness loads the kit's `process.md` and the project's standards into every session, and an agent finds the role files
-from `AGENTS.md`, because of what four files of the project hold. The standards are the files that `standards` in
+from `AGENTS.md`, because of what six files of the project hold. The standards are the files that `standards` in
 `agentrite.json` names, which is `node_modules/agentrite/standards.md` alone unless the project changed the list, and
 the paths below are those of a project that did not. For another list, each of the files below but `AGENTS.md` holds
 every path of it, after `process.md` and in the order of the list, each in the form it gives the kit's `standards.md`.
@@ -278,7 +278,7 @@ its standards.
 ```
 
 The `.agents/AGENTS.md` that `init` writes into a project that has none names the same files, each imported with the
-form `@[label](../path)` that Antigravity CLI reads, as `@[process](../node_modules/agentrite/process.md)`.
+form `@[label](../path)` that Antigravity CLI reads, as `@[process.md](../node_modules/agentrite/process.md)`.
 
 The `.codex/config.toml` that `init` writes into a project that has none:
 
@@ -520,19 +520,19 @@ A sandbox-only project does not need the line: the kit writes no Markdown there 
 
 A project's settings are in `agentrite.json` at the project root, a JSON object with eleven keys:
 
-| Key             | What it holds                                         | What reads it                        |
-|-----------------|-------------------------------------------------------|--------------------------------------|
-| `defaultBranch` | The branch that units are cut from and compared with  | Change check, unit run, `approve`    |
-| `harnesses`     | The harnesses the project uses, as a list             | `init`, `refresh` and `./sandbox.sh` |
-| `process`       | `true` with the change process, `false` without it    | `init` and `refresh`                 |
-| `sandbox`       | `true` with the sandbox, `false` without it           | `init` and `refresh`                 |
-| `bell`          | `true` for a sandbox that rings, `false` for none     | `./sandbox.sh`, at each start        |
-| `modelServer`   | `true` to admit the local model server, `false` not   | `./sandbox.sh`, at each start        |
-| `standards`     | A list of the paths of the project's standards files  | `init` and `refresh`                 |
-| `orchestrator`  | The path of the orchestrator's definition, or `false` | `orchestrate`                        |
-| `roles`         | Each role's name, with the path of its file in use    | `init`, `refresh`, `roles` and `run` |
-| `extensions`    | The npm packages that extend the kit in the project   | `refresh` and their commands         |
-| `wrapWidth`     | The width `npx agentrite wrap` wraps Markdown at      | `wrap` and the `pre-commit` hook     |
+| Key             | What it holds                                         | What reads it                                                            |
+|-----------------|-------------------------------------------------------|--------------------------------------------------------------------------|
+| `defaultBranch` | The branch that units are cut from and compared with  | Change check, unit run, `approve`                                        |
+| `harnesses`     | The harnesses the project uses, as a list             | `init`, `refresh`, `orchestrate` and `./sandbox.sh`                      |
+| `process`       | `true` with the change process, `false` without it    | `init` and `refresh`                                                     |
+| `sandbox`       | `true` with the sandbox, `false` without it           | `init` and `refresh`                                                     |
+| `bell`          | `true` for a sandbox that rings, `false` for none     | `./sandbox.sh`, at each start                                            |
+| `modelServer`   | `true` to admit the local model server, `false` not   | `./sandbox.sh`, at each start                                            |
+| `standards`     | A list of the paths of the project's standards files  | `init` and `refresh`                                                     |
+| `orchestrator`  | The path of the orchestrator's definition, or `false` | `orchestrate`                                                            |
+| `roles`         | Each role's name, with the path of its file in use    | `init`, `refresh`, `roles`, `run`, `log` and `orchestrate`               |
+| `extensions`    | The npm packages that extend the kit in the project   | `refresh` and their commands                                             |
+| `wrapWidth`     | The width `npx agentrite wrap` wraps Markdown at      | `wrap`, `log`, `approve`, `cancel`, `complete` and the `pre-commit` hook |
 
 The default file, which `npx agentrite config` writes, and `npx agentrite init claude opencode` too:
 
@@ -626,17 +626,18 @@ The default file, which `npx agentrite config` writes, and `npx agentrite init c
   outside is judged on the path as it is written, with no symbolic link followed. Whether it names a file is judged with
   symbolic links followed, so a kit linked into `node_modules`, as `npm link` does, is taken
 * The file is read by `refresh`, by `init` in a project that has one, by `agentrite roles`, by `agentrite run`, by
-  `agentrite orchestrate`, by `agentrite approve`, by `agentrite cancel`, by `agentrite complete`, by the change
-  check, by a command of an extension, and by `./sandbox.sh`.
-  Every form of `./sandbox.sh` but `--connect` reads `bell`, `modelServer` and `harnesses` at each start, and judges
-  no other key of the file, unless a unit run, or a run on a branch in a sandbox-only project, cuts a branch or makes
-  a new clone, which reads the whole file. `--connect` does not read it
-* A command that reads the file refuses in a project that has none, and names `npx agentrite config` as the command
-  that writes one. It refuses a file that is not valid too, also when what is wrong is a key the command does not
-  use, and names the file, the key, what is wrong with it and what it must hold. A path that names no file is refused
-  so by every command that reads the file, also one that does not use it: the message names the key, the path and
-  that there is no file at it. Either way it writes and changes nothing and exits with 1. No
-  command takes a missing file for the default file, or a missing key for its default value
+  `agentrite orchestrate`, by `agentrite approve`, by `agentrite cancel`, by `agentrite complete`, by `agentrite log`,
+  by the change check, by a command of an extension, and by `./sandbox.sh`. Every form of `./sandbox.sh` but `--connect`
+  reads `bell`, `modelServer` and `harnesses` at each start, and judges no other key of the file, unless a unit run, or
+  a run on a branch in a sandbox-only project, cuts a branch or makes a new clone, which reads the whole file.
+  `--connect` does not read it. Each command named here reads and judges the whole file, but for `./sandbox.sh` as just
+  said. `agentrite wrap`, and so the `pre-commit` hook, reads the file too, and judges `wrapWidth` and no other key
+* A command that reads the file refuses in a project that has none, and names `npx agentrite config` as the command that
+  writes one. One that reads the whole file refuses a file that is not valid too, also when what is wrong is a key the
+  command does not use, and names the file, the key, what is wrong with it and what it must hold. A path that names no
+  file is refused so by every command that reads the whole file, also one that does not use it: the message names the
+  key, the path and that there is no file at it. Either way it writes and changes nothing and exits with 1. No command
+  takes a missing file for the default file, or a missing key for its default value
 * A start of `./sandbox.sh` that cuts no branch and makes no new clone judges `bell`, `modelServer` and `harnesses`
   alone, in that order. It
   refuses a project with no file, a file that is not a JSON object, one that lacks `bell` and one whose `bell` is
@@ -811,8 +812,13 @@ or relies on, and may point to an entry rather than restate it. It also says:
   judges the work against it, as it does the files of the specifier, the planner and the implementer. An extra role
   with no entry did not work on the unit, and its file is not read
 
-The kit does not yet run an extra role at its moment, and does not read where the role file says it runs. The human
-dispatches it, in a session of the harness or with `npx agentrite run <name> <harness> <unit>`, at that moment.
+The kit does not read from a role file at which moment the role runs. An extra role is run at its moment in one of two
+ways:
+
+* by the orchestrator, where the project's own definition holds a step of that role, at the place the step has there, as
+  [With roles and a definition of the project's own](WORKFLOWS.md#with-roles-and-a-definition-of-the-projects-own) of
+  `WORKFLOWS.md` says
+* by the human, who dispatches it in a session of the harness or with `npx agentrite run <name> <harness> <unit>`
 
 ## Installing an extension
 

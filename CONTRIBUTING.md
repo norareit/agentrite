@@ -16,42 +16,43 @@ sandbox does is in [`SANDBOX.md`](SANDBOX.md). This document is not in the packa
 
 What the package holds is in "What is here" of `README.md`. The repository holds besides:
 
-| Path                          | What it holds                                                                                     |
-|-------------------------------|---------------------------------------------------------------------------------------------------|
-| `tests/`                      | The kit's own unit tests, run by node's built-in test runner                                      |
-| `RELEASING.md`                | How a release of the kit is made, which the `/release` skill follows                              |
-| `publish-check.mjs`           | What `npm publish` checks before it publishes                                                     |
-| `CONTRIBUTING.md`             | This document                                                                                     |
-| `changes/`                    | The kit's own change units                                                                        |
-| `pointers/`                   | The package that holds the name `agentrite-roles`                                                 |
-| `ANOMALIES.md`                | The anomalies of harnesses and models that were seen, counted by kind                             |
-| `AGENTS.md`                   | This repository's own instructions for agents                                                     |
-| `standards.project.md`        | This repository's own standards, beside the kit's                                                 |
-| `CLAUDE.md`                   | The bridge that imports the instruction files, `standards.project.md` and `AGENTS.md`             |
-| `opencode.json`               | The configuration that loads the kit's files and `standards.project.md` into OpenCode             |
-| `.agentrite/`                 | The list of the instruction files in use, which `refresh` writes                                  |
-| `.claude/`                    | The role wrappers for Claude Code, the `/release` skill and the project's settings of Claude Code |
-| `.opencode/`                  | The role wrappers for OpenCode                                                                    |
-| `.codex/`                     | The role wrappers for Codex, and the configuration that loads the standards and the process       |
-| `.junie/`                     | The role wrappers for Junie, and the file that loads the standards and process into Junie         |
-| `.agents/`                    | The role wrappers for Antigravity CLI, and the file that loads the instructions into it           |
-| `.github/`                    | The role wrappers for Copilot CLI                                                                 |
+| Path                          | What it holds                                                                                      |
+|-------------------------------|----------------------------------------------------------------------------------------------------|
+| `tests/`                      | The kit's own unit tests, run by node's built-in test runner                                       |
+| `RELEASING.md`                | How a release of the kit is made, which the `/release` skill follows                               |
+| `publish-check.mjs`           | What `npm publish` checks before it publishes                                                      |
+| `CONTRIBUTING.md`             | This document                                                                                      |
+| `changes/`                    | The kit's own change units                                                                         |
+| `pointers/`                   | The package that holds the name `agentrite-roles`                                                  |
+| `ANOMALIES.md`                | The anomalies of harnesses and models that were seen, counted by kind                              |
+| `AGENTS.md`                   | This repository's own instructions for agents                                                      |
+| `standards.project.md`        | This repository's own standards, beside the kit's                                                  |
+| `CLAUDE.md`                   | The bridge that imports the instruction files, `standards.project.md` and `AGENTS.md`              |
+| `opencode.json`               | The configuration that loads the kit's files and `standards.project.md` into OpenCode              |
+| `.agentrite/`                 | The list of the instruction files in use, which `refresh` writes                                   |
+| `.claude/`                    | The role wrappers for Claude Code, the `/release` skill and the project's settings of Claude Code  |
+| `.opencode/`                  | The role wrappers for OpenCode                                                                     |
+| `.codex/`                     | The role wrappers for Codex, and the configuration that loads the standards and the process        |
+| `.junie/`                     | The role wrappers for Junie, and the file that loads the standards and process into Junie          |
+| `.agents/`                    | The role wrappers for Antigravity CLI, and the file that loads the instructions into it            |
+| `.github/`                    | The role wrappers for Copilot CLI                                                                  |
 | `extra-roles/`                | The security reviewer and the blocking judge, roles of this repository that are not in the package |
-| `agentrite.json`              | This repository's own settings, which the kit's commands read                                     |
-| `orchestrator.project.json`   | The orchestrator's definition for this repository's own units, which `agentrite.json` names       |
-| `sandbox.sh`                  | The shim that runs the sandbox of the installed release                                           |
-| `sandbox/`                    | This repository's `compose.project.yml`, and `Dockerfile`, which adds ShellCheck to the sandbox   |
-| `sandbox-dev.sh`              | Runs the sandbox of the working copy                                                              |
-| `generate-diagrams.sh`        | Generates the SVGs of `diagrams/`, which `npm run diagrams` runs                                  |
-| `spec-review-stats.mjs`       | Prints the statistics of the spec reviews of `changes/`, which `npm run spec-review-stats` runs   |
-| `startup-context.mjs`         | Prints the context the kit takes at start-up, which `npm run startup-context` runs                |
-| `setup-security-audit.sh`     | Makes the clone that an audit of the security reviewer runs in                                    |
-| `finish-security-audit.sh`    | Moves an audit's findings files into the project and removes its clone                            |
-| `package-lock.json`           | The lockfile, which pins the installed release of the kit                                         |
-| `.dockerignore`, `.gitignore` | What the image build and git leave out                                                            |
-| `.editorconfig`               | The formatting that editors apply                                                                 |
-| `diagrams/`                   | The diagrams the README shows: each a Mermaid source and the SVG generated from it                |
-| `research/`                   | The code of research into the kit in use, a subfolder per piece of research                       |
+| `agentrite.json`              | This repository's own settings, which the kit's commands read                                      |
+| `orchestrator.project.json`   | The orchestrator's definition for this repository's own units, which `agentrite.json` names        |
+| `sandbox.sh`                  | The shim that runs the sandbox of the installed release                                            |
+| `sandbox/`                    | This repository's `compose.project.yml`, and `Dockerfile`, which adds ShellCheck to the sandbox    |
+| `sandbox-dev.sh`              | Runs the sandbox of the working copy                                                               |
+| `generate-diagrams.sh`        | Generates the SVGs of `diagrams/`, which `npm run diagrams` runs                                   |
+| `spec-review-stats.mjs`       | Prints the statistics of the spec reviews of `changes/`, which `npm run spec-review-stats` runs    |
+| `startup-context.mjs`         | Prints the context the kit takes at start-up, which `npm run startup-context` runs                 |
+| `setup-security-audit.sh`     | Makes the clone that an audit of the security reviewer runs in                                     |
+| `finish-security-audit.sh`    | Moves an audit's findings files into the project and removes its clone                             |
+| `package-lock.json`           | The lockfile, which pins the installed release of the kit                                          |
+| `.dockerignore`, `.gitignore` | What the image build and git leave out                                                             |
+| `.editorconfig`               | The formatting that editors apply                                                                  |
+| `diagrams/`                   | The diagrams the README shows: each a Mermaid source and the SVG generated from it                 |
+| `research/`                   | The code of research into the kit in use, a subfolder per piece of research                        |
+| `logo.svg`                    | The logo that `README.md` opens with                                                               |
 
 ## Commands
 
@@ -391,16 +392,17 @@ The kit is also a devDependency of itself, installed from the npm registry at on
 * The root is a project of the installed release, and its own files are judged against that release, not against the
   working tree. The root's `agentrite.json` is the installed release's default file,
   `node_modules/agentrite/templates/project/agentrite.json`, with `codex`, `junie`, `agy` and `copilot` added to
-  `harnesses` after the two, with `orchestrator` naming this repository's own `orchestrator.project.json`, with the
-  spec-reviewer and then the roles of this repository's own added to `roles` after the kit's five, and with each
-  required key that a unit added after that release, which the installed release ignores. A unit that adds a required
-  key to `agentrite.json` adds it to the root's file in the same unit, with the value this repository uses, because the
-  working tree's `npx agentrite` reads the whole file and refuses it without the key. The installed release's `refresh`,
-  run at the root with no argument as `npm run kit -- refresh`, prints `up to date` for every file it writes and changes
-  none, and the suite checks it. Apart from such a key, a unit that changes what a project holds changes the root's
-  files only when the repository moves to the release that holds it. The one exception is the spec-reviewer, whose path
-  names the working tree's `roles/spec-reviewer.md`, so that a change to it holds from its next review, before any
-  release
+  `harnesses` after the two, with `orchestrator` naming this repository's own `orchestrator.project.json`, with
+  `modelServer` as `true`, where the default holds `false`, with the spec-reviewer in `roles`, which the default holds
+  too, at the path of the working tree's `roles/spec-reviewer.md`, with the roles of this repository's own added to
+  `roles` after those the default holds, and with each required key that a unit added after that release, which the
+  installed release ignores. A unit that adds a required key to `agentrite.json` adds it to the root's file in the same
+  unit, with the value this repository uses, because the working tree's `npx agentrite` reads the whole file and refuses
+  it without the key. The installed release's `refresh`, run at the root with no argument as `npm run kit -- refresh`,
+  prints `up to date` for every file it writes and changes none, and the suite checks it. Apart from such a key, a unit
+  that changes what a project holds changes the root's files only when the repository moves to the release that holds
+  it. The one exception is the spec-reviewer, whose path names the working tree's `roles/spec-reviewer.md`, so that a
+  change to it holds from its next review, before any release
 
 ## Trying the working copy's sandbox
 
@@ -419,8 +421,10 @@ Dockerfile, the entrypoint and the proxy as they are in the working tree, with t
   Unset, as it is for `./sandbox.sh`, the name is `ritenoar-agentrite-sandbox`. The image and the home volume of
   `./sandbox.sh`, with Claude Code's login in it, are not touched, and both sandboxes can run at once
 * It shares its log directory with `./sandbox.sh`, because both run from one project root:
-  `~/.local/share/agentrite/agentrite`. So the two sandboxes list and continue each other's sessions, share one
-  OpenCode login, and share the home of a variant
+  `~/.local/share/agentrite/agentrite`. So the two sandboxes list and continue each other's sessions, share every login
+  that is in the log directory, the logins of OpenCode and Codex, Antigravity CLI's
+  `.gemini/antigravity-cli/antigravity-oauth-token` and what Junie keeps in `.junie/secure_credentials.json`, and share
+  the home of a variant
 * A unit run of it has clones of its own, under its own Compose project name:
   `~/.local/state/agentrite/ritenoar-agentrite-sandbox-dev/<branch>`
 * It runs on the host. A sandbox has no Docker, so an agent working inside one cannot run it

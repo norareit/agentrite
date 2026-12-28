@@ -9,6 +9,7 @@ option, are in "Commands" of [`COMMANDS.md`](COMMANDS.md), and what the sandbox 
 * [Running on a branch without the change process](#running-on-a-branch-without-the-change-process)
 * [Getting the work back](#getting-the-work-back)
 * [Two agents on one unit](#two-agents-on-one-unit)
+* [Two implementations of one unit](#two-implementations-of-one-unit)
 * [Running on the tree as it is](#running-on-the-tree-as-it-is)
 * [Commit messages](#commit-messages)
 * [Logging in](#logging-in)
@@ -16,6 +17,7 @@ option, are in "Commands" of [`COMMANDS.md`](COMMANDS.md), and what the sandbox 
 * [Holding a harness version](#holding-a-harness-version)
 * [Adding software to the sandbox](#adding-software-to-the-sandbox)
 * [The status line](#the-status-line)
+* [The bell](#the-bell)
 * [The local model server](#the-local-model-server)
 * [Where things are kept on the host](#where-things-are-kept-on-the-host)
 * [What the sandbox defends against](#what-the-sandbox-defends-against)
@@ -29,8 +31,8 @@ read-write at `/work`.
 What a run needs:
 
 * The host needs Docker, 23.0 or later: Desktop on macOS, Engine on Linux
-* Never run it with `sudo`. The wrapper refuses to run with uid or gid 0, because the agent inside the sandbox would
-  then be root too. When Docker needs elevated permissions on the machine, add the user to the `docker` group instead
+* Never run it with `sudo`. When Docker needs elevated permissions on the machine, add the user to the `docker` group
+  instead
 * A run says what it mounts at `/work`, and there is no default. A command that names no unit, and gives no
   `--in-place`, no `--workdir` and no `--connect` either, starts nothing and names the forms
 
@@ -336,7 +338,6 @@ a unit" says.
   other branch
 * A variant's commits are brought back to the variant's branch and to no other. The unit's branch and the other
   variants' are as they were
-* Two runs of one variant are refused as two unit runs of one branch are, and the message names `--connect`
 * A number names the unit's branch alone, whatever variants the unit has. A variant is named afterwards by its unit
   and its name, as in `./sandbox.sh --connect 0029 --variant opus`, or by its branch's full name, as in
   `./sandbox.sh feature-0029-sandbox-clone-of-the-branch--opus`. `--variant` is not given with a branch that is
@@ -477,7 +478,7 @@ A harness's hosts are admitted only in a project that names that harness, and th
 | The npm registry                    | Always                   | The probe host, and `npm ci` and `npm install` inside the container |
 
 A project's `sandbox/compose.project.yml` does not set `KIT_ALLOWLIST`, nor the build arguments `HARNESS_PACKAGES`,
-`HARNESS_RECORD` and `HARNESS_DIRECTORIES`, which are the kit's to set, and a start refuses a file that sets one.
+`HARNESS_RECORD` and `HARNESS_DIRECTORIES`, which are the kit's to set.
 
 `ALLOWLIST`, in the project's `sandbox/compose.project.yml`, holds what the project needs besides, and may be empty
 or left out. Add the API host of any other model provider the project's agents use, and whatever its tools and
@@ -508,9 +509,9 @@ services:
         COPILOT_VERSION: 1.0.125
 ```
 
-A project holds a version by adding the build argument to its `sandbox/compose.project.yml`, for any of its
-harnesses but Antigravity CLI, which is always the latest release and whose argument, `AGY_VERSION`, a start refuses.
-Give an exact version. The argument of a harness the project does not name is ignored.
+A project holds a version by adding the build argument to its `sandbox/compose.project.yml`, for any of its harnesses
+but Antigravity CLI, which is always the latest release. Give an exact version. The argument of a harness the project
+does not name is ignored.
 
 The image holds the harnesses the project's `agentrite.json` names under `harnesses`, and no other: of Claude Code,
 OpenCode, Codex, Junie, Antigravity CLI and Copilot CLI, any one or more. A harness the project does not name is not in
@@ -549,15 +550,14 @@ A newer version:
   brings the latest too
 * The latest Junie is learned from the vendor's list of builds, `update-info.jsonl` in its repository
   `jetbrains-junie/junie`, which `curl` reads on the host: the greatest version among its entries for Linux, as the
-  vendor's installer takes it. The image installs it with the vendor's installer. The other harnesses' latest is learned
-  from the npm registry
+  vendor's installer takes it. The image installs it with the vendor's installer. The latest Claude Code, OpenCode,
+  Codex and Copilot CLI are learned from the npm registry
 
 Antigravity CLI:
 
 * The image holds the latest release of `agy` at the time it is built, which is read from the vendor's manifest on the
   host, installed by the image's build and checked against the manifest's SHA-512. Its vendor publishes only the latest
-  release, so neither a project nor the host chooses a version, and a project's `sandbox/compose.project.yml` that gives
-  `AGY_VERSION` is refused
+  release, so neither a project nor the host chooses a version
 * A start builds nothing for a newer release. `./sandbox.sh --in-place --rebuild` builds the image with the release the
   manifest then names, and the label of the image records it as `agy@<version>`
 * A start prints a line when the host holds another version of `agy` than the image, and goes on. The sandbox's `agy`
@@ -651,12 +651,15 @@ What the file must not do besides, with what goes wrong and what to do instead:
 * Leave a tool to write outside the agent's home, `/work` and `/tmp` at run time. The root filesystem is read-only
   then, and the tool fails when it writes elsewhere. Point its cache and its settings into the home or `/tmp`, as
   with an environment variable the tool reads
-* Install or upgrade Claude Code or OpenCode. The image then holds another version than the kit takes it to hold.
-  Hold a version as "Holding a harness version" says, and name a harness in `agentrite.json` to have it installed
+* Install or upgrade a harness of the kit. The image then holds another version than the kit takes it to hold. Hold a
+  version, of a harness other than Antigravity CLI, as "Holding a harness version" says, and name a harness in
+  `agentrite.json` to have it installed
 * Set `PLAYWRIGHT_BROWSERS_PATH`, which the kit's image sets to where the browser tests find the browser. Setting it
-  anew changes how the browser tests behave. Leave it as the kit's image sets it. The variables that keep the
-  harnesses from updating themselves, `DISABLE_AUTOUPDATER` and `DISABLE_UPDATES` for Claude Code and
-  `OPENCODE_CONFIG` for OpenCode, are given to every run, and stand above what the file sets
+  anew changes how the browser tests behave. Leave it as the kit's image sets it. What keeps each harness from updating
+  itself is `DISABLE_AUTOUPDATER` and `DISABLE_UPDATES` for Claude Code, `OPENCODE_CONFIG` for OpenCode,
+  `JUNIE_SKIP_UPDATE_CHECK` for Junie, `AGY_CLI_DISABLE_AUTO_UPDATE` for Antigravity CLI and `COPILOT_AUTO_UPDATE` for
+  Copilot CLI, and for Codex no variable but the kit's file mounted read-only at `/etc/codex/managed_config.toml`. Each
+  is given to every run of a project that names the harness, and stands above what the file sets
 
 For a build of the file that fails, see "When something goes wrong".
 
@@ -816,17 +819,17 @@ For a model that the container cannot reach, see "When something goes wrong".
 
 What the sandbox keeps on the host, where it is and how it is removed:
 
-| What              | Where it is                                           | How it is removed                       |
-|-------------------|-------------------------------------------------------|-----------------------------------------|
-| The clone         | `~/.local/state/agentrite/<Compose project>/<branch>` | `rm -rf` of its directory               |
-| The log directory | `<data>/agentrite/<name>`                             | `rm -rf` of the directory               |
-| A variant's home  | `<data>/agentrite/<name>/variants/<branch>`           | `rm -rf` of the directory               |
-| The home volume   | `<project>_agent-home`                                | `docker volume rm <project>_agent-home` |
-| The image         | `<image>`                                             | `docker image rm <image>`               |
-| The kit's image   | `<image>-base`                                        | `docker image rm <image>-base`          |
-| Claude's token    | `<config>/agentrite/claude-token`                     | `rm` of the file                        |
-| Junie's token     | `<config>/agentrite/junie-token`                      | `rm` of the file                        |
-| Copilot's token   | `<config>/agentrite/copilot-token`                    | `rm` of the file                        |
+| What              | Where it is                                                                                                                                                                           | How it is removed                       |
+|-------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-----------------------------------------|
+| The clone         | `~/.local/state/agentrite/<Compose project>/<branch>`                                                                                                                                 | `rm -rf` of its directory               |
+| The log directory | `<data>/agentrite/<name>`                                                                                                                                                             | `rm -rf` of the directory               |
+| A variant's home  | the directory `<data>/agentrite/<name>/variants/<branch>` and the file `<data>/agentrite/<name>/variant-logins/<branch>`, the record of the logins and settings the variant was given | `rm -rf` of both                        |
+| The home volume   | `<project>_agent-home`                                                                                                                                                                | `docker volume rm <project>_agent-home` |
+| The image         | `<image>`                                                                                                                                                                             | `docker image rm <image>`               |
+| The kit's image   | `<image>-base`                                                                                                                                                                        | `docker image rm <image>-base`          |
+| Claude's token    | `<config>/agentrite/claude-token`                                                                                                                                                     | `rm` of the file                        |
+| Junie's token     | `<config>/agentrite/junie-token`                                                                                                                                                      | `rm` of the file                        |
+| Copilot's token   | `<config>/agentrite/copilot-token`                                                                                                                                                    | `rm` of the file                        |
 
 **Claude Code's token**
 
@@ -929,8 +932,9 @@ given that one path and reads them there. What a harness writes belongs to the d
 like any other file of theirs, without Docker.
 
 With no sandbox of the project running, remove the directory with `rm -rf`. The sessions of the harnesses, the session
-trace, the logins of OpenCode and Codex, the files of the numbers and the configurations of OpenCode go with it, and
-the homes of the variants. The next run makes the directory again, empty.
+trace, the logins of OpenCode and Codex, Antigravity CLI's `.gemini/antigravity-cli/antigravity-oauth-token` and what
+Junie keeps in `.junie/secure_credentials.json`, the files of the numbers and the configurations of OpenCode go with it,
+and the homes of the variants. The next run makes the directory again, empty.
 
 **How long Claude Code's sessions are kept**
 
@@ -1032,8 +1036,9 @@ It holds:
   `ORCHESTRATOR.md` says
 
 The directories of the harnesses' logs and of the session trace in the home are not of the volume: the harnesses'
-sessions, and with them the logins of OpenCode and Codex, and the trace are in the project's log directory on the host.
-The rest of `~/.local/state/agentrite` is of the volume.
+sessions, and with them the logins of OpenCode and Codex, Antigravity CLI's
+`.gemini/antigravity-cli/antigravity-oauth-token` and what Junie keeps in `.junie/secure_credentials.json`, and the
+trace are in the project's log directory on the host. The rest of `~/.local/state/agentrite` is of the volume.
 
 ```sh
 docker volume ls
@@ -1085,17 +1090,22 @@ What it confines:
 
 Nothing of the host is reachable but what is mounted at `/work`, with these exceptions:
 
-| Of the host                                                                                       | Mounted    | In `SANDBOX.md`                     |
-|---------------------------------------------------------------------------------------------------|------------|-------------------------------------|
-| The developer's `~/.gitconfig`                                                                    | Read-only  |                                     |
-| The developer's Claude Code status line                                                           | Read-only  | "The status line"                   |
-| The directories of the logs in the project's log directory, but in a variant's run                | Read-write | "Where things are kept on the host" |
-| The variant's home, in the project's log directory, in a variant's run only                       | Read-write | "Where things are kept on the host" |
-| The local model server's port, with `"modelServer": true`                                         |            | "The local model server"            |
-| Of the developer's OpenCode configuration, the keys of its local providers alone, with the port   | No         | "The local model server"            |
-| The run's own directory of the project's `.reviews`, in a unit run only                           | Read-write | "Running a unit"                    |
-| The run's own directory of the project's `.orchestrator`, in a unit run only                      | Read-write | "Running a unit"                    |
-| The project's `.reviews/security-accepted.md`, when it is there, in a unit run only               | Read-only  | "Running a unit"                    |
+| Of the host                                                                                                                                              | Mounted                             | In `SANDBOX.md`                     |
+|----------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------|-------------------------------------|
+| The developer's `~/.gitconfig`                                                                                                                           | Read-only                           |                                     |
+| The developer's Claude Code status line                                                                                                                  | Read-only                           | "The status line"                   |
+| The directories of the logs in the project's log directory, but in a variant's run                                                                       | Read-write                          | "Where things are kept on the host" |
+| The variant's home, in the project's log directory, in a variant's run only                                                                              | Read-write                          | "Where things are kept on the host" |
+| The local model server's port, with `"modelServer": true`                                                                                                |                                     | "The local model server"            |
+| Of the developer's OpenCode configuration, the keys of its local providers alone, with the port                                                          | No                                  | "The local model server"            |
+| The run's own directory of the project's `.reviews`, in a unit run only                                                                                  | Read-write                          | "Running a unit"                    |
+| The run's own directory of the project's `.orchestrator`, in a unit run only                                                                             | Read-write                          | "Running a unit"                    |
+| The project's `.reviews/security-accepted.md`, when it is there, in a unit run only                                                                      | Read-only                           | "Running a unit"                    |
+| Claude Code's token, in a project that names `claude`, when its file holds one                                                                           | No                                  | "Where things are kept on the host" |
+| Junie's token, in a project that names `junie`, when its file holds one                                                                                  | No                                  | "Where things are kept on the host" |
+| Copilot CLI's token, in a project that names `copilot`, when its file holds one                                                                          | No                                  | "Where things are kept on the host" |
+| Of the developer's Claude Code settings, the number `cleanupPeriodDays` alone, in a project that names `claude`, when `~/.claude/settings.json` holds it | No                                  | "Where things are kept on the host" |
+| The directories given with `--mount`                                                                                                                     | Read-write, or read-only with `:ro` | "Running on the tree as it is"      |
 
 The `~/.gitconfig` makes commits from inside carry the same name and email as on the host.
 
@@ -1446,15 +1456,16 @@ What you see is one of:
 * an update attempt that fails against the read-only root and the firewall
 * for a version that is not on the npm registry, a build that fails with npm's error
 
-Why: the kit checks no version of either harness. What it promises for no version, because none is checked:
+Why: the kit needs OpenCode 2 or later, and otherwise checks no version of any harness for what this list names. What it
+promises for no version, because none is checked:
 
-* that both harnesses start with the kit's allowlist alone
+* that every harness starts with the kit's allowlist alone
 * that the login command for OpenCode in this section names a method that exists
 * that the developer's status line shows through the managed settings
-* that the environment variables and the configuration file a run is given do switch self-update off
+* that what a run is given does switch every harness's self-update off
 
 What to do, in the order of least effort: add the refused host to the project's `ALLOWLIST`, or hold a version that
-works in the project's `sandbox/compose.project.yml`.
+works in the project's `sandbox/compose.project.yml`, for a harness other than Antigravity CLI.
 
 **The container cannot reach the model of the local model server: the start warns that the connection to it failed,
 or a harness's request to it hangs, with no error.**
@@ -1504,8 +1515,9 @@ What to do:
   reaches: on a Linux host, a server that listens on the host's loopback address alone is not reached. Where a
   firewall of the host rejects, open it as for the timeout
 
-**Either harness continues or lists another project's sessions, a reader cannot tell the two projects' sessions
-apart, and the two share one OpenCode login.**
+**A harness continues or lists another project's sessions, a reader cannot tell the two projects' sessions apart, and
+the two share every login that is in the log directory: the logins of OpenCode and Codex, Antigravity CLI's
+`.gemini/antigravity-cli/antigravity-oauth-token` and what Junie keeps in `.junie/secure_credentials.json`.**
 
 Why: two projects whose root directories have one name share a log directory, wherever on the host they are.
 
