@@ -136,5 +136,10 @@ supersedes: 0205-wrap-only-the-paths-a-project-lists
   junie pre-release cases. `npm run check-changes` passed, `npx rumdl check` passed on every Markdown file the unit
   changed, `npm pack --dry-run` lists neither `.rumdl.toml` nor a `pre-commit` file, and the search for the removed
   names finds only the line of `SETUP.md` that R17 asks for.
+- 2026-12-28T18:27:18Z [OpenCode, openai/gpt-6.3-astra] as the reviewer, reviewed the unit at
+  `4ab7f3d017c392ddd4e9963d29cf2adf8d67f81e` for merging as a delta review from
+  `73cd6e00bbdc564e973a6e48d1c767e60af68c72`. Returned `S1`, `P2`, `C4` and `C5`. The findings are in
+  `.reviews/0212-the-kit-wraps-only-what-it-writes/review-2026-12-28T182642Z-openai-gpt-6.3-astra.md`. Could not verify
+  the skipped environments.
 
 ## Amendments
