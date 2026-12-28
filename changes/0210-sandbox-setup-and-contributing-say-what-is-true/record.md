@@ -202,4 +202,9 @@ Found while the fifteen were checked, and left out unless the human takes them. 
   `container/sandbox.sh`, and each says why and what to do. On the tree of `fd04ad92`, `npm test` passed with 3573 tests
   passing, none failing and 42 skipped, and `npm run check-changes` passed. No test was added, as the record says. The
   status stays `in-progress`
+- 2026-12-28T15:51:54Z [OpenCode, openai/gpt-6.3-astra] as the reviewer, reviewed the unit at
+  `606c1a332464d5f4b1c93852cf2f0a11c8995de7` for merging in a full review. No findings. The review is in
+  `.reviews/0210-sandbox-setup-and-contributing-say-what-is-true/review-2026-12-28T155135Z-openai-gpt-6.3-astra.md`. The
+  suite and change check passed, with 42 tests skipped. Did not verify live harness logins, session sharing or
+  self-update behavior in Docker.
 
