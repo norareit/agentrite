@@ -260,6 +260,14 @@ The contracts and the documents:
 - [x] 36. `C1`: wrap the long lines. `C2` and `C3`: take the reading of a span's spaces out of the scanner's loop and
   delete the unused pattern, changing no behavior
 
+## Review findings of round 2
+
+- [x] 37. Add tests that fail for `S1` and `S6`, and see them fail on a commit
+- [ ] 38. `S1`: read the CDATA opener, and the other openers that are no tag name, as written. `S6`: take `![` as an
+  image opener only where the scanner reads the `!`
+- [ ] 39. `C4`: return the positions of a span's spaces rather than add them to an argument. `P2`: give the hook's
+  argument and link as built in "This repository's hook"
+
 ## Verification
 
 - [x] `npm test` passes, with ShellCheck on the `PATH`, and the tests skipped are only those that need Docker or another

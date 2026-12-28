@@ -196,3 +196,13 @@ for (const [name, link] of [
     assert.ok(lines.some((line) => line.includes(`"${TITLE}"`)), lines.join('\n'));
   });
 }
+
+test('wrappedEntry breaks before a CDATA opener in lower case, which opens no block', () => {
+  const head = 'x'.repeat(97);
+  assert.deepEqual(wrappedEntry(`- ${head} <![cdata[x]]>`, 100), [`- ${head}`, '  <![cdata[x]]>']);
+});
+
+test('wrappedEntry breaks the words after a link that follows an escaped exclamation mark', () => {
+  const lines = wrappedEntry(`- [\\![a [b](url)](img)](dest "${TITLE}")`, 100);
+  for (const line of lines) assert.ok(line.length <= 100, lines.join('\n'));
+});
