@@ -189,5 +189,16 @@ supersedes: 0205-wrap-only-the-paths-a-project-lists
   `775c7cb0`, which holds the fixes of `S1` and `S6` of round 2 together with the refactoring of `C4`, stays as it is
   and is not rewritten, as an exception to the rule of the standards that a commit changes what the code does or how it
   is written and not both. The exception holds for that commit alone, and `C6` is still to be fixed
+- 2026-12-28T19:02:03Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, regression run of `C6`: none,
+  since the name of a parameter that a callback does not use changes no behavior.
+- 2026-12-28T19:02:03Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, fixed `C6`, accepted by the
+  definition of the orchestrator: the callback of `spacesIn` names the parameter it does not use, and so do the two
+  callbacks of this unit's tests that bound `_`. `C7` needs no change, by the exception the human recorded for
+  `775c7cb0`.
+- 2026-12-28T19:02:04Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, verified on `4d84b8be`.
+  `npm test`, with ShellCheck on the `PATH`, reported 3608 tests, 3566 passed, 0 failed and 42 skipped, the same as on
+  `775c7cb0`. `npm run check-changes` passed, `npx rumdl check` passed on every Markdown file the unit changed,
+  `npm pack --dry-run` lists neither `.rumdl.toml` nor a `pre-commit` file, and the search for the removed names finds
+  only the line of `SETUP.md` that R17 asks for.
 
 ## Amendments
