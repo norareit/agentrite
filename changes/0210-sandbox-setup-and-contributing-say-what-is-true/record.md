@@ -167,4 +167,9 @@ Found while the fifteen were checked, and left out unless the human takes them. 
 - 2026-12-22T12:46:55Z [Claude Code, anthropic/claude-opus-5-6] as the specifier, drafted the task after an audit of the
   repository against its own rules, with the fifteen places each confirmed in the tree at `f955341d`. The status is
   `draft`
+- 2026-12-28T14:27:22Z [OpenCode, openai/gpt-6.3-astra] as the spec-reviewer, reviewed `record.md` in full at
+  `917cbd34`. Findings F1, F2, F3 and F4 in
+  `.reviews/0210-sandbox-setup-and-contributing-say-what-is-true/spec-review-2026-12-28T142654Z-openai-gpt-6.3-astra.md`.
+  Could not verify live harness login, cross-project session listing or resumption, or whether each harness honors its
+  update settings.
 
