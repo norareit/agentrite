@@ -186,4 +186,12 @@ Found while the fifteen were checked, and left out unless the human takes them. 
   delta from `917cbd34`. No findings. Review saved in
   `.reviews/0210-sandbox-setup-and-contributing-say-what-is-true/spec-review-2026-12-28T143651Z-openai-gpt-6.3-astra.md`.
 - 2026-12-28T14:41:47Z [human] approved the record. The status is `approved`
+- 2026-12-28T15:47:12Z [Claude Code, anthropic/claude-opus-5-6] as the planner, found that the task needs no plan: it is
+  fifteen independent corrections of `SETUP.md`, `SANDBOX.md` and `CONTRIBUTING.md`, and the record gives the section
+  and the content of each, with the checks. All fifteen fit the tree at `b3581b7a`, compared with the code and the files
+  they are about. The five passages of item 10 stand in `SANDBOX.md` as quoted, but for their line breaks, and
+  `container/sandbox.sh` prints a message for each that says why and what to do. The introduction of item 2 says four
+  files today. For item 14, the root's `agentrite.json` lacks no key of the default file of the installed release,
+  9.7.0, and has none besides. The full suite and the change check passed before this entry, with the tests that need
+  Docker skipped. The status stays `approved`
 
