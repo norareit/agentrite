@@ -229,5 +229,31 @@ timestamp: 2026-12-20T00:37:23Z
   without a text and against 2 with the first text. The other findings are 11, against 15 without a text and 12 with the
   first, and two not seen before were not graded. Every review says that the diff was read whole. The human decided that
   the unit ends up with the narrower text, by a correction of the spec
+- 2026-12-28T14:40:25Z [Claude Code, anthropic/claude-fable-5-2] as the specifier, corrected the spec to the narrower
+  text, by the human's decision on the results of the trials: R1 to R3 no longer ask for reading the diff file by file
+  where nothing was cut, the decision that asked it of every harness is replaced by one that tells why not, the
+  decisions on `git diff --name-status` and on a renamed file are taken out with the sentence they were on, and R8, the
+  decision on the trials on other harnesses and two words of other decisions follow. The spec has 3,541 words, against
+  3,538 before. The text of R1 to R3 is now, word for word: "A harness may cut a command's output, so look in each
+  output that holds a diff for a mark that it was cut. Read a diff that was cut again in parts, such as file by file, or
+  write it to a file outside the working tree and read that file. Say in the review that you read the diff whole, or
+  name every file whose diff you did not." It has 70 words, and is the text evaluated, at commit `a3a00c2` of
+  `agentrite-evals`. Both role files still hold the first text, the test and the plan are of it, and the review of the
+  run was of it: the plan, the two role files, the test and what cites their lines are to be brought to this text, and
+  reviewed after
+- 2026-12-28T14:40:25Z [Claude Code, anthropic/claude-fable-5-2] as the specifier, gives the entry of R8 for the last
+  text, the narrower one, from the trials on Antigravity CLI recorded above. The write-up is at commit `bfc29b1` of
+  `agentrite-evals`. The cases are named by their place in the write-up's table of cases, each with 9 changed files
+  outside `changes/`. The first measure, the files whose diff reached the model whole in each of the three trials:
+  without the text 9, 1 and 0 of 9 in the first case, 0, 0 and 0 in the second and 0, 0 and 0 in the third, and with the
+  text 9, 9 and 9 of 9 in each of the three cases. The second measure, the keyed findings reported in each of the three
+  trials: 0, 0 and 0 of 2 in the first case, 0, 0 and 0 of 1 in the second and 0, 0 and 0 of 2 in the third, without the
+  text and with it. For R10: without the text a diff was cut in every trial of each case. With the text, in all nine
+  trials, no changed file had a diff that was cut and never read whole, and every review says that the diff was read
+  whole. With the text the share read whole is larger in each case: 27 of 27 files against 10 of 27, 0 of 27 and 0
+  of 27. For R11: the reviews with the text report as many keyed findings as those without, none, and neither
+  configuration reports a finding graded not real, with 6 other findings against 10. So an effect of the text on the
+  findings is not shown, and the unit may be set to `implemented` on R10 once the work is brought to this text and
+  reviewed
 
 ## Amendments
