@@ -185,5 +185,8 @@ timestamp: 2026-12-20T00:37:23Z
   against 8 and 20 other findings against 27 over the two, which with three trials a case neither shows nor rules out
   that the text costs findings. The median time of a trial is no longer with the text. The decision on `implemented` is
   the human's
+- 2026-12-28T03:52:19Z [Claude Code, anthropic/claude-fable-5-2] as the specifier, corrected the entry before this one
+  on the time of a trial: with the text the median trial is 40 seconds shorter on Claude Code and 10 seconds longer on
+  OpenCode, so it is not shorter on both. The write-up says so from commit `2237648` of `agentrite-evals`
 
 ## Amendments
