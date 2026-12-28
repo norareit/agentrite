@@ -174,5 +174,10 @@ supersedes: 0205-wrap-only-the-paths-a-project-lists
   `4ab7f3d017c392ddd4e9963d29cf2adf8d67f81e`. Returned no findings. The review is in
   `.reviews/0212-the-kit-wraps-only-what-it-writes/review-2026-12-28T183149Z-openai-gpt-6.2-sol.md`. Did not verify the
   skipped environments.
+- 2026-12-28T18:32:12Z [OpenCode, openai/gpt-6.3-astra] as the reviewer, reviewed the unit at
+  `96fac2097f5b40d112eb453cbf9155443d4d834f` for merging as a delta review from
+  `4ab7f3d017c392ddd4e9963d29cf2adf8d67f81e`. Returned `C6` and `C7`. The findings are in
+  `.reviews/0212-the-kit-wraps-only-what-it-writes/review-2026-12-28T183145Z-openai-gpt-6.3-astra.md`. Could not verify
+  the skipped environments.
 
 ## Amendments
