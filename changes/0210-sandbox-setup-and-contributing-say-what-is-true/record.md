@@ -231,4 +231,8 @@ Found while the fifteen were checked, and left out unless the human takes them. 
   `606c1a332464d5f4b1c93852cf2f0a11c8995de7`. Verified the correction of `C1`. Returned `C2`. The review is in
   `.reviews/0210-sandbox-setup-and-contributing-say-what-is-true/review-2026-12-28T155533Z-openai-gpt-6.3-astra.md`. The
   suite and change check passed, with 42 tests skipped. Did not run Docker.
+- 2026-12-28T15:56:11Z [Claude Code, anthropic/claude-sonnet-5-6] as the review-merger, merged the reviews of the unit
+  at `c78282d4d2803f28a10193c5c7737a74ce008c11` into one. Returned `C2`. Blocking findings: `C2`. The merged review is
+  `merged-2026-12-28T155610Z-anthropic-claude-sonnet-5-6.md`, of the source reviews
+  `review-2026-12-28T155457Z-openai-gpt-6.2-sol.md` and `review-2026-12-28T155533Z-openai-gpt-6.3-astra.md`
 
