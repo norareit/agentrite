@@ -18,5 +18,11 @@ timestamp: 2026-12-28T18:22:33Z
   at `bb2574ac`. Returned `F1` to `F7`. The findings are in
   `.reviews/0214-the-blocking-judge-says-when-a-run-circles/spec-review-2026-12-28T230413Z-openai-gpt-6.3-astra.md`.
   Could not independently verify the original request or the human’s confirmations beyond the records.
+- 2026-12-28T23:10:12Z [Claude Code, anthropic/claude-fable-5-2] as the specifier, revised `spec.md` for the spec review
+  of `bb2574ac`, on the human's decisions. `F1`: fixed, a file holds a line and a ruling for each thread it calls, as 10
+  answers of the trial did. `F2`: fixed, an earlier file is reported while any ruling of it is empty, and its item names
+  its circles. `F3`: declined and recorded as a limitation, the example being the text of the trial. `F4`, `F5` and
+  `F6`: fixed, the counts and the pass marks corrected. `F7`: fixed for the experiment, named without its path, and the
+  role file stays named in R1 as in unit 0203
 
 ## Amendments
