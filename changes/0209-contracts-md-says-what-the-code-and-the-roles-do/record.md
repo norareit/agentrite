@@ -140,3 +140,6 @@ Found while the fourteen were checked, and left out unless the human takes them.
 - 2026-12-22T12:43:34Z [Claude Code, anthropic/claude-opus-5-6] as the specifier, drafted the task after an audit of the
   repository against its own rules, with the fourteen places each confirmed in the tree at `76aff13b`, and every line
   number that `CONTRACTS.md` cites compared with its text. The status is `draft`
+- 2026-12-28T14:25:18Z [OpenCode, openai/gpt-6.3-astra] as the spec-reviewer, reviewed `record.md` in full at
+  `b5b2a8d8e398e53b0a6201bb19708a002bb6fe57`. Returned `F1`. The findings are in
+  `.reviews/0209-contracts-md-says-what-the-code-and-the-roles-do/spec-review-2026-12-28T142506Z-openai-gpt-6.3-astra.md`.
