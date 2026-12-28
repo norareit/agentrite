@@ -75,16 +75,16 @@ These points of the tree shape the work:
 
 ## Verification
 
-- [ ] `npx agentrite wrap` was run on the Markdown files of each commit of the implementation before it, but for
+- [x] `npx agentrite wrap` was run on the Markdown files of each commit of the implementation before it, but for
   `5c4cf2c1`, the commit that began the work, which the human recorded as an exception in `record.md`
-- [ ] `git diff --numstat` against the merge base shows no removed line and 4 added lines in each of `roles/reviewer.md`
+- [x] `git diff --numstat` against the merge base shows no removed line and 4 added lines in each of `roles/reviewer.md`
   and `extra-roles/security-reviewer.md`, and `wc -w` of each file grew by 70, within the bound of 90 (R5, R12)
-- [ ] `git grep -n 'name-status' -- roles extra-roles tests/repository-own-files.test.mjs` finds nothing, so that
+- [x] `git grep -n 'name-status' -- roles extra-roles tests/repository-own-files.test.mjs` finds nothing, so that
   nothing of the first text is left (R1, R12)
-- [ ] `git diff --name-only` against the merge base lists only the files of "Files" and this unit's documents, so that
+- [x] `git diff --name-only` against the merge base lists only the files of "Files" and this unit's documents, so that
   no other instruction file, template or script changed (R6, R7)
-- [ ] `npm test` passes on the final tree
-- [ ] `npm run check-changes` passes once the work is committed
+- [x] `npm test` passes on the final tree
+- [x] `npm run check-changes` passes once the work is committed
 
 ## Commit Points
 
