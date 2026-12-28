@@ -45,5 +45,10 @@ timestamp: 2026-12-28T00:18:59Z
   `0ebddf251814b538b9b9efb62d75de0b356c1b12` for merging as a full review. Returned `C1`. The findings are in
   `.reviews/0213-contracts-cite-headings-and-not-line-numbers/review-2026-12-28T151013Z-openai-gpt-6.3-astra.md`. The
   suite skipped 42 tests.
+- 2026-12-28T15:10:59Z [Claude Code, anthropic/claude-sonnet-5-6] as the review-merger, merged the reviews of the unit
+  at `0ebddf251814b538b9b9efb62d75de0b356c1b12` into one. Returned `C1`. Blocking findings: none. The merged review is
+  `.reviews/0213-contracts-cite-headings-and-not-line-numbers/merged-2026-12-28T151059Z-anthropic-claude-sonnet-5-6.md`,
+  of the source reviews `review-2026-12-28T151026Z-openai-gpt-6.2-sol.md` and
+  `review-2026-12-28T151013Z-openai-gpt-6.3-astra.md`. None was left out
 
 ## Amendments
