@@ -71,5 +71,6 @@ timestamp: 2026-12-29T15:16:30Z
   top of the committed `record.md` and leaves what else the file holds where it was, as "agentrite log" of `COMMANDS.md`
   says, so `b60d9635` holds the later entry without the earlier one. `cab952c6` committed the earlier one, in its place.
   No rule of `process.md` that the finding names is broken
+- 2026-12-29T21:52:56Z [human] decided the proposed decline of `C1`: declined
 
 ## Amendments
