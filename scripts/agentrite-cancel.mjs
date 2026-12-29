@@ -1,6 +1,6 @@
 import { parseArgs } from 'node:util';
 import { commitPrefix, loggedRecord } from './agentrite-record.mjs';
-import { optionError } from './agentrite-run.mjs';
+import { tokensError } from './agentrite-run.mjs';
 
 /** How `cancel` is run, on one line. */
 export const CANCEL_FORM = 'usage: agentrite cancel <unit> --reason <text> [--by <unit>]';
@@ -29,35 +29,9 @@ export function parseCancelArgs(args) {
   });
   const given = (tokens ?? []).filter((token) => token.kind === 'option');
   const value = (name) => given.find((token) => token.name === name)?.value;
-  const error = tokensError(tokens) ?? afterTokensError(positionals, value('reason'));
+  const error = tokensError(CANCEL_OPTIONS, CANCEL_VALUES, tokens) ?? afterTokensError(positionals, value('reason'));
   if (error !== undefined) throw new Error(`${error}\n${CANCEL_FORM}`);
   return { unit: positionals[0], reason: reasonText(/** @type {string} */ (value('reason'))), by: value('by') };
-}
-
-/**
- * What is wrong with the first token of the arguments, or `undefined`: an option the command does not take, or one
- * without its value or given twice, a `--`, or a word after the unit.
- *
- * @param {ReturnType<typeof parseArgs>['tokens']} tokens
- * @returns {string | undefined}
- */
-function tokensError(tokens) {
-  const seen = new Set();
-  let words = 0;
-  for (const token of tokens ?? []) {
-    if (token.kind === 'option') {
-      const error = optionError(CANCEL_OPTIONS, CANCEL_VALUES, token);
-      if (error !== undefined) return error;
-      if (seen.has(token.name)) return `${token.rawName} was given twice`;
-      seen.add(token.name);
-    } else if (token.kind === 'option-terminator') {
-      return 'unexpected argument: --';
-    } else {
-      words += 1;
-      if (words > 1) return `unexpected argument: ${token.value}`;
-    }
-  }
-  return undefined;
 }
 
 /**

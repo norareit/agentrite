@@ -89,10 +89,10 @@ test, as `C33` of `tests/contracts.test.mjs` does. A static import would fail th
 
 The refactoring:
 
-- [ ] Replace the four `tokensError` functions by one in `scripts/agentrite-run.mjs`, with a unit test in
+- [x] Replace the four `tokensError` functions by one in `scripts/agentrite-run.mjs`, with a unit test in
   `tests/agentrite-run.test.mjs`, and export the two checks of the author from `scripts/agentrite-log.mjs`. No
   existing assertion changes (R4)
-- [ ] Have `parseManifest` return `{ commands }` and `readExtensions` take `{ extensions }` in place of the names, at
+- [x] Have `parseManifest` return `{ commands }` and `readExtensions` take `{ extensions }` in place of the names, at
   their two calls in `scripts/agentrite.mjs` and in `tests/agentrite-extensions.test.mjs` and `C33` of
   `tests/contracts.test.mjs`. What the assertions check stays as it is (R2, R3)
 
@@ -222,7 +222,7 @@ The documents:
 
 ## Commit Points
 
-- [ ] The refactoring. The suite passes
+- [x] The refactoring. The suite passes
 - [ ] The tests, before the code. Those of the new behavior and the changed assertions fail there, and every other
   passes
 - [ ] The code with `package.json`, and `process.md`, `EXTENSIONS.md` and `CONTRACTS.md`, whose text the tests read,

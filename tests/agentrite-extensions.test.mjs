@@ -23,6 +23,11 @@ const KIT_COMMANDS = ['init', 'refresh', 'units'];
 // A command that does nothing.
 const NOTHING = '';
 
+// The `extensions` of a project that names these packages.
+function named(names) {
+  return { extensions: Object.fromEntries(names.map((name) => [name, {}])) };
+}
+
 function directory(testContext) {
   return temporaryDirectory(testContext, 'agentrite-extensions-');
 }
@@ -30,19 +35,19 @@ function directory(testContext) {
 // 0166 R3: the manifest.
 
 test('parseManifest gives the commands of the example, in the order of the file', () => {
-  assert.deepEqual(parseManifest('{ "commands": { "epic": "commands/epic.mjs" } }'), [
+  assert.deepEqual(parseManifest('{ "commands": { "epic": "commands/epic.mjs" } }').commands, [
     { name: 'epic', path: 'commands/epic.mjs' },
   ]);
   const two = parseManifest('{ "commands": { "queue": "q.mjs", "epic-list": "a/../e.mjs" } }');
-  assert.deepEqual(two, [
+  assert.deepEqual(two.commands, [
     { name: 'queue', path: 'q.mjs' },
     { name: 'epic-list', path: 'a/../e.mjs' },
   ]);
 });
 
 test('parseManifest takes a manifest without commands, and ignores a key it does not know', () => {
-  assert.deepEqual(parseManifest('{}'), []);
-  assert.deepEqual(parseManifest('{ "roles": { "epic-writer": "r.md" }, "delegations": 5 }'), []);
+  assert.deepEqual(parseManifest('{}').commands, []);
+  assert.deepEqual(parseManifest('{ "roles": { "epic-writer": "r.md" }, "delegations": 5 }').commands, []);
 });
 
 test('parseManifest throws what is wrong and what must be there', () => {
@@ -75,12 +80,12 @@ test('readExtensions gives the commands of each extension with the file of each'
   const epics = writeExtension(root, 'epics', { commands: { epic: NOTHING } });
   const scoped = writeExtension(root, '@scope/queue', { commands: { queue: NOTHING, constructor: NOTHING } });
 
-  assert.deepEqual(readExtensions(root, ['epics', '@scope/queue'], KIT_COMMANDS), [
+  assert.deepEqual(readExtensions(root, named(['epics', '@scope/queue']), KIT_COMMANDS), [
     { name: 'epic', extension: 'epics', file: join(epics, 'commands', 'epic.mjs') },
     { name: 'queue', extension: '@scope/queue', file: join(scoped, 'commands', 'queue.mjs') },
     { name: 'constructor', extension: '@scope/queue', file: join(scoped, 'commands', 'constructor.mjs') },
   ]);
-  assert.deepEqual(readExtensions(root, [], KIT_COMMANDS), []);
+  assert.deepEqual(readExtensions(root, named([]), KIT_COMMANDS), []);
 });
 
 test('readExtensions follows a package and the file of a command that are symbolic links', (testContext) => {
@@ -92,7 +97,7 @@ test('readExtensions follows a package and the file of a command that are symbol
   mkdirSync(join(root, 'node_modules'));
   symlinkSync(made, join(root, 'node_modules', 'epics'));
 
-  const [command] = readExtensions(root, ['epics'], KIT_COMMANDS);
+  const [command] = readExtensions(root, named(['epics']), KIT_COMMANDS);
 
   assert.equal(command.name, 'epic');
 });
@@ -119,7 +124,7 @@ for (const [fault, extension, patterns] of [
     writeExtension(root, 'epics', { commands: { epic: NOTHING }, ...extension });
 
     assert.throws(
-      () => readExtensions(root, ['epics'], KIT_COMMANDS),
+      () => readExtensions(root, named(['epics']), KIT_COMMANDS),
       (error) => {
         assert.ok(error.message.startsWith('epics'), error.message);
         for (const pattern of patterns) assert.match(error.message, pattern);
@@ -137,7 +142,7 @@ test('readExtensions gives the npm install for a package that is not installed',
 
   for (const name of ['gone', '@scope/file']) {
     assert.throws(
-      () => readExtensions(root, [name], KIT_COMMANDS),
+      () => readExtensions(root, named([name]), KIT_COMMANDS),
       (error) => {
         assert.ok(error.message.startsWith(name), error.message);
         assert.match(error.message, /not installed/);
@@ -159,7 +164,7 @@ test('readExtensions names both packages for a command two extensions have, whic
     ['sagas', 'epics'],
   ]) {
     assert.throws(
-      () => readExtensions(root, names, KIT_COMMANDS),
+      () => readExtensions(root, named(names), KIT_COMMANDS),
       (error) => {
         assert.ok(error.message.startsWith(names[0]), error.message);
         assert.ok(error.message.includes(names[1]), error.message);
@@ -175,10 +180,10 @@ test('readExtensions names the first extension at fault in the order given', (te
   writeExtension(root, 'epics', { commands: { epic: NOTHING } });
   writeExtension(root, 'sagas', { commands: { epic: NOTHING } });
 
-  assert.throws(() => readExtensions(root, ['one', 'two'], KIT_COMMANDS), /^Error: one\b/);
-  assert.throws(() => readExtensions(root, ['two', 'one'], KIT_COMMANDS), /^Error: two\b/);
+  assert.throws(() => readExtensions(root, named(['one', 'two']), KIT_COMMANDS), /^Error: one\b/);
+  assert.throws(() => readExtensions(root, named(['two', 'one']), KIT_COMMANDS), /^Error: two\b/);
   // The first clashes with the third, so it is at fault before the second, which is not installed.
-  assert.throws(() => readExtensions(root, ['epics', 'gone', 'sagas'], KIT_COMMANDS), /^Error: epics\b.*sagas/);
+  assert.throws(() => readExtensions(root, named(['epics', 'gone', 'sagas']), KIT_COMMANDS), /^Error: epics\b.*sagas/);
 });
 
 test('readExtensions sees a command of an extension that is at fault for another reason', (testContext) => {
@@ -186,7 +191,7 @@ test('readExtensions sees a command of an extension that is at fault for another
   writeExtension(root, 'epics', { commands: { epic: NOTHING } });
   writeExtension(root, 'sagas', { commands: { epic: NOTHING }, packageJson: {} });
 
-  assert.throws(() => readExtensions(root, ['epics', 'sagas'], KIT_COMMANDS), /^Error: epics\b.*sagas/);
+  assert.throws(() => readExtensions(root, named(['epics', 'sagas']), KIT_COMMANDS), /^Error: epics\b.*sagas/);
 });
 
 test('a path of a manifest that goes on after a file names no file', (testContext) => {
@@ -194,7 +199,7 @@ test('a path of a manifest that goes on after a file names no file', (testContex
   for (const path of ['commands/epic.mjs/', 'commands/epic.mjs/.']) {
     writeExtension(root, 'epics', { commands: { epic: NOTHING }, manifest: { commands: { epic: path } } });
 
-    assert.throws(() => readExtensions(root, ['epics'], KIT_COMMANDS), /there is no file/, path);
+    assert.throws(() => readExtensions(root, named(['epics']), KIT_COMMANDS), /there is no file/, path);
   }
 });
 
@@ -213,7 +218,7 @@ test('a path of a manifest is followed through its links, to the file that is ch
   const { root, run } = project(testContext);
   const made = throughLink(root, { 'entry.mjs': "console.log('root');", 'sub/entry.mjs': "console.log('sub');" });
 
-  assert.equal(readExtensions(root, ['epics'], KIT_COMMANDS)[0].file, join(made, 'sub', 'entry.mjs'));
+  assert.equal(readExtensions(root, named(['epics']), KIT_COMMANDS)[0].file, join(made, 'sub', 'entry.mjs'));
   assert.equal(run(['epic']).stdout, 'sub\n');
 });
 
@@ -221,7 +226,7 @@ test('a path that names a file only when its links are not followed names no fil
   const root = directory(testContext);
   throughLink(root, { 'entry.mjs': NOTHING });
 
-  assert.throws(() => readExtensions(root, ['epics'], KIT_COMMANDS), /there is no file/);
+  assert.throws(() => readExtensions(root, named(['epics']), KIT_COMMANDS), /there is no file/);
 });
 
 test('a command of an extension with another entry at fault still clashes', (testContext) => {
@@ -236,7 +241,7 @@ test('a command of an extension with another entry at fault still clashes', (tes
     writeExtension(root, 'other', { commands: { epic: NOTHING }, manifest: { commands } });
 
     assert.throws(
-      () => readExtensions(root, ['epics', 'gone', 'other'], KIT_COMMANDS),
+      () => readExtensions(root, named(['epics', 'gone', 'other']), KIT_COMMANDS),
       /^Error: epics\b.*command epic, which other has/,
       JSON.stringify(commands),
     );

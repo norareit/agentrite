@@ -10,7 +10,7 @@ import {
 } from './agentrite-log-forms.mjs';
 import { VARIANT_PATTERN } from './agentrite-orchestrate.mjs';
 import { commitPrefix, loggedRecord } from './agentrite-record.mjs';
-import { optionError } from './agentrite-run.mjs';
+import { tokensError } from './agentrite-run.mjs';
 import { untickedTaskCount } from './check-changes.mjs';
 
 /** How `complete` is run, on one line. */
@@ -35,37 +35,12 @@ export function parseCompleteArgs(args) {
     strict: false,
     tokens: true,
   });
-  const error = tokensError(tokens) ?? (positionals.length === 0 ? 'no unit given' : undefined);
+  const error = tokensError(COMPLETE_OPTIONS, {}, tokens) ?? (positionals.length === 0 ? 'no unit given' : undefined);
   if (error !== undefined) throw new Error(`${error}\n${COMPLETE_FORM}`);
   return {
     unit: positionals[0],
     force: (tokens ?? []).some((token) => token.kind === 'option' && token.name === 'force'),
   };
-}
-
-/**
- * What is wrong with the first token of the arguments that the command does not take, or `undefined`: an option but
- * `--force`, a second `--force`, a `--`, or a word after the unit.
- *
- * @param {ReturnType<typeof parseArgs>['tokens']} tokens
- * @returns {string | undefined}
- */
-function tokensError(tokens) {
-  let words = 0;
-  let forced = false;
-  for (const token of tokens ?? []) {
-    if (token.kind === 'option') {
-      const error = optionError(COMPLETE_OPTIONS, {}, token);
-      if (error !== undefined) return error;
-      if (forced) return '--force was given twice';
-      forced = true;
-      continue;
-    }
-    if (token.kind === 'option-terminator') return 'unexpected argument: --';
-    words += 1;
-    if (words > 1) return `unexpected argument: ${token.value}`;
-  }
-  return undefined;
 }
 
 /**

@@ -96,6 +96,34 @@ export function optionError(options, values, { name, rawName, value, inlineValue
 }
 
 /**
+ * What is wrong with the first token of the arguments of a command that takes one word, the unit, or `undefined`: an
+ * option the command does not take, one without its value or given twice, a `--`, or a word after the unit.
+ *
+ * @param {Record<string, { type: 'string' | 'boolean' }>} options
+ * @param {Record<string, string>} values what each option that takes a value takes, as for `optionError`
+ * @param {ReturnType<typeof parseArgs>['tokens']} tokens
+ * @returns {string | undefined}
+ */
+export function tokensError(options, values, tokens) {
+  const seen = new Set();
+  let words = 0;
+  for (const token of tokens ?? []) {
+    if (token.kind === 'option') {
+      const error = optionError(options, values, token);
+      if (error !== undefined) return error;
+      if (seen.has(token.name)) return `${token.rawName} was given twice`;
+      seen.add(token.name);
+    } else if (token.kind === 'option-terminator') {
+      return 'unexpected argument: --';
+    } else {
+      words += 1;
+      if (words > 1) return `unexpected argument: ${token.value}`;
+    }
+  }
+  return undefined;
+}
+
+/**
  * What is wrong with the role, the harness and the unit as they were given, or with a word after them, or
  * `undefined` when nothing is.
  *

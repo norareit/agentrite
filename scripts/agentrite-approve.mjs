@@ -1,5 +1,5 @@
 import { parseArgs } from 'node:util';
-import { optionError } from './agentrite-run.mjs';
+import { tokensError } from './agentrite-run.mjs';
 import { commitPrefix, loggedRecord } from './agentrite-record.mjs';
 import { wrappedEntry } from './agentrite-wrap.mjs';
 
@@ -25,27 +25,9 @@ export function parseApproveArgs(args) {
     strict: false,
     tokens: true,
   });
-  const error = tokensError(tokens) ?? (positionals.length === 0 ? 'no unit given' : undefined);
+  const error = tokensError(APPROVE_OPTIONS, {}, tokens) ?? (positionals.length === 0 ? 'no unit given' : undefined);
   if (error !== undefined) throw new Error(`${error}\n${APPROVE_FORM}`);
   return { unit: positionals[0] };
-}
-
-/**
- * What is wrong with the first token of the arguments that the command does not take, or `undefined`: an option, a
- * `--`, or a word after the unit.
- *
- * @param {ReturnType<typeof parseArgs>['tokens']} tokens
- * @returns {string | undefined}
- */
-function tokensError(tokens) {
-  let words = 0;
-  for (const token of tokens ?? []) {
-    if (token.kind === 'option') return optionError(APPROVE_OPTIONS, {}, token);
-    if (token.kind === 'option-terminator') return 'unexpected argument: --';
-    words += 1;
-    if (words > 1) return `unexpected argument: ${token.value}`;
-  }
-  return undefined;
 }
 
 /**

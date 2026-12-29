@@ -84,16 +84,16 @@ function manifestOf(text) {
 }
 
 /**
- * The commands that the text of a manifest holds, in the order of the text, none for one without `commands`. A key
+ * What the text of a manifest holds: its commands, in the order of the text, none for one without `commands`. A key
  * the kit does not know is ignored. It touches no file. Throws what is wrong and what must be there.
  *
  * @param {string} text
- * @returns {ManifestCommand[]}
+ * @returns {{ commands: ManifestCommand[] }}
  */
 export function parseManifest(text) {
   const { commands, fault } = manifestOf(text);
   if (fault !== undefined) throw new Error(fault);
-  return commands;
+  return { commands };
 }
 
 /**
@@ -216,16 +216,18 @@ function faultOf(extension, extensions, kitCommands) {
 }
 
 /**
- * The commands of the extensions `names`, in their order, each with its file. They are valid together or not at all:
+ * The commands of the extensions that `project` names, in their order, each with its file. They are valid together or
+ * not at all:
  * throws for the first one at fault in that order, with a message that opens with the package's name and says what is
  * wrong and what must be there.
  *
  * @param {string} root the project's
- * @param {string[]} names the packages that `extensions` names
+ * @param {{ extensions: Record<string, unknown> }} project the `extensions` of its `agentrite.json`
  * @param {string[]} kitCommands the names of the kit's own commands
  * @returns {ExtensionCommand[]}
  */
-export function readExtensions(root, names, kitCommands) {
+export function readExtensions(root, project, kitCommands) {
+  const names = Object.keys(project.extensions);
   const extensions = names.map((name) => readExtension(root, name));
   for (const extension of extensions) {
     const fault = faultOf(extension, extensions, kitCommands);

@@ -1246,7 +1246,7 @@ function instructionNotices(root, harnesses, standards) {
  */
 function refresh(root) {
   const { harnesses, process: hasProcess, sandbox, standards, roles: roleFiles, extensions } = readSettings(root);
-  readExtensions(root, Object.keys(extensions), Object.keys(COMMANDS));
+  readExtensions(root, { extensions }, Object.keys(COMMANDS));
   const templates = readTemplates();
   const roles = hasProcess ? readRoles(root, roleFiles) : [];
   const files = hasProcess
@@ -4138,7 +4138,7 @@ function extensionCommand(root, word) {
   if (word === undefined || !ROLE_NAME_FORM.test(word) || Object.hasOwn(COMMANDS, word)) return undefined;
   if (!exists(resolve(root, SETTINGS_FILE))) return undefined;
   const { extensions } = readSettings(root);
-  const commands = readExtensions(root, Object.keys(extensions), Object.keys(COMMANDS));
+  const commands = readExtensions(root, { extensions }, Object.keys(COMMANDS));
   return commands.find((command) => command.name === word);
 }
 

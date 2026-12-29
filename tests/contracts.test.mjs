@@ -1056,7 +1056,7 @@ contract('C33', EXTENSION_TITLE, async (testContext) => {
   );
   assert.ok(example, because('C33', 'EXTENSIONS.md holds an example under "The manifest"'));
   assert.deepEqual(
-    parseManifest(example.content),
+    parseManifest(example.content).commands,
     [{ name: 'epic', path: 'commands/epic.mjs' }],
     because('C33', 'the reader takes the example'),
   );

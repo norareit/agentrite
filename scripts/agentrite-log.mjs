@@ -1,6 +1,6 @@
 import { parseArgs } from 'node:util';
 import { COMMIT_PREFIXES, commitPrefix } from './agentrite-record.mjs';
-import { optionError } from './agentrite-run.mjs';
+import { tokensError } from './agentrite-run.mjs';
 import { wrappedEntry } from './agentrite-wrap.mjs';
 
 /** How `log` is run, on one line. */
@@ -41,7 +41,7 @@ export function parseLogArgs(args) {
   const given = (tokens ?? []).filter((token) => token.kind === 'option');
   const value = (/** @type {string} */ name) => given.find((token) => token.name === name)?.value;
   const noCommit = given.some((token) => token.name === 'no-commit');
-  const error = tokensError(tokens) ?? afterTokensError(positionals, value, noCommit);
+  const error = tokensError(LOG_OPTIONS, LOG_VALUES, tokens) ?? afterTokensError(positionals, value, noCommit);
   if (error !== undefined) throw new Error(`${error}\n${LOG_FORM}`);
   return {
     unit: positionals[0],
@@ -50,32 +50,6 @@ export function parseLogArgs(args) {
     text: /** @type {string} */ (value('text')),
     message: value('message'),
   };
-}
-
-/**
- * What is wrong with the first token of the arguments, or `undefined`: an option the command does not take, or one
- * without its value or given twice, a `--`, or a word after the unit.
- *
- * @param {ReturnType<typeof parseArgs>['tokens']} tokens
- * @returns {string | undefined}
- */
-function tokensError(tokens) {
-  const seen = new Set();
-  let words = 0;
-  for (const token of tokens ?? []) {
-    if (token.kind === 'option') {
-      const error = optionError(LOG_OPTIONS, LOG_VALUES, token);
-      if (error !== undefined) return error;
-      if (seen.has(token.name)) return `${token.rawName} was given twice`;
-      seen.add(token.name);
-    } else if (token.kind === 'option-terminator') {
-      return 'unexpected argument: --';
-    } else {
-      words += 1;
-      if (words > 1) return `unexpected argument: ${token.value}`;
-    }
-  }
-  return undefined;
 }
 
 /**
@@ -93,11 +67,27 @@ function afterTokensError(positionals, value, noCommit) {
   const message = value('message');
   if (message === undefined && !noCommit) return 'one of --message and --no-commit is required';
   if (message !== undefined && noCommit) return '--message and --no-commit were both given, and the command takes one';
-  for (const name of ['author', 'role', 'text', 'message']) {
-    if (/[\r\n]/.test(value(name) ?? '')) return `--${name} holds a line break, and it is one line`;
-  }
-  if (value('author')?.includes(']')) return '--author holds a ], and the entry puts it in square brackets';
-  return undefined;
+  const broken = ['author', 'role', 'text', 'message']
+    .map((name) => lineBreakError(name, value(name)))
+    .find((error) => error !== undefined);
+  return broken ?? bracketError(/** @type {string} */ (value('author')));
+}
+
+/**
+ * @param {string} name an option that takes a value
+ * @param {string | undefined} value what it was given
+ * @returns {string | undefined} why the value is not taken for a line break it holds, or `undefined`
+ */
+export function lineBreakError(name, value) {
+  return /[\r\n]/.test(value ?? '') ? `--${name} holds a line break, and it is one line` : undefined;
+}
+
+/**
+ * @param {string} author
+ * @returns {string | undefined} why the author is not taken for a `]` it holds, or `undefined`
+ */
+export function bracketError(author) {
+  return author.includes(']') ? '--author holds a ], and the entry puts it in square brackets' : undefined;
 }
 
 /**

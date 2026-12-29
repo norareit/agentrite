@@ -3,6 +3,7 @@ import { spawn, spawnSync } from 'node:child_process';
 import { chmodSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
+import { parseArgs } from 'node:util';
 import { HARNESS_NAMES, harnessNamed, plannedFiles } from '../scripts/agentrite-harness.mjs';
 import { ROLE_NAMES } from '../scripts/agentrite-roles.mjs';
 import {
@@ -14,6 +15,7 @@ import {
   rolesListing,
   runUsage,
   unitPrompt,
+  tokensError,
 } from '../scripts/agentrite-run.mjs';
 import { installKit, KIT_ROLES } from './installed-kit.mjs';
 import { temporaryDirectory } from './temporary-directory.mjs';
@@ -47,6 +49,21 @@ function emptyDirectory(testContext) {
 }
 
 // R1: the roles.
+
+test('tokensError gives what is wrong with the first token that a command of one unit does not take', () => {
+  const options = /** @type {const} */ ({ by: { type: 'string' }, force: { type: 'boolean' } });
+  const errorOf = (/** @type {string[]} */ ...args) => {
+    const { tokens } = parseArgs({ args, options, allowPositionals: true, strict: false, tokens: true });
+    return tokensError(options, { by: 'a unit' }, tokens);
+  };
+
+  assert.equal(errorOf('0010', '--force', '--by', '0011'), undefined);
+  assert.equal(errorOf('0010', '--json'), 'unknown option: --json');
+  assert.equal(errorOf('0010', '--by'), '--by takes a unit, and none was given');
+  assert.equal(errorOf('--force', '0010', '--force'), '--force was given twice');
+  assert.equal(errorOf('0010', '--'), 'unexpected argument: --');
+  assert.equal(errorOf('0010', '0011'), 'unexpected argument: 0011');
+});
 
 test('the listing holds every role the kit has, in the order the kit holds them', () => {
   const blocks = rolesListing(KIT_ROLES).trimEnd().split('\n\n');
