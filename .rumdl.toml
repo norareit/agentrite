@@ -7,3 +7,4 @@ reflow = true
 reflow-mode = "default"
 stern = true
 code-spans = false
+code-blocks = false
