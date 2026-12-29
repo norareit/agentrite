@@ -345,7 +345,7 @@ Have `review-merger` in `roles` of `agentrite.json`, which `npx agentrite init` 
 
 You want roles that the kit does not have, such as a security reviewer after the reviewer, and a definition of the
 orchestrator that runs them as steps, with a harness, a model and an effort for each. Use it for a project whose
-process has a stage the kit's four roles do not cover.
+process has a stage the kit's four core roles do not cover.
 
 ### Set up
 

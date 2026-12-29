@@ -234,11 +234,11 @@ Each file, what it must hold, and the harness that reads it:
 
 The list `.agentrite/instructions.md`, which the kit writes from `agentrite.json` with `init` and `refresh`, names by
 their paths from the project root, each linked: the kit's `process.md`, each file of the standards in the order of
-`standards`, and the file of each role, the four first and then the roles of the project's own. It says that these are
-the files whose instructions hold in the project, that the standards are the project's whole set of rules on how text,
-documentation, commits, code and tests are written, and that the list is not edited by hand. The harnesses do not load
-it. It is there for an agent that reads files itself, from `AGENTS.md` or from a kit role file, which sends it to the
-standards and to the other role files by the list.
+`standards`, and the file of each role, the four core roles first and then the roles of the project's own. It says that
+these are the files whose instructions hold in the project, that the standards are the project's whole set of rules on
+how text, documentation, commits, code and tests are written, and that the list is not edited by hand. The harnesses do
+not load it. It is there for an agent that reads files itself, from `AGENTS.md` or from a kit role file, which sends it
+to the standards and to the other role files by the list.
 
 The three lines of `CLAUDE.md` with the default list are shown here in a block. In the file they are not in one, since
 Claude Code does not read a line inside a fenced block or a code span:
@@ -623,11 +623,11 @@ The default file, which `npx agentrite config` writes, and `npx agentrite init c
   copies it and names the copy, as "The orchestrator" in `ORCHESTRATOR.md` says
 * `standards` and `roles` name the kit's own files in the file `config` and `init` write. A project uses another file by
   naming its path instead, or more than one standards file by naming each in `standards`, as "Replacing a role or the
-  standards" says. `roles` holds the four names `specifier`, `planner`, `implementer` and `reviewer`, each with the path
-  of its file, and the file `config` and `init` write holds the review-merger and then the spec-reviewer after them,
-  neither of which any command requires, so that a project may take either out. It may hold roles of the project's own
-  besides, as "Adding a role" says. Two or more roles may name the same file, each role then getting its wrappers, with
-  that file's description, and its line in the list
+  standards" says. `roles` holds the names of the four core roles, `specifier`, `planner`, `implementer` and `reviewer`,
+  each with the path of its file, and the file `config` and `init` write holds the review-merger and then the
+  spec-reviewer after them, neither of which any command requires, so that a project may take either out. It may hold
+  roles of the project's own besides, as "Adding a role" says. Two or more roles may name the same file, each role then
+  getting its wrappers, with that file's description, and its line in the list
 * `extensions` is an object from the name of an npm package, of the form `name` or `@scope/name`, to an object, whose
   keys the kit ignores. It is `{}` in a project without an extension, and in the file `config` and `init` write. What
   an extension is, and what it takes to be one, [EXTENSIONS.md](EXTENSIONS.md) says
@@ -645,8 +645,8 @@ The default file, which `npx agentrite config` writes, and `npx agentrite init c
   | Antigravity CLI | `research`, `browser`, `self`                                                                                  |
   | Copilot CLI     | `explore`, `task`, `general-purpose`, `code-review`, `research`, `rubber-duck`, `security-review`, `rem-agent` |
 
-  The message names the name and the harness. `agentrite roles` and the list `.agentrite/instructions.md` give the
-  four first and then the roles of the project's own, in the order of the file
+  The message names the name and the harness. `agentrite roles` and the list `.agentrite/instructions.md` give the four
+  core roles first and then the roles of the project's own, in the order of the file
 * `standards` is a list of one or more paths, and the project's standards are the files it names, in the order of the
   list. A string that holds one path is read as the list of that one path: no command rewrites it, and none prints a
   notice for it. A list that is empty, or that has an entry which is no path, is refused
@@ -705,10 +705,11 @@ A setting is changed by editing the file by hand. What to run afterwards:
 
 ## Replacing a role or the standards
 
-A project can use a file of its own in the place of the kit's `standards.md`, and in the place of any of the kit's four
-role files, and keep everything else the kit wires up. It names the file's path, from the project root, in `standards`
-or in the role's entry of `roles` in `agentrite.json`, commits the file, and runs `npx agentrite refresh`. The process
-in `process.md` is the same in every project and is not replaced. What the shipped roles do is in
+A project can use a file of its own in the place of the kit's `standards.md`, and in the place of any of the role files
+of the kit's four core roles, and keep everything else the kit wires up. It names the file's path, from the project
+root, in `standards` or in the role's entry of `roles` in `agentrite.json`, commits the file, and runs
+`npx agentrite refresh`. The process in `process.md` is the same in every project and is not replaced. What the shipped
+roles do is in
 [`ROLES.md`](ROLES.md).
 
 The list of `standards` also takes standards files of the project's own beside the kit's. It says which of three the
@@ -794,10 +795,10 @@ project. A broken rule in one of them blocks `implemented` as a broken rule of t
 
 ## Adding a role
 
-A project can add roles of its own to the kit's four. An extra role adds no stage and no status: the four stages of
-`process.md` and its five statuses stay as they are, and each of the four roles still covers one stage and moves the
-unit through the statuses. An extra role runs just before or just after one of the four, within that role's stage, and
-moves the unit through none. What the shipped roles do is in [`ROLES.md`](ROLES.md). Some examples:
+A project can add roles of its own to the kit's four core roles. An extra role adds no stage and no status: the four
+stages of `process.md` and its five statuses stay as they are, and each of the four roles still covers one stage and
+moves the unit through the statuses. An extra role runs just before or just after one of the four, within that role's
+stage, and moves the unit through none. What the shipped roles do is in [`ROLES.md`](ROLES.md). Some examples:
 
 | Extra role          | Runs                         | The unit's status while it runs |
 |---------------------|------------------------------|---------------------------------|
@@ -806,8 +807,8 @@ moves the unit through none. What the shipped roles do is in [`ROLES.md`](ROLES.
 | A test writer       | Before the implementer       | `approved` or `in-progress`     |
 | A security reviewer | Before or after the reviewer | `in-progress`                   |
 
-It is added by its name and the path of its file in `roles` of `agentrite.json`, after the four, with the file
-committed, and then `npx agentrite refresh`, which writes its wrappers for each harness and names it in the list
+It is added by its name and the path of its file in `roles` of `agentrite.json`, after the four core roles, with the
+file committed, and then `npx agentrite refresh`, which writes its wrappers for each harness and names it in the list
 `.agentrite/instructions.md`. A name is of the form "The project's settings" gives. Removed from `roles`, with
 `npx agentrite refresh` run after, its wrappers are removed too.
 
@@ -831,7 +832,7 @@ The file of an extra role opens with the front matter of a role file, and then f
 entries of [CONTRACTS.md](CONTRACTS.md) that bind every role that writes or relies on a form, for each form it writes
 or relies on, and may point to an entry rather than restate it. It also says:
 
-* which of the four roles it runs before or after, what it is given and what it produces. It sets no status: the
+* which of the four core roles it runs before or after, what it is given and what it produces. It sets no status: the
   statuses stay with the four roles, and the kit cannot enforce this, so the file must say it
 * where its findings go, such as to the human, to the role whose work it judged, or to the implementer. They do not
   block `implemented`; what blocks is in `process.md`. A project that wants a check to block makes it part of its
@@ -911,15 +912,15 @@ block, moves them into a standards file of its own:
    not load the new one
 
 A project whose `agentrite.json` lacks the review-merger, which merges the reviews of several reviewers into one, adds
-it to `roles` after the four if it wants it, with the file committed and `npx agentrite refresh` run after:
+it to `roles` after the four core roles if it wants it, with the file committed and `npx agentrite refresh` run after:
 
 ```json
     "review-merger": "node_modules/agentrite/roles/review-merger.md"
 ```
 
 A project whose `agentrite.json` lacks the spec-reviewer, which reviews the spec of a draft unit before the human
-approves it, adds it to `roles` after the four if it wants it, and after the review-merger where `roles` holds it, with
-the file committed and `npx agentrite refresh` run after:
+approves it, adds it to `roles` after the four core roles if it wants it, and after the review-merger where `roles`
+holds it, with the file committed and `npx agentrite refresh` run after:
 
 ```json
     "spec-reviewer": "node_modules/agentrite/roles/spec-reviewer.md"

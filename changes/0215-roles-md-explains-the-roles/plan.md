@@ -136,7 +136,7 @@ The other documents:
   R10 gives, and the rule of R11 to the list below the table, after the rule on `HARNESSES.md` (R10, R11)
 - [x] Add a line that points to `ROLES.md` for what the shipped roles do to "Replacing a role or the standards" and
   "Adding a role" of `SETUP.md`, and to "Set up" of "The base flow" of `WORKFLOWS.md` (R13)
-- [ ] Change the thirteen places under "The places of R14" to say "core roles" at the first mention, and nothing else
+- [x] Change the thirteen places under "The places of R14" to say "core roles" at the first mention, and nothing else
   of what they say. Search the three documents for "four" again afterwards, in case the tree changed (R14)
 
 ## Verification
@@ -155,4 +155,4 @@ The other documents:
 - [x] The tests, before the document. The tests of `package.json` and of `ROLES.md` fail there, and every other passes
 - [x] `ROLES.md` with its line in `package.json`. The suite passes from here on
 - [x] `README.md`, `standards.project.md` and the pointers of R13
-- [ ] The words of R14
+- [x] The words of R14

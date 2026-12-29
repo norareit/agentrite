@@ -64,7 +64,7 @@ In a project with no `agentrite.json`:
   `extensions` as `{}` and `wrapWidth` as `120`, a key that holds a whole number of 100 or more or `null`, as
   [agentrite config](#agentrite-config) says, and with `standards` and `roles` naming the kit's own files, as the
   default file does, `standards` as the list of the one path `node_modules/agentrite/standards.md`. `roles` holds the
-  four roles and, after them, the review-merger and the spec-reviewer, with the paths of the kit's
+  four core roles and, after them, the review-merger and the spec-reviewer, with the paths of the kit's
   `roles/review-merger.md` and `roles/spec-reviewer.md`. No command requires either there, and a project may take either
   out
 * Before it writes anything, it checks that each path of `standards`, `orchestrator` and `roles` names a file, the paths
@@ -234,7 +234,7 @@ admits no local model server until the project sets it to `true`,
 kit breaks the entries it writes in `record.md` at, as [agentrite log](#agentrite-log) says. `wrapWidth` holds a whole
 number of 100 or more, or `null`, with which each entry is one line. A file that holds anything else there, or lacks the
 key, is refused by every command that reads the whole file, which names the file and the key and says what it must hold.
-`init` writes `120` too. Its `roles` holds the four roles, the review-merger and the
+`init` writes `120` too. Its `roles` holds the four core roles, the review-merger and the
 spec-reviewer, the last with the path `node_modules/agentrite/roles/spec-reviewer.md`, and no command requires the last
 two.
 
@@ -346,7 +346,7 @@ npx agentrite roles [--json]
 ```
 
 Lists the roles of the project, from its root, each with the description that the role file `roles` in
-`agentrite.json` gives holds, which is the description its wrappers hold. The four roles come first, in the order
+`agentrite.json` gives holds, which is the description its wrappers hold. The four core roles come first, in the order
 `specifier`, `planner`, `implementer`, `reviewer`, and the roles of the project's own follow, in the order of `roles`.
 The JSON document is an object with one key, `roles`, an array that holds each role as an object with its `name`, its
 `description`, which is on one line, not wrapped, and its `path`: the path of its file as `roles` gives it, from the
