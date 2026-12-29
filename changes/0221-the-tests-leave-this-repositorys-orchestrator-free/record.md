@@ -85,5 +85,18 @@ timestamp: 2026-12-29T22:12:55Z
   of the source reviews `review-2026-12-29T222756Z-google-gemini-4-neon.md`,
   `review-2026-12-29T222825Z-openai-gpt-6.2-sol.md` and `review-2026-12-29T222836Z-openai-gpt-6.3-astra.md`. Left out
   none
+- 2026-12-29T22:39:12Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, accepted `S2` and `S3` of the
+  merged review of `b4ba6459`, as accepted by the definition of the orchestrator, and fixed them in `189de1e7` and, for
+  two fixtures of `tests/security-audit-scripts.test.mjs` that also failed on a definition under `.reviews/`, in
+  `0d58390c`. Added both to `plan.md`
+- 2026-12-29T22:39:12Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, regression run of `S2` and `S3`:
+  at `c26da5c7`, without the fix, `tests/repository-own-files.test.mjs` failed in the refresh test with the definition
+  named as `node_modules/agentrite/orchestrator.json`, `node_modules/local/definition.json` and `.reviews/local.json`.
+  At `189de1e7` `npm test` passed with the first two, and with the third failed in 2 tests of
+  `tests/security-audit-scripts.test.mjs`. At `0d58390c` `npm test` passed with all three, with an untracked
+  `local/deeper/definition.json` and with `./orchestrator.project.json`. An absolute path the installed release refuses
+  itself
+- 2026-12-29T22:39:12Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, on `0d58390c` `npm test` reports
+  3687 passed, 0 failed and 41 skipped. No review has seen `189de1e7` or `0d58390c`. The status is `in-progress`
 
 ## Amendments
