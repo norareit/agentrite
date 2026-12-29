@@ -269,7 +269,8 @@ first one in the order of `extensions`, what is wrong and what must be there, wr
 `delegations` in `extensions` that does not hold is such a fault of its extension: one for an action that the
 extension's manifest does not ask for, where the line says that the manifest must hold `delegations.<action>` or the
 grant be taken out of `extensions`, and one for a role for which `roles` gives another file than the manifest names,
-where it says what `roles.<role>` must be, or to take the grant out.
+where it says what `roles.<role>` must be, or to take the grant out. Where no path of `roles` names the file of the
+manifest, it says to take the grant out.
 
 It refreshes the wrappers of every role `roles` names, the roles of the project's own included, for the harnesses that
 `harnesses` names, a pinned model that survives included. Each role's wrappers are written from the role file that
@@ -460,7 +461,8 @@ the branch checked out is a variant's, and the text:
 The entry is broken at the `wrapWidth` of `agentrite.json`, into lines no longer than it, each line after the first
 indented by two spaces:
 
-* A line is broken at a space or a run of spaces, which the break replaces
+* A line is broken at a space or a run of spaces, which the break replaces. Inside the brackets of the author it is
+  broken only at a single space with no white space after it, so that the author is read as it was given
 * No break is made inside an inline code span, the destination or title of a link, an autolink or an HTML tag, nor where
   the next line would open as a block of Markdown does, or would make the lines before it a heading or the header of a
   table

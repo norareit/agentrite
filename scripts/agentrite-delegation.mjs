@@ -115,9 +115,7 @@ export function grantedExtension(extensions, action, role, defaultBranch) {
  */
 export function lastEntryRefusal(entries, { role, author }, run) {
   const last = entries.at(-1);
-  // Where the wrapping of an entry breaks a run of spaces inside the brackets, the record holds one space of it.
-  const spaced = (/** @type {string} */ name) => name.replace(/ +/g, ' ');
-  if (last !== undefined && last.role === role && spaced(last.author) === spaced(author)) return undefined;
+  if (last !== undefined && last.role === role && last.author === author) return undefined;
   const of = run === undefined ? '' : ` for the run of ${run}`;
   return (
     `the last entry of ## Log${of} is not one of the role ${role} by ${author}, and the role logs its decision on ` +

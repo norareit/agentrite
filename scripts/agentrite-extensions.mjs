@@ -294,17 +294,23 @@ function faultOf(extension, extensions, kitCommands) {
 }
 
 /**
- * The path by which `roles` names a file of the package `name`. It holds no `..`, which the role loader would take
- * away without following the link before it.
+ * A path by which `roles` names the file that the manifest of the package `name` leads to, or `undefined` when there is
+ * none. The path as the manifest writes it is taken first, and then the file's place in the package with every link
+ * followed. Each is one only where the role loader, which takes `..` away without following the link before it, gets
+ * to the same file and stays in the project.
  *
  * @param {string} root
  * @param {string} name
- * @param {string} file a file of the package, as the manifest leads to it
- * @returns {string}
+ * @param {string} written the path of the manifest
+ * @param {string} file the same path, as it is followed
+ * @returns {string | undefined}
  */
-function rolesPath(root, name, file) {
-  const within = relative(realpathSync.native(resolve(root, 'node_modules', name)), realpathSync.native(file));
-  return posix.join('node_modules', name, ...within.split(sep));
+function rolesPath(root, name, written, file) {
+  const packaged = realpathSync.native(resolve(root, 'node_modules', name));
+  const within = relative(packaged, realpathSync.native(file)).split(sep).join('/');
+  return [written, within]
+    .map((path) => posix.join('node_modules', name, path))
+    .find((path) => !path.startsWith('../') && isSameFile(resolve(root, path), file));
 }
 
 /**
@@ -330,10 +336,14 @@ function grantFault(root, { name, delegations }, { extensions, roles }) {
     const file = /** @type {Record<string, string>} */ (roles)[role];
     const shipped = asWritten(resolve(root, 'node_modules', name), delegations[action]);
     if (isSameFile(resolve(root, file), shipped)) continue;
+    const given = `${granted}, for which roles gives the file ${JSON.stringify(file)}`;
+    const named = rolesPath(root, name, delegations[action], shipped);
+    if (named === undefined) {
+      return `${given}, and no path of roles names the file of the manifest. The grant must be taken out of extensions`;
+    }
     return (
-      `${granted}, for which roles gives the file ${JSON.stringify(file)}. roles.${role} must be ` +
-      `${JSON.stringify(rolesPath(root, name, shipped))}, the file the manifest names, or the grant must be taken out ` +
-      'of extensions'
+      `${given}. roles.${role} must be ${JSON.stringify(named)}, the file the manifest names, or the grant must be ` +
+      'taken out of extensions'
     );
   }
   return undefined;

@@ -96,5 +96,10 @@ timestamp: 2026-12-29T11:26:54Z
   orchestrator, not by a decision of the human, the findings `S1`, `S2`, `S7` and `C4` of the merged review of
   `bcc088ee`, and added their tasks and tests to `plan.md`. The test of the last round that expected the wrapping to
   lose a space of the author is replaced
+- 2026-12-29T13:00:28Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, regression run of `S1`, `S2` and
+  `S7`: at `e0390736`, without the fix, `tests/agentrite-extensions.test.mjs` failed in 2 tests,
+  `tests/spec-review-stats.test.mjs` in 1 and `tests/agentrite-delegation.test.mjs` in 2
+- 2026-12-29T13:00:28Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, regression run of `C4`: none,
+  since it is on the length of two lines of code and not on what they do
 
 ## Amendments

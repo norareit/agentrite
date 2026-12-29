@@ -318,11 +318,29 @@ export function unitLine({ directory, status, reviews, firstWords, approvalWords
 }
 
 /**
+ * @param {string} revision a commit, or a commit and `^`
  * @param {string} directory
- * @param {{ timestamp: string, author: string, firstLine: string }} entry
+ * @param {string} document a file of the unit's directory
+ * @returns {string | null} its text at the revision, or `null` when git cannot show it
+ */
+function textAt(revision, directory, document) {
+  try {
+    return execFileSync('git', ['show', `${revision}:changes/${directory}/${document}`], {
+      encoding: 'utf-8',
+      maxBuffer: 1 << 26,
+      stdio: ['ignore', 'pipe', 'ignore'],
+    });
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * @param {string} directory
+ * @param {import('./scripts/agentrite-log-forms.mjs').LogEntry} entry
  * @returns {string | null} the commit that added the entry to the unit's record, or `null` when git finds none
  */
-function commitAdding(directory, { timestamp, author, firstLine }) {
+function commitAdding(directory, { timestamp, author, firstLine, text }) {
   const opening = `- ${timestamp} [${author}]`;
   // An entry wrapped inside its opening stands in the record by its first line alone.
   const needle = firstLine.startsWith(opening) ? opening : firstLine.trimEnd();
@@ -331,7 +349,13 @@ function commitAdding(directory, { timestamp, author, firstLine }) {
     ['log', '--reverse', '--format=%H', `-S${needle}`, '--', `changes/${directory}/record.md`],
     { encoding: 'utf-8', maxBuffer: 1 << 26, stdio: ['ignore', 'pipe', 'ignore'] },
   );
-  return output.split('\n').find((line) => line !== '') ?? null;
+  // Entries of one second and one author share the needle, so the record of the commit has to hold the entry itself.
+  const holds = (/** @type {string} */ commit) =>
+    logEntries(textAt(commit, directory, 'record.md') ?? '').some(
+      (entry) => entry.timestamp === timestamp && entry.author === author && entry.text === text,
+    );
+  const commits = output.split('\n').filter((line) => line !== '');
+  return commits.find(holds) ?? null;
 }
 
 /**
@@ -340,16 +364,8 @@ function commitAdding(directory, { timestamp, author, firstLine }) {
  * @returns {number | null} the words of the unit's `spec.md` at the revision, or `null` when git cannot show it
  */
 function wordsAt(revision, directory) {
-  try {
-    const text = execFileSync('git', ['show', `${revision}:changes/${directory}/spec.md`], {
-      encoding: 'utf-8',
-      maxBuffer: 1 << 26,
-      stdio: ['ignore', 'pipe', 'ignore'],
-    });
-    return wordCount(text);
-  } catch {
-    return null;
-  }
+  const text = textAt(revision, directory, 'spec.md');
+  return text === null ? null : wordCount(text);
 }
 
 /**

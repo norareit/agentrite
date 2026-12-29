@@ -51,6 +51,9 @@ const BLOCK_START = [
   /^</,
 ];
 
+/** The timestamp of an entry and who made it, in its brackets, as the content of the item opens. */
+const UP_TO_AUTHOR = /^\S+ \[[^\]]*\]/;
+
 /** The marker of an entry and the indent of each line after the first, both as long. */
 const ENTRY_MARKER = '- ';
 
@@ -69,7 +72,8 @@ const BLOCK_OPENERS = [
  * The lines of an entry, a list item that opens with `- `. With a width, the entry is broken at spaces so that no line
  * is longer than it, but where no break that shortens a line is allowed. With null, it is one line. A break replaces a
  * run of spaces, and is made at none that is forbidden, by `isForbiddenBreak`. Of the others it takes one that only a
- * single space is, outside what is not closed and not before what may start a block, before one of the rest.
+ * single space is, outside what is not closed and not before what may start a block, before one of the rest. Inside
+ * the brackets of the author it breaks only where reading the lines gives the author back.
  *
  * @param {string} entry
  * @param {number | null} width
@@ -80,7 +84,7 @@ export function wrappedEntry(entry, width) {
   const body = entry.trimEnd();
   const content = body.slice(ENTRY_MARKER.length);
   const room = width - ENTRY_MARKER.length;
-  const forbidden = forbiddenSpaces(content);
+  const forbidden = new Set([...forbiddenSpaces(content), ...lossyAuthorSpaces(content)]);
   const lines = [];
   let start = 0;
   while (content.length - start > room) {
@@ -91,6 +95,20 @@ export function wrappedEntry(entry, width) {
   }
   lines.push(content.slice(start) + entry.slice(body.length));
   return lines.map((line, index) => (index === 0 ? ENTRY_MARKER : ENTRY_INDENT) + line);
+}
+
+/**
+ * The starts of the runs of spaces in the author at which a break would change the author that is read: a line read
+ * after another is joined by one space, with the white space it starts with taken off.
+ *
+ * @param {string} content
+ * @returns {number[]}
+ */
+function lossyAuthorSpaces(content) {
+  const author = UP_TO_AUTHOR.exec(content)?.[0] ?? '';
+  return [...author.matchAll(/ +/g)]
+    .filter((run) => run[0].length > 1 || /^\s/.test(content.slice(run.index + 1)))
+    .map((run) => run.index);
 }
 
 /**

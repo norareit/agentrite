@@ -60,8 +60,8 @@ roles it binds, and which test guards it.
   an entry after a blank line that the branch adds
 * **Stated at**: `process.md` "Changes", and `scripts/agentrite-log-forms.mjs` 17 to 19 and 42,
   `scripts/agentrite-log.mjs` 99, `scripts/agentrite-approve.mjs` 55 to 57, `scripts/agentrite-cancel.mjs` 72 to 75,
-  `scripts/agentrite-complete.mjs` 373 to 390, `scripts/agentrite-delegation.mjs` 135 and 147,
-  `scripts/agentrite-log-forms.mjs` 27 and 125, `spec-review-stats.mjs` 179 to 186 and 383, and
+  `scripts/agentrite-complete.mjs` 373 to 390, `scripts/agentrite-delegation.mjs` 133 and 145,
+  `scripts/agentrite-log-forms.mjs` 27 and 125, `spec-review-stats.mjs` 179 to 186 and 399, and
   `scripts/check-changes.mjs` 95 and 144 in the code
 * **Breaks**: an entry that `logEntries` cannot read is missing to `complete`, which then finds no review, no proposed
   decline of either kind and no decision. An entry after a blank line fails the change check. With another sentence in
@@ -261,7 +261,7 @@ roles it binds, and which test guards it.
   `extra-roles/blocking-judge.md` "Your file" for the writers, and `roles/implementer.md` "Review findings",
   `roles/reviewer.md` "Re-reviewing a unit", `roles/review-merger.md` "Review-merger" and `AGENTS.md` "Security
   findings" for
-  the readers, and `spec-review-stats.mjs` 369 to 375 for `reviewOf`, `container/unit-clone.sh` 192 for
+  the readers, and `spec-review-stats.mjs` 385 to 391 for `reviewOf`, `container/unit-clone.sh` 192 for
   `own_directory_of_branch` and `scripts/agentrite-orchestrate.mjs` 757 for `ownDirectoryName` and
   `finish-security-audit.sh` 49 to 60 in the code
 * **Breaks**: a file named otherwise is not found, and one of another variant is taken for the run's. A judge's file
@@ -714,7 +714,7 @@ Removed
 * **Written by, relied on by**: the grant is written by the human of a project, and the command lines by the command or
   the role of an extension. Relied on by `approve`, `complete`, `refresh` and the command of an extension
 * **Stated at**: `EXTENSIONS.md` "Taking a delegation"; `scripts/agentrite-settings.mjs` 355,
-  `scripts/agentrite-extensions.mjs` 320, `scripts/agentrite-delegation.mjs` 26 and 94 and `scripts/agentrite.mjs` 1563
+  `scripts/agentrite-extensions.mjs` 326, `scripts/agentrite-delegation.mjs` 26 and 94 and `scripts/agentrite.mjs` 1563
   and 1597 in the code
 * **Breaks**: a grant or a command line of another form is refused, and an extension that relies on it cannot approve a
   unit or set one `implemented`
