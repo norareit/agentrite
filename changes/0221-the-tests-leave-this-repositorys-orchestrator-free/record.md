@@ -53,5 +53,18 @@ timestamp: 2026-12-29T22:12:55Z
   of the source reviews `review-2026-12-29T221845Z-openai-gpt-6.3-astra.md`,
   `review-2026-12-29T222001Z-openai-gpt-6.2-sol.md` and `review-2026-12-29T221950Z-google-gemini-4-neon.md`. Left out
   none
+- 2026-12-29T22:24:13Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, accepted `S1` and `S2` of the
+  merged review of `26a50ee1`, as accepted by the definition of the orchestrator, and fixed both in `4db796b5`, adding
+  two tasks to `plan.md` for them
+- 2026-12-29T22:24:13Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, regression run of `S1`: none,
+  since the fault is in a test of the suite itself and no other test runs it. In a clone, with the role of a step set to
+  the refusal of the unit, alone and after a newline, `tests/repository-own-files.test.mjs` passed in all 9 tests at
+  `26a50ee1`, and at `4db796b5` failed in the test of R3 both times
+- 2026-12-29T22:24:13Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, regression run of `S2`: at
+  `26a50ee1`, without the fix, with `agentrite.json` naming a definition that git does not track,
+  `tests/repository-own-files.test.mjs` failed in the refresh test. At `4db796b5` `npm test` passed there, and also with
+  the tracked definition named as `./orchestrator.project.json`
+- 2026-12-29T22:24:13Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, on `4db796b5` `npm test` reports
+  3687 passed, 0 failed and 41 skipped. The status is `in-progress`
 
 ## Amendments
