@@ -36,20 +36,23 @@ function installedRelease() {
 }
 
 // A directory with the files git tracks here and the definition agentrite.json names, which git may not track yet, and
-// the release linked where the project installs it.
+// the release linked where the project installs it. `files` are those of them outside node_modules.
 function copyOfRepository(testContext, release) {
   const copy = temporaryDirectory(testContext, 'repository-own-files-');
   const { orchestrator } = JSON.parse(readFileSync(join(root, 'agentrite.json'), 'utf-8'));
   // Normalised, so that a tracked definition named as ./<file> is not listed twice.
-  const files = [...new Set([...trackedFiles(root), posix.normalize(orchestrator)])];
-  for (const path of files) {
+  const definition = posix.normalize(orchestrator);
+  // The link supplies a definition of the release, and a copy to its path would stand where the link goes.
+  const supplied = definition.startsWith('node_modules/agentrite/');
+  const copied = [...new Set([...trackedFiles(root), ...(supplied ? [] : [definition])])];
+  for (const path of copied) {
     mkdirSync(dirname(join(copy, path)), { recursive: true });
     copyFileSync(join(root, path), join(copy, path));
     chmodSync(join(copy, path), statSync(join(root, path)).mode & 0o777);
   }
-  mkdirSync(join(copy, 'node_modules'));
+  mkdirSync(join(copy, 'node_modules'), { recursive: true });
   symlinkSync(release, join(copy, 'node_modules', 'agentrite'), 'dir');
-  return { copy, files };
+  return { copy, files: copied.filter((path) => !path.startsWith('node_modules/')) };
 }
 
 // Every path under `base`, node_modules apart.
@@ -150,7 +153,7 @@ test(
     // The root's .gitignore keeps this file of the kit out of git, so the copy of the tracked files lacks it.
     const reviewsIgnore = '.reviews/.gitignore';
     const reviewsIgnoreContent = '*\n!.gitignore\n';
-    mkdirSync(join(copy, '.reviews'));
+    mkdirSync(join(copy, '.reviews'), { recursive: true });
     writeFileSync(join(copy, reviewsIgnore), reviewsIgnoreContent);
     const files = tracked.filter((path) => path !== reviewsIgnore);
     const longAgo = new Date('2020-01-01T00:00:00Z');

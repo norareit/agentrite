@@ -56,6 +56,9 @@ since it holds the path. So no other test needs a change for R1.
   compare the whole of standard error with the refusal of the unit, in place of the match above (R3, finding `S1`)
 - [x] In the same file, have `copyOfRepository` copy the definition that `agentrite.json` names along with the tracked
   files, so that the refresh test passes on a definition that git does not track yet (R1, finding `S2`)
+- [ ] In the same file, have `copyOfRepository` and the refresh test work wherever the named definition is: nothing is
+  copied to the path the release link supplies, a definition under `node_modules/` is not listed among the files, and a
+  directory the copy already made is reused (R1, findings `S2` and `S3`)
 
 ## Verification
 
