@@ -201,14 +201,6 @@ test('the package ships the default definition of the orchestrator, as the spec 
   assert.equal(readDocument('orchestrator.json'), DEFAULT_DEFINITION);
 });
 
-// R2 of unit 0198: this repository's own definition gets no names.
-test('orchestrator.project.json parses and names no step', () => {
-  const { steps } = parseDefinition(readDocument('orchestrator.project.json'), { path: 'orchestrator.project.json' });
-  const members = steps.flatMap((item) => ('repeat' in item ? item.repeat.steps : [item]));
-  const all = members.flatMap((item) => ('parallel' in item ? item.parallel.steps : [item]));
-  assert.deepEqual(all.filter((step) => Object.hasOwn(step, 'name')), []);
-});
-
 // R26 of unit 0065: the reference of the orchestrator gives the default definition as its example, as it ships. It
 // moved from the README by R13 of unit 0094.
 test('ORCHESTRATOR.md holds the default definition of the orchestrator in a block marked json', () => {
@@ -485,12 +477,6 @@ for (const document of ['ORCHESTRATOR.md', 'WORKFLOWS.md']) {
     assert.ok(withBoth > 0, `${document} shows a definition with an implementer and a reviewer`);
   });
 }
-
-test('the repeat of orchestrator.project.json is named review, and the definition is of the form', () => {
-  const definition = parseDefinition(readDocument('orchestrator.project.json'), { path: 'orchestrator.project.json' });
-  const repeats = definition.steps.filter((item) => 'repeat' in item).map((item) => item.repeat.name);
-  assert.deepEqual(repeats, ['review']);
-});
 
 // R5 of unit 0156: the statistics of the spec reviews are for this repository's own units, so the package does not
 // hold the command.

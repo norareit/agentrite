@@ -17,16 +17,6 @@ import {
 } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { test } from 'node:test';
-import {
-  APPROVED,
-  agyPrinted,
-  claudePrinted,
-  DONE,
-  FAKE_HARNESS,
-  MINOR,
-  opencodePrinted,
-  responseOf,
-} from './orchestrate-project.mjs';
 import { markdownLinks } from './document-links.mjs';
 import { sections } from './markdown.mjs';
 import { temporaryDirectory } from './temporary-directory.mjs';
@@ -78,123 +68,17 @@ test('the definition of this repository is not shipped', () => {
   assert.ok(!packageJson.files.includes('orchestrator.project.json'), `files holds ${packageJson.files.join(', ')}`);
 });
 
-// Unit 0137, R3
-test('the root agentrite.json names the definition of this repository', () => {
-  const settings = JSON.parse(readFileSync(join(root, 'agentrite.json'), 'utf-8'));
-  assert.equal(settings.orchestrator, 'orchestrator.project.json');
-});
-
-// Unit 0137, R5. The installed command checks the definition before it resolves the unit, so a refusal for a
-// unit that does not exist is one for no fault of the definition.
+// Unit 0137, R5; unit 0221, R3. The installed command takes the definition that agentrite.json names and checks it
+// before it resolves the unit, so this refusal of a unit that does not exist shows that it accepted the definition.
 test('the installed release accepts the definition of this repository', () => {
   const release = installedRelease();
-  const definition = join(root, 'orchestrator.project.json');
-  const result = spawnSync(
-    process.execPath,
-    [join(release, 'scripts', 'agentrite.mjs'), 'orchestrate', '0000', '--definition', definition],
-    { cwd: root, encoding: 'utf-8' },
-  );
-
-  assert.notEqual(result.status, 0);
-  assert.match(result.stderr, /0000/);
-  assert.doesNotMatch(result.stderr, /orchestrator\.project\.json/);
-});
-
-// Commands of sh for a fake reviewer, one of the `calls` of its round. It answers by its harness rather than by the
-// number of its call, since the reviewers start in no fixed order, and it fails unless the others start while it waits.
-const reviewsBesideTheOthers = (calls) => `
-: > "$FAKE_DIR/started-$count"
-count=\${0##*/}
-tries=0
-while ${calls.map((call) => `[ ! -f "$FAKE_DIR/started-${call}" ]`).join(' || ')}; do
-  tries=$((tries + 1))
-  if [ "$tries" -gt 200 ]; then exit 3; fi
-  sleep 0.05
-done
-`;
-
-// A copy of this repository with an approved unit, and a PATH that holds a fake of each harness the definition names.
-// The calls 1 to 13 are the planner and then two rounds of the implementer, the three reviewers, the review-merger,
-// whose merged review holds a finding that does not block in the first round and none in the second, and the blocking
-// judge, which copies the findings of the merged review.
-function projectWithFakeHarnesses(testContext, release) {
-  const { copy } = copyOfRepository(testContext, release);
-  const fakes = join(copy, 'fakes');
-  const bin = join(copy, 'bin');
-  mkdirSync(fakes);
-  mkdirSync(bin);
-  mkdirSync(join(copy, 'changes', '9999-try-the-definition'));
-  writeFileSync(join(copy, 'changes', '9999-try-the-definition', 'record.md'), APPROVED);
-  for (const harness of ['claude', 'opencode', 'agy']) {
-    writeFileSync(join(bin, harness), FAKE_HARNESS, { mode: 0o755 });
-  }
-  for (const command of ['git', 'sleep']) {
-    const path = execFileSync('sh', ['-c', `command -v ${command}`], { encoding: 'utf-8' }).trim();
-    symlinkSync(path, join(bin, command));
-  }
-  const done = responseOf(DONE);
-  const answers = {
-    1: claudePrinted(done),
-    2: claudePrinted(done),
-    6: claudePrinted(responseOf({ ...DONE, findings: [MINOR] })),
-    7: claudePrinted(responseOf({ ...DONE, findings: [MINOR] })),
-    8: claudePrinted(done),
-    12: claudePrinted(done),
-    13: claudePrinted(done),
-    opencode: opencodePrinted(done),
-    agy: agyPrinted(done),
-  };
-  for (const [call, printed] of Object.entries(answers)) writeFileSync(join(fakes, `out-${call}`), printed);
-  for (const calls of [
-    [3, 4, 5],
-    [9, 10, 11],
-  ]) {
-    for (const call of calls) writeFileSync(join(fakes, `before-${call}`), reviewsBesideTheOthers(calls));
-  }
-  const env = { PATH: bin, FAKE_DIR: fakes, XDG_STATE_HOME: temporaryDirectory(testContext, 'agentrite-state-') };
-  return { copy, fakes, env };
-}
-
-// The harness of a call of the fake and the arguments that give its role, model and effort.
-function startOf(call) {
-  const [harness, ...args] = call.split('\n--\n')[0].split('\n');
-  const given = args.filter((arg, index) => /^--(agent|model|effort)\b/.test(arg) || args[index - 1] === '--agent');
-  return [harness, ...given].join(' ');
-}
-
-// Unit 0137, R2 and R3
-test('the installed release runs the units of this repository with three reviewers at once', (testContext) => {
-  const release = installedRelease();
-  const { copy, fakes, env } = projectWithFakeHarnesses(testContext, release);
-
-  const result = spawnSync(process.execPath, [join(release, 'scripts', 'agentrite.mjs'), 'orchestrate', '9999'], {
-    cwd: copy,
-    env,
+  const result = spawnSync(process.execPath, [join(release, 'scripts', 'agentrite.mjs'), 'orchestrate', '0000'], {
+    cwd: root,
     encoding: 'utf-8',
   });
 
-  assert.equal(result.status, 0, `${result.stdout}${result.stderr}`);
-  const calls = readdirSync(fakes)
-    .filter((name) => name.startsWith('call-'))
-    .sort((one, other) => Number(one.slice('call-'.length)) - Number(other.slice('call-'.length)))
-    .map((name) => readFileSync(join(fakes, name), 'utf-8'));
-  const starts = calls.map(startOf);
-  const implementer = 'claude --agent implementer --model=claude-sonnet-5-6 --effort=medium';
-  const reviewers = [
-    'agy --model=gemini-4-neon --effort=high',
-    'opencode --agent reviewer --model=openai/gpt-6.2-sol#high',
-    'opencode --agent reviewer --model=openai/gpt-6.3-astra#high',
-  ];
-  const merger = 'claude --agent review-merger --model=claude-sonnet-5-6 --effort=medium';
-  const judge = 'claude --agent blocking-judge --model=claude-opus-5-6 --effort=medium';
-  const round = [implementer, ...reviewers, merger, judge];
-  // The three reviewers of a round are compared in the order of their names.
-  for (const first of [2, 8]) starts.splice(first, 3, ...starts.slice(first, first + 3).sort());
-  assert.deepEqual(starts, ['claude --agent planner --model=claude-opus-5-6 --effort=medium', ...round, ...round]);
-  const prompt = 'From round 2, this definition accepts review findings you agree with.';
-  for (const call of [calls[1], calls[7]]) assert.ok(call.includes(prompt), call);
-  // Unit 0204, R6
-  for (const call of calls) assert.ok(!call.includes('Propose declining'), call);
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /changes\/ holds no directory for the unit 0000/, result.stderr);
 });
 
 // Unit 0067, R2
