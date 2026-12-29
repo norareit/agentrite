@@ -38,7 +38,8 @@ Tests, before the code:
 - [x] In `tests/package-install.test.mjs`, pack the kit and the pointer `agrt`, install each into a new project with
   `npm install --offline` and run it with `npx --offline`: with the kit, `agrt` and `agentrite` give the same status,
   stdout and stderr for `roles --json`, which succeeds, and for no argument and an unknown command, which are refused.
-  Without the kit, the pointer answers `agrt units --open` (R1, R2, R4, R9)
+  Without the kit, the pointer answers `agrt units --open` (R1, R2, R4, R9). The npm of these tests has user settings
+  of its own that ask for JSON and starts no update check, which a test asserts, so that none reaches the registry
 - [x] In `tests/pointers.test.mjs`, make what holds for both pointers one set of tests that goes over a list of the two:
       the name, the one command of that name with the file `pointer.mjs`, `files` as `['pointer.mjs']`, no
       `dependencies`, `scripts` or `private`, exit status 1 with an empty stdout, `npm install --save-dev agentrite` and

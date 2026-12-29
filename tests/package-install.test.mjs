@@ -44,8 +44,14 @@ function installedProject(testContext, source) {
   const tarballs = readdirSync(packed);
   assert.equal(tarballs.length, 1, `npm pack left ${tarballs.length} files in ${packed}: ${tarballs.join(', ')}`);
   npm(root, 'install', '--offline', '--ignore-scripts', join(packed, tarballs[0]));
+  // Asked for JSON, npx would add its report of a command that failed to what the command printed.
+  const npxEnv = { ...env, npm_config_json: 'false' };
   return (...args) => {
-    const { status, stdout, stderr } = spawnSync('npx', ['--offline', ...args], { cwd: root, env, encoding: 'utf-8' });
+    const { status, stdout, stderr } = spawnSync('npx', ['--offline', ...args], {
+      cwd: root,
+      env: npxEnv,
+      encoding: 'utf-8',
+    });
     return { status, stdout, stderr };
   };
 }
