@@ -806,6 +806,31 @@ test('the command runs through a node_modules bin symlink the way npx does', (te
   assert.equal(read('CLAUDE.md'), fillTemplate(templates['CLAUDE.md'], { standards: STANDARDS }));
 });
 
+test('npx agrt does, prints and exits with what npx agentrite does', (testContext) => {
+  const { base } = project(testContext);
+  const { bin } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf-8'));
+  assert.ok(Object.hasOwn(bin, 'agrt'), 'package.json has no command agrt');
+  mkdirSync(join(base, 'node_modules', '.bin'), { recursive: true });
+  for (const [name, file] of Object.entries(bin)) {
+    symlinkSync(join(import.meta.dirname, '..', file), join(base, 'node_modules', '.bin', name));
+  }
+  const runLink = (name, ...args) => {
+    const { status, stdout, stderr } = spawnSync(process.execPath, [join(base, 'node_modules', '.bin', name), ...args], {
+      cwd: base,
+      encoding: 'utf-8',
+      env: withoutGitEnvironmentConfiguration(process.env),
+    });
+    return { status, stdout, stderr };
+  };
+
+  const listed = runLink('agentrite', 'roles', '--json');
+  assert.equal(listed.status, 0, listed.stderr);
+  assert.deepEqual(runLink('agrt', 'roles', '--json'), listed);
+  const refused = runLink('agentrite', 'no-such-command');
+  assert.notEqual(refused.status, 0);
+  assert.deepEqual(runLink('agrt', 'no-such-command'), refused);
+});
+
 // --no-sandbox
 
 const SANDBOX_FILES = ['sandbox.sh', 'sandbox/compose.project.yml', '.dockerignore'];

@@ -76,8 +76,12 @@ test('package.json says what the package is, where it lives and under which lice
   assert.deepEqual(packageJson.bugs, { url: 'https://github.com/norareit/agentrite/issues' });
 });
 
-test('package.json keeps the one command and the files the package holds', () => {
-  assert.deepEqual(packageJson.bin, { agentrite: 'scripts/agentrite.mjs' });
+test('package.json keeps the commands agentrite and agrt and the files the package holds', () => {
+  assert.deepEqual(packageJson.bin, { agentrite: 'scripts/agentrite.mjs', agrt: 'scripts/agentrite.mjs' });
+  // Where the kit is not installed, npx takes the first of the names one file has.
+  assert.equal(Object.keys(packageJson.bin)[0], 'agentrite');
+  const lock = JSON.parse(readFileSync(new URL('../package-lock.json', import.meta.url), 'utf-8'));
+  assert.deepEqual(lock.packages[''].bin, packageJson.bin);
   assert.deepEqual(packageJson.files, [
     'process.md',
     'standards.md',
