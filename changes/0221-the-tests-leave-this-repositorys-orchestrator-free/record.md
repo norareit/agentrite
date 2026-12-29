@@ -110,5 +110,11 @@ timestamp: 2026-12-29T22:12:55Z
   delta review from `b4ba6459`. No findings. The findings are in
   `.reviews/0221-the-tests-leave-this-repositorys-orchestrator-free/review-2026-12-29T224322Z-openai-gpt-6.2-sol.md`.
   Ran focused tests rather than the full suite for the alternate paths other than `.reviews/local.json`.
+- 2026-12-29T22:43:40Z [Claude Code, anthropic/claude-sonnet-5-6] as the review-merger, merged the reviews of the unit
+  at `ca562d8c` into one. Returned `P1`, and `S2` and `S3` are corrected. Blocking findings: none. The merged review is
+  `.reviews/0221-the-tests-leave-this-repositorys-orchestrator-free/merged-2026-12-29T224340Z-anthropic-claude-sonnet-5-6.md`,
+  of the source reviews `review-2026-12-29T224214Z-google-gemini-4-neon.md`,
+  `review-2026-12-29T224221Z-openai-gpt-6.3-astra.md` and `review-2026-12-29T224322Z-openai-gpt-6.2-sol.md`. Left out
+  none
 
 ## Amendments
