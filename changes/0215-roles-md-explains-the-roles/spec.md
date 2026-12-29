@@ -87,6 +87,12 @@ package is also the source of a page on them there.
     - a role's section lacks one of the five headings of R4, or holds them in another order
     - a link of `ROLES.md` to another document of the repository, or of one of those to `ROLES.md`, names a file or a
       heading that does not exist
+- R13: "Replacing a role or the standards" and "Adding a role" of `SETUP.md`, and "Set up" of the base flow of
+  `WORKFLOWS.md`, each hold a line that points to `ROLES.md` for what the shipped roles do (was BTR1)
+- R14: `SETUP.md`, `COMMANDS.md` and `WORKFLOWS.md` call the specifier, the planner, the implementer and the reviewer
+  together the core roles: every paragraph, list item or table cell of them that speaks of the four roles, the kit's
+  four or the four, meaning these roles, says "core roles" at its first mention of them. Nothing else of what those
+  places say changes (was BTR4)
 
 ## Decisions
 
@@ -150,24 +156,21 @@ package is also the source of a page on them there.
 - Any change to a role file, to `process.md`, to `standards.md`, to a template or to code other than tests. The unit
   describes the roles and changes none
 - `CHANGELOG.md`, which is written when a release is made
-- Rewriting what `SETUP.md`, `WORKFLOWS.md`, `ORCHESTRATOR.md` and `CONTRACTS.md` say of the roles. They stay as
-  they are, and `ROLES.md` links to them
+- Rewriting what `SETUP.md`, `WORKFLOWS.md`, `COMMANDS.md`, `ORCHESTRATOR.md` and `CONTRACTS.md` say of the roles.
+  But for the pointers of R13 and the words of R14 they stay as they are, and `ROLES.md` links to them
+- The words "core roles" in the role files and in `templates/project/AGENTS.md`, which speak of the four too. They
+  are instruction files, their meaning is clear as they are, and rewording them is checked by the rules on the length
+  of the kit's instructions, which this unit does not take on
 - A check that what `ROLES.md` says of a role matches the role's file. A reviewer judges R5 by reading both, and R11
   keeps it true afterwards
 
 ## Beyond the request
 
-1. A line in "Replacing a role or the standards" and in "Adding a role" of `SETUP.md`, and in the set-up of the base
-   flow of `WORKFLOWS.md`, that points to `ROLES.md` for what the shipped roles do. It costs three lines in two
-   documents. Without it a reader of those sections finds `ROLES.md` through the README's map of the documents
+1. BTR1: taken, now R13
 2. A diagram of the six roles under `diagrams/`, shown in the overview of `ROLES.md`: the four stages with the
    spec-reviewer and the review-merger beside theirs. It costs a Mermaid source, its generated SVG and their upkeep
    with every change to when a role runs. Without it the overview has its table alone
 3. A sentence in the overview of `ROLES.md` on the `parallelizable` key of a role file's front matter: that only the
    reviewer may run several at once. It costs one sentence and its upkeep. Without it a reader learns it from the
    entry of `CONTRACTS.md` on a role file's front matter
-4. The words "core roles" also where `SETUP.md`, `COMMANDS.md` and `WORKFLOWS.md` speak of the four roles or the
-   kit's four, as in "Adding a role" of `SETUP.md`. It costs a reworded phrase in about a dozen places of three
-   documents. Without it those documents keep saying "the four roles", which stays true and reads as the same four.
-   The role files and `templates/project/AGENTS.md`, which say "the four" too, are instruction files and stay as
-   they are either way
+4. BTR4: taken, now R14
