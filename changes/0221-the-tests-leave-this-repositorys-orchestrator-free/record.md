@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: draft
+status: approved
 timestamp: 2026-12-29T15:45:05Z
 ---
 
@@ -23,5 +23,6 @@ timestamp: 2026-12-29T15:45:05Z
 - 2026-12-29T22:09:39Z [OpenCode, openai/gpt-6.3-astra] as the spec-reviewer, reviewed `spec.md` and `record.md` at
   `5165e67c` as a delta from `a0805cee`. No findings. The review is in
   `.reviews/0221-the-tests-leave-this-repositorys-orchestrator-free/spec-review-2026-12-29T220928Z-openai-gpt-6.3-astra.md`
+- 2026-12-29T22:09:59Z [human] approved the spec. The status is `approved`
 
 ## Amendments
