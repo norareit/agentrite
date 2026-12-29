@@ -15,5 +15,9 @@ timestamp: 2026-12-29T11:26:54Z
 - 2026-12-29T11:54:13Z [Claude Code, anthropic/claude-fable-5-2] as the specifier, took out of R9, on the human's
   decision, that `process.md` says cancelling and `complete --force` are never delegated, and recorded the reason as a
   decision: the commands refuse it and the existing rule covers the rest
+- 2026-12-29T11:56:57Z [Claude Code, anthropic/claude-fable-5-2] as the specifier, revised the spec on the human's
+  decisions: BTR2 is taken as R12, so that a delegated command reads the grant from the default branch, BTR1, BTR3 and
+  BTR4 are left out, and a project that points the delegated role at a file of its own loses the delegation, as the spec
+  had it. The spec is 2270 words or so, which the human has not yet read
 
 ## Amendments

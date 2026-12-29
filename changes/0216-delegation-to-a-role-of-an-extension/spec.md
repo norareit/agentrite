@@ -55,6 +55,11 @@ The commands:
     - an extension of the project is at fault, as `refresh` judges it. The message is that of `refresh`
     - the last entry of `## Log`, for `complete` the last of the run of the branch checked out, is not an entry of
       that role by that author. The message says that the role logs its decision on the unit before the command runs
+- R12: With the two options a command reads the grant, and the line of the granted role in `roles`, from
+  `agentrite.json` as the head of the default branch holds it, the branch that `defaultBranch` of the file in the
+  working tree names. A grant that only the working tree or the branch checked out holds, committed or not, grants
+  nothing, and the message of R6 then says that a delegation is granted on the default branch. The command refuses,
+  naming the branch, when the repository holds no such branch or its head holds no valid `agentrite.json` (was BTR2)
 - R7: The entry a delegated command writes names the author, the role and the extension, in the place of `[human]`,
   and keeps the closing sentence of the entry it replaces. On a variant's branch it names the variant as an agent's
   entry does. A task has `approved the record`:
@@ -127,7 +132,10 @@ The documents:
 - **The rule does not cover the documents of an epic.** `process.md` rules on the documents of a unit, and a file an
   extension keeps in a directory of its own, outside `changes/`, is no unit's document. Nothing of the kit refuses
   its commit on the default branch, so no exception is needed
-- **The grant is read from the working tree**, as every setting is. BTR2 would read it from the default branch
+- **The grant is read from the default branch**, on the human's decision, so that a unit whose own commits add a
+  grant cannot be set `implemented` under it before the human merged it. Every other setting is read from the working
+  tree as before. A branch that also changes `defaultBranch` gets past this, which is left as a limitation: it is the
+  agent that means to deceive, which the usage above does not cover
 - **No role file and no template changes.** The spec-reviewer's file says that it runs before the human approves.
   Nothing goes wrong at runtime with that wording under a delegation
 - **`process.md` does not say that cancelling and `complete --force` are never delegated.** The commands refuse it
@@ -151,10 +159,7 @@ The documents:
    the template, `process.md` and the entry of `CONTRACTS.md`, and the mark is written by the same extension that
    later acts. Without it an extension's command that names the wrong unit, after its role logged there, approves a
    draft the human wrote by hand, which shows in the record and is undone by a new unit
-2. Reading the grant from `agentrite.json` as the head of the default branch holds it, so that a grant a unit's branch
-   adds grants nothing on that branch. It costs a second way of reading the settings, for these two commands alone.
-   Without it a unit whose own commits add a grant can be set `implemented` under it before the human merged it,
-   which the diff of the unit and its record show
+2. BTR2: taken, now R12
 3. `units --json` giving for each unit who approved it and who set it `implemented`. It costs two fields of a stable
    form. Without it a script reads the entries of `record.md`, or `git log` for the subjects of R7
 4. The change check refusing a delegated entry a branch adds for which `agentrite.json` holds no grant. It costs a new
