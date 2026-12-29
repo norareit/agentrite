@@ -42,5 +42,9 @@ timestamp: 2026-12-29T11:46:57Z
   `npx --offline agentrite` gave the same status, stdout and stderr with no argument, `roles --json` and `units --nope`,
   and the packed pointer `agrt`, installed into a project without the kit, answered `units --open` with its message on
   stderr and status 1. `npx agentrite` in a directory without the kit, and the publishing of the pointer, were not tried
+- 2026-12-29T13:34:43Z [OpenCode, openai/gpt-6.3-astra] as the reviewer, reviewed the unit at `fc91f45d` for merging as
+  a full review. Returned `C1`, `C2` and `C3`. The findings are in
+  `.reviews/0217-agrt-as-a-short-name/review-2026-12-29T133415Z-openai-gpt-6.3-astra.md`. Could not verify the
+  pre-commit runs of `rumdl fmt` or acceptance of the name on npm. Tested fetching both packages with a local registry.
 
 ## Amendments
