@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { temporaryDirectory } from './temporary-directory.mjs';
@@ -33,10 +33,13 @@ function installedProject(testContext, source) {
   const npm = (cwd, ...args) => {
     const result = spawnSync('npm', args, { cwd, env, encoding: 'utf-8' });
     assert.equal(result.status, 0, result.stderr);
-    return result.stdout;
   };
-  const tarball = npm(source, 'pack', '--pack-destination', base).trim().split('\n').at(-1);
-  npm(root, 'install', '--offline', '--ignore-scripts', join(base, tarball));
+  const packed = join(base, 'packed');
+  mkdirSync(packed);
+  npm(source, 'pack', '--pack-destination', packed);
+  const tarballs = readdirSync(packed);
+  assert.equal(tarballs.length, 1, `npm pack left ${tarballs.length} files in ${packed}: ${tarballs.join(', ')}`);
+  npm(root, 'install', '--offline', '--ignore-scripts', join(packed, tarballs[0]));
   return (...args) => {
     const { status, stdout, stderr } = spawnSync('npx', ['--offline', ...args], { cwd: root, env, encoding: 'utf-8' });
     return { status, stdout, stderr };
