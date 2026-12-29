@@ -111,5 +111,13 @@ timestamp: 2026-12-29T11:07:45Z
   at `6951400a` into one. Returned `S4`. Blocking findings: `S4`. The merged review is
   `.reviews/0215-roles-md-explains-the-roles/merged-2026-12-29T121006Z-anthropic-claude-sonnet-5-6.md`, of the source
   reviews `review-2026-12-29T120926Z-openai-gpt-6.2-sol.md` and `review-2026-12-29T120926Z-openai-gpt-6.3-astra.md`
+- 2026-12-29T12:14:09Z [Claude Code, anthropic/claude-fable-5-2] as the specifier, corrected `spec.md` after the
+  approval, on the human's decision on `S4`: R12 names the documents whose links with `ROLES.md` the suite judges, those
+  the link test lists, and a decision records that a link from any other file is outside the unit and that the tests of
+  the three rounds stay. No file outside the unit's directory changes
+- 2026-12-29T12:14:09Z [Claude Code, anthropic/claude-fable-5-2] as the implementer, proposed to decline `S4`: the cases
+  of the last review, a mistyped or relative link to `ROLES.md` from `standards.md` or a role file, are links between
+  `ROLES.md` and files outside the documents R12 now names, and no such link exists
+- 2026-12-29T12:14:10Z [human] decided the proposed decline of `S4`: declined
 
 ## Amendments

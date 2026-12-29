@@ -89,8 +89,9 @@ package is also the source of a page on them there.
     - a file under `roles/` has no section in `ROLES.md`, or `ROLES.md` has a role's section with no file under
       `roles/`
     - a role's section lacks one of the five headings of R4, or holds them in another order
-    - a link of `ROLES.md` to another document of the repository, or of one of those to `ROLES.md`, names a file or a
-      heading that does not exist
+    - a link between `ROLES.md` and one of the documents whose links the suite judges, which are `README.md`,
+      `COMMANDS.md`, `CONTRACTS.md`, `ORCHESTRATOR.md`, `SETUP.md`, `WORKFLOWS.md`, `SANDBOX.md`, `HARNESSES.md`,
+      `CONTRIBUTING.md` and `EXTENSIONS.md`, in either direction, names a file or a heading that does not exist
 - R13: "Replacing a role or the standards" and "Adding a role" of `SETUP.md`, and "Set up" of the base flow of
   `WORKFLOWS.md`, each hold a line that points to `ROLES.md` for what the shipped roles do (was BTR1)
 - R14: `SETUP.md`, `COMMANDS.md` and `WORKFLOWS.md` call the specifier, the planner, the implementer and the reviewer
@@ -150,6 +151,12 @@ package is also the source of a page on them there.
     - the review-merger: a capable model of any family, since it judges nothing and has to follow forms exactly
 - The document describes the roles as the kit ships them. A project that replaced a role reads its own file for what
   that role does, and `ROLES.md` says so in its closing section
+- The links R12 has the suite judge are those between `ROLES.md` and the documents the link test lists, as for
+  every other document of that list. A link to `ROLES.md` from any other file, as a role file or `standards.md`, is
+  outside the unit: no such link exists or is asked for, and a reader who follows a broken one sees at once that it
+  is broken. The first wording, any document of the repository, had no edge, and three rounds of review each found
+  one more file or form of link the test did not reach. The tests written in those rounds stay, though R12 no longer
+  asks for them
 
 ## Non-goals
 
