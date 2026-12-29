@@ -19,6 +19,7 @@ import { dirname, join, relative } from 'node:path';
 import { test } from 'node:test';
 import {
   APPROVED,
+  agyPrinted,
   claudePrinted,
   DONE,
   FAKE_HARNESS,
@@ -113,7 +114,7 @@ done
 `;
 
 // A copy of this repository with an approved unit, and a PATH that holds a fake of each harness the definition names.
-// The calls 1 to 11 are the planner and then two rounds of the implementer, the two reviewers, the review-merger,
+// The calls 1 to 13 are the planner and then two rounds of the implementer, the three reviewers, the review-merger,
 // whose merged review holds a finding that does not block in the first round and none in the second, and the blocking
 // judge, which copies the findings of the merged review.
 function projectWithFakeHarnesses(testContext, release) {
@@ -124,7 +125,7 @@ function projectWithFakeHarnesses(testContext, release) {
   mkdirSync(bin);
   mkdirSync(join(copy, 'changes', '9999-try-the-definition'));
   writeFileSync(join(copy, 'changes', '9999-try-the-definition', 'record.md'), APPROVED);
-  for (const harness of ['claude', 'opencode']) {
+  for (const harness of ['claude', 'opencode', 'agy']) {
     writeFileSync(join(bin, harness), FAKE_HARNESS, { mode: 0o755 });
   }
   for (const command of ['git', 'sleep']) {
@@ -135,15 +136,19 @@ function projectWithFakeHarnesses(testContext, release) {
   const answers = {
     1: claudePrinted(done),
     2: claudePrinted(done),
-    5: claudePrinted(responseOf({ ...DONE, findings: [MINOR] })),
     6: claudePrinted(responseOf({ ...DONE, findings: [MINOR] })),
-    7: claudePrinted(done),
-    10: claudePrinted(done),
-    11: claudePrinted(done),
+    7: claudePrinted(responseOf({ ...DONE, findings: [MINOR] })),
+    8: claudePrinted(done),
+    12: claudePrinted(done),
+    13: claudePrinted(done),
     opencode: opencodePrinted(done),
+    agy: agyPrinted(done),
   };
   for (const [call, printed] of Object.entries(answers)) writeFileSync(join(fakes, `out-${call}`), printed);
-  for (const calls of [[3, 4], [8, 9]]) {
+  for (const calls of [
+    [3, 4, 5],
+    [9, 10, 11],
+  ]) {
     for (const call of calls) writeFileSync(join(fakes, `before-${call}`), reviewsBesideTheOthers(calls));
   }
   const env = { PATH: bin, FAKE_DIR: fakes, XDG_STATE_HOME: temporaryDirectory(testContext, 'agentrite-state-') };
@@ -158,7 +163,7 @@ function startOf(call) {
 }
 
 // Unit 0137, R2 and R3
-test('the installed release runs the units of this repository with two reviewers at once', (testContext) => {
+test('the installed release runs the units of this repository with three reviewers at once', (testContext) => {
   const release = installedRelease();
   const { copy, fakes, env } = projectWithFakeHarnesses(testContext, release);
 
@@ -176,17 +181,18 @@ test('the installed release runs the units of this repository with two reviewers
   const starts = calls.map(startOf);
   const implementer = 'claude --agent implementer --model=claude-sonnet-5-6 --effort=medium';
   const reviewers = [
+    'agy --model=gemini-4-neon --effort=high',
     'opencode --agent reviewer --model=openai/gpt-6.2-sol#high',
     'opencode --agent reviewer --model=openai/gpt-6.3-astra#high',
   ];
   const merger = 'claude --agent review-merger --model=claude-sonnet-5-6 --effort=medium';
   const judge = 'claude --agent blocking-judge --model=claude-opus-5-6 --effort=medium';
   const round = [implementer, ...reviewers, merger, judge];
-  // The two reviewers of a round are compared in the order of their names.
-  for (const first of [2, 7]) starts.splice(first, 2, ...starts.slice(first, first + 2).sort());
+  // The three reviewers of a round are compared in the order of their names.
+  for (const first of [2, 8]) starts.splice(first, 3, ...starts.slice(first, first + 3).sort());
   assert.deepEqual(starts, ['claude --agent planner --model=claude-opus-5-6 --effort=medium', ...round, ...round]);
   const prompt = 'From round 2, this definition accepts review findings you agree with.';
-  for (const call of [calls[1], calls[6]]) assert.ok(call.includes(prompt), call);
+  for (const call of [calls[1], calls[7]]) assert.ok(call.includes(prompt), call);
   // Unit 0204, R6
   for (const call of calls) assert.ok(!call.includes('Propose declining'), call);
 });

@@ -18,7 +18,8 @@
             "parallel": {
               "steps": [
                 { "role": "reviewer", "harness": "opencode", "model": "openai/gpt-6.2-sol", "effort": "high" },
-                { "role": "reviewer", "harness": "opencode", "model": "openai/gpt-6.3-astra", "effort": "high" }
+                { "role": "reviewer", "harness": "opencode", "model": "openai/gpt-6.3-astra", "effort": "high" },
+                { "role": "reviewer", "harness": "agy", "model": "gemini-4-neon", "effort": "high" }
               ]
             }
           },
