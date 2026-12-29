@@ -23,5 +23,10 @@ timestamp: 2026-12-29T11:26:54Z
   at `99e524561c8ac75d2f5c797c4911c9e3ed4c42b4`. Findings `F1`, `F2`, `F3` and `F4` in
   `.reviews/0216-delegation-to-a-role-of-an-extension/spec-review-2026-12-29T115913Z-openai-gpt-6.3-astra.md`. Could not
   verify how `agentrite-epic` approves units today.
+- 2026-12-29T12:02:03Z [Claude Code, anthropic/claude-fable-5-2] as the specifier, revised the spec on the spec review.
+  `F1` accepted: R12 judges the grant and the faults with `extensions` and `roles` of the default branch and refuses a
+  working tree that gives the granted role another file. `F2` recorded as an exception among the decisions, with no
+  change to the planner's file. `F3` accepted as a decision: the local default branch only, and a refusal without it.
+  `F4` accepted: R10 names the one project that has something to do at the update
 
 ## Amendments

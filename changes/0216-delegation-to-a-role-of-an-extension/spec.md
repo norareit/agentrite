@@ -58,8 +58,11 @@ The commands:
 - R12: With the two options a command reads the grant, and the line of the granted role in `roles`, from
   `agentrite.json` as the head of the default branch holds it, the branch that `defaultBranch` of the file in the
   working tree names. A grant that only the working tree or the branch checked out holds, committed or not, grants
-  nothing, and the message of R6 then says that a delegation is granted on the default branch. The command refuses,
-  naming the branch, when the repository holds no such branch or its head holds no valid `agentrite.json` (was BTR2)
+  nothing, and the message of R6 then says that a delegation is granted on the default branch. R3 and the faults of R6
+  are judged with `extensions` and `roles` of that file, against the package in the working tree. The command also
+  refuses when `roles` of the working tree gives the granted role another file than that file does, naming both paths.
+  The branch is the local one, and no remote-tracking branch stands in for it: the command refuses, naming the branch,
+  when the repository holds no such local branch or its head holds no valid `agentrite.json` (was BTR2)
 - R7: The entry a delegated command writes names the author, the role and the extension, in the place of `[human]`,
   and keeps the closing sentence of the entry it replaces. On a variant's branch it names the variant as an agent's
   entry does. A task has `approved the record`:
@@ -98,8 +101,8 @@ The documents:
       holds the grant and the two delegated command lines, with a test
     - `COMMANDS.md`: the sections and rows of `approve`, `complete` and `refresh`
     - `SETUP.md`: `delegations` in "The project's settings", that installing an extension grants nothing and how a
-      project grants, and in "Updating a project to a newer kit" that a project does nothing to move to this
-      release
+      project grants, and in "Updating a project to a newer kit" that a project does nothing to move to this release,
+      but one that holds a key `delegations` beside an extension's name already, which was ignored and is now read by R1
     - `README.md`: the two rows of the table of statuses name the delegated role beside the human
 - R11: Unit tests cover the new logic, and an end-to-end test takes a unit through a delegated approval and a
   delegated setting to `implemented` with an extension made for the tests, and through each refusal of R4 and R6
@@ -136,8 +139,16 @@ The documents:
   grant cannot be set `implemented` under it before the human merged it. Every other setting is read from the working
   tree as before. A branch that also changes `defaultBranch` gets past this, which is left as a limitation: it is the
   agent that means to deceive, which the usage above does not cover
-- **No role file and no template changes.** The spec-reviewer's file says that it runs before the human approves.
-  Nothing goes wrong at runtime with that wording under a delegation
+- **No role file and no template changes.** The spec-reviewer's file says that it runs before the human approves, and
+  the planner's description that it is used once the human approved the spec. Both stay as they are, as a recorded
+  exception: a planner dispatched on a unit approved by delegation reads the status `approved` and plans, so nothing
+  goes wrong at runtime with that wording
+- **A delegated command needs the local default branch.** In a clone that holds it only as a remote-tracking branch the
+  command refuses, and it is run where the human's default branch is, as on the host. Reading `origin/<defaultBranch>`
+  instead was rejected: what a remote holds need not be what the human has on their own branch
+- **A role file the branch checked out changes loses the delegation there too.** The grant holds for the file the
+  default branch names, and a branch that points the role elsewhere is refused by R12, so the role whose entry stands
+  last in the log is the one the grant names
 - **`process.md` does not say that cancelling and `complete --force` are never delegated.** The commands refuse it
   by R4, and the sentence `process.md` has already keeps both for the human when an agent runs them without the
   options. The words would be paid for at every reading and change nothing at runtime
