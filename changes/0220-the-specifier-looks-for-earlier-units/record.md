@@ -64,5 +64,12 @@ timestamp: 2026-12-29T15:16:30Z
   `.reviews/0220-the-specifier-looks-for-earlier-units/merged-2026-12-29T214956Z-anthropic-claude-sonnet-5-6.md`, of the
   source reviews `review-2026-12-29T214755Z-openai-gpt-6.3-astra.md`, `review-2026-12-29T214802Z-openai-gpt-6.2-sol.md`
   and `review-2026-12-29T214856Z-google-gemini-4-neon.md`
+- 2026-12-29T21:50:54Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, proposed to decline `C1`: the
+  entry of 2026-12-29T21:43:40Z was not inserted by hand. It was written by `npx agentrite log` with `--no-commit` at
+  that instant, before the commit `7097b0f1`, as directly after the last entry of `## Log` at the time, and stayed
+  uncommitted. The entry of 2026-12-29T21:44:44Z was then written with `--message`, which commits its own entry alone on
+  top of the committed `record.md` and leaves what else the file holds where it was, as "agentrite log" of `COMMANDS.md`
+  says, so `b60d9635` holds the later entry without the earlier one. `cab952c6` committed the earlier one, in its place.
+  No rule of `process.md` that the finding names is broken
 
 ## Amendments
