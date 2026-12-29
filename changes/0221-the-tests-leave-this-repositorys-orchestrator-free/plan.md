@@ -16,8 +16,8 @@ since it holds the path. So no other test needs a change for R1.
 * **It asserts the refusal of the unit, and not the absence of a path.** The installed release checks the definition
   before the unit, and prints `agentrite: changes/ holds no directory for the unit 0000` with status 1 only when it
   accepts the definition. A definition that is not JSON, that names an unknown role, harness or key, or that is missing
-  gives another message, and also status 1. So a match of that message is the whole check, and the test needs no
-  `doesNotMatch` on a file name
+  gives another message, and also status 1. Such a message quotes the values it refuses, which may hold that phrase, so
+  the whole of standard error is compared with the one line, and the test needs no `doesNotMatch` on a file name
 * **The tests of what the package leaves out stay as they are**, also "the definition of this repository is not
   shipped", which holds the name `orchestrator.project.json`: R4 asks for that name, and the test reads
   `package.json` alone
@@ -52,6 +52,10 @@ since it holds the path. So no other test needs a change for R1.
 - [x] Leave the other tests of both files unchanged, among them "the root agentrite.json is not shipped", "the
   definition of this repository is not shipped" and those of `orchestrator.json`, `ORCHESTRATOR.md` and `WORKFLOWS.md`
   (R4, R5, R6)
+- [ ] In `tests/repository-own-files.test.mjs`, have "the installed release accepts the definition of this repository"
+  compare the whole of standard error with the refusal of the unit, in place of the match above (R3, finding `S1`)
+- [ ] In the same file, have `copyOfRepository` copy the definition that `agentrite.json` names along with the tracked
+  files, so that the refresh test passes on a definition that git does not track yet (R1, finding `S2`)
 
 ## Verification
 

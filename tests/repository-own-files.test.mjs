@@ -15,7 +15,7 @@ import {
   utimesSync,
   writeFileSync,
 } from 'node:fs';
-import { dirname, join, relative } from 'node:path';
+import { dirname, join, posix, relative } from 'node:path';
 import { test } from 'node:test';
 import { markdownLinks } from './document-links.mjs';
 import { sections } from './markdown.mjs';
@@ -35,10 +35,13 @@ function installedRelease() {
   return realpathSync(installed);
 }
 
-// A directory with the files git tracks here, and the release linked where the project installs it.
+// A directory with the files git tracks here and the definition agentrite.json names, which git may not track yet, and
+// the release linked where the project installs it.
 function copyOfRepository(testContext, release) {
   const copy = temporaryDirectory(testContext, 'repository-own-files-');
-  const files = trackedFiles(root);
+  const { orchestrator } = JSON.parse(readFileSync(join(root, 'agentrite.json'), 'utf-8'));
+  // Normalised, so that a tracked definition named as ./<file> is not listed twice.
+  const files = [...new Set([...trackedFiles(root), posix.normalize(orchestrator)])];
   for (const path of files) {
     mkdirSync(dirname(join(copy, path)), { recursive: true });
     copyFileSync(join(root, path), join(copy, path));
@@ -78,7 +81,8 @@ test('the installed release accepts the definition of this repository', () => {
   });
 
   assert.notEqual(result.status, 0);
-  assert.match(result.stderr, /changes\/ holds no directory for the unit 0000/, result.stderr);
+  // The whole of it, since a refusal of the definition quotes its values, which may hold this phrase.
+  assert.equal(result.stderr, 'agentrite: changes/ holds no directory for the unit 0000\n');
 });
 
 // Unit 0067, R2
