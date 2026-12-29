@@ -59,5 +59,9 @@ timestamp: 2026-12-29T11:07:45Z
   faults in older records under `changes/` that the unit does not touch. In the places of R14 that gave the count, it
   stays, as in "four core roles". Whether each statement of `ROLES.md` is true of its role file was checked by reading,
   and no test checks it
+- 2026-12-29T11:59:52Z [OpenCode, openai/gpt-6.2-sol] as the reviewer, reviewed the unit at `3c617f32` for merging as a
+  full review. Returned `S1`, `S2`, `S3`, `S4` and `C1`. The findings are in
+  `.reviews/0215-roles-md-explains-the-roles/review-2026-12-29T115928Z-openai-gpt-6.2-sol.md`. Did not verify website
+  rendering or the historical formatter invocations
 
 ## Amendments
