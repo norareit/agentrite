@@ -47,5 +47,9 @@ timestamp: 2026-12-29T15:16:30Z
   `in-progress`, for the review
 - 2026-12-29T21:45:41Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, on `cab952c6`, the final tree but
   for this entry, `npm test` passed 3691 tests with 0 failed and 41 skipped, and `npm run check-changes` passed
+- 2026-12-29T21:48:12Z [OpenCode, openai/gpt-6.3-astra] as the reviewer, reviewed the unit at `6442fdb0` for merging in
+  full. No findings. The review is in
+  `.reviews/0220-the-specifier-looks-for-earlier-units/review-2026-12-29T214755Z-openai-gpt-6.3-astra.md`. Verified the
+  text against R1, not the unavailable trial in `agentrite-evals`. The suite skipped 41 tests.
 
 ## Amendments
