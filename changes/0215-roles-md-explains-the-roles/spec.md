@@ -1,0 +1,156 @@
+# ROLES.md explains the roles
+
+## Context
+
+The kit ships six roles as files under `roles/`: the specifier, the planner, the implementer, the reviewer, the
+review-merger and the spec-reviewer. `init` and `config` write all six into `roles` of `agentrite.json`. No document
+explains them to the person who uses them:
+
+* "How it works" of `README.md` has a table of four rows, for the specifier, the planner, the implementer and the
+  reviewer, with what each is given and what it produces. It is the only description written for a human reader
+* The review-merger and the spec-reviewer are explained nowhere. `README.md` names them only in the row of `roles/`
+  in "What is here", and its list of what the kit holds speaks of four roles. `WORKFLOWS.md`, `ORCHESTRATOR.md`,
+  `SETUP.md` and `CONTRACTS.md` say how each is run or set up and which forms it writes, and not what it is for
+* `SETUP.md` says how a role is replaced and how one is added, and not what the shipped ones do
+* The role files are instructions for the agent that takes the role on. A person who chooses how to use the roles has
+  to read them as such to learn what a role may change or which status it sets
+
+The website of the kit generates its reference pages from the kit's documents, so a document on the roles in the
+package is also the source of a page on them there.
+
+## Requirements
+
+- R1: A file `ROLES.md` at the root of the repository explains the roles the kit ships to a human reader. The package
+  holds it, as it holds the other documents the README sends a reader to
+- R2: `ROLES.md` opens with an overview that says:
+    - that four of the roles each cover one stage of the process, in the order specifier, planner, implementer and
+      reviewer, and that the review-merger and the spec-reviewer run within a stage and add none
+    - for each of the six, in one table, when it runs and what it produces
+    - on which branch each works: the specifier and the spec-reviewer on the default branch, the other four on the
+      unit's branch
+    - the three ways a role is run, in a session of a harness, with `npx agentrite run` and as a step of the
+      orchestrator, with a link to where each is described
+- R3: `ROLES.md` has one section for each of the six roles, titled by the role's name as `roles` of `agentrite.json`
+  gives it, in the order of R2: the four by stage, the spec-reviewer directly after the specifier and the
+  review-merger directly after the reviewer
+- R4: Each role's section opens with what the role is for and holds the same five parts, each under a heading of its
+  own, in this order and with these titles:
+    - "When it runs": after and before which role or act of the human, at which status of the unit, and what it does
+      when given a unit it may not work on
+    - "What it is given and what it produces"
+    - "What it may change": what it writes and commits, and what it never changes
+    - "The status it sets": the status it moves the unit to, or that it sets none
+    - "The model for it": as R6 gives it
+- R5: What a section says of a role is true of the role's file under `roles/` and of `process.md` as they are on the
+  tree the unit is built on. Among it:
+    - the specifier leaves the unit at `draft`, writes no plan, and revises the spec after a spec review
+    - the spec-reviewer runs only on a `draft` unit, changes nothing but its findings file and its one entry in the
+      record, and sets no status
+    - the planner never changes the spec, sets no status, and for a bug may log that the fix needs no plan
+    - the implementer moves the unit to `in-progress`, never changes the spec, applies or declines the findings of a
+      review, and may leave a unit that meets the bar of `process.md` at `implemented`
+    - the reviewer changes nothing under review, returns its findings and saves them under `.reviews/`, writes one
+      entry in the record, makes a delta review after its first, and sets no status
+    - the review-merger merges the source reviews of a round into one review, judges no finding, drops none, and sets
+      no status
+- R6: "The model for it" of each section names no model by its id or its version. It says which kind of model the
+  role asks for, and why, as the decision on models below gives it, and points to `orchestrator.json` for the models
+  the kit's default definition gives the planner, the implementer and the reviewer
+- R7: `ROLES.md` does not restate a form: the text of a record entry, the name or the front matter of a file of
+  `.reviews/`, or an outcome of a step. Where a section mentions one, it links to the entry of `CONTRACTS.md` or the
+  section of `ORCHESTRATOR.md` that gives it
+- R8: `ROLES.md` closes with a section that says a project can replace each role with a file of its own and add
+  roles of its own, with links to "Replacing a role or the standards" and "Adding a role" of `SETUP.md`
+- R9: `README.md` says of the roles what is true:
+    - its list of what the kit holds names the four roles of the stages and the two that run within a stage
+    - "How it works" keeps its table of four rows, says after it that the kit ships the review-merger and the
+      spec-reviewer besides, in one sentence each on what they do, and links to `ROLES.md`
+    - "The documents" has a line for `ROLES.md` with the question of R10
+    - "What is here" has a row for `ROLES.md`
+- R10: The table of the documents in `standards.project.md` has a row for `ROLES.md`. Its reader's question is "What
+  does each role do, and what may it change?", and what goes in it is the overview, a section per shipped role under
+  the same five headings, and the pointer to replacing and adding roles
+- R11: `standards.project.md` holds, among the rules on how the documents are kept, that a unit which adds, removes
+  or renames a shipped role, or changes when one runs, what it is given, what it produces, what it may change or which
+  status it sets, changes `ROLES.md` in the same unit
+- R12: The test suite fails when:
+    - the package does not hold `ROLES.md`
+    - a file under `roles/` has no section in `ROLES.md`, or `ROLES.md` has a role's section with no file under
+      `roles/`
+    - a role's section lacks one of the five headings of R4, or holds them in another order
+    - a link of `ROLES.md` to another document of the repository, or of one of those to `ROLES.md`, names a file or a
+      heading that does not exist
+
+## Decisions
+
+- The usage this unit supports: a person who has installed the kit, or considers it, reads `ROLES.md` in the
+  repository, in `node_modules/agentrite/` or as a page of the website, to learn what each shipped role does before
+  running or replacing it. No agent is told to read it and no role works by it. Where it and a role file differ, the
+  role file is what the agent follows and `ROLES.md` is what is wrong
+- The unit is a feature, since what the document covers, how it is ordered and what it says of models are decisions
+- The document is a new file and not a longer "How it works" of `README.md`. The README answers what the kit is and
+  how to start, and six sections of five parts each would bury that. The website also takes one page from one
+  document. A section in `SETUP.md` was rejected for the same reason: its reader asks how to install and configure,
+  and not what a role does
+- `ROLES.md` is no instruction file. It is not named in `.agentrite/instructions.md`, no wrapper points to it, and it
+  is outside the files that "The length of the kit's instructions" of `standards.project.md` holds in scope. The
+  rules on documentation changes of `standards.md` hold for it as for the other documents
+- Every role's section has the same five headings, as every harness's section of `HARNESSES.md` has the same six. A
+  reader who compares two roles finds the same part in the same place, and a test can tell a role that was left out
+  or half described. A table per role was rejected, since a cell cannot hold what a role does on a unit it may not
+  work on. One table of all six is kept for the overview alone
+- The section of the spec-reviewer follows that of the specifier, and that of the review-merger follows that of the
+  reviewer, so that the document reads in the order the roles run. Putting the two after the four was rejected: it
+  matches the order of `roles` in `agentrite.json` and not the order a reader meets them in
+- The table of "How it works" in `README.md` keeps its four rows. It shows the four stages, and the two other roles
+  add none. They are named in a sentence after it
+- This unit changes `README.md` in its list of what the kit holds and in "How it works", beyond a line of the map of
+  the documents. `standards.project.md` allows that only to a unit that changes what the kit is, the quick start, a
+  component or the workflow. This unit changes no component: it corrects what the README says of one. That is
+  recorded here as an exception to the rule
+- R10 and R11 add a row and one rule to `standards.project.md`, which every session loads. Without the row no rule
+  says what the document covers, and without the rule a unit that changes a role leaves `ROLES.md` false with nothing
+  to find it by, as happened to the README when the two roles were added
+- On models, `ROLES.md` names kinds and no ids, since an id is outdated within a release or two and the default
+  definition already names those of the day. What it says, drawn from the kit's default definition, the examples of
+  `WORKFLOWS.md` and the workflow the README describes:
+    - the specifier: the most capable model at hand, in a session with the human, since every later role works from
+      what it writes
+    - the spec-reviewer: a capable model, by preference another than the specifier's, since a model tends to accept
+      its own reading
+    - the planner: a capable model, since the plan decides how the work is done and the implementer follows it
+    - the implementer: a model of the middle class is enough, also a local one, since the spec and the plan carry
+      the decisions, and it does the most work, so its cost counts most
+    - the reviewer: a capable model of another family than the implementer's, at a high effort, since it is the check
+      on the work
+    - the review-merger: a capable model of any family, since it judges nothing and has to follow forms exactly
+- The test of R12 on sections reads the files under `roles/` and not a list of names in the test, so that a seventh
+  role fails it until it is described
+- The document describes the roles as the kit ships them. A project that replaced a role reads its own file for what
+  that role does, and `ROLES.md` says so in its closing section
+
+## Non-goals
+
+- The page on the roles on the website, its place in the sidebar and the line on the roles of its home page. That is
+  a unit of the website's repository, made after the release that ships `ROLES.md`
+- The security reviewer and the blocking judge under `extra-roles/`. They are roles of this repository and not in
+  the package, so a document of the package does not describe them
+- Any change to a role file, to `process.md`, to `standards.md`, to a template or to code other than tests. The unit
+  describes the roles and changes none
+- `CHANGELOG.md`, which is written when a release is made
+- Rewriting what `SETUP.md`, `WORKFLOWS.md`, `ORCHESTRATOR.md` and `CONTRACTS.md` say of the roles. They stay as
+  they are, and `ROLES.md` links to them
+- A check that what `ROLES.md` says of a role matches the role's file. A reviewer judges R5 by reading both, and R11
+  keeps it true afterwards
+
+## Beyond the request
+
+1. A line in "Replacing a role or the standards" and in "Adding a role" of `SETUP.md`, and in the set-up of the base
+   flow of `WORKFLOWS.md`, that points to `ROLES.md` for what the shipped roles do. It costs three lines in two
+   documents. Without it a reader of those sections finds `ROLES.md` through the README's map of the documents
+2. A diagram of the six roles under `diagrams/`, shown in the overview of `ROLES.md`: the four stages with the
+   spec-reviewer and the review-merger beside theirs. It costs a Mermaid source, its generated SVG and their upkeep
+   with every change to when a role runs. Without it the overview has its table alone
+3. A sentence in the overview of `ROLES.md` on the `parallelizable` key of a role file's front matter: that only the
+   reviewer may run several at once. It costs one sentence and its upkeep. Without it a reader learns it from the
+   entry of `CONTRACTS.md` on a role file's front matter
