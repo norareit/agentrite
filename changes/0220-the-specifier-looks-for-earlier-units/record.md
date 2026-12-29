@@ -14,5 +14,10 @@ timestamp: 2026-12-29T15:16:30Z
   section alone, and took the counts of the context from the README of the experiment. Looked for earlier units that
   bear on the request: 0201 for where a rule of one role goes, 0122 and 0215 for the rules that are now in
   `standards.project.md`. The status is `draft`
+- 2026-12-29T21:27:37Z [Claude Code, anthropic/claude-fable-5-2] as the specifier, revised the spec on the human's
+  decisions: the decision on the planner now says that its text was tried in a pilot and that the human stopped the
+  trial there, the wording of R1 stays as tried and the variant that first reads the list of
+  `npx agentrite units --json` is not taken, and BTR1 is left out. The spec is 4 lines longer than the first version.
+  The status is `draft`
 
 ## Amendments

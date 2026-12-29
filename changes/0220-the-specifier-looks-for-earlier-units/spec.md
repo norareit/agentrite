@@ -90,8 +90,10 @@ the size of the difference is not measured. The human wants the section in the r
   under neither role file. Recorded as a limitation, which the human accepted, and a later unit may address it
 - The section speaks of naming the unit in the spec, and the trial tried requests for a spec. What the specifier does
   with it when it writes a task's record is not tried and not specified. Recorded as a limitation
-- The planner gets no such text in this unit. A text for it was not tried, since the planner looks earlier units up
-  with git and the trial's runner gave no shell
+- The planner gets no such text in this unit. A text for it was tried later on 2026-12-29, in a pilot of the experiment
+  `experiments/planner-earlier-units/` of `agentrite-evals` at its commit `ce2cfef`, with a shell that ran `git log`
+  alone, and the human stopped the trial there: the planner under the role file of today ran `git log` unasked, and in
+  the one case with units to find its plan covered what those units pin as the plan under the text did
 
 ## Non-goals
 
