@@ -123,5 +123,9 @@ timestamp: 2026-12-29T11:26:54Z
   and test to `plan.md`
 - 2026-12-29T13:20:31Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, regression run of `S1`: at
   `05d0b5b6`, without the fix, `tests/agentrite-extensions.test.mjs` failed in 1 test
+- 2026-12-29T13:21:17Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, settled the finding `S1` of the
+  merged review of `cfeff354` by code, a test and the sentence in `COMMANDS.md`. At `4f68e9b6` `npm test` passed, 3683
+  of 3724 with 41 skipped, none failed, and `npm run check-changes` passed. No review has seen this work. The status
+  stays `in-progress`
 
 ## Amendments
