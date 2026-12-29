@@ -339,6 +339,8 @@ orch() { ./sandbox.sh "$1" npx agentrite orchestrate "$@" --skip-permissions; }
 `agrt units --open` then stands for `npx agentrite units --open`. From the project's root, `orch 0029` starts a run of
 the orchestrator in the sandbox and `orch 0029 --resume` resumes it.
 
+With nothing to set up, `npx agrt` is short for `npx agentrite` in a project with the kit installed.
+
 ## Git hooks
 
 The kit puts two git hooks in a project:

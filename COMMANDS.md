@@ -3,6 +3,8 @@
 Every command a project that installed the kit runs, each with every argument, option and environment variable it
 takes.
 
+`npx agrt` runs every command given here as `npx agentrite`.
+
 | Command                                                                                                                                                                                                | What it does                                                   | Section                                                 |
 |--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|----------------------------------------------------------------|---------------------------------------------------------|
 | `npx agentrite init [--sandbox-only] [--no-sandbox] [--no-orchestrator] [--default-branch <name>] <harness>...`                                                                                        | Sets a project up, writing `agentrite.json` from its arguments | [agentrite init](#agentrite-init)                       |

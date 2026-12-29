@@ -23,7 +23,7 @@ What the package holds is in "What is here" of `README.md`. The repository holds
 | `publish-check.mjs`           | What `npm publish` checks before it publishes                                                      |
 | `CONTRIBUTING.md`             | This document                                                                                      |
 | `changes/`                    | The kit's own change units                                                                         |
-| `pointers/`                   | The package that holds the name `agentrite-roles`                                                  |
+| `pointers/`                   | The packages that hold the names `agentrite-roles` and `agrt`                                      |
 | `ANOMALIES.md`                | The anomalies of harnesses and models that were seen, counted by kind                              |
 | `AGENTS.md`                   | This repository's own instructions for agents                                                      |
 | `standards.project.md`        | This repository's own standards, beside the kit's                                                  |
