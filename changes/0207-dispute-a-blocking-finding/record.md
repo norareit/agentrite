@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: approved
+status: cancelled
 timestamp: 2026-12-21T23:50:03Z
 supersedes: 0194-challenge-a-review-finding
 ---
@@ -48,5 +48,11 @@ supersedes: 0194-challenge-a-review-finding
   `32887eaa` as a delta from `1046848b`. No findings. The review is in
   `.reviews/0207-dispute-a-blocking-finding/spec-review-2026-12-22T005113Z-openai-gpt-6.3-astra.md`.
 - 2026-12-22T00:51:47Z [human] approved the spec. The status is `approved`
+- 2026-12-29T22:59:35Z [human] cancelled the unit: Its trial in agentrite-evals passed one of its three pass marks: real
+  findings stayed blocking, but the implementer seldom disputed and the reviewers let go of almost none of the findings
+  they should have, also under a reviewer text that judged a disputed finding by reach and harm. The spec has the unit
+  merged only once the trial passed. Unit 0204 has since shipped the change of the step's prompt that lowered the
+  proposed declines, and the branch no longer merges into master without conflicts. Taking the idea up again is a new
+  unit, whose text is first found by evals. The status is `cancelled`
 
 ## Amendments
