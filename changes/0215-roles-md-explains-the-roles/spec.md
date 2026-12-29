@@ -14,7 +14,8 @@ explains them to the person who uses them:
   project adds them when updating
 * The README speaks of four roles, which is true of the roles the process needs and has no word that sets them
   apart from the two the kit ships besides
-* `SETUP.md` says how a role is replaced and how one is added, and not what the shipped ones do
+* `SETUP.md` says how a role is replaced and how one is added. Of what the shipped ones do it says no more than
+  that clause on each of the two
 * The role files are instructions for the agent that takes the role on. A person who chooses how to use the roles has
   to read them as such to learn what a role may change or which status it sets
 
