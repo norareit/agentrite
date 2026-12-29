@@ -72,5 +72,16 @@ timestamp: 2026-12-29T11:07:45Z
   `S3`, `S4`, `S5`, `C1`. The merged review is
   `.reviews/0215-roles-md-explains-the-roles/merged-2026-12-29T120052Z-anthropic-claude-sonnet-5-6.md`, of the source
   reviews `review-2026-12-29T115928Z-openai-gpt-6.2-sol.md` and `review-2026-12-29T115943Z-openai-gpt-6.3-astra.md`
+- 2026-12-29T12:03:13Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, regression run of `S3` and `S4`:
+  at `68e6264a`, without the fix, `tests/roles-document.test.mjs` failed in 1 test and `tests/document-links.test.mjs`
+  in 2
+- 2026-12-29T12:03:13Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, regression run of `C1`: none, the
+  fix renames a variable of a test and changes no behavior
+- 2026-12-29T12:03:13Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, fixed `S1`, `S2`, `S3`, `S4`,
+  `S5`, `P1`, `C1` and `C2` of the merged review of `3c617f32` in `4f720478`, each accepted by the definition of the
+  orchestrator, after adding their tasks and three tests to `plan.md`. `S1`, `S2`, `S5`, `P1` and `C2` are fixed in
+  `ROLES.md` alone. For `S4`, a link from a judged document to a Markdown file that does not exist now fails, since a
+  mistyped name of `ROLES.md` cannot be told from any other. On `4f720478`, `npm test` passed with 3576 tests and 41
+  skipped, the change check passed and `npm pack --dry-run` listed `ROLES.md`
 
 ## Amendments
