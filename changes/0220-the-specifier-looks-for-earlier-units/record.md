@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: in-progress
+status: implemented
 timestamp: 2026-12-29T15:16:30Z
 ---
 
@@ -88,5 +88,6 @@ timestamp: 2026-12-29T15:16:30Z
   `.reviews/0220-the-specifier-looks-for-earlier-units/merged-2026-12-29T215541Z-anthropic-claude-sonnet-5-6.md`, of the
   source reviews `review-2026-12-29T215459Z-openai-gpt-6.3-astra.md`, `review-2026-12-29T215504Z-openai-gpt-6.2-sol.md`
   and `review-2026-12-29T215506Z-google-gemini-4-neon.md`
+- 2026-12-29T21:58:55Z [human] set the unit to implemented, on the review at `56c4cdd0`. The status is `implemented`
 
 ## Amendments
