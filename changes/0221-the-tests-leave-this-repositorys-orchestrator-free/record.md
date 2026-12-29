@@ -24,5 +24,8 @@ timestamp: 2026-12-29T15:45:05Z
   `5165e67c` as a delta from `a0805cee`. No findings. The review is in
   `.reviews/0221-the-tests-leave-this-repositorys-orchestrator-free/spec-review-2026-12-29T220928Z-openai-gpt-6.3-astra.md`
 - 2026-12-29T22:09:59Z [human] approved the spec. The status is `approved`
+- 2026-12-29T22:12:36Z [Claude Code, anthropic/claude-opus-5-6] as the planner, wrote `plan.md`. Ran the suite in a
+  clone with this repository's definition renamed and changed: the four tests of R2 and the test of R3 failed, and no
+  other
 
 ## Amendments
