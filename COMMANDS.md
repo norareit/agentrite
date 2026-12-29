@@ -269,8 +269,8 @@ first one in the order of `extensions`, what is wrong and what must be there, wr
 `delegations` in `extensions` that does not hold is such a fault of its extension: one for an action that the
 extension's manifest does not ask for, where the line says that the manifest must hold `delegations.<action>` or the
 grant be taken out of `extensions`, and one for a role for which `roles` gives another file than the manifest names,
-where it says what `roles.<role>` must be, or to take the grant out. Where no path of `roles` names the file of the
-manifest, it says to take the grant out.
+where it says what `roles.<role>` must be, or to take the grant out. Where it finds no path to give, it names the path
+of the manifest, and says that `roles.<role>` must be a path to that file, or to take the grant out.
 
 It refreshes the wrappers of every role `roles` names, the roles of the project's own included, for the harnesses that
 `harnesses` names, a pinned model that survives included. Each role's wrappers are written from the role file that

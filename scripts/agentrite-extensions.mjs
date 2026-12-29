@@ -338,8 +338,13 @@ function grantFault(root, { name, delegations }, { extensions, roles }) {
     if (isSameFile(resolve(root, file), shipped)) continue;
     const given = `${granted}, for which roles gives the file ${JSON.stringify(file)}`;
     const named = rolesPath(root, name, delegations[action], shipped);
+    // Another path of `roles` may still name the file, so the grant is not said to be the only thing to change.
     if (named === undefined) {
-      return `${given}, and no path of roles names the file of the manifest. The grant must be taken out of extensions`;
+      const written = JSON.stringify(delegations[action]);
+      return (
+        `${given}. roles.${role} must be a path to the file the manifest names, ${written} in the package at ` +
+        `node_modules/${name}, or the grant must be taken out of extensions`
+      );
     }
     return (
       `${given}. roles.${role} must be ${JSON.stringify(named)}, the file the manifest names, or the grant must be ` +

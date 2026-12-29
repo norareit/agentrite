@@ -261,6 +261,6 @@ The findings of the merged review of `bcc088ee`, all accepted by the definition 
 The finding of the merged review of `cfeff354`, accepted by the definition of the orchestrator.
 
 - [x] The test of `S1`, before the code, which fails there
-- [ ] `S1`: where neither path the refusal tries leads to the manifest's file, name that file and both ways out, in the
+- [x] `S1`: where neither path the refusal tries leads to the manifest's file, name that file and both ways out, in the
   message and in `COMMANDS.md`
 - [ ] `npm test` and `npm run check-changes` pass on the final tree
