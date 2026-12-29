@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, readdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { temporaryDirectory } from './temporary-directory.mjs';
@@ -37,6 +37,8 @@ function installedProject(testContext, source) {
   const packed = join(base, 'packed');
   mkdirSync(packed);
   npm(source, 'pack', '--pack-destination', packed);
+  // npm leaves this file as it asks the registry for a newer npm, which it does in offline mode too.
+  assert.equal(existsSync(join(base, 'cache', '_update-notifier-last-checked')), false, 'npm asked for a newer npm');
   const tarballs = readdirSync(packed);
   assert.equal(tarballs.length, 1, `npm pack left ${tarballs.length} files in ${packed}: ${tarballs.join(', ')}`);
   npm(root, 'install', '--offline', '--ignore-scripts', join(packed, tarballs[0]));
