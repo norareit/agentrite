@@ -19,5 +19,9 @@ timestamp: 2026-12-29T11:26:54Z
   decisions: BTR2 is taken as R12, so that a delegated command reads the grant from the default branch, BTR1, BTR3 and
   BTR4 are left out, and a project that points the delegated role at a file of its own loses the delegation, as the spec
   had it. The spec is 2270 words or so, which the human has not yet read
+- 2026-12-29T11:59:48Z [OpenCode, openai/gpt-6.3-astra] as the spec-reviewer, reviewed `spec.md` and `record.md` fully
+  at `99e524561c8ac75d2f5c797c4911c9e3ed4c42b4`. Findings `F1`, `F2`, `F3` and `F4` in
+  `.reviews/0216-delegation-to-a-role-of-an-extension/spec-review-2026-12-29T115913Z-openai-gpt-6.3-astra.md`. Could not
+  verify how `agentrite-epic` approves units today.
 
 ## Amendments
