@@ -243,3 +243,15 @@ The findings of the merged review of `ea723914`, all accepted by the definition 
   hold together, and the row of `refresh`
 - [x] `C1` and `C3`: the type in the test, and one reading of the two options for `approve` and `complete`
 - [x] `npm test` and `npm run check-changes` pass on the final tree
+
+## Findings of the second review
+
+The findings of the merged review of `bcc088ee`, all accepted by the definition of the orchestrator.
+
+- [x] Tests of `S1`, `S2` and `S7`, before the code, which fail there
+- [ ] `S7`: break an entry inside the brackets of its author only where reading it gives the author back, and compare
+  the author exactly
+- [ ] `S1`: name in the refusal of a grant only a path of `roles` that leads to the manifest's file
+- [ ] `S2`: `spec-review-stats.mjs` takes the first commit whose record holds the entry itself
+- [ ] `C4`: no line of code over 120 characters
+- [ ] `npm test` and `npm run check-changes` pass on the final tree

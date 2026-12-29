@@ -126,13 +126,28 @@ test('the entries and subjects of a delegated command name the author, the role 
   }
 });
 
-test('lastEntryRefusal knows its author where the wrapping of the entry broke a run of spaces', async () => {
+test('lastEntryRefusal knows its author as given where the entry is wrapped', async () => {
   const { lastEntryRefusal } = await delegation();
-  const author = `${'o'.repeat(60)}  ${'x'.repeat(60)}`;
-  const lines = logEntry(INSTANT, { author, role: 'approver', variant: null, text: 'decided' }, 100);
-  assert.notEqual(logEntries(`## Log\n\n${lines.join('\n')}\n`)[0].author, author);
+  const [long, other] = ['o'.repeat(60), 'x'.repeat(60)];
+  for (const author of [`${long}  ${other}`, `${long} \t${other}`, `OpenCode, \t${'x'.repeat(84)}`]) {
+    for (const width of [100, 120]) {
+      const lines = logEntry(INSTANT, { author, role: 'approver', variant: null, text: 'decided' }, width);
 
-  assert.equal(lastEntryRefusal(entriesOf(...lines), { role: 'approver', author }), undefined);
+      assert.equal(lastEntryRefusal(entriesOf(...lines), { role: 'approver', author }), undefined, author);
+    }
+  }
+});
+
+test('lastEntryRefusal refuses an author that differs in a run of spaces', async () => {
+  const { lastEntryRefusal } = await delegation();
+  for (const [logged, given] of [
+    ['Test,  p/m', 'Test, p/m'],
+    ['Test, p/m', 'Test,  p/m'],
+  ]) {
+    const lines = logEntry(INSTANT, { author: logged, role: 'approver', variant: null, text: 'decided' }, 120);
+
+    assert.match(lastEntryRefusal(entriesOf(...lines), { role: 'approver', author: given }), /is not one of/);
+  }
 });
 
 test('checkDelegatedRole names the file whose roles lack the role', async () => {
@@ -627,7 +642,8 @@ test('a delegated command refuses a default branch whose agentrite.json is not v
 test('a role path written through `..` names the file the role is read from', (context) => {
   const given = fixture(context);
   decided(given);
-  write(given.project, 'agentrite.json', settings({ roles: { approver: 'node_modules/epics/roles/no/../approver.md' } }));
+  const approver = 'node_modules/epics/roles/no/../approver.md';
+  write(given.project, 'agentrite.json', settings({ roles: { approver } }));
 
   succeed(given, APPROVE);
 });

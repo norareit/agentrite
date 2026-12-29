@@ -708,6 +708,36 @@ test('a grant through a link of the package names the file that the role loader 
   assert.doesNotThrow(grant('node_modules/epics/sub/role.md'));
 });
 
+test('the refusal of a grant names a path of roles that holds, for a linked package and role file', (testContext) => {
+  const root = directory(testContext);
+  const elsewhere = directory(testContext);
+  const made = asking(elsewhere);
+  renameSync(join(made, ROLE_FILE), join(elsewhere, 'target.md'));
+  symlinkSync(join(elsewhere, 'target.md'), join(made, ROLE_FILE));
+  mkdirSync(join(root, 'node_modules'));
+  symlinkSync(made, join(root, 'node_modules', 'epics'));
+  writeFileSync(join(root, 'own.md'), '# Approver\n');
+  const grant = (file) => () => readExtensions(root, granting({ approve: 'approver' }, file), KIT_COMMANDS);
+
+  assert.throws(grant('own.md'), new RegExp(`roles\\.approver must be "${PACKAGE_ROLE}"`));
+  assert.doesNotThrow(grant(PACKAGE_ROLE));
+});
+
+test('the refusal of a grant names no path where none of roles names the file of the manifest', (testContext) => {
+  const root = directory(testContext);
+  const outside = directory(testContext);
+  mkdirSync(join(outside, 'deep'));
+  writeFileSync(join(outside, 'role.md'), '# Approver\n');
+  const made = writeExtension(root, 'epics', { manifest: { delegations: { approve: 'link/../role.md' } } });
+  symlinkSync(join(outside, 'deep'), join(made, 'link'));
+  writeFileSync(join(root, 'own.md'), '# Approver\n');
+
+  assert.throws(
+    () => readExtensions(root, granting({ approve: 'approver' }, 'own.md'), KIT_COMMANDS),
+    /own\.md", and no path of roles names the file of the manifest\. The grant must be taken out of extensions/,
+  );
+});
+
 test('an ask without a grant is no fault, and an empty grant is none', (testContext) => {
   const root = directory(testContext);
   asking(root, { approve: ROLE_FILE, complete: ROLE_FILE });

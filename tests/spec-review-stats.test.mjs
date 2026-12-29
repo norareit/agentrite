@@ -639,7 +639,7 @@ test('approvalIndex finds a delegated approval, and no delegated setting to impl
 });
 
 // One unit whose spec of 10 words is reviewed, grows to 12 words and is approved by the delegation given.
-function delegatedRepository(testContext, { author, role }) {
+function delegatedRepository(testContext, { author, role }, notes = []) {
   const repository = temporaryDirectory(testContext, 'spec-review-stats');
   git(repository, 'init', '-q', '-b', 'master');
   const directory = '0001-delegated';
@@ -653,6 +653,10 @@ function delegatedRepository(testContext, { author, role }) {
   };
   commitFile(repository, directory, SPEC_AT_FIRST_REVIEW, 'add');
   append(['- 2026-12-10T10:00:00Z [Test, p/m] as the spec-reviewer, found F1.'], SPEC_WITH_FIRST_REVIEW, 'review');
+  // Entries of the second and the author of the approval, each with a spec of one word.
+  for (const note of notes) {
+    append(logEntry('2026-12-10T23:00:00Z', { author, role, variant: null, text: note }, 100), 'one\n', note);
+  }
   const text = 'approved the spec by the delegation of `epics`. The status is `approved`';
   const approval = logEntry('2026-12-10T23:00:00Z', { author, role, variant: null, text }, 100);
   append(approval, SPEC_AT_APPROVAL, 'approve');
@@ -674,3 +678,15 @@ for (const [name, delegation] of [
     assert.equal(line, '0001-delegated: 1 spec review, new 1, again 0, words 10 to 12 (+20%), approved');
   });
 }
+
+test('the command reads the approval at its own commit among wrapped entries of one second', (testContext) => {
+  const repository = delegatedRepository(testContext, { author: `OpenCode, ${'x'.repeat(80)}`, role: 'approver' }, [
+    'noted',
+  ]);
+
+  const result = spawnSync(process.execPath, [script], { cwd: repository, encoding: 'utf-8' });
+
+  assert.equal(result.status, 0, result.stderr);
+  const [line] = result.stdout.split('\n');
+  assert.equal(line, '0001-delegated: 1 spec review, new 1, again 0, words 10 to 12 (+20%), approved');
+});
