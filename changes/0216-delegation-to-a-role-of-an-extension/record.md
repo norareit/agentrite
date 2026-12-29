@@ -37,5 +37,7 @@ timestamp: 2026-12-29T11:26:54Z
 - 2026-12-29T12:05:48Z [human] approved the spec. The status is `approved`
 - 2026-12-29T12:31:59Z [Claude Code, anthropic/claude-opus-5-6] as the planner, wrote `plan.md` against the tree at
   `2e5caed8`. The status stays `approved`
+- 2026-12-29T12:32:32Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, began the work. The status is
+  `in-progress`
 
 ## Amendments
