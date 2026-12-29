@@ -1,7 +1,7 @@
 ---
 kind: feature
-status: approved
-timestamp: 2026-12-29T15:45:05Z
+status: in-progress
+timestamp: 2026-12-29T22:12:55Z
 ---
 
 # The tests leave this repository's orchestrator free
@@ -27,5 +27,7 @@ timestamp: 2026-12-29T15:45:05Z
 - 2026-12-29T22:12:36Z [Claude Code, anthropic/claude-opus-5-6] as the planner, wrote `plan.md`. Ran the suite in a
   clone with this repository's definition renamed and changed: the four tests of R2 and the test of R3 failed, and no
   other
+- 2026-12-29T22:12:55Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, began the work. The status is
+  `in-progress`
 
 ## Amendments
