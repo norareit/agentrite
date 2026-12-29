@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
+import { isDeepStrictEqual } from 'node:util';
 import { ROLE_NAMES } from '../scripts/agentrite-roles.mjs';
 import { headings } from './markdown.mjs';
 
@@ -68,9 +69,23 @@ test('ROLES.md has one section for each file under roles/, and no other', () => 
   assert.deepEqual(sectionTitles(rolesText).toSorted(), files.toSorted());
 });
 
+// The roles of a text whose section does not hold the five parts, in order.
+function incompleteRoles(text) {
+  return outline(text)
+    .filter(({ title }) => GROUPS.includes(title))
+    .flatMap(({ roles }) => roles)
+    .filter(({ parts }) => !isDeepStrictEqual(parts, PARTS))
+    .map(({ title }) => title);
+}
+
+// R12 of unit 0215.
+test('a section of a role outside the two groups is held to the five parts', () => {
+  const text = ['## Replacing and adding roles', '### review-merger', '#### When it runs'].join('\n');
+  assert.deepEqual(incompleteRoles(text), ['review-merger']);
+});
+
 // R4 and R12 of unit 0215.
 test('every section of a role in ROLES.md holds the five parts, in order', () => {
-  const roles = GROUPS.flatMap(rolesOf);
-  assert.ok(roles.length > 0, 'ROLES.md holds sections of roles');
-  for (const { title, parts } of roles) assert.deepEqual(parts, PARTS, title);
+  assert.ok(sectionTitles(rolesText).length > 0, 'ROLES.md holds sections of roles');
+  assert.deepEqual(incompleteRoles(rolesText), []);
 });

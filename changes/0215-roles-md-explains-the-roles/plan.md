@@ -88,6 +88,7 @@ name all four roles. Only the first mention in each changes, to "core roles":
 - `standards.project.md`: the row and the rule
 - `tests/roles-document.test.mjs`: new, the sections of `ROLES.md`
 - `tests/document-links.test.mjs`: the links from and to `ROLES.md`
+- `tests/document-links.mjs`: how a path of a link is read, and the links to a Markdown file that does not exist
 - `tests/package-documents.test.mjs`: the package holds `ROLES.md`
 
 ## Tasks
@@ -147,6 +148,12 @@ Review findings, added after the review of `3c617f32`:
 - [x] In `ROLES.md`, correct the specifier's status, the reviewer's delta review and the sentence on the outcome of a
   merger step, and add the missing links to entries of `CONTRACTS.md` (R5, R7, `S1`, `S2`, `S5`, `P1`, `C2`)
 - [x] Name the variable of the link test of `ROLES.md` in full (`C1`)
+
+Review findings, added after the review of `23dc94b9`:
+
+- [ ] Test that a broken link to `ROLES.md` fails from any document at the root, and judge them all (R12, `S4`)
+- [ ] Test that a role's section outside the two groups is held to the five headings, and hold it to them (R12, `S6`)
+- [ ] Correct the comment on the link test of `ROLES.md` (`C3`)
 
 ## Verification
 

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { headingAnchors, linkedName, linkFaults, markdownLinks, missingDocuments } from './document-links.mjs';
@@ -119,18 +119,37 @@ test('every link between the documents, and to a section of one, resolves', () =
   assert.deepEqual(faults, [], faults.join('\n'));
 });
 
-// R12 of unit 0215: the documents of the set judge a link only by a name of the set, so a mistyped file name in
-// ROLES.md would pass the test above. Here every file it names has to exist, with the heading it names.
-test('every link of ROLES.md names a file that exists and a heading it holds', () => {
-  const read = (name) => readFileSync(join(root, name), 'utf-8');
-  const targets = markdownLinks(read('ROLES.md'))
+// The files that the links of ROLES.md name, but for itself and addresses.
+function rolesTargets(text) {
+  return markdownLinks(text)
     .map((link) => link.target.split('#')[0])
     .filter((path) => path !== '' && !path.startsWith('https:'))
     .map((path) => linkedName(path, 'ROLES.md'));
-  const names = ['ROLES.md', ...new Set(targets)];
+}
+
+// What is wrong with the links of ROLES.md, and with those of `documents` to it.
+function rolesFaults(documents) {
+  const names = ['ROLES.md', ...new Set(rolesTargets(documents['ROLES.md']))];
+  return linkFaults(documents, names).filter((fault) => fault.startsWith('ROLES.md:'));
+}
+
+// R12 of unit 0215: a document outside the set may link to ROLES.md too.
+test('a broken link to ROLES.md is a fault from a document outside the set', () => {
+  const documents = { 'ROLES.md': '# Roles\n', 'standards.md': '[r](ROLES.md#nowhere)\n' };
+  assert.deepEqual(rolesFaults(documents), [
+    'standards.md: [r](ROLES.md#nowhere) finds no heading nowhere in ROLES.md',
+  ]);
+});
+
+// R12 of unit 0215: the test above judges a heading only in a document of its set. Here every file that ROLES.md
+// names has to exist, with the heading it names, and every document at the root is judged on its links to ROLES.md.
+test('every link of ROLES.md, and every link to it from a document at the root, resolves', () => {
+  const read = (name) => readFileSync(join(root, name), 'utf-8');
+  const atRoot = readdirSync(root).filter((name) => name.endsWith('.md'));
+  const names = [...new Set([...atRoot, ...rolesTargets(read('ROLES.md'))])];
   const found = names.filter((name) => existsSync(join(root, name)));
   const documents = Object.fromEntries(found.map((name) => [name, read(name)]));
-  const faults = linkFaults(documents, names).filter((fault) => fault.startsWith('ROLES.md:'));
+  const faults = rolesFaults(documents);
   assert.deepEqual(faults, [], faults.join('\n'));
 });
 
