@@ -3,7 +3,7 @@
 ## Approach
 
 Four tests go, with the helpers and imports that only they used, and one test stays with its path taken away: "the
-installed release accepts the definition of this repository". Only two files under `tests/` change, and no code.
+installed release accepts the definition of this repository". Only files under `tests/` change, and no code.
 
 The planner ran the suite in a clone with the definition renamed, its models, harnesses, names, prompt and steps
 changed, and `agentrite.json` naming the new file. Exactly five tests failed: the four of R2, and the one that stays,
@@ -30,6 +30,7 @@ since it holds the path. So no other test needs a change for R1.
 
 ## Files
 
+- `tests/security-audit-scripts.test.mjs`: two fixtures reuse an existing `.reviews`, by finding `S2`
 - `tests/repository-own-files.test.mjs`: the test that stays is rewritten, and two tests, three helpers and an import go
 - `tests/package-documents.test.mjs`: two tests go
 
@@ -59,12 +60,14 @@ since it holds the path. So no other test needs a change for R1.
 - [ ] In the same file, have `copyOfRepository` and the refresh test work wherever the named definition is: nothing is
   copied to the path the release link supplies, a definition under `node_modules/` is not listed among the files, and a
   directory the copy already made is reused (R1, findings `S2` and `S3`)
+- [ ] In `tests/security-audit-scripts.test.mjs`, have the two tests that create `.reviews` in their fixture reuse the
+  directory that the copy of a definition under `.reviews/` already made (R1, finding `S2`)
 
 ## Verification
 
 `14e343e0` is the approval of the spec, the commit the unit's branch was cut from.
 
-- [x] `git diff --stat 14e343e0 HEAD` names the two files under `tests/` and files of the unit's directory, and no
+- [x] `git diff --stat 14e343e0 HEAD` names files under `tests/` and of the unit's directory, and no
   other file (R5, R6)
 - [x] `git diff 14e343e0 HEAD -- tests/package-documents.test.mjs` shows removed lines alone (R5)
 - [x] `git grep -n "orchestrator\.project" -- tests` finds the test "the definition of this repository is not shipped"

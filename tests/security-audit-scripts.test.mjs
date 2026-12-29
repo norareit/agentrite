@@ -192,7 +192,7 @@ test("the setup script exits 1 with the reader's message when agentrite.json is 
 // Unit 0101, R29
 test('the setup script copies the list of accepted risks into the clone and says so', (testContext) => {
   const host = setUp(testContext);
-  mkdirSync(join(host.repository, '.reviews'));
+  mkdirSync(join(host.repository, '.reviews'), { recursive: true });
   writeFileSync(join(host.repository, '.reviews', 'security-accepted.md'), '## A risk\n');
   const result = host.setup(['clone']);
   assert.equal(result.status, 0, result.stderr);
@@ -450,7 +450,7 @@ test('the finish script runs no hook and no configuration of the clone', (testCo
 // option of one.
 test('a clone whose relative name begins with a dash is set up and finished', (testContext) => {
   const host = setUp(testContext);
-  mkdirSync(join(host.repository, '.reviews'));
+  mkdirSync(join(host.repository, '.reviews'), { recursive: true });
   writeFileSync(join(host.repository, '.reviews', 'security-accepted.md'), '## A risk\n');
   const setup = host.setup(['-clone']);
   assert.equal(setup.status, 0, setup.stderr);
