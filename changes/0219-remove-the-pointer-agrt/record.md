@@ -39,5 +39,8 @@ None
 - 2026-12-29T13:57:48Z [Claude Code, anthropic/claude-opus-5-6] as the specifier, wrote the record, on the human's
   decision to keep the command and remove the pointer after npm refused its name. Made it a task, since what is left to
   do is a removal with nothing to decide. The status is `draft`
+- 2026-12-29T14:02:16Z [Claude Code, anthropic/claude-opus-5-6] as the specifier, noted the human's decision that the
+  unit waits as a draft while npm is asked to allow the name `agrt`: it is cancelled when npm allows the name, and
+  approved and built when npm refuses. The status stays `draft`
 
 ## Amendments
