@@ -528,15 +528,17 @@ reflow = true
 reflow-mode = "default"
 stern = true
 code-spans = false
+code-blocks = false
 ```
 
 * `npx rumdl fmt` wraps the files it is given, and `npx rumdl check` checks them
 * It leaves a paragraph whose lines all fit, and rewraps the whole of a paragraph that holds a line too long, joining
   the spaces between two words into one where it does
-* `fmt` breaks no table, code block or heading, while `check` reports a heading or a line of code longer than the width
-* Without `stern = true`, the last word of a heading or of a line of code may run past the width unreported
+* `fmt` breaks no table, code block or heading, while `check` reports a heading longer than the width
+* Without `stern = true`, the last word of a heading may run past the width unreported
 * `code-spans = false` keeps `check` from reporting a line that only a code span makes too long, which neither the kit
   nor rumdl can break
+* `code-blocks = false` keeps `check` from reporting a long line in a code block, which `fmt` does not break
 
 A hook that a project writes to run its formatter is its own, which the kit leaves as it is.
 
