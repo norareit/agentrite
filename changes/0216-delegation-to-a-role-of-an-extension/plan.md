@@ -193,16 +193,16 @@ The documents:
 - [x] `EXTENSIONS.md`: a section "Taking a delegation" after "A role of an extension", with the lines the extension's
   documentation gives a project to grant, that the role logs its decision on the unit first, the two command lines, the
   entries they write, what they refuse, and that the grant is read from the local default branch (R10)
-- [ ] `COMMANDS.md`: the rows and the sections of `approve` and `complete`, with the two options in their tables, the
+- [x] `COMMANDS.md`: the rows and the sections of `approve` and `complete`, with the two options in their tables, the
   delegated entry and subject, the refusals in the order the code makes them and the wrong arguments, and the grant that
   does not hold in the section of `refresh`. Correct the sentences there that the options make false, such as that
   `approve` takes no option and that the entry names the human whoever runs the command (R10)
-- [ ] `SETUP.md`: `delegations` in "The project's settings", in the item on `extensions` that says the kit ignores its
+- [x] `SETUP.md`: `delegations` in "The project's settings", in the item on `extensions` that says the kit ignores its
   keys, and `approve` and `complete` in the table's rows of `roles` and `extensions`. In what to run after a change,
   that a grant holds once it is on the default branch. In "Installing an extension", that installing grants nothing and
   how a project grants. In "Updating a project to a newer kit", that a project does nothing for this release, but one
   that holds a key `delegations` beside an extension's name already, which is now read (R10)
-- [ ] `README.md`: name the delegated role beside the human in the rows `approved` and `implemented` of the table of
+- [x] `README.md`: name the delegated role beside the human in the rows `approved` and `implemented` of the table of
   statuses, and change nothing else (R10)
 - [x] `CONTRACTS.md`: the delegated entries in C2, `delegations` in C33, and a new C40 on the grant and the two
   delegated command lines, guarded by its test. Bring the line numbers it cites of every script this unit changed up to
@@ -210,14 +210,14 @@ The documents:
 
 ## Verification
 
-- [ ] `npx rumdl fmt` was run on the Markdown files of each commit before it, and no line it leaves alone is over 120
+- [x] `npx rumdl fmt` was run on the Markdown files of each commit before it, and no line it leaves alone is over 120
   characters but the rows of tables
-- [ ] The requirements were read against the diff, and each refusal of R1, R3, R4, R6 and R12 has a test that fails
+- [x] The requirements were read against the diff, and each refusal of R1, R3, R4, R6 and R12 has a test that fails
   without it
-- [ ] Every refusal `COMMANDS.md` and `EXTENSIONS.md` give was compared with the message the command prints
-- [ ] The diff touches nothing under `roles/`, `extra-roles/` or `templates/`, nor `CHANGELOG.md` or the version in
+- [x] Every refusal `COMMANDS.md` and `EXTENSIONS.md` give was compared with the message the command prints
+- [x] The diff touches nothing under `roles/`, `extra-roles/` or `templates/`, nor `CHANGELOG.md` or the version in
   `package.json`
-- [ ] `npm test` passes on the final tree
+- [x] `npm test` passes on the final tree
 - [ ] `npm run check-changes` passes on the final tree, committed
 
 ## Commit Points
@@ -227,4 +227,4 @@ The documents:
   passes
 - [x] The code with `package.json`, and `process.md`, `EXTENSIONS.md` and `CONTRACTS.md`, whose text the tests read,
       with the entry of `record.md` on what `process.md` was checked against. The suite passes from here on
-- [ ] `COMMANDS.md`, `SETUP.md` and `README.md`
+- [x] `COMMANDS.md`, `SETUP.md` and `README.md`

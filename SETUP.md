@@ -548,19 +548,19 @@ A sandbox-only project does not need the line: the kit writes no Markdown there 
 
 A project's settings are in `agentrite.json` at the project root, a JSON object with eleven keys:
 
-| Key             | What it holds                                         | What reads it                                                            |
-|-----------------|-------------------------------------------------------|--------------------------------------------------------------------------|
-| `defaultBranch` | The branch that units are cut from and compared with  | Change check, unit run, `approve`                                        |
-| `harnesses`     | The harnesses the project uses, as a list             | `init`, `refresh`, `orchestrate` and `./sandbox.sh`                      |
-| `process`       | `true` with the change process, `false` without it    | `init` and `refresh`                                                     |
-| `sandbox`       | `true` with the sandbox, `false` without it           | `init` and `refresh`                                                     |
-| `bell`          | `true` for a sandbox that rings, `false` for none     | `./sandbox.sh`, at each start                                            |
-| `modelServer`   | `true` to admit the local model server, `false` not   | `./sandbox.sh`, at each start                                            |
-| `standards`     | A list of the paths of the project's standards files  | `init` and `refresh`                                                     |
-| `orchestrator`  | The path of the orchestrator's definition, or `false` | `orchestrate`                                                            |
-| `roles`         | Each role's name, with the path of its file in use    | `init`, `refresh`, `roles`, `run`, `log` and `orchestrate`               |
-| `extensions`    | The npm packages that extend the kit in the project   | `refresh` and their commands                                             |
-| `wrapWidth`     | The width of the entries the kit writes, or `null`    | `log`, `approve`, `cancel` and `complete`                                |
+| Key             | What it holds                                         | What reads it                                                                     |
+|-----------------|-------------------------------------------------------|-----------------------------------------------------------------------------------|
+| `defaultBranch` | The branch that units are cut from and compared with  | Change check, unit run, `approve`, `complete`                                     |
+| `harnesses`     | The harnesses the project uses, as a list             | `init`, `refresh`, `orchestrate` and `./sandbox.sh`                               |
+| `process`       | `true` with the change process, `false` without it    | `init` and `refresh`                                                              |
+| `sandbox`       | `true` with the sandbox, `false` without it           | `init` and `refresh`                                                              |
+| `bell`          | `true` for a sandbox that rings, `false` for none     | `./sandbox.sh`, at each start                                                     |
+| `modelServer`   | `true` to admit the local model server, `false` not   | `./sandbox.sh`, at each start                                                     |
+| `standards`     | A list of the paths of the project's standards files  | `init` and `refresh`                                                              |
+| `orchestrator`  | The path of the orchestrator's definition, or `false` | `orchestrate`                                                                     |
+| `roles`         | Each role's name, with the path of its file in use    | `init`, `refresh`, `roles`, `run`, `log`, `approve`, `complete` and `orchestrate` |
+| `extensions`    | The npm packages that extend the kit in the project   | `refresh`, their commands, `approve` and `complete`                               |
+| `wrapWidth`     | The width of the entries the kit writes, or `null`    | `log`, `approve`, `cancel` and `complete`                                         |
 
 The default file, which `npx agentrite config` writes, and `npx agentrite init claude opencode` too:
 
@@ -629,8 +629,12 @@ The default file, which `npx agentrite config` writes, and `npx agentrite init c
   roles of the project's own besides, as "Adding a role" says. Two or more roles may name the same file, each role then
   getting its wrappers, with that file's description, and its line in the list
 * `extensions` is an object from the name of an npm package, of the form `name` or `@scope/name`, to an object, whose
-  keys the kit ignores. It is `{}` in a project without an extension, and in the file `config` and `init` write. What
-  an extension is, and what it takes to be one, [EXTENSIONS.md](EXTENSIONS.md) says
+  keys the kit ignores but for `delegations`. That one grants roles of the extension the approval of a unit, its setting
+  to `implemented` or both: an object with the key `approve`, the key `complete` or both, each the name of a role that
+  `roles` holds, as `{ "delegations": { "approve": "epic-approver", "complete": "epic-lander" } }`, and any other key or
+  value is refused. `approve` and `complete` run for such a role with `--role` and `--author`, as "Taking a delegation"
+  of [EXTENSIONS.md](EXTENSIONS.md#taking-a-delegation) says. It is `{}` in a project without an extension, and in the
+  file `config` and `init` write. What an extension is, and what it takes to be one, [EXTENSIONS.md](EXTENSIONS.md) says
 * The name of a role of the project's own is one or more words of the lowercase letters `a` to `z`, joined by single
   hyphens, as `security-reviewer`. A name of another form is refused, naming the name and the form. A name that a
   harness has for an agent of its own is refused too, whichever harnesses `harnesses` names and without regard to case,
@@ -687,7 +691,8 @@ A setting is changed by editing the file by hand. What to run afterwards:
   project's `AGENTS.md` lists are the project's to bring up to date. The next start of the sandbox builds its image
   again with the harness, as "Holding a harness version" in `SANDBOX.md` says
 * `sandbox` set to `true`: `npx agentrite init` writes the files of the sandbox that are missing
-* `extensions` changed: `npx agentrite refresh` judges the extensions, and writes nothing where one is at fault
+* `extensions` changed: `npx agentrite refresh` judges the extensions, and writes nothing where one is at fault. A grant
+  of `delegations`, or its removal, holds once it is committed on the default branch
 * A role of the project's own added to `roles`: `npx agentrite refresh` writes its wrappers and the list
 * A role taken out of `roles`, or renamed: `npx agentrite refresh` removes the wrappers of the old name, as "agentrite
   refresh" in `COMMANDS.md` says, and writes those of the new one
@@ -856,10 +861,13 @@ An extension is an npm package that adds commands under `npx agentrite`, and may
 in [EXTENSIONS.md](EXTENSIONS.md). Naming one is trusting it as the kit itself is trusted.
 
 1. Install it: `npm install --save-dev <package>`
-2. Name it in `extensions` of `agentrite.json`, as `"<package>": {}`
+2. Name it in `extensions` of `agentrite.json`, as `"<package>": {}`. Installing and naming it grant it no delegation
 3. For the roles it ships, add to `roles` the lines its documentation gives
 4. Run `npx agentrite refresh`, which judges the extensions and writes the wrappers of the roles
 5. Commit `package.json`, `package-lock.json`, `agentrite.json` and what `refresh` wrote
+
+To delegate approving a unit or setting it `implemented` to a role the extension ships, add `delegations` beside the
+extension's name in `extensions`, as its documentation gives, and commit it on the default branch.
 
 To take one out, remove its name from `extensions` and its lines from `roles`, uninstall the package, run
 `npx agentrite refresh` and commit. A line of `roles` whose file is missing is refused by every command that reads the
@@ -879,6 +887,10 @@ That changes only `package.json` and `package-lock.json`, which the project comm
 What a release changed, and what is worth knowing when updating to it, is in the kit's `CHANGELOG.md`, which after
 the install is at `node_modules/agentrite/CHANGELOG.md`. It holds one section per release, newest first. A
 project that skips releases reads every section between its old version and the new one.
+
+A project does nothing to move to 9.9.0, but one whose `agentrite.json` holds a key `delegations` beside the name of an
+extension already. That key was ignored and is now read, as "The project's settings" says: it grants what it holds, or
+is refused.
 
 A project with no `agentrite.json` first runs `npx agentrite config`, checks what it wrote against the project,
 edits the file where the project differs, and commits it. See "The project's settings".

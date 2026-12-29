@@ -12,9 +12,9 @@ takes.
 | `npx agentrite roles [--json]`                                                                                                                                                                         | Lists the roles of the project                                 | [agentrite roles](#agentrite-roles)                     |
 | `npx agentrite units [<number>] [--open \| --status <status>] [--kind <kind>] [--limit <count>] [--json]`                                                                                              | Lists the units of `changes/`, with their status               | [agentrite units](#agentrite-units)                     |
 | `npx agentrite log <unit> --author <author> [--role <role>] --text <text> (--message <subject> \| --no-commit)`                                                                                        | Writes an entry of `## Log`, and its line of session trace     | [agentrite log](#agentrite-log)                         |
-| `npx agentrite approve <unit>`                                                                                                                                                                         | Approves a unit and commits its `record.md` under the lock     | [agentrite approve](#agentrite-approve)                 |
+| `npx agentrite approve <unit> [--role <role> --author <author>]`                                                                                                                                       | Approves a unit and commits its `record.md` under the lock     | [agentrite approve](#agentrite-approve)                 |
 | `npx agentrite cancel <unit> --reason <text> [--by <unit>]`                                                                                                                                            | Cancels a unit and commits its `record.md` under the lock      | [agentrite cancel](#agentrite-cancel)                   |
-| `npx agentrite complete <unit> [--force]`                                                                                                                                                              | Sets implemented if allowed, commits `record.md` under lock    | [agentrite complete](#agentrite-complete)               |
+| `npx agentrite complete <unit> [--force \| --role <role> --author <author>]`                                                                                                                           | Sets implemented if allowed, commits `record.md` under lock    | [agentrite complete](#agentrite-complete)               |
 | `npx agentrite run <role> <harness> <unit> [--prompt <text>] [--model <id>] [--effort <level>] [--headless] [--skip-permissions] [-- <harness arguments...>]`                                          | Starts a role, keeping sessions and Claude's token apart       | [agentrite run](#agentrite-run)                         |
 | `npx agentrite orchestrate <unit> [--definition <file>] [--resume [--stale] [--prompt <text>]] [--role <name>=<harness>/<model>[,<effort>]] [--rounds <name>=<count>] [--skip-permissions] [--follow]` | Takes an approved unit through its roles                       | [agentrite orchestrate](#agentrite-orchestrate)         |
 | `npx agentrite runs [<number>] [--limit <count>] [--json]`                                                                                                                                             | Lists the runs of the orchestrator and their state             | [agentrite runs](#agentrite-runs)                       |
@@ -265,7 +265,11 @@ from `agentrite.json`, which it never writes. Given any argument, it prints its 
 
 Before it writes anything, it judges the extensions that `extensions` of `agentrite.json` names, in a sandbox-only
 project too. For one at fault, as "The manifest" of [EXTENSIONS.md](EXTENSIONS.md#the-manifest) gives, it names the
-first one in the order of `extensions`, what is wrong and what must be there, writes nothing and exits 1.
+first one in the order of `extensions`, what is wrong and what must be there, writes nothing and exits 1. A grant of
+`delegations` in `extensions` that does not hold is such a fault of its extension: one for an action that the
+extension's manifest does not ask for, where the line says that the manifest must hold `delegations.<action>` or the
+grant be taken out of `extensions`, and one for a role for which `roles` gives another file than the manifest names,
+where it says what `roles.<role>` must be, or to take the grant out.
 
 It refreshes the wrappers of every role `roles` names, the roles of the project's own included, for the harnesses that
 `harnesses` names, a pinned model that survives included. Each role's wrappers are written from the role file that
@@ -601,10 +605,12 @@ exit status are as when the line is written, and nothing reports it. Nothing tri
 ## agentrite approve
 
 ```sh
-npx agentrite approve <unit>
+npx agentrite approve <unit> [--role <role> --author <author>]
 ```
 
-Approves a unit, from the project root. It takes no option and exactly one `<unit>`.
+Approves a unit, from the project root. It takes exactly one `<unit>`, and with no option it is the human's approval.
+`--role` and `--author` record the approval of a role that the project has delegated it to, as "Taking a delegation"
+of [EXTENSIONS.md](EXTENSIONS.md#taking-a-delegation) says.
 
 It writes in the unit's `record.md` and nowhere else. The `status` field of the front matter becomes `approved`, and
 nothing else of the front matter changes. An entry is added to `## Log`, directly after its last entry, with the
@@ -614,8 +620,16 @@ instant the command runs, in UTC:
 - 2026-10-23T11:23:18Z [human] approved the spec. The status is `approved`
 ```
 
-A task has `approved the record` in place of `approved the spec`. The entry names the human whoever runs the command,
-and is broken as the entry of `agentrite log` is, at `wrapWidth`.
+A task has `approved the record` in place of `approved the spec`. Without `--role` and `--author` the entry names the
+human whoever runs the command. With them it names the author and the role, as `[<author>] as the <role>`, and the
+extension the role is granted by, as below, and the subject of its commit ends ` by delegation`:
+
+```text
+- 2026-10-23T11:23:18Z [Claude Code, anthropic/claude-opus-5-5] as the product-owner, approved the spec by the
+  delegation of `acme-roles`. The status is `approved`
+```
+
+The entry is broken as the entry of `agentrite log` is, at `wrapWidth`.
 
 It then commits `record.md` alone, on the default branch that `defaultBranch` in `agentrite.json` names, with the
 message `feature-<number> Approve the spec`, `bugfix-<number> Approve the spec` or `task-<number> Approve the record`,
@@ -637,12 +651,16 @@ and exits 0. It pushes nothing and makes no branch.
 changes/0082-a-unit-can-be-approved-by-a-command/ is approved, in 1b191d2 feature-0082 Approve the spec
 ```
 
-It prints nothing on standard output, writes nothing, commits nothing and exits 1 when:
+It prints nothing on standard output, writes nothing, commits nothing and exits 1, with one message on standard error
+for the first of these that holds, in this order:
 
 * `agentrite.json` is missing or is not valid
 * the project root is in no git repository, or the branch checked out is not the default branch. The line names the
   branch checked out, or that none is, and the default branch
 * `changes/` holds no directory for the unit, or more than one for its digits
+* with `--role` and `--author`, the refusals of a delegation below
+* the lock of the records is not free after 60 seconds. The line names the lock and says to remove it when no other
+  call of `log`, `approve`, `cancel` or `complete` runs
 * the unit's `record.md` is missing, or has no `status` field, no `kind` field or no `## Log` heading, or gives a kind
   that is not `feature`, `bug` or `task`. The line names the file and what is wrong
 * the unit's status is not `draft`. The line names the status and says that an approval moves a unit from `draft`
@@ -651,14 +669,30 @@ It prints nothing on standard output, writes nothing, commits nothing and exits 
 * a file of the unit's directory differs from what the commit checked out holds: changed, staged, or not tracked. The
   line names each file with its state, and says that the human approves what is committed, so that the files are
   committed first
-* the lock of the records is not free after 60 seconds. The line names the lock and says to remove it when no other
-  call of `log`, `approve`, `cancel` or `complete` runs
+* with `--role` and `--author`, the last entry of `## Log` is not one of the role by that author. The line says that
+  the role logs its decision on the unit before the command runs
 
-With no `<unit>`, a second one, or an option, it prints what is wrong, then its usage, and exits 2.
+The refusals of a delegation, of `approve` and `complete`, come in this order. The grant is read from
+`agentrite.json` at the head of the local default branch, so that one in the working tree alone grants nothing:
 
-| Argument | What it is                                                                                          |
-|----------|-----------------------------------------------------------------------------------------------------|
-| `<unit>` | A directory of `changes/`, by its name, with or without `changes/` before it, or by its four digits |
+* the repository holds no local default branch
+* the head of the default branch holds no `agentrite.json`, or no valid one
+* `roles` of that file, or else `roles` of the file in the working tree, holds no such role. The line says which
+* an extension that the file of the default branch names is at fault, a grant of it among the faults, as
+  [agentrite refresh](#agentrite-refresh) says
+* no extension is granted the action for the role. The line says where a project grants it, and names another action
+  the role is granted
+* `roles.<role>` of the working tree names another file than that of the default branch. The line names both
+
+With no `<unit>`, a second one, an option other than these two, one of `--role` and `--author` without the other, an
+option without a value, a role or an author that holds a line break, an author that holds `]`, or `--author human`, it
+prints what is wrong, then its usage, and exits 2.
+
+| Argument or option | What it is                                                                                          |
+|--------------------|-----------------------------------------------------------------------------------------------------|
+| `<unit>`           | A directory of `changes/`, by its name, with or without `changes/` before it, or by its four digits |
+| `--role <role>`    | The role that approves, one `roles` names and a project grants `approve`. Given with `--author`     |
+| `--author <name>`  | Who runs the role, written in the brackets of the entry, never `human`. Given with `--role`         |
 
 It exits with `0`, `1` when it refuses or fails, and `2` for a wrong argument, as [Exit statuses](#exit-statuses)
 says.
@@ -752,14 +786,16 @@ says.
 ## agentrite complete
 
 ```sh
-npx agentrite complete <unit> [--force]
+npx agentrite complete <unit> [--force | --role <role> --author <author>]
 ```
 
 Sets a unit to `implemented`, from the project root, on the unit's branch or on a variant's branch of the unit, when
 the record of the unit shows that the rule of `process.md` for `implemented` holds. The unit's branch is the prefix of
 the unit's kind, `feature`, `bugfix` or `task`, a hyphen and the name of its directory, as
 `feature-0117-set-a-unit-implemented-by-a-command`, and a variant's branch is the unit's branch, `--` and a variant's
-name of the form `agentrite orchestrate` takes. The command reads the unit's `record.md` and `plan.md` in the working
+name of the form `agentrite orchestrate` takes. `--role` and `--author` record the decision of a role that the project
+has delegated it to, as "Taking a delegation" of [EXTENSIONS.md](EXTENSIONS.md#taking-a-delegation) says, and
+`--force` is never delegated. The command reads the unit's `record.md` and `plan.md` in the working
 tree, `agentrite.json`, what git gives of the repository, and what the change check reads. It reads nothing under
 `.reviews/` or `.orchestrator/`, asks nothing, reads nothing from its standard input, opens no editor and needs no
 terminal. It merges, pushes, cuts, moves, deletes and checks out no branch.
@@ -770,7 +806,8 @@ branch the entries whose text, after who made it and, for an agent in a role, af
 entry wrapped over several lines is read as its lines joined, each continuation line's indent taken as one space. The
 last review of the run is the last entry of the reviewer, `as the reviewer`, or of the review-merger,
 `as the review-merger`, of the run in the order of `## Log` that is not a source review, an entry of the reviewer for
-a review made for merging. Whether it saw the work as it stands is read from the commits. The commit that added its
+a review made for merging. A delegated entry, of `approve` or `complete`, is no review, though the role may have
+either name. Whether it saw the work as it stands is read from the commits. The commit that added its
 entry is the newest commit reachable from the commit checked out at which `record.md` holds the entry's opening, up to
 and including its role, at the start of more lines than at each of its parents, and the commits after it are those
 reachable from the commit checked out and not from it. The commit the entry names need not exist in the repository,
@@ -851,7 +888,14 @@ entry of `agentrite log` is, at `wrapWidth`:
 - 2026-11-22T14:02:11Z [human] set the unit to implemented, on the review at `ff437ce`. The status is `implemented`
 ```
 
-The entry names the human whoever runs the command, and names no variant.
+Without `--role` and `--author` the entry names the human whoever runs the command, and names no variant. With them
+it names the author and the role, and the extension the role is granted by, names the variant on a variant's branch,
+and the subject of its commit ends ` by delegation`:
+
+```text
+- 2026-11-22T14:02:11Z [Claude Code, anthropic/claude-opus-5-5] as the product-owner, set the unit to implemented by
+  the delegation of `acme-roles`, on the review at `ff437ce`. The status is `implemented`
+```
 
 It then commits `record.md` alone, on the branch checked out, with the message `feature-<number> Set the unit to
 implemented`, `bugfix-<number> Set the unit to implemented` or `task-<number> Set the unit to implemented`, by the kind
@@ -893,6 +937,8 @@ for the first of these that holds, in this order:
 * the project root is in no git repository, or no branch is checked out, as on a detached `HEAD`. The message says
   which, and that a unit is set to `implemented` on its branch, or, with `--force`, by force on the branch checked out
 * `changes/` holds no directory for the unit, or more than one for its digits
+* with `--role` and `--author`, the refusals of a delegation, as [agentrite approve](#agentrite-approve) lists them,
+  with the delegation of `complete`
 * the lock of the records is not free after 60 seconds. The message names the lock and says to remove it when no other
   call of `log`, `approve`, `cancel` or `complete` runs
 * the unit's `record.md` is missing, or has no `status` field, no `kind` field or no `## Log` heading, or gives a kind
@@ -943,14 +989,19 @@ for the first of these that holds, in this order:
   lists the label as blocking. The message names each such label, and says that the human decides it
 * an entry of the human's decision of the run, on a decline of either kind, that decides a finding `to be fixed` stands
   after the last review. The message names it, and says that the fix is reviewed first
+* with `--role` and `--author`, the last entry of `## Log` of the run is not one of the role by that author. The
+  message names the run and says that the role logs its decision on the unit before the command runs
 
-With no `<unit>`, a second one, a second `--force`, a value given to `--force`, or any other option, it prints what is
-wrong, then its usage, and exits 2.
+With no `<unit>`, a second one, a second `--force`, a value given to `--force`, `--force` with `--role` or `--author`,
+one of those two without the other, one of them without a value, a role or an author that holds a line break, an author
+that holds `]`, `--author human`, or any other option, it prints what is wrong, then its usage, and exits 2.
 
 | Argument or option | What it is                                                                                                                            |
 |--------------------|---------------------------------------------------------------------------------------------------------------------------------------|
 | `<unit>`           | A directory of `changes/`, by its name, with or without `changes/` before it, or by its four digits                                   |
 | `--force`          | Sets the unit to `implemented` on the branch checked out without the checks of the branch and of the review, before or after `<unit>` |
+| `--role <role>`    | The role that sets it, one `roles` names and a project grants `complete`. Given with `--author`       |
+| `--author <name>`  | Who runs the role, written in the brackets of the entry, never `human`. Given with `--role`           |
 
 It exits with `0`, `1` when it refuses or fails, and `2` for a wrong argument, as
 [Exit statuses](#exit-statuses) says.

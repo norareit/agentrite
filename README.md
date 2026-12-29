@@ -158,13 +158,13 @@ The kit ships optional roles that run within a stage, as [`ROLES.md`](ROLES.md) 
 
 A unit moves through these statuses, as `process.md` gives them:
 
-| Status        | Set by                                                       | When                                                                                                                                                      |
-|---------------|--------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `draft`       | The specifier                                                | It wrote the spec, or a task's record                                                                                                                     |
-| `approved`    | The human, with `npx agentrite approve`                      | The human approved the spec, or a task's record                                                                                                           |
-| `in-progress` | The implementer                                              | It began the work                                                                                                                                         |
-| `implemented` | The human, with `npx agentrite complete`, or the implementer | The last review saw the work as it stands and lists no blocking finding open, every proposed decline is decided by the human, and every task of the plan is ticked |
-| `cancelled`   | The human, with `npx agentrite cancel`                       | From `draft`, `approved` or `in-progress`, for a unit that will not be done                                                                               |
+| Status        | Set by                                                                           | When                                                                                                                                                               |
+|---------------|----------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `draft`       | The specifier                                                                    | It wrote the spec, or a task's record                                                                                                                              |
+| `approved`    | The human, or a delegated role, with `npx agentrite approve`                     | The human, or that role, approved the spec, or a task's record                                                                                                     |
+| `in-progress` | The implementer                                                                  | It began the work                                                                                                                                                  |
+| `implemented` | The human or a delegated role, with `npx agentrite complete`, or the implementer | The last review saw the work as it stands and lists no blocking finding open, every proposed decline is decided by the human, and every task of the plan is ticked |
+| `cancelled`   | The human, with `npx agentrite cancel`                                           | From `draft`, `approved` or `in-progress`, for a unit that will not be done                                                                                        |
 
 ![The workflow: on the default branch you specify the unit with the specifier and approve it; ./sandbox.sh starts the
 sandbox on the unit's branch, where the planner creates the plan, the implementer implements the changes and a reviewer
