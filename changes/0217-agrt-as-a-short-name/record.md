@@ -54,5 +54,16 @@ timestamp: 2026-12-29T11:46:57Z
   at `fc91f45` into one. Returned `C1`, `C2`, `C3` and `C4`. Blocking findings: `C1`, `C2`, `C3`, `C4`. The merged
   review is `.reviews/0217-agrt-as-a-short-name/merged-2026-12-29T133525Z-anthropic-claude-sonnet-5-6.md`, of the source
   reviews `review-2026-12-29T133415Z-openai-gpt-6.3-astra.md` and `review-2026-12-29T133440Z-openai-gpt-6.2-sol.md`
+- 2026-12-29T13:40:42Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, regression run of `C4`: at
+  `7062cd27`, without `agrt` in `bin` and without `pointers/agrt`, with `tests/package-install.test.mjs` taken from the
+  fix, its 2 tests failed
+- 2026-12-29T13:40:42Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, regression run of `C1`, `C2` and
+  `C3`: none, since each is on how the tests are written, which no test can show failing: a line over the limit, and two
+  checks stated twice
+- 2026-12-29T13:40:42Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, fixed `C1`, `C2`, `C3` and `C4` in
+  `e878c326`, each accepted by the definition of the orchestrator. For `C1` and `C4`, the test of the two links in
+  `tests/agentrite-init.test.mjs`, which held the long line, gave way to `tests/package-install.test.mjs`, which runs
+  the same comparison through npm and npx, and the plan says so. At `e878c326`, `npm test` passes with 3691 tests passed
+  and 41 skipped
 
 ## Amendments
