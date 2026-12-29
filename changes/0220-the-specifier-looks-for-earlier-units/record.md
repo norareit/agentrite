@@ -22,5 +22,12 @@ timestamp: 2026-12-29T15:16:30Z
 - 2026-12-29T21:31:02Z [OpenCode, openai/gpt-6.3-astra] as the spec-reviewer, reviewed `spec.md` and `record.md` in full
   at `79743688`. Findings F1, F2 and F3 are in
   `.reviews/0220-the-specifier-looks-for-earlier-units/spec-review-2026-12-29T213049Z-openai-gpt-6.3-astra.md`
+- 2026-12-29T21:34:04Z [Claude Code, anthropic/claude-fable-5-2] as the specifier, revised the spec on the findings of
+  the spec review at `79743688`, each fixed on the human's decision. F1: the decision on what goes wrong without the
+  text now says that the trial measured the earlier units the specifier did not name, 8 of 22 under the role file of
+  today and 3 under the text, and not the specs that follow. F2: the context now gives the 22 requests, 19 with units to
+  find and three controls. F3: the entry of 2026-12-29T21:27:37Z gave the growth of that revision wrongly, which was
+  from 110 lines and 1,498 words to 112 lines and 1,547 words. The spec is now 114 lines and 1,564 words, which the
+  human accepted. The status is `draft`
 
 ## Amendments

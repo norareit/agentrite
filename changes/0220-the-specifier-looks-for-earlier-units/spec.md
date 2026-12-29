@@ -12,7 +12,8 @@ that were set before any trial, the results and what they leave open. Each case 
 earlier unit for a decision that bears on it, run in the tree from before that spec, and a few controls have nothing to
 find. The cases are units of the kit and of other projects.
 
-On Claude Code with `claude-opus-5-6` at effort `medium`, over the 22 earlier units to find in 19 requests:
+On Claude Code with `claude-opus-5-6` at effort `medium`, over 22 requests, 19 with the 22 earlier units to find and
+three controls:
 
 | Role file                         | Units named | Median calls, the two sets | Cost in USD |
 |-----------------------------------|-------------|----------------------------|-------------|
@@ -68,8 +69,9 @@ the size of the difference is not measured. The human wants the section in the r
 - What goes wrong at runtime without the text, as "The length of the kit's instructions" of `standards.project.md`
   asks before text goes into a file in scope: a spec contradicts or repeats a decision of an earlier unit, which costs
   a round of spec review or a correction after the approval where it is found, and a unit built against an earlier
-  decision where it is not. The trial is the evidence that this happens, in 8 of 22 units to find under the role file
-  of today, and that the text lowers it. The section adds 110 words to a file that every session of the specifier
+  decision where it is not. The trial measured where that begins and not the spec that follows: under the role
+  file of today the specifier did not name 8 of the 22 earlier units whose decisions bear on the request, and under
+  the text 3. The section adds 110 words to a file that every session of the specifier
   reads, and in the trial those sessions cost less with it than without
 - The text goes in the specifier's role file and not in `process.md`, as unit 0201 decides for a rule of the planner:
   every session pays for the words of `process.md`, and this rule is applied by one role
