@@ -51,18 +51,14 @@ for (const name of POINTERS) {
     }
   });
 
-  test(`the ${name} pointer prints to stderr and exits 1`, () => {
+  test(`the ${name} pointer prints to stderr and exits 1, and it and its README say how to install the kit`, () => {
     const result = runPointer(name);
 
     assert.equal(result.status, 1);
     assert.equal(result.stdout, '');
     // Node exits 1 for a missing script too, so the status alone does not show that the pointer ran.
-    assert.match(result.stderr, /npm install --save-dev agentrite/);
-  });
-
-  test(`the ${name} pointer and its README say how to install the kit and where its README is`, () => {
     for (const [what, text] of [
-      ['the message', runPointer(name).stderr],
+      ['the message', result.stderr],
       ['the README', readReadme(name)],
     ]) {
       assert.match(text, /`npm install --save-dev agentrite`/, what);
@@ -122,9 +118,10 @@ test('the agrt pointer is version 1.0.0', () => {
   assert.equal(readManifest('agrt').version, '1.0.0');
 });
 
-test('the agrt pointer and its README say what the short name is and why it was not found', () => {
+test('the agrt pointer and README say what the short name is and why it was not found, with any arguments', () => {
+  const bare = runPointer('agrt');
   for (const [what, text] of [
-    ['the message', runPointer('agrt').stderr],
+    ['the message', bare.stderr],
     ['the README', readReadme('agrt')],
   ]) {
     const oneLine = text.replace(/\s+/g, ' ');
@@ -135,22 +132,14 @@ test('the agrt pointer and its README say what the short name is and why it was 
       what,
     );
     assert.match(oneLine, /Where AgentRite is installed, run `npx agentrite` instead/, what);
-    assert.match(oneLine, /`npm install --save-dev agentrite`/, what);
-    assert.match(oneLine, /README is at https:\/\/github\.com\/norareit\/agentrite/, what);
   }
+
+  const withArguments = runPointer('agrt', 'units', '--open');
+  assert.equal(withArguments.status, bare.status);
+  assert.equal(withArguments.stdout, bare.stdout);
+  assert.equal(withArguments.stderr, bare.stderr);
 });
 
 test('the agrt pointer README says that the package holds the name and installs nothing useful', () => {
   assert.match(readReadme('agrt').replace(/\s+/g, ' '), /It holds the name `agrt` .* installs nothing useful/);
-});
-
-test('the agrt pointer does the same whatever its arguments', () => {
-  const bare = runPointer('agrt');
-  const withArguments = runPointer('agrt', 'units', '--open');
-
-  assert.match(bare.stderr, /short name of agentrite/);
-
-  assert.equal(withArguments.status, bare.status);
-  assert.equal(withArguments.stdout, bare.stdout);
-  assert.equal(withArguments.stderr, bare.stderr);
 });

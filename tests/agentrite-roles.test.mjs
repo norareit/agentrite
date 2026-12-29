@@ -341,10 +341,10 @@ test('the module run by itself prints nothing and writes nothing', (testContext)
   assert.deepEqual(readdirSync(base), []);
 });
 
-test('the package has the commands agentrite and agrt, which run one file', () => {
+test('the package has no command agentrite-roles', () => {
   const manifest = JSON.parse(readFileSync(join(root, 'package.json'), 'utf-8'));
 
-  assert.deepEqual(manifest.bin, { agentrite: 'scripts/agentrite.mjs', agrt: 'scripts/agentrite.mjs' });
+  assert.equal(Object.hasOwn(manifest.bin, 'agentrite-roles'), false);
 });
 
 test('no file under scripts/ has a shebang but the commands the package has', () => {

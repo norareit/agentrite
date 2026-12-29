@@ -23,7 +23,7 @@ stderr and exits 1. The rest is documents and tests.
 - `package.json`, `package-lock.json`: the second command
 - `pointers/agrt/package.json`, `pointers/agrt/pointer.mjs`, `pointers/agrt/README.md`: new
 - `tests/package-documents.test.mjs`: the assertion on `bin`
-- `tests/agentrite-init.test.mjs`: the test that runs the command through a link in `node_modules/.bin`
+- `tests/package-install.test.mjs`: new, the packed kit and pointer installed by npm and run by npx
 - `tests/agentrite-roles.test.mjs`: the two tests that took the package to have one command
 - `tests/pointers.test.mjs`: the new pointer, and what holds for both pointers
 - `SETUP.md`, `COMMANDS.md`, `RELEASING.md`, `CONTRIBUTING.md`: as R6, R7 and R8 say
@@ -35,10 +35,10 @@ Tests, before the code:
 - [x] In `tests/package-documents.test.mjs`, have the test "package.json keeps the one command and the files the package
   holds" expect `bin` to be `agentrite` and `agrt`, both `scripts/agentrite.mjs`, with `agentrite` the first key, and
   name the two commands in its title. Assert there that `packages[""].bin` of `package-lock.json` equals it (R1, R2, R9)
-- [x] In `tests/agentrite-init.test.mjs`, beside "the command runs through a node_modules bin symlink the way npx does",
-  add a test that links each name of `bin` in `package.json` to its file in `node_modules/.bin` of a project, asserts
-  that `agrt` is among them, and runs both links with the same arguments: `roles --json`, which succeeds, and an unknown
-  command, which is refused. Status, stdout and stderr are equal between the two names (R1, R2, R9)
+- [x] In `tests/package-install.test.mjs`, pack the kit and the pointer `agrt`, install each into a new project with
+  `npm install --offline` and run it with `npx --offline`: with the kit, `agrt` and `agentrite` give the same status,
+  stdout and stderr for `roles --json`, which succeeds, and for no argument and an unknown command, which are refused.
+  Without the kit, the pointer answers `agrt units --open` (R1, R2, R4, R9)
 - [x] In `tests/pointers.test.mjs`, make what holds for both pointers one set of tests that goes over a list of the two:
       the name, the one command of that name with the file `pointer.mjs`, `files` as `['pointer.mjs']`, no
       `dependencies`, `scripts` or `private`, exit status 1 with an empty stdout, `npm install --save-dev agentrite` and
@@ -48,7 +48,8 @@ Tests, before the code:
       spaces, say each of the four points of R4; the README says that the package holds the name and installs nothing
       useful; and the output and the status are the same with no argument and with `units --open` (R3, R4, R5, R9)
 
-- [x] In `tests/agentrite-roles.test.mjs`, have the test of the one command expect the two, and have the test of the
+- [x] In `tests/agentrite-roles.test.mjs`, have the test of the one command assert that the package has no command
+  `agentrite-roles`, the exact `bin` being asserted in `tests/package-documents.test.mjs`, and have the test of the
   shebangs under `scripts/` take each file of `bin` once (R1)
 
 The code:
