@@ -19,5 +19,8 @@ timestamp: 2026-12-29T15:16:30Z
   trial there, the wording of R1 stays as tried and the variant that first reads the list of
   `npx agentrite units --json` is not taken, and BTR1 is left out. The spec is 4 lines longer than the first version.
   The status is `draft`
+- 2026-12-29T21:31:02Z [OpenCode, openai/gpt-6.3-astra] as the spec-reviewer, reviewed `spec.md` and `record.md` in full
+  at `79743688`. Findings F1, F2 and F3 are in
+  `.reviews/0220-the-specifier-looks-for-earlier-units/spec-review-2026-12-29T213049Z-openai-gpt-6.3-astra.md`
 
 ## Amendments
