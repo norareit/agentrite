@@ -69,40 +69,40 @@ The code:
 
 The documents:
 
-- [ ] `SETUP.md`, "Shell shorthands (optional)": say that in a project with the kit installed `npx agrt` is short for
+- [x] `SETUP.md`, "Shell shorthands (optional)": say that in a project with the kit installed `npx agrt` is short for
   `npx agentrite`, with nothing to set up. The alias, the function and the text on them stay word for word (R6)
-- [ ] `COMMANDS.md`: one sentence between the opening paragraph and the table, that `npx agrt` runs every command given
+- [x] `COMMANDS.md`: one sentence between the opening paragraph and the table, that `npx agrt` runs every command given
   there as `npx agentrite`. No row and no section changes (R7)
-- [ ] `RELEASING.md`, step 5: the passage on the pointer becomes one on the two, `agentrite-roles` and `agrt`, each a
+- [x] `RELEASING.md`, step 5: the passage on the pointer becomes one on the two, `agentrite-roles` and `agrt`, each a
   package of its own in `pointers/<name>`. The human publishes each one whose `version` is not what
   `npm view <name> version` prints, and one the registry does not have yet, for which that command fails with `E404`.
   Give the commands for each. What the passage says now stays true of both: a changed text gets a new version, the
   publishing comes after that of the kit, no agent does it, steps 6 and 7 do not wait, and `npx <name>` in an empty
   directory prints the new text (R8)
-- [ ] `RELEASING.md`, end of step 4: the sentence on the pointer's commands speaks of each pointer that step 5 says is
+- [x] `RELEASING.md`, end of step 4: the sentence on the pointer's commands speaks of each pointer that step 5 says is
   to be published (R8)
-- [ ] `CONTRIBUTING.md`: the row of `pointers/` in "What the repository holds besides the package" names the two
+- [x] `CONTRIBUTING.md`: the row of `pointers/` in "What the repository holds besides the package" names the two
   packages, which hold the names `agentrite-roles` and `agrt`. "Adding a harness" stays as it is, since the text of
   `agrt` names no harness (R8)
 
 ## Verification
 
-- [ ] In a scratch directory outside the repository, the output of `npm pack` was installed into a new project, and
+- [x] In a scratch directory outside the repository, the output of `npm pack` was installed into a new project, and
   `npx --offline agrt` and `npx --offline agentrite` gave the same output and status with no argument, with
   `roles --json` and with an unknown option of `units` (R1, R2)
-- [ ] There, the pointer packed from `pointers/agrt` and installed into a project without the kit answered
+- [x] There, the pointer packed from `pointers/agrt` and installed into a project without the kit answered
   `npx --offline agrt units --open` with its message on stderr and status 1 (R3, R4)
-- [ ] `grep -rn agrt` over the tracked files outside `changes/` finds it only in the files under "Files" and in the
+- [x] `grep -rn agrt` over the tracked files outside `changes/` finds it only in the files under "Files" and in the
   older section of `CHANGELOG.md`
-- [ ] `git diff` of `SETUP.md` shows no removed line of the alias, the function or the text on them
-- [ ] `npx rumdl fmt` was run on the Markdown files of each commit before it, and no line it leaves alone is over 120
+- [x] `git diff` of `SETUP.md` shows no removed line of the alias, the function or the text on them
+- [x] `npx rumdl fmt` was run on the Markdown files of each commit before it, and no line it leaves alone is over 120
   characters but the rows of tables
-- [ ] `npm test` passes on the final tree
-- [ ] `npm run check-changes` passes on the final tree, committed
+- [x] `npm test` passes on the final tree
+- [x] `npm run check-changes` passes on the final tree, committed
 
 ## Commit Points
 
 - [x] The tests, before the code. The changed assertion on `bin`, the test of the two links and the tests of the pointer
   `agrt` fail there, and every other passes
 - [x] The two commands and the pointer. The suite passes from here on
-- [ ] The documents
+- [x] The documents

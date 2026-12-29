@@ -36,5 +36,11 @@ timestamp: 2026-12-29T11:46:57Z
   `7062cd27` that test failed before it got there, for want of `agrt` in `bin`. At `7062cd27` the new tests of `agrt` in
   `tests/pointers.test.mjs`, the test of the two links and the changed assertion on `bin` failed, 9 tests in all, and
   every other test of the three files run there passed
+- 2026-12-29T13:31:46Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, built the plan. At `f43673d9`,
+  `npm test` passes with 3693 tests passed and 41 skipped, and `npm run check-changes` exits 0. With the output of
+  `npm pack` of that work installed into a new project outside the repository, `npx --offline agrt` and
+  `npx --offline agentrite` gave the same status, stdout and stderr with no argument, `roles --json` and `units --nope`,
+  and the packed pointer `agrt`, installed into a project without the kit, answered `units --open` with its message on
+  stderr and status 1. `npx agentrite` in a directory without the kit, and the publishing of the pointer, were not tried
 
 ## Amendments
