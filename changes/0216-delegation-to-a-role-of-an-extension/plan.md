@@ -242,4 +242,4 @@ The findings of the merged review of `ea723914`, all accepted by the definition 
 - [x] `S3`, `S4` and `S5`: the documents on the role that takes a delegation, one manifest, peer range and grant that
   hold together, and the row of `refresh`
 - [x] `C1` and `C3`: the type in the test, and one reading of the two options for `approve` and `complete`
-- [ ] `npm test` and `npm run check-changes` pass on the final tree
+- [x] `npm test` and `npm run check-changes` pass on the final tree

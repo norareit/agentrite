@@ -74,5 +74,9 @@ timestamp: 2026-12-29T11:26:54Z
 - 2026-12-29T12:53:25Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, regression run of `S6`, `P1`, `C1`
   and `C3`: none, since `S6` and `P1` ask for tests of behavior the code has already, which passed at `89c7c421`, and
   `C1` and `C3` change how code is written and not what it does
+- 2026-12-29T12:54:12Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, settled the findings of the merged
+  review of `ea723914`: `S1`, `S2`, `S6`, `S7`, `P1`, `C1`, `C2` and `C3` by code and tests, and `S3`, `S4` and `S5` in
+  the documents. At `feb6f1c8` `npm test` passed, 3679 of 3720 with 41 skipped, none failed, and `npm run check-changes`
+  passed. The status stays `in-progress`
 
 ## Amendments
