@@ -79,5 +79,9 @@ timestamp: 2026-12-29T15:16:30Z
 - 2026-12-29T21:55:18Z [OpenCode, openai/gpt-6.2-sol] as the reviewer, reviewed the unit at `56c4cdd0` for merging as a
   delta review from `6442fdb0`. No findings. The review is in
   `.reviews/0220-the-specifier-looks-for-earlier-units/review-2026-12-29T215504Z-openai-gpt-6.2-sol.md`.
+- 2026-12-29T21:55:22Z [Antigravity CLI, google/gemini-4-neon] as the reviewer, reviewed the unit at `56c4cdd0` for
+  merging as a delta review from `6442fdb0`. No findings. The review is in
+  `.reviews/0220-the-specifier-looks-for-earlier-units/review-2026-12-29T215506Z-google-gemini-4-neon.md`. Did not
+  verify the 41 skipped tests that require Docker in the sandbox
 
 ## Amendments
