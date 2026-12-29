@@ -28,5 +28,8 @@ timestamp: 2026-12-29T11:26:54Z
   working tree that gives the granted role another file. `F2` recorded as an exception among the decisions, with no
   change to the planner's file. `F3` accepted as a decision: the local default branch only, and a refusal without it.
   `F4` accepted: R10 names the one project that has something to do at the update
+- 2026-12-29T12:04:09Z [OpenCode, openai/gpt-6.3-astra] as the spec-reviewer, reviewed `spec.md` and `record.md` at
+  `770aebc867826d019a168cb75449079744613842` as a delta from `99e524561c8ac75d2f5c797c4911c9e3ed4c42b4`. Finding `F5` in
+  `.reviews/0216-delegation-to-a-role-of-an-extension/spec-review-2026-12-29T120336Z-openai-gpt-6.3-astra.md`.
 
 ## Amendments
