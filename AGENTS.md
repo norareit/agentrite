@@ -31,6 +31,7 @@ tests that need it are skipped. Running them takes nothing more from [CONTRIBUTI
   limit of `standards.project.md`, before committing them rather than amending after
 * The review of a unit is made by another model in another harness. A session that implemented a unit hands it over
   at `in-progress`, and neither offers the review nor starts it
+* Start no run of the sandbox or of the orchestrator unasked, a resume among them. Give the human the command
 * Build a reading of a spec that is the only one that works, such as `package-lock.json` changing with
   `package.json`, and log it in one line of `record.md`. Do not put it to the human as a decision
 
