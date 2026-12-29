@@ -141,13 +141,13 @@ The other documents:
 
 ## Verification
 
-- [ ] `npx rumdl fmt` was run on the Markdown files of each commit before it, and no line it leaves alone is over 120
+- [x] `npx rumdl fmt` was run on the Markdown files of each commit before it, and no line it leaves alone is over 120
   characters but the rows of tables
-- [ ] `npm test` passes on the final tree
-- [ ] `npm run check-changes` passes on the final tree, committed
-- [ ] `npm pack --dry-run` lists `ROLES.md`
-- [ ] `ROLES.md` holds no id and no version of a model, no HTML and no em dash
-- [ ] The diff touches nothing under `roles/`, `templates/` or `scripts/`, nor `process.md`, `standards.md` or
+- [x] `npm test` passes on the final tree
+- [x] `npm run check-changes` passes on the final tree, committed
+- [x] `npm pack --dry-run` lists `ROLES.md`
+- [x] `ROLES.md` holds no id and no version of a model, no HTML and no em dash
+- [x] The diff touches nothing under `roles/`, `templates/` or `scripts/`, nor `process.md`, `standards.md` or
   `CHANGELOG.md`
 
 ## Commit Points

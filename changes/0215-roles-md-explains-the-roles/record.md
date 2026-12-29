@@ -52,5 +52,12 @@ timestamp: 2026-12-29T11:07:45Z
   links to its entries. The full suite and the change check passed on `cb0381e8`, with 41 tests skipped
 - 2026-12-29T11:52:38Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, began the work. The status is
   `in-progress`
+- 2026-12-29T11:57:18Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, built the unit after `plan.md`:
+  the tests at `67788b71`, where 7 of them failed, `ROLES.md` with its line in `package.json`, the other documents and
+  the words of R14. On `a124c8b2`, `npm test` passed with 3573 tests and 41 skipped, the change check passed,
+  `npm pack --dry-run` listed `ROLES.md`, and `rumdl check` passed on the Markdown files the unit changes. It reports
+  faults in older records under `changes/` that the unit does not touch. In the places of R14 that gave the count, it
+  stays, as in "four core roles". Whether each statement of `ROLES.md` is true of its role file was checked by reading,
+  and no test checks it
 
 ## Amendments
