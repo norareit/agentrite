@@ -88,7 +88,8 @@
     "container"
   ],
   "bin": {
-    "agentrite": "scripts/agentrite.mjs"
+    "agentrite": "scripts/agentrite.mjs",
+    "agrt": "scripts/agentrite.mjs"
   },
   "scripts": {
     "test": "node --test tests/*.test.mjs",

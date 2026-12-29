@@ -24,6 +24,7 @@ stderr and exits 1. The rest is documents and tests.
 - `pointers/agrt/package.json`, `pointers/agrt/pointer.mjs`, `pointers/agrt/README.md`: new
 - `tests/package-documents.test.mjs`: the assertion on `bin`
 - `tests/agentrite-init.test.mjs`: the test that runs the command through a link in `node_modules/.bin`
+- `tests/agentrite-roles.test.mjs`: the two tests that took the package to have one command
 - `tests/pointers.test.mjs`: the new pointer, and what holds for both pointers
 - `SETUP.md`, `COMMANDS.md`, `RELEASING.md`, `CONTRIBUTING.md`: as R6, R7 and R8 say
 
@@ -31,35 +32,38 @@ stderr and exits 1. The rest is documents and tests.
 
 Tests, before the code:
 
-- [ ] In `tests/package-documents.test.mjs`, have the test "package.json keeps the one command and the files the package
+- [x] In `tests/package-documents.test.mjs`, have the test "package.json keeps the one command and the files the package
   holds" expect `bin` to be `agentrite` and `agrt`, both `scripts/agentrite.mjs`, with `agentrite` the first key, and
   name the two commands in its title. Assert there that `packages[""].bin` of `package-lock.json` equals it (R1, R2, R9)
-- [ ] In `tests/agentrite-init.test.mjs`, beside "the command runs through a node_modules bin symlink the way npx does",
+- [x] In `tests/agentrite-init.test.mjs`, beside "the command runs through a node_modules bin symlink the way npx does",
   add a test that links each name of `bin` in `package.json` to its file in `node_modules/.bin` of a project, asserts
   that `agrt` is among them, and runs both links with the same arguments: `roles --json`, which succeeds, and an unknown
   command, which is refused. Status, stdout and stderr are equal between the two names (R1, R2, R9)
-- [ ] In `tests/pointers.test.mjs`, make what holds for both pointers one set of tests that goes over a list of the two:
+- [x] In `tests/pointers.test.mjs`, make what holds for both pointers one set of tests that goes over a list of the two:
       the name, the one command of that name with the file `pointer.mjs`, `files` as `['pointer.mjs']`, no
       `dependencies`, `scripts` or `private`, exit status 1 with an empty stdout, `npm install --save-dev agentrite` and
       the README's address in the message and in the README. Every assertion on `agentrite-roles` that is there now
       stays, and passes (R3, R9)
-- [ ] There, test the pointer `agrt` alone: version `1.0.0`; the message and the README, read with their line breaks as
+- [x] There, test the pointer `agrt` alone: version `1.0.0`; the message and the README, read with their line breaks as
       spaces, say each of the four points of R4; the README says that the package holds the name and installs nothing
       useful; and the output and the status are the same with no argument and with `units --open` (R3, R4, R5, R9)
 
+- [x] In `tests/agentrite-roles.test.mjs`, have the test of the one command expect the two, and have the test of the
+  shebangs under `scripts/` take each file of `bin` once (R1)
+
 The code:
 
-- [ ] Add `"agrt": "scripts/agentrite.mjs"` after `agentrite` to `bin` in `package.json`, and the same line to
+- [x] Add `"agrt": "scripts/agentrite.mjs"` after `agentrite` to `bin` in `package.json`, and the same line to
   `packages[""].bin` in `package-lock.json` (R1, R2)
-- [ ] Write `pointers/agrt/package.json` with the keys of the one of `agentrite-roles`: name `agrt`, version `1.0.0`, a
+- [x] Write `pointers/agrt/package.json` with the keys of the one of `agentrite-roles`: name `agrt`, version `1.0.0`, a
   description that says it holds the short name of the command of AgentRite, the package agentrite, `type`, `bin` and
   `files` (R3)
-- [ ] Write `pointers/agrt/pointer.mjs`, executable as mode `100755` in git, with a comment on when it is reached. It
+- [x] Write `pointers/agrt/pointer.mjs`, executable as mode `100755` in git, with a comment on when it is reached. It
   reads no argument, prints one message with `console.error` and exits 1. The message says that `agrt` is the short name
   of `agentrite`, the command of AgentRite; that it was not found here because the project has no AgentRite installed,
   or a release without the short name; to run `npx agentrite` instead where AgentRite is installed; to install it with
   `npm install --save-dev agentrite`; and that its README is at `https://github.com/norareit/agentrite` (R4)
-- [ ] Write `pointers/agrt/README.md`, in the order of the README of `agentrite-roles`: that the package is a pointer,
+- [x] Write `pointers/agrt/README.md`, in the order of the README of `agentrite-roles`: that the package is a pointer,
   holds the name `agrt` on the npm registry and installs nothing useful, then what the message says, then that
   `npx agrt` fetches it where no installed package has the command, prints the above and exits with an error (R5)
 
@@ -98,7 +102,7 @@ The documents:
 
 ## Commit Points
 
-- [ ] The tests, before the code. The changed assertion on `bin`, the test of the two links and the tests of the pointer
+- [x] The tests, before the code. The changed assertion on `bin`, the test of the two links and the tests of the pointer
   `agrt` fail there, and every other passes
-- [ ] The two commands and the pointer. The suite passes from here on
+- [x] The two commands and the pointer. The suite passes from here on
 - [ ] The documents

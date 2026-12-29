@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: approved
+status: in-progress
 timestamp: 2026-12-29T11:46:57Z
 ---
 
@@ -30,5 +30,11 @@ timestamp: 2026-12-29T11:46:57Z
   directory without the kit, which needs a published package
 - 2026-12-29T13:28:18Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, began the work. The status is
   `in-progress`
+- 2026-12-29T13:30:34Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, added to the plan
+  `tests/agentrite-roles.test.mjs`, whose two tests took the package to have one command and failed once `bin` had two.
+  Also gave the project of the test of the two links an `agentrite.json`, without which `roles --json` is refused: at
+  `7062cd27` that test failed before it got there, for want of `agrt` in `bin`. At `7062cd27` the new tests of `agrt` in
+  `tests/pointers.test.mjs`, the test of the two links and the changed assertion on `bin` failed, 9 tests in all, and
+  every other test of the three files run there passed
 
 ## Amendments

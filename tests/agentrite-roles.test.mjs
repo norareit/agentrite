@@ -341,15 +341,15 @@ test('the module run by itself prints nothing and writes nothing', (testContext)
   assert.deepEqual(readdirSync(base), []);
 });
 
-test('the package has one command, agentrite', () => {
+test('the package has the commands agentrite and agrt, which run one file', () => {
   const manifest = JSON.parse(readFileSync(join(root, 'package.json'), 'utf-8'));
 
-  assert.deepEqual(manifest.bin, { agentrite: 'scripts/agentrite.mjs' });
+  assert.deepEqual(manifest.bin, { agentrite: 'scripts/agentrite.mjs', agrt: 'scripts/agentrite.mjs' });
 });
 
 test('no file under scripts/ has a shebang but the commands the package has', () => {
   const manifest = JSON.parse(readFileSync(join(root, 'package.json'), 'utf-8'));
-  const commands = Object.values(manifest.bin).map((path) => path.replace(/^scripts\//, ''));
+  const commands = [...new Set(Object.values(manifest.bin))].map((path) => path.replace(/^scripts\//, ''));
 
   const withShebang = readdirSync(scripts, { recursive: true, withFileTypes: true })
     .filter((entry) => entry.isFile())

@@ -810,6 +810,10 @@ test('npx agrt does, prints and exits with what npx agentrite does', (testContex
   const { base } = project(testContext);
   const { bin } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf-8'));
   assert.ok(Object.hasOwn(bin, 'agrt'), 'package.json has no command agrt');
+  writeFileSync(
+    join(base, 'agentrite.json'),
+    kitSettingsText({ defaultBranch: 'main', harnesses: ['claude'], sandbox: false }),
+  );
   mkdirSync(join(base, 'node_modules', '.bin'), { recursive: true });
   for (const [name, file] of Object.entries(bin)) {
     symlinkSync(join(import.meta.dirname, '..', file), join(base, 'node_modules', '.bin', name));

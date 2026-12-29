@@ -1,0 +1,12 @@
+{
+  "name": "agrt",
+  "version": "1.0.0",
+  "description": "Holds the short name of the command of AgentRite, the package agentrite",
+  "type": "module",
+  "bin": {
+    "agrt": "pointer.mjs"
+  },
+  "files": [
+    "pointer.mjs"
+  ]
+}
