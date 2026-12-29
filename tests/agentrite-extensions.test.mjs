@@ -723,7 +723,7 @@ test('the refusal of a grant names a path of roles that holds, for a linked pack
   assert.doesNotThrow(grant(PACKAGE_ROLE));
 });
 
-test('the refusal of a grant names no path where none of roles names the file of the manifest', (testContext) => {
+test('the refusal of a grant names the file of the manifest where neither path it tries names it', (testContext) => {
   const root = directory(testContext);
   const outside = directory(testContext);
   mkdirSync(join(outside, 'deep'));
@@ -732,10 +732,17 @@ test('the refusal of a grant names no path where none of roles names the file of
   symlinkSync(join(outside, 'deep'), join(made, 'link'));
   writeFileSync(join(root, 'own.md'), '# Approver\n');
 
-  assert.throws(
-    () => readExtensions(root, granting({ approve: 'approver' }, 'own.md'), KIT_COMMANDS),
-    /own\.md", and no path of roles names the file of the manifest\. The grant must be taken out of extensions/,
-  );
+  const grant = (file) => () => readExtensions(root, granting({ approve: 'approver' }, file), KIT_COMMANDS);
+
+  assert.throws(grant('own.md'), {
+    message:
+      'epics, an extension of the project, is granted the delegation of approve for the role approver, for which ' +
+      'roles gives the file "own.md". roles.approver must be a path to the file the manifest names, ' +
+      '"link/../role.md" in the package at node_modules/epics, or the grant must be taken out of extensions',
+  });
+  // Another path does name that file, so taking the grant out is not the only way.
+  symlinkSync(join(outside, 'role.md'), join(made, 'shared-role.md'));
+  assert.doesNotThrow(grant('node_modules/epics/shared-role.md'));
 });
 
 test('an ask without a grant is no fault, and an empty grant is none', (testContext) => {
