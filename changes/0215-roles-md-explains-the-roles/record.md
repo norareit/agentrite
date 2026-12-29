@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: in-progress
+status: implemented
 timestamp: 2026-12-29T11:07:45Z
 ---
 
@@ -122,5 +122,6 @@ timestamp: 2026-12-29T11:07:45Z
 - 2026-12-29T12:24:58Z [OpenCode, openai/gpt-6.2-sol] as the reviewer, reviewed the unit at `249d234a` as a delta review
   from `6951400a`. Returned no findings. Blocking findings: none. The findings are in
   `.reviews/0215-roles-md-explains-the-roles/review-2026-12-29T122439Z-openai-gpt-6.2-sol.md`.
+- 2026-12-29T12:27:43Z [human] set the unit to implemented, on the review at `249d234a`. The status is `implemented`
 
 ## Amendments
