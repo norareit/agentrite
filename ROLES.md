@@ -53,6 +53,9 @@ supersedes the old one.
 It is given the request, and the unit's directory when the unit exists. It produces `spec.md` for a feature or a bug, or
 for a task the record alone, and [an entry in the record](CONTRACTS.md#c2-an-entry-of--log-and-of--amendments).
 
+Before it writes a spec, it looks once among the specs under `changes/` for earlier units whose decisions bear on the
+request. The spec names such a unit, and follows its decision or records why it departs from it.
+
 #### What it may change
 
 It writes the unit's `spec.md` and `record.md`. Up to and with the approval they are committed on the default branch, in

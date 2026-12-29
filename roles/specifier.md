@@ -34,6 +34,17 @@ Anything the request excludes from the unit system is excluded. Do not offer a u
 A task's record carries the whole unit: a brief description of the task, and once the work is done, of the changes
 made.
 
+## Earlier units
+
+Before writing, look once for earlier units that decided something the request touches.
+
+* Search the specs under `changes/` for the terms of the request and for the commands, files and options it names
+* Read "Decisions" and "Non-goals" of the specs that match, and not their records. Stop at the first few that bear on
+  the request
+* Where a decision there bears on the request, name the unit in the spec: follow the decision, or record as a decision
+  why this unit departs from it. A unit this one replaces is its `supersedes`
+* Where nothing matches, go on, and do not widen the search
+
 ## Writing the spec
 
 The spec is the contract the reviewer later judges against, so write it to be checkable.
