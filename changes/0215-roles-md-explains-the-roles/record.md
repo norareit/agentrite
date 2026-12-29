@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: draft
+status: approved
 timestamp: 2026-12-29T11:07:45Z
 ---
 
@@ -44,5 +44,6 @@ timestamp: 2026-12-29T11:07:45Z
 - 2026-12-29T11:47:35Z [Claude Code, anthropic/claude-fable-5-2] as the specifier, revised `spec.md` after the delta
   spec review of `ab807d1e`, fixing `F9`: the context no longer bounds what `SETUP.md` says of a shipped role, and says
   only that it says it in passing, where it tells how a role is replaced or added. The spec is 2657 words
+- 2026-12-29T11:48:00Z [human] approved the spec. The status is `approved`
 
 ## Amendments
