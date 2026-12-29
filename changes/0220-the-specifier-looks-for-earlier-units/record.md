@@ -59,5 +59,10 @@ timestamp: 2026-12-29T15:16:30Z
   merging as a full review. Returned `C1`. The findings are in
   `.reviews/0220-the-specifier-looks-for-earlier-units/review-2026-12-29T214856Z-google-gemini-4-neon.md`. Did not
   verify the 41 skipped tests that require Docker in the sandbox, nor live specifier behavior in a harness
+- 2026-12-29T21:49:56Z [Claude Code, anthropic/claude-sonnet-5-6] as the review-merger, merged the reviews of the unit
+  at `6442fdb0` into one. Returned `C1`. Blocking findings: `C1`. The merged review is
+  `.reviews/0220-the-specifier-looks-for-earlier-units/merged-2026-12-29T214956Z-anthropic-claude-sonnet-5-6.md`, of the
+  source reviews `review-2026-12-29T214755Z-openai-gpt-6.3-astra.md`, `review-2026-12-29T214802Z-openai-gpt-6.2-sol.md`
+  and `review-2026-12-29T214856Z-google-gemini-4-neon.md`
 
 ## Amendments
