@@ -1084,7 +1084,7 @@ contract('C33', EXTENSION_TITLE, async (testContext) => {
   );
   assert.deepEqual(
     parseManifest(example.content).delegations,
-    { approve: 'roles/epic-approver.md' },
+    { approve: 'roles/epic-approver.md', complete: 'roles/epic-lander.md' },
     because('C33', 'the reader takes the delegations of the example'),
   );
 
@@ -1175,9 +1175,23 @@ contract('C40', 'the grant and the two delegated command lines EXTENSIONS.md sho
   const grant = blocks.find(({ info, content }) => info === 'json' && content.includes('"delegations"'));
   assert.ok(grant, because('C40', 'EXTENSIONS.md shows a grant under "Taking a delegation"'));
   const { extensions } = JSON.parse(`{${grant.content}}`);
-  const roles = Object.values(extensions).flatMap(({ delegations }) => Object.values(delegations));
+  // The role lines and the manifest the document shows hold together with the grant.
+  const shown = fencedBlocks(read('EXTENSIONS.md'));
+  const jsonOf = (/** @type {string} */ title) =>
+    shown.find(({ heading, info }) => heading === title && info === 'json')?.content;
+  const roleLines = JSON.parse(`{${jsonOf('A role of an extension')}}`);
+  const asked = JSON.parse(/** @type {string} */ (jsonOf('The manifest'))).delegations;
+  for (const [name, { delegations }] of Object.entries(extensions)) {
+    for (const [action, role] of Object.entries(delegations)) {
+      assert.equal(
+        roleLines[/** @type {string} */ (role)],
+        `node_modules/${name}/${asked[action]}`,
+        because('C40', `the role line of ${role} names the file the manifest asks ${action} for`),
+      );
+    }
+  }
   const template = JSON.parse(read('templates/project/agentrite.json'));
-  for (const role of roles) template.roles[role] = `${role}.md`;
+  Object.assign(template.roles, roleLines);
   assert.deepEqual(
     parseSettings(JSON.stringify({ ...template, extensions })).extensions,
     extensions,

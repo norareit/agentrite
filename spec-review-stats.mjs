@@ -319,11 +319,13 @@ export function unitLine({ directory, status, reviews, firstWords, approvalWords
 
 /**
  * @param {string} directory
- * @param {{ timestamp: string, author: string }} entry
+ * @param {{ timestamp: string, author: string, firstLine: string }} entry
  * @returns {string | null} the commit that added the entry to the unit's record, or `null` when git finds none
  */
-function commitAdding(directory, { timestamp, author }) {
-  const needle = `- ${timestamp} [${author}]`;
+function commitAdding(directory, { timestamp, author, firstLine }) {
+  const opening = `- ${timestamp} [${author}]`;
+  // An entry wrapped inside its opening stands in the record by its first line alone.
+  const needle = firstLine.startsWith(opening) ? opening : firstLine.trimEnd();
   const output = execFileSync(
     'git',
     ['log', '--reverse', '--format=%H', `-S${needle}`, '--', `changes/${directory}/record.md`],
@@ -379,9 +381,11 @@ function reviewOf(directory, entry) {
  */
 function unitOf(directory, record) {
   const entries = logEntries(record);
-  const firstIndex = entries.findIndex((entry) => entry.role === 'spec-reviewer');
+  // A delegated entry is no review, though a role of an extension may have the name of the spec-reviewer.
+  const isReview = (entry) => entry.role === 'spec-reviewer' && delegatedAction(entry) === null;
+  const firstIndex = entries.findIndex(isReview);
   if (firstIndex === -1) return null;
-  const reviewEntries = entries.filter((entry) => entry.role === 'spec-reviewer');
+  const reviewEntries = entries.filter(isReview);
 
   const firstCommit = commitAdding(directory, reviewEntries[0]);
   const firstWords = firstCommit === null ? null : wordsAt(`${firstCommit}^`, directory);

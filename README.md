@@ -151,7 +151,8 @@ without one. The rules each role works by are in `process.md`, the project's sta
 kit's `standards.md` and the files under `roles/`, unless the project replaced them.
 
 Each of the four core roles covers one stage of the process and moves the unit through the statuses. A project can add
-roles that run just before or just after one of the four, within its stage, and that move it through none. See
+roles that run just before or just after one of the four, within its stage, and that move it through none, but for a
+role of an extension that the project delegates the approval or the setting to `implemented` to. See
 [Adding a role](SETUP.md#adding-a-role).
 
 The kit ships optional roles that run within a stage, as [`ROLES.md`](ROLES.md) says.

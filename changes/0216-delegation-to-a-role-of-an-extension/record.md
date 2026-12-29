@@ -68,5 +68,11 @@ timestamp: 2026-12-29T11:26:54Z
 - 2026-12-29T12:51:36Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, accepted by the definition of the
   orchestrator, not by a decision of the human, the findings `S1`, `S2`, `S3`, `S4`, `S5`, `S6`, `S7`, `P1`, `C1`, `C2`
   and `C3` of the merged review of `ea723914`, and added their tasks and tests to `plan.md`
+- 2026-12-29T12:53:25Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, regression run of `S1`, `S2`, `S7`
+  and `C2`: at `89c7c421`, without the fix, `tests/agentrite-delegation.test.mjs` failed in 2 tests,
+  `tests/agentrite-extensions.test.mjs` in 2 and `tests/spec-review-stats.test.mjs` in 2
+- 2026-12-29T12:53:25Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, regression run of `S6`, `P1`, `C1`
+  and `C3`: none, since `S6` and `P1` ask for tests of behavior the code has already, which passed at `89c7c421`, and
+  `C1` and `C3` change how code is written and not what it does
 
 ## Amendments

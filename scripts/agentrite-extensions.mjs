@@ -1,5 +1,5 @@
 import { readFileSync, realpathSync, statSync } from 'node:fs';
-import { join, posix, resolve } from 'node:path';
+import { join, posix, relative, resolve, sep } from 'node:path';
 import { isObject } from './agentrite-json.mjs';
 import { DELEGATED_ACTIONS, isProjectPath, isRegularFile, ROLE_NAME_FORM } from './agentrite-settings.mjs';
 
@@ -294,8 +294,23 @@ function faultOf(extension, extensions, kitCommands) {
 }
 
 /**
+ * The path by which `roles` names a file of the package `name`. It holds no `..`, which the role loader would take
+ * away without following the link before it.
+ *
+ * @param {string} root
+ * @param {string} name
+ * @param {string} file a file of the package, as the manifest leads to it
+ * @returns {string}
+ */
+function rolesPath(root, name, file) {
+  const within = relative(realpathSync.native(resolve(root, 'node_modules', name)), realpathSync.native(file));
+  return posix.join('node_modules', name, ...within.split(sep));
+}
+
+/**
  * What is wrong with the first grant of the project to `extension` that does not hold, or `undefined`. A grant holds
  * when the manifest asks for the action and the file that `roles` gives for the role is the file the manifest names.
+ * The path of `roles` is resolved as the role loader resolves it, and that of the manifest is followed as written.
  *
  * @param {string} root
  * @param {Extension} extension
@@ -314,11 +329,11 @@ function grantFault(root, { name, delegations }, { extensions, roles }) {
     }
     const file = /** @type {Record<string, string>} */ (roles)[role];
     const shipped = asWritten(resolve(root, 'node_modules', name), delegations[action]);
-    if (isSameFile(asWritten(root, file), shipped)) continue;
+    if (isSameFile(resolve(root, file), shipped)) continue;
     return (
       `${granted}, for which roles gives the file ${JSON.stringify(file)}. roles.${role} must be ` +
-      `${JSON.stringify(posix.join('node_modules', name, delegations[action]))}, the file the manifest names, or the ` +
-      'grant must be taken out of extensions'
+      `${JSON.stringify(rolesPath(root, name, shipped))}, the file the manifest names, or the grant must be taken out ` +
+      'of extensions'
     );
   }
   return undefined;

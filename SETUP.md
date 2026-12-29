@@ -803,7 +803,9 @@ project. A broken rule in one of them blocks `implemented` as a broken rule of t
 A project can add roles of its own to the kit's four core roles. An extra role adds no stage and no status: the four
 stages of `process.md` and its five statuses stay as they are, and each of the four roles still covers one stage and
 moves the unit through the statuses. An extra role runs just before or just after one of the four, within that role's
-stage, and moves the unit through none. What the shipped roles do is in [`ROLES.md`](ROLES.md). Some examples:
+stage, and moves the unit through none, but for a role of an extension that the project delegates the approval or the
+setting to `implemented` to, as "Taking a delegation" of [EXTENSIONS.md](EXTENSIONS.md#taking-a-delegation) says. What
+the shipped roles do is in [`ROLES.md`](ROLES.md). Some examples:
 
 | Extra role          | Runs                         | The unit's status while it runs |
 |---------------------|------------------------------|---------------------------------|
@@ -838,7 +840,8 @@ entries of [CONTRACTS.md](CONTRACTS.md) that bind every role that writes or reli
 or relies on, and may point to an entry rather than restate it. It also says:
 
 * which of the four core roles it runs before or after, what it is given and what it produces. It sets no status: the
-  statuses stay with the four roles, and the kit cannot enforce this, so the file must say it
+  statuses stay with the four roles, and the kit cannot enforce this, so the file must say it. The file of a role that
+  takes a delegation says instead which status it sets, by which command
 * where its findings go, such as to the human, to the role whose work it judged, or to the implementer. They do not
   block `implemented`; what blocks is in `process.md`. A project that wants a check to block makes it part of its
   reviewer, by replacing the reviewer's file

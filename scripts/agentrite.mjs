@@ -199,7 +199,7 @@ import {
   SETTINGS_FILE,
   settingsText,
 } from './agentrite-settings.mjs';
-import { asWritten, isSameFile, readExtensions } from './agentrite-extensions.mjs';
+import { isSameFile, readExtensions } from './agentrite-extensions.mjs';
 import {
   isUnitDirectory,
   parseUnitsArgs,
@@ -1601,7 +1601,7 @@ function grantingExtension(root, prefix, settings, action, role) {
   readExtensions(root, granted, Object.keys(COMMANDS));
   const extension = grantedExtension(granted.extensions, action, role, defaultBranch);
   const [working, named] = [settings.roles[role], granted.roles[role]];
-  if (!isSameFile(asWritten(root, working), asWritten(root, named))) {
+  if (!isSameFile(resolve(root, working), resolve(root, named))) {
     throw new Error(
       `roles.${role} of ${SETTINGS_FILE} in the working tree is ${JSON.stringify(working)}, and on the default ` +
         `branch ${defaultBranch} it is ${JSON.stringify(named)}. A delegation holds for the file the default branch ` +

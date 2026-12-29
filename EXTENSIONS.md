@@ -44,10 +44,11 @@ every other file it writes in a project in a directory of its own, outside `chan
 
 The kit enforces of these the rules on names. Of a delegation it also checks that the project grants it in
 `agentrite.json` on its default branch, that the manifest asks for it, that the role's file is the one the extension
-ships, and that the role's entry is the last in the unit's log. It cannot check that the caller is that role, that the
-author given is the model that decided, or that the role decided as the command records: it takes the caller's word
-for these. It refuses `--force` and the author `human` with `--role`, and `cancel` takes no role. The rest binds
-whoever writes the extension, and a delegation is no barrier against an agent that means to deceive.
+ships, and that the role's entry is the last in the unit's log, for `complete` the last of its run. It cannot check that
+the caller is that role, that the author given is the model that decided, or that the role decided as the command
+records: it takes the caller's word for these. It refuses `--force` and the author `human` with `--role`, and `cancel`
+takes no role. The rest binds whoever writes the extension, and a delegation is no barrier against an agent that means
+to deceive.
 
 ## The manifest
 
@@ -56,7 +57,7 @@ The file `agentrite-extension.json` at the root of the package names what the ex
 ```json
 {
   "commands": { "epic": "commands/epic.mjs" },
-  "delegations": { "approve": "roles/epic-approver.md" }
+  "delegations": { "approve": "roles/epic-approver.md", "complete": "roles/epic-lander.md" }
 }
 ```
 
@@ -79,7 +80,7 @@ the key. The kit checks that the peer is named, and not that its range admits th
 
 ```json
 {
-  "peerDependencies": { "agentrite": "^9.5.0" }
+  "peerDependencies": { "agentrite": "^9.9.0" }
 }
 ```
 
@@ -116,12 +117,15 @@ It runs on the host and in the sandbox alike. A unit run brings back of its work
 
 ## A role of an extension
 
-A role that an extension ships is an extra role, and follows "Adding a role" in [SETUP.md](SETUP.md#adding-a-role). The
-kit takes no role from a manifest: a project names the role's file in `roles` of its `agentrite.json`, by a path under
-`node_modules/<name>/`. Give in the extension's own documentation the lines a project adds to `roles`, such as:
+A role that an extension ships is an extra role, and follows "Adding a role" in [SETUP.md](SETUP.md#adding-a-role), but
+that one the project delegates an action to sets the status of that action, by the command
+[Taking a delegation](#taking-a-delegation) gives, and its file says so. The kit takes no role from a manifest: a
+project names the role's file in `roles` of its `agentrite.json`, by a path under `node_modules/<name>/`. Give in the
+extension's own documentation the lines a project adds to `roles`, such as:
 
 ```json
-    "epic-writer": "node_modules/@example/epics/roles/epic-writer.md"
+    "epic-approver": "node_modules/@example/epics/roles/epic-approver.md",
+    "epic-lander": "node_modules/@example/epics/roles/epic-lander.md"
 ```
 
 A project that wants a file of its own for the role points the line at it. A role whose line it points elsewhere takes
@@ -140,7 +144,8 @@ documentation the lines a project adds to `roles`, as above, and to `extensions`
 ```
 
 The role logs its decision on the unit with `npx agentrite log`, with `--role` and `--author`, and then it, or the
-extension's command, runs the delegated command. Nothing else may be logged in the unit between the two:
+extension's command, runs the delegated command. Nothing else may be logged between the two, in the unit for `approve`,
+and in the run of the branch checked out for `complete`:
 
 ```sh
 npx agentrite approve 0010 --role epic-approver --author "<harness>, <provider>/<model>"
