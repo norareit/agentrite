@@ -75,5 +75,21 @@ timestamp: 2026-12-29T11:46:57Z
   at `ed0bda11` into one. Returned `C5`, `C6` and `C7`. Blocking findings: `C5`. The merged review is
   `.reviews/0217-agrt-as-a-short-name/merged-2026-12-29T134325Z-anthropic-claude-sonnet-5-6.md`, of the source reviews
   `review-2026-12-29T134242Z-openai-gpt-6.2-sol.md` and `review-2026-12-29T134236Z-openai-gpt-6.3-astra.md`
+- 2026-12-29T13:46:13Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, regression run of `C5`: at
+  `bb4cd6fa`, without the fix, `tests/package-install.test.mjs` failed in 2 tests, the line `]` of the JSON output taken
+  for the tarball
+- 2026-12-29T13:46:13Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, regression run of `C6`: at
+  `884e8858`, without the fix, `tests/package-install.test.mjs` failed in 2 tests on the file npm leaves as it asks for
+  a newer npm. Where `CI` is set npm asks for none, so there the test cannot fail
+- 2026-12-29T13:46:13Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, regression run of `C7`: at
+  `7062cd27`, with `tests/package-install.test.mjs` taken from the work, the case of the missing `pointers/agrt` failed
+  with `ERR_INVALID_ARG_TYPE` without the fix, and with it says that npm did not start, the directory and `ENOENT`
+- 2026-12-29T13:46:14Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, fixed `C5`, `C6` and `C7`, each
+  accepted by the definition of the orchestrator, in `b7deb5ee`, `3ebb2b89` and `c7276f66`. `C6` suggests offline mode,
+  which does not stop the request: with npm 11.21.3 and a local listener as the registry, `npm pack` with
+  `npm_config_offline=true` made 2 requests, and with `npm_config_update_notifier=false` none, so the latter is set. The
+  JSON output that the user settings of the test ask for is turned off for `npx` in `1057b545`, since npx added its
+  error report to the output of the pointer. At `1057b545`, `npm test` passes with 3691 tests passed and 41 skipped, and
+  the two package tests pass with a `.npmrc` of `json=true` in `HOME`
 
 ## Amendments
