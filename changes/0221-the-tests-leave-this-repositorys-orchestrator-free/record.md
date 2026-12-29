@@ -29,5 +29,12 @@ timestamp: 2026-12-29T22:12:55Z
   other
 - 2026-12-29T22:12:55Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, began the work. The status is
   `in-progress`
+- 2026-12-29T22:15:34Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, built the plan in `266a7679`.
+  There `npm test` reports 3687 passed, 0 failed and 41 skipped, and `npm run check-changes` passes. In a clone of
+  `266a7679` with the definition renamed to another file that `agentrite.json` names, and with step names, a model, an
+  effort, a prompt and the steps of the repeat changed, `npm test` reports the same. There
+  `tests/repository-own-files.test.mjs` fails in the test of R3 on a step naming an unknown role and on a missing
+  definition file, the latter failing two other tests of the installed release too, and in the test of each file when
+  `agentrite.json` or `orchestrator.project.json` is in `files` of `package.json`. The status is `in-progress`
 
 ## Amendments

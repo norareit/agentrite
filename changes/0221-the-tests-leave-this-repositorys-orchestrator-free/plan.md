@@ -35,21 +35,21 @@ since it holds the path. So no other test needs a change for R1.
 
 ## Tasks
 
-- [ ] In `tests/repository-own-files.test.mjs`, rewrite "the installed release accepts the definition of this
+- [x] In `tests/repository-own-files.test.mjs`, rewrite "the installed release accepts the definition of this
   repository", keeping its title: run `orchestrate 0000` of the installed release at the root without `--definition`,
   and assert that standard error matches `/changes\/ holds no directory for the unit 0000/`, with `result.stderr` in
   view when it does not. Its comment says that the command takes the definition from `agentrite.json` and checks it
   before the unit, so that this refusal shows the definition was accepted, and names unit 0221, R3 beside unit 0137,
   R5 (R1, R3)
-- [ ] In the same file, remove the tests "the root agentrite.json names the definition of this repository" and "the
+- [x] In the same file, remove the tests "the root agentrite.json names the definition of this repository" and "the
   installed release runs the units of this repository with three reviewers at once", each with its comment (R1, R2)
-- [ ] In the same file, remove what only the latter used: `reviewsBesideTheOthers`, `projectWithFakeHarnesses` and
+- [x] In the same file, remove what only the latter used: `reviewsBesideTheOthers`, `projectWithFakeHarnesses` and
   `startOf`, each with its comment, and the whole import from `./orchestrate-project.mjs`. `copyOfRepository`, and every
   name imported from `node:child_process`, `node:fs` and `node:path`, is still used and stays (R2)
-- [ ] In `tests/package-documents.test.mjs`, remove the tests "orchestrator.project.json parses and names no step", with
+- [x] In `tests/package-documents.test.mjs`, remove the tests "orchestrator.project.json parses and names no step", with
   its comment on unit 0198, and "the repeat of orchestrator.project.json is named review, and the definition is of the
   form" (R1, R2)
-- [ ] Leave the other tests of both files unchanged, among them "the root agentrite.json is not shipped", "the
+- [x] Leave the other tests of both files unchanged, among them "the root agentrite.json is not shipped", "the
   definition of this repository is not shipped" and those of `orchestrator.json`, `ORCHESTRATOR.md` and `WORKFLOWS.md`
   (R4, R5, R6)
 
@@ -57,21 +57,21 @@ since it holds the path. So no other test needs a change for R1.
 
 `14e343e0` is the approval of the spec, the commit the unit's branch was cut from.
 
-- [ ] `git diff --stat 14e343e0 HEAD` names the two files under `tests/` and files of the unit's directory, and no
+- [x] `git diff --stat 14e343e0 HEAD` names the two files under `tests/` and files of the unit's directory, and no
   other file (R5, R6)
-- [ ] `git diff 14e343e0 HEAD -- tests/package-documents.test.mjs` shows removed lines alone (R5)
-- [ ] `git grep -n "orchestrator\.project" -- tests` finds the test "the definition of this repository is not shipped"
+- [x] `git diff 14e343e0 HEAD -- tests/package-documents.test.mjs` shows removed lines alone (R5)
+- [x] `git grep -n "orchestrator\.project" -- tests` finds the test "the definition of this repository is not shipped"
   alone (R2, R3)
-- [ ] In a clone of the branch in a temporary directory, with `node_modules` copied into it, rename the definition with
+- [x] In a clone of the branch in a temporary directory, with `node_modules` copied into it, rename the definition with
   `git mv`, name the new file in `agentrite.json`, give its steps names, and change a model, an effort, a prompt and
   the steps of the repeat, using only roles and harnesses that `agentrite.json` names. `npm test` passes there (R1)
-- [ ] In the same clone, `node --test tests/repository-own-files.test.mjs` fails in "the installed release accepts the
+- [x] In the same clone, `node --test tests/repository-own-files.test.mjs` fails in "the installed release accepts the
   definition of this repository" when a step of the definition names a role that `agentrite.json` does not, and when the
   file `agentrite.json` names is missing (R3)
-- [ ] In the same clone, with the definition valid again, that command fails in the test on each file when
+- [x] In the same clone, with the definition valid again, that command fails in the test on each file when
   `agentrite.json` or `orchestrator.project.json` is added to `files` of `package.json` (R4)
-- [ ] `npm test` and `npm run check-changes` pass on the branch
+- [x] `npm test` and `npm run check-changes` pass on the branch
 
 ## Commit Points
 
-- [ ] The changes of both test files, in one commit. No code changes, so there is no earlier commit of tests that fail
+- [x] The changes of both test files, in one commit. No code changes, so there is no earlier commit of tests that fail
