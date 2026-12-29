@@ -20,6 +20,7 @@ function environment(base) {
     ...Object.fromEntries(inherited),
     npm_config_cache: join(base, 'cache'),
     npm_config_userconfig: userSettings,
+    npm_config_update_notifier: 'false',
   };
 }
 
