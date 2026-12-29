@@ -41,5 +41,8 @@ timestamp: 2026-12-29T11:07:45Z
 - 2026-12-29T11:47:07Z [OpenCode, openai/gpt-6.3-astra] as the spec-reviewer, reviewed `spec.md` and `record.md` at
   `ab807d1e` as a delta from `dfab3e21`. Returned `F9`. The findings are in
   `.reviews/0215-roles-md-explains-the-roles/spec-review-2026-12-29T114649Z-openai-gpt-6.3-astra.md`
+- 2026-12-29T11:47:35Z [Claude Code, anthropic/claude-fable-5-2] as the specifier, revised `spec.md` after the delta
+  spec review of `ab807d1e`, fixing `F9`: the context no longer bounds what `SETUP.md` says of a shipped role, and says
+  only that it says it in passing, where it tells how a role is replaced or added. The spec is 2657 words
 
 ## Amendments
