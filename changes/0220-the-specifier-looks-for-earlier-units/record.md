@@ -37,5 +37,11 @@ timestamp: 2026-12-29T15:16:30Z
   `roles/specifier.md` and a paragraph under "What it is given and what it produces" of the specifier in `ROLES.md`, in
   one commit. `roles/specifier.md` is still as it was at `4b517df9`, so the tried text fits the tree. The plan has no
   commit point of tests, since the spec asks for none
+- 2026-12-29T21:44:44Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, built the plan in `7097b0f1`: the
+  section "Earlier units" in `roles/specifier.md` and a paragraph in the specifier's section of `ROLES.md`. On
+  `7097b0f1`, the plan's comparison of the role file with R1 printed `true`, the diff from `6bf06d06` showed added lines
+  alone in those two files, beside the unit's documents, `rumdl check` found nothing, `npm test` passed 3691 tests with
+  0 failed and 41 skipped, and `npm run check-changes` passed. No test was added, as the spec decides. The status stays
+  `in-progress`, for the review
 
 ## Amendments
