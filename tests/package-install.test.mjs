@@ -33,6 +33,7 @@ function installedProject(testContext, source) {
   writeFileSync(join(root, 'package.json'), '{\n  "name": "my-app",\n  "version": "1.0.0"\n}\n');
   const npm = (cwd, ...args) => {
     const result = spawnSync('npm', args, { cwd, env, encoding: 'utf-8' });
+    assert.equal(result.error, undefined, `npm did not start in ${cwd}: ${result.error?.message}`);
     assert.equal(result.status, 0, result.stderr);
   };
   const packed = join(base, 'packed');
