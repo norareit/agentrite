@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { headingAnchors, linkFaults, markdownLinks } from './document-links.mjs';
+import { headingAnchors, linkFaults, markdownLinks, missingDocuments } from './document-links.mjs';
 import { firstTableRows } from './markdown.mjs';
 
 const root = join(import.meta.dirname, '..');
@@ -90,6 +90,22 @@ test('a fault names a document of the set that does not exist', () => {
   ]);
 });
 
+// R12 of unit 0215: another way of writing a path names the same document.
+test('a link with a path written from ./ is judged as the document it names', () => {
+  const documents = { 'SETUP.md': '[roles](./ROLES.md#nowhere)\n', 'ROLES.md': '# Roles\n' };
+  assert.deepEqual(linkFaults(documents, ['SETUP.md', 'ROLES.md']), [
+    'SETUP.md: [roles](./ROLES.md#nowhere) finds no heading nowhere in ROLES.md',
+  ]);
+});
+
+// R12 of unit 0215: a mistyped name is no name of the set, so linkFaults does not judge it.
+test('a link to a Markdown file that does not exist is a fault', () => {
+  const documents = { 'SETUP.md': '[a](ROLSE.md) [b](./ROLES.md#x) [c](#y) [d](https://x.dev/Z.md) [e](logo.svg)\n' };
+  assert.deepEqual(missingDocuments(documents, (path) => path === 'ROLES.md'), [
+    'SETUP.md: [a](ROLSE.md) finds no file ROLSE.md',
+  ]);
+});
+
 // R26 of unit 0094: a section renamed or moved leaves no link that leads to the top of a page or nowhere.
 test('every link between the documents, and to a section of one, resolves', () => {
   const documents = Object.fromEntries(
@@ -98,7 +114,8 @@ test('every link between the documents, and to a section of one, resolves', () =
       readFileSync(join(root, name), 'utf-8'),
     ]),
   );
-  const faults = linkFaults(documents, DOCUMENTS);
+  const exists = (path) => existsSync(join(root, path));
+  const faults = [...linkFaults(documents, DOCUMENTS), ...missingDocuments(documents, exists)];
   assert.deepEqual(faults, [], faults.join('\n'));
 });
 

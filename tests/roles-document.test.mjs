@@ -18,10 +18,12 @@ const PARTS = [
   'The model for it',
 ];
 
-// The `##` sections of ROLES.md, each with its `###` headings and each of those with its `####` headings.
-function outline() {
+const rolesText = readFileSync(join(root, 'ROLES.md'), 'utf-8');
+
+// The `##` sections of a text, each with its `###` headings and each of those with its `####` headings.
+function outline(text = rolesText) {
   const groups = [];
-  for (const { level, title } of headings(readFileSync(join(root, 'ROLES.md'), 'utf-8'))) {
+  for (const { level, title } of headings(text)) {
     if (level === 2) groups.push({ title, roles: [] });
     if (level === 3) groups.at(-1).roles.push({ title, parts: [] });
     if (level === 4) groups.at(-1).roles.at(-1).parts.push(title);
@@ -32,6 +34,19 @@ function outline() {
 function rolesOf(groupTitle) {
   return outline().find(({ title }) => title === groupTitle)?.roles ?? [];
 }
+
+// Every role's section of a text, by its title.
+function sectionTitles(text) {
+  return outline(text)
+    .filter(({ title }) => GROUPS.includes(title))
+    .flatMap(({ roles }) => roles.map(({ title }) => title));
+}
+
+// R12 of unit 0215: a section put elsewhere, as after the closing heading, is a role's section too.
+test('a section of a role outside the two groups counts as a section', () => {
+  const text = ['## The core roles', '### planner', '## Replacing and adding roles', '### phantom'].join('\n');
+  assert.deepEqual(sectionTitles(text), ['planner', 'phantom']);
+});
 
 // R3 of unit 0215.
 test('ROLES.md holds the overview, the two groups of roles and the closing section, in order', () => {
@@ -52,8 +67,7 @@ test('ROLES.md gives the core roles in the order of their stages', () => {
 // R12 of unit 0215: a role the kit ships and the document leaves out, or the other way round, fails.
 test('ROLES.md has one section for each file under roles/, and no other', () => {
   const files = readdirSync(join(root, 'roles')).map((file) => file.replace(/\.md$/, ''));
-  const sections = GROUPS.flatMap((group) => rolesOf(group).map(({ title }) => title));
-  assert.deepEqual(sections.toSorted(), files.toSorted());
+  assert.deepEqual(sectionTitles(rolesText).toSorted(), files.toSorted());
 });
 
 // R4 and R12 of unit 0215.

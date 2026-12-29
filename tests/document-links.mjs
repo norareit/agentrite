@@ -48,3 +48,9 @@ export function linkFaults(documents, names) {
     }),
   );
 }
+
+// What is wrong with each link of `documents` to a Markdown file that `exists` does not know, whatever the set of
+// linkFaults holds.
+export function missingDocuments() {
+  return [];
+}

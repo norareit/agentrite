@@ -139,6 +139,15 @@ The other documents:
 - [x] Change the thirteen places under "The places of R14" to say "core roles" at the first mention, and nothing else
   of what they say. Search the three documents for "four" again afterwards, in case the tree changed (R14)
 
+Review findings, added after the review of `3c617f32`:
+
+- [ ] Test that a role's section outside the two groups is counted, and count it (R12, `S3`)
+- [ ] Test that a link written as `./ROLES.md` is judged and that a link to a Markdown file that does not exist fails,
+  and judge both (R12, `S4`)
+- [ ] In `ROLES.md`, correct the specifier's status, the reviewer's delta review and the sentence on the outcome of a
+  merger step, and add the missing links to entries of `CONTRACTS.md` (R5, R7, `S1`, `S2`, `S5`, `P1`, `C2`)
+- [ ] Name the variable of the link test of `ROLES.md` in full (`C1`)
+
 ## Verification
 
 - [x] `npx rumdl fmt` was run on the Markdown files of each commit before it, and no line it leaves alone is over 120
