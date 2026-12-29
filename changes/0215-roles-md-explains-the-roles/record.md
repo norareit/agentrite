@@ -32,5 +32,8 @@ timestamp: 2026-12-29T11:07:45Z
   gives each optional role's purpose in a clause. `F6`: R1 compares with `SETUP.md` and `WORKFLOWS.md`. `F7`: the
   decision on how the test of R12 finds the roles is removed, as a matter of the plan. `F8`: BTR3 points to `SETUP.md`.
   The spec is 2653 words
+- 2026-12-29T11:44:16Z [OpenCode, openai/gpt-6.3-astra] as the spec-reviewer, reviewed `spec.md` and `record.md` at
+  `dfab3e21` as a delta from `c44d7601`. Returned `F5`. The findings are in
+  `.reviews/0215-roles-md-explains-the-roles/spec-review-2026-12-29T114402Z-openai-gpt-6.3-astra.md`
 
 ## Amendments
