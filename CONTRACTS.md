@@ -47,16 +47,21 @@ roles it binds, and which test guards it.
 
 * **Form**: a list item `- <timestamp> [<author>] ` where the timestamp is bare, then `as the <role>, ` for an agent in
   a role, then ``on the variant `<name>`, `` on a variant's branch, then the text. The `[human]` entry that `approve`
-  writes holds the sentence ``The status is `approved` ``. The entry may continue on lines that
+  writes holds the sentence ``The status is `approved` ``. With `--role` and `--author`, `approve` and `complete` write
+  an entry of an agent in a role instead, whose text is ``approved the <spec or record> by the delegation of
+  `<extension>`. The status is `approved` `` or ``set the unit to implemented by the delegation of `<extension>`, on the
+  review at `<commit>`. The status is `implemented` ``. The entry may continue on lines that
   are indented, and no blank line stands between two entries of a section
 * **Written by, relied on by**: written by every role and the human with `npx agentrite log`, and by hand under
   `## Amendments`. `approve`, `cancel` and `complete` write entries of `## Log` too. Read by `logEntries` for `complete`
   and for `spec-review-stats.mjs`, which finds the approval of a unit by that sentence, as the first such entry after
-  the first spec review, and by `findSplitEntries` of `check-changes.mjs`, which refuses
+  the first spec review, or as a delegated approval, which `delegatedAction` reads and `complete` takes for no review,
+  and by `findSplitEntries` of `check-changes.mjs`, which refuses
   an entry after a blank line that the branch adds
-* **Stated at**: `process.md` "Changes", and `scripts/agentrite-log-forms.mjs` 17 to 19 and 37,
-  `scripts/agentrite-log.mjs` 109, `scripts/agentrite-approve.mjs` 66 to 68, `scripts/agentrite-cancel.mjs` 98 to 101,
-  `scripts/agentrite-complete.mjs` 391 to 408, `spec-review-stats.mjs` 179 to 184 and 379, and
+* **Stated at**: `process.md` "Changes", and `scripts/agentrite-log-forms.mjs` 17 to 19 and 42,
+  `scripts/agentrite-log.mjs` 99, `scripts/agentrite-approve.mjs` 54 to 56, `scripts/agentrite-cancel.mjs` 72 to 75,
+  `scripts/agentrite-complete.mjs` 372 to 389, `scripts/agentrite-delegation.mjs` 120 and 132,
+  `scripts/agentrite-log-forms.mjs` 27 and 125, `spec-review-stats.mjs` 179 to 186 and 381, and
   `scripts/check-changes.mjs` 95 and 144 in the code
 * **Breaks**: an entry that `logEntries` cannot read is missing to `complete`, which then finds no review, no proposed
   decline of either kind and no decision. An entry after a blank line fails the change check. With another sentence in
@@ -76,8 +81,8 @@ roles it binds, and which test guards it.
   opening on one line, and by the blocking judge, which judges the findings the `Blocking findings:` sentence of the
   last review's entry lists and no other
 * **Stated at**: `roles/reviewer.md` "Record that you reviewed" for the writer and `extra-roles/blocking-judge.md` "What
-  you judge" for the blocking judge; `scripts/agentrite-log-forms.mjs` 20, 23 and 107,
-  `scripts/agentrite-complete.mjs` 195 and 225, `scripts/agentrite.mjs` 1927 in the code
+  you judge" for the blocking judge; `scripts/agentrite-log-forms.mjs` 20, 23 and 112,
+  `scripts/agentrite-complete.mjs` 176 and 206, `scripts/agentrite.mjs` 2016 in the code
 * **Breaks**: an entry that is not of the form is refused by `complete` as not of the form it reads, and a wrapped
   opening is refused for the commit search. A blocking finding that the sentence does not list is not judged by the
   blocking judge
@@ -94,7 +99,7 @@ roles it binds, and which test guards it.
   commit each reviewed and the files that hold them
 * **Stated at**: `roles/reviewer.md` "Reviewing for merging" and "Record that you reviewed" for the writer and
   `roles/review-merger.md` "Review-merger"
-  and "What you merge" for the review-merger; `scripts/agentrite-log-forms.mjs` 21 and 97 in the code.
+  and "What you merge" for the review-merger; `scripts/agentrite-log-forms.mjs` 21 and 102 in the code.
   The
   orchestrator asks for it in `MERGED_REVIEW_REQUEST` (C25)
 * **Breaks**: a source review that holds a blocking sentence is read as a review that ends the run's reviewing, and an
@@ -111,7 +116,7 @@ roles it binds, and which test guards it.
   and by the blocking judge, which judges the findings the `Blocking findings:` sentence of the last review's entry
   lists and no other
 * **Stated at**: `roles/review-merger.md` "Record that you merged" for the writer and `extra-roles/blocking-judge.md`
-  "What you judge" for the blocking judge; `scripts/agentrite-log-forms.mjs` 22 and 107 in the
+  "What you judge" for the blocking judge; `scripts/agentrite-log-forms.mjs` 22 and 112 in the
   code
 * **Breaks**: a merged entry that is not of the form is refused by `complete`, and a blocking finding that its sentence
   does not list is not judged by the blocking judge
@@ -124,8 +129,8 @@ roles it binds, and which test guards it.
 * **Written by, relied on by**: written by the implementer, one for each finding it disagrees with and does not decline
   without the human (C36), but for one the human has decided. Read by `complete`, which refuses while a proposed decline
   has no decision of the human, and by the human, who decides it
-* **Stated at**: `roles/implementer.md` "Review findings"; `scripts/agentrite-log-forms.mjs` 24 and 120 and
-  `scripts/agentrite-complete.mjs` 360 in the code
+* **Stated at**: `roles/implementer.md` "Review findings"; `scripts/agentrite-log-forms.mjs` 24 and 135 and
+  `scripts/agentrite-complete.mjs` 341 in the code
 * **Breaks**: a proposal in another form is not seen by `complete`, so that the unit is set to implemented with a
   finding that the human has not decided
 * **Binds**: the implementer
@@ -141,8 +146,8 @@ roles it binds, and which test guards it.
   of the review before its own as settled when the human declined it, and merges nothing when a decision was made after
   the oldest source review it would merge, both for the decisions of its own run alone
 * **Stated at**: `roles/implementer.md` "Review findings", `roles/review-merger.md` "What you merge" and "How you
-  merge"; `scripts/agentrite-log-forms.mjs` 25 and 147 and
-  `scripts/agentrite-complete.mjs` 360 in the code
+  merge"; `scripts/agentrite-log-forms.mjs` 25 and 162 and
+  `scripts/agentrite-complete.mjs` 341 in the code
 * **Breaks**: a decision in another form leaves the proposed decline open to `complete`, and an agent entry that is not
   `[human]` is no decision. A decision that the review-merger does not find leaves a declined finding open in its merged
   review, or lets it merge source reviews made before the decision
@@ -160,7 +165,7 @@ roles it binds, and which test guards it.
   closed. Whether a decline without the human needs a decision, it reads from the review before the decline (C36)
 * **Stated at**: `roles/reviewer.md` "Re-reviewing a unit" and `roles/review-merger.md` "How you merge";
   `scripts/agentrite-complete.mjs`
-  195 and 360 in the code, which reads the open blocking findings of the last review only. The rule itself is not stated
+  176 and 341 in the code, which reads the open blocking findings of the last review only. The rule itself is not stated
   in the code
 * **Breaks**: a review that leaves out a blocking finding of the one before lets the unit be set to implemented with
   that finding open
@@ -179,7 +184,7 @@ roles it binds, and which test guards it.
   whether the label blocked in the review
   before it, by the implementer and by the human
 * **Stated at**: `roles/reviewer.md` "Reporting" and "Reviewing for merging", `roles/review-merger.md` "How you merge";
-  `scripts/agentrite-complete.mjs` 360 in the code
+  `scripts/agentrite-complete.mjs` 341 in the code
 * **Breaks**: where two findings share a label, one decision settles the proposals of both that stand before it
 * **Binds**: the reviewer, the review-merger, the implementer
 * **Guarded by**: `C9` of `tests/contracts.test.mjs`
@@ -256,7 +261,7 @@ roles it binds, and which test guards it.
   `extra-roles/blocking-judge.md` "Your file" for the writers, and `roles/implementer.md` "Review findings",
   `roles/reviewer.md` "Re-reviewing a unit", `roles/review-merger.md` "Review-merger" and `AGENTS.md` "Security
   findings" for
-  the readers, and `spec-review-stats.mjs` 365 to 371 for `reviewOf`, `container/unit-clone.sh` 192 for
+  the readers, and `spec-review-stats.mjs` 367 to 373 for `reviewOf`, `container/unit-clone.sh` 192 for
   `own_directory_of_branch` and `scripts/agentrite-orchestrate.mjs` 757 for `ownDirectoryName` and
   `finish-security-audit.sh` 49 to 60 in the code
 * **Breaks**: a file named otherwise is not found, and one of another variant is taken for the run's. A judge's file
@@ -294,7 +299,7 @@ roles it binds, and which test guards it.
   `parallelizable: true`, and by `startup-context.mjs`, a script of this repository alone, to count what a session takes
   in
 * **Stated at**: `SETUP.md` "Replacing a role or the standards" for a project and `scripts/agentrite-roles.mjs` 26,
-  `scripts/agentrite.mjs` 1127, 1251, 1377 to 1379, 2176 and 2271 and `startup-context.mjs` 202 to 211 in the code; the
+  `scripts/agentrite.mjs` 1137, 1261, 1387 to 1389, 2298 and 2393 and `startup-context.mjs` 202 to 211 in the code; the
   kit's own
   role files hold the form in their first lines
 * **Breaks**: a role file with another front matter is refused by `init`, `refresh`, `roles` and `run`, and by the
@@ -310,7 +315,7 @@ roles it binds, and which test guards it.
   its kind, and the number is that of its directory
 * **Written by, relied on by**: written by every role in its commits. Read by `log`, which adds the prefix to a subject
   and refuses another prefix, and by `complete`, which finds the branch of the unit by it
-* **Stated at**: `process.md` "Commits"; `scripts/agentrite-record.mjs` 15 and `scripts/agentrite-log.mjs` 137 in the
+* **Stated at**: `process.md` "Commits"; `scripts/agentrite-record.mjs` 15 and `scripts/agentrite-log.mjs` 127 in the
   code
 * **Breaks**: a prefix that differs from the kind's is refused by `log`, and the branch of C20 is not found
 * **Binds**: every role that commits
@@ -381,7 +386,7 @@ roles it binds, and which test guards it.
   the variant with, by the wrapper's `own_directory_of_branch` and the orchestrator's `ownDirectoryName`, which name the
   run's own directory of `.reviews` and `.orchestrator` after it, and by each role, which takes its variant from its
   branch
-* **Stated at**: `process.md` "Changes"; `scripts/agentrite-complete.mjs` 77,
+* **Stated at**: `process.md` "Changes"; `scripts/agentrite-complete.mjs` 57,
   `scripts/agentrite-orchestrate.mjs` 738 and 757 and `container/unit-clone.sh` 98, 176 and 192 in the code
 * **Breaks**: a branch of another form is refused by `complete` without `--force`, and a variant's findings are taken
   from the wrong run
@@ -395,8 +400,8 @@ roles it binds, and which test guards it.
 * **Written by, relied on by**: written by the reviewer and the review-merger, in a commit that holds the entry alone.
   Read by `complete`, which refuses without `--force` a unit whose last review is not of the work as it stands
 * **Stated at**: `process.md` "Changes" and `roles/reviewer.md` "Record that you reviewed";
-  `scripts/agentrite-complete.mjs` 163 and
-  `scripts/agentrite.mjs` 1973 in the code
+  `scripts/agentrite-complete.mjs` 143 and
+  `scripts/agentrite.mjs` 2062 in the code
 * **Breaks**: a review whose commit holds other work is refused by `complete` without `--force`, and the reviewer
   reviews again
 * **Binds**: the reviewer, the review-merger
@@ -413,8 +418,8 @@ roles it binds, and which test guards it.
   `complete`, by contrast, take any directory of `changes/` that is given by its whole name, and the change check judges
   every
   directory there that holds a `record.md` and whose name does not open with `_`
-* **Stated at**: `process.md` "Changes"; `scripts/agentrite-units.mjs` 162, `scripts/agentrite-complete.mjs` 132,
-  `scripts/agentrite.mjs` 1400 to 1418, `scripts/agentrite-run.mjs` 190, `scripts/check-changes.mjs` 222 and
+* **Stated at**: `process.md` "Changes"; `scripts/agentrite-units.mjs` 162, `scripts/agentrite-complete.mjs` 112,
+  `scripts/agentrite.mjs` 1410 to 1428, `scripts/agentrite-run.mjs` 218, `scripts/check-changes.mjs` 222 and
   `container/unit-clone.sh` 40 in the code
 * **Breaks**: a directory that does not open with four digits is not listed by `units` and not found by the sandbox by a
   unit's number, and
@@ -464,8 +469,8 @@ roles it binds, and which test guards it.
 * **Written by, relied on by**: written by the orchestrator. Relied on by the reviewer, which makes a source review as
   C4 gives it, by the review-merger, which gives its findings as above, and by a role that says `parallelizable: true`,
   which does what `SETUP.md` says of it
-* **Stated at**: `scripts/agentrite-outcome.mjs` 136, 141 and 146 to 148, appended at `scripts/agentrite.mjs` 2909 to
-  2925, and read at `scripts/agentrite-orchestrate.mjs` 99 to 101; `roles/reviewer.md` "Reviewing for merging" and
+* **Stated at**: `scripts/agentrite-outcome.mjs` 136, 141 and 146 to 148, appended at `scripts/agentrite.mjs` 3031 to
+  3047, and read at `scripts/agentrite-orchestrate.mjs` 99 to 101; `roles/reviewer.md` "Reviewing for merging" and
   `SETUP.md` "Replacing a role or the standards"
 * **Breaks**: a reviewer that is not asked for a source review makes a review that the merger does not take, and a role
   in a group that commits breaks the working tree of the group, and a review-merger whose `findings` omit a blocking
@@ -586,7 +591,9 @@ Removed
 
 * **Form**: the file `agentrite-extension.json` at the root of an extension's package, a JSON object that may hold
   `commands`, an object from the name of a command, words of lowercase letters joined by single hyphens, to the path of
-  a file of the package, relative to its root and not leading outside it. A key that is not known is ignored. The
+  a file of the package, relative to its root and not leading outside it, and `delegations`, an object with the key
+  `approve`, the key `complete` or both, each the path of a role file of the package. A key that is not known is
+  ignored. The
   package's `package.json` names `agentrite` under `peerDependencies`. The file of a command is run with the Node.js the
   kit runs on, with the arguments after the command's name, in the directory, the environment and on the standard
   streams of the kit's command, which exits with its status, and with 1 after one line for one that a signal ended
@@ -640,7 +647,7 @@ Removed
   human, who may decide it
 * **Stated at**: `roles/implementer.md` "Review findings", `roles/reviewer.md` "Re-reviewing a unit" and
   `roles/review-merger.md` "How you merge";
-  `scripts/agentrite-log-forms.mjs` 26 and 128 and `scripts/agentrite-complete.mjs` 311 and 322 in the code
+  `scripts/agentrite-log-forms.mjs` 26 and 143 and `scripts/agentrite-complete.mjs` 292 and 303 in the code
 * **Breaks**: a decline in another form is not seen by `complete`, so that a decline of a blocking finding leaves the
   unit free to be set to implemented once a review settles it, and a reviewer or review-merger that settles it without
   these exceptions drops a finding that is open
@@ -654,8 +661,8 @@ Removed
 * **Written by, relied on by**: written by the human, or by an agent for the human's decision. Read by `complete`, which
   takes the decline as decided by it and, for `to be fixed`, requires a review after it, by the implementer, who acts on
   it, and by the reviewer and the review-merger, which treat the finding as settled or open by it
-* **Stated at**: `roles/implementer.md` "Review findings"; `scripts/agentrite-log-forms.mjs` 27 and 137 and
-  `scripts/agentrite-complete.mjs` 360 in the code
+* **Stated at**: `roles/implementer.md` "Review findings"; `scripts/agentrite-log-forms.mjs` 32 and 152 and
+  `scripts/agentrite-complete.mjs` 341 in the code
 * **Breaks**: a decision in another form leaves a finding to be fixed unreviewed to `complete`, or a refused decline
   undecided
 * **Binds**: the implementer, the reviewer, the review-merger
@@ -687,10 +694,29 @@ Removed
 * **Written by, relied on by**: written by a formatter that a project runs on its records. Relied on by `logEntries`,
   through which `complete` reads the entries, by `findSplitEntries`, through which the change check reads them, by
   `complete` where it searches for the commit that added a review, and by the readers of the front matter of C1
-* **Stated at**: `SETUP.md` "Using Prettier or another formatter"; `scripts/agentrite-log-forms.mjs` 37,
-  `scripts/check-changes.mjs` 95 and 144, `scripts/agentrite.mjs` 1937, `scripts/agentrite-record.mjs` 27 and
+* **Stated at**: `SETUP.md` "Using Prettier or another formatter"; `scripts/agentrite-log-forms.mjs` 42,
+  `scripts/check-changes.mjs` 95 and 144, `scripts/agentrite.mjs` 2026, `scripts/agentrite-record.mjs` 27 and
   `scripts/check-changes.mjs` 198 and 211 in the code
 * **Breaks**: an entry is missing to `complete`; a review, a decline or a decision is not read; a review is refused
   for its opening; the change check fails
 * **Binds**: no role. It binds a project's formatter
 * **Guarded by**: `C39` of `tests/contracts.test.mjs`
+
+## C40 The grant of a delegation and the delegated command lines
+
+* **Form**: the object beside an extension's name in `extensions` of `agentrite.json` may hold `delegations`, an object
+  with the key `approve`, the key `complete` or both, each the name of a role of `roles`. The command lines are
+  `agentrite approve <unit> --role <role> --author <author>` and
+  `agentrite complete <unit> --role <role> --author <author>`, both options or neither, the author never `human`. The
+  grant is read from the file at the head of the local default branch, and holds when the manifest of the extension asks
+  for the action and `roles` gives for the role the file the manifest names. The role's entry of `## Log`, by that
+  author, is the last one, for `complete` of the run
+* **Written by, relied on by**: the grant is written by the human of a project, and the command lines by the command or
+  the role of an extension. Relied on by `approve`, `complete`, `refresh` and the command of an extension
+* **Stated at**: `EXTENSIONS.md` "Taking a delegation"; `scripts/agentrite-settings.mjs` 355,
+  `scripts/agentrite-extensions.mjs` 305, `scripts/agentrite-delegation.mjs` 26 and 81 and `scripts/agentrite.mjs` 1563
+  and 1597 in the code
+* **Breaks**: a grant or a command line of another form is refused, and an extension that relies on it cannot approve a
+  unit or set one `implemented`
+* **Binds**: every role that writes or relies on the form: a role of an extension that takes a delegation
+* **Guarded by**: `C40` of `tests/contracts.test.mjs`

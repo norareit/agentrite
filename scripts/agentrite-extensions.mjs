@@ -1,7 +1,7 @@
 import { readFileSync, realpathSync, statSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { join, posix, resolve } from 'node:path';
 import { isObject } from './agentrite-json.mjs';
-import { isProjectPath, isRegularFile, ROLE_NAME_FORM } from './agentrite-settings.mjs';
+import { DELEGATED_ACTIONS, isProjectPath, isRegularFile, ROLE_NAME_FORM } from './agentrite-settings.mjs';
 
 // Finds and judges the extensions of a project, the packages that `extensions` of its `agentrite.json` names. It
 // starts nothing. A package is `node_modules/<name>` of the project root and no other, so no resolution of Node.js is
@@ -15,15 +15,26 @@ export const MANIFEST_FILE = 'agentrite-extension.json';
  *   name of its package and the absolute path of its file.
  * @typedef {{ name: string, path: string }} ManifestCommand A command as a manifest names it, its path relative to the
  *   package.
- * @typedef {{ names: string[], commands: ManifestCommand[], fault: string | undefined }} Manifest What a manifest
- *   holds: the names of its commands, the commands whose name and path are of the form, and the first fault. A name is
- *   kept also when its path or another entry is at fault, so that a clash is seen.
+ * @typedef {Record<string, string>} Delegations The path of a role file of the package for each action of
+ *   `DELEGATED_ACTIONS` that the manifest asks to have delegated.
+ * @typedef {{
+ *   names: string[],
+ *   commands: ManifestCommand[],
+ *   delegations: Delegations,
+ *   fault: string | undefined,
+ * }} Manifest What a manifest holds: the names of its commands, the commands whose name and path are of the form, the
+ *   delegations of the form, and the first fault. A name is kept also when its path or another entry is at fault, so
+ *   that a clash is seen.
  * @typedef {Manifest & { name: string }} Extension What was read of one, with the first fault of its own.
+ * @typedef {{ extensions: Record<string, unknown>, roles?: Record<string, string> }} ProjectExtensions What is judged
+ *   of an `agentrite.json`: its `extensions`, and its `roles`, which the grants name.
  */
 
 const MANIFEST_MUST = 'It must hold a JSON object';
 const COMMANDS_MUST = 'It must hold an object from the name of a command to the path of a file of the package';
 const PATH_MUST = 'It must hold the path of a file, relative to the package, that does not lead outside the package';
+const DELEGATIONS_MUST =
+  'It must hold an object with the key approve, the key complete or both, each the path of a role file of the package';
 
 /**
  * @param {unknown} error
@@ -38,7 +49,7 @@ function messageOf(error) {
  * @returns {Manifest} what is read of a manifest that holds no command that can be seen
  */
 function unreadable(fault) {
-  return { names: [], commands: [], fault };
+  return { names: [], commands: [], delegations: {}, fault };
 }
 
 /**
@@ -57,6 +68,53 @@ function entryFault(name, path) {
 }
 
 /**
+ * @param {string} action
+ * @param {unknown} path
+ * @returns {string | undefined} what is wrong with the entry of `delegations`, and what must be there
+ */
+function delegationFault(action, path) {
+  if (!DELEGATED_ACTIONS.includes(action)) return `delegations holds ${JSON.stringify(action)}. ${DELEGATIONS_MUST}`;
+  return isProjectPath(path) ? undefined : `delegations.${action} is ${JSON.stringify(path)}. ${PATH_MUST}`;
+}
+
+/**
+ * @param {Record<string, unknown>} manifest
+ * @returns {Pick<Manifest, 'names' | 'commands' | 'fault'>} what `commands` of the manifest holds, none without it
+ */
+function commandsOf(manifest) {
+  if (!Object.hasOwn(manifest, 'commands')) return { names: [], commands: [], fault: undefined };
+  const { commands } = manifest;
+  if (!isObject(commands)) return unreadable(`commands is ${JSON.stringify(commands)}. ${COMMANDS_MUST}`);
+  const entries = Object.entries(commands);
+  return {
+    names: entries.map(([name]) => name).filter((name) => ROLE_NAME_FORM.test(name)),
+    commands: entries.flatMap(([name, path]) =>
+      entryFault(name, path) === undefined ? [{ name, path: /** @type {string} */ (path) }] : [],
+    ),
+    fault: entries.map(([name, path]) => entryFault(name, path)).find((fault) => fault !== undefined),
+  };
+}
+
+/**
+ * @param {Record<string, unknown>} manifest
+ * @returns {Pick<Manifest, 'delegations' | 'fault'>} what `delegations` of the manifest holds, none without it
+ */
+function delegationsOf(manifest) {
+  if (!Object.hasOwn(manifest, 'delegations')) return { delegations: {}, fault: undefined };
+  const { delegations } = manifest;
+  if (!isObject(delegations)) {
+    return { delegations: {}, fault: `delegations is ${JSON.stringify(delegations)}. ${DELEGATIONS_MUST}` };
+  }
+  const entries = Object.entries(delegations);
+  return {
+    delegations: /** @type {Delegations} */ (
+      Object.fromEntries(entries.filter(([action, path]) => delegationFault(action, path) === undefined))
+    ),
+    fault: entries.map(([action, path]) => delegationFault(action, path)).find((fault) => fault !== undefined),
+  };
+}
+
+/**
  * What the text of a manifest holds. It touches no file and throws nothing.
  *
  * @param {string} text
@@ -70,30 +128,23 @@ function manifestOf(text) {
     return unreadable(`it is not JSON: ${messageOf(error)}. ${MANIFEST_MUST}`);
   }
   if (!isObject(parsed)) return unreadable(`it holds ${JSON.stringify(parsed)}. ${MANIFEST_MUST}`);
-  if (!Object.hasOwn(parsed, 'commands')) return { names: [], commands: [], fault: undefined };
-  const { commands } = parsed;
-  if (!isObject(commands)) return unreadable(`commands is ${JSON.stringify(commands)}. ${COMMANDS_MUST}`);
-  const entries = Object.entries(commands);
-  return {
-    names: entries.map(([name]) => name).filter((name) => ROLE_NAME_FORM.test(name)),
-    commands: entries.flatMap(([name, path]) =>
-      entryFault(name, path) === undefined ? [{ name, path: /** @type {string} */ (path) }] : [],
-    ),
-    fault: entries.map(([name, path]) => entryFault(name, path)).find((fault) => fault !== undefined),
-  };
+  const commands = commandsOf(parsed);
+  const delegations = delegationsOf(parsed);
+  return { ...commands, delegations: delegations.delegations, fault: commands.fault ?? delegations.fault };
 }
 
 /**
- * What the text of a manifest holds: its commands, in the order of the text, none for one without `commands`. A key
- * the kit does not know is ignored. It touches no file. Throws what is wrong and what must be there.
+ * What the text of a manifest holds: its commands, in the order of the text, and its delegations, none of either for
+ * one without the key. A key the kit does not know is ignored. It touches no file. Throws what is wrong and what must
+ * be there.
  *
  * @param {string} text
- * @returns {{ commands: ManifestCommand[] }}
+ * @returns {{ commands: ManifestCommand[], delegations: Delegations }}
  */
 export function parseManifest(text) {
-  const { commands, fault } = manifestOf(text);
+  const { commands, delegations, fault } = manifestOf(text);
   if (fault !== undefined) throw new Error(fault);
-  return { commands };
+  return { commands, delegations };
 }
 
 /**
@@ -159,8 +210,22 @@ function readManifest(directory) {
  * @param {string} path as the manifest writes it
  * @returns {string}
  */
-function asWritten(directory, path) {
+export function asWritten(directory, path) {
   return `${directory}/${path}`;
+}
+
+/**
+ * @param {string} first
+ * @param {string} second
+ * @returns {boolean} true when both paths name one file, symbolic links followed, and false when either names nothing
+ */
+export function isSameFile(first, second) {
+  try {
+    // The C library's, since Node.js' own `realpathSync` normalizes the path first.
+    return realpathSync.native(first) === realpathSync.native(second);
+  } catch {
+    return false;
+  }
 }
 
 /**
@@ -182,12 +247,25 @@ function readExtension(root, name) {
       'a JSON object that does';
     return { name, ...manifest, fault };
   }
-  const missing = manifest.commands.find(({ path }) => !isRegularFile(asWritten(directory, path)));
-  const pathFault =
+  return { name, ...manifest, fault: manifest.fault ?? missingFileFault(directory, manifest) };
+}
+
+/**
+ * @param {string} directory the package's
+ * @param {Manifest} manifest
+ * @returns {string | undefined} what is wrong with the first path of the manifest that names no file, or `undefined`
+ */
+function missingFileFault(directory, { commands, delegations }) {
+  const named = [
+    ...commands.map(({ name, path }) => ({ path, what: `the command ${name}` })),
+    ...Object.entries(delegations).map(([action, path]) => ({ path, what: `the delegation of ${action}` })),
+  ];
+  const missing = named.find(({ path }) => !isRegularFile(asWritten(directory, path)));
+  return (
     missing &&
-    `has in ${MANIFEST_FILE} the path ${JSON.stringify(missing.path)} for the command ${missing.name}, where there ` +
-      'is no file. It must name a file of the package';
-  return { name, ...manifest, fault: manifest.fault ?? pathFault };
+    `has in ${MANIFEST_FILE} the path ${JSON.stringify(missing.path)} for ${missing.what}, where there is no file. ` +
+      'It must name a file of the package'
+  );
 }
 
 /**
@@ -216,13 +294,43 @@ function faultOf(extension, extensions, kitCommands) {
 }
 
 /**
+ * What is wrong with the first grant of the project to `extension` that does not hold, or `undefined`. A grant holds
+ * when the manifest asks for the action and the file that `roles` gives for the role is the file the manifest names.
+ *
+ * @param {string} root
+ * @param {Extension} extension
+ * @param {ProjectExtensions} project
+ * @returns {string | undefined}
+ */
+function grantFault(root, { name, delegations }, { extensions, roles }) {
+  const entry = /** @type {{ delegations?: Record<string, string> }} */ (extensions[name]);
+  for (const [action, role] of Object.entries(entry.delegations ?? {})) {
+    const granted = `is granted the delegation of ${action} for the role ${role}`;
+    if (!Object.hasOwn(delegations, action)) {
+      return (
+        `${granted}, which its ${MANIFEST_FILE} does not ask for. The manifest must hold delegations.${action}, or ` +
+        'the grant must be taken out of extensions'
+      );
+    }
+    const file = /** @type {Record<string, string>} */ (roles)[role];
+    const shipped = asWritten(resolve(root, 'node_modules', name), delegations[action]);
+    if (isSameFile(asWritten(root, file), shipped)) continue;
+    return (
+      `${granted}, for which roles gives the file ${JSON.stringify(file)}. roles.${role} must be ` +
+      `${JSON.stringify(posix.join('node_modules', name, delegations[action]))}, the file the manifest names, or the ` +
+      'grant must be taken out of extensions'
+    );
+  }
+  return undefined;
+}
+
+/**
  * The commands of the extensions that `project` names, in their order, each with its file. They are valid together or
- * not at all:
- * throws for the first one at fault in that order, with a message that opens with the package's name and says what is
- * wrong and what must be there.
+ * not at all: throws for the first one at fault in that order, with a message that opens with the package's name and
+ * says what is wrong and what must be there. A grant that does not hold is a fault of its extension.
  *
  * @param {string} root the project's
- * @param {{ extensions: Record<string, unknown> }} project the `extensions` of its `agentrite.json`
+ * @param {ProjectExtensions} project
  * @param {string[]} kitCommands the names of the kit's own commands
  * @returns {ExtensionCommand[]}
  */
@@ -230,7 +338,7 @@ export function readExtensions(root, project, kitCommands) {
   const names = Object.keys(project.extensions);
   const extensions = names.map((name) => readExtension(root, name));
   for (const extension of extensions) {
-    const fault = faultOf(extension, extensions, kitCommands);
+    const fault = faultOf(extension, extensions, kitCommands) ?? grantFault(root, extension, project);
     if (fault !== undefined) throw new Error(`${extension.name}, an extension of the project, ${fault}`);
   }
   return extensions.flatMap(({ name: extension, commands }) =>

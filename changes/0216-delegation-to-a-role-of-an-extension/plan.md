@@ -161,36 +161,36 @@ Tests, which fail until the code is there:
 
 The code:
 
-- [ ] Judge `delegations` in `parseExtensions` of `scripts/agentrite-settings.mjs` (R1)
-- [ ] Read `delegations` of a manifest in `scripts/agentrite-extensions.mjs`, with its paths judged as those of the
+- [x] Judge `delegations` in `parseExtensions` of `scripts/agentrite-settings.mjs` (R1)
+- [x] Read `delegations` of a manifest in `scripts/agentrite-extensions.mjs`, with its paths judged as those of the
   commands are (R2)
-- [ ] Judge each grant there, after the extension's own faults and the clashes of its commands, and pass `extensions`
+- [x] Judge each grant there, after the extension's own faults and the clashes of its commands, and pass `extensions`
   and `roles` at the two calls in `scripts/agentrite.mjs`, those of `refresh` and `extensionCommand` (R3)
-- [ ] Write `delegatedAction`, and use it in `isReviewing` of `scripts/agentrite-complete.mjs` and in `approvalIndex` of
+- [x] Write `delegatedAction`, and use it in `isReviewing` of `scripts/agentrite-complete.mjs` and in `approvalIndex` of
   `spec-review-stats.mjs` (R8)
-- [ ] Write `scripts/agentrite-delegation.mjs` and add it to `files` of `package.json` after
+- [x] Write `scripts/agentrite-delegation.mjs` and add it to `files` of `package.json` after
   `scripts/agentrite-extensions.mjs` (R4, R6, R7)
-- [ ] Take the two options in `parseApproveArgs` and `parseCompleteArgs`, each of which gives `delegate`, the role and
+- [x] Take the two options in `parseApproveArgs` and `parseCompleteArgs`, each of which gives `delegate`, the role and
   the author, or `undefined`. The forms become `agentrite approve <unit> [--role <role> --author <author>]` and
   `agentrite complete <unit> [--force | --role <role> --author <author>]` (R4)
-- [ ] Write `grantingExtension` in `scripts/agentrite.mjs`, with the reading of the default branch, in the order under
+- [x] Write `grantingExtension` in `scripts/agentrite.mjs`, with the reading of the default branch, in the order under
   "Points that are easy to get wrong" (R6, R12)
-- [ ] Have `approve` and `completeUnit` check the last entry and write the delegated entry and subject when `delegate`
+- [x] Have `approve` and `completeUnit` check the last entry and write the delegated entry and subject when `delegate`
   is given, and leave their path without it as it is (R5, R6, R7)
 
 The documents:
 
-- [ ] Find the commits that wrote the two passages of `process.md` with `git log -S`, `e4c9fc03` of unit 0121 among
+- [x] Find the commits that wrote the two passages of `process.md` with `git log -S`, `e4c9fc03` of unit 0121 among
   them, and the requirements of their units. Then change the paragraph on the three commands to say once that an agent
   approves a unit or sets it `implemented` without the human's decision only in a role that `agentrite.json` delegates
   that action to, by the command with `--role` and `--author`, and the sentence on `approved` to admit the approval by
   such a role. Change no condition for `implemented`, and name the units and commits checked in `record.md` (R9)
-- [ ] `EXTENSIONS.md`: in "What an extension may add", taking a delegation. In "What an extension never does", that it
+- [x] `EXTENSIONS.md`: in "What an extension may add", taking a delegation. In "What an extension never does", that it
   never cancels, never forces, never writes `[human]` and never sets a status but by the two commands, and in the
   paragraph on what the kit enforces, what it checks of a delegation and what it takes the caller's word for. In "The
   manifest", `delegations` in the example and the list, the grant that does not hold among the faults, and `^9.9.0` as
   the peer of an extension that asks (R10)
-- [ ] `EXTENSIONS.md`: a section "Taking a delegation" after "A role of an extension", with the lines the extension's
+- [x] `EXTENSIONS.md`: a section "Taking a delegation" after "A role of an extension", with the lines the extension's
   documentation gives a project to grant, that the role logs its decision on the unit first, the two command lines, the
   entries they write, what they refuse, and that the grant is read from the local default branch (R10)
 - [ ] `COMMANDS.md`: the rows and the sections of `approve` and `complete`, with the two options in their tables, the
@@ -204,7 +204,7 @@ The documents:
   that holds a key `delegations` beside an extension's name already, which is now read (R10)
 - [ ] `README.md`: name the delegated role beside the human in the rows `approved` and `implemented` of the table of
   statuses, and change nothing else (R10)
-- [ ] `CONTRACTS.md`: the delegated entries in C2, `delegations` in C33, and a new C40 on the grant and the two
+- [x] `CONTRACTS.md`: the delegated entries in C2, `delegations` in C33, and a new C40 on the grant and the two
   delegated command lines, guarded by its test. Bring the line numbers it cites of every script this unit changed up to
   date, in the other entries too (R10)
 
@@ -225,6 +225,6 @@ The documents:
 - [x] The refactoring. The suite passes
 - [x] The tests, before the code. Those of the new behavior and the changed assertions fail there, and every other
   passes
-- [ ] The code with `package.json`, and `process.md`, `EXTENSIONS.md` and `CONTRACTS.md`, whose text the tests read,
+- [x] The code with `package.json`, and `process.md`, `EXTENSIONS.md` and `CONTRACTS.md`, whose text the tests read,
       with the entry of `record.md` on what `process.md` was checked against. The suite passes from here on
 - [ ] `COMMANDS.md`, `SETUP.md` and `README.md`

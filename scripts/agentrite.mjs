@@ -36,6 +36,7 @@ import {
 import {
   APPROVE_FORM,
   approvalMessage,
+  approvedDocument,
   approvedLine,
   approvedRecord,
   parseApproveArgs,
@@ -72,7 +73,15 @@ import {
   runOfBranch,
   statusRefusal,
 } from './agentrite-complete.mjs';
-import { logEntries } from './agentrite-log-forms.mjs';
+import {
+  checkDelegatedRole,
+  delegatedApprovalEntry,
+  delegatedCompletionEntry,
+  delegatedMessage,
+  grantedExtension,
+  lastEntryRefusal,
+} from './agentrite-delegation.mjs';
+import { logEntries, runEntries } from './agentrite-log-forms.mjs';
 import { LOG_FORM, logEntry, logMessage, logRefusal, parseLogArgs } from './agentrite-log.mjs';
 import { takeLock } from './agentrite-record-lock.mjs';
 import { sessionOf, sessionTraceFile, sessionTraceLine } from './agentrite-session-trace.mjs';
@@ -81,6 +90,7 @@ import { treeDifference, warningFrame, warningOf, warningText } from './agentrit
 import {
   appendedEntry,
   commitPrefix,
+  loggedRecord,
   recordFields,
   uncommittedFiles,
   uncommittedRefusal,
@@ -189,7 +199,7 @@ import {
   SETTINGS_FILE,
   settingsText,
 } from './agentrite-settings.mjs';
-import { readExtensions } from './agentrite-extensions.mjs';
+import { asWritten, isSameFile, readExtensions } from './agentrite-extensions.mjs';
 import {
   isUnitDirectory,
   parseUnitsArgs,
@@ -1246,7 +1256,7 @@ function instructionNotices(root, harnesses, standards) {
  */
 function refresh(root) {
   const { harnesses, process: hasProcess, sandbox, standards, roles: roleFiles, extensions } = readSettings(root);
-  readExtensions(root, { extensions }, Object.keys(COMMANDS));
+  readExtensions(root, { extensions, roles: roleFiles }, Object.keys(COMMANDS));
   const templates = readTemplates();
   const roles = hasProcess ? readRoles(root, roleFiles) : [];
   const files = hasProcess
@@ -1542,30 +1552,109 @@ function commitRecordAlone(root, recordFile, original, changed, message) {
 }
 
 /**
+ * The settings that the `agentrite.json` at the head of the local branch `defaultBranch` holds, which a delegated
+ * command takes its grant from. Throws, naming the branch, when there is no such branch or no valid file there.
+ *
+ * @param {string} root
+ * @param {string} prefix
+ * @param {string} defaultBranch
+ * @returns {import('./agentrite-settings.mjs').Settings}
+ */
+function defaultBranchSettings(root, prefix, defaultBranch) {
+  const git = (/** @type {string[]} */ ...args) => spawnSync('git', args, { cwd: root, encoding: 'utf-8' });
+  // An exact reference, so that no `defaultBranch` is read as a revision.
+  const head = git('show-ref', '--verify', '--hash', `refs/heads/${defaultBranch}`);
+  if (head.status !== 0) {
+    throw new Error(
+      `the repository holds no local branch ${defaultBranch}, and a delegation is granted in ${SETTINGS_FILE} on ` +
+        'the default branch',
+    );
+  }
+  const file = git('cat-file', 'blob', `${head.stdout.trim()}:${prefix}${SETTINGS_FILE}`);
+  const at = `the head of the default branch ${defaultBranch}`;
+  if (file.status !== 0) {
+    throw new Error(`${at} holds no ${SETTINGS_FILE}, and a delegation is granted in that file there`);
+  }
+  try {
+    return parseSettings(file.stdout);
+  } catch (error) {
+    throw new Error(`${at} holds no valid ${SETTINGS_FILE}: ${messageOf(error)}`);
+  }
+}
+
+/**
+ * The extension that the project grants `action` to the role by. The grant, the faults of the extensions and the
+ * line of the role are read from the default branch, and judged against the packages of the working tree. Throws for
+ * any reason the delegation does not hold.
+ *
+ * @param {string} root
+ * @param {string} prefix
+ * @param {import('./agentrite-settings.mjs').Settings} settings those of the working tree
+ * @param {'approve' | 'complete'} action
+ * @param {string} role
+ * @returns {string}
+ */
+function grantingExtension(root, prefix, settings, action, role) {
+  const { defaultBranch } = settings;
+  const granted = defaultBranchSettings(root, prefix, defaultBranch);
+  checkDelegatedRole(granted.roles, settings.roles, role, defaultBranch);
+  readExtensions(root, granted, Object.keys(COMMANDS));
+  const extension = grantedExtension(granted.extensions, action, role, defaultBranch);
+  const [working, named] = [settings.roles[role], granted.roles[role]];
+  if (!isSameFile(asWritten(root, working), asWritten(root, named))) {
+    throw new Error(
+      `roles.${role} of ${SETTINGS_FILE} in the working tree is ${JSON.stringify(working)}, and on the default ` +
+        `branch ${defaultBranch} it is ${JSON.stringify(named)}. A delegation holds for the file the default branch ` +
+        'names',
+    );
+  }
+  return extension;
+}
+
+/**
+ * The record approved and the subject of its commit, by the human or, with a delegation, by its role.
+ *
+ * @param {{ text: string, kind: string, directory: string }} unit
+ * @param {import('./agentrite-delegation.mjs').Delegation | undefined} delegation
+ * @param {number | null} wrapWidth
+ * @returns {{ changed: string, message: string }}
+ */
+function approvalOf({ text, kind, directory }, delegation, wrapWidth) {
+  const message = approvalMessage(kind, directory);
+  const instant = instantOf(Date.now());
+  if (delegation === undefined) return { changed: approvedRecord(text, kind, instant, wrapWidth), message };
+  const refusal = lastEntryRefusal(logEntries(text), delegation);
+  if (refusal !== undefined) throw new Error(refusal);
+  const lines = delegatedApprovalEntry(instant, delegation, approvedDocument(kind), wrapWidth);
+  return { changed: loggedRecord(text, 'approved', lines), message: delegatedMessage(message) };
+}
+
+/**
  * Approves a unit: sets its status to `approved`, logs the approval, and commits the record alone on the default
  * branch. When the commit fails, the record is put back as it was.
  *
  * @param {string} root
- * @param {{ unit: string }} parsed
+ * @param {ReturnType<typeof parseApproveArgs>} parsed
  * @returns {number}
  */
-function approve(root, { unit }) {
-  const { defaultBranch, wrapWidth } = readSettings(root);
+function approve(root, { unit, delegate }) {
+  const settings = readSettings(root);
+  const { defaultBranch, wrapWidth } = settings;
   const prefix = approvalPrefix(root, defaultBranch);
   const directory = resolveUnit(unit, changeDirectories(root));
+  // An approval is made on the default branch alone, so it names no variant.
+  const delegation = delegate && {
+    ...delegate,
+    extension: grantingExtension(root, prefix, settings, 'approve', delegate.role),
+    variant: null,
+  };
   underRecordLock(root, () => {
     const { text, kind } = approvableRecord(root, directory);
     checkCommitted(root, directory, prefix, 'approves');
 
     const recordFile = `changes/${directory}/record.md`;
-    const message = approvalMessage(kind, directory);
-    const hash = commitRecordAlone(
-      root,
-      recordFile,
-      text,
-      approvedRecord(text, kind, instantOf(Date.now()), wrapWidth),
-      message,
-    );
+    const { changed, message } = approvalOf({ text, kind, directory }, delegation, wrapWidth);
+    const hash = commitRecordAlone(root, recordFile, text, changed, message);
     console.log(approvedLine(directory, hash, message));
   });
   return 0;
@@ -2026,11 +2115,12 @@ function checkReviewedCommits(root, prefix, directory, opening, timestamp) {
  * branch nor the reviews, the declines and the decisions of the run are checked.
  *
  * @param {string} root
- * @param {{ unit: string, force: boolean }} parsed
+ * @param {ReturnType<typeof parseCompleteArgs>} parsed
  * @returns {number}
  */
-function complete(root, { unit, force }) {
-  const { wrapWidth } = readSettings(root);
+function complete(root, { unit, force, delegate }) {
+  const settings = readSettings(root);
+  const { wrapWidth } = settings;
   const { prefix, branch } = branchCommittedOn(
     root,
     force
@@ -2038,7 +2128,11 @@ function complete(root, { unit, force }) {
       : 'a unit is set to implemented on its branch',
   );
   const directory = resolveUnit(unit, changeDirectories(root));
-  underRecordLock(root, () => completeUnit(root, { prefix, branch, directory, wrapWidth, force }));
+  const granted = delegate && {
+    ...delegate,
+    extension: grantingExtension(root, prefix, settings, 'complete', delegate.role),
+  };
+  underRecordLock(root, () => completeUnit(root, { prefix, branch, directory, wrapWidth, force, granted }));
   return 0;
 }
 
@@ -2073,6 +2167,38 @@ function checkWorkDone(root, { prefix, directory, kind, status }) {
 }
 
 /**
+ * @param {string | null} variant
+ * @returns {string} the run as a message names it
+ */
+function runNameOf(variant) {
+  return variant === null ? "the unit's branch" : `the variant \`${variant}\``;
+}
+
+/**
+ * The entry of `complete` and the subject of its commit: of `--force` with no run, and else on the last review of the
+ * run, by the human or, with a grant, by its role.
+ *
+ * @param {string} root
+ * @param {{ prefix: string, branch: string, directory: string, kind: string, text: string }} unit
+ * @param {{ variant: string | null } | undefined} run
+ * @param {Omit<import('./agentrite-delegation.mjs').Delegation, 'variant'> | undefined} granted
+ * @param {number | null} wrapWidth
+ * @returns {{ entry: string[], message: string }}
+ */
+function completionOf(root, { prefix, branch, directory, kind, text }, run, granted, wrapWidth) {
+  const message = completionMessage(kind, directory);
+  const instant = instantOf(Date.now());
+  if (run === undefined) return { entry: wrappedEntry(forcedCompletionEntry(instant, branch), wrapWidth), message };
+  const commit = reviewedCommit(root, { prefix, directory, text, variant: run.variant });
+  if (granted === undefined) return { entry: wrappedEntry(completionEntry(instant, commit), wrapWidth), message };
+  const refusal = lastEntryRefusal(runEntries(logEntries(text), run.variant), granted, runNameOf(run.variant));
+  if (refusal !== undefined) throw new Error(refusal);
+  const delegation = { ...granted, variant: run.variant };
+  const entry = delegatedCompletionEntry(instant, delegation, commit, wrapWidth);
+  return { entry, message: delegatedMessage(message) };
+}
+
+/**
  * Throws unless the last review of the run was of the work as it stands, with no blocking finding open, every proposed
  * decline decided, every decline without the human either of a finding that did not block or decided, and every
  * decision to fix reviewed. These are the checks that `--force` skips.
@@ -2083,8 +2209,7 @@ function checkWorkDone(root, { prefix, directory, kind, status }) {
  */
 function reviewedCommit(root, { prefix, directory, text, variant }) {
   const entries = logEntries(text);
-  const runName = variant === null ? "the unit's branch" : `the variant \`${variant}\``;
-  const review = lastReview(entries, variant, runName);
+  const review = lastReview(entries, variant, runNameOf(variant));
   const reviewEntry = entries[review.index];
   checkReviewedCommits(root, prefix, directory, reviewOpening(reviewEntry), reviewEntry.timestamp);
   const held = decisionsRefusal(entries, variant, review);
@@ -2096,9 +2221,16 @@ function reviewedCommit(root, { prefix, directory, text, variant }) {
  * Completes the unit in `directory`, with the lock on the records held.
  *
  * @param {string} root
- * @param {{ prefix: string, branch: string, directory: string, wrapWidth: number | null, force: boolean }} where
+ * @param {{
+ *   prefix: string,
+ *   branch: string,
+ *   directory: string,
+ *   wrapWidth: number | null,
+ *   force: boolean,
+ *   granted: Omit<import('./agentrite-delegation.mjs').Delegation, 'variant'> | undefined,
+ * }} where
  */
-function completeUnit(root, { prefix, branch, directory, wrapWidth, force }) {
+function completeUnit(root, { prefix, branch, directory, wrapWidth, force, granted }) {
   const recordFile = `changes/${directory}/record.md`;
   if (!isRegularFile(resolve(root, recordFile))) throw new Error(`${recordFile} does not exist`);
   const text = readFileSync(resolve(root, recordFile), 'utf-8');
@@ -2107,20 +2239,10 @@ function completeUnit(root, { prefix, branch, directory, wrapWidth, force }) {
   // Without `--force`, the run of the branch checked out, which the review is read from.
   const run = force ? undefined : checkedBranchRun(branch, `${commitPrefix(kind)}-${directory}`);
   checkWorkDone(root, { prefix, directory, kind, status });
-  const instant = instantOf(Date.now());
-  const entryText =
-    run === undefined
-      ? forcedCompletionEntry(instant, branch)
-      : completionEntry(instant, reviewedCommit(root, { prefix, directory, text, variant: run.variant }));
+  const unit = { prefix, branch, directory, kind, text };
+  const { entry, message } = completionOf(root, unit, run, granted, wrapWidth);
 
-  const message = completionMessage(kind, directory);
-  const hash = commitRecordAlone(
-    root,
-    recordFile,
-    text,
-    completedRecord(text, wrappedEntry(entryText, wrapWidth)),
-    message,
-  );
+  const hash = commitRecordAlone(root, recordFile, text, completedRecord(text, entry), message);
   console.log(completedLine(directory, branch, hash, message));
 }
 
@@ -4137,8 +4259,7 @@ const COMMANDS = {
 function extensionCommand(root, word) {
   if (word === undefined || !ROLE_NAME_FORM.test(word) || Object.hasOwn(COMMANDS, word)) return undefined;
   if (!exists(resolve(root, SETTINGS_FILE))) return undefined;
-  const { extensions } = readSettings(root);
-  const commands = readExtensions(root, { extensions }, Object.keys(COMMANDS));
+  const commands = readExtensions(root, readSettings(root), Object.keys(COMMANDS));
   return commands.find((command) => command.name === word);
 }
 

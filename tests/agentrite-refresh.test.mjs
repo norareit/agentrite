@@ -2115,16 +2115,15 @@ test('refresh says nothing of the file of a harness the project does not use', (
 // 0216 R3: a grant that does not hold.
 test('refresh refuses a grant that does not hold, writes nothing and exits 1', (testContext) => {
   const made = staleProject(testContext);
-  const path = join(made.base, 'agentrite.json');
-  const settings = readFileSync(path, 'utf-8').replace(
-    '"extensions": {}',
-    '"extensions": {"epics":{"delegations":{"approve":"specifier"}}}',
+  const extensions = { epics: { delegations: { approve: 'specifier' } } };
+  made.write(
+    'agentrite.json',
+    kitSettingsText({ defaultBranch: 'master', harnesses: ['claude'], sandbox: true, extensions }),
   );
-  writeFileSync(path, settings);
   writeExtension(made.base, 'epics');
   const before = snapshot(made.base);
 
-  const result = made.run();
+  const result = made.run('refresh');
 
   assert.equal(result.status, 1, result.stdout);
   assert.equal(result.stdout, '');

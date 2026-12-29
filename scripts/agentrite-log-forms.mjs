@@ -24,6 +24,11 @@ const BLOCKING_SENTENCE = /\. Blocking findings: (none|`[^\s`]+`(?:, `[^\s`]+`)*
 const PROPOSED_DECLINE = /^proposed to decline `([^\s`]+)`:(?: |$)/;
 const DECLINE_DECISION = /^decided the proposed decline of `([^\s`]+)`: (declined|to be fixed)(?=$| |\.)/;
 const IMPLEMENTER_DECLINE = /^declined `([^\s`]+)`, which does not block:(?: |$)/;
+const DELEGATED_APPROVAL = /^approved the (?:spec|record) by the delegation of `[^\s`]+`\. The status is `approved`/;
+const DELEGATED_COMPLETION = new RegExp(
+  '^set the unit to implemented by the delegation of `[^\\s`]+`, on the review at `[0-9a-f]{7,40}`\\. ' +
+    'The status is `implemented`',
+);
 const IMPLEMENTER_DECLINE_DECISION = /^decided the decline of `([^\s`]+)`: (declined|to be fixed)(?=$| |\.)/;
 
 /**
@@ -111,6 +116,16 @@ export function reviewForm(text, role = 'reviewer') {
   if (sentence === null) return null;
   const blocking = sentence[1] === 'none' ? [] : sentence[1].split(', ').map((label) => label.slice(1, -1));
   return { commit: opening[1], blocking };
+}
+
+/**
+ * @param {LogEntry} entry
+ * @returns {'approve' | 'complete' | null} the action it records as done by delegation, or `null` for any other entry
+ */
+export function delegatedAction(entry) {
+  if (entry.role === null) return null;
+  if (DELEGATED_APPROVAL.test(entry.text)) return 'approve';
+  return DELEGATED_COMPLETION.test(entry.text) ? 'complete' : null;
 }
 
 /**

@@ -1,20 +1,21 @@
 import { parseArgs } from 'node:util';
+import { DELEGATION_OPTIONS, DELEGATION_VALUES, delegateOf, delegationError } from './agentrite-delegation.mjs';
 import { tokensError } from './agentrite-run.mjs';
 import { commitPrefix, loggedRecord } from './agentrite-record.mjs';
 import { wrappedEntry } from './agentrite-wrap.mjs';
 
 /** How `approve` is run, on one line. */
-export const APPROVE_FORM = 'usage: agentrite approve <unit>';
+export const APPROVE_FORM = 'usage: agentrite approve <unit> [--role <role> --author <author>]';
 
-/** The command takes no option, so every option given is an unknown one. */
-const APPROVE_OPTIONS = /** @type {const} */ ({});
+const APPROVE_OPTIONS = DELEGATION_OPTIONS;
 
 /**
- * What `approve` is given: the unit, as it was given. Throws the line that says what is wrong, a line feed and the
- * form, for the entry point to print and exit 2 with.
+ * What `approve` is given: the unit, as it was given, and the delegate of `--role` and `--author`, or `undefined`
+ * without them. Throws the line that says what is wrong, a line feed and the form, for the entry point to print and
+ * exit 2 with.
  *
  * @param {string[]} args
- * @returns {{ unit: string }}
+ * @returns {{ unit: string, delegate: import('./agentrite-delegation.mjs').Delegate | undefined }}
  */
 export function parseApproveArgs(args) {
   // Not strict, so that an option the command does not take is named in the kit's words and not in node's.
@@ -25,9 +26,14 @@ export function parseApproveArgs(args) {
     strict: false,
     tokens: true,
   });
-  const error = tokensError(APPROVE_OPTIONS, {}, tokens) ?? (positionals.length === 0 ? 'no unit given' : undefined);
+  const given = (tokens ?? []).filter((token) => token.kind === 'option');
+  const value = (/** @type {string} */ name) => given.find((token) => token.name === name)?.value;
+  const error =
+    tokensError(APPROVE_OPTIONS, DELEGATION_VALUES, tokens) ??
+    (positionals.length === 0 ? 'no unit given' : undefined) ??
+    delegationError(value('role'), value('author'));
   if (error !== undefined) throw new Error(`${error}\n${APPROVE_FORM}`);
-  return { unit: positionals[0] };
+  return { unit: positionals[0], delegate: delegateOf(value('role'), value('author')) };
 }
 
 /**
@@ -36,7 +42,7 @@ export function parseApproveArgs(args) {
  * @param {string} kind
  * @returns {'record' | 'spec'}
  */
-function approvedDocument(kind) {
+export function approvedDocument(kind) {
   return kind === 'task' ? 'record' : 'spec';
 }
 

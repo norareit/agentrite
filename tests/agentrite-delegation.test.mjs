@@ -408,7 +408,7 @@ for (const [name, arrange, message] of [
   [
     'a role that roles lacks',
     () => {},
-    /roles of agentrite\.json on the default branch master holds no role other\. .*on the default branch/,
+    /roles of agentrite\.json on the default branch master holds no role other\. .*on its default branch master/,
   ],
   ['no grant', (given) => commitSettings(given, { delegations: {} }), NO_GRANT],
   [

@@ -25,6 +25,8 @@ commands run with the rights of whoever runs them, and the kit confines them in 
 
 * Commands, which the manifest names
 * Role files, which a project names in `roles` of its `agentrite.json`
+* Taking a delegation: approving a unit or setting it `implemented` by one of its roles, where the project grants it,
+  as [Taking a delegation](#taking-a-delegation) gives
 
 ## What an extension never does
 
@@ -33,12 +35,19 @@ commands run with the rights of whoever runs them, and the kit confines them in 
 * Change the form of a record, or of any other entry of [CONTRACTS.md](CONTRACTS.md)
 * Change what the change check accepts
 * Take the name of a command of the kit
+* Cancel a unit, set one `implemented` by force, write an entry as `[human]`, or set a status but by `approve` and
+  `complete` with `--role` and `--author`
 
 An extension writes a file of the kit's forms only by the kit's commands, or in the form `CONTRACTS.md` gives. It keeps
 every other file it writes in a project in a directory of its own, outside `changes/`, `.agentrite/`, `.reviews/`,
 `.orchestrator/` and the wrapper directories of the harnesses.
 
-The kit enforces of these only the rules on names. The rest binds whoever writes the extension.
+The kit enforces of these the rules on names. Of a delegation it also checks that the project grants it in
+`agentrite.json` on its default branch, that the manifest asks for it, that the role's file is the one the extension
+ships, and that the role's entry is the last in the unit's log. It cannot check that the caller is that role, that the
+author given is the model that decided, or that the role decided as the command records: it takes the caller's word
+for these. It refuses `--force` and the author `human` with `--role`, and `cancel` takes no role. The rest binds
+whoever writes the extension, and a delegation is no barrier against an agent that means to deceive.
 
 ## The manifest
 
@@ -46,7 +55,8 @@ The file `agentrite-extension.json` at the root of the package names what the ex
 
 ```json
 {
-  "commands": { "epic": "commands/epic.mjs" }
+  "commands": { "epic": "commands/epic.mjs" },
+  "delegations": { "approve": "roles/epic-approver.md" }
 }
 ```
 
@@ -57,10 +67,15 @@ file of the package:
 * A path is relative to the package's root, does not lead outside the package as it is written, and names a regular
   file, symbolic links followed
 
+`delegations`, which may be left out, is an object with the key `approve`, the key `complete` or both, each the path of
+the role file of the package that the extension asks that action for, under the rules of a command's path. Asking
+grants nothing.
+
 A key the kit does not know is ignored.
 
 The `package.json` of the package names the kit under `peerDependencies`, so that npm refuses an install with a kit the
-extension is not made for. The kit checks that the peer is named, and not that its range admits the installed kit:
+extension is not made for. An extension that asks for a delegation names `^9.9.0` or later, since an earlier kit ignores
+the key. The kit checks that the peer is named, and not that its range admits the installed kit:
 
 ```json
 {
@@ -70,8 +85,11 @@ extension is not made for. The kit checks that the peer is named, and not that i
 
 The extensions of a project are valid together or not at all. One is at fault when its package is not installed, its
 `package.json` does not name `agentrite` under `peerDependencies`, its manifest is missing, is not of this form or names
-a path that does not hold, or one of its commands has the name of a command of the kit or of another extension of the
-project. A command of an extension and `refresh` then refuse, naming the first one at fault and what must be there.
+a path that does not hold, one of its commands has the name of a command of the kit or of another extension of the
+project, or the project grants it a delegation that does not hold: one its manifest does not ask for, or one to a role
+whose file in `roles` is not the file the manifest names for that action, in the package at `node_modules/<name>`. A
+command of an extension and `refresh` then refuse, naming the first one at fault and what must be there. What a
+manifest asks for and the project does not grant is no fault.
 
 ## How a command is started
 
@@ -106,7 +124,55 @@ kit takes no role from a manifest: a project names the role's file in `roles` of
     "epic-writer": "node_modules/@example/epics/roles/epic-writer.md"
 ```
 
-A project that wants a file of its own for the role points the line at it.
+A project that wants a file of its own for the role points the line at it. A role whose line it points elsewhere takes
+no delegation.
+
+## Taking a delegation
+
+The human approves a unit and sets it `implemented`, unless the project delegates the action to a role of an extension.
+The extension asks for it in [its manifest](#the-manifest), and the project grants it. Give in the extension's own
+documentation the lines a project adds to `roles`, as above, and to `extensions` to grant, such as:
+
+```json
+  "extensions": {
+    "@example/epics": { "delegations": { "approve": "epic-approver", "complete": "epic-lander" } }
+  }
+```
+
+The role logs its decision on the unit with `npx agentrite log`, with `--role` and `--author`, and then it, or the
+extension's command, runs the delegated command. Nothing else may be logged in the unit between the two:
+
+```sh
+npx agentrite approve 0010 --role epic-approver --author "<harness>, <provider>/<model>"
+npx agentrite complete 0010 --role epic-lander --author "<harness>, <provider>/<model>"
+```
+
+`--author` is read as `log` reads it, and is never `human`. `approve` runs on the default branch and `complete` on the
+unit's branch or a variant's, as without the options. Each writes its entry and commits `record.md` alone, with a
+subject that ends with ` by delegation`:
+
+```text
+- 2026-12-29T11:40:02Z [OpenCode, openai/gpt-6.3-astra] as the epic-approver, approved the spec by the delegation of
+  `@example/epics`. The status is `approved`
+- 2026-12-29T15:12:40Z [Claude Code, anthropic/claude-opus-5-6] as the epic-lander, set the unit to implemented by the
+  delegation of `@example/epics`, on the review at `ff437ce`. The status is `implemented`
+```
+
+A task has `approved the record`, and on a variant's branch the entry names the variant.
+
+Each command makes every check it makes without the two options, `complete` every condition of
+[process.md](process.md) for `implemented`, and besides refuses, writing nothing and exiting 1:
+
+* When `roles` holds no role of that name
+* When no extension is granted the action for that role
+* When an extension of the project is at fault, as `refresh` judges it
+* When the last entry of `## Log`, for `complete` the last of the run of the branch checked out, is not of that role by
+  that author
+
+The grant, `extensions` and `roles` are read from `agentrite.json` at the head of the local branch that
+`defaultBranch` of the working tree's file names, so a grant that only the working tree or the branch checked out holds
+grants nothing. A command also refuses without that local branch or a valid file at its head, and when `roles` of the
+working tree gives the role another file.
 
 ## What to build on
 

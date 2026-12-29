@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { isEntryPoint } from './container/entry-point.mjs';
 import { optionError } from './scripts/agentrite-run.mjs';
-import { logEntries } from './scripts/agentrite-log-forms.mjs';
+import { delegatedAction, logEntries } from './scripts/agentrite-log-forms.mjs';
 import { isUnitDirectory } from './scripts/agentrite-units.mjs';
 import { fieldFrom } from './scripts/check-changes.mjs';
 
@@ -172,14 +172,16 @@ export function wordCount(text) {
 }
 
 /**
- * @param {{ author: string, text: string }[]} entries the entries of `## Log`
+ * @param {import('./scripts/agentrite-log-forms.mjs').LogEntry[]} entries the entries of `## Log`
  * @param {number} firstReview the index of the unit's first spec review
  * @returns {number} the index of the first entry after it that records the approval, or -1
  */
 export function approvalIndex(entries, firstReview) {
   return entries.findIndex(
     (entry, index) =>
-      index > firstReview && entry.author === 'human' && entry.text.includes('The status is `approved`'),
+      index > firstReview &&
+      ((entry.author === 'human' && entry.text.includes('The status is `approved`')) ||
+        delegatedAction(entry) === 'approve'),
   );
 }
 

@@ -8,6 +8,9 @@ import { ROLE_NAMES } from './agentrite-roles.mjs';
 /** The file at a project's root that holds its settings. */
 export const SETTINGS_FILE = 'agentrite.json';
 
+/** The actions of the human that a project may delegate to a role of an extension. */
+export const DELEGATED_ACTIONS = ['approve', 'complete'];
+
 /** What every command that reads the file prints for a project that has none, `wrap` and the hook included. */
 export const NO_SETTINGS_FILE_MESSAGE =
   `the project has no ${SETTINGS_FILE}. Run: npx agentrite config, which writes one`;
@@ -205,7 +208,7 @@ export function parseSettings(text) {
   const { defaultBranch, harnesses, process, sandbox, bell, modelServer, standards, orchestrator, wrapWidth } =
     settings;
   const roles = parseRoles(/** @type {Record<string, unknown>} */ (values.roles));
-  const extensions = parseExtensions(/** @type {Record<string, unknown>} */ (values.extensions));
+  const extensions = parseExtensions(/** @type {Record<string, unknown>} */ (values.extensions), roles);
   if (!process && !sandbox) throw new Error(NEITHER_PROCESS_NOR_SANDBOX);
   return {
     defaultBranch,
@@ -314,13 +317,14 @@ function parseRoles(roles) {
 
 /**
  * The object `extensions` of the file, as it holds it, so that what stands beside a name is kept. Throws, as
- * `parseSettings` does, for the first name that is not the name of an npm package or value that is no object, in the
- * order of the text.
+ * `parseSettings` does, for the first name that is not the name of an npm package, value that is no object or
+ * `delegations` that is not of its form, in the order of the text.
  *
  * @param {Record<string, unknown>} extensions
+ * @param {RoleFiles} roles the roles a delegation may name
  * @returns {Settings['extensions']}
  */
-function parseExtensions(extensions) {
+function parseExtensions(extensions, roles) {
   for (const [name, value] of Object.entries(extensions)) {
     if (!PACKAGE_NAME_FORM.test(name)) {
       throw new Error(
@@ -329,13 +333,43 @@ function parseExtensions(extensions) {
           'each part opening with a letter or a digit',
       );
     }
-    if (isObject(value)) continue;
-    throw new Error(
-      `${SETTINGS_FILE}: extensions[${JSON.stringify(name)}] is ${JSON.stringify(value)}. ` +
-        'It must hold an object, as {}',
-    );
+    if (!isObject(value)) {
+      throw new Error(
+        `${SETTINGS_FILE}: extensions[${JSON.stringify(name)}] is ${JSON.stringify(value)}. ` +
+          'It must hold an object, as {}',
+      );
+    }
+    if (Object.hasOwn(value, 'delegations')) checkDelegations(name, value.delegations, roles);
   }
   return /** @type {Settings['extensions']} */ (extensions);
+}
+
+/**
+ * Throws, as `parseSettings` does, for a `delegations` beside the name of an extension that is no object, holds a key
+ * that is no action to delegate, or names no role of `roles`.
+ *
+ * @param {string} name the extension's
+ * @param {unknown} delegations
+ * @param {RoleFiles} roles
+ */
+function checkDelegations(name, delegations, roles) {
+  const at = `${SETTINGS_FILE}: extensions[${JSON.stringify(name)}].delegations`;
+  if (!isObject(delegations)) {
+    throw new Error(
+      `${at} is ${JSON.stringify(delegations)}. It must hold an object with the key approve, the key complete or ` +
+        'both, each the name of a role of roles',
+    );
+  }
+  for (const [action, role] of Object.entries(delegations)) {
+    if (!DELEGATED_ACTIONS.includes(action)) {
+      throw new Error(
+        `${at} holds ${JSON.stringify(action)}. Only approving a unit and setting it \`implemented\` can be ` +
+          'delegated, by the keys approve and complete',
+      );
+    }
+    if (typeof role === 'string' && Object.hasOwn(roles, role)) continue;
+    throw new Error(`${at}.${action} is ${JSON.stringify(role)}. It must hold the name of a role that roles holds`);
+  }
 }
 
 /**

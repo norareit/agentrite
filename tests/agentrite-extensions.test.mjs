@@ -673,7 +673,7 @@ test('a grant holds through a linked package and a path written with ./', (testC
   mkdirSync(join(root, 'node_modules'));
   symlinkSync(made, join(root, 'node_modules', 'epics'));
 
-  for (const file of [PACKAGE_ROLE, `./${PACKAGE_ROLE}`, join(made, ROLE_FILE)]) {
+  for (const file of [PACKAGE_ROLE, `./${PACKAGE_ROLE}`]) {
     assert.deepEqual(readExtensions(root, granting({ approve: 'approver' }, file), KIT_COMMANDS), [], file);
   }
 });

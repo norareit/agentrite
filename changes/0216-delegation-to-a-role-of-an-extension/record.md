@@ -39,5 +39,14 @@ timestamp: 2026-12-29T11:26:54Z
   `2e5caed8`. The status stays `approved`
 - 2026-12-29T12:32:32Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, began the work. The status is
   `in-progress`
+- 2026-12-29T12:40:35Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, changed the paragraph on the three
+  commands and the meaning of `approved` in `process.md`, checked against the commits that wrote them, found by
+  `git log -S`: `e4c9fc03` and `dcb25380` of unit 0121, and against the requirements on an agent of units 0082 (R14),
+  0099 (R21) and 0117. An agent still runs a command without the options only on the decision of the human, for a
+  cancellation on the branch they chose, and never on its own judgement; the one exception added is the delegated role
+- 2026-12-29T12:40:36Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, corrected tests of the commit of
+  the tests along with the code: the test of `refresh` wrote no `agentrite.json`, one pattern missed the wording of a
+  refusal, one case named a role file by an absolute path, which no settings file holds, and a pattern of the wrong
+  arguments of `approve` read the brackets of the new form as a pattern
 
 ## Amendments

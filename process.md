@@ -63,7 +63,9 @@ The human's approval of a unit, its cancellation and its setting to `implemented
 `npx agentrite approve <unit>`, `npx agentrite cancel <unit> --reason <text>`, with `--by <unit>` when another unit
 did the work or made it moot, and `npx agentrite complete <unit>`. An agent runs one only when the human made that
 decision, for a cancellation on the branch they chose, and asked for it to be recorded, and never on its own
-judgement. It writes the reason of a cancellation in its own words.
+judgement. It writes the reason of a cancellation in its own words. The one exception: an agent approves a unit or
+sets it `implemented` without the human's decision only in a role that `agentrite.json` delegates that action to, by
+the command with `--role` and `--author`.
 
 Each unit has a `record.md`, started like its other documents from the kit's `templates/changes/`. A feature
 **requires** a `spec.md` and a `plan.md` before it is implemented, a bug **requires** a `spec.md` and has a `plan.md`
@@ -107,10 +109,10 @@ human alike, but for those that `approve`, `cancel` and `complete` write. `<auth
 brackets. The command adds the timestamp, `as the <role>` and, on a variant's branch, the variant's phrase, so the
 text holds none of them. An entry of `## Amendments` is written by hand, and names the variant as above.
 
-A unit that is built goes through `draft`, `approved`, `in-progress` and `implemented`, in that order, and may
-instead end as `cancelled` from any of the first three. `approved` says the human approved the spec, or for a task
-its record. An approved unit may be built: a task always, a bug with a `plan.md` or a log entry that it needs no
-plan, and a feature with a `plan.md`. Nobody approves a plan.
+A unit that is built goes through `draft`, `approved`, `in-progress` and `implemented`, in that order, and may instead
+end as `cancelled` from any of the first three. `approved` says the human, or a role delegated the approval, approved
+the spec, or for a task its record. An approved unit may be built: a task always, a bug with a `plan.md` or a log entry
+that it needs no plan, and a feature with a `plan.md`. Nobody approves a plan.
 
 A unit may be set to `implemented`, whether built by hand or by the orchestrator, once:
 

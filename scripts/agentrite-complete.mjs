@@ -1,6 +1,8 @@
 import { parseArgs } from 'node:util';
+import { DELEGATION_OPTIONS, DELEGATION_VALUES, delegateOf, delegationError } from './agentrite-delegation.mjs';
 import {
   declineDecision,
+  delegatedAction,
   implementerDecline,
   implementerDeclineDecision,
   isSourceReview,
@@ -14,17 +16,17 @@ import { tokensError } from './agentrite-run.mjs';
 import { untickedTaskCount } from './check-changes.mjs';
 
 /** How `complete` is run, on one line. */
-export const COMPLETE_FORM = 'usage: agentrite complete <unit> [--force]';
+export const COMPLETE_FORM = 'usage: agentrite complete <unit> [--force | --role <role> --author <author>]';
 
-/** The command takes `--force` alone, so every other option given is an unknown one. */
-const COMPLETE_OPTIONS = /** @type {const} */ ({ force: { type: 'boolean' } });
+const COMPLETE_OPTIONS = /** @type {const} */ ({ force: { type: 'boolean' }, ...DELEGATION_OPTIONS });
 
 /**
- * What `complete` is given: the unit, as it was given, and whether `--force` was. Throws the line that says what is
- * wrong, a line feed and the form, for the entry point to print and exit 2 with.
+ * What `complete` is given: the unit, as it was given, whether `--force` was, and the delegate of `--role` and
+ * `--author`, or `undefined` without them. Throws the line that says what is wrong, a line feed and the form, for the
+ * entry point to print and exit 2 with.
  *
  * @param {string[]} args
- * @returns {{ unit: string, force: boolean }}
+ * @returns {{ unit: string, force: boolean, delegate: import('./agentrite-delegation.mjs').Delegate | undefined }}
  */
 export function parseCompleteArgs(args) {
   // Not strict, so that an option the command does not take is named in the kit's words and not in node's.
@@ -35,12 +37,15 @@ export function parseCompleteArgs(args) {
     strict: false,
     tokens: true,
   });
-  const error = tokensError(COMPLETE_OPTIONS, {}, tokens) ?? (positionals.length === 0 ? 'no unit given' : undefined);
+  const given = (tokens ?? []).filter((token) => token.kind === 'option');
+  const value = (/** @type {string} */ name) => given.find((token) => token.name === name)?.value;
+  const force = given.some((token) => token.name === 'force');
+  const error =
+    tokensError(COMPLETE_OPTIONS, DELEGATION_VALUES, tokens) ??
+    (positionals.length === 0 ? 'no unit given' : undefined) ??
+    delegationError(value('role'), value('author'), force);
   if (error !== undefined) throw new Error(`${error}\n${COMPLETE_FORM}`);
-  return {
-    unit: positionals[0],
-    force: (tokens ?? []).some((token) => token.kind === 'option' && token.name === 'force'),
-  };
+  return { unit: positionals[0], force, delegate: delegateOf(value('role'), value('author')) };
 }
 
 /**
@@ -142,10 +147,11 @@ export function filesOutside(diffOutput, prefix, directory) {
 
 /**
  * @param {import('./agentrite-log-forms.mjs').LogEntry} entry
- * @returns {boolean} whether it is of the reviewer or the review-merger
+ * @returns {boolean} whether it is of the reviewer or the review-merger. A delegated entry is none, though a role of
+ *   an extension may have either name
  */
 function isReviewing(entry) {
-  return entry.role === 'reviewer' || entry.role === 'review-merger';
+  return (entry.role === 'reviewer' || entry.role === 'review-merger') && delegatedAction(entry) === null;
 }
 
 /**

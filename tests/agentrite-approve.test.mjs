@@ -435,7 +435,8 @@ for (const args of [[], ['0010', '0011'], ['0010', '--json'], ['0010', '--']]) {
     const result = approveIn(given, ...args);
     assert.equal(result.status, 2);
     assert.equal(result.stdout, '');
-    assert.match(result.stderr, new RegExp(`^.+\\n${APPROVE_FORM}\\n$`));
+    assert.match(result.stderr, /^.+\n/);
+    assert.ok(result.stderr.endsWith(`\n${APPROVE_FORM}\n`), result.stderr);
     assert.deepEqual(stateOf(given), before);
   });
 }
