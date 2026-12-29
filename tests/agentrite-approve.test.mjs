@@ -26,8 +26,9 @@ import { temporaryDirectory } from './temporary-directory.mjs';
 const INSTANT = '2026-10-23T11:23:18Z';
 
 test('parseApproveArgs gives the unit as it was given', () => {
-  assert.deepEqual(parseApproveArgs(['0082']), { unit: '0082' });
-  assert.deepEqual(parseApproveArgs(['changes/0082-x/']), { unit: 'changes/0082-x/' });
+  assert.deepEqual(parseApproveArgs(['0082']), { unit: '0082', delegate: undefined });
+  const unit = 'changes/0082-x/';
+  assert.deepEqual(parseApproveArgs([unit]), { unit, delegate: undefined });
 });
 
 for (const [args, line] of [
@@ -41,6 +42,35 @@ for (const [args, line] of [
 ]) {
   test(`parseApproveArgs refuses ${JSON.stringify(args)} with the line and the form`, () => {
     assert.throws(() => parseApproveArgs(args), { message: `${line}\n${APPROVE_FORM}` });
+  });
+}
+
+// 0216 R4: the two options of a delegated command.
+
+test('parseApproveArgs gives the role and the author of both options, in any order', () => {
+  const delegate = { role: 'approver', author: 'A, b/c' };
+  for (const args of [
+    ['0082', '--role', 'approver', '--author', 'A, b/c'],
+    ['--author=A, b/c', '0082', '--role=approver'],
+  ]) {
+    assert.deepEqual(parseApproveArgs(args), { unit: '0082', delegate });
+  }
+});
+
+for (const [args, line] of [
+  [['--role', 'r'], '--role and --author are given both or neither, and --author was not given'],
+  [['--author', 'a'], '--role and --author are given both or neither, and --role was not given'],
+  [['--role', 'r', '--role', 'r', '--author', 'a'], '--role was given twice'],
+  [['--role', 'r', '--author', 'a', '--author', 'a'], '--author was given twice'],
+  [['--author', 'a', '--role'], '--role takes a role, and none was given'],
+  [['--role', 'r', '--author'], '--author takes an author, and none was given'],
+  [['--role', 'r\n', '--author', 'a'], '--role holds a line break, and it is one line'],
+  [['--role', 'r', '--author', 'a\nb'], '--author holds a line break, and it is one line'],
+  [['--role', 'r', '--author', 'a]'], '--author holds a ], and the entry puts it in square brackets'],
+  [['--role', 'r', '--author', 'human'], '--author is human, and a delegated entry is never that of the human'],
+]) {
+  test(`parseApproveArgs refuses ${JSON.stringify(args)} of a delegation`, () => {
+    assert.throws(() => parseApproveArgs(['0082', ...args]), { message: `${line}\n${APPROVE_FORM}` });
   });
 }
 

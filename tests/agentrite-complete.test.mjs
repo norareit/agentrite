@@ -40,13 +40,14 @@ import { wrappedEntry } from '../scripts/agentrite-wrap.mjs';
 import { temporaryDirectory } from './temporary-directory.mjs';
 
 test('parseCompleteArgs gives the unit as it was given', () => {
-  assert.deepEqual(parseCompleteArgs(['0117']), { unit: '0117', force: false });
-  assert.deepEqual(parseCompleteArgs(['changes/0117-x/']), { unit: 'changes/0117-x/', force: false });
+  assert.deepEqual(parseCompleteArgs(['0117']), { unit: '0117', force: false, delegate: undefined });
+  const unit = 'changes/0117-x/';
+  assert.deepEqual(parseCompleteArgs([unit]), { unit, force: false, delegate: undefined });
 });
 
 test('parseCompleteArgs gives force for --force before or after the unit', () => {
-  assert.deepEqual(parseCompleteArgs(['0117', '--force']), { unit: '0117', force: true });
-  assert.deepEqual(parseCompleteArgs(['--force', '0117']), { unit: '0117', force: true });
+  assert.deepEqual(parseCompleteArgs(['0117', '--force']), { unit: '0117', force: true, delegate: undefined });
+  assert.deepEqual(parseCompleteArgs(['--force', '0117']), { unit: '0117', force: true, delegate: undefined });
 });
 
 for (const [args, line] of [
@@ -63,6 +64,45 @@ for (const [args, line] of [
 ]) {
   test(`parseCompleteArgs refuses ${JSON.stringify(args)} with the line and the form`, () => {
     assert.throws(() => parseCompleteArgs(args), { message: `${line}\n${COMPLETE_FORM}` });
+  });
+}
+
+// 0216 R4: the two options of a delegated command.
+
+test('parseCompleteArgs gives the role and the author of both options, in any order', () => {
+  const delegate = { role: 'approver', author: 'A, b/c' };
+  for (const args of [
+    ['0117', '--role', 'approver', '--author', 'A, b/c'],
+    ['--author=A, b/c', '0117', '--role=approver'],
+  ]) {
+    assert.deepEqual(parseCompleteArgs(args), { unit: '0117', force: false, delegate });
+  }
+});
+
+for (const [args, line] of [
+  [['--role', 'r'], '--role and --author are given both or neither, and --author was not given'],
+  [['--author', 'a'], '--role and --author are given both or neither, and --role was not given'],
+  [['--role', 'r', '--role', 'r', '--author', 'a'], '--role was given twice'],
+  [['--role', 'r', '--author', 'a', '--author', 'a'], '--author was given twice'],
+  [['--author', 'a', '--role'], '--role takes a role, and none was given'],
+  [['--role', 'r', '--author'], '--author takes an author, and none was given'],
+  [['--role', 'r\n', '--author', 'a'], '--role holds a line break, and it is one line'],
+  [['--role', 'r', '--author', 'a\nb'], '--author holds a line break, and it is one line'],
+  [['--role', 'r', '--author', 'a]'], '--author holds a ], and the entry puts it in square brackets'],
+  [['--role', 'r', '--author', 'human'], '--author is human, and a delegated entry is never that of the human'],
+]) {
+  test(`parseCompleteArgs refuses ${JSON.stringify(args)} of a delegation`, () => {
+    assert.throws(() => parseCompleteArgs(['0117', ...args]), { message: `${line}\n${COMPLETE_FORM}` });
+  });
+}
+
+for (const options of [['--role', 'r'], ['--author', 'a'], ['--role', 'r', '--author', 'a']]) {
+  test(`parseCompleteArgs refuses --force with ${options.join(' ')}`, () => {
+    assert.throws(() => parseCompleteArgs(['0117', '--force', ...options]), {
+      message:
+        '--force is not given with --role or --author: setting a unit `implemented` by force is never ' +
+        `delegated\n${COMPLETE_FORM}`,
+    });
   });
 }
 
@@ -245,6 +285,18 @@ test('lastReview refuses a last review of the review-merger that is not of its f
     `- 2026-11-22T12:00:00Z ${MERGER} as the review-merger, merged the unit. Blocking findings: none.`,
   );
   assert.throws(() => lastReview(entries, null, 'the run'), { message: /is not of the form the command reads/ });
+});
+
+// 0216 R8: a delegated entry is no review, whatever the name of its role.
+test('lastReview passes over a delegated approval by a role named reviewer', () => {
+  const approval =
+    `- 2026-11-22T09:00:00Z ${AGENT} as the reviewer, approved the spec by the delegation of \`epics\`. ` +
+    'The status is `approved`';
+  const entries = entriesOf(approval, review('2026-11-22T10:00:00Z', 'bbbbbbb', 'none'));
+  assert.equal(lastReview(entries, null, "the unit's branch").commit, 'bbbbbbb');
+  assert.throws(() => lastReview(entriesOf(approval), null, "the unit's branch"), {
+    message: "the run of the unit's branch has no review, and the reviewer reviews the unit first",
+  });
 });
 
 test('reviewOpening gives the role of the entry, as the review-merger for its entry', () => {
@@ -1195,7 +1247,7 @@ test('complete is listed after cancel in the usage', () => {
   const result = spawnSync(process.execPath, [script], { encoding: 'utf-8' });
   const lines = result.stderr.split('\n').map((line) => line.trim());
   const cancel = lines.findIndex((line) => line.includes('agentrite cancel'));
-  assert.equal(lines.indexOf('agentrite complete <unit> [--force]'), cancel + 1);
+  assert.equal(lines.indexOf('agentrite complete <unit> [--force | --role <role> --author <author>]'), cancel + 1);
 });
 
 const REFUSALS = [

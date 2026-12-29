@@ -2111,3 +2111,23 @@ test('refresh says nothing of the file of a harness the project does not use', (
   assert.equal(result.status, 0, result.stderr);
   assert.doesNotMatch(result.stdout, /\.junie|\.codex|\.agents/);
 });
+
+// 0216 R3: a grant that does not hold.
+test('refresh refuses a grant that does not hold, writes nothing and exits 1', (testContext) => {
+  const made = staleProject(testContext);
+  const path = join(made.base, 'agentrite.json');
+  const settings = readFileSync(path, 'utf-8').replace(
+    '"extensions": {}',
+    '"extensions": {"epics":{"delegations":{"approve":"specifier"}}}',
+  );
+  writeFileSync(path, settings);
+  writeExtension(made.base, 'epics');
+  const before = snapshot(made.base);
+
+  const result = made.run();
+
+  assert.equal(result.status, 1, result.stdout);
+  assert.equal(result.stdout, '');
+  assert.match(result.stderr, /^agentrite: epics, an extension of the project, .*approve.*specifier/);
+  assert.deepEqual(snapshot(made.base), before);
+});

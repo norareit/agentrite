@@ -41,6 +41,15 @@ test('parseCancelArgs removes the white space and one final full stop of the rea
   assert.equal(parseCancelArgs(['0099', '--reason', 'Done..']).reason, 'Done.');
 });
 
+// 0216 R4: a cancellation is never delegated.
+for (const option of ['--role', '--author']) {
+  test(`parseCancelArgs refuses ${option} as an unknown option`, () => {
+    assert.throws(() => parseCancelArgs(['0099', '--reason', 'x', option, 'y']), {
+      message: `unknown option: ${option}\n${CANCEL_FORM}`,
+    });
+  });
+}
+
 for (const [args, line] of [
   [[], 'no unit given'],
   [['--reason', 'x'], 'no unit given'],

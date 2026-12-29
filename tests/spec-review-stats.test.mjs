@@ -615,3 +615,24 @@ test('the command exits 1 outside the root of a git repository that holds change
     );
   }
 });
+
+// 0216 R8
+test('approvalIndex finds a delegated approval, and no delegated setting to implemented', () => {
+  const entries = [
+    { author: 'Claude', role: 'spec-reviewer', text: 'reviewed' },
+    {
+      author: 'Claude',
+      role: 'lander',
+      text:
+        'set the unit to implemented by the delegation of `epics`, on the review at `ff437ce`. ' +
+        'The status is `implemented`',
+    },
+    {
+      author: 'Claude',
+      role: 'approver',
+      text: 'approved the spec by the delegation of `epics`. The status is `approved`',
+    },
+  ];
+  assert.equal(approvalIndex(entries, 0), 2);
+  assert.equal(approvalIndex(entries.slice(0, 2), 0), -1);
+});

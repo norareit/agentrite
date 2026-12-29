@@ -270,3 +270,59 @@ test('reviewForm reads the entry of the review-merger given its role, and no oth
   assert.deepEqual(reviewForm(reviewed, 'reviewer'), { commit: 'abc1234', blocking: [] });
   assert.equal(reviewForm('reviewed the unit at `abc1234` for merging. Returned `S1`.', 'reviewer'), null);
 });
+
+// 0216 R7, R8: the entries of a delegated command.
+
+// Loaded in each test, so that the other tests of this file run without it.
+const delegatedActionOf = async (/** @type {any} */ entry) =>
+  (await import('../scripts/agentrite-log-forms.mjs')).delegatedAction(entry);
+
+const delegated = (/** @type {string} */ text, variant = '') => {
+  const line = `- 2026-12-29T11:40:02Z [OpenCode, openai/gpt-6.3-astra] as the lander, ${variant}${text}`;
+  return logEntries(`## Log\n\n${line}\n`)[0];
+};
+const APPROVED_BY_DELEGATION =
+  'approved the spec by the delegation of `agentrite-epic`. The status is `approved`';
+const COMPLETED_BY_DELEGATION =
+  'set the unit to implemented by the delegation of `@scope/epic`, on the review at `ff437ce`. ' +
+  'The status is `implemented`';
+
+test('delegatedAction reads both actions, of a feature and a task, with and without a variant', async () => {
+  for (const variant of ['', 'on the variant `opus`, ']) {
+    assert.equal(await delegatedActionOf(delegated(APPROVED_BY_DELEGATION, variant)), 'approve');
+    const record = APPROVED_BY_DELEGATION.replace('spec', 'record');
+    assert.equal(await delegatedActionOf(delegated(record, variant)), 'approve');
+    assert.equal(await delegatedActionOf(delegated(COMPLETED_BY_DELEGATION, variant)), 'complete');
+  }
+});
+
+test('delegatedAction reads an entry wrapped over two lines', async () => {
+  const [head, ...rest] = COMPLETED_BY_DELEGATION.split(' by the ');
+  const [entry] = logEntries(
+    `## Log\n\n- 2026-12-29T15:12:40Z [A, b/c] as the lander, ${head} by the\n  ${rest.join(' by the ')}\n`,
+  );
+  assert.equal(await delegatedActionOf(entry), 'complete');
+});
+
+test('delegatedAction is null for an entry of the human and for one that only mentions a delegation', async () => {
+  const human = logEntries('## Log\n\n- 2026-12-29T12:05:48Z [human] approved the spec. The status is `approved`\n');
+  assert.equal(await delegatedActionOf(human[0]), null);
+  for (const text of [
+    'reviewed how the unit is approved by the delegation of `agentrite-epic`',
+    'wrote that the spec is approved by the delegation of `agentrite-epic`. The status is `draft`',
+    'approved the spec. The status is `approved`',
+  ]) {
+    assert.equal(await delegatedActionOf(delegated(text)), null, text);
+  }
+});
+
+test('a delegated entry is no proposed decline, no decline and no decision', () => {
+  for (const text of [APPROVED_BY_DELEGATION, COMPLETED_BY_DELEGATION]) {
+    const entry = delegated(text);
+    assert.equal(proposedDecline(entry.text), null);
+    assert.equal(implementerDecline(entry.text), null);
+    assert.equal(declineDecision(entry), null);
+    assert.equal(implementerDeclineDecision(entry), null);
+    assert.equal(reviewForm(entry.text), null);
+  }
+});

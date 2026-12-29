@@ -47,7 +47,31 @@ test('parseManifest gives the commands of the example, in the order of the file'
 
 test('parseManifest takes a manifest without commands, and ignores a key it does not know', () => {
   assert.deepEqual(parseManifest('{}').commands, []);
-  assert.deepEqual(parseManifest('{ "roles": { "epic-writer": "r.md" }, "delegations": 5 }').commands, []);
+  assert.deepEqual(parseManifest('{ "roles": { "epic-writer": "r.md" }, "other": 5 }').commands, []);
+});
+
+// 0216 R2: what a manifest asks to be delegated.
+
+test('parseManifest gives the delegations of either action, both or none', () => {
+  for (const delegations of [{}, { approve: 'roles/a.md' }, { complete: './b.md' }, { approve: 'a', complete: 'a' }]) {
+    assert.deepEqual(parseManifest(JSON.stringify({ delegations })).delegations, delegations);
+  }
+  assert.deepEqual(parseManifest('{}').delegations, {});
+});
+
+test('parseManifest throws for delegations that are not of the form', () => {
+  for (const [delegations, pattern] of [
+    [5, /delegations is 5.*approve.*complete/],
+    [null, /delegations is null/],
+    [['a.md'], /delegations is \["a\.md"\]/],
+    [{ cancel: 'a.md' }, /delegations holds "cancel".*approve.*complete/],
+    [{ approve: 5 }, /delegations\.approve is 5.*relative to the package/],
+    [{ complete: '' }, /delegations\.complete is ""/],
+    [{ approve: '/a.md' }, /delegations\.approve is "\/a\.md"/],
+    [{ approve: '../a.md' }, /delegations\.approve is "\.\.\/a\.md"/],
+  ]) {
+    assert.throws(() => parseManifest(JSON.stringify({ delegations })), pattern, JSON.stringify(delegations));
+  }
 });
 
 test('parseManifest throws what is wrong and what must be there', () => {
@@ -609,4 +633,91 @@ test('a manifest adds no role', (testContext) => {
   assert.equal(run(['refresh']).status, 0);
   assert.doesNotMatch(run(['roles', '--json']).stdout, /epic-writer/);
   assert.equal(readdirSync(join(root, '.claude', 'agents')).includes('epic-writer.md'), false);
+});
+
+// 0216 R2, R3: the grants.
+
+const ROLE_FILE = 'roles/approver.md';
+const PACKAGE_ROLE = `node_modules/epics/${ROLE_FILE}`;
+
+// The settings of a project that grants `epics` the delegations, with the role `approver` in the file given.
+function granting(delegations, file = PACKAGE_ROLE) {
+  return { extensions: { epics: { delegations } }, roles: { approver: file } };
+}
+
+// The package of `epics`, which asks for `asks` and ships the role file.
+function asking(root, asks = { approve: ROLE_FILE }) {
+  return writeExtension(root, 'epics', {
+    manifest: { delegations: asks },
+    files: { [ROLE_FILE]: '# Approver\n' },
+  });
+}
+
+test('readExtensions refuses a manifest whose delegation names no file of the package', (testContext) => {
+  const root = directory(testContext);
+  for (const path of ['gone.md', 'roles']) {
+    asking(root, { approve: path });
+
+    assert.throws(
+      () => readExtensions(root, named(['epics']), KIT_COMMANDS),
+      new RegExp(`^Error: epics\\b.*${MANIFEST_FILE}.*"${path}".*delegation of approve.*no file`),
+      path,
+    );
+  }
+});
+
+test('a grant holds through a linked package and a path written with ./', (testContext) => {
+  const root = directory(testContext);
+  const elsewhere = directory(testContext);
+  const made = asking(elsewhere, { approve: `./${ROLE_FILE}` });
+  mkdirSync(join(root, 'node_modules'));
+  symlinkSync(made, join(root, 'node_modules', 'epics'));
+
+  for (const file of [PACKAGE_ROLE, `./${PACKAGE_ROLE}`, join(made, ROLE_FILE)]) {
+    assert.deepEqual(readExtensions(root, granting({ approve: 'approver' }, file), KIT_COMMANDS), [], file);
+  }
+});
+
+test('an ask without a grant is no fault, and an empty grant is none', (testContext) => {
+  const root = directory(testContext);
+  asking(root, { approve: ROLE_FILE, complete: ROLE_FILE });
+
+  for (const project of [named(['epics']), granting({}), granting({ complete: 'approver' })]) {
+    assert.deepEqual(readExtensions(root, project, KIT_COMMANDS), []);
+  }
+});
+
+for (const [fault, asks, delegations, file, patterns] of [
+  ['that the manifest does not ask for', {}, { approve: 'approver' }, PACKAGE_ROLE, [/does not ask/]],
+  ['of the other action alone', { complete: ROLE_FILE }, { approve: 'approver' }, PACKAGE_ROLE, [/does not ask/]],
+  ['to a role with another file', { approve: ROLE_FILE }, { approve: 'approver' }, 'own.md', [/own\.md/]],
+  ['to a role whose file is missing', { approve: ROLE_FILE }, { approve: 'approver' }, 'gone.md', [/gone\.md/]],
+]) {
+  test(`readExtensions refuses a grant ${fault}`, (testContext) => {
+    const root = directory(testContext);
+    asking(root, asks);
+    // The same text outside the package is another file.
+    writeFileSync(join(root, 'own.md'), '# Approver\n');
+
+    assert.throws(
+      () => readExtensions(root, granting(delegations, file), KIT_COMMANDS),
+      (error) => {
+        assert.ok(error.message.startsWith('epics, an extension of the project, '), error.message);
+        for (const pattern of [/approve/, /approver/, ...patterns]) assert.match(error.message, pattern);
+        if (file !== PACKAGE_ROLE) assert.ok(error.message.includes(PACKAGE_ROLE), error.message);
+        return true;
+      },
+    );
+  });
+}
+
+test('a command of an extension refuses a grant that does not hold', (testContext) => {
+  const { root, run } = project(testContext, { epics: { delegations: { approve: 'specifier' } } });
+  writeExtension(root, 'epics', { commands: { epic: MARKS } });
+
+  const result = run(['epic']);
+
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /^agentrite: epics, an extension of the project, .*approve.*specifier/);
+  assert.equal(existsSync(join(root, 'ran')), false);
 });

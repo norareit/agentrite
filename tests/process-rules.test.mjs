@@ -80,3 +80,15 @@ test('## Log of the template of a record holds no entry', () => {
   const log = template.slice(template.indexOf('## Log'), template.indexOf('## Amendments'));
   assert.equal(log.trim(), '## Log');
 });
+
+// 0216 R9: the rule on delegation stands once, with the commands kept for the human.
+test('process.md names --role and --author in the paragraph on approve, cancel and complete, and in no other', () => {
+  const paragraphs = readFileSync(processDocument, 'utf-8').split('\n\n');
+  const naming = paragraphs.filter((paragraph) => paragraph.includes('--author'));
+  assert.equal(naming.length, 2, 'the paragraph on the commands and the one on log name --author');
+  const [commands] = naming;
+  for (const part of ['npx agentrite approve', 'npx agentrite complete', '`--role`', '`agentrite.json`']) {
+    assert.ok(commands.includes(part), `the paragraph on the commands does not name ${part}`);
+  }
+  assert.equal(paragraphs.filter((paragraph) => paragraph.includes('delegates')).length, 1);
+});

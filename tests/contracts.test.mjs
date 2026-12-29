@@ -17,7 +17,10 @@ import {
   planRefusal,
   reviewOpening,
   runOfBranch,
+  parseCompleteArgs,
 } from '../scripts/agentrite-complete.mjs';
+import { parseApproveArgs } from '../scripts/agentrite-approve.mjs';
+import { parseSettings } from '../scripts/agentrite-settings.mjs';
 import {
   declineDecision,
   implementerDecline,
@@ -284,6 +287,25 @@ contract('C2', 'the entries of process.md parse, and an entry that log writes is
     1,
     because('C2', 'a blank line between entries of ## Amendments is refused'),
   );
+});
+
+contract('C2', 'an entry that approve or complete writes by delegation is one entry of its role', async () => {
+  const { delegatedApprovalEntry, delegatedCompletionEntry } = await import('../scripts/agentrite-delegation.mjs');
+  const { delegatedAction } = await import('../scripts/agentrite-log-forms.mjs');
+  const by = { author: 'A, b/c', role: 'lander', extension: 'epics', variant: 'opus' };
+  for (const lines of [
+    delegatedApprovalEntry(instant, by, 'spec', 120),
+    delegatedCompletionEntry(instant, by, '1a2b3c4', 120),
+  ]) {
+    const [entry, ...others] = entriesOfBlock(lines.join('\n'));
+    assert.equal(others.length, 0, because('C2', 'it is one entry'));
+    assert.deepEqual(
+      [entry.author, entry.role, entry.variant],
+      ['A, b/c', 'lander', 'opus'],
+      because('C2', 'logEntries reads who made it'),
+    );
+    assert.ok(delegatedAction(entry) !== null, because('C2', 'the entry is read as a delegated one'));
+  }
 });
 
 contract('C3', 'the example entry of the reviewer is of the form complete reads', () => {
@@ -1060,6 +1082,11 @@ contract('C33', EXTENSION_TITLE, async (testContext) => {
     [{ name: 'epic', path: 'commands/epic.mjs' }],
     because('C33', 'the reader takes the example'),
   );
+  assert.deepEqual(
+    parseManifest(example.content).delegations,
+    { approve: 'roles/epic-approver.md' },
+    because('C33', 'the reader takes the delegations of the example'),
+  );
 
   const project = temporaryDirectory(testContext, 'agentrite-contracts-');
   installKit(project);
@@ -1141,4 +1168,32 @@ contract('C39', 'an entry whose lines are broken at other spaces is read as the 
       because('C39', 'the entry of the base, rewrapped, is the same entry to the change check'),
     );
   }
+});
+
+contract('C40', 'the grant and the two delegated command lines EXTENSIONS.md shows are taken', () => {
+  const blocks = fencedBlocks(read('EXTENSIONS.md')).filter(({ heading }) => heading === 'Taking a delegation');
+  const grant = blocks.find(({ info, content }) => info === 'json' && content.includes('"delegations"'));
+  assert.ok(grant, because('C40', 'EXTENSIONS.md shows a grant under "Taking a delegation"'));
+  const { extensions } = JSON.parse(`{${grant.content}}`);
+  const roles = Object.values(extensions).flatMap(({ delegations }) => Object.values(delegations));
+  const template = JSON.parse(read('templates/project/agentrite.json'));
+  for (const role of roles) template.roles[role] = `${role}.md`;
+  assert.deepEqual(
+    parseSettings(JSON.stringify({ ...template, extensions })).extensions,
+    extensions,
+    because('C40', 'parseSettings takes the grant with its role in roles'),
+  );
+
+  const lines = blocks
+    .filter(({ info }) => info === 'sh')
+    .flatMap(({ content }) => content.split('\n'))
+    .filter((line) => line.startsWith('npx agentrite '));
+  const commands = lines.map((line) => {
+    const words = [...line.matchAll(/"([^"]*)"|(\S+)/g)].map((match) => match[1] ?? match[2]);
+    const [, , command, ...args] = words;
+    const parse = { approve: parseApproveArgs, complete: parseCompleteArgs }[command];
+    assert.ok(parse(args).delegate, because('C40', `the parser of ${command} takes ${line}`));
+    return command;
+  });
+  assert.deepEqual(commands, ['approve', 'complete'], because('C40', 'both command lines are shown'));
 });

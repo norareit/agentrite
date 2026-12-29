@@ -98,65 +98,65 @@ The refactoring:
 
 Tests, which fail until the code is there:
 
-- [ ] In `tests/agentrite-settings.test.mjs`, test that `delegations` with either key, both or none is taken and kept as
+- [x] In `tests/agentrite-settings.test.mjs`, test that `delegations` with either key, both or none is taken and kept as
   written, that another key beside the name is still ignored, and that `parseSettings` refuses one that is no object,
   one with another key, with the message that only approving a unit and setting it `implemented` can be delegated, and
   one whose value is no string or no role of `roles`, `constructor` among them (R1, R11)
-- [ ] In `tests/agentrite-extensions.test.mjs`, test `delegations` of a manifest: taken with either key, both or none,
+- [x] In `tests/agentrite-extensions.test.mjs`, test `delegations` of a manifest: taken with either key, both or none,
   and at fault for no object, another key, a path that is no path of the package and one that names no regular file.
   Change the assertion that ignores `"delegations": 5` (R2, R11)
-- [ ] There, test the judging of a grant: it holds through a linked package and a path written with `./`. It is at
+- [x] There, test the judging of a grant: it holds through a linked package and a path written with `./`. It is at
   fault when the manifest asks nothing, asks for the other action alone, or `roles` gives another file, a copy of the
   same text outside the package among them, with a message that names the extension, the action, the role and the file
   that must be there. An ask without a grant is no fault (R3, R11)
-- [ ] In `tests/agentrite-refresh.test.mjs`, test that `refresh` refuses a grant that does not hold, writes nothing and
+- [x] In `tests/agentrite-refresh.test.mjs`, test that `refresh` refuses a grant that does not hold, writes nothing and
   exits 1, and in `tests/agentrite-extensions.test.mjs` that a command of an extension refuses it too (R3, R11)
-- [ ] In `tests/agentrite-approve.test.mjs` and `tests/agentrite-complete.test.mjs`, test the parsing: both options in
+- [x] In `tests/agentrite-approve.test.mjs` and `tests/agentrite-complete.test.mjs`, test the parsing: both options in
   any order, one without the other, each twice, each without a value, an author with a line break, with a `]` and
   `human`, and `--force` with either or both of them, with its message. In `tests/agentrite-cancel.test.mjs`, test that
   `cancel` refuses `--role` and `--author` as unknown options (R4, R11)
-- [ ] Change the forms of the two commands in the usage that `tests/agentrite-init.test.mjs`,
+- [x] Change the forms of the two commands in the usage that `tests/agentrite-init.test.mjs`,
   `tests/agentrite-run.test.mjs` and `tests/agentrite-complete.test.mjs` expect (R4)
-- [ ] In `tests/agentrite-log-forms.test.mjs`, test `delegatedAction` for both actions, a feature and a task, with and
+- [x] In `tests/agentrite-log-forms.test.mjs`, test `delegatedAction` for both actions, a feature and a task, with and
   without a variant, wrapped over two lines, and that it is `null` for the entries of `[human]` and for an agent's entry
   that only mentions a delegation. There too, test that a delegated entry is no proposed decline, no decline and no
   decision (R8, R11)
-- [ ] In `tests/agentrite-complete.test.mjs`, test that `lastReview` passes over a delegated approval by a role named
+- [x] In `tests/agentrite-complete.test.mjs`, test that `lastReview` passes over a delegated approval by a role named
   `reviewer`, both with a review after it and with none, where the message is that the run has no review (R8, R11)
-- [ ] In `tests/spec-review-stats.test.mjs`, test that `approvalIndex` finds a delegated approval, and no delegated
+- [x] In `tests/spec-review-stats.test.mjs`, test that `approvalIndex` finds a delegated approval, and no delegated
   setting to `implemented` (R8, R11)
-- [ ] Write the unit tests of `tests/agentrite-delegation.test.mjs`: the lookup of the grant, with the message that
+- [x] Write the unit tests of `tests/agentrite-delegation.test.mjs`: the lookup of the grant, with the message that
   names the action, the role and the default branch, and with the other action where the role is granted that; the
   check of the last entry, by role, by author, for an empty log and for the run of a variant; and the entries and
   subjects of R7 for a feature, a bug and a task, with and without a variant, wrapped at 120 (R6, R7, R11)
-- [ ] There, write the end-to-end test on a git project with an extension made by `writeExtension`, which ships two role
+- [x] There, write the end-to-end test on a git project with an extension made by `writeExtension`, which ships two role
   files, asks for both actions and has a command that runs the kit's command on the arguments it gets. The grant is
   committed on the default branch. The role logs, and the extension's command approves a feature. The unit's branch is
   cut, the work, the review and the entry of the second role are committed, and the command sets the unit to
   `implemented`. Test each entry, subject, printed line and commit of `record.md` alone, and that afterwards the change
   check passes and `units --json` gives the unit in the form it has after the human's commands (R6, R7, R8, R11)
-- [ ] There, test the same for a task's approval, and for a delegated `complete` on a variant's branch, where the last
+- [x] There, test the same for a task's approval, and for a delegated `complete` on a variant's branch, where the last
   entry of the unit's own run is another's (R6, R7, R11)
-- [ ] There, test that no session trace line is written by either delegated command, with the environment of a session
+- [x] There, test that no session trace line is written by either delegated command, with the environment of a session
   set (R8, R11)
-- [ ] There, test each refusal of R4 with status 2, and each of R6 with status 1, nothing written and nothing
+- [x] There, test each refusal of R4 with status 2, and each of R6 with status 1, nothing written and nothing
   committed: a role `roles` lacks, no grant, the other action granted, an extension at fault with the message `refresh`
   prints for it, and a last entry of another role, of another author and of `[human]`. Test too that a delegated
   `complete` with a blocking finding open, with a proposed decline undecided and with code after the review refuses
   with the message it gives without the options (R4, R6, R11)
-- [ ] There, test R12: a grant in the working tree alone, a grant committed on the unit's branch alone, a role that
+- [x] There, test R12: a grant in the working tree alone, a grant committed on the unit's branch alone, a role that
   `roles` of the branch gives another file, with both paths named, a role that the branch lacks, no local default
   branch while `origin/` holds one, a default branch whose head has no `agentrite.json` and one whose file is not
   valid, and a project in a subdirectory of its repository, which is taken (R12, R11)
-- [ ] There, test that `approve` and `complete` without the options write `[human]` and succeed while an extension is at
+- [x] There, test that `approve` and `complete` without the options write `[human]` and succeed while an extension is at
   fault and a grant does not hold (R5, R11)
-- [ ] In `tests/contracts.test.mjs`, extend `C2` by an entry each command writes by delegation, read back by
+- [x] In `tests/contracts.test.mjs`, extend `C2` by an entry each command writes by delegation, read back by
   `logEntries`, and `C33` by the `delegations` of the example of `EXTENSIONS.md`. Add `C40`: the example of a grant in
   `EXTENSIONS.md` is taken by `parseSettings` with its role in `roles`, and the two command lines the document shows
   are taken by the parsers of `approve` and `complete` (R10, R11)
-- [ ] In `tests/process-rules.test.mjs`, test that `process.md` names `--role` and `--author` in the paragraph on the
+- [x] In `tests/process-rules.test.mjs`, test that `process.md` names `--role` and `--author` in the paragraph on the
   three commands, and in no other (R9)
-- [ ] In `tests/package-documents.test.mjs`, add `scripts/agentrite-delegation.mjs` to the list of the package's files,
+- [x] In `tests/package-documents.test.mjs`, add `scripts/agentrite-delegation.mjs` to the list of the package's files,
   after `scripts/agentrite-extensions.mjs` (R4)
 
 The code:
@@ -223,7 +223,7 @@ The documents:
 ## Commit Points
 
 - [x] The refactoring. The suite passes
-- [ ] The tests, before the code. Those of the new behavior and the changed assertions fail there, and every other
+- [x] The tests, before the code. Those of the new behavior and the changed assertions fail there, and every other
   passes
 - [ ] The code with `package.json`, and `process.md`, `EXTENSIONS.md` and `CONTRACTS.md`, whose text the tests read,
       with the entry of `record.md` on what `process.md` was checked against. The suite passes from here on
