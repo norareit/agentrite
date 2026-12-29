@@ -23,9 +23,9 @@ R1 of `spec.md` and not retyped, and its wording is not changed.
 
 ## Tasks
 
-- [ ] In `roles/specifier.md`, insert the section "Earlier units" of R1 between "Writing a task record" and "Writing the
+- [x] In `roles/specifier.md`, insert the section "Earlier units" of R1 between "Writing a task record" and "Writing the
   spec", with one blank line before and after it, and change nothing else in the file (R1, R2, R4)
-- [ ] In `ROLES.md`, add this paragraph at the end of "What it is given and what it produces" of the section
+- [x] In `ROLES.md`, add this paragraph at the end of "What it is given and what it produces" of the section
   "specifier" (R3, R4):
 
   ```markdown
@@ -37,7 +37,7 @@ R1 of `spec.md` and not retyped, and its wording is not changed.
 
 `6bf06d06` is the approval of the spec, the commit the unit's branch was cut from.
 
-- [ ] This command, run at the root of the repository, prints `true`: the role file holds the text of R1, compared with
+- [x] This command, run at the root of the repository, prints `true`: the role file holds the text of R1, compared with
   every run of white space as one space, directly before "Writing the spec" (R1)
 
   ```sh
@@ -51,15 +51,15 @@ R1 of `spec.md` and not retyped, and its wording is not changed.
   '
   ```
 
-- [ ] `git diff 6bf06d06 HEAD -- roles/specifier.md` shows added lines alone, with each list item on a line of its own
+- [x] `git diff 6bf06d06 HEAD -- roles/specifier.md` shows added lines alone, with each list item on a line of its own
   (R1, R2)
-- [ ] `git diff --stat 6bf06d06 HEAD` names `roles/specifier.md`, `ROLES.md` and files of the unit's directory, and no
+- [x] `git diff --stat 6bf06d06 HEAD` names `roles/specifier.md`, `ROLES.md` and files of the unit's directory, and no
   other file (R2, R4)
-- [ ] `npx rumdl check roles/specifier.md ROLES.md changes/0220-the-specifier-looks-for-earlier-units/*.md` finds
+- [x] `npx rumdl check roles/specifier.md ROLES.md changes/0220-the-specifier-looks-for-earlier-units/*.md` finds
   nothing
-- [ ] `npm test` and `npm run check-changes` pass
+- [x] `npm test` and `npm run check-changes` pass
 
 ## Commit Points
 
-- [ ] The section in `roles/specifier.md` and the paragraph in `ROLES.md`, in one commit, since `standards.project.md`
+- [x] The section in `roles/specifier.md` and the paragraph in `ROLES.md`, in one commit, since `standards.project.md`
   asks for both in the same unit and neither is true without the other
