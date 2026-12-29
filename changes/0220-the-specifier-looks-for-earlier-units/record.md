@@ -29,5 +29,8 @@ timestamp: 2026-12-29T15:16:30Z
   find and three controls. F3: the entry of 2026-12-29T21:27:37Z gave the growth of that revision wrongly, which was
   from 110 lines and 1,498 words to 112 lines and 1,547 words. The spec is now 114 lines and 1,564 words, which the
   human accepted. The status is `draft`
+- 2026-12-29T21:35:48Z [OpenCode, openai/gpt-6.3-astra] as the spec-reviewer, reviewed `spec.md` and `record.md` at
+  `a06a67ff` as a delta from `79743688`. No findings. The review is in
+  `.reviews/0220-the-specifier-looks-for-earlier-units/spec-review-2026-12-29T213536Z-openai-gpt-6.3-astra.md`
 
 ## Amendments
