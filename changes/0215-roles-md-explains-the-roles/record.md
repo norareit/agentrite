@@ -45,5 +45,10 @@ timestamp: 2026-12-29T11:07:45Z
   spec review of `ab807d1e`, fixing `F9`: the context no longer bounds what `SETUP.md` says of a shipped role, and says
   only that it says it in passing, where it tells how a role is replaced or added. The spec is 2657 words
 - 2026-12-29T11:48:00Z [human] approved the spec. The status is `approved`
+- 2026-12-29T11:52:00Z [Claude Code, anthropic/claude-opus-5-6] as the planner, wrote `plan.md`, in four commit points:
+  the tests, `ROLES.md` with its line in `package.json`, the other documents, and the words of R14. The files of the
+  specifier, the planner, the reviewer and the review-merger name no status they refuse, so the plan has their sections
+  say what holds and invent no refusal. `CONTRACTS.md` joins the documents whose links are tested, since `ROLES.md`
+  links to its entries. The full suite and the change check passed on `cb0381e8`, with 41 tests skipped
 
 ## Amendments
