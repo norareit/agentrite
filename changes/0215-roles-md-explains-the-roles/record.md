@@ -20,5 +20,9 @@ timestamp: 2026-12-29T11:07:45Z
   decisions: BTR1 and BTR4 are taken, as R13 and R14, BTR2 and BTR3 are left out, and the decision on models and the
   grouping of `ROLES.md` as core and optional roles are accepted as written. The human accepted the spec at this length,
   2600 words
+- 2026-12-29T11:41:41Z [OpenCode, openai/gpt-6.3-astra] as the spec-reviewer, reviewed `spec.md` and `record.md` in full
+  at `c44d7601`. Returned `F1`, `F2`, `F3`, `F4`, `F5`, `F6`, `F7` and `F8`. The findings are in
+  `.reviews/0215-roles-md-explains-the-roles/spec-review-2026-12-29T114056Z-openai-gpt-6.3-astra.md`. Could not verify
+  how the website generates its reference pages from the package
 
 ## Amendments
