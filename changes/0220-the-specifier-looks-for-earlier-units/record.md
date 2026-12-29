@@ -72,5 +72,9 @@ timestamp: 2026-12-29T15:16:30Z
   says, so `b60d9635` holds the later entry without the earlier one. `cab952c6` committed the earlier one, in its place.
   No rule of `process.md` that the finding names is broken
 - 2026-12-29T21:52:56Z [human] decided the proposed decline of `C1`: declined
+- 2026-12-29T21:55:12Z [OpenCode, openai/gpt-6.3-astra] as the reviewer, reviewed the unit at `56c4cdd0` for merging as
+  a delta review from `6442fdb0`. No findings. The review is in
+  `.reviews/0220-the-specifier-looks-for-earlier-units/review-2026-12-29T215459Z-openai-gpt-6.3-astra.md`. The suite
+  skipped 41 tests.
 
 ## Amendments
