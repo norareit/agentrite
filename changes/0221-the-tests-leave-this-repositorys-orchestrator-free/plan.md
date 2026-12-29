@@ -52,9 +52,9 @@ since it holds the path. So no other test needs a change for R1.
 - [x] Leave the other tests of both files unchanged, among them "the root agentrite.json is not shipped", "the
   definition of this repository is not shipped" and those of `orchestrator.json`, `ORCHESTRATOR.md` and `WORKFLOWS.md`
   (R4, R5, R6)
-- [ ] In `tests/repository-own-files.test.mjs`, have "the installed release accepts the definition of this repository"
+- [x] In `tests/repository-own-files.test.mjs`, have "the installed release accepts the definition of this repository"
   compare the whole of standard error with the refusal of the unit, in place of the match above (R3, finding `S1`)
-- [ ] In the same file, have `copyOfRepository` copy the definition that `agentrite.json` names along with the tracked
+- [x] In the same file, have `copyOfRepository` copy the definition that `agentrite.json` names along with the tracked
   files, so that the refresh test passes on a definition that git does not track yet (R1, finding `S2`)
 
 ## Verification
