@@ -135,10 +135,12 @@ The documents:
 - **The rule does not cover the documents of an epic.** `process.md` rules on the documents of a unit, and a file an
   extension keeps in a directory of its own, outside `changes/`, is no unit's document. Nothing of the kit refuses
   its commit on the default branch, so no exception is needed
-- **The grant is read from the default branch**, on the human's decision, so that a unit whose own commits add a
-  grant cannot be set `implemented` under it before the human merged it. Every other setting is read from the working
-  tree as before. A branch that also changes `defaultBranch` gets past this, which is left as a limitation: it is the
-  agent that means to deceive, which the usage above does not cover
+- **`extensions` and `roles` are read from the default branch**, on the human's decision, so that a unit whose own
+  commits add a grant cannot be set `implemented` under it before the human merged it. With it a delegated command reads
+  the whole of `extensions` and `roles` from there, as R12 says, so that the grant and the faults are judged on one
+  file. Every other setting, `defaultBranch` and `wrapWidth` among them, is read from the working tree as before. A
+  branch that also changes `defaultBranch` gets past this, which is left as a limitation: it is the agent that means to
+  deceive, which the usage above does not cover
 - **No role file and no template changes.** The spec-reviewer's file says that it runs before the human approves, and
   the planner's description that it is used once the human approved the spec. Both stay as they are, as a recorded
   exception: a planner dispatched on a unit approved by delegation reads the status `approved` and plans, so nothing
