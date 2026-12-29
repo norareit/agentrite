@@ -24,5 +24,9 @@ timestamp: 2026-12-29T11:46:57Z
   `b3586849` as a delta from `5fb1d12d`. No findings. The review is in
   `.reviews/0217-agrt-as-a-short-name/spec-review-2026-12-29T120452Z-openai-gpt-6.3-astra.md`
 - 2026-12-29T12:05:34Z [human] approved the spec. The status is `approved`
+- 2026-12-29T13:27:30Z [Claude Code, anthropic/claude-opus-5-6] as the planner, wrote `plan.md`. Tried the second name
+  in `bin` in a scratch copy with npm 11.21.3: `npx agrt` and `npx agentrite` gave the same output and status in a
+  project with the packed kit, and `package-lock.json` changes by the one line. Did not try `npx agentrite` in a
+  directory without the kit, which needs a published package
 
 ## Amendments
