@@ -1,5 +1,7 @@
 [global]
 enable = ["MD013"]
+# The kit writes this file, and `npx agentrite refresh` would undo a rewrap of it.
+exclude = [".agentrite/instructions.md"]
 
 [MD013]
 line-length = 120

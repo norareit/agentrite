@@ -523,6 +523,7 @@ with a `.rumdl.toml` at the root that holds, with `line-length` set to `wrapWidt
 ```toml
 [global]
 enable = ["MD013"]
+exclude = [".agentrite/instructions.md"]
 
 [MD013]
 line-length = 120
@@ -534,6 +535,8 @@ code-blocks = false
 ```
 
 * `npx rumdl fmt` wraps the files it is given, and `npx rumdl check` checks them
+* `exclude` keeps rumdl off the list of the instruction files, which may hold a line longer than the width, as for a
+  role of an extension, and which `refresh` would write back
 * It leaves a paragraph whose lines all fit, and rewraps the whole of a paragraph that holds a line too long, joining
   the spaces between two words into one where it does
 * `fmt` breaks no table, code block or heading, while `check` reports a heading longer than the width
