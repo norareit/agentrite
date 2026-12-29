@@ -5,6 +5,50 @@ The numbers in parentheses are change units. Each is a directory under `changes/
 holds the reasoning and is not in the package. The changelog begins at 2.3.0, and first shipped in the release after
 it.
 
+## 9.9.0
+
+### What changed
+
+* A project can delegate approving a unit, setting it `implemented` or both to a role of an extension. It grants this by
+  `delegations` beside the extension's name in `extensions` of `agentrite.json`, and the extension asks for it by
+  `delegations` in its manifest. `approve` and `complete` then take `--role` and `--author`, make every check they make
+  without them, and write an entry that names the agent, the role and the extension in the place of `[human]`. The grant
+  is read from the local default branch, so one that a unit's own branch adds holds only once it is merged. Cancelling,
+  `complete --force` and the decision on a decline are never delegated. "Taking a delegation" of `EXTENSIONS.md`
+  describes it, and `C40`, new in `CONTRACTS.md`, gives its form (0216)
+* `process.md` names the delegation as the one exception to the rule that an agent approves a unit or sets it
+  `implemented` only on the human's decision (0216)
+* `ROLES.md` is new. It says of each role the kit ships when it runs, what it is given and produces, what it may change,
+  which status it sets and which kind of model suits it. The documents now call the specifier, the planner, the
+  implementer and the reviewer the core roles, and the spec-reviewer and the review-merger optional roles (0215)
+* `npx agrt` is short for `npx agentrite` in a project with the kit installed, with the same arguments, output and exit
+  status (0217)
+* An entry that the kit writes in `record.md` is no longer broken inside the brackets of its author where the break
+  would change the author that is read, as at two spaces in a row (0216)
+* The rumdl configuration that `SETUP.md` gives as an example has `code-blocks = false`, with which `rumdl check` passes
+  a long line in a code block, which `rumdl fmt` does not break
+* Not in the package: nothing
+
+### Worth knowing when you update
+
+* Nothing is delegated until a project grants it. Without a grant the human approves a unit and sets it `implemented` as
+  before, and `approve` and `complete` without the two options do what they did
+* A key `delegations` beside the name of an extension in `agentrite.json` was ignored and is now read. It grants what it
+  holds, and one that is not of the form is refused by every command that reads the whole file. An earlier release still
+  ignores the key
+* A grant covers every unit of the project, not only those the extension made. The kit checks the grant, the role's file
+  and that the role logged last in the unit. It cannot check that the caller is that role or that the role decided as
+  the command records, so grant a delegation only to an extension you trust as you trust the kit
+* A delegated command needs the default branch as a local branch. The clone of a unit run in the sandbox holds it only
+  as `origin/<branch>`, so a delegated `complete` refuses there and is run on the host
+* The delegation was tested with an extension made for the tests, and not with a published one
+* Run `npx agrt` only in a project whose installed kit is 9.9.0 or later. Elsewhere npx looks for a package named `agrt`
+  on the npm registry, a name that the kit does not hold. `npx agentrite` stays the name the documents use, and a shell
+  alias `agrt` made after `SETUP.md` keeps working
+* A project that took the rumdl configuration from `SETUP.md` adds `code-blocks = false` to it if `rumdl check` is to
+  pass long lines in code blocks
+* The first start of the sandbox after the update builds the image again, as after every update of the kit
+
 ## 9.8.0
 
 ### What changed
