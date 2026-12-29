@@ -101,7 +101,7 @@
     "startup-context": "node startup-context.mjs"
   },
   "devDependencies": {
-    "agentrite": "9.8.0",
+    "agentrite": "9.9.0",
     "rumdl": "0.4.4"
   }
 }
