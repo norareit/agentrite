@@ -254,4 +254,4 @@ The findings of the merged review of `bcc088ee`, all accepted by the definition 
 - [x] `S1`: name in the refusal of a grant only a path of `roles` that leads to the manifest's file
 - [x] `S2`: `spec-review-stats.mjs` takes the first commit whose record holds the entry itself
 - [x] `C4`: no line of code over 120 characters
-- [ ] `npm test` and `npm run check-changes` pass on the final tree
+- [x] `npm test` and `npm run check-changes` pass on the final tree
