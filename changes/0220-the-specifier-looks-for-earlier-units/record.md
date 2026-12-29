@@ -45,5 +45,7 @@ timestamp: 2026-12-29T15:16:30Z
   alone in those two files, beside the unit's documents, `rumdl check` found nothing, `npm test` passed 3691 tests with
   0 failed and 41 skipped, and `npm run check-changes` passed. No test was added, as the spec decides. The status stays
   `in-progress`, for the review
+- 2026-12-29T21:45:41Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, on `cab952c6`, the final tree but
+  for this entry, `npm test` passed 3691 tests with 0 failed and 41 skipped, and `npm run check-changes` passed
 
 ## Amendments
