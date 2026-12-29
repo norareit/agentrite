@@ -39,9 +39,9 @@ by a pointer, the package `agentrite-roles`, which prints what to run instead.
 ## Decisions
 
 - **`agentrite` stays the name in use.** The documents, the help texts, the messages and the instruction files go on
-  saying `npx agentrite`, and `agrt` is named only where R6 and R7 say. One name throughout is easier to search for and
-  to read, and the long one says what it is. Printing the name the user typed was rejected, since it would touch every
-  message for no gain in what a user can do
+  saying `npx agentrite`. Only the pointer, and the documents that R6, R7 and R8 name, speak of `agrt`. One name
+  throughout is easier to search for and to read, and the long one says what it is. Printing the name the user typed was
+  rejected, since it would touch every message for no gain in what a user can do
 - **A pointer and not a working copy.** The package `agrt` could depend on `agentrite` and run it. It was rejected: it
   would be a second package to release with every version, and would run another release than the one a project has
   installed
@@ -53,13 +53,15 @@ by a pointer, the package `agentrite-roles`, which prints what to run instead.
   publishing. The human then decides, before the release, whether the command ships with the name unclaimed or is taken
   out. The unit does not wait for the publishing to be implemented
 - **Supported usage.** A developer types `npx agrt` in a project with a kit that has the command, by npm's npx. The
-  pointer serves who types it elsewhere. The unit defends against another party taking the name `agrt` on the registry,
-  and not against names that resemble it
+  pointer serves who types it elsewhere, unless a package installed globally has a command `agrt`, which npx runs before
+  it looks on the registry. The unit defends against another party taking the name `agrt` on the registry, and not
+  against names that resemble it
 
 ## Non-goals
 
 - Publishing the pointer, which is the human's
-- A shorter form of `./sandbox.sh` or of `npx agentrite orchestrate`
+- A short name for `./sandbox.sh`, or one for a single command of the kit, such as `orchestrate`. `agrt` shortens
+  `agentrite` alone
 - Removing the shell alias from `SETUP.md`. It is shorter still, and works with a kit that lacks the command
 
 ## Beyond the request

@@ -16,5 +16,9 @@ timestamp: 2026-12-29T11:46:57Z
   at `5fb1d12d`. Findings F1, F2 and F3 are in
   `.reviews/0217-agrt-as-a-short-name/spec-review-2026-12-29T120255Z-openai-gpt-6.3-astra.md`. Could not verify whether
   npm will accept the name `agrt` at publication
+- 2026-12-29T12:04:15Z [Claude Code, anthropic/claude-opus-5-6] as the specifier, settled the findings of the spec
+  review of `5fb1d12d` by rewording, with no requirement changed: F1, the first decision names the pointer and R8 among
+  the places of `agrt`; F2, the supported usage says that npx runs a global `agrt` before it looks on the registry; F3,
+  the non-goal is on a short name for a single command. The status stays `draft`
 
 ## Amendments
