@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: in-progress
+status: implemented
 timestamp: 2026-12-29T11:46:57Z
 ---
 
@@ -101,5 +101,6 @@ timestamp: 2026-12-29T11:46:57Z
   at `85d6696a` into one. Returned `P1`. Blocking findings: none. The merged review is
   `.reviews/0217-agrt-as-a-short-name/merged-2026-12-29T134842Z-anthropic-claude-sonnet-5-6.md`, of the source reviews
   `review-2026-12-29T134809Z-openai-gpt-6.2-sol.md` and `review-2026-12-29T134801Z-openai-gpt-6.3-astra.md`
+- 2026-12-29T13:50:50Z [human] set the unit to implemented, on the review at `85d6696a`. The status is `implemented`
 
 ## Amendments
