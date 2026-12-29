@@ -16,5 +16,9 @@ timestamp: 2026-12-29T15:45:05Z
 - 2026-12-29T22:04:53Z [OpenCode, openai/gpt-6.3-astra] as the spec-reviewer, reviewed `spec.md` and `record.md` in full
   at `a0805cee`. Findings F1, F2 and F3 are in
   `.reviews/0221-the-tests-leave-this-repositorys-orchestrator-free/spec-review-2026-12-29T220431Z-openai-gpt-6.3-astra.md`
+- 2026-12-29T22:06:30Z [Claude Code, anthropic/claude-opus-5-6] as the specifier, corrected `spec.md` by findings F1, F2
+  and F3 of the spec review of `a0805cee`, all three accepted: the test with fake harnesses names three reviewers since
+  `ee29c9d0`, `agentrite-noar` 0.1.0 lacks the third reviewer, and unit 0198 left this repository's steps unnamed by a
+  decision and not by its R2. No requirement changes but for the title of that test in R2. The status is `draft`
 
 ## Amendments

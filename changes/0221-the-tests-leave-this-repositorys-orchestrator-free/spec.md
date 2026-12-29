@@ -8,14 +8,15 @@ a name, that its repeat is named `review`, that `agentrite.json` names that file
 harness, model, effort and order of every step. So a change of a model or a step here needs a change of tests, though
 nothing of the kit changed, and the tests find no fault of the kit by it.
 
-The run with fake harnesses, "the installed release runs the units of this repository with two reviewers at once", runs
-the installed release and not the working tree, so it says nothing of the code a unit changes. What the working tree
-does with a group of reviewers, the review-merger, a role of the project's own and the rounds of a repeat is tested on
-definitions written for those tests, in `tests/agentrite-definition.test.mjs`,
+The run with fake harnesses, "the installed release runs the units of this repository with three reviewers at once",
+runs the installed release and not the working tree, so it says nothing of the code a unit changes. What the working
+tree does with a group of reviewers, the review-merger, a role of the project's own and the rounds of a repeat is tested
+on definitions written for those tests, in `tests/agentrite-definition.test.mjs`,
 `tests/agentrite-orchestrate-group.test.mjs` and the other tests of the orchestrator.
 
-The same definition is published in the extension `agentrite-noar`, there with a name on each step. The test that
-forbids names keeps the two files from being the same.
+The extension `agentrite-noar` publishes this definition as it was before its third reviewer, on `gemini-4-neon`, was
+added, and with a name on each step. The test that forbids names keeps the two files from being the same, also where
+their steps agree.
 
 ## Requirements
 
@@ -25,7 +26,7 @@ forbids names keeps the two files from being the same.
   changes
 - R2: The suite no longer holds the tests "orchestrator.project.json parses and names no step", "the repeat of
   orchestrator.project.json is named review, and the definition is of the form", "the root agentrite.json names the
-  definition of this repository" and "the installed release runs the units of this repository with two reviewers at
+  definition of this repository" and "the installed release runs the units of this repository with three reviewers at
   once", nor a helper that only they used
 - R3: A test still fails when the installed release refuses the definition that the root's `agentrite.json` names. It
   takes the path from `agentrite.json`, and does not hold it itself
@@ -51,7 +52,7 @@ forbids names keeps the two files from being the same.
 - This repository keeps its own copy of the definition and of the blocking judge, and does not install `agentrite-noar`.
   That extension names the kit as its peer, so a new major release of the kit could be taken here only after a release
   of an extension that itself waits for the kit
-- This replaces R2 of unit 0198 for this repository's own definition, by which it gets no names. It may have them, and
+- This replaces the decision of unit 0198 that this repository's own definition gets no names. It may have them, and
   need not
 
 ## Non-goals
