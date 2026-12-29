@@ -42,10 +42,11 @@ meant.
 
 #### When it runs
 
-It runs first, on a request, before anything is planned or implemented. It runs again to revise the spec after a spec
-review, and when the spec has to be corrected, as when the planner or the implementer finds that the unit has to go back
-to it. Its role file names no status that it refuses. By `process.md`, the spec of an `implemented` or `cancelled` unit
-is frozen, so a change to it is a new unit that supersedes the old one.
+It runs first, on a request, before the human approves and before anything is planned or implemented. The unit is new or
+`draft` then. It runs again to revise the spec after a spec review, and when the spec has to be corrected, as when the
+planner or the implementer finds that the unit has to go back to it. Its role file names no status that it refuses. By
+`process.md`, the spec of an `implemented` or `cancelled` unit is frozen, so a change to it is a new unit that
+supersedes the old one.
 
 #### What it is given and what it produces
 
@@ -105,9 +106,10 @@ The implementer builds what an approved unit describes and leaves the unit's doc
 
 #### When it runs
 
-It runs after the planner, or after the approval for a task or for a bug that needs no plan. It runs again after a
-review, to take its findings. Where the unit may not be built yet, as a feature without a `plan.md`, or a bug with
-neither a `plan.md` nor the entry that it needs none, it stops and says what is missing.
+It runs after the planner, or after the approval for a task or for a bug that needs no plan, on an `approved` unit, and
+before the reviewer. It runs again after a review, on the unit at `in-progress`, to take its findings. Where the unit
+may not be built yet, as a feature without a `plan.md`, or a bug with neither a `plan.md` nor the entry that it needs
+none, it stops and says what is missing.
 
 #### What it is given and what it produces
 
@@ -142,9 +144,9 @@ The reviewer judges a finished unit against what it promised, and reports. It ch
 
 #### When it runs
 
-It runs after the implementer, once the implementation is committed, on a unit at `in-progress`. Its role file names no
-status that it refuses. A review after its first is a delta review, of what changed since the last one, unless the human
-asks for a full one.
+It runs after the implementer, once the implementation is committed, on a unit at `in-progress`, and before the
+implementer takes its findings. Its role file names no status that it refuses. A review after its first is a delta
+review, of what changed since the last one, unless the human asks for a full one.
 
 #### What it is given and what it produces
 
@@ -209,9 +211,9 @@ It judges no finding and drops none.
 
 #### When it runs
 
-It runs after the reviewers whose reviews it merges and before the implementer, on the unit's branch. It merges nothing
-when there is no source review to merge, when the work changed since the newest source review, or when the human decided
-a finding after the oldest one, and says which. What a step of the orchestrator then ends with is in
+It runs after the reviewers whose reviews it merges and before the implementer, on a unit at `in-progress`. It merges
+nothing when there is no source review to merge, when the work changed since the newest source review, or when the human
+decided a finding after the oldest one, and says which. What a step of the orchestrator then ends with is in
 [The outcome of a step](ORCHESTRATOR.md#the-outcome-of-a-step).
 
 #### What it is given and what it produces
