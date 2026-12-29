@@ -20,10 +20,10 @@ export const DELEGATION_VALUES = { role: 'a role', author: 'an author' };
  *
  * @param {string | undefined} role
  * @param {string | undefined} author
- * @param {boolean} [force] whether `--force` was given too
+ * @param {boolean} force whether `--force` was given too
  * @returns {string | undefined}
  */
-export function delegationError(role, author, force = false) {
+function delegationError(role, author, force) {
   if (role === undefined && author === undefined) return undefined;
   if (force) {
     return '--force is not given with --role or --author: setting a unit `implemented` by force is never delegated';
@@ -42,8 +42,21 @@ export function delegationError(role, author, force = false) {
  * @param {string | undefined} author
  * @returns {Delegate | undefined} the delegate of options `delegationError` passed, `undefined` without them
  */
-export function delegateOf(role, author) {
+function delegateOf(role, author) {
   return role === undefined || author === undefined ? undefined : { role, author };
+}
+
+/**
+ * The two options of a delegated command, read from its arguments.
+ *
+ * @param {(name: string) => string | undefined} value the value an option was given
+ * @param {boolean} [force] whether `--force` was given too
+ * @returns {{ error: string | undefined, delegate: Delegate | undefined }} what is wrong with them, and else the
+ *   delegate, `undefined` without the options
+ */
+export function readDelegation(value, force = false) {
+  const [role, author] = [value('role'), value('author')];
+  return { error: delegationError(role, author, force), delegate: delegateOf(role, author) };
 }
 
 /** @param {string} defaultBranch */

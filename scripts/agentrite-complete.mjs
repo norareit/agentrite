@@ -1,5 +1,5 @@
 import { parseArgs } from 'node:util';
-import { DELEGATION_OPTIONS, DELEGATION_VALUES, delegateOf, delegationError } from './agentrite-delegation.mjs';
+import { DELEGATION_OPTIONS, DELEGATION_VALUES, readDelegation } from './agentrite-delegation.mjs';
 import {
   declineDecision,
   delegatedAction,
@@ -40,12 +40,13 @@ export function parseCompleteArgs(args) {
   const given = (tokens ?? []).filter((token) => token.kind === 'option');
   const value = (/** @type {string} */ name) => given.find((token) => token.name === name)?.value;
   const force = given.some((token) => token.name === 'force');
+  const delegation = readDelegation(value, force);
   const error =
     tokensError(COMPLETE_OPTIONS, DELEGATION_VALUES, tokens) ??
     (positionals.length === 0 ? 'no unit given' : undefined) ??
-    delegationError(value('role'), value('author'), force);
+    delegation.error;
   if (error !== undefined) throw new Error(`${error}\n${COMPLETE_FORM}`);
-  return { unit: positionals[0], force, delegate: delegateOf(value('role'), value('author')) };
+  return { unit: positionals[0], force, delegate: delegation.delegate };
 }
 
 /**

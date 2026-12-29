@@ -1,5 +1,5 @@
 import { parseArgs } from 'node:util';
-import { DELEGATION_OPTIONS, DELEGATION_VALUES, delegateOf, delegationError } from './agentrite-delegation.mjs';
+import { DELEGATION_OPTIONS, DELEGATION_VALUES, readDelegation } from './agentrite-delegation.mjs';
 import { tokensError } from './agentrite-run.mjs';
 import { commitPrefix, loggedRecord } from './agentrite-record.mjs';
 import { wrappedEntry } from './agentrite-wrap.mjs';
@@ -28,12 +28,13 @@ export function parseApproveArgs(args) {
   });
   const given = (tokens ?? []).filter((token) => token.kind === 'option');
   const value = (/** @type {string} */ name) => given.find((token) => token.name === name)?.value;
+  const delegation = readDelegation(value);
   const error =
     tokensError(APPROVE_OPTIONS, DELEGATION_VALUES, tokens) ??
     (positionals.length === 0 ? 'no unit given' : undefined) ??
-    delegationError(value('role'), value('author'));
+    delegation.error;
   if (error !== undefined) throw new Error(`${error}\n${APPROVE_FORM}`);
-  return { unit: positionals[0], delegate: delegateOf(value('role'), value('author')) };
+  return { unit: positionals[0], delegate: delegation.delegate };
 }
 
 /**
