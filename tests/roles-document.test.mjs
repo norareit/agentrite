@@ -37,9 +37,7 @@ function rolesOf(groupTitle) {
 
 // Every role's section of a text, by its title.
 function sectionTitles(text) {
-  return outline(text)
-    .filter(({ title }) => GROUPS.includes(title))
-    .flatMap(({ roles }) => roles.map(({ title }) => title));
+  return outline(text).flatMap(({ roles }) => roles.map(({ title }) => title));
 }
 
 // R12 of unit 0215: a section put elsewhere, as after the closing heading, is a role's section too.

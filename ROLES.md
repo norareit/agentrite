@@ -12,14 +12,14 @@ and a project uses it or leaves it out. An optional role is an extra role as [Ad
 defines one, a role that runs within a stage of a core role and sets no status, which the kit ships and
 `npx agentrite init` writes into `roles` of `agentrite.json`.
 
-| Role          | When it runs                                                                           | What it produces                                                          |
-|---------------|----------------------------------------------------------------------------------------|---------------------------------------------------------------------------|
-| specifier     | First, on a request, and again to correct what it wrote                                | What the unit must make true: its `spec.md`, or a task's `record.md`      |
-| spec-reviewer | Optional: after the specifier and before the human approves, on a `draft` unit         | Its findings on the unit's documents                                      |
-| planner       | After the approval, when the unit is next to be built                                  | The unit's `plan.md`, or for a bug the entry that it needs none           |
-| implementer   | After the planner, or after the approval where there is no plan, and after each review | The implementation, with the plan ticked and the record kept              |
-| reviewer      | After the implementer has committed its work                                           | Its findings, which it does not apply                                     |
-| review-merger | Optional: after the reviews of a round that it merges, before the implementer          | One review, merged from the reviews of the round                          |
+| Role          | When it runs                                                                           | What it produces                                                                                                       |
+|---------------|----------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------|
+| specifier     | First, on a request, and again to correct what it wrote                                | What the unit must make true: its `spec.md`, or a task's `record.md`                                                   |
+| spec-reviewer | Optional: after the specifier and before the human approves, on a `draft` unit         | Its findings on the unit's documents                                                                                   |
+| planner       | After the approval, when the unit is next to be built                                  | The unit's `plan.md`, or for a bug [the entry that it needs none](CONTRACTS.md#c29-the-entry-that-a-bug-needs-no-plan) |
+| implementer   | After the planner, or after the approval where there is no plan, and after each review | The implementation, with the plan ticked and the record kept                                                           |
+| reviewer      | After the implementer has committed its work                                           | Its findings, which it does not apply                                                                                  |
+| review-merger | Optional: after the reviews of a round that it merges, before the implementer          | One review, merged from the reviews of the round                                                                       |
 
 The specifier and the spec-reviewer work on the default branch up to the approval. The planner, the implementer, the
 reviewer and the review-merger work on the unit's branch. The specifier works there too when it corrects the spec after
@@ -61,7 +61,7 @@ It writes no `plan.md` and no implementation.
 
 #### The status it sets
 
-It leaves a unit that it writes at `draft`, for the human to approve.
+Before the approval, it leaves a unit that it writes or revises at `draft`, for the human to approve.
 
 #### The model for it
 
@@ -108,8 +108,8 @@ The implementer builds what an approved unit describes and leaves the unit's doc
 
 It runs after the planner, or after the approval for a task or for a bug that needs no plan, on an `approved` unit, and
 before the reviewer. It runs again after a review, on the unit at `in-progress`, to take its findings. Where the unit
-may not be built yet, as a feature without a `plan.md`, or a bug with neither a `plan.md` nor the entry that it needs
-none, it stops and says what is missing.
+may not be built yet, as a feature without a `plan.md`, or a bug with neither a `plan.md` nor
+[the entry that it needs none](CONTRACTS.md#c29-the-entry-that-a-bug-needs-no-plan), it stops and says what is missing.
 
 #### What it is given and what it produces
 
@@ -150,11 +150,15 @@ review, of what changed since the last one, unless the human asks for a full one
 
 #### What it is given and what it produces
 
-It is given the unit's directory, and produces the diff against the merge base itself. It judges spec conformance, plan
-fidelity and code quality, and runs the suites. It returns its findings in its response and saves them in the
+It is given the unit's directory, and produces the diff itself. A full review is of the diff against the merge base. A
+delta review verifies every finding of the last review of its run, also where the files it concerns did not change, and
+reviews the diff since the commit that review named. The reviewer judges spec conformance, plan fidelity and code
+quality, and runs the suites. It returns its findings in its response and saves them in the
 [files under `.reviews/`](CONTRACTS.md#c12-the-files-of-reviews), and writes
-[one entry in the record](CONTRACTS.md#c3-the-reviewers-entry). When it is told that the review-merger merges its
-review, it makes a source review, with [an entry of its own form](CONTRACTS.md#c4-a-source-reviews-entry).
+[one entry in the record](CONTRACTS.md#c3-the-reviewers-entry), as
+[every entry of the record](CONTRACTS.md#c2-an-entry-of--log-and-of--amendments) is written. When it is told that the
+review-merger merges its review, it makes a source review, with
+[an entry of its own form](CONTRACTS.md#c4-a-source-reviews-entry).
 
 #### What it may change
 
@@ -213,14 +217,16 @@ It judges no finding and drops none.
 
 It runs after the reviewers whose reviews it merges and before the implementer, on a unit at `in-progress`. It merges
 nothing when there is no source review to merge, when the work changed since the newest source review, or when the human
-decided a finding after the oldest one, and says which. What a step of the orchestrator then ends with is in
-[The outcome of a step](ORCHESTRATOR.md#the-outcome-of-a-step).
+decided a finding after the oldest one, and says which. The form of the outcome that a step of the orchestrator gives is
+in [The outcome of a step](ORCHESTRATOR.md#the-outcome-of-a-step).
 
 #### What it is given and what it produces
 
-It is given the unit's directory and the files that the record entries of the source reviews name. It produces the
-merged review, saved in the [files under `.reviews/`](CONTRACTS.md#c12-the-files-of-reviews), and writes
-[one entry in the record](CONTRACTS.md#c5-the-review-mergers-entry).
+It is given the unit's directory and the files that the
+[record entries of the source reviews](CONTRACTS.md#c4-a-source-reviews-entry) name. It produces the merged review,
+saved in the [files under `.reviews/`](CONTRACTS.md#c12-the-files-of-reviews), and writes
+[one entry in the record](CONTRACTS.md#c5-the-review-mergers-entry), as
+[every entry of the record](CONTRACTS.md#c2-an-entry-of--log-and-of--amendments) is written.
 
 #### What it may change
 

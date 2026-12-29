@@ -1,6 +1,8 @@
 // The links between the kit's documents, judged against the headings each holds. Pure: these take the texts of the
 // documents and return data, and read no file.
 
+import { posix } from 'node:path';
+
 import { headings, outsideFences } from './markdown.mjs';
 
 // An inline code span, or a link whose text may hold inline code and wrap over lines. The alternation is tried at
@@ -32,6 +34,11 @@ export function markdownLinks(text) {
     .map((match) => ({ text: match[2], target: match[3] }));
 }
 
+// The document a link of `name` leads to, however its path is written.
+export function linkedName(path, name) {
+  return path === '' ? name : posix.normalize(path);
+}
+
 // What is wrong with each link of `documents`, a map of a name to its text, that names a document of `names` or a
 // bare anchor. A document of `names` missing from `documents` does not exist.
 export function linkFaults(documents, names) {
@@ -39,7 +46,7 @@ export function linkFaults(documents, names) {
   return Object.entries(documents).flatMap(([name, text]) =>
     markdownLinks(text).flatMap((link) => {
       const [path, anchor] = link.target.split('#');
-      const target = path === '' ? name : path;
+      const target = linkedName(path, name);
       if (!names.includes(target)) return [];
       const written = `[${link.text}](${link.target})`;
       if (!anchors.has(target)) return [`${name}: ${written} finds no document ${target}`];
@@ -51,6 +58,13 @@ export function linkFaults(documents, names) {
 
 // What is wrong with each link of `documents` to a Markdown file that `exists` does not know, whatever the set of
 // linkFaults holds.
-export function missingDocuments() {
-  return [];
+export function missingDocuments(documents, exists) {
+  return Object.entries(documents).flatMap(([name, text]) =>
+    markdownLinks(text).flatMap((link) => {
+      const [path] = link.target.split('#');
+      const isLocalMarkdown = path.endsWith('.md') && !path.includes('://');
+      if (!isLocalMarkdown || exists(linkedName(path, name))) return [];
+      return [`${name}: [${link.text}](${link.target}) finds no file ${path}`];
+    }),
+  );
 }

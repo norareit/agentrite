@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { headingAnchors, linkFaults, markdownLinks, missingDocuments } from './document-links.mjs';
+import { headingAnchors, linkedName, linkFaults, markdownLinks, missingDocuments } from './document-links.mjs';
 import { firstTableRows } from './markdown.mjs';
 
 const root = join(import.meta.dirname, '..');
@@ -125,9 +125,11 @@ test('every link of ROLES.md names a file that exists and a heading it holds', (
   const read = (name) => readFileSync(join(root, name), 'utf-8');
   const targets = markdownLinks(read('ROLES.md'))
     .map((link) => link.target.split('#')[0])
-    .filter((path) => path !== '' && !path.startsWith('https:'));
+    .filter((path) => path !== '' && !path.startsWith('https:'))
+    .map((path) => linkedName(path, 'ROLES.md'));
   const names = ['ROLES.md', ...new Set(targets)];
-  const documents = Object.fromEntries(names.filter((name) => existsSync(join(root, name))).map((n) => [n, read(n)]));
+  const found = names.filter((name) => existsSync(join(root, name)));
+  const documents = Object.fromEntries(found.map((name) => [name, read(name)]));
   const faults = linkFaults(documents, names).filter((fault) => fault.startsWith('ROLES.md:'));
   assert.deepEqual(faults, [], faults.join('\n'));
 });
