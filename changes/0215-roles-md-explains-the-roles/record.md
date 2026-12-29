@@ -38,5 +38,8 @@ timestamp: 2026-12-29T11:07:45Z
 - 2026-12-29T11:45:02Z [Claude Code, anthropic/claude-fable-5-2] as the specifier, revised `spec.md` after the delta
   spec review of `dfab3e21`, fixing `F5`: the context no longer says that `SETUP.md` is silent on what the shipped roles
   do, since it gives the purpose of each optional role in a clause. The spec is 2664 words
+- 2026-12-29T11:47:07Z [OpenCode, openai/gpt-6.3-astra] as the spec-reviewer, reviewed `spec.md` and `record.md` at
+  `ab807d1e` as a delta from `dfab3e21`. Returned `F9`. The findings are in
+  `.reviews/0215-roles-md-explains-the-roles/spec-review-2026-12-29T114649Z-openai-gpt-6.3-astra.md`
 
 ## Amendments
