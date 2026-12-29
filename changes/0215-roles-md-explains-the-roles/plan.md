@@ -109,18 +109,18 @@ Tests:
 
 The document:
 
-- [ ] Add `ROLES.md` to `files` of `package.json` (R1)
-- [ ] Write the title and "Overview" of `ROLES.md`: the four core roles and their stages, the optional roles, with the
+- [x] Add `ROLES.md` to `files` of `package.json` (R1)
+- [x] Write the title and "Overview" of `ROLES.md`: the four core roles and their stages, the optional roles, with the
   sentence that an optional role is an extra role as "Adding a role" of `SETUP.md` defines one, which the kit ships; one
   table of the six with when each runs and what it produces; the branch each works on; and the three ways to run a role,
   linking to "The base flow" of `WORKFLOWS.md`, "agentrite run" of `COMMANDS.md` and the start of `ORCHESTRATOR.md`
   (R1, R2)
-- [ ] Write the four sections of "The core roles", by "What the sections say" and "Forms" above (R3, R4, R5, R6, R7)
-- [ ] Write the two sections of "The optional roles", the same way (R3, R4, R5, R6, R7)
-- [ ] Write "Replacing and adding roles", with links to "Replacing a role or the standards" and "Adding a role" of
+- [x] Write the four sections of "The core roles", by "What the sections say" and "Forms" above (R3, R4, R5, R6, R7)
+- [x] Write the two sections of "The optional roles", the same way (R3, R4, R5, R6, R7)
+- [x] Write "Replacing and adding roles", with links to "Replacing a role or the standards" and "Adding a role" of
   `SETUP.md`, and that the document describes the roles as the kit ships them, so that a project which replaced one
   reads its own file (R8)
-- [ ] Check each statement of `ROLES.md` on a role against its file under `roles/` and `process.md`, and each point of
+- [x] Check each statement of `ROLES.md` on a role against its file under `roles/` and `process.md`, and each point of
   R5 against the section that has to say it. Correct what differs (R5)
 
 The other documents:
@@ -153,6 +153,6 @@ The other documents:
 ## Commit Points
 
 - [x] The tests, before the document. The tests of `package.json` and of `ROLES.md` fail there, and every other passes
-- [ ] `ROLES.md` with its line in `package.json`. The suite passes from here on
+- [x] `ROLES.md` with its line in `package.json`. The suite passes from here on
 - [ ] `README.md`, `standards.project.md` and the pointers of R13
 - [ ] The words of R14
