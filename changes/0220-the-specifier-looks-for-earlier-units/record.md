@@ -51,5 +51,9 @@ timestamp: 2026-12-29T15:16:30Z
   full. No findings. The review is in
   `.reviews/0220-the-specifier-looks-for-earlier-units/review-2026-12-29T214755Z-openai-gpt-6.3-astra.md`. Verified the
   text against R1, not the unavailable trial in `agentrite-evals`. The suite skipped 41 tests.
+- 2026-12-29T21:48:19Z [OpenCode, openai/gpt-6.2-sol] as the reviewer, reviewed the unit at `6442fdb0` for merging as a
+  full review. No findings. The review is in
+  `.reviews/0220-the-specifier-looks-for-earlier-units/review-2026-12-29T214802Z-openai-gpt-6.2-sol.md`. Did not
+  independently verify the trial or candidate `c2` in `agentrite-evals`, or when the working-tree status first changed.
 
 ## Amendments
