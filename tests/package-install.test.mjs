@@ -10,16 +10,23 @@ import { temporaryDirectory } from './temporary-directory.mjs';
 const KIT_ROOT = join(import.meta.dirname, '..');
 
 // Without what the `npm test` around the suite hands down, which would point the npm started here at the repository,
-// and with a cache of its own, so that nothing is taken from or left in the developer's.
-function environment(cache) {
+// and with a cache and user settings of its own, so that nothing is taken from or left in the developer's. The settings
+// ask for JSON, so that nothing here rests on the plain form of what npm prints.
+function environment(base) {
+  const userSettings = join(base, 'npmrc');
+  writeFileSync(userSettings, 'json=true\n');
   const inherited = Object.entries(process.env).filter(([name]) => !name.toLowerCase().startsWith('npm_'));
-  return { ...Object.fromEntries(inherited), npm_config_cache: cache };
+  return {
+    ...Object.fromEntries(inherited),
+    npm_config_cache: join(base, 'cache'),
+    npm_config_userconfig: userSettings,
+  };
 }
 
 // Packs the package in `source` and installs it into a new project, and gives what runs a command there by npx.
 function installedProject(testContext, source) {
   const base = temporaryDirectory(testContext, 'agentrite-package-');
-  const env = environment(join(base, 'cache'));
+  const env = environment(base);
   const root = join(base, 'project');
   mkdirSync(root);
   writeFileSync(join(root, 'package.json'), '{\n  "name": "my-app",\n  "version": "1.0.0"\n}\n');
