@@ -218,7 +218,7 @@ The documents:
 - [x] The diff touches nothing under `roles/`, `extra-roles/` or `templates/`, nor `CHANGELOG.md` or the version in
   `package.json`
 - [x] `npm test` passes on the final tree
-- [ ] `npm run check-changes` passes on the final tree, committed
+- [x] `npm run check-changes` passes on the final tree, committed
 
 ## Commit Points
 
