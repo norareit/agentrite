@@ -35,5 +35,7 @@ timestamp: 2026-12-29T11:26:54Z
   review. `F5` accepted: the decision on where the grant is read now says, as R12 does, that a delegated command reads
   the whole of `extensions` and `roles` from the default branch, and every other setting from the working tree
 - 2026-12-29T12:05:48Z [human] approved the spec. The status is `approved`
+- 2026-12-29T12:31:59Z [Claude Code, anthropic/claude-opus-5-6] as the planner, wrote `plan.md` against the tree at
+  `2e5caed8`. The status stays `approved`
 
 ## Amendments
