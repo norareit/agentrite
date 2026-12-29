@@ -274,7 +274,7 @@ test('reviewForm reads the entry of the review-merger given its role, and no oth
 // 0216 R7, R8: the entries of a delegated command.
 
 // Loaded in each test, so that the other tests of this file run without it.
-const delegatedActionOf = async (/** @type {any} */ entry) =>
+const delegatedActionOf = async (/** @type {import('../scripts/agentrite-log-forms.mjs').LogEntry} */ entry) =>
   (await import('../scripts/agentrite-log-forms.mjs')).delegatedAction(entry);
 
 const delegated = (/** @type {string} */ text, variant = '') => {

@@ -3,7 +3,10 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
+import { approvalMessage } from '../scripts/agentrite-approve.mjs';
+import { completionMessage } from '../scripts/agentrite-complete.mjs';
 import { logEntries, runEntries } from '../scripts/agentrite-log-forms.mjs';
+import { logEntry } from '../scripts/agentrite-log.mjs';
 import { sessionTraceFile } from '../scripts/agentrite-session-trace.mjs';
 import { settingsText } from '../scripts/agentrite-settings.mjs';
 import { writeExtension } from './extension-fixture.mjs';
@@ -107,7 +110,47 @@ test('the entries and subjects of a delegated command name the author, the role 
         'The status is `implemented`',
     );
   }
-  assert.equal(delegatedMessage('feature-0216 Approve the spec'), 'feature-0216 Approve the spec by delegation');
+  for (const [kind, prefix, document] of [
+    ['feature', 'feature', 'spec'],
+    ['bug', 'bugfix', 'spec'],
+    ['task', 'task', 'record'],
+  ]) {
+    assert.equal(
+      delegatedMessage(approvalMessage(kind, FEATURE)),
+      `${prefix}-0010 Approve the ${document} by delegation`,
+    );
+    assert.equal(
+      delegatedMessage(completionMessage(kind, FEATURE)),
+      `${prefix}-0010 Set the unit to implemented by delegation`,
+    );
+  }
+});
+
+test('lastEntryRefusal knows its author where the wrapping of the entry broke a run of spaces', async () => {
+  const { lastEntryRefusal } = await delegation();
+  const author = `${'o'.repeat(60)}  ${'x'.repeat(60)}`;
+  const lines = logEntry(INSTANT, { author, role: 'approver', variant: null, text: 'decided' }, 100);
+  assert.notEqual(logEntries(`## Log\n\n${lines.join('\n')}\n`)[0].author, author);
+
+  assert.equal(lastEntryRefusal(entriesOf(...lines), { role: 'approver', author }), undefined);
+});
+
+test('checkDelegatedRole names the file whose roles lack the role', async () => {
+  const { checkDelegatedRole } = await delegation();
+  const holding = { approver: 'a.md' };
+  checkDelegatedRole(holding, holding, 'approver', 'master');
+  for (const [granted, working, lacking] of [
+    [{}, holding, 'on the default branch master'],
+    [{}, {}, 'on the default branch master'],
+    [holding, {}, 'in the working tree'],
+  ]) {
+    assert.throws(() => checkDelegatedRole(granted, working, 'approver', 'master'), {
+      message:
+        `roles of agentrite.json ${lacking} holds no role approver. A project grants a delegation in ` +
+        'agentrite.json on its default branch master',
+    });
+  }
+  assert.throws(() => checkDelegatedRole(holding, holding, 'toString', 'master'), /holds no role toString/);
 });
 
 // The commands, in a git repository with an extension made for the tests.
@@ -365,6 +408,10 @@ for (const [command, args, message] of [
   ['approve', ['--author', APPROVER], /--role was not given/],
   ['approve', ['--role', 'approver', '--author', 'human'], /--author is human/],
   ['approve', ['--role', 'approver', '--author', 'a]'], /--author holds a \]/],
+  ['approve', ['--role', 'approver', '--author', 'a\nb'], /--author holds a line break/],
+  ['complete', ['--role', 'lander', '--author', 'a\nb'], /--author holds a line break/],
+  ['cancel', ['--reason', 'r', '--role', 'approver'], /unknown option: --role/],
+  ['cancel', ['--reason', 'r', '--author', APPROVER], /unknown option: --author/],
   ['complete', ['--role', 'lander'], /--author was not given/],
   ['complete', ['--role', 'lander', '--author', 'human'], /--author is human/],
   ['complete', [...BY_LANDER, '--force'], /never delegated/],
@@ -575,6 +622,14 @@ test('a delegated command refuses a default branch whose agentrite.json is not v
   write(given.project, 'agentrite.json', settings());
 
   assertRefused(given, APPROVE, /the head of the default branch master holds no valid agentrite\.json: .*not JSON/);
+});
+
+test('a role path written through `..` names the file the role is read from', (context) => {
+  const given = fixture(context);
+  decided(given);
+  write(given.project, 'agentrite.json', settings({ roles: { approver: 'node_modules/epics/roles/no/../approver.md' } }));
+
+  succeed(given, APPROVE);
 });
 
 // R5: without the two options nothing of an extension is read.

@@ -21,6 +21,7 @@ import {
   unitLine,
   wordCount,
 } from '../spec-review-stats.mjs';
+import { logEntry } from '../scripts/agentrite-log.mjs';
 import { withoutGitEnvironmentConfiguration } from './git-environment.mjs';
 import { temporaryDirectory } from './temporary-directory.mjs';
 
@@ -636,3 +637,40 @@ test('approvalIndex finds a delegated approval, and no delegated setting to impl
   assert.equal(approvalIndex(entries, 0), 2);
   assert.equal(approvalIndex(entries.slice(0, 2), 0), -1);
 });
+
+// One unit whose spec of 10 words is reviewed, grows to 12 words and is approved by the delegation given.
+function delegatedRepository(testContext, { author, role }) {
+  const repository = temporaryDirectory(testContext, 'spec-review-stats');
+  git(repository, 'init', '-q', '-b', 'master');
+  const directory = '0001-delegated';
+  mkdirSync(join(repository, 'changes', directory), { recursive: true });
+  const record = join(repository, 'changes', directory, 'record.md');
+  let log = '---\nkind: feature\nstatus: approved\ntimestamp: 2026-12-01T00:00:00Z\n---\n\n## Log\n\n';
+  const append = (lines, spec, message) => {
+    log += `${lines.join('\n')}\n`;
+    writeFileSync(record, log);
+    commitFile(repository, directory, spec, message);
+  };
+  commitFile(repository, directory, SPEC_AT_FIRST_REVIEW, 'add');
+  append(['- 2026-12-10T10:00:00Z [Test, p/m] as the spec-reviewer, found F1.'], SPEC_WITH_FIRST_REVIEW, 'review');
+  const text = 'approved the spec by the delegation of `epics`. The status is `approved`';
+  const approval = logEntry('2026-12-10T23:00:00Z', { author, role, variant: null, text }, 100);
+  append(approval, SPEC_AT_APPROVAL, 'approve');
+  commitFile(repository, directory, SPEC_AFTER_APPROVAL, 'grow after the approval');
+  return repository;
+}
+
+for (const [name, delegation] of [
+  ['whose author is wrapped over two lines', { author: `OpenCode, ${'x'.repeat(80)}`, role: 'approver' }],
+  ['by a role named spec-reviewer', { author: 'Test, p/m', role: 'spec-reviewer' }],
+]) {
+  test(`the command counts one review and the words of a delegated approval ${name}`, (testContext) => {
+    const repository = delegatedRepository(testContext, delegation);
+
+    const result = spawnSync(process.execPath, [script], { cwd: repository, encoding: 'utf-8' });
+
+    assert.equal(result.status, 0, result.stderr);
+    const [line] = result.stdout.split('\n');
+    assert.equal(line, '0001-delegated: 1 spec review, new 1, again 0, words 10 to 12 (+20%), approved');
+  });
+}

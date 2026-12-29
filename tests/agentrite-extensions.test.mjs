@@ -678,6 +678,36 @@ test('a grant holds through a linked package and a path written with ./', (testC
   }
 });
 
+test('a grant judges a role path written through `..` as the role loader reads it', (testContext) => {
+  const root = directory(testContext);
+  asking(root);
+  const written = 'node_modules/epics/roles/unused/../approver.md';
+
+  assert.deepEqual(readExtensions(root, granting({ approve: 'approver' }, written), KIT_COMMANDS), []);
+});
+
+// A package whose manifest names a role file through `link`, a link into `sub/deep`.
+function askingThroughLink(root, path) {
+  const made = writeExtension(root, 'epics', {
+    manifest: { delegations: { approve: path } },
+    files: { 'sub/deep/keep': '', 'sub/role.md': '# Sub\n', 'role.md': '# Root\n' },
+  });
+  symlinkSync(join('sub', 'deep'), join(made, 'link'));
+}
+
+test('a grant through a link of the package names the file that the role loader reads', (testContext) => {
+  const root = directory(testContext);
+  askingThroughLink(root, 'link/../role.md');
+  const grant = (file) => () => readExtensions(root, granting({ approve: 'approver' }, file), KIT_COMMANDS);
+
+  // The loader takes `link/..` away as written, so it reads `role.md` of the package's root.
+  assert.throws(
+    grant('node_modules/epics/link/../role.md'),
+    /roles\.approver must be "node_modules\/epics\/sub\/role\.md"/,
+  );
+  assert.doesNotThrow(grant('node_modules/epics/sub/role.md'));
+});
+
 test('an ask without a grant is no fault, and an empty grant is none', (testContext) => {
   const root = directory(testContext);
   asking(root, { approve: ROLE_FILE, complete: ROLE_FILE });

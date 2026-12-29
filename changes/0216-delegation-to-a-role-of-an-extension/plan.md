@@ -228,3 +228,18 @@ The documents:
 - [x] The code with `package.json`, and `process.md`, `EXTENSIONS.md` and `CONTRACTS.md`, whose text the tests read,
       with the entry of `record.md` on what `process.md` was checked against. The suite passes from here on
 - [x] `COMMANDS.md`, `SETUP.md` and `README.md`
+
+## Review findings
+
+The findings of the merged review of `ea723914`, all accepted by the definition of the orchestrator.
+
+- [x] Tests of `S1`, `S2`, `S6`, `S7`, `P1` and `C2`, before the code. Those of `S1`, `S2`, `S7` and `C2` fail there.
+  Those of `S6` and `P1` pin what the code does already, and pass
+- [ ] `S1`: compare the files that `roles` names as the role loader resolves them, and name that file in the refusal
+- [ ] `S7`: know the author of the last entry where the wrapping broke a run of spaces
+- [ ] `S2` and `C2`: `spec-review-stats.mjs` finds the commit of a wrapped entry and counts no delegated entry as a
+  spec review
+- [ ] `S3`, `S4` and `S5`: the documents on the role that takes a delegation, one manifest, peer range and grant that
+  hold together, and the row of `refresh`
+- [ ] `C1` and `C3`: the type in the test, and one reading of the two options for `approve` and `complete`
+- [ ] `npm test` and `npm run check-changes` pass on the final tree
