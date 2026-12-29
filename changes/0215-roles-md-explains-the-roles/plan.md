@@ -151,9 +151,9 @@ Review findings, added after the review of `3c617f32`:
 
 Review findings, added after the review of `23dc94b9`:
 
-- [ ] Test that a broken link to `ROLES.md` fails from any document at the root, and judge them all (R12, `S4`)
-- [ ] Test that a role's section outside the two groups is held to the five headings, and hold it to them (R12, `S6`)
-- [ ] Correct the comment on the link test of `ROLES.md` (`C3`)
+- [x] Test that a broken link to `ROLES.md` fails from any document at the root, and judge them all (R12, `S4`)
+- [x] Test that a role's section outside the two groups is held to the five headings, and hold it to them (R12, `S6`)
+- [x] Correct the comment on the link test of `ROLES.md` (`C3`)
 
 ## Verification
 

@@ -130,7 +130,9 @@ function rolesTargets(text) {
 // What is wrong with the links of ROLES.md, and with those of `documents` to it.
 function rolesFaults(documents) {
   const names = ['ROLES.md', ...new Set(rolesTargets(documents['ROLES.md']))];
-  return linkFaults(documents, names).filter((fault) => fault.startsWith('ROLES.md:'));
+  const outgoing = linkFaults(documents, names).filter((fault) => fault.startsWith('ROLES.md:'));
+  const incoming = linkFaults(documents, ['ROLES.md']).filter((fault) => !fault.startsWith('ROLES.md:'));
+  return [...outgoing, ...incoming];
 }
 
 // R12 of unit 0215: a document outside the set may link to ROLES.md too.
@@ -141,7 +143,7 @@ test('a broken link to ROLES.md is a fault from a document outside the set', () 
   ]);
 });
 
-// R12 of unit 0215: the test above judges a heading only in a document of its set. Here every file that ROLES.md
+// R12 of unit 0215: the test of the set judges headings only in its documents. Here every file that ROLES.md
 // names has to exist, with the heading it names, and every document at the root is judged on its links to ROLES.md.
 test('every link of ROLES.md, and every link to it from a document at the root, resolves', () => {
   const read = (name) => readFileSync(join(root, name), 'utf-8');

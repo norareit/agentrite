@@ -72,7 +72,6 @@ test('ROLES.md has one section for each file under roles/, and no other', () => 
 // The roles of a text whose section does not hold the five parts, in order.
 function incompleteRoles(text) {
   return outline(text)
-    .filter(({ title }) => GROUPS.includes(title))
     .flatMap(({ roles }) => roles)
     .filter(({ parts }) => !isDeepStrictEqual(parts, PARTS))
     .map(({ title }) => title);
