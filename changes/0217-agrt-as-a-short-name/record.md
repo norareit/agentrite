@@ -20,5 +20,8 @@ timestamp: 2026-12-29T11:46:57Z
   review of `5fb1d12d` by rewording, with no requirement changed: F1, the first decision names the pointer and R8 among
   the places of `agrt`; F2, the supported usage says that npx runs a global `agrt` before it looks on the registry; F3,
   the non-goal is on a short name for a single command. The status stays `draft`
+- 2026-12-29T12:05:05Z [OpenCode, openai/gpt-6.3-astra] as the spec-reviewer, reviewed `spec.md` and `record.md` at
+  `b3586849` as a delta from `5fb1d12d`. No findings. The review is in
+  `.reviews/0217-agrt-as-a-short-name/spec-review-2026-12-29T120452Z-openai-gpt-6.3-astra.md`
 
 ## Amendments
