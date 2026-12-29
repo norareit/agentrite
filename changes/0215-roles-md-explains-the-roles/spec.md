@@ -9,8 +9,10 @@ explains them to the person who uses them:
 * "How it works" of `README.md` has a table of four rows, for the specifier, the planner, the implementer and the
   reviewer, with what each is given and what it produces. It is the only description written for a human reader
 * The review-merger and the spec-reviewer are explained nowhere. `README.md` names them only in the row of `roles/`
-  in "What is here", and its list of what the kit holds speaks of four roles. `WORKFLOWS.md`, `ORCHESTRATOR.md`,
-  `SETUP.md` and `CONTRACTS.md` say how each is run or set up and which forms it writes, and not what it is for
+  in "What is here". `WORKFLOWS.md`, `ORCHESTRATOR.md`, `SETUP.md` and `CONTRACTS.md` say how each is run or set up
+  and which forms it writes, and not what it is for
+* The README speaks of four roles, which is true of the roles the process needs and has no word that sets them
+  apart from the two the kit ships besides
 * `SETUP.md` says how a role is replaced and how one is added, and not what the shipped ones do
 * The role files are instructions for the agent that takes the role on. A person who chooses how to use the roles has
   to read them as such to learn what a role may change or which status it sets
@@ -23,16 +25,18 @@ package is also the source of a page on them there.
 - R1: A file `ROLES.md` at the root of the repository explains the roles the kit ships to a human reader. The package
   holds it, as it holds the other documents the README sends a reader to
 - R2: `ROLES.md` opens with an overview that says:
-    - that four of the roles each cover one stage of the process, in the order specifier, planner, implementer and
-      reviewer, and that the review-merger and the spec-reviewer run within a stage and add none
+    - that the kit has four core roles, the specifier, the planner, the implementer and the reviewer, each covering
+      one stage of the process in that order, and that the process needs these four and no other
+    - that the kit ships optional roles besides, the review-merger and the spec-reviewer, which run within a stage,
+      add none, and which a project uses or leaves out
     - for each of the six, in one table, when it runs and what it produces
     - on which branch each works: the specifier and the spec-reviewer on the default branch, the other four on the
       unit's branch
     - the three ways a role is run, in a session of a harness, with `npx agentrite run` and as a step of the
       orchestrator, with a link to where each is described
 - R3: `ROLES.md` has one section for each of the six roles, titled by the role's name as `roles` of `agentrite.json`
-  gives it, in the order of R2: the four by stage, the spec-reviewer directly after the specifier and the
-  review-merger directly after the reviewer
+  gives it, in two groups: "The core roles", with the four in the order of their stages, and then "The optional
+  roles", with the spec-reviewer and the review-merger in the order they run
 - R4: Each role's section opens with what the role is for and holds the same five parts, each under a heading of its
   own, in this order and with these titles:
     - "When it runs": after and before which role or act of the human, at which status of the unit, and what it does
@@ -61,12 +65,15 @@ package is also the source of a page on them there.
   section of `ORCHESTRATOR.md` that gives it
 - R8: `ROLES.md` closes with a section that says a project can replace each role with a file of its own and add
   roles of its own, with links to "Replacing a role or the standards" and "Adding a role" of `SETUP.md`
-- R9: `README.md` says of the roles what is true:
-    - its list of what the kit holds names the four roles of the stages and the two that run within a stage
-    - "How it works" keeps its table of four rows, says after it that the kit ships the review-merger and the
-      spec-reviewer besides, in one sentence each on what they do, and links to `ROLES.md`
+- R9: `README.md` calls the four the core roles, and names no optional role:
+    - its list of what the kit holds speaks of four core roles, named as today, and says that the kit ships optional
+      roles besides, with a link to `ROLES.md`
+    - "How it works" keeps its table of four rows, speaks of the four core roles wherever it speaks of the four
+      roles, and says after the table that the kit ships optional roles that run within a stage, with a link to
+      `ROLES.md`
     - "The documents" has a line for `ROLES.md` with the question of R10
-    - "What is here" has a row for `ROLES.md`
+    - "What is here" has a row for `ROLES.md`, and its row of `roles/` speaks of the instructions of the four core
+      roles and of the optional roles, naming none
 - R10: The table of the documents in `standards.project.md` has a row for `ROLES.md`. Its reader's question is "What
   does each role do, and what may it change?", and what goes in it is the overview, a section per shipped role under
   the same five headings, and the pointer to replacing and adding roles
@@ -99,11 +106,16 @@ package is also the source of a page on them there.
   reader who compares two roles finds the same part in the same place, and a test can tell a role that was left out
   or half described. A table per role was rejected, since a cell cannot hold what a role does on a unit it may not
   work on. One table of all six is kept for the overview alone
-- The section of the spec-reviewer follows that of the specifier, and that of the review-merger follows that of the
-  reviewer, so that the document reads in the order the roles run. Putting the two after the four was rejected: it
-  matches the order of `roles` in `agentrite.json` and not the order a reader meets them in
-- The table of "How it works" in `README.md` keeps its four rows. It shows the four stages, and the two other roles
-  add none. They are named in a sentence after it
+- The four roles of the stages are called the core roles, and a role the kit ships besides is an optional role. The
+  README's count of four was not wrong: the process needs the four, and most of the kit is explained without the
+  others. What lacked was a word for the four. With it the README names no optional role, so that it does not change
+  when one is added, which is likelier than a fifth core role. `ROLES.md` alone lists the optional roles
+- "Optional role" is another thing than the "extra role" of `SETUP.md`, which is a role a project adds. An optional
+  role is shipped by the kit and written into `roles` by `init`, and `ROLES.md` says so where it introduces the word
+- The sections of `ROLES.md` are in two groups, the core roles and then the optional roles, and not in the order all
+  six run. A reader who wants the process reads the first group and stops, and a new optional role is added at the
+  end. The table of the overview says where each optional role runs
+- The table of "How it works" in `README.md` keeps its four rows, since it shows the four stages
 - This unit changes `README.md` in its list of what the kit holds and in "How it works", beyond a line of the map of
   the documents. `standards.project.md` allows that only to a unit that changes what the kit is, the quick start, a
   component or the workflow. This unit changes no component: it corrects what the README says of one. That is
@@ -154,3 +166,8 @@ package is also the source of a page on them there.
 3. A sentence in the overview of `ROLES.md` on the `parallelizable` key of a role file's front matter: that only the
    reviewer may run several at once. It costs one sentence and its upkeep. Without it a reader learns it from the
    entry of `CONTRACTS.md` on a role file's front matter
+4. The words "core roles" also where `SETUP.md`, `COMMANDS.md` and `WORKFLOWS.md` speak of the four roles or the
+   kit's four, as in "Adding a role" of `SETUP.md`. It costs a reworded phrase in about a dozen places of three
+   documents. Without it those documents keep saying "the four roles", which stays true and reads as the same four.
+   The role files and `templates/project/AGENTS.md`, which say "the four" too, are instruction files and stay as
+   they are either way
