@@ -79,11 +79,10 @@ What reads the entries:
 
 The documents:
 
-- R9: `process.md` states, once and in the place where it keeps the three commands for the human, that an agent
-  approves a unit or sets it `implemented` without the human's decision only in a role that `agentrite.json`
-  delegates that action to, by the command with `--role` and `--author`, and that cancelling and `complete --force`
-  are never delegated. Where it says what `approved` means, it admits the delegated approval. It names no extension
-  and no epic, and its conditions for `implemented` do not change
+- R9: `process.md` states, once and in the place where it keeps the three commands for the human, that an agent approves
+  a unit or sets it `implemented` without the human's decision only in a role that `agentrite.json` delegates that
+  action to, by the command with `--role` and `--author`. Where it says what `approved` means, it admits the delegated
+  approval. It names no extension and no epic, and its conditions for `implemented` do not change
 - R10: The reference documents are true of the unit:
     - `EXTENSIONS.md`: taking a delegation among what an extension may add; `delegations` in "The manifest"; what an
       extension's documentation gives a project to grant; how its command or role runs the two commands and what they
@@ -131,6 +130,9 @@ The documents:
 - **The grant is read from the working tree**, as every setting is. BTR2 would read it from the default branch
 - **No role file and no template changes.** The spec-reviewer's file says that it runs before the human approves.
   Nothing goes wrong at runtime with that wording under a delegation
+- **`process.md` does not say that cancelling and `complete --force` are never delegated.** The commands refuse it
+  by R4, and the sentence `process.md` has already keeps both for the human when an agent runs them without the
+  options. The words would be paid for at every reading and change nothing at runtime
 - **Only a role of an extension takes a delegation**, as decided on 2026-12-13. A role of the project's own and a role
   of the kit get none
 
