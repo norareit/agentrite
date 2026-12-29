@@ -93,5 +93,13 @@ timestamp: 2026-12-29T11:07:45Z
   at `23dc94b9` into one. Returned `S4`, `S6`, `P2` and `C3`. Blocking findings: `S4`, `S6`. The merged review is
   `.reviews/0215-roles-md-explains-the-roles/merged-2026-12-29T120554Z-anthropic-claude-sonnet-5-6.md`, of the source
   reviews `review-2026-12-29T120500Z-openai-gpt-6.2-sol.md` and `review-2026-12-29T120504Z-openai-gpt-6.3-astra.md`
+- 2026-12-29T12:07:44Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, regression run of `S4` and `S6`:
+  at `63a67c00`, without the fix, `tests/document-links.test.mjs` failed in 1 test and `tests/roles-document.test.mjs`
+  in 1
+- 2026-12-29T12:07:44Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, fixed `S4`, `S6`, `P2` and `C3` of
+  the merged review of `23dc94b9` in `68588125`, each accepted by the definition of the orchestrator, after adding their
+  tasks, two tests and `tests/document-links.mjs` to `plan.md`. For `S4`, the backlinks judged are those of the Markdown
+  files at the root and of the files `ROLES.md` links to. On `68588125`, `npm test` passed with 3578 tests and 41
+  skipped, the change check passed and `npm pack --dry-run` listed `ROLES.md`
 
 ## Amendments
