@@ -25,6 +25,7 @@ of it the change touches, and keep them true as below:
 | `CONTRACTS.md`    | Which forms do the pieces of the kit rely on?                             | The entries of the contracts: the form, who writes and relies on it, where it is stated, what breaks, the roles it binds and its test                               |
 | `ORCHESTRATOR.md` | How does the orchestrator take a unit through its roles?                  | Its definition, the outcome of a step, how a run ends, what `.orchestrator` holds, where it runs                                                                    |
 | `SETUP.md`        | How do I install, configure and update the kit?                           | Installing it, the git hooks, the project's settings, replacing and adding roles, updating                                                                          |
+| `ROLES.md`        | What does each role do, and what may it change?                           | The overview, a section per shipped role under the same five headings, and the pointer to replacing and adding roles                                                |
 | `SANDBOX.md`      | How do I run an agent in the sandbox?                                     | What a developer does with the sandbox and meets in it, by what they are doing                                                                                      |
 | `HARNESSES.md`    | What do I do to use a harness with the kit, and what is particular to it? | The table of the harnesses, and a section per harness under the same six headings                                                                                   |
 | `EXTENSIONS.md`   | How do I write an extension, and what may it do?                          | For who writes an extension: naming one, what it may add and never does, the manifest, its commands and what to build on                                            |
@@ -49,6 +50,8 @@ They are kept as follows.
   exception for `SANDBOX.md`. The why of a change is written in its unit under `changes/` and not in them
 * A unit that adds a harness, or changes what a developer does to use one, the hosts it is admitted or what is
   particular to it, changes `HARNESSES.md` in the same unit
+* A unit that adds, removes or renames a shipped role, or changes when one runs, what it is given, what it produces,
+  what it may change or which status it sets, changes `ROLES.md` in the same unit
 * `diagrams/` holds each diagram of the README as its Mermaid source and the SVG generated from it. A unit that
   changes a source generates its SVG with `npm run diagrams` and commits both in the same unit. A unit that changes
   a component or the workflow the diagrams show changes the diagram

@@ -47,7 +47,7 @@ each step. An approved task or bug that needs no plan skips the planner.
 
 Run `npx agentrite init` with the harnesses you use, as in the quick start of [`README.md`](README.md). The options and
 the keys of `agentrite.json` are in [`SETUP.md`](SETUP.md#installing-it-into-a-project) and
-[The project's settings](SETUP.md#the-projects-settings).
+[The project's settings](SETUP.md#the-projects-settings). What the shipped roles do is in [`ROLES.md`](ROLES.md).
 
 ### Steps
 

@@ -11,7 +11,8 @@ specific to them.
 By default the kit holds:
 
 * the process, in `process.md`: how a change is specified, planned, built, reviewed, recorded and frozen
-* four opinionated roles, the specifier, the planner, the implementer and the reviewer, each a file under `roles/`
+* four opinionated core roles, the specifier, the planner, the implementer and the reviewer, each a file under `roles/`.
+  The kit ships optional roles besides, as [`ROLES.md`](ROLES.md) says
 * the memory, the units under `changes/`: each change's spec, plan, decisions and record, committed, so that every
   machine and every harness reads the same context
 * the orchestrator, `agentrite orchestrate`: it takes an approved unit through its roles, each step in a harness and
@@ -136,7 +137,7 @@ Everything else about installing the kit, configuring it and keeping it up to da
 
 ## How it works
 
-A change is worked as a unit, a directory under `changes/`, by four roles in this order:
+A change is worked as a unit, a directory under `changes/`, by four core roles in this order:
 
 | Role        | Is given                      | Produces                                                             |
 |-------------|-------------------------------|----------------------------------------------------------------------|
@@ -149,9 +150,11 @@ A task has no plan, and a bug may have none, which its record then says; the imp
 without one. The rules each role works by are in `process.md`, the project's standards and the role's own file: the
 kit's `standards.md` and the files under `roles/`, unless the project replaced them.
 
-Each of the four roles covers one stage of the process and moves the unit through the statuses. A project can add
+Each of the four core roles covers one stage of the process and moves the unit through the statuses. A project can add
 roles that run just before or just after one of the four, within its stage, and that move it through none. See
 [Adding a role](SETUP.md#adding-a-role).
+
+The kit ships optional roles that run within a stage, as [`ROLES.md`](ROLES.md) says.
 
 A unit moves through these statuses, as `process.md` gives them:
 
@@ -196,6 +199,7 @@ The writers current workflow:
   keep?
 * [`SETUP.md`](SETUP.md): how is the kit installed into a project, or the sandbox alone without the change process,
   configured, given other roles and updated?
+* [`ROLES.md`](ROLES.md): what does each role do, and what may it change?
 * [`SANDBOX.md`](SANDBOX.md): how is an agent run in the sandbox, and what does the sandbox keep it from?
 * [`HARNESSES.md`](HARNESSES.md): what do I do to use a harness with the kit, and what is particular to it?
 * [`EXTENSIONS.md`](EXTENSIONS.md): how do I write an extension, and what may it do?
@@ -219,9 +223,10 @@ The writers current workflow:
 | `ORCHESTRATOR.md`    | The orchestrator: its definition, how a run ends and what it keeps                          |
 | `EXTENSIONS.md`      | For who writes an extension: its manifest, its commands and what it never does              |
 | `SETUP.md`           | Installing the kit into a project, its settings, its roles and updating it                  |
+| `ROLES.md`           | What each role the kit ships does, when it runs and what it may change                      |
 | `WORKFLOWS.md`       | The ways to use the kit, what each is for, what is run for it and how they combine          |
 | `package.json`       | The package's name, its version and the commands it installs                                |
-| `roles/`             | The specifier, planner, implementer, reviewer, review-merger and spec-reviewer instructions |
+| `roles/`             | The instructions of the four core roles and of the optional roles                           |
 | `templates/changes/` | The starting `spec.md`, `plan.md` and `record.md` for a change unit                         |
 | `templates/project/` | The files `agentrite init` writes, one of the kit's git hooks among them, and `config`'s    |
 | `scripts/`           | `check-changes.mjs`, the freeze check, and the `agentrite` command                          |

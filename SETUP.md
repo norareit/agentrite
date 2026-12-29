@@ -705,10 +705,11 @@ A setting is changed by editing the file by hand. What to run afterwards:
 
 ## Replacing a role or the standards
 
-A project can use a file of its own in the place of the kit's `standards.md`, and in the place of any of the kit's
-four role files, and keep everything else the kit wires up. It names the file's path, from the project root, in
-`standards` or in the role's entry of `roles` in `agentrite.json`, commits the file, and runs `npx agentrite refresh`.
-The process in `process.md` is the same in every project and is not replaced.
+A project can use a file of its own in the place of the kit's `standards.md`, and in the place of any of the kit's four
+role files, and keep everything else the kit wires up. It names the file's path, from the project root, in `standards`
+or in the role's entry of `roles` in `agentrite.json`, commits the file, and runs `npx agentrite refresh`. The process
+in `process.md` is the same in every project and is not replaced. What the shipped roles do is in
+[`ROLES.md`](ROLES.md).
 
 The list of `standards` also takes standards files of the project's own beside the kit's. It says which of three the
 project uses:
@@ -796,7 +797,7 @@ project. A broken rule in one of them blocks `implemented` as a broken rule of t
 A project can add roles of its own to the kit's four. An extra role adds no stage and no status: the four stages of
 `process.md` and its five statuses stay as they are, and each of the four roles still covers one stage and moves the
 unit through the statuses. An extra role runs just before or just after one of the four, within that role's stage, and
-moves the unit through none. Some examples:
+moves the unit through none. What the shipped roles do is in [`ROLES.md`](ROLES.md). Some examples:
 
 | Extra role          | Runs                         | The unit's status while it runs |
 |---------------------|------------------------------|---------------------------------|

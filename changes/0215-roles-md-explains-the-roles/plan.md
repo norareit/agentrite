@@ -125,16 +125,16 @@ The document:
 
 The other documents:
 
-- [ ] In `README.md`, have the list of what the kit holds say "four opinionated core roles", named as today, and that
+- [x] In `README.md`, have the list of what the kit holds say "four opinionated core roles", named as today, and that
   the kit ships optional roles besides, linking to `ROLES.md`. In "How it works", say "four core roles" before the table
   and in the paragraph "Each of the four roles", keep the table, and say after it that the kit ships optional roles that
   run within a stage, linking to `ROLES.md`. Name no optional role in either (R9)
-- [ ] In `README.md`, add to "The documents" a line for `ROLES.md`, after that of `SETUP.md`, with the question "what
+- [x] In `README.md`, add to "The documents" a line for `ROLES.md`, after that of `SETUP.md`, with the question "what
   does each role do, and what may it change?". In "What is here", add its row after that of `SETUP.md`, and have the row
   of `roles/` say that it holds the instructions of the four core roles and of the optional roles (R9)
-- [ ] In `standards.project.md`, add the row of `ROLES.md` after that of `SETUP.md`, with the question and the content
+- [x] In `standards.project.md`, add the row of `ROLES.md` after that of `SETUP.md`, with the question and the content
   R10 gives, and the rule of R11 to the list below the table, after the rule on `HARNESSES.md` (R10, R11)
-- [ ] Add a line that points to `ROLES.md` for what the shipped roles do to "Replacing a role or the standards" and
+- [x] Add a line that points to `ROLES.md` for what the shipped roles do to "Replacing a role or the standards" and
   "Adding a role" of `SETUP.md`, and to "Set up" of "The base flow" of `WORKFLOWS.md` (R13)
 - [ ] Change the thirteen places under "The places of R14" to say "core roles" at the first mention, and nothing else
   of what they say. Search the three documents for "four" again afterwards, in case the tree changed (R14)
@@ -154,5 +154,5 @@ The other documents:
 
 - [x] The tests, before the document. The tests of `package.json` and of `ROLES.md` fail there, and every other passes
 - [x] `ROLES.md` with its line in `package.json`. The suite passes from here on
-- [ ] `README.md`, `standards.project.md` and the pointers of R13
+- [x] `README.md`, `standards.project.md` and the pointers of R13
 - [ ] The words of R14
