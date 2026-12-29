@@ -28,5 +28,7 @@ timestamp: 2026-12-29T11:46:57Z
   in `bin` in a scratch copy with npm 11.21.3: `npx agrt` and `npx agentrite` gave the same output and status in a
   project with the packed kit, and `package-lock.json` changes by the one line. Did not try `npx agentrite` in a
   directory without the kit, which needs a published package
+- 2026-12-29T13:28:18Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, began the work. The status is
+  `in-progress`
 
 ## Amendments
