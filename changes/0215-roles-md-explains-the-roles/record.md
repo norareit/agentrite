@@ -24,5 +24,13 @@ timestamp: 2026-12-29T11:07:45Z
   at `c44d7601`. Returned `F1`, `F2`, `F3`, `F4`, `F5`, `F6`, `F7` and `F8`. The findings are in
   `.reviews/0215-roles-md-explains-the-roles/spec-review-2026-12-29T114056Z-openai-gpt-6.3-astra.md`. Could not verify
   how the website generates its reference pages from the package
+- 2026-12-29T11:42:43Z [Claude Code, anthropic/claude-fable-5-2] as the specifier, revised `spec.md` after the spec
+  review of `c44d7601`, fixing all eight findings by wording and adding no requirement. `F1`: R2 names the specifier's
+  correction of the spec on the unit's branch. `F2`: R5 says the implementer sets no status later than `in-progress` in
+  a step of the orchestrator. `F3`: R5 says a later review is a delta unless the human asks for a full one. `F4`: the
+  decision says an optional role is an extra role of `SETUP.md` that the kit ships. `F5`: the context says `SETUP.md`
+  gives each optional role's purpose in a clause. `F6`: R1 compares with `SETUP.md` and `WORKFLOWS.md`. `F7`: the
+  decision on how the test of R12 finds the roles is removed, as a matter of the plan. `F8`: BTR3 points to `SETUP.md`.
+  The spec is 2653 words
 
 ## Amendments
