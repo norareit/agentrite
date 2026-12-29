@@ -15,13 +15,14 @@ test('the package ships the reference of the sandbox', () => {
 
 // R19 of unit 0094: the references the README sends a reader to reach a project only while the package holds them.
 // R13 of unit 0126: so does the guide to the ways of using the kit. R8 of unit 0147: so does CONTRACTS.md.
-// R9 of unit 0161: so does HARNESSES.md.
+// R9 of unit 0161: so does HARNESSES.md. R1 of unit 0215: so does ROLES.md.
 const SHIPPED_DOCUMENTS = [
   'COMMANDS.md',
   'CONTRACTS.md',
   'EXTENSIONS.md',
   'HARNESSES.md',
   'ORCHESTRATOR.md',
+  'ROLES.md',
   'SETUP.md',
   'WORKFLOWS.md',
 ];
@@ -88,6 +89,7 @@ test('package.json keeps the one command and the files the package holds', () =>
     'CONTRACTS.md',
     'EXTENSIONS.md',
     'ORCHESTRATOR.md',
+    'ROLES.md',
     'SETUP.md',
     'WORKFLOWS.md',
     'roles',

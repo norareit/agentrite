@@ -1,0 +1,64 @@
+import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { test } from 'node:test';
+import { ROLE_NAMES } from '../scripts/agentrite-roles.mjs';
+import { headings } from './markdown.mjs';
+
+const root = join(import.meta.dirname, '..');
+
+const GROUPS = ['The core roles', 'The optional roles'];
+
+// R4 of unit 0215: the parts of every role's section, in order.
+const PARTS = [
+  'When it runs',
+  'What it is given and what it produces',
+  'What it may change',
+  'The status it sets',
+  'The model for it',
+];
+
+// The `##` sections of ROLES.md, each with its `###` headings and each of those with its `####` headings.
+function outline() {
+  const groups = [];
+  for (const { level, title } of headings(readFileSync(join(root, 'ROLES.md'), 'utf-8'))) {
+    if (level === 2) groups.push({ title, roles: [] });
+    if (level === 3) groups.at(-1).roles.push({ title, parts: [] });
+    if (level === 4) groups.at(-1).roles.at(-1).parts.push(title);
+  }
+  return groups;
+}
+
+function rolesOf(groupTitle) {
+  return outline().find(({ title }) => title === groupTitle)?.roles ?? [];
+}
+
+// R3 of unit 0215.
+test('ROLES.md holds the overview, the two groups of roles and the closing section, in order', () => {
+  assert.deepEqual(
+    outline().map(({ title }) => title),
+    ['Overview', ...GROUPS, 'Replacing and adding roles'],
+  );
+});
+
+// R3 of unit 0215.
+test('ROLES.md gives the core roles in the order of their stages', () => {
+  assert.deepEqual(
+    rolesOf('The core roles').map(({ title }) => title),
+    ROLE_NAMES,
+  );
+});
+
+// R12 of unit 0215: a role the kit ships and the document leaves out, or the other way round, fails.
+test('ROLES.md has one section for each file under roles/, and no other', () => {
+  const files = readdirSync(join(root, 'roles')).map((file) => file.replace(/\.md$/, ''));
+  const sections = GROUPS.flatMap((group) => rolesOf(group).map(({ title }) => title));
+  assert.deepEqual(sections.toSorted(), files.toSorted());
+});
+
+// R4 and R12 of unit 0215.
+test('every section of a role in ROLES.md holds the five parts, in order', () => {
+  const roles = GROUPS.flatMap(rolesOf);
+  assert.ok(roles.length > 0, 'ROLES.md holds sections of roles');
+  for (const { title, parts } of roles) assert.deepEqual(parts, PARTS, title);
+});

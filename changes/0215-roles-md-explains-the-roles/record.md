@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: approved
+status: in-progress
 timestamp: 2026-12-29T11:07:45Z
 ---
 
@@ -50,5 +50,7 @@ timestamp: 2026-12-29T11:07:45Z
   specifier, the planner, the reviewer and the review-merger name no status they refuse, so the plan has their sections
   say what holds and invent no refusal. `CONTRACTS.md` joins the documents whose links are tested, since `ROLES.md`
   links to its entries. The full suite and the change check passed on `cb0381e8`, with 41 tests skipped
+- 2026-12-29T11:52:38Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, began the work. The status is
+  `in-progress`
 
 ## Amendments

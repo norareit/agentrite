@@ -94,16 +94,16 @@ name all four roles. Only the first mention in each changes, to "core roles":
 
 Tests:
 
-- [ ] In `tests/package-documents.test.mjs`, add `ROLES.md` to `SHIPPED_DOCUMENTS` and, between `ORCHESTRATOR.md` and
+- [x] In `tests/package-documents.test.mjs`, add `ROLES.md` to `SHIPPED_DOCUMENTS` and, between `ORCHESTRATOR.md` and
   `SETUP.md`, to the list that `packageJson.files` is compared with (R1, R12)
-- [ ] Write `tests/roles-document.test.mjs`, on `headings` of `tests/markdown.mjs`. It tests that the `##` headings are
+- [x] Write `tests/roles-document.test.mjs`, on `headings` of `tests/markdown.mjs`. It tests that the `##` headings are
   the four of the outline, in order; that the `###` headings under "The core roles" are `ROLE_NAMES` of
   `scripts/agentrite-roles.mjs`, in order; that the `###` headings of both groups together are, as a set and with none
   twice, the names of the files under `roles/`, read from the directory; and that the `####` headings of each role are
   the five of R4, in order. A failure names the role (R3, R4, R12)
-- [ ] In `tests/document-links.test.mjs`, add `ROLES.md` and `CONTRACTS.md` to `DOCUMENTS`. `CONTRACTS.md` is not
+- [x] In `tests/document-links.test.mjs`, add `ROLES.md` and `CONTRACTS.md` to `DOCUMENTS`. `CONTRACTS.md` is not
   judged today, and `ROLES.md` links to its entries. Its own links have no fault on this tree (R12)
-- [ ] There, test that every link of `ROLES.md` that is no `https:` address names a file that exists and a heading it
+- [x] There, test that every link of `ROLES.md` that is no `https:` address names a file that exists and a heading it
   holds: `linkFaults` with the targets of `ROLES.md` itself as the names, since with `DOCUMENTS` a mistyped file name
   is not judged (R12)
 
@@ -152,7 +152,7 @@ The other documents:
 
 ## Commit Points
 
-- [ ] The tests, before the document. The tests of `package.json` and of `ROLES.md` fail there, and every other passes
+- [x] The tests, before the document. The tests of `package.json` and of `ROLES.md` fail there, and every other passes
 - [ ] `ROLES.md` with its line in `package.json`. The suite passes from here on
 - [ ] `README.md`, `standards.project.md` and the pointers of R13
 - [ ] The words of R14

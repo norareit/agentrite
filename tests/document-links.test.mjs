@@ -8,7 +8,7 @@ import { firstTableRows } from './markdown.mjs';
 const root = join(import.meta.dirname, '..');
 
 // The documents whose links to one another are judged, R26 of unit 0094 and R16 of unit 0126, and
-// R12 of unit 0161.
+// R12 of unit 0161, and R12 of unit 0215.
 const DOCUMENTS = [
   'README.md',
   'COMMANDS.md',
@@ -19,6 +19,8 @@ const DOCUMENTS = [
   'HARNESSES.md',
   'CONTRIBUTING.md',
   'EXTENSIONS.md',
+  'CONTRACTS.md',
+  'ROLES.md',
 ];
 
 test('a heading is anchored as GitHub anchors it', () => {
@@ -97,6 +99,19 @@ test('every link between the documents, and to a section of one, resolves', () =
     ]),
   );
   const faults = linkFaults(documents, DOCUMENTS);
+  assert.deepEqual(faults, [], faults.join('\n'));
+});
+
+// R12 of unit 0215: the documents of the set judge a link only by a name of the set, so a mistyped file name in
+// ROLES.md would pass the test above. Here every file it names has to exist, with the heading it names.
+test('every link of ROLES.md names a file that exists and a heading it holds', () => {
+  const read = (name) => readFileSync(join(root, name), 'utf-8');
+  const targets = markdownLinks(read('ROLES.md'))
+    .map((link) => link.target.split('#')[0])
+    .filter((path) => path !== '' && !path.startsWith('https:'));
+  const names = ['ROLES.md', ...new Set(targets)];
+  const documents = Object.fromEntries(names.filter((name) => existsSync(join(root, name))).map((n) => [n, read(n)]));
+  const faults = linkFaults(documents, names).filter((fault) => fault.startsWith('ROLES.md:'));
   assert.deepEqual(faults, [], faults.join('\n'));
 });
 
