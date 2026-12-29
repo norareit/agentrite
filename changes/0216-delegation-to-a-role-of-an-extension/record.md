@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: draft
+status: approved
 timestamp: 2026-12-29T11:26:54Z
 ---
 
@@ -34,5 +34,6 @@ timestamp: 2026-12-29T11:26:54Z
 - 2026-12-29T12:05:34Z [Claude Code, anthropic/claude-fable-5-2] as the specifier, revised the spec on the delta spec
   review. `F5` accepted: the decision on where the grant is read now says, as R12 does, that a delegated command reads
   the whole of `extensions` and `roles` from the default branch, and every other setting from the working tree
+- 2026-12-29T12:05:48Z [human] approved the spec. The status is `approved`
 
 ## Amendments
