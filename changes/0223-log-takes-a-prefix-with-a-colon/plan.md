@@ -99,10 +99,10 @@ own opening. `C15` of `tests/contracts.test.mjs` passes unchanged.
   R4, `S4`). Commit the code
 - [x] Say in the row of the table at the top of `COMMANDS.md` that the commit is not always made (R5, `C5`), and
   commit it
-- [ ] Add a unit test of `commitSubject` on a raw commit whose subject ends in blanks and that has a body (R1, `C7`),
+- [x] Add a unit test of `commitSubject` on a raw commit whose subject ends in blanks and that has a body (R1, `C7`),
   and a command test in which another commit is made right after the hash of the entry's is read (R1, `C6`), see them
   fail, and commit them
-- [ ] Take the subject out of a raw commit with `commitSubject` in `scripts/agentrite-log.mjs`, and in
+- [x] Take the subject out of a raw commit with `commitSubject` in `scripts/agentrite-log.mjs`, and in
   `scripts/agentrite.mjs` read the commit by the hash already taken (R1, `C6`, `C7`). Commit the code
 
 ## Verification

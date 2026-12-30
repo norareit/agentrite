@@ -125,5 +125,12 @@ timestamp: 2026-12-30T00:34:12Z
 - 2026-12-30T11:20:37Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, accepted `C7`, `C6` and `P2` of
   the merged review at `a6407c6d`, as accepted by the definition of the orchestrator. Fixed `P2` in the files list of
   `plan.md`, and added the tasks of `C6` and `C7` to it
+- 2026-12-30T11:21:44Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, regression run of `C6` and `C7`:
+  at `beec4630`, without the fix, `tests/agentrite-log.test.mjs` failed as a whole for `C7`, since `commitSubject` did
+  not exist. Run from a temporary copy of the file without that function's test and import, the test of `C6` failed,
+  giving the subject `Unrelated commit`, and 70 tests passed. The fix is `f2b9432e`
+- 2026-12-30T11:21:44Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, fixed `C7` and `C6` in `f2b9432e`,
+  and `P2` in the commit of the plan. On `f2b9432e`, `npm test` reported 3699 tests passed, 41 skipped and none failed,
+  and `npm run check-changes` passed. The status stays `in-progress`
 
 ## Amendments
