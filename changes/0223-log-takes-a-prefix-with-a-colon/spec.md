@@ -38,9 +38,9 @@ feature-0001 Record the landing decision
 Reproduced by the steps above, with the installed 9.9.0 in a scratch repository that has the kit's `commit-msg` check as
 its hook. The code of `log` in the working tree is the same.
 
-`UNIT_PREFIX` in `scripts/agentrite-log.mjs` matches a prefix only when a space or the end of the subject follows it. On
-any other character `logMessage` takes the subject to have no prefix, and adds the unit's own before it. A test of
-`tests/agentrite-log.test.mjs` holds the colon to that, as R4 of 0144 asked.
+`UNIT_PREFIX`, the pattern `log` reads a subject with, matches a prefix only when a space or the end of the subject
+follows it. On any other character `logMessage` takes the subject to have no prefix, and adds the unit's own before it.
+A unit test holds the colon to that, as R4 of 0144 asked.
 
 What else was tried, in the same way:
 
@@ -82,9 +82,10 @@ space, a colon or the end of the subject. The unit's own prefix is that of its k
   given no longer does
 - R7: R1, R2 and R3 hold as well for a prefix in any letter case, and for one followed directly by one or more
   punctuation marks and then a space or the end of the subject. A mark is any character but a letter, a digit or a
-  space. The marks are removed with the unit's own prefix, and the commit has that prefix in lower case. On the feature
-  0001, `Feature-0001 Record`, `FEATURE-0001: Record`, `feature-0001- Record` and `feature-0001, Record` all give
-  `feature-0001 Record`, and `Feature-0002 Record` is refused (was BTR1)
+  space. All of the marks are removed with the unit's own prefix, a colon among them, so `feature-0001:: Record` gives
+  `feature-0001 Record` and `feature-0001::` is refused as empty. The commit has that prefix in lower case. On the
+  feature 0001, `Feature-0001 Record`, `FEATURE-0001: Record`, `feature-0001- Record` and `feature-0001, Record` all
+  give `feature-0001 Record`, and `Feature-0002 Record` is refused (was BTR1)
 
 ## Decisions
 

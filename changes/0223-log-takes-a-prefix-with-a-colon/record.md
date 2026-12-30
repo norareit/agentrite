@@ -22,5 +22,10 @@ timestamp: 2026-12-30T00:34:12Z
   at `57d33e17`. Findings F1, F2 and F3 are in
   `.reviews/0223-log-takes-a-prefix-with-a-colon/spec-review-2026-12-30T003807Z-openai-gpt-6.3-astra.md`. Could not
   verify the reported OpenCode run in `agentrite-epic` from this repository.
+- 2026-12-30T00:40:09Z [Claude Code, anthropic/claude-opus-5-6] as the specifier, revised the spec on the findings of
+  the spec review at `57d33e17`, which the human asked to have processed. Fixed F1: R7 now says that all the marks
+  before a space or the end are removed, a colon among them, so `feature-0001::` is refused. Fixed F3: the root cause
+  names no file paths. F2, on whether R2 stays in the unit, is left to the human, and R2 is unchanged. The status is
+  `draft`
 
 ## Amendments
