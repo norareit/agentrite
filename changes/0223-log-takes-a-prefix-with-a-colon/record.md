@@ -155,5 +155,8 @@ timestamp: 2026-12-30T00:34:12Z
   commit, the handling of stray blanks and the handling of a letter that only folds to one of a prefix are taken out,
   with their tests, which also ends what `S1`, `S2`, `S4`, `C6` and `C7` were about. The spec went from 1480 to 1660
   words. The status stays `in-progress`
+- 2026-12-30T11:44:03Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, on the spec as corrected in
+  `7ce42dd1`, removed from `plan.md` the tasks of `S1`, `S2`, `S4`, `C3`, `C6` and `C7` whose work the spec takes out,
+  and added the tasks of the removal
 
 ## Amendments
