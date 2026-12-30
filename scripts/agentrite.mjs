@@ -82,7 +82,7 @@ import {
   lastEntryRefusal,
 } from './agentrite-delegation.mjs';
 import { logEntries, runEntries } from './agentrite-log-forms.mjs';
-import { LOG_FORM, logEntry, logMessage, logRefusal, parseLogArgs } from './agentrite-log.mjs';
+import { LOG_FORM, commitSubject, logEntry, logMessage, logRefusal, parseLogArgs } from './agentrite-log.mjs';
 import { takeLock } from './agentrite-record-lock.mjs';
 import { sessionOf, sessionTraceFile, sessionTraceLine } from './agentrite-session-trace.mjs';
 import { statusReport, titleSequence, visibleText } from './agentrite-terminal.mjs';
@@ -1879,16 +1879,6 @@ function commitEntryAlone(root, { recordFile, indexPath, entry, message }, worki
 }
 
 /**
- * @param {string} root
- * @returns {string} the subject of the commit checked out as it is stored, which the cleanup of git and the hooks of
- *   the project may have made another than the one given. Read from the object, which no setting of `git log` changes
- */
-function headSubject(root) {
-  const commit = gitOutput(root, ['cat-file', 'commit', 'HEAD']);
-  return commit.slice(commit.indexOf('\n\n') + 2).split('\n', 1)[0];
-}
-
-/**
  * Appends the line to the regular file at `file`, and does nothing where something else is there. It is opened without
  * waiting, so that a named pipe there cannot hold the command and its lock, and to be written alone, so that a file
  * that may not be read gets its line.
@@ -1970,7 +1960,9 @@ function log(root, { unit, author, role, text, message }) {
     const indexPath = `${repositoryPrefix(root)}${recordFile}`;
     const hash = commitEntryAlone(root, { recordFile, indexPath, entry, message: commit.message }, working);
     appendToSessionTrace(traced);
-    console.log(`${recordFile}: logged on ${branch}, in ${hash} ${headSubject(root)}`);
+    // The subject as git stored it, which its cleanup and the hooks of the project may have made another.
+    const subject = commitSubject(gitOutput(root, ['cat-file', 'commit', hash]));
+    console.log(`${recordFile}: logged on ${branch}, in ${hash} ${subject}`);
     return 0;
   });
 }

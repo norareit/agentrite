@@ -124,6 +124,14 @@ export function logRefusal(directory, status) {
 }
 
 /**
+ * @param {string} commit a commit object as `git cat-file commit` prints it, which no setting of `git log` changes
+ * @returns {string} the first line of its message, with the blanks git left at its end
+ */
+export function commitSubject(commit) {
+  return commit.slice(commit.indexOf('\n\n') + 2).split('\n', 1)[0];
+}
+
+/**
  * The message of the commit of an entry, or why the subject is not taken. The unit's own prefix at the start of the
  * subject is removed once, with the marks after it, so that the message holds it once.
  *
