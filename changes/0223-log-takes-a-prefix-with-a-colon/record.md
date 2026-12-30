@@ -38,5 +38,7 @@ timestamp: 2026-12-30T00:34:12Z
   `71a08603`. The fix stays in the prefix pattern and `logMessage` of `log`, whose pattern was tried on the subjects of
   the spec before it went into the plan. A refusal names a prefix as the caller wrote it, without the marks after it,
   which the spec leaves open. The status stays `approved`
+- 2026-12-30T10:47:16Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, began the work. The status is
+  `in-progress`
 
 ## Amendments
