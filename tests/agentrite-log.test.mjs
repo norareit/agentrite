@@ -301,29 +301,22 @@ test('log commits the entry with --message, alone, and prints one line', (contex
   assert.equal(workingRecord(given), git(base, project, 'show', `HEAD:${RECORD_PATH}`));
 });
 
-test('log commits a subject that opens with the unit own prefix with the prefix once', (context) => {
-  const given = fixture(context);
-  const { base, project } = given;
-  const result = logIn(given, ...ENTRY_ARGS, '--message', 'feature-0010 Log the work');
+for (const [opening, subject] of [
+  ['the unit own prefix', 'feature-0010 Log the work'],
+  ['the unit own prefix and a colon', 'feature-0010: Log the work'],
+]) {
+  test(`log commits a subject that opens with ${opening} with the prefix once`, (context) => {
+    const given = fixture(context);
+    const { base, project } = given;
+    const result = logIn(given, ...ENTRY_ARGS, '--message', subject);
 
-  assert.equal(result.status, 0, result.stderr);
-  const hash = git(base, project, 'rev-parse', '--short', 'HEAD').trim();
-  const message = 'feature-0010 Log the work';
-  assert.equal(result.stdout, `${RECORD_PATH}: logged on feature-${FEATURE}, in ${hash} ${message}\n`);
-  assert.equal(git(base, project, 'log', '-1', '--format=%B').trim(), message);
-});
-
-test('log commits a subject that opens with the unit own prefix and a colon with the prefix once', (context) => {
-  const given = fixture(context);
-  const { base, project } = given;
-  const result = logIn(given, ...ENTRY_ARGS, '--message', 'feature-0010: Log the work');
-
-  assert.equal(result.status, 0, result.stderr);
-  const hash = git(base, project, 'rev-parse', '--short', 'HEAD').trim();
-  const message = 'feature-0010 Log the work';
-  assert.equal(result.stdout, `${RECORD_PATH}: logged on feature-${FEATURE}, in ${hash} ${message}\n`);
-  assert.equal(git(base, project, 'log', '-1', '--format=%B').trim(), message);
-});
+    assert.equal(result.status, 0, result.stderr);
+    const hash = git(base, project, 'rev-parse', '--short', 'HEAD').trim();
+    const message = 'feature-0010 Log the work';
+    assert.equal(result.stdout, `${RECORD_PATH}: logged on feature-${FEATURE}, in ${hash} ${message}\n`);
+    assert.equal(git(base, project, 'log', '-1', '--format=%B').trim(), message);
+  });
+}
 
 test('log refuses a subject with another unit prefix with exit 2, and writes and commits nothing', (context) => {
   const given = fixture(context);
