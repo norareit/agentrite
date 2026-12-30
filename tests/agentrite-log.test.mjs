@@ -221,6 +221,18 @@ test('logMessage refuses a second prefix with a mark or in another letter case',
   }
 });
 
+test('logMessage cuts the spaces and tabs at the end of what follows the unit own prefix, as git does', () => {
+  assert.deepEqual(logMessage('feature', '0140-x', 'feature-0140: Record \t '), { message: 'feature-0140 Record' });
+  assert.deepEqual(
+    logMessage('feature', '0140-x', 'feature-0140: \t'),
+    refusalOf('--message holds nothing after feature-0140.', 'feature-0140'),
+  );
+});
+
+test('logMessage takes a letter that only folds to one of a prefix as no letter of it', () => {
+  assert.deepEqual(logMessage('task', '0001-x', 'ta\u017Fk-0001 Record'), { message: 'task-0001 ta\u017Fk-0001 Record' });
+});
+
 test('logMessage takes a subject as given when it does not open with a prefix', () => {
   for (const subject of [
     'Record the merge of feature-0140',
@@ -304,6 +316,7 @@ test('log commits the entry with --message, alone, and prints one line', (contex
 for (const [opening, subject] of [
   ['the unit own prefix', 'feature-0010 Log the work'],
   ['the unit own prefix and a colon', 'feature-0010: Log the work'],
+  ['the unit own prefix and ends in a space and a tab', 'feature-0010: Log the work \t'],
 ]) {
   test(`log commits a subject that opens with ${opening} with the prefix once`, (context) => {
     const given = fixture(context);
