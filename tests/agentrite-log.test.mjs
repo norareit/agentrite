@@ -221,8 +221,8 @@ test('logMessage refuses a second prefix with a mark or in another letter case',
   }
 });
 
-test('logMessage cuts the spaces and tabs at the end of what follows the unit own prefix, as git does', () => {
-  assert.deepEqual(logMessage('feature', '0140-x', 'feature-0140: Record \t '), { message: 'feature-0140 Record' });
+test('logMessage leaves the blanks at the end to git, and refuses blanks alone after the own prefix', () => {
+  assert.deepEqual(logMessage('feature', '0140-x', 'feature-0140 Record \t '), { message: 'feature-0140 Record \t ' });
   assert.deepEqual(
     logMessage('feature', '0140-x', 'feature-0140: \t'),
     refusalOf('--message holds nothing after feature-0140.', 'feature-0140'),
@@ -332,6 +332,19 @@ for (const [opening, subject] of [
     assert.equal(git(base, project, 'log', '-1', '--format=format:%B'), `${message}\n`);
   });
 }
+
+test('log keeps the blanks a verbatim cleanup keeps, and its line of success gives them', (context) => {
+  const given = fixture(context);
+  const { base, project } = given;
+  git(base, project, 'config', 'commit.cleanup', 'verbatim');
+  const message = 'feature-0010 Log the work \t ';
+  const result = logIn(given, ...ENTRY_ARGS, '--message', message);
+
+  assert.equal(result.status, 0, result.stderr);
+  const hash = git(base, project, 'rev-parse', '--short', 'HEAD').trim();
+  assert.equal(result.stdout, `${RECORD_PATH}: logged on feature-${FEATURE}, in ${hash} ${message}\n`);
+  assert.equal(git(base, project, 'log', '-1', '--format=format:%B').replace(/\n$/, ''), message);
+});
 
 test('log refuses a subject with another unit prefix with exit 2, and writes and commits nothing', (context) => {
   const given = fixture(context);
