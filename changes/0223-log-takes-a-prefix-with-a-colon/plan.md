@@ -78,6 +78,13 @@ own opening. `C15` of `tests/contracts.test.mjs` passes unchanged.
       spellings
     - leave the row of `--message` in the table as it is, since it stays true
 - [x] Run `npx rumdl fmt` on `COMMANDS.md` and the unit's documents, and commit them (R5)
+- [ ] Give the two command tests of an own prefix one body over a table of their subjects (`C2`), and commit it
+- [ ] Add tests of a subject that ends in spaces and tabs after the own prefix, through `logMessage` and the command
+  (`S1`), and of `taſk-0001` with a long s on a task (`S2`), see them fail, and commit them
+- [ ] In `scripts/agentrite-log.mjs`, cut the spaces and tabs at the end of what is left after the own prefix, as git
+  does (`S1`), and match the letters of a prefix in their two ASCII cases alone (`S2`). Commit the code
+- [ ] In `COMMANDS.md`, say what a mark is in "agentrite log" (`S3`) and name the commit in its row of the table at
+  the top (`C1`), and commit it
 
 ## Verification
 
