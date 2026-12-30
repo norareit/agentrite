@@ -2,15 +2,20 @@
 
 ## Approach
 
-The fix stays inside `scripts/agentrite-log.mjs`: the pattern `UNIT_PREFIX` and `logMessage`, which reads both the
-subject and what is left after the own prefix with it. The entry point in `scripts/agentrite.mjs` already prints a
-refusal with the usage and returns 2 before anything is written, and does not change.
+The fix is in `scripts/agentrite-log.mjs`: the pattern `UNIT_PREFIX` and `logMessage`, which reads both the subject
+and what is left after the own prefix with it. The entry point in `scripts/agentrite.mjs` already prints a refusal with
+the usage and returns 2 before anything is written. It changes only in its line of success, which gives the subject as
+git committed it, read from the commit, since git's cleanup of a message is the project's to set.
 
 The pattern matches the prefix and what goes with it, and captures the prefix alone:
 
 ```js
-const UNIT_PREFIX = new RegExp(`^((?:${COMMIT_PREFIXES.join('|')})-[0-9]{4})(?:[^\\p{L}\\p{Nd} ]*(?= |$)|:)`, 'iu');
+const PREFIX_WORDS = COMMIT_PREFIXES.join('|').replace(/[a-z]/g, (letter) => `[${letter}${letter.toUpperCase()}]`);
+const UNIT_PREFIX = new RegExp(`^((?:${PREFIX_WORDS})-[0-9]{4})(?:[^\\p{L}\\p{Nd} ]*(?= |$)|:)`, 'u');
 ```
+
+The letters are spelled in their two ASCII cases, since the `i` flag with `u` also takes a letter that only folds to
+one of them.
 
 - The first alternative takes no mark, one or several, all of them before a space or the end of the subject (R7)
 - The second takes one colon with text directly after it, and nothing more, so `feature-0001:Record` leaves `Record`
@@ -22,9 +27,9 @@ const UNIT_PREFIX = new RegExp(`^((?:${COMMIT_PREFIXES.join('|')})-[0-9]{4})(?:[
 1. No match: the message is `<own> <subject>`
 2. The captured prefix in lower case is not `<own>`: refuse, naming the captured prefix as the caller wrote it, without
    its marks, and `<own>`
-3. Otherwise the rest is the subject after the whole match and the spaces after that. It is refused when it is empty or
-   when the pattern matches it, naming the second prefix as the caller wrote it, without its marks. If not, the message
-   is `<own> <rest>`, and `<own>` is in lower case
+3. Otherwise the rest is the subject after the whole match and the spaces after that. It is refused when it holds
+   nothing but spaces and tabs or when the pattern matches it, naming the second prefix as the caller wrote it, without
+   its marks. If not, the message is `<own> <rest>`, and `<own>` is in lower case
 
 ## Files
 
@@ -78,13 +83,21 @@ own opening. `C15` of `tests/contracts.test.mjs` passes unchanged.
       spellings
     - leave the row of `--message` in the table as it is, since it stays true
 - [x] Run `npx rumdl fmt` on `COMMANDS.md` and the unit's documents, and commit them (R5)
-- [x] Give the two command tests of an own prefix one body over a table of their subjects (`C2`), and commit it
+- [x] Give the two command tests of an own prefix one body over a table of their subjects (R6, `C2`), and commit it
 - [x] Add tests of a subject that ends in spaces and tabs after the own prefix, through `logMessage` and the command
-  (`S1`), and of `taſk-0001` with a long s on a task (`S2`), see them fail, and commit them
+  (R1, R3, `S1`), and of `taſk-0001` with a long s on a task (R4, R7, `S2`), see them fail, and commit them
 - [x] In `scripts/agentrite-log.mjs`, cut the spaces and tabs at the end of what is left after the own prefix, as git
-  does (`S1`), and match the letters of a prefix in their two ASCII cases alone (`S2`). Commit the code
-- [x] In `COMMANDS.md`, say what a mark is in "agentrite log" (`S3`) and name the commit in its row of the table at
-  the top (`C1`), and commit it
+  does (R1, R3, `S1`), and match the letters of a prefix in their two ASCII cases alone (R4, R7, `S2`). Commit the code
+- [x] In `COMMANDS.md`, say what a mark is in "agentrite log" (R5, `S3`) and name the commit in its row of the table at
+  the top (R5, `C1`), and commit it
+- [ ] Compare the stored message of the command tests of an own prefix untrimmed (R6, `C4`), wrap the line over the
+  limit (`C3`), and commit them
+- [ ] Add a command test of a subject that ends in blanks under `commit.cleanup=verbatim`, and change the unit test of
+  blanks to expect them kept in the message and blanks alone refused, see them fail, and commit them (R3, R4, `S4`)
+- [ ] Leave the blanks in the message of `logMessage`, and give in the line of success the subject of the commit (R1,
+  R4, `S4`). Commit the code
+- [ ] Say in the row of the table at the top of `COMMANDS.md` that the commit is not always made (R5, `C5`), and
+  commit it
 
 ## Verification
 
