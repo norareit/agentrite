@@ -158,11 +158,75 @@ test('logMessage refuses a prefix that is left after the unit own prefix is remo
   }
 });
 
+test('logMessage removes the unit own prefix with a colon or other marks, in any letter case', () => {
+  for (const opening of [
+    'feature-0140: ',
+    'feature-0140:',
+    'feature-0140:   ',
+    'Feature-0140 ',
+    'FEATURE-0140: ',
+    'feature-0140- ',
+    'feature-0140, ',
+    'feature-0140:: ',
+  ]) {
+    assert.deepEqual(
+      logMessage('feature', '0140-x', `${opening}Record the decision`),
+      { message: 'feature-0140 Record the decision' },
+      opening,
+    );
+  }
+});
+
+test('logMessage removes the colon alone when text follows it directly', () => {
+  assert.deepEqual(logMessage('feature', '0140-x', 'feature-0140::Record'), { message: 'feature-0140 :Record' });
+});
+
+test('logMessage refuses another prefix with a mark or in another letter case, naming it without the marks', () => {
+  for (const [subject, named] of [
+    ['feature-0139: Record', 'feature-0139'],
+    ['feature-0139:Record', 'feature-0139'],
+    ['Feature-0139 Record', 'Feature-0139'],
+    ['feature-0139, Record', 'feature-0139'],
+    ['bugfix-0140: Record', 'bugfix-0140'],
+  ]) {
+    assert.deepEqual(logMessage('feature', '0140-x', subject), otherPrefix(named, 'feature-0140'), subject);
+  }
+  assert.deepEqual(logMessage('bug', '0140-x', 'feature-0140: Record'), otherPrefix('feature-0140', 'bugfix-0140'));
+});
+
+test('logMessage refuses a subject that holds nothing after the unit own prefix and its marks', () => {
+  for (const subject of ['feature-0140:', 'feature-0140:   ', 'feature-0140::', 'feature-0140-', 'Feature-0140']) {
+    assert.deepEqual(
+      logMessage('feature', '0140-x', subject),
+      refusalOf('--message holds nothing after feature-0140.', 'feature-0140'),
+      subject,
+    );
+  }
+});
+
+test('logMessage refuses a second prefix with a mark or in another letter case', () => {
+  for (const [subject, second] of [
+    ['feature-0140 feature-0140: Record', 'feature-0140'],
+    ['feature-0140: feature-0140 Record', 'feature-0140'],
+    ['feature-0140:feature-0140:Record', 'feature-0140'],
+    ['feature-0140: task-0139', 'task-0139'],
+    ['feature-0140 Feature-0140 Record', 'Feature-0140'],
+    ['feature-0140: task-0139, Record', 'task-0139'],
+  ]) {
+    assert.deepEqual(
+      logMessage('feature', '0140-x', subject),
+      refusalOf(`--message opens with feature-0140 and then ${second}.`, 'feature-0140'),
+      subject,
+    );
+  }
+});
+
 test('logMessage takes a subject as given when it does not open with a prefix', () => {
   for (const subject of [
     'Record the merge of feature-0140',
-    'feature-0140: Record',
-    'Feature-0140 Record',
+    'feature-0140-greet-by-name is merged',
+    "feature-0140's spec is corrected",
+    '[feature-0140] Record',
     'Record the decision',
   ]) {
     assert.deepEqual(logMessage('feature', '0140-x', subject), { message: `feature-0140 ${subject}` });
@@ -241,6 +305,18 @@ test('log commits a subject that opens with the unit own prefix with the prefix 
   const given = fixture(context);
   const { base, project } = given;
   const result = logIn(given, ...ENTRY_ARGS, '--message', 'feature-0010 Log the work');
+
+  assert.equal(result.status, 0, result.stderr);
+  const hash = git(base, project, 'rev-parse', '--short', 'HEAD').trim();
+  const message = 'feature-0010 Log the work';
+  assert.equal(result.stdout, `${RECORD_PATH}: logged on feature-${FEATURE}, in ${hash} ${message}\n`);
+  assert.equal(git(base, project, 'log', '-1', '--format=%B').trim(), message);
+});
+
+test('log commits a subject that opens with the unit own prefix and a colon with the prefix once', (context) => {
+  const given = fixture(context);
+  const { base, project } = given;
+  const result = logIn(given, ...ENTRY_ARGS, '--message', 'feature-0010: Log the work');
 
   assert.equal(result.status, 0, result.stderr);
   const hash = git(base, project, 'rev-parse', '--short', 'HEAD').trim();
