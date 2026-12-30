@@ -479,17 +479,20 @@ the text as it is given, and changes neither the status nor any other
 field of the front matter, which stay edits by hand, and writes no entry of `## Amendments`.
 
 With `--message`, the command commits `record.md` alone, on the branch checked out, with the prefix of the unit's
-commits, as `feature-0127`, a space and the subject as its message. A subject that opens with the unit's own prefix and
-a space is committed with the prefix once: the command removes the prefix and the spaces after it, and the line of
-success shows the message committed. One that then holds nothing, or opens with a prefix again, is refused, as said
-below. The command adds the entry to each of the three versions of `record.md`, and to nothing else of them: the commit
-holds `record.md` as the commit checked out holds it, with the entry, the index holds it as the index held it, with the
-entry, and the working tree holds it as the working tree held it, with the entry. A change of `record.md` staged before
-the command stays staged, and one only in the working tree stays there, and neither is in the commit. Whatever else the
-working tree or the index holds is left as it was. The commit is made as any `git commit` of the developer is, with
-their identity and the repository's hooks, the `commit-msg` hook of the kit among them. When the commit fails, as when a
-hook refuses it, `record.md` and the index are as they were before the command, what git printed goes to standard error,
-and the command exits 1.
+commits, as `feature-0127`, a space and the subject as its message. A subject that opens with the unit's own prefix, in
+any letter case, followed by a space, by a colon, or by one or more punctuation marks before a space or the end of the
+subject, is committed with the prefix once, in lower case: the command removes the prefix, those marks and the spaces
+after them, and the line of success shows the message committed. So `feature-0127: Record`, `feature-0127:Record` and
+`Feature-0127, Record` all give `feature-0127 Record`. A prefix that a mark other than a colon joins to text, as in
+`feature-0127-x`, is part of a longer word, and the subject is taken as given. One that then holds nothing, or opens
+with a prefix again, is refused, as said below. The command adds the entry to each of the three versions of `record.md`,
+and to nothing else of them: the commit holds `record.md` as the commit checked out holds it, with the entry, the index
+holds it as the index held it, with the entry, and the working tree holds it as the working tree held it, with the
+entry. A change of `record.md` staged before the command stays staged, and one only in the working tree stays there, and
+neither is in the commit. Whatever else the working tree or the index holds is left as it was. The commit is made as any
+`git commit` of the developer is, with their identity and the repository's hooks, the `commit-msg` hook of the kit among
+them. When the commit fails, as when a hook refuses it, `record.md` and the index are as they were before the command,
+what git printed goes to standard error, and the command exits 1.
 
 With `--no-commit`, the command adds the entry to the working tree's `record.md` alone and commits nothing, so that the
 caller commits it with other changes.
@@ -531,8 +534,9 @@ an `--author` that holds `]`, it prints what is wrong, then its usage, and exits
 
 It does the same, writing and committing nothing, for a `--message` subject that opens with the prefix of another unit,
 or with the unit's digits under another kind, and for one that holds nothing after the unit's own prefix or opens with a
-prefix again after it. Such a subject is refused once the unit's `record.md` is read, so a refusal of that reading, or
-of a frozen unit, comes first and exits 1.
+prefix again after it. These refusals hold for a prefix in the same spellings as the removal of the unit's own, as
+said above. Such a subject is refused once the unit's `record.md` is read, so a refusal of that reading, or of a frozen
+unit, comes first and exits 1.
 
 | Argument or option    | What it is                                                                                                                                                                                      |
 |-----------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
