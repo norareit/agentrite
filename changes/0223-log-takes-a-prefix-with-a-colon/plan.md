@@ -33,9 +33,10 @@ one of them.
 
 ## Files
 
-- `tests/agentrite-log.test.mjs`: the regression test through the command and the unit tests of `logMessage`
-- `scripts/agentrite-log.mjs`: `UNIT_PREFIX`, `logMessage` and their comments
-- `COMMANDS.md`: the section "agentrite log"
+- `tests/agentrite-log.test.mjs`: the tests through the command and the unit tests of `logMessage` and `commitSubject`
+- `scripts/agentrite-log.mjs`: `UNIT_PREFIX`, `logMessage`, their comments and `commitSubject`
+- `scripts/agentrite.mjs`: the line of success of `log`, which reads the subject of the commit
+- `COMMANDS.md`: the section "agentrite log" and the row of `log` in the table of commands at the top
 
 `CONTRACTS.md` does not change: the form of C15 is that of the commit, which stays, and its line numbers may lag by its
 own opening. `C15` of `tests/contracts.test.mjs` passes unchanged.
@@ -98,6 +99,11 @@ own opening. `C15` of `tests/contracts.test.mjs` passes unchanged.
   R4, `S4`). Commit the code
 - [x] Say in the row of the table at the top of `COMMANDS.md` that the commit is not always made (R5, `C5`), and
   commit it
+- [ ] Add a unit test of `commitSubject` on a raw commit whose subject ends in blanks and that has a body (R1, `C7`),
+  and a command test in which another commit is made right after the hash of the entry's is read (R1, `C6`), see them
+  fail, and commit them
+- [ ] Take the subject out of a raw commit with `commitSubject` in `scripts/agentrite-log.mjs`, and in
+  `scripts/agentrite.mjs` read the commit by the hash already taken (R1, `C6`, `C7`). Commit the code
 
 ## Verification
 
