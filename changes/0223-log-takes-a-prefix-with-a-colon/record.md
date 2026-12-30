@@ -68,5 +68,13 @@ timestamp: 2026-12-30T00:34:12Z
 - 2026-12-30T10:59:45Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, accepted `S1`, `S2`, `S3`, `C1`
   and `C2` of the merged review at `c72c17d1`, as accepted by the definition of the orchestrator, and added the tasks of
   their fixes to `plan.md`
+- 2026-12-30T11:00:50Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, regression run of `S1` and `S2`:
+  at `dd8db9f3`, without the fix, `tests/agentrite-log.test.mjs` failed in 3 tests, two of `S1` and one of `S2`, and
+  passed in 66
+- 2026-12-30T11:00:50Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, regression run of `C2`: none, it
+  changes how two tests are written and no behavior. On `0786c1f5` the file's 66 tests passed
+- 2026-12-30T11:00:50Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, fixed `S1` and `S2` in `67acd56f`,
+  `C2` in `0786c1f5`, and `S3` and `C1` in `f6e74969`. On `f6e74969`, `npm test` reported 3696 tests passed, 41 skipped
+  and none failed, and `npm run check-changes` passed. The status stays `in-progress`
 
 ## Amendments
