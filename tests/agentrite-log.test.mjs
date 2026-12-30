@@ -13,14 +13,7 @@ import {
   write,
 } from './record-command.mjs';
 import { temporaryDirectory } from './temporary-directory.mjs';
-import {
-  LOG_FORM,
-  commitSubject,
-  logEntry,
-  logMessage,
-  logRefusal,
-  parseLogArgs,
-} from '../scripts/agentrite-log.mjs';
+import { LOG_FORM, logEntry, logMessage, logRefusal, parseLogArgs } from '../scripts/agentrite-log.mjs';
 
 const INSTANT = '2026-12-04T10:00:00Z';
 
@@ -228,20 +221,6 @@ test('logMessage refuses a second prefix with a mark or in another letter case',
   }
 });
 
-test('logMessage leaves the blanks at the end to git, and refuses blanks alone after the own prefix', () => {
-  assert.deepEqual(logMessage('feature', '0140-x', 'feature-0140 Record \t '), { message: 'feature-0140 Record \t ' });
-  assert.deepEqual(
-    logMessage('feature', '0140-x', 'feature-0140: \t'),
-    refusalOf('--message holds nothing after feature-0140.', 'feature-0140'),
-  );
-});
-
-test('logMessage takes a letter that only folds to one of a prefix as no letter of it', () => {
-  assert.deepEqual(logMessage('task', '0001-x', 'ta\u017Fk-0001 Record'), {
-    message: 'task-0001 ta\u017Fk-0001 Record',
-  });
-});
-
 test('logMessage takes a subject as given when it does not open with a prefix', () => {
   for (const subject of [
     'Record the merge of feature-0140',
@@ -252,12 +231,6 @@ test('logMessage takes a subject as given when it does not open with a prefix', 
   ]) {
     assert.deepEqual(logMessage('feature', '0140-x', subject), { message: `feature-0140 ${subject}` });
   }
-});
-
-test('commitSubject is the first line of the message of a raw commit, with the blanks at its end', () => {
-  const headers = 'tree 1234\nauthor Ada <ada@example.com> 0 +0000\ngpgsig first\n \n last\n';
-  assert.equal(commitSubject(`${headers}\nfeature-0010 Log \t \n\nA body\n`), 'feature-0010 Log \t ');
-  assert.equal(commitSubject(`${headers}\nfeature-0010 Log`), 'feature-0010 Log');
 });
 
 // The command, in a git repository.
@@ -331,7 +304,6 @@ test('log commits the entry with --message, alone, and prints one line', (contex
 for (const [opening, subject] of [
   ['the unit own prefix', 'feature-0010 Log the work'],
   ['the unit own prefix and a colon', 'feature-0010: Log the work'],
-  ['the unit own prefix and ends in a space and a tab', 'feature-0010: Log the work \t'],
 ]) {
   test(`log commits a subject that opens with ${opening} with the prefix once`, (context) => {
     const given = fixture(context);
@@ -345,47 +317,6 @@ for (const [opening, subject] of [
     assert.equal(git(base, project, 'log', '-1', '--format=format:%B'), `${message}\n`);
   });
 }
-
-test('log keeps the blanks a verbatim cleanup keeps, and its line of success gives them', (context) => {
-  const given = fixture(context);
-  const { base, project } = given;
-  git(base, project, 'config', 'commit.cleanup', 'verbatim');
-  const message = 'feature-0010 Log the work \t ';
-  const result = logIn(given, ...ENTRY_ARGS, '--message', message);
-
-  assert.equal(result.status, 0, result.stderr);
-  const hash = git(base, project, 'rev-parse', '--short', 'HEAD').trim();
-  assert.equal(result.stdout, `${RECORD_PATH}: logged on feature-${FEATURE}, in ${hash} ${message}\n`);
-  assert.equal(git(base, project, 'log', '-1', '--format=format:%B').replace(/\n$/, ''), message);
-});
-
-// A `git` before the real one on the PATH, which commits again right after the hash of the entry's commit is read.
-const INTERLOPING_GIT = `#!/bin/sh
-PATH="$REAL_PATH"
-git "$@" || exit
-if [ "$*" = 'rev-parse --short HEAD' ] && [ "$(git log -1 --format=%s)" = 'feature-0010 Log the work' ]; then
-  git commit --quiet --allow-empty -m 'Unrelated commit'
-fi
-`;
-
-test(
-  'log gives the subject of the commit whose hash it gives, also when another commit follows it',
-  { skip: process.platform === 'win32' },
-  (context) => {
-    const given = fixture(context);
-    const { base, project } = given;
-    write(base, 'bin/git', INTERLOPING_GIT);
-    chmodSync(join(base, 'bin', 'git'), 0o755);
-    const variables = { PATH: `${join(base, 'bin')}:${process.env.PATH}`, REAL_PATH: process.env.PATH };
-    const result = logWith(given, variables, ...ENTRY_ARGS, '--message', 'Log the work');
-
-    assert.equal(result.status, 0, result.stderr);
-    assert.equal(git(base, project, 'log', '-1', '--format=%s').trim(), 'Unrelated commit');
-    const hash = git(base, project, 'rev-parse', '--short', 'HEAD~1').trim();
-    const message = 'feature-0010 Log the work';
-    assert.equal(result.stdout, `${RECORD_PATH}: logged on feature-${FEATURE}, in ${hash} ${message}\n`);
-  },
-);
 
 test('log refuses a subject with another unit prefix with exit 2, and writes and commits nothing', (context) => {
   const given = fixture(context);

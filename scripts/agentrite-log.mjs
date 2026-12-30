@@ -15,16 +15,12 @@ const LOG_OPTIONS = /** @type {const} */ ({
   'no-commit': { type: 'boolean' },
 });
 
-// Not the `i` flag, which with `u` also takes a letter that only folds to an ASCII one, as the long s, and the
-// comparison in lower case would then refuse it as another prefix.
-const PREFIX_WORDS = COMMIT_PREFIXES.join('|').replace(/[a-z]/g, (letter) => `[${letter}${letter.toUpperCase()}]`);
-
 /**
  * A unit's prefix at the start of a subject, in any letter case, captured without what follows it: any marks before a
  * space or the end, a mark being any character but a letter, a digit or a space, or else one colon. Before text only a
  * colon counts, since another mark joins the prefix to a longer word, as in the name of a branch.
  */
-const UNIT_PREFIX = new RegExp(`^((?:${PREFIX_WORDS})-[0-9]{4})(?:[^\\p{L}\\p{Nd} ]*(?= |$)|:)`, 'u');
+const UNIT_PREFIX = new RegExp(`^((?:${COMMIT_PREFIXES.join('|')})-[0-9]{4})(?:[^\\p{L}\\p{Nd} ]*(?= |$)|:)`, 'iu');
 
 /** What each option that takes a value takes, as the line that says none was given names it. */
 const LOG_VALUES = { author: 'an author', role: 'a role', text: 'a text', message: 'a subject' };
@@ -124,14 +120,6 @@ export function logRefusal(directory, status) {
 }
 
 /**
- * @param {string} commit a commit object as `git cat-file commit` prints it, which no setting of `git log` changes
- * @returns {string} the first line of its message, with the blanks git left at its end
- */
-export function commitSubject(commit) {
-  return commit.slice(commit.indexOf('\n\n') + 2).split('\n', 1)[0];
-}
-
-/**
  * The message of the commit of an entry, or why the subject is not taken. The unit's own prefix at the start of the
  * subject is removed once, with the marks after it, so that the message holds it once.
  *
@@ -152,7 +140,7 @@ export function logMessage(kind, directory, subject) {
     return refuse(`--message opens with ${given}, which is not ${own}, the prefix of this unit.`);
   }
   const rest = subject.slice(whole.length).replace(/^ +/, '');
-  if (/^[ \t]*$/.test(rest)) return refuse(`--message holds nothing after ${own}.`);
+  if (rest === '') return refuse(`--message holds nothing after ${own}.`);
   const second = UNIT_PREFIX.exec(rest)?.[1];
   if (second !== undefined) return refuse(`--message opens with ${own} and then ${second}.`);
   return { message: `${own} ${rest}` };

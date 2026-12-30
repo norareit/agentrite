@@ -82,7 +82,7 @@ import {
   lastEntryRefusal,
 } from './agentrite-delegation.mjs';
 import { logEntries, runEntries } from './agentrite-log-forms.mjs';
-import { LOG_FORM, commitSubject, logEntry, logMessage, logRefusal, parseLogArgs } from './agentrite-log.mjs';
+import { LOG_FORM, logEntry, logMessage, logRefusal, parseLogArgs } from './agentrite-log.mjs';
 import { takeLock } from './agentrite-record-lock.mjs';
 import { sessionOf, sessionTraceFile, sessionTraceLine } from './agentrite-session-trace.mjs';
 import { statusReport, titleSequence, visibleText } from './agentrite-terminal.mjs';
@@ -1960,9 +1960,7 @@ function log(root, { unit, author, role, text, message }) {
     const indexPath = `${repositoryPrefix(root)}${recordFile}`;
     const hash = commitEntryAlone(root, { recordFile, indexPath, entry, message: commit.message }, working);
     appendToSessionTrace(traced);
-    // The subject as git stored it, which its cleanup and the hooks of the project may have made another.
-    const subject = commitSubject(gitOutput(root, ['cat-file', 'commit', hash]));
-    console.log(`${recordFile}: logged on ${branch}, in ${hash} ${subject}`);
+    console.log(`${recordFile}: logged on ${branch}, in ${hash} ${commit.message}`);
     return 0;
   });
 }
