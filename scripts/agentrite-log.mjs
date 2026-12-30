@@ -143,12 +143,8 @@ export function logMessage(kind, directory, subject) {
   if (given.toLowerCase() !== own) {
     return refuse(`--message opens with ${given}, which is not ${own}, the prefix of this unit.`);
   }
-  // Git strips the blanks at the end of a subject, and the line of success gives the message as it is committed.
-  const rest = subject
-    .slice(whole.length)
-    .replace(/^ +/, '')
-    .replace(/[ \t]+$/, '');
-  if (rest === '') return refuse(`--message holds nothing after ${own}.`);
+  const rest = subject.slice(whole.length).replace(/^ +/, '');
+  if (/^[ \t]*$/.test(rest)) return refuse(`--message holds nothing after ${own}.`);
   const second = UNIT_PREFIX.exec(rest)?.[1];
   if (second !== undefined) return refuse(`--message opens with ${own} and then ${second}.`);
   return { message: `${own} ${rest}` };
