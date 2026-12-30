@@ -230,7 +230,9 @@ test('logMessage cuts the spaces and tabs at the end of what follows the unit ow
 });
 
 test('logMessage takes a letter that only folds to one of a prefix as no letter of it', () => {
-  assert.deepEqual(logMessage('task', '0001-x', 'ta\u017Fk-0001 Record'), { message: 'task-0001 ta\u017Fk-0001 Record' });
+  assert.deepEqual(logMessage('task', '0001-x', 'ta\u017Fk-0001 Record'), {
+    message: 'task-0001 ta\u017Fk-0001 Record',
+  });
 });
 
 test('logMessage takes a subject as given when it does not open with a prefix', () => {
@@ -327,7 +329,7 @@ for (const [opening, subject] of [
     const hash = git(base, project, 'rev-parse', '--short', 'HEAD').trim();
     const message = 'feature-0010 Log the work';
     assert.equal(result.stdout, `${RECORD_PATH}: logged on feature-${FEATURE}, in ${hash} ${message}\n`);
-    assert.equal(git(base, project, 'log', '-1', '--format=%B').trim(), message);
+    assert.equal(git(base, project, 'log', '-1', '--format=format:%B'), `${message}\n`);
   });
 }
 
