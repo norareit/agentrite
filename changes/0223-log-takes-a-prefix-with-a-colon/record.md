@@ -1,6 +1,6 @@
 ---
 kind: bug
-status: draft
+status: approved
 timestamp: 2026-12-30T00:34:12Z
 ---
 
@@ -33,5 +33,6 @@ timestamp: 2026-12-30T00:34:12Z
 - 2026-12-30T00:41:45Z [OpenCode, openai/gpt-6.3-astra] as the spec-reviewer, reviewed `spec.md` and `record.md` at
   `e5f12f80` as a delta from `57d33e17`. No findings. The review is in
   `.reviews/0223-log-takes-a-prefix-with-a-colon/spec-review-2026-12-30T004131Z-openai-gpt-6.3-astra.md`.
+- 2026-12-30T00:41:59Z [human] approved the spec. The status is `approved`
 
 ## Amendments
