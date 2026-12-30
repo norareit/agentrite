@@ -15,8 +15,12 @@ const LOG_OPTIONS = /** @type {const} */ ({
   'no-commit': { type: 'boolean' },
 });
 
-/** A unit's prefix at the start of a subject: followed by a space or the end, and in lower case only. */
-const UNIT_PREFIX = new RegExp(`^(?:${COMMIT_PREFIXES.join('|')})-[0-9]{4}(?= |$)`);
+/**
+ * A unit's prefix at the start of a subject, in any letter case, captured without what follows it: any marks before a
+ * space or the end, a mark being any character but a letter, a digit or a space, or else one colon. Before text only a
+ * colon counts, since another mark joins the prefix to a longer word, as in the name of a branch.
+ */
+const UNIT_PREFIX = new RegExp(`^((?:${COMMIT_PREFIXES.join('|')})-[0-9]{4})(?:[^\\p{L}\\p{Nd} ]*(?= |$)|:)`, 'iu');
 
 /** What each option that takes a value takes, as the line that says none was given names it. */
 const LOG_VALUES = { author: 'an author', role: 'a role', text: 'a text', message: 'a subject' };
@@ -117,7 +121,7 @@ export function logRefusal(directory, status) {
 
 /**
  * The message of the commit of an entry, or why the subject is not taken. The unit's own prefix at the start of the
- * subject is removed once, so that the message holds it once.
+ * subject is removed once, with the marks after it, so that the message holds it once.
  *
  * @param {string} kind
  * @param {string} directory the name of the unit's directory in `changes/`
@@ -126,15 +130,18 @@ export function logRefusal(directory, status) {
  */
 export function logMessage(kind, directory, subject) {
   const own = `${commitPrefix(kind)}-${directory.slice(0, 4)}`;
-  const given = UNIT_PREFIX.exec(subject)?.[0];
-  if (given === undefined) return { message: `${own} ${subject}` };
+  const opening = UNIT_PREFIX.exec(subject);
+  if (opening === null) return { message: `${own} ${subject}` };
+  const [whole, given] = opening;
   const refuse = (/** @type {string} */ wrong) => ({
     refusal: `${wrong} The command adds ${own} itself, so give the subject without a prefix`,
   });
-  if (given !== own) return refuse(`--message opens with ${given}, which is not ${own}, the prefix of this unit.`);
-  const rest = subject.slice(own.length).replace(/^ +/, '');
+  if (given.toLowerCase() !== own) {
+    return refuse(`--message opens with ${given}, which is not ${own}, the prefix of this unit.`);
+  }
+  const rest = subject.slice(whole.length).replace(/^ +/, '');
   if (rest === '') return refuse(`--message holds nothing after ${own}.`);
-  const second = UNIT_PREFIX.exec(rest)?.[0];
+  const second = UNIT_PREFIX.exec(rest)?.[1];
   if (second !== undefined) return refuse(`--message opens with ${own} and then ${second}.`);
   return { message: `${own} ${rest}` };
 }
