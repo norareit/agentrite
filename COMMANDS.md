@@ -482,7 +482,7 @@ With `--message`, the command commits `record.md` alone, on the branch checked o
 commits, as `feature-0127`, a space and the subject as its message. A subject that opens with the unit's own prefix, in
 any letter case, followed by a space, by a colon, or by one or more marks before a space or the end of the subject, is
 committed with the prefix once, in lower case: the command removes the prefix, those marks and the spaces after them,
-and the line of success shows the message committed. So `feature-0127: Record`, `feature-0127:Record` and
+and the line of success shows the message handed to git. So `feature-0127: Record`, `feature-0127:Record` and
 `Feature-0127, Record` all give `feature-0127 Record`. A mark is any character but a letter, a digit or a space, so
 punctuation and symbols, an emoji among them, are marks. A prefix that a mark other than a colon joins to text, as in
 `feature-0127-x`, is part of a longer word, and the subject is taken as given. One that then holds nothing, or opens
