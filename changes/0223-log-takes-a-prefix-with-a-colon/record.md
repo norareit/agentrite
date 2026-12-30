@@ -158,5 +158,12 @@ timestamp: 2026-12-30T00:34:12Z
 - 2026-12-30T11:44:03Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, on the spec as corrected in
   `7ce42dd1`, removed from `plan.md` the tasks of `S1`, `S2`, `S4`, `C3`, `C6` and `C7` whose work the spec takes out,
   and added the tasks of the removal
+- 2026-12-30T11:44:58Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, regression run of `S5`: none, the
+  human settled it by a correction of the spec, and the code it was about, the reading of the subject from the commit,
+  is removed with its tests
+- 2026-12-30T11:44:59Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, removed in `2cb19153` what the
+  corrected spec takes out, with `scripts/agentrite.mjs` as on `origin/master`, and brought `COMMANDS.md` in line in
+  `89f93038`. On `89f93038`, `npm test` reported 3693 tests passed, 41 skipped and none failed, and
+  `npm run check-changes` passed. The status stays `in-progress`
 
 ## Amendments

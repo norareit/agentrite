@@ -84,10 +84,10 @@ own opening. `C15` of `tests/contracts.test.mjs` passes unchanged.
 - [x] Compare the stored message of the command tests of an own prefix untrimmed (R6, `C4`), and commit them
 - [x] Say in the row of the table at the top of `COMMANDS.md` that the commit is not always made (R5, `C5`), and
   commit it
-- [ ] Remove what the corrected spec takes out, with its tests: `commitSubject` and its call, so that
+- [x] Remove what the corrected spec takes out, with its tests: `commitSubject` and its call, so that
   `scripts/agentrite.mjs` is as on `master`, the check for blanks alone, and the letters spelled in two cases in favor
   of the `i` flag (R1, R4, R7)
-- [ ] In `COMMANDS.md`, say that the line of success shows the message handed to git (R1, R5)
+- [x] In `COMMANDS.md`, say that the line of success shows the message handed to git (R1, R5)
 
 ## Verification
 
