@@ -1,6 +1,6 @@
 ---
 kind: bug
-status: in-progress
+status: implemented
 timestamp: 2026-12-30T00:34:12Z
 ---
 
@@ -178,5 +178,6 @@ timestamp: 2026-12-30T00:34:12Z
   `.reviews/0223-log-takes-a-prefix-with-a-colon/merged-2026-12-30T115304Z-anthropic-claude-sonnet-5-6.md`, of the
   source reviews `review-2026-12-30T114642Z-openai-gpt-6.2-sol.md` and
   `review-2026-12-30T114710Z-openai-gpt-6.3-astra.md`. No source review was left out
+- 2026-12-30T12:25:01Z [human] set the unit to implemented, on the review at `a9c12b34`. The status is `implemented`
 
 ## Amendments
