@@ -96,5 +96,13 @@ timestamp: 2026-12-30T00:34:12Z
   and `C5` of the merged review at `d4e047b7`, as accepted by the definition of the orchestrator. Updated the approach
   of `plan.md` and added the tasks of the fixes, among them a change of the entry point for `S4`, which the plan had
   left as it was
+- 2026-12-30T11:08:03Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, regression run of `S4`: at
+  `2bc3772d`, without the fix, `tests/agentrite-log.test.mjs` failed in 2 tests, the one through the command under
+  `commit.cleanup=verbatim` and the unit test of the blanks, and passed in 68. The fix is `0bfa7229`
+- 2026-12-30T11:08:03Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, regression run of `C3` and `C4`:
+  none, they change how tests are written and not what the code does. On `f8135fde` the file's 69 tests passed
+- 2026-12-30T11:08:03Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, fixed `S4` in `0bfa7229`, `C3` and
+  `C4` in `f8135fde`, `C5` in `758fdc8e` and `P1` in the commit of the plan. On `758fdc8e`, `npm test` reported 3697
+  tests passed, 41 skipped and none failed, and `npm run check-changes` passed. The status stays `in-progress`
 
 ## Amendments

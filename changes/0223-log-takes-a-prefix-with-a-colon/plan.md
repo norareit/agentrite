@@ -90,13 +90,13 @@ own opening. `C15` of `tests/contracts.test.mjs` passes unchanged.
   does (R1, R3, `S1`), and match the letters of a prefix in their two ASCII cases alone (R4, R7, `S2`). Commit the code
 - [x] In `COMMANDS.md`, say what a mark is in "agentrite log" (R5, `S3`) and name the commit in its row of the table at
   the top (R5, `C1`), and commit it
-- [ ] Compare the stored message of the command tests of an own prefix untrimmed (R6, `C4`), wrap the line over the
+- [x] Compare the stored message of the command tests of an own prefix untrimmed (R6, `C4`), wrap the line over the
   limit (`C3`), and commit them
-- [ ] Add a command test of a subject that ends in blanks under `commit.cleanup=verbatim`, and change the unit test of
+- [x] Add a command test of a subject that ends in blanks under `commit.cleanup=verbatim`, and change the unit test of
   blanks to expect them kept in the message and blanks alone refused, see them fail, and commit them (R3, R4, `S4`)
-- [ ] Leave the blanks in the message of `logMessage`, and give in the line of success the subject of the commit (R1,
+- [x] Leave the blanks in the message of `logMessage`, and give in the line of success the subject of the commit (R1,
   R4, `S4`). Commit the code
-- [ ] Say in the row of the table at the top of `COMMANDS.md` that the commit is not always made (R5, `C5`), and
+- [x] Say in the row of the table at the top of `COMMANDS.md` that the commit is not always made (R5, `C5`), and
   commit it
 
 ## Verification
