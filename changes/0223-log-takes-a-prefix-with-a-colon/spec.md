@@ -1,4 +1,4 @@
-# `agentrite log` takes the unit's own prefix with a colon
+# `agentrite log` takes the unit's own prefix in the spellings a caller gives it
 
 ## Context
 
@@ -56,8 +56,8 @@ What else was tried, in the same way:
 
 ## Fix description
 
-A colon after a prefix counts as a space does, in every rule `log` has on a subject that opens with a prefix. The colon
-is removed with the unit's own prefix.
+A colon after a prefix counts as a space does, in every rule `log` has on a subject that opens with a prefix, and so do
+other punctuation marks and another letter case. The marks are removed with the unit's own prefix.
 
 ## Requirements
 
@@ -73,17 +73,23 @@ space, a colon or the end of the subject. The unit's own prefix is that of its k
   `log` refuses it with exit status 2, writing and committing nothing. The same holds for what is left after a prefix
   followed by a space, so `feature-0001 feature-0001: Record` is refused
 - R4: Every other subject is taken or refused as today, among them `Record the merge of feature-0001`,
-  `Feature-0001 Record` and `feature-0001- Record`
-- R5: "agentrite log" of `COMMANDS.md` says that the own prefix followed by a space or a colon is committed once, and
-  that its refusals of a prefix hold for both
+  `feature-0001-greet-by-name is merged`, `feature-0001's spec is corrected` and `[feature-0001] Record`
+- R5: "agentrite log" of `COMMANDS.md` says in which spellings the own prefix is removed, by R1 and R7, and that its
+  refusals of a prefix hold for the same spellings
 - R6: Regression tests: one through the command, seen failing without the fix, that finds exit status 0 and the prefix
   once in the commit and in the line of success, for the subject of the observed behavior. Unit tests cover each case of
-  R1, R2 and R3, and the subjects of R4. The test that holds the colon to being taken as given no longer does
+  R1, R2, R3 and R7, and the subjects of R4. The test that holds the colon and the other letter case to being taken as
+  given no longer does
+- R7: R1, R2 and R3 hold as well for a prefix in any letter case, and for one followed directly by one or more
+  punctuation marks and then a space or the end of the subject. A mark is any character but a letter, a digit or a
+  space. The marks are removed with the unit's own prefix, and the commit has that prefix in lower case. On the feature
+  0001, `Feature-0001 Record`, `FEATURE-0001: Record`, `feature-0001- Record` and `feature-0001, Record` all give
+  `feature-0001 Record`, and `Feature-0002 Record` is refused (was BTR1)
 
 ## Decisions
 
 - **The usage this unit supports**: an agent or a human who gives `log` a one-line subject and writes the prefix before
-  it from habit, with a space or a colon after it
+  it from habit, in any letter case, with a space or a punctuation mark after it
 - **The own prefix with a colon is removed, not refused.** 0144 decided this for the space, and its reason holds here:
   the subject can mean one thing only, nothing the caller asked for is lost, and the line of success shows what was
   committed. Rejected: refusing it, which costs a second call to say what the command can tell already, and would treat
@@ -93,23 +99,27 @@ space, a colon or the end of the subject. The unit's own prefix is that of its k
 - **Another unit's prefix with a colon is refused (R2).** The request names only the own prefix. One definition of what
   opens a subject is less than two, and with two an entry logged to the wrong unit would be refused with a space and
   committed with a colon
-- **This departs from R4 of 0144, and from its decision on the character after the prefix, for the colon alone.** That
-  decision rested on the colon not being written, which the three commits disprove. The rest of 0144 stands, so it is
-  not named in `supersedes`
+- **The other spellings are taken in now (R7), though nobody was seen to write them.** The human decided it: this is the
+  second unit for a doubled prefix, after 0144 covered only the spelling seen by then
+- **Any mark counts, and not a list of marks.** A list would leave out the next one, as 0144 left out the colon
+- **A mark other than a colon counts only before a space or the end.** Text joined to the prefix by a mark, as in the
+  name of a branch or `feature-0001's`, makes it a part of a longer word, and removing it would break the subject. A
+  colon joins no such word, so it counts also with text directly after it, and then the colon alone is removed
+- **This departs from 0144**, from its R4 and its decision on the character after the prefix, and from its non-goal on
+  the letter case. The first rested on the colon not being written, which the three commits disprove. The rest of 0144
+  stands, so it is not named in `supersedes`
 
 ## Non-goals
 
-- The other spellings of the root cause, which stay with the caller as 0144 left them. Nobody has been seen to write
-  them
+- A prefix in brackets, one with a space or nothing in place of its hyphen, and one with another number of digits. They
+  are taken as given, as today
 - The `commit-msg` hook. A check of the subject there is a new rule for every commit of a project and not a part of this
   bug. 0144 left it out as well
 - The commits that hold a doubled prefix already
 
 ## Beyond the request
 
-1. The own prefix in another letter case, or followed by another punctuation mark, handled as with a colon. It costs a
-   wider pattern, a decision on which marks count, and tests. Without it such a subject is committed with the prefix
-   twice, which the line of success shows and which only reads oddly
+1. BTR1: taken, now R7
 2. A check in the `commit-msg` hook that refuses a subject that opens with a unit's prefix twice. It costs a rule in the
    hook, its documentation and tests. It would also catch a commit made by `git commit`. Without it such a commit is
    seen in `git log`

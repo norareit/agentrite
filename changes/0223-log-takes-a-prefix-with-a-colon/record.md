@@ -4,7 +4,7 @@ status: draft
 timestamp: 2026-12-30T00:34:12Z
 ---
 
-# `agentrite log` takes the unit's own prefix with a colon
+# `agentrite log` takes the unit's own prefix in the spellings a caller gives it
 
 ## Log
 
@@ -13,5 +13,10 @@ timestamp: 2026-12-30T00:34:12Z
   9.9.0 in a scratch repository, tried the other spellings, the `commit-msg` check and the subjects `approve`, `cancel`
   and `complete` write, and searched the history of this repository for doubled prefixes. Unit 0144 decided the rule
   this unit changes. The status is `draft`
+- 2026-12-30T00:36:13Z [Claude Code, anthropic/claude-opus-5-6] as the specifier, revised the spec on the human's
+  decisions: BTR1 is taken as R7, so a prefix in another letter case or with other punctuation marks after it is handled
+  as one with a colon, and BTR2 is declined. Any mark counts before a space or the end of the subject, and the decisions
+  say how this departs from unit 0144. The title now covers these spellings. The spec went from 1235 to 1449 words. The
+  status is `draft`
 
 ## Amendments
