@@ -37,10 +37,10 @@ own opening. `C15` of `tests/contracts.test.mjs` passes unchanged.
 
 ## Tasks
 
-- [ ] In `tests/agentrite-log.test.mjs`, after the end-to-end test of a subject that opens with the own prefix, add one
+- [x] In `tests/agentrite-log.test.mjs`, after the end-to-end test of a subject that opens with the own prefix, add one
   that runs `log` on the fixture's feature `0010` with `--message 'feature-0010: Log the work'`. It asserts exit status
   0, the whole line of success with `feature-0010 Log the work`, and that text as the message of `HEAD` (R1, R6)
-- [ ] In the same file, extend the unit tests of `logMessage` on the feature `0140-x`, asserting the whole value
+- [x] In the same file, extend the unit tests of `logMessage` on the feature `0140-x`, asserting the whole value
   returned:
     - own prefix removed, each giving `feature-0140 Record the decision`: `feature-0140: Record the decision`, the same
       with no space and with three spaces after the colon, and the subjects that open with `Feature-0140`,
@@ -54,20 +54,20 @@ own opening. `C15` of `tests/contracts.test.mjs` passes unchanged.
     - refused for a second prefix, naming it as it was written, without its marks: `feature-0140 feature-0140: Record`,
       `feature-0140: feature-0140 Record`, `feature-0140:feature-0140:Record`, `feature-0140: task-0139`,
       `feature-0140 Feature-0140 Record` and `feature-0140: task-0139, Record` (R3, R6, R7)
-- [ ] In the test `logMessage takes a subject as given when it does not open with a prefix`, remove
+- [x] In the test `logMessage takes a subject as given when it does not open with a prefix`, remove
   `feature-0140: Record` and `Feature-0140 Record`, and add `feature-0140-greet-by-name is merged`,
   `feature-0140's spec is corrected` and `[feature-0140] Record` (R4, R6)
-- [ ] Run `node --test tests/agentrite-log.test.mjs` and see the new end-to-end test fail on the doubled prefix, and the
+- [x] Run `node --test tests/agentrite-log.test.mjs` and see the new end-to-end test fail on the doubled prefix, and the
   extended unit tests of the removal and of the three refusals fail, while the test of the subjects taken as given and
   every other test pass. Commit the tests (R6)
-- [ ] In `scripts/agentrite-log.mjs`, replace `UNIT_PREFIX` with the pattern of the approach. Its comment says what may
+- [x] In `scripts/agentrite-log.mjs`, replace `UNIT_PREFIX` with the pattern of the approach. Its comment says what may
   follow a prefix, that a mark is any character but a letter, a digit or a space, and why only a colon counts before
   text: other marks join the prefix to a longer word, as in the name of a branch (R1, R4, R7)
-- [ ] In `logMessage`, compare the captured prefix in lower case with the own one, cut the subject after the whole match
+- [x] In `logMessage`, compare the captured prefix in lower case with the own one, cut the subject after the whole match
   and the spaces after it, and name the captured prefixes in the refusals, as the approach says. Its JSDoc says that the
   marks after the own prefix go with it (R1, R2, R3, R7)
-- [ ] Run `npm test`, see every test pass, and commit the code (R6)
-- [ ] In `COMMANDS.md`, section "agentrite log" (R5):
+- [x] Run `npm test`, see every test pass, and commit the code (R6)
+- [x] In `COMMANDS.md`, section "agentrite log" (R5):
     - in the paragraph that begins `With --message`, replace the sentence on a subject that opens with the unit's own
       prefix and a space. It says that the own prefix is removed, in any letter case, when followed by a space, by a
       colon, or by one or more punctuation marks before a space or the end, that the marks and the spaces go with it,
@@ -77,18 +77,18 @@ own opening. `C15` of `tests/contracts.test.mjs` passes unchanged.
     - in the paragraph on the refusals of a `--message` subject that exit 2, add that they hold for a prefix in the same
       spellings
     - leave the row of `--message` in the table as it is, since it stays true
-- [ ] Run `npx rumdl fmt` on `COMMANDS.md` and the unit's documents, and commit them (R5)
+- [x] Run `npx rumdl fmt` on `COMMANDS.md` and the unit's documents, and commit them (R5)
 
 ## Verification
 
-- [ ] `npm test` passes
-- [ ] `npm run check-changes` passes
-- [ ] `npx rumdl check COMMANDS.md changes/0223-log-takes-a-prefix-with-a-colon/*.md` passes
-- [ ] In a scratch repository, the steps to reproduce of the spec, run with the working tree's `scripts/agentrite.mjs`,
+- [x] `npm test` passes
+- [x] `npm run check-changes` passes
+- [x] `npx rumdl check COMMANDS.md changes/0223-log-takes-a-prefix-with-a-colon/*.md` passes
+- [x] In a scratch repository, the steps to reproduce of the spec, run with the working tree's `scripts/agentrite.mjs`,
   give `feature-0001 Record the decision`, and `--message 'feature-0002: Record'` exits 2 and leaves `git status` empty
 
 ## Commit Points
 
-- [ ] `bugfix-0223 Test the spellings of a prefix given to log`: the tests, before the code they cover
-- [ ] `bugfix-0223 Take a prefix with a colon or another mark as a prefix in log`: `scripts/agentrite-log.mjs`
-- [ ] `bugfix-0223 Describe the spellings of a prefix in COMMANDS.md`: `COMMANDS.md`
+- [x] `bugfix-0223 Test the spellings of a prefix given to log`: the tests, before the code they cover
+- [x] `bugfix-0223 Take a prefix with a colon or another mark as a prefix in log`: `scripts/agentrite-log.mjs`
+- [x] `bugfix-0223 Describe the spellings of a prefix in COMMANDS.md`: `COMMANDS.md`

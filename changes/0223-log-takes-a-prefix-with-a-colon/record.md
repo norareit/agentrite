@@ -1,6 +1,6 @@
 ---
 kind: bug
-status: approved
+status: in-progress
 timestamp: 2026-12-30T00:34:12Z
 ---
 
@@ -40,5 +40,13 @@ timestamp: 2026-12-30T00:34:12Z
   which the spec leaves open. The status stays `approved`
 - 2026-12-30T10:47:16Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, began the work. The status is
   `in-progress`
+- 2026-12-30T10:49:14Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, saw the regression tests fail at
+  `50e1a79f`, without the fix: `tests/agentrite-log.test.mjs` failed in 6 tests, the one through the command on the
+  doubled prefix and 5 of `logMessage`, and passed in 60. The fix is `c558dd74`
+- 2026-12-30T10:49:14Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, built the plan. On `c04d9355`,
+  `npm test` reported 3693 tests passed, 41 skipped and none failed, and `npm run check-changes` and `rumdl check` on
+  `COMMANDS.md` and the unit's documents passed. In a scratch repository with the working tree's `agentrite`, on a
+  feature 0001, `feature-0001: Record the decision` was committed as `feature-0001 Record the decision`, and
+  `feature-0002: Record` exited 2 and left `git status` empty. The status stays `in-progress`
 
 ## Amendments
