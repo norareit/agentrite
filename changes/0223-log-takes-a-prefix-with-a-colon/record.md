@@ -149,5 +149,11 @@ timestamp: 2026-12-30T00:34:12Z
   `.reviews/0223-log-takes-a-prefix-with-a-colon/merged-2026-12-30T112557Z-anthropic-claude-sonnet-5-6.md`, of the
   source reviews `review-2026-12-30T112401Z-openai-gpt-6.2-sol.md`, `review-2026-12-30T112442Z-openai-gpt-6.3-astra.md`
   and `review-2026-12-30T112414Z-google-gemini-4-carbon.md`. No source review was left out
+- 2026-12-30T11:38:16Z [Claude Code, anthropic/claude-opus-5-6] as the specifier, corrected the approved spec on the
+  human's decision to settle `S5` of the merged review at `38523b18` by a limitation and not by more code. R1 now says
+  that the line of success gives the message handed to git, as before the unit. Reading the subject back from the
+  commit, the handling of stray blanks and the handling of a letter that only folds to one of a prefix are taken out,
+  with their tests, which also ends what `S1`, `S2`, `S4`, `C6` and `C7` were about. The spec went from 1480 to 1660
+  words. The status stays `in-progress`
 
 ## Amendments

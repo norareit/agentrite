@@ -66,7 +66,8 @@ space, a colon or the end of the subject. The unit's own prefix is that of its k
 
 - R1: When a `--message` subject opens with the unit's own prefix and a colon, `log` removes the prefix, the colon and
   the spaces after it, and commits the entry with the unit's prefix, a space and the rest. The line of success gives
-  that message. `feature-0001: Record` and `feature-0001:Record` both give `feature-0001 Record`
+  that message as the command hands it to git, and as it does today for any subject. `feature-0001: Record` and
+  `feature-0001:Record` both give `feature-0001 Record`
 - R2: When a subject opens with a unit's prefix that is not the unit's own and a colon, `log` refuses it as it refuses
   one with a space: it exits 2, its message names both prefixes, and it writes no entry and commits nothing
 - R3: When what is left after R1 is empty, or opens with a unit's prefix, with a space, a colon or the end after it,
@@ -92,9 +93,9 @@ space, a colon or the end of the subject. The unit's own prefix is that of its k
 - **The usage this unit supports**: an agent or a human who gives `log` a one-line subject and writes the prefix before
   it from habit, in any letter case, with a space or a punctuation mark after it
 - **The own prefix with a colon is removed, not refused.** 0144 decided this for the space, and its reason holds here:
-  the subject can mean one thing only, nothing the caller asked for is lost, and the line of success shows what was
-  committed. Rejected: refusing it, which costs a second call to say what the command can tell already, and would treat
-  two spellings of one habit differently
+  the subject can mean one thing only, nothing the caller asked for is lost, and the line of success shows the message
+  the command made. Rejected: refusing it, which costs a second call to say what the command can tell already, and would
+  treat two spellings of one habit differently
 - **The colon goes with the prefix.** The commits of `log` have a space after the prefix, and keeping the colon would
   give them two forms
 - **Another unit's prefix with a colon is refused (R2).** The request names only the own prefix, and the human decided
@@ -109,6 +110,15 @@ space, a colon or the end of the subject. The unit's own prefix is that of its k
 - **This departs from 0144**, from its R4 and its decision on the character after the prefix, and from its non-goal on
   the letter case. The first rested on the colon not being written, which the three commits disprove. The rest of 0144
   stands, so it is not named in `supersedes`
+- **The line of success is not read back from the commit.** It gives the message handed to git, as before this unit.
+  Reading the stored subject was tried during the run and is taken out again: it guarded only
+  against stray blanks, and each fix of it gave the next finding. With it go its tests
+- **Limitation: blanks at the end of a subject, a subject of blanks alone, and what git or a hook makes of a message**
+  are outside the supported usage. The line of success may then differ from the subject git stored, and the command
+  treats those blanks in no way of its own
+- **Limitation: letter case is that of the case-insensitive flag of the pattern.** A letter outside ASCII that the flag
+  takes for one of a prefix, as the long s in `taſk-0001`, is outside the supported usage, and the refusal it meets
+  is harmless. The code and the tests do nothing for it
 
 ## Non-goals
 
