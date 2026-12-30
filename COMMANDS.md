@@ -13,7 +13,7 @@ takes.
 | `npx agentrite refresh`                                                                                                                                                                                | Judges extensions, brings a project's kit files up to date     | [agentrite refresh](#agentrite-refresh)                 |
 | `npx agentrite roles [--json]`                                                                                                                                                                         | Lists the roles of the project                                 | [agentrite roles](#agentrite-roles)                     |
 | `npx agentrite units [<number>] [--open \| --status <status>] [--kind <kind>] [--limit <count>] [--json]`                                                                                              | Lists the units of `changes/`, with their status               | [agentrite units](#agentrite-units)                     |
-| `npx agentrite log <unit> --author <author> [--role <role>] --text <text> (--message <subject> \| --no-commit)`                                                                                        | Writes an entry of `## Log`, and its line of session trace     | [agentrite log](#agentrite-log)                         |
+| `npx agentrite log <unit> --author <author> [--role <role>] --text <text> (--message <subject> \| --no-commit)`                                                                                        | Writes an entry of `## Log`, its trace line, and its commit    | [agentrite log](#agentrite-log)                         |
 | `npx agentrite approve <unit> [--role <role> --author <author>]`                                                                                                                                       | Approves a unit and commits its `record.md` under the lock     | [agentrite approve](#agentrite-approve)                 |
 | `npx agentrite cancel <unit> --reason <text> [--by <unit>]`                                                                                                                                            | Cancels a unit and commits its `record.md` under the lock      | [agentrite cancel](#agentrite-cancel)                   |
 | `npx agentrite complete <unit> [--force \| --role <role> --author <author>]`                                                                                                                           | Sets implemented if allowed, commits `record.md` under lock    | [agentrite complete](#agentrite-complete)               |
@@ -480,10 +480,11 @@ field of the front matter, which stay edits by hand, and writes no entry of `## 
 
 With `--message`, the command commits `record.md` alone, on the branch checked out, with the prefix of the unit's
 commits, as `feature-0127`, a space and the subject as its message. A subject that opens with the unit's own prefix, in
-any letter case, followed by a space, by a colon, or by one or more punctuation marks before a space or the end of the
-subject, is committed with the prefix once, in lower case: the command removes the prefix, those marks and the spaces
-after them, and the line of success shows the message committed. So `feature-0127: Record`, `feature-0127:Record` and
-`Feature-0127, Record` all give `feature-0127 Record`. A prefix that a mark other than a colon joins to text, as in
+any letter case, followed by a space, by a colon, or by one or more marks before a space or the end of the subject, is
+committed with the prefix once, in lower case: the command removes the prefix, those marks and the spaces after them,
+and the line of success shows the message committed. So `feature-0127: Record`, `feature-0127:Record` and
+`Feature-0127, Record` all give `feature-0127 Record`. A mark is any character but a letter, a digit or a space, so
+punctuation and symbols, an emoji among them, are marks. A prefix that a mark other than a colon joins to text, as in
 `feature-0127-x`, is part of a longer word, and the subject is taken as given. One that then holds nothing, or opens
 with a prefix again, is refused, as said below. The command adds the entry to each of the three versions of `record.md`,
 and to nothing else of them: the commit holds `record.md` as the commit checked out holds it, with the entry, the index
