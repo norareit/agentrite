@@ -27,5 +27,8 @@ timestamp: 2026-12-30T00:34:12Z
   before a space or the end are removed, a colon among them, so `feature-0001::` is refused. Fixed F3: the root cause
   names no file paths. F2, on whether R2 stays in the unit, is left to the human, and R2 is unchanged. The status is
   `draft`
+- 2026-12-30T00:41:16Z [Claude Code, anthropic/claude-opus-5-6] as the specifier, recorded the human's decision on F2 of
+  the spec review at `57d33e17`: R2 stays in the unit as written. No finding of that review is open. The status is
+  `draft`
 
 ## Amendments

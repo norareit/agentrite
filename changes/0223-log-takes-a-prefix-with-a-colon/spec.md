@@ -97,9 +97,9 @@ space, a colon or the end of the subject. The unit's own prefix is that of its k
   two spellings of one habit differently
 - **The colon goes with the prefix.** The commits of `log` have a space after the prefix, and keeping the colon would
   give them two forms
-- **Another unit's prefix with a colon is refused (R2).** The request names only the own prefix. One definition of what
-  opens a subject is less than two, and with two an entry logged to the wrong unit would be refused with a space and
-  committed with a colon
+- **Another unit's prefix with a colon is refused (R2).** The request names only the own prefix, and the human decided
+  to keep this in the unit. One definition of what opens a subject is less than two, and with two an entry logged to the
+  wrong unit would be refused with a space and committed with a colon
 - **The other spellings are taken in now (R7), though nobody was seen to write them.** The human decided it: this is the
   second unit for a doubled prefix, after 0144 covered only the spelling seen by then
 - **Any mark counts, and not a list of marks.** A list would leave out the next one, as 0144 left out the colon
