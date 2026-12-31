@@ -32,6 +32,17 @@ function delegationError(role, author, force) {
     const missing = role === undefined ? '--role' : '--author';
     return `--role and --author are given both or neither, and ${missing} was not given`;
   }
+  return delegateValueError(role, author);
+}
+
+/**
+ * What is wrong with the values of `--role` and `--author` that were both given, or `undefined`.
+ *
+ * @param {string} role
+ * @param {string} author
+ * @returns {string | undefined}
+ */
+export function delegateValueError(role, author) {
   const broken = lineBreakError('role', role) ?? lineBreakError('author', author) ?? bracketError(author);
   if (broken !== undefined) return broken;
   return author === 'human' ? '--author is human, and a delegated entry is never that of the human' : undefined;
