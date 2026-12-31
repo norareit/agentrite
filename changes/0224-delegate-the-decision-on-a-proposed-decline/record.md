@@ -26,5 +26,8 @@ timestamp: 2026-12-31T12:00:40Z
   role is outside the supported usage, and R5 no longer provides for it; `F5`, `complete` asks for a review also after a
   reversed `to be fixed`. `F7` accepted as a limitation, since BTR2 stays as it was written; whether BTR2 stays left out
   with it is open for the human. The status stays `draft`
+- 2026-12-31T12:12:53Z [Claude Code, anthropic/claude-opus-5-6] as the specifier, recorded the decision of the human
+  that BTR2 stays left out with the limitation of `F7` known. `spec.md` does not change, and nothing is open on it but
+  the approval. The status stays `draft`
 
 ## Amendments
