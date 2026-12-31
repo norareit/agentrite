@@ -99,10 +99,10 @@ the role files change only where they say that the human alone decides, or give 
 
 The refactoring, which changes no behavior and no assertion:
 
-- [ ] Move the project of `tests/agentrite-delegation.test.mjs`, from `settings` to `assertChecksPass`, with the
+- [x] Move the project of `tests/agentrite-delegation.test.mjs`, from `settings` to `assertChecksPass`, with the
   constants these use, to `tests/delegation-project.mjs`, and import it there. Let the fixture take the delegations and
   the role files of the manifest, with those of today when not given (R10)
-- [ ] Take `delegateValueError(role, author)` out of `delegationError` in `scripts/agentrite-delegation.mjs`: a line
+- [x] Take `delegateValueError(role, author)` out of `delegationError` in `scripts/agentrite-delegation.mjs`: a line
   break in either, a `]` in the author, and the author `human` (R2)
 
 Tests, which fail until the code is there. A file that exists loads an export that is not there yet with
