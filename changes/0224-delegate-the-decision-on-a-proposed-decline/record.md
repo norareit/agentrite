@@ -16,5 +16,8 @@ timestamp: 2026-12-31T12:00:40Z
 - 2026-12-31T12:07:02Z [Claude Code, anthropic/claude-opus-5-6] as the specifier, recorded the decisions of the human on
   "Beyond the request": BTR1 and BTR2 are both left out. `spec.md` had neither and does not change. The status stays
   `draft`
+- 2026-12-31T12:10:44Z [OpenCode, openai/gpt-6.3-astra] as the spec-reviewer, reviewed `spec.md` and `record.md` in full
+  at `bfb3c285`. Findings F1, F2, F3, F4, F5, F6 and F7 are in
+  `.reviews/0224-delegate-the-decision-on-a-proposed-decline/spec-review-2026-12-31T121002Z-openai-gpt-6.3-astra.md`.
 
 ## Amendments
