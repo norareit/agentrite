@@ -270,6 +270,52 @@ test('decide refuses a grant committed on the unit branch alone', (context) => {
   assertRefused(given, decideArgs(), NO_GRANT);
 });
 
+// Commits a change on `master` and returns to the unit's branch.
+function changeMaster(given, change) {
+  git(given.base, given.project, 'checkout', '--quiet', 'master');
+  change();
+  commitAll(given, 'Change master');
+  git(given.base, given.project, 'checkout', '--quiet', BRANCH);
+}
+
+for (const [name, arrange, message] of [
+  [
+    'a repository without a local default branch',
+    (given) => git(given.base, given.project, 'branch', '--quiet', '-D', 'master'),
+    /holds no local branch master/,
+  ],
+  [
+    'a default branch whose head has no agentrite.json',
+    (given) => changeMaster(given, () => git(given.base, given.project, 'rm', '--quiet', 'agentrite.json')),
+    /the head of the default branch master holds no agentrite\.json/,
+  ],
+  [
+    'a default branch whose agentrite.json is not valid',
+    (given) => changeMaster(given, () => write(given.project, 'agentrite.json', '{')),
+    /the head of the default branch master holds no valid agentrite\.json/,
+  ],
+  [
+    'a role that the working tree lacks',
+    (given) => write(given.project, 'agentrite.json', settings({ delegations: {} })),
+    /roles of agentrite\.json in the working tree holds no role settler/,
+  ],
+  [
+    'a role that the working tree gives another file',
+    (given) => {
+      write(given.project, 'own.md', '# Settler\n');
+      write(given.project, 'agentrite.json', settings({ ...GRANT, roles: { settler: 'own.md' } }));
+    },
+    /roles\.settler .* in the working tree is "own\.md", and on the default branch master/,
+  ],
+]) {
+  test(`decide refuses ${name}`, (context) => {
+    const given = ready(context);
+    arrange(given);
+
+    assertRefused(given, decideArgs(), message);
+  });
+}
+
 for (const [name, args, message] of [
   ['the default branch', ['master'], /the branch checked out is master.*on its branch feature-0010-a-feature/],
   ["another unit's branch", ['-b', 'task-0011-a-task'], /the branch checked out is task-0011-a-task/],
