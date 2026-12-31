@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: draft
+status: approved
 timestamp: 2026-12-31T12:00:40Z
 ---
 
@@ -37,5 +37,6 @@ timestamp: 2026-12-31T12:00:40Z
   review. `F8` accepted: R8 names as an exception that a manifest may ask for `decide`, which `refresh` refuses today.
   Limited the statement on the names of deciding roles, which the reviewer could not verify for every extension, to the
   extensions known here. The status stays `draft`
+- 2026-12-31T12:14:39Z [human] approved the spec. The status is `approved`
 
 ## Amendments
