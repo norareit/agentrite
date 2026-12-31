@@ -49,5 +49,13 @@ timestamp: 2026-12-31T12:18:26Z
   (`c3ed1101`), 0204 (`885c4cd0`, `833dd3fe`), 0216 (`b92eb5b4`) and the text of `03112fb7`, which has no unit. The
   rules of 0117 and 0204 that the human alone decides a proposed decline are widened to a delegated role, as R6 and R7
   of this spec ask, and their other conditions stay
+- 2026-12-31T12:29:07Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, built `plan.md`, all of its tasks
+  ticked. On `d849265c`, `npm test` reported 3737 passed, 0 failed and 41 skipped, `npm run check-changes` passed, and
+  `npx rumdl check` passed on the Markdown files changed up to `16d32336`, and on `SETUP.md` after it. The end-to-end
+  tests of `decide` run in a git project with an extension made for them, and no run of the orchestrator stopped at a
+  proposed decline was tried. There, the refusal of `complete` before the review that follows the decision is that of
+  the blocking finding still listed; the message on a delegated decision `to be fixed` is covered by the tests of
+  `decisionsRefusal`. `COMMANDS.md` gives the line `decide` prints by its placeholders, since a real one is over 120
+  characters. The status stays `in-progress`
 
 ## Amendments
