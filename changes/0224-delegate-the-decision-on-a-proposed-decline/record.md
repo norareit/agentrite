@@ -13,5 +13,8 @@ timestamp: 2026-12-31T12:00:40Z
   specifier, which the human has not yet read, are a command `decide` of its own, the reasons in the entry of the role
   before it, no lookup of the grant by `complete`, which is BTR1, and that a run still stops at a proposed decline.
   Correcting the spec after a decline is a non-goal. The status is `draft`
+- 2026-12-31T12:07:02Z [Claude Code, anthropic/claude-opus-5-6] as the specifier, recorded the decisions of the human on
+  "Beyond the request": BTR1 and BTR2 are both left out. `spec.md` had neither and does not change. The status stays
+  `draft`
 
 ## Amendments
