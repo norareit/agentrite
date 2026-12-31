@@ -78,5 +78,14 @@ timestamp: 2026-12-31T12:18:26Z
   of the source reviews `review-2026-12-31T123134Z-anthropic-claude-opus-5-6.md`,
   `review-2026-12-31T123156Z-openai-gpt-6.3-astra.md` and `review-2026-12-31T123304Z-openai-gpt-6.2-sol.md`. No source
   review was left out
+- 2026-12-31T12:37:48Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, accepted `S1`, `S2`, `S3`, `S4`,
+  `C1`, `C2`, `C3`, `C4` and `C5` of the merged review at `c89287f8`, by the definition of the orchestrator and not by a
+  decision of the human. Fixed in `2599ae63` (`C4`, `C5`), `0570c88a` (`S4`) and `32181f1c` (the others). For `C1` the
+  code span is now two spans, since `rumdl fmt` joins one span onto one line
+- 2026-12-31T12:37:48Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, added to `plan.md` the tests of
+  `S4`, the five refusals of a delegation through `decide`
+- 2026-12-31T12:37:48Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, regression run of `S4`, `C3`, `C4`
+  and `C5`: none, `S4` lacked coverage of behavior that was right already, so its tests pass without a fix, `C3` is a
+  comment, and `C4` and `C5` change how test code is written and no behavior
 
 ## Amendments
