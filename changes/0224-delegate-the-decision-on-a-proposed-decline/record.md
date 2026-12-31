@@ -38,5 +38,9 @@ timestamp: 2026-12-31T12:00:40Z
   Limited the statement on the names of deciding roles, which the reviewer could not verify for every extension, to the
   extensions known here. The status stays `draft`
 - 2026-12-31T12:14:39Z [human] approved the spec. The status is `approved`
+- 2026-12-31T12:18:11Z [Claude Code, anthropic/claude-opus-5-6] as the planner, wrote `plan.md` against the tree at
+  `bf1fc435`. Read R1 to cover also the messages for a `delegations` that is no object, which name the keys and would
+  else state a form that is not the one taken. The message of a lock that is not free keeps its words, by R4 and R8, and
+  so does not name `decide`. The status stays `approved`
 
 ## Amendments
