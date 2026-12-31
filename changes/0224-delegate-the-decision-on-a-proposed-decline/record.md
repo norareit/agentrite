@@ -1,6 +1,6 @@
 ---
 kind: feature
-status: in-progress
+status: implemented
 timestamp: 2026-12-31T12:18:26Z
 ---
 
@@ -111,5 +111,6 @@ timestamp: 2026-12-31T12:18:26Z
   of the source reviews `review-2026-12-31T124118Z-anthropic-claude-opus-5-6.md`,
   `review-2026-12-31T124109Z-openai-gpt-6.2-sol.md` and `review-2026-12-31T124038Z-openai-gpt-6.3-astra.md`. No source
   review was left out
+- 2026-12-31T15:48:45Z [human] set the unit to implemented, on the review at `a8db2079`. The status is `implemented`
 
 ## Amendments
