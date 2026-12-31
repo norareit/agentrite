@@ -125,7 +125,7 @@ record](CONTRACTS.md#c2-an-entry-of--log-and-of--amendments).
 
 It writes and commits the code, the tests and the documents that the work needs, ticks `plan.md`, adds to it work that
 it did not foresee, and logs in `record.md`. It never changes `spec.md`. It applies a finding it agrees with, unless the
-human decided otherwise, and one the human decided to be fixed. It answers one it disagrees with by
+human decided otherwise, and one the human or a delegated role decided to be fixed. It answers one it disagrees with by
 [declining it](CONTRACTS.md#c36-the-implementers-decline-without-the-human) or by
 [proposing to decline it](CONTRACTS.md#c6-the-implementers-proposed-decline), as its role file says which.
 

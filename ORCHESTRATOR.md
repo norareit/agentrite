@@ -357,7 +357,7 @@ The run stops, and runs nothing after the step, when:
   again or its session is not known. Any other such step is asked again, as below
 * the outcome is `needs-human` or `failed`
 * the outcome is `done` and `questions` is not empty, since the step cannot go on without the human's answers
-* `declines` is not empty, since only the human decides a proposed decline
+* `declines` is not empty, since a proposed decline waits for the decision of the human or of a delegated role
 * the step holds `stopWhen`, and a finding of its outcome is blocking
 * a repeat with `until` ran out. A repeat with `"no-findings"` whose last round leaves only non-blocking findings did
   not run out, and stops no run
@@ -588,7 +588,8 @@ A run neither sets the unit's status nor commits. What the roles do to the unit,
 Once the human has done what a run stopped for, as answering its questions, deciding its proposed declines or fixing
 what a review found, the run is resumed with `--resume`, from the project root on the branch the run ran on. The
 decision on a proposed decline is recorded in the form the implementer's role file gives, by the human or by the step
-the resume reruns, with the decision in its `--prompt`:
+the resume reruns, with the decision in its `--prompt`. A role that the project delegates `decide` to may instead
+record it with `npx agentrite decide` before the resume:
 
 ```sh
 npx agentrite orchestrate 0029 --resume --prompt "Take the second reading of R2."

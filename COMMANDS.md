@@ -17,6 +17,7 @@ takes.
 | `npx agentrite approve <unit> [--role <role> --author <author>]`                                                                                                                                       | Approves a unit and commits its `record.md` under the lock     | [agentrite approve](#agentrite-approve)                 |
 | `npx agentrite cancel <unit> --reason <text> [--by <unit>]`                                                                                                                                            | Cancels a unit and commits its `record.md` under the lock      | [agentrite cancel](#agentrite-cancel)                   |
 | `npx agentrite complete <unit> [--force \| --role <role> --author <author>]`                                                                                                                           | Sets implemented if allowed, commits `record.md` under lock    | [agentrite complete](#agentrite-complete)               |
+| `npx agentrite decide <unit> <label> (--declined \| --to-be-fixed) --role <role> --author <author>`                                                                                                    | Decides a proposed decline for a delegated role                | [agentrite decide](#agentrite-decide)                   |
 | `npx agentrite run <role> <harness> <unit> [--prompt <text>] [--model <id>] [--effort <level>] [--headless] [--skip-permissions] [-- <harness arguments...>]`                                          | Starts a role, keeping sessions and Claude's token apart       | [agentrite run](#agentrite-run)                         |
 | `npx agentrite orchestrate <unit> [--definition <file>] [--resume [--stale] [--prompt <text>]] [--role <name>=<harness>/<model>[,<effort>]] [--rounds <name>=<count>] [--skip-permissions] [--follow]` | Takes an approved unit through its roles                       | [agentrite orchestrate](#agentrite-orchestrate)         |
 | `npx agentrite runs [<number>] [--limit <count>] [--json]`                                                                                                                                             | Lists the runs of the orchestrator and their state             | [agentrite runs](#agentrite-runs)                       |
@@ -446,9 +447,9 @@ npx agentrite log <unit> --author <author> [--role <role>] --text <text> (--mess
 ```
 
 Writes one entry of `## Log` in a unit's `record.md`, from the project root, on the branch checked out. It is the way
-every entry of `## Log` is written, but for those that `approve`, `cancel` and `complete` write. It reads the unit's
-`record.md`, `agentrite.json`, what git gives of the repository and the environment variables of [the session
-trace](#the-session-trace), and asks nothing.
+every entry of `## Log` is written, but for those that `approve`, `cancel`, `complete` and `decide` write. It reads the
+unit's `record.md`, `agentrite.json`, what git gives of the repository and the environment variables of
+[the session trace](#the-session-trace), and asks nothing.
 
 The entry is added directly after the last entry of `## Log`, or directly after the heading when `## Log` holds no
 entry, and nothing else of `record.md` changes, its front matter and `## Amendments` among it. It holds the instant
@@ -498,11 +499,11 @@ what git printed goes to standard error, and the command exits 1.
 With `--no-commit`, the command adds the entry to the working tree's `record.md` alone and commits nothing, so that the
 caller commits it with other changes.
 
-Calls of `log`, and calls of `approve`, `cancel` and `complete`, in one working tree run one after another under one
-lock, the file `agentrite-record.lock` in the git directory of the working tree. A call that finds another under way
-waits until it has ended, and then reads `record.md` as the other left it. A call that has waited 60 seconds refuses,
-writes nothing and commits nothing, and its message names the lock and says to remove it when no other call runs. An
-edit of `record.md` by hand while a call runs is not covered by the lock.
+Calls of `log`, and calls of `approve`, `cancel`, `complete` and `decide`, in one working tree run one after another
+under one lock, the file `agentrite-record.lock` in the git directory of the working tree. A call that finds another
+under way waits until it has ended, and then reads `record.md` as the other left it. A call that has waited 60 seconds
+refuses, writes nothing and commits nothing, and its message names the lock and says to remove it when no other call
+runs. An edit of `record.md` by hand while a call runs is not covered by the lock.
 
 On success it prints one line, the file, the branch and the commit by its short hash and its message, or that nothing
 was committed, and exits 0. It pushes nothing.
@@ -573,7 +574,7 @@ Junie gives a session only when the last segment of `JUNIE_TMPDIR` opens with `j
 
 No line is written when no session is found, as for a human at a terminal, when the sessions of two or more harnesses
 are found, as when a session of one harness started another, or by a run that leaves no entry, as one that is refused or
-whose commit fails. `approve`, `cancel` and `complete` write none.
+whose commit fails. `approve`, `cancel`, `complete` and `decide` write none.
 
 A line is one JSON object on one line, ended by a line feed, with these fields in this order, shown here over several
 lines:
@@ -681,7 +682,7 @@ for the first of these that holds, in this order:
 * with `--role` and `--author`, the last entry of `## Log` is not one of the role by that author. The line says that
   the role logs its decision on the unit before the command runs
 
-The refusals of a delegation, of `approve` and `complete`, come in this order. The grant is read from
+The refusals of a delegation, of `approve`, `complete` and `decide`, come in this order. The grant is read from
 `agentrite.json` at the head of the local default branch, so that one in the working tree alone grants nothing:
 
 * the repository holds no local default branch
@@ -821,7 +822,7 @@ entry is the newest commit reachable from the commit checked out at which `recor
 and including its role, at the start of more lines than at each of its parents, and the commits after it are those
 reachable from the commit checked out and not from it. The commit the entry names need not exist in the repository,
 so that a rebase of the branch, or a fresh clone of it, does not change the answer. What a commit touches is read the
-same whatever the `diff.*` settings of git say, and no external diff or textconv driver runs. The command reads seven
+same whatever the `diff.*` settings of git say, and no external diff or textconv driver runs. The command reads eight
 forms. The text of each is given after the phrase of the variant on a variant's branch.
 
 The reviewer's entry opens with ``reviewed the unit at `<commit>` ``, with the commit by its hash, of 7 to 40
@@ -862,6 +863,15 @@ The human's decision on it is an entry of `[human]`, whoever writes it, with no 
 
 ```text
 - 2026-11-22T14:35:00Z [human] on the variant `opus`, decided the proposed decline of `C2`: to be fixed
+```
+
+The decision of a delegated role, which [agentrite decide](#agentrite-decide) writes, is an entry of an agent in a role
+that opens with ``decided the proposed decline of `<label>` by the delegation of `<extension>`: `` followed by the same
+two words. The command takes it as it takes the human's:
+
+```text
+- 2026-12-31T11:22:32Z [OpenCode, openai/gpt-6.3-astra] as the run-settler, decided the proposed decline of `S1` by
+  the delegation of `acme-roles`: declined
 ```
 
 The implementer's decline of a finding that does not block, made without the human, one entry for each finding, opens
@@ -991,13 +1001,14 @@ for the first of these that holds, in this order:
   reviews it again. A commit that touches only the unit's own directory, its `record.md` and `plan.md` among it, does
   not count, and neither does an empty commit
 * the last review lists a blocking finding still open. The message names its labels
-* a proposed decline of the run has no entry of the human's decision of the same run after it with the same label. The
-  message names each such decline by its label, and says that the human decides it
+* a proposed decline of the run has no entry of a decision, of the human or of a delegated role, of the same run after
+  it with the same label. The message names each such decline by its label, and says that the human decides it
 * a decline of the run made without the human has no entry of the human's decision on it of the same run after it with
   the same label, and the last review of the run before its entry does not exist, is not of the form given above or
   lists the label as blocking. The message names each such label, and says that the human decides it
-* an entry of the human's decision of the run, on a decline of either kind, that decides a finding `to be fixed` stands
-  after the last review. The message names it, and says that the fix is reviewed first
+* an entry of a decision of the run, on a decline of either kind, that decides a finding `to be fixed` stands after the
+  last review, also one that a later entry reversed. The message names it, and says that the fix is reviewed first. It
+  says that the human decided it only where every such entry is the human's
 * with `--role` and `--author`, the last entry of `## Log` of the run is not one of the role by that author. The
   message names the run and says that the role logs its decision on the unit before the command runs
 
@@ -1014,6 +1025,73 @@ that holds `]`, `--author human`, or any other option, it prints what is wrong, 
 
 It exits with `0`, `1` when it refuses or fails, and `2` for a wrong argument, as
 [Exit statuses](#exit-statuses) says.
+
+## agentrite decide
+
+```sh
+npx agentrite decide <unit> <label> (--declined | --to-be-fixed) --role <role> --author <author>
+```
+
+Records the decision of a role on one proposed decline, where the project has delegated it `decide`, as "Taking a
+delegation" of [EXTENSIONS.md](EXTENSIONS.md#taking-a-delegation) says. It runs from the project root, on the unit's
+branch or on a variant's branch of the unit, and all of it is required. The human does not use it: their decision is an
+entry of `[human]`, written with [agentrite log](#agentrite-log) or by hand, in the form
+[agentrite complete](#agentrite-complete) reads.
+
+It writes in the unit's `record.md` and nowhere else, and changes no status. An entry is added to `## Log`, directly
+after its last entry, with the instant the command runs, in UTC, naming the author, the role, the variant on a
+variant's branch and the extension the role is granted by, broken as the entry of `agentrite log` is, at `wrapWidth`:
+
+```text
+- 2026-12-31T11:22:32Z [OpenCode, openai/gpt-6.3-astra] as the run-settler, decided the proposed decline of `S1` by
+  the delegation of `acme-roles`: declined
+```
+
+With `--to-be-fixed`, the entry ends with `to be fixed` in the place of `declined`.
+
+It then commits `record.md` alone, on the branch checked out, with the message
+`feature-<number> Decide the proposed decline of <label> by delegation`, with `bugfix` or `task` by the kind of the
+unit. Whatever else the working tree or the index holds is left as it was. The commit, the repository's hooks, what a
+failed commit leaves and the lock of the records are those of [agentrite approve](#agentrite-approve). It writes no line
+of [the session trace](#the-session-trace).
+
+On success it prints one line, ``changes/<directory>/: the proposed decline of <label> is decided on <branch>:
+<decision>, in <hash> <message>``, with the commit by its short hash and its message, and exits 0. It pushes nothing.
+
+It prints nothing on standard output, writes nothing, commits nothing and exits 1, with one message on standard error
+for the first of these that holds, in this order:
+
+* `agentrite.json` is missing or is not valid
+* the project root is in no git repository, or no branch is checked out
+* `changes/` holds no directory for the unit, or more than one for its digits
+* the refusals of a delegation, as [agentrite approve](#agentrite-approve) lists them, with the delegation of `decide`
+* the lock of the records is not free after 60 seconds
+* the unit's `record.md` is missing, or has no `status` field, no `kind` field or no `## Log` heading, or gives a kind
+  that is not `feature`, `bug` or `task`
+* the branch checked out is neither the unit's branch nor a variant's branch of it
+* the unit's status is not `in-progress`
+* a file of the unit's directory differs from what the commit checked out holds: changed, staged, or not tracked
+* the run of the branch checked out holds no proposed decline of the label, or holds a decision on it after the last
+  one. The message says which
+* the last entry of `## Log` of the run is not one of the role by that author. A decision the command wrote for them is
+  such an entry, so that a role that logged its reasons once can have several declines decided one after another
+
+With no `<unit>` or no `<label>`, a third word, a label that is empty or holds white space or a backtick, both of
+`--declined` and `--to-be-fixed` or neither, a missing `--role` or `--author`, an option given twice or without its
+value, a value given to `--declined` or `--to-be-fixed`, any other option, a role or an author that holds a line break,
+an author that holds `]`, or `--author human`, it prints what is wrong, then its usage, and exits 2.
+
+| Argument or option | What it is                                                                                          |
+|--------------------|-----------------------------------------------------------------------------------------------------|
+| `<unit>`           | A directory of `changes/`, by its name, with or without `changes/` before it, or by its four digits |
+| `<label>`          | The label of the finding whose proposed decline is decided, as `S1`                                 |
+| `--declined`       | The finding is declined. Not given with `--to-be-fixed`                                             |
+| `--to-be-fixed`    | The finding is to be fixed. Not given with `--declined`                                             |
+| `--role <role>`    | The role that decides, one `roles` names and a project grants `decide`                              |
+| `--author <name>`  | Who runs the role, written in the brackets of the entry, never `human`                              |
+
+It exits with `0`, `1` when it refuses or fails, and `2` for a wrong argument, as [Exit statuses](#exit-statuses)
+says.
 
 ## agentrite run
 

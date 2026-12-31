@@ -499,9 +499,9 @@ Another formatter that would change `CLAUDE.md` or a file that `refresh` writes 
 way, by its own settings. Without plugins, Prettier changes no other file that `refresh` writes back.
 
 The kit wraps and checks no Markdown that it did not write. It writes and commits by itself the entries of `record.md`
-that `log` with `--message`, `approve`, `cancel` and `complete` commit at once, through an index of their own, each
-broken at `wrapWidth` of `agentrite.json`, or on one line where it is `null`, and it writes back the files `refresh`
-writes. A formatter that wraps the Markdown of the project:
+that `log` with `--message`, `approve`, `cancel`, `complete` and `decide` commit at once, through an index of their own,
+each broken at `wrapWidth` of `agentrite.json`, or on one line where it is `null`, and it writes back the files
+`refresh` writes. A formatter that wraps the Markdown of the project:
 
 * Uses `wrapWidth` as its width, or with `null` leaves the records unwrapped
 * Keeps the form of C39 in [CONTRACTS.md](CONTRACTS.md#c39-a-record-that-a-projects-formatter-rewraps)
@@ -555,7 +555,7 @@ A project's settings are in `agentrite.json` at the project root, a JSON object 
 
 | Key             | What it holds                                         | What reads it                                                                     |
 |-----------------|-------------------------------------------------------|-----------------------------------------------------------------------------------|
-| `defaultBranch` | The branch that units are cut from and compared with  | Change check, unit run, `approve`, `complete`                                     |
+| `defaultBranch` | The branch that units are cut from and compared with  | Change check, unit run, `approve`, `complete`, `decide`                           |
 | `harnesses`     | The harnesses the project uses, as a list             | `init`, `refresh`, `orchestrate` and `./sandbox.sh`                               |
 | `process`       | `true` with the change process, `false` without it    | `init` and `refresh`                                                              |
 | `sandbox`       | `true` with the sandbox, `false` without it           | `init` and `refresh`                                                              |
@@ -563,9 +563,9 @@ A project's settings are in `agentrite.json` at the project root, a JSON object 
 | `modelServer`   | `true` to admit the local model server, `false` not   | `./sandbox.sh`, at each start                                                     |
 | `standards`     | A list of the paths of the project's standards files  | `init` and `refresh`                                                              |
 | `orchestrator`  | The path of the orchestrator's definition, or `false` | `orchestrate`                                                                     |
-| `roles`         | Each role's name, with the path of its file in use    | `init`, `refresh`, `roles`, `run`, `log`, `approve`, `complete` and `orchestrate` |
-| `extensions`    | The npm packages that extend the kit in the project   | `refresh`, their commands, `approve` and `complete`                               |
-| `wrapWidth`     | The width of the entries the kit writes, or `null`    | `log`, `approve`, `cancel` and `complete`                                         |
+| `roles`         | Each role's name, with the path of its file in use    | `init`, `refresh`, `roles`, `run`, `log`, delegated commands and `orchestrate`    |
+| `extensions`    | The npm packages that extend the kit in the project   | `refresh`, their commands, `approve`, `complete` and `decide`                     |
+| `wrapWidth`     | The width of the entries the kit writes, or `null`    | `log`, `approve`, `cancel`, `complete` and `decide`                               |
 
 The default file, which `npx agentrite config` writes, and `npx agentrite init claude opencode` too:
 
@@ -616,11 +616,11 @@ The default file, which `npx agentrite config` writes, and `npx agentrite init c
   Docker networks, which the kit does not do: see "The host's firewall" there. It is `false` in the file `config` and
   `init` write, and a project that uses a local model server sets it to `true`. It is read at each start of the
   sandbox, so a change holds from the next start, with no rebuild of the image. It has no effect outside the sandbox
-* `wrapWidth` is the width the kit breaks the entries that `log`, `approve`, `cancel` and `complete` write at, a whole
-  number of 100 or more, or `null`, with which each entry is one line. It is `120` in the file `config` and `init`
-  write. A value that is neither, as `99` or `"120"`, is refused by every command that reads the whole file, naming the
-  file and the key and saying what it must hold. A file that lacks the key is refused the same way. A formatter of the
-  project that wraps Markdown uses the same width, as
+* `wrapWidth` is the width the kit breaks the entries that `log`, `approve`, `cancel`, `complete` and `decide` write at,
+  a whole number of 100 or more, or `null`, with which each entry is one line. It is `120` in the file `config` and
+  `init` write. A value that is neither, as `99` or `"120"`, is refused by every command that reads the whole file,
+  naming the file and the key and saying what it must hold. A file that lacks the key is refused the same way. A
+  formatter of the project that wraps Markdown uses the same width, as
   [Using Prettier or another formatter](#using-prettier-or-another-formatter) says
 * `orchestrator` names the definition that `agentrite orchestrate` runs, or holds `false` for a project that does not
   use the orchestrator, which `init --no-orchestrator` writes. It is `false` or a path, not a string that says
@@ -635,11 +635,13 @@ The default file, which `npx agentrite config` writes, and `npx agentrite init c
   getting its wrappers, with that file's description, and its line in the list
 * `extensions` is an object from the name of an npm package, of the form `name` or `@scope/name`, to an object, whose
   keys the kit ignores but for `delegations`. That one grants roles of the extension the approval of a unit, its setting
-  to `implemented` or both: an object with the key `approve`, the key `complete` or both, each the name of a role that
-  `roles` holds, as `{ "delegations": { "approve": "epic-approver", "complete": "epic-lander" } }`, and any other key or
-  value is refused. `approve` and `complete` run for such a role with `--role` and `--author`, as "Taking a delegation"
-  of [EXTENSIONS.md](EXTENSIONS.md#taking-a-delegation) says. It is `{}` in a project without an extension, and in the
-  file `config` and `init` write. What an extension is, and what it takes to be one, [EXTENSIONS.md](EXTENSIONS.md) says
+  to `implemented`, the decision on a proposed decline, or some of them: an object with the keys `approve`, `complete`
+  and `decide`, or some of them, each the name of a role that `roles` holds, as
+  `{ "delegations": { "approve": "epic-approver", "complete": "epic-lander", "decide": "epic-settler" } }`, and any
+  other key or value is refused. `approve`, `complete` and `decide` run for such a role with `--role` and `--author`, as
+  "Taking a delegation" of [EXTENSIONS.md](EXTENSIONS.md#taking-a-delegation) says. It is `{}` in a project without an
+  extension, and in the file `config` and `init` write. What an extension is, and what it takes to be one,
+  [EXTENSIONS.md](EXTENSIONS.md) says
 * The name of a role of the project's own is one or more words of the lowercase letters `a` to `z`, joined by single
   hyphens, as `security-reviewer`. A name of another form is refused, naming the name and the form. A name that a
   harness has for an agent of its own is refused too, whichever harnesses `harnesses` names and without regard to case,
@@ -846,7 +848,8 @@ or relies on, and may point to an entry rather than restate it. It also says:
 
 * which of the four core roles it runs before or after, what it is given and what it produces. It sets no status: the
   statuses stay with the four roles, and the kit cannot enforce this, so the file must say it. The file of a role that
-  takes a delegation says instead which status it sets, by which command
+  takes a delegation says instead which status it sets, by which command, and that of a role that decides says that it
+  sets no status, and by which command it decides
 * where its findings go, such as to the human, to the role whose work it judged, or to the implementer. They do not
   block `implemented`; what blocks is in `process.md`. A project that wants a check to block makes it part of its
   reviewer, by replacing the reviewer's file
@@ -874,8 +877,9 @@ in [EXTENSIONS.md](EXTENSIONS.md). Naming one is trusting it as the kit itself i
 4. Run `npx agentrite refresh`, which judges the extensions and writes the wrappers of the roles
 5. Commit `package.json`, `package-lock.json`, `agentrite.json` and what `refresh` wrote
 
-To delegate approving a unit or setting it `implemented` to a role the extension ships, add `delegations` beside the
-extension's name in `extensions`, as its documentation gives, and commit it on the default branch.
+To delegate approving a unit, setting it `implemented` or deciding a proposed decline to a role the extension ships, add
+`delegations` beside the extension's name in `extensions`, as its documentation gives, and commit it on the default
+branch.
 
 To take one out, remove its name from `extensions` and its lines from `roles`, uninstall the package, run
 `npx agentrite refresh` and commit. A line of `roles` whose file is missing is refused by every command that reads the
@@ -895,6 +899,9 @@ That changes only `package.json` and `package-lock.json`, which the project comm
 What a release changed, and what is worth knowing when updating to it, is in the kit's `CHANGELOG.md`, which after
 the install is at `node_modules/agentrite/CHANGELOG.md`. It holds one section per release, newest first. A
 project that skips releases reads every section between its old version and the new one.
+
+A project does nothing to move to 9.10.0, but an extension with a command `decide` is at fault until it renames it, as
+the kit has a command of that name.
 
 A project does nothing to move to 9.9.0, but one whose `agentrite.json` holds a key `delegations` beside the name of an
 extension already. That key was ignored and is now read, as "The project's settings" says: it grants what it holds, or
