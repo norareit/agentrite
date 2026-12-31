@@ -66,10 +66,10 @@ What takes the decision:
     - the review-merger marks it settled, and merges nothing when a decision was made after the oldest source review it
       would merge
     - where a run holds more than one decision on a label, the last one holds, so that the human can overrule the role
-- R8: In a project that never granted `decide` nothing changes but the message of R1 and that `decide` is now the name
-  of a command of the kit: `decide` refuses, `approve`, `complete`, `refresh` and `log` do and print what they do today,
-  and a proposed decline waits for the human. With a grant the human can still decide any decline, in the form they use
-  today
+- R8: In a project that never granted `decide` nothing changes but two things: by R1 a manifest may ask for `decide` and
+  the message for an unknown key names it, and `decide` is now the name of a command of the kit. Otherwise `decide`
+  refuses, `approve`, `complete`, `refresh` and `log` do and print what they do today, and a proposed decline waits for
+  the human. With a grant the human can still decide any decline, in the form they use today
 
 The documents and tests:
 
@@ -122,7 +122,8 @@ The documents and tests:
   today for two decisions of the human. The fix may have been begun, and the cost is one review
 - **A role named `reviewer` or `review-merger` is outside the supported usage of `decide`.** `complete` takes an entry
   of such a role for a review, so the reasons it logs would stand as a last review that is not of the form, and
-  `complete` would refuse until another review. No extension ships its deciding role under the name of a core role
+  `complete` would refuse until another review. None of the extensions known here, `agentrite-epic` and
+  `agentrite-noar`, has a deciding role of such a name
 - **A misspelled overruling by the human is not caught**, which is a limitation. `complete` refuses a decline that has
   no decision, but where a role decided it already, an entry of the human in another form is not seen and the role's
   decision stands. BTR2 speaks only of the first case

@@ -33,5 +33,9 @@ timestamp: 2026-12-31T12:00:40Z
   `99fa3f71` as a delta from `bfb3c285`. Finding F8 is in
   `.reviews/0224-delegate-the-decision-on-a-proposed-decline/spec-review-2026-12-31T121338Z-openai-gpt-6.3-astra.md`.
   Could not verify the claim about role names for all third-party extensions.
+- 2026-12-31T12:14:25Z [Claude Code, anthropic/claude-opus-5-6] as the specifier, revised the spec on the delta spec
+  review. `F8` accepted: R8 names as an exception that a manifest may ask for `decide`, which `refresh` refuses today.
+  Limited the statement on the names of deciding roles, which the reviewer could not verify for every extension, to the
+  extensions known here. The status stays `draft`
 
 ## Amendments
