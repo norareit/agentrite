@@ -42,5 +42,7 @@ timestamp: 2026-12-31T12:00:40Z
   `bf1fc435`. Read R1 to cover also the messages for a `delegations` that is no object, which name the keys and would
   else state a form that is not the one taken. The message of a lock that is not free keeps its words, by R4 and R8, and
   so does not name `decide`. The status stays `approved`
+- 2026-12-31T12:18:26Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, began the work. The status is
+  `in-progress`
 
 ## Amendments
