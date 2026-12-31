@@ -5,6 +5,49 @@ The numbers in parentheses are change units. Each is a directory under `changes/
 holds the reasoning and is not in the package. The changelog begins at 2.3.0, and first shipped in the release after
 it.
 
+## 9.10.0
+
+### What changed
+
+* A project can delegate the decision on a proposed decline to a role of an extension, by the key `decide` in
+  `delegations`, beside `approve` and `complete`. The role logs its reasons, and the new command
+  `npx agentrite decide <unit> <label> (--declined | --to-be-fixed) --role <role> --author <author>` records the
+  decision in `record.md` in an entry that names the agent, the role and the extension. `complete` takes such a decision
+  as it takes the human's. The human can still decide any decline, and overrules the role by a later entry. "agentrite
+  decide" of `COMMANDS.md` and "Taking a delegation" of `EXTENSIONS.md` describe it (0224)
+* `process.md` and the role files of the implementer and the reviewer say that a delegated role may decide a proposed
+  decline, and that the last decision on a finding in a run holds (0224)
+* Before it writes a spec, the specifier looks once among the specs under `changes/` for earlier units whose decisions
+  bear on the request. The spec names such a unit, and follows its decision or records why it departs from it (0220)
+* `npx agentrite log --message` no longer commits the unit's prefix twice when the subject opens with it in another
+  spelling, as `feature-0001: Record`, `feature-0001, Record` or `Feature-0001 Record`. Each is committed as
+  `feature-0001 Record` (0223)
+* The rumdl configuration that `SETUP.md` gives as an example has `exclude = [".agentrite/instructions.md"]`, which
+  keeps rumdl off a file that `refresh` writes and whose lines may be longer than the width
+* Not in the package: the tests of the kit no longer hold the definition by which its own repository runs its units
+  (0221)
+
+### Worth knowing when you update
+
+* Nothing is delegated until a project grants it. Without a grant for `decide`, a proposed decline waits for the human
+  as before
+* `decide` is now a command of the kit. An extension that has a command of that name is at fault until it renames it,
+  and `refresh` says so
+* Kit 9.9.0 refuses the key `decide`, in `agentrite.json` and in the manifest of an extension. Grant it only once
+  everyone who works on the project has this release, and name `^9.10.0` or later as the peer of an extension that asks
+  for it
+* With a grant, a run of the orchestrator still stops at a proposed decline. The extension records the decision by
+  `decide` and resumes the run. The command was tested with an extension made for the tests. Resuming a stopped run
+  after it was not tested
+* Grant `decide` to no role named `reviewer` or `review-merger`: `complete` takes an entry of such a role for a review
+* `log --message` now refuses, with exit status 2, a subject that opens with the prefix of another unit in one of those
+  spellings, as `feature-0002: Record` on the feature 0001. It was committed before
+* The specifier's search was tried with Claude Code and one model, on requests for a spec, and not in another harness. A
+  project that replaced the role file of the specifier by one of its own does not get it
+* A project that took the rumdl configuration from `SETUP.md` adds the line `exclude` to it if rumdl is to leave
+  `.agentrite/instructions.md` as `refresh` writes it
+* The first start of the sandbox after the update builds the image again, as after every update of the kit
+
 ## 9.9.0
 
 ### What changed
