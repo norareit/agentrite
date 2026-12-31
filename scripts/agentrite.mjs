@@ -1764,8 +1764,8 @@ function cancel(root, { unit, reason, by }) {
 }
 
 /**
- * Runs `work` while this working tree's lock on the records is held, which `log`, `approve`, `cancel` and `complete`
- * share, and gives the lock back however `work` ends.
+ * Runs `work` while this working tree's lock on the records is held, which `log`, `approve`, `cancel`, `complete`
+ * and `decide` share, and gives the lock back however `work` ends.
  *
  * @template Result
  * @param {string} root

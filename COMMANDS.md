@@ -652,7 +652,7 @@ hook refuses it, `record.md` and the index are as they were before the command, 
 error, and the command exits 1.
 
 It runs under the lock of the records that `agentrite log` describes, and waits for another call of `log`, `approve`,
-`cancel` or `complete` in the working tree to end before it reads `record.md`.
+`cancel`, `complete` or `decide` in the working tree to end before it reads `record.md`.
 
 On success it prints one line, the unit's directory, the new status and the commit by its short hash and its message,
 and exits 0. It pushes nothing and makes no branch.
@@ -747,7 +747,7 @@ the kit among them. When the commit fails, as when a hook refuses it, `record.md
 the command, what git printed goes to standard error, and the command exits 1.
 
 It runs under the lock of the records that `agentrite log` describes, and waits for another call of `log`, `approve`,
-`cancel` or `complete` in the working tree to end before it reads `record.md`.
+`cancel`, `complete` or `decide` in the working tree to end before it reads `record.md`.
 
 On success it prints one line, the unit's directory, the new status, the branch and the commit by its short hash and
 its message, and exits 0. It pushes nothing.
@@ -927,7 +927,7 @@ When the commit fails, as when a hook refuses it,
 exits 1.
 
 It runs under the lock of the records that `agentrite log` describes, and waits for another call of `log`, `approve`,
-`cancel` or `complete` in the working tree to end before it reads `record.md`.
+`cancel`, `complete` or `decide` in the working tree to end before it reads `record.md`.
 
 On success it prints one line, the unit's directory, the new status, the branch and the commit by its short hash and
 its message, and exits 0:
@@ -1035,7 +1035,7 @@ npx agentrite decide <unit> <label> (--declined | --to-be-fixed) --role <role> -
 Records the decision of a role on one proposed decline, where the project has delegated it `decide`, as "Taking a
 delegation" of [EXTENSIONS.md](EXTENSIONS.md#taking-a-delegation) says. It runs from the project root, on the unit's
 branch or on a variant's branch of the unit, and all of it is required. The human does not use it: their decision is an
-entry of `[human]`, written with [agentrite log](#agentrite-log) or by hand, in the form
+entry of `[human]`, written with [agentrite log](#agentrite-log), in the form
 [agentrite complete](#agentrite-complete) reads.
 
 It writes in the unit's `record.md` and nowhere else, and changes no status. An entry is added to `## Log`, directly

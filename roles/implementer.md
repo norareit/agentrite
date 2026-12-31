@@ -121,12 +121,12 @@ The reviewer returns findings and does not edit files, so applying them is yours
   - 2026-11-22T14:35:00Z [human] on the variant `opus`, decided the proposed decline of `C2`: to be fixed
   ```
 
-  A delegated role's decision is the entry `npx agentrite decide` writes, in which
-  ``by the delegation of `<extension>` `` stands before the colon.
-
   It is written as `[human]` whether the human writes it or an agent records the decision the human gave it, as a
   resume's `--prompt` or the human's message in a session gives it. An agent writes it only for a decision of the
   human
+
+  A delegated role's decision is not written as `[human]`: it is the entry `npx agentrite decide` writes, in which
+  ``by the delegation of `<extension>` `` stands before the colon.
 * Once the human's decision is recorded, as when a run is resumed after it, act on it: a finding decided `declined`
   is not proposed for declining again, neither in `record.md` nor in the `declines` of the step's outcome, and a
   finding decided `to be fixed` is applied

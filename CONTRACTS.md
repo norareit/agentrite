@@ -50,7 +50,8 @@ roles it binds, and which test guards it.
   writes holds the sentence ``The status is `approved` ``. With `--role` and `--author`, `approve` and `complete` write
   an entry of an agent in a role instead, whose text is
   ``approved the <spec or record> by the delegation of `<extension>`. The status is `approved` `` or
-  ``set the unit to implemented by the delegation of `<extension>`, on the review at `<commit>`. The status is `implemented` ``.
+  ``set the unit to implemented by the delegation of `<extension>`, on the review at `<commit>`.`` followed by
+  ``The status is `implemented` ``.
   `decide` writes one of the form of C7. The entry may continue on lines that are indented, and no blank line stands
   between two entries of a section
 * **Written by, relied on by**: written by every role and the human with `npx agentrite log`, and by hand under
@@ -149,8 +150,8 @@ roles it binds, and which test guards it.
   acts on it, by the reviewer, who treats a declined finding as settled, and by the review-merger, which marks a finding
   of the review before its own as settled when it was declined, and merges nothing when a decision was made after
   the oldest source review it would merge, both for the decisions of its own run alone
-* **Stated at**: `roles/implementer.md` "Review findings", `roles/review-merger.md` "What you merge" and "How you
-  merge"; `scripts/agentrite-log-forms.mjs` 25, 27 and 164,
+* **Stated at**: `process.md` "Changes", `roles/implementer.md` "Review findings", `roles/review-merger.md` "What you
+  merge" and "How you merge"; `scripts/agentrite-log-forms.mjs` 25, 27 and 164,
   `scripts/agentrite-delegation.mjs` 170 and `scripts/agentrite-complete.mjs` 342 and 365 in the code
 * **Breaks**: a decision in another form leaves the proposed decline open to `complete`, and an agent entry that is not
   `[human]` and names no delegation is no decision. A decision that the review-merger does not find leaves a declined

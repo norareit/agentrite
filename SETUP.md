@@ -666,12 +666,12 @@ The default file, which `npx agentrite config` writes, and `npx agentrite init c
   outside is judged on the path as it is written, with no symbolic link followed. Whether it names a file is judged with
   symbolic links followed, so a kit linked into `node_modules`, as `npm link` does, is taken
 * The file is read by `refresh`, by `init` in a project that has one, by `agentrite roles`, by `agentrite run`, by
-  `agentrite orchestrate`, by `agentrite approve`, by `agentrite cancel`, by `agentrite complete`, by `agentrite log`,
-  by the change check, by a command of an extension, and by `./sandbox.sh`. Every form of `./sandbox.sh` but `--connect`
-  reads `bell`, `modelServer` and `harnesses` at each start, and judges no other key of the file, unless a unit run, or
-  a run on a branch in a sandbox-only project, cuts a branch or makes a new clone, which reads the whole file.
-  `--connect` does not read it. Each command named here reads and judges the whole file, but for `./sandbox.sh` as just
-  said.
+  `agentrite orchestrate`, by `agentrite approve`, by `agentrite cancel`, by `agentrite complete`, by
+  `agentrite decide`, by `agentrite log`, by the change check, by a command of an extension, and by `./sandbox.sh`.
+  Every form of `./sandbox.sh` but `--connect` reads `bell`, `modelServer` and `harnesses` at each start, and judges no
+  other key of the file, unless a unit run, or a run on a branch in a sandbox-only project, cuts a branch or makes a new
+  clone, which reads the whole file. `--connect` does not read it. Each command named here reads and judges the whole
+  file, but for `./sandbox.sh` as just said.
 * A command that reads the file refuses in a project that has none, and names `npx agentrite config` as the command that
   writes one. One that reads the whole file refuses a file that is not valid too, also when what is wrong is a key the
   command does not use, and names the file, the key, what is wrong with it and what it must hold. A path that names no

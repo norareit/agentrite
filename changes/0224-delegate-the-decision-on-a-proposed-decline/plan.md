@@ -159,6 +159,9 @@ Tests, which fail until the code is there. A file that exists loads an export th
   neither `process.md` nor a file of `roles/` says `Only the human turns` or `the human decides a proposed decline`
   (R6, R7)
 - [x] In `tests/package-documents.test.mjs`, add `scripts/agentrite-decide.mjs` to the list of the package's files (R2)
+- [x] Found by review: in `tests/agentrite-decide.test.mjs`, test that `decide` refuses without a local default
+  branch, without a valid `agentrite.json` at its head, and when the working tree's `roles` lacks the role or gives it
+  another file (R3, R10)
 
 The code:
 
