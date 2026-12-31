@@ -92,3 +92,19 @@ test('process.md names --role and --author in the paragraph on approve, cancel a
   }
   assert.equal(paragraphs.filter((paragraph) => paragraph.includes('delegates')).length, 1);
 });
+
+// 0224 R6, R7: a delegated role may decide a proposed decline, and no instruction says only the human does.
+test('process.md names decide in the paragraph on the commands, and no instruction keeps the decision to the human', () => {
+  const [commands] = readFileSync(processDocument, 'utf-8')
+    .split('\n\n')
+    .filter((paragraph) => paragraph.includes('--author'));
+  assert.ok(commands.includes('npx agentrite decide'), 'the paragraph on the commands does not name decide');
+
+  const roles = readdirSync(join(repositoryRoot, 'roles')).map((name) => join(repositoryRoot, 'roles', name));
+  for (const file of [processDocument, ...roles]) {
+    const text = readFileSync(file, 'utf-8').replaceAll(/\s+/g, ' ');
+    for (const phrase of ['Only the human turns', 'the human decides a proposed decline']) {
+      assert.ok(!text.includes(phrase), `${file} says: ${phrase}`);
+    }
+  }
+});

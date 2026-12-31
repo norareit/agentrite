@@ -517,6 +517,44 @@ test('decisionsRefusal refuses a decision to fix after the last review and passe
   assert.equal(refusal(null, proposed('S2'), head, decided('S2', 'declined')), undefined);
 });
 
+const byRole = (label, decision, variant = '') =>
+  `- 2026-11-22T12:00:00Z ${AGENT} as the run-settler, ${variant}decided the proposed decline of \`${label}\` by the ` +
+  `delegation of \`epics\`: ${decision}`;
+const toFixByRole = (labels) =>
+  `the decision to fix ${labels} came after the last review, and the fix is reviewed first`;
+
+test('decisionsRefusal takes a delegated declined, of its label and its run alone', () => {
+  const head = review('2026-11-22T10:00:00Z', 'aaaaaaa', 'none');
+  assert.equal(refusal(null, proposed('S2'), byRole('S2', 'declined'), head), undefined);
+  assert.match(refusal(null, proposed('S2'), byRole('S3', 'declined'), head), /proposed declines of S2/);
+  const elsewhere = byRole('S2', 'declined', 'on the variant `opus`, ');
+  assert.match(refusal(null, proposed('S2'), elsewhere, head), /proposed declines of S2/);
+});
+
+test('decisionsRefusal asks for a review after a delegated to be fixed, and does not credit the human', () => {
+  const head = review('2026-11-22T10:00:00Z', 'aaaaaaa', 'none');
+  const message = refusal(null, proposed('S2'), head, byRole('S2', 'to be fixed'));
+  assert.equal(message, toFixByRole('S2'));
+  assert.doesNotMatch(message, /the human decided/);
+  assert.equal(refusal(null, proposed('S2'), byRole('S2', 'to be fixed'), head), undefined);
+  assert.equal(
+    refusal(null, proposed('S1'), proposed('S2'), head, byRole('S1', 'to be fixed'), decided('S2', 'to be fixed')),
+    toFixByRole('S1, S2'),
+  );
+});
+
+test('decisionsRefusal asks for a review after either of a decision and its reversal', () => {
+  const head = review('2026-11-22T10:00:00Z', 'aaaaaaa', 'none');
+  assert.equal(
+    refusal(null, proposed('S2'), head, byRole('S2', 'declined'), decided('S2', 'to be fixed')),
+    'the human decided S2 to be fixed after the last review, and the fix is reviewed first',
+  );
+  assert.equal(
+    refusal(null, proposed('S2'), head, byRole('S2', 'to be fixed'), decided('S2', 'declined')),
+    toFixByRole('S2'),
+  );
+});
+
 test('decisionsRefusal gives the blocking findings before the undecided declines', () => {
   assert.match(
     refusal(null, proposed('S2'), review('2026-11-22T10:00:00Z', 'aaaaaaa', '`S1`')),

@@ -326,3 +326,35 @@ test('a delegated entry is no proposed decline, no decline and no decision', () 
     assert.equal(reviewForm(entry.text), null);
   }
 });
+
+// 0224: the entry that decide writes for a delegated role.
+
+const delegatedDecision = (decision, variant = '') =>
+  `decided the proposed decline of \`S1\` by the delegation of \`agentrite-epic\`: ${decision}`;
+
+test('declineDecision reads a delegated decision, with and without a variant and wrapped inside it', () => {
+  for (const variant of ['', 'on the variant `opus`, ']) {
+    for (const decision of ['declined', 'to be fixed']) {
+      const entry = delegated(delegatedDecision(decision), variant);
+      assert.deepEqual(declineDecision(entry), { label: 'S1', decision });
+    }
+  }
+  const [head, tail] = delegatedDecision('to be fixed').split('to be ');
+  const [wrapped] = logEntries(`## Log\n\n- 2026-12-31T11:22:32Z [A, b/c] as the lander, ${head}to be\n  ${tail}\n`);
+  assert.deepEqual(declineDecision(wrapped), { label: 'S1', decision: 'to be fixed' });
+});
+
+test('declineDecision takes no delegated form of the human or of no role, and no agent entry without it', () => {
+  const entry = delegated(delegatedDecision('declined'));
+  assert.equal(declineDecision({ ...entry, author: 'human' }), null);
+  assert.equal(declineDecision({ ...entry, author: 'human', role: null }), null);
+  assert.equal(declineDecision({ ...entry, role: null }), null);
+  assert.equal(declineDecision({ ...entry, text: 'decided the proposed decline of `S1`: declined' }), null);
+});
+
+test('a delegated decision is no delegated action, proposed decline or decision on a decline without the human', () => {
+  const entry = delegated(delegatedDecision('declined'));
+  assert.equal(proposedDecline(entry.text), null);
+  assert.equal(implementerDeclineDecision(entry), null);
+  return delegatedActionOf(entry).then((action) => assert.equal(action, null));
+});

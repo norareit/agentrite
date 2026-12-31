@@ -52,8 +52,14 @@ test('parseManifest takes a manifest without commands, and ignores a key it does
 
 // 0216 R2: what a manifest asks to be delegated.
 
-test('parseManifest gives the delegations of either action, both or none', () => {
-  for (const delegations of [{}, { approve: 'roles/a.md' }, { complete: './b.md' }, { approve: 'a', complete: 'a' }]) {
+test('parseManifest gives the delegations of any action, all or none', () => {
+  for (const delegations of [
+    {},
+    { approve: 'roles/a.md' },
+    { complete: './b.md' },
+    { decide: 'c.md' },
+    { approve: 'a', complete: 'a', decide: 'a' },
+  ]) {
     assert.deepEqual(parseManifest(JSON.stringify({ delegations })).delegations, delegations);
   }
   assert.deepEqual(parseManifest('{}').delegations, {});
@@ -61,10 +67,11 @@ test('parseManifest gives the delegations of either action, both or none', () =>
 
 test('parseManifest throws for delegations that are not of the form', () => {
   for (const [delegations, pattern] of [
-    [5, /delegations is 5.*approve.*complete/],
+    [5, /delegations is 5.*approve, complete and decide/],
     [null, /delegations is null/],
     [['a.md'], /delegations is \["a\.md"\]/],
-    [{ cancel: 'a.md' }, /delegations holds "cancel".*approve.*complete/],
+    [{ cancel: 'a.md' }, /delegations holds "cancel".*approve, complete and decide/],
+    [{ decide: '../a.md' }, /delegations\.decide is "\.\.\/a\.md"/],
     [{ approve: 5 }, /delegations\.approve is 5.*relative to the package/],
     [{ complete: '' }, /delegations\.complete is ""/],
     [{ approve: '/a.md' }, /delegations\.approve is "\/a\.md"/],
@@ -743,6 +750,17 @@ test('the refusal of a grant names the file of the manifest where neither path i
   // Another path does name that file, so taking the grant out is not the only way.
   symlinkSync(join(outside, 'role.md'), join(made, 'shared-role.md'));
   assert.doesNotThrow(grant('node_modules/epics/shared-role.md'));
+});
+
+test('a grant of decide is judged by the file the manifest names, as the two others are', (testContext) => {
+  const root = directory(testContext);
+  asking(root, { decide: ROLE_FILE });
+  writeFileSync(join(root, 'own.md'), '# Approver\n');
+  const grant = (delegations, file) => () => readExtensions(root, granting(delegations, file), KIT_COMMANDS);
+
+  assert.deepEqual(grant({ decide: 'approver' })(), []);
+  assert.throws(grant({ decide: 'approver' }, 'own.md'), /own\.md/);
+  assert.throws(grant({ approve: 'approver' }), /does not ask/);
 });
 
 test('an ask without a grant is no fault, and an empty grant is none', (testContext) => {

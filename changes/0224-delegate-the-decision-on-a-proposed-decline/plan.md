@@ -108,57 +108,57 @@ The refactoring, which changes no behavior and no assertion:
 Tests, which fail until the code is there. A file that exists loads an export that is not there yet with
 `await import` inside the test, so that its other tests still run:
 
-- [ ] In `tests/agentrite-settings.test.mjs` and `tests/agentrite-extensions.test.mjs`, test that `delegations` with
+- [x] In `tests/agentrite-settings.test.mjs` and `tests/agentrite-extensions.test.mjs`, test that `delegations` with
   `decide` alone and with all three keys is taken, that `decide` is judged as the other two are, by the role `roles`
   holds and by the file the manifest names, and that the messages for an unknown key and for no object name all three
   actions (R1, R10)
-- [ ] In `tests/agentrite-run.test.mjs`, test `tokensError` with two words: two pass, a third is refused, and without
+- [x] In `tests/agentrite-run.test.mjs`, test `tokensError` with two words: two pass, a third is refused, and without
   the number a second is refused as today. In `tests/agentrite-record.test.mjs`, test the last line of
   `uncommittedRefusal` for `decides` (R2, R3, R10)
-- [ ] Add the form of `decide` after that of `complete` in the usage that `tests/agentrite-init.test.mjs` and
+- [x] Add the form of `decide` after that of `complete` in the usage that `tests/agentrite-init.test.mjs` and
   `tests/agentrite-run.test.mjs` expect (R2, R8)
-- [ ] In `tests/agentrite-log-forms.test.mjs`, test that `declineDecision` reads the entry of R4 for both decisions,
+- [x] In `tests/agentrite-log-forms.test.mjs`, test that `declineDecision` reads the entry of R4 for both decisions,
   with and without a variant and wrapped inside `to be fixed`. It gives `null` for that form by `[human]`, for it with
   no role, and for an agent's entry without the delegation. `delegatedAction`, `proposedDecline` and
   `implementerDeclineDecision` give `null` for the entry of R4 (R5, R10)
-- [ ] In `tests/agentrite-complete.test.mjs`, test `decisionsRefusal`: a delegated `declined` settles the decline, of
+- [x] In `tests/agentrite-complete.test.mjs`, test `decisionsRefusal`: a delegated `declined` settles the decline, of
   its label and its run alone. A delegated `to be fixed` after the last review is refused with the message above, which
   does not hold `the human decided`, and passes once a review follows. With one decision of a role and one of the human
   after the review the message is the same, and with decisions of the human alone it is that of today. A role's
   `declined` that the human overrules by `to be fixed` is refused until a review, and so is a role's `to be fixed` that
   the human reverses (R5, R7, R10)
-- [ ] Write the unit tests of `tests/agentrite-decide.test.mjs`. `parseDecideArgs` takes the arguments in any order and
+- [x] Write the unit tests of `tests/agentrite-decide.test.mjs`. `parseDecideArgs` takes the arguments in any order and
   refuses, with its usage: no unit, no label, a third word, an unknown option, each option twice, each option without
   its value, a value given to `--declined`, both decisions, none, no `--role`, no `--author`, neither, a label that is
   empty or holds a space, a tab or a backtick, a role or an author with a line break, an author with a `]` and the
   author `human`. Test the refusal of a label for no proposal, for one decided by the human and by a role, and for one
   proposed again after a decision, which passes. Test the entry and the subject of R4 for a feature, a bug and a task,
   with and without a variant, wrapped at 120 (R2, R3, R4, R10)
-- [ ] There, write the end-to-end test on the shared project, whose extension asks for `decide` by a role file of its
+- [x] There, write the end-to-end test on the shared project, whose extension asks for `decide` by a role file of its
   own and is granted it on the default branch. A review lists `S1` as blocking, the implementer proposes to decline it,
   the role logs its reasons, and the extension's command runs `decide`. Test for `--declined` and `--to-be-fixed`, on
   the unit's branch and on a variant's: the entry, the subject, the line printed, the commit of `record.md` alone and
   the status `in-progress`. Then a delta review follows, after a commit of the fix for `to be fixed`, `complete` sets
   the unit `implemented`, and the change check passes. Before that review `complete` refuses (R4, R5, R10)
-- [ ] There, test that a role that logged its reasons once decides two declines one after the other (R3, R10)
-- [ ] There, test each refusal of R3 with status 1, nothing written and nothing committed: a role `roles` lacks, no
+- [x] There, test that a role that logged its reasons once decides two declines one after the other (R3, R10)
+- [x] There, test each refusal of R3 with status 1, nothing written and nothing committed: a role `roles` lacks, no
   grant, `approve` and `complete` granted to the role and not `decide`, a grant in the working tree alone and on the
   unit's branch alone, an extension at fault, the default branch checked out, another unit's branch, no branch, each
   status but `in-progress`, a changed and an untracked file of the unit's directory, a label with no proposal, one
   proposed only in another run, one decided already, and a last entry of another role and of another author. Test that a
   wrong argument exits 2 and writes nothing (R2, R3, R8, R10)
-- [ ] There, test that `decide` waits for the lock with `runAfterLock`, that a `commit-msg` hook that refuses leaves
+- [x] There, test that `decide` waits for the lock with `runAfterLock`, that a `commit-msg` hook that refuses leaves
   `record.md` as it was, and that no line of the session trace is written with the environment of a session set (R4,
   R10)
-- [ ] There, test that with the grant in place an entry of `[human]` written with `log` still decides a proposed
+- [x] There, test that with the grant in place an entry of `[human]` written with `log` still decides a proposed
   decline, and that one made after the role's decision overrules it as `complete` reads it (R7, R8, R10)
-- [ ] In `tests/contracts.test.mjs`, extend `C2` by the entry of R4 read back by `logEntries`, and `C7` by the same
+- [x] In `tests/contracts.test.mjs`, extend `C2` by the entry of R4 read back by `logEntries`, and `C7` by the same
   entry as a decision, with the opening that `roles/implementer.md` gives. Extend `C33` by `decide` of the example
   manifest, and `C40` by `decide` in the grant and by its command line, taken by `parseDecideArgs` (R9, R10)
-- [ ] In `tests/process-rules.test.mjs`, test that the paragraph on the commands names `npx agentrite decide`, and that
+- [x] In `tests/process-rules.test.mjs`, test that the paragraph on the commands names `npx agentrite decide`, and that
   neither `process.md` nor a file of `roles/` says `Only the human turns` or `the human decides a proposed decline`
   (R6, R7)
-- [ ] In `tests/package-documents.test.mjs`, add `scripts/agentrite-decide.mjs` to the list of the package's files (R2)
+- [x] In `tests/package-documents.test.mjs`, add `scripts/agentrite-decide.mjs` to the list of the package's files (R2)
 
 The code:
 

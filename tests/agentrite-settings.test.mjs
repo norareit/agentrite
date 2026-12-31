@@ -1118,12 +1118,14 @@ test('settingsText writes the list of standards on one line', () => {
 const granted = (/** @type {unknown} */ delegations) =>
   textOf(withKey('extensions', { epics: { delegations, other: 5 } }));
 
-test('delegations with either key, both or none are taken and kept as written, with every other key', () => {
+test('delegations with any of the keys, all or none are taken and kept as written, with every other key', () => {
   for (const delegations of [
     {},
     { approve: 'specifier' },
     { complete: 'reviewer' },
     { approve: 'specifier', complete: 'specifier' },
+    { decide: 'reviewer' },
+    { approve: 'specifier', complete: 'specifier', decide: 'reviewer' },
   ]) {
     assert.deepEqual(parseSettings(granted(delegations)).extensions, { epics: { delegations, other: 5 } });
   }
@@ -1134,27 +1136,29 @@ test('delegations that are no object are refused, naming the extension', () => {
     assert.throws(() => parseSettings(granted(delegations)), {
       message:
         `agentrite.json: extensions["epics"].delegations is ${JSON.stringify(delegations)}. It must hold an object ` +
-        'with the key approve, the key complete or both, each the name of a role of roles',
+        'with the keys approve, complete and decide, or some of them, each the name of a role of roles',
     });
   }
 });
 
-test('another key of delegations is refused: only approving and setting implemented can be delegated', () => {
+test('another key of delegations is refused, naming the three actions that can be delegated', () => {
   for (const key of ['cancel', 'force', 'constructor']) {
     assert.throws(() => parseSettings(granted({ approve: 'specifier', [key]: 'specifier' })), {
       message:
-        `agentrite.json: extensions["epics"].delegations holds ${JSON.stringify(key)}. Only approving a unit and ` +
-        'setting it `implemented` can be delegated, by the keys approve and complete',
+        `agentrite.json: extensions["epics"].delegations holds ${JSON.stringify(key)}. Only approving a unit, setting ` +
+        'it `implemented` and deciding a proposed decline can be delegated, by the keys approve, complete and decide',
     });
   }
 });
 
 test('a delegation to anything but the name of a role of roles is refused', () => {
-  for (const role of [5, null, {}, '', 'spec-approver', 'constructor', 'toString']) {
-    assert.throws(() => parseSettings(granted({ approve: role })), {
-      message:
-        `agentrite.json: extensions["epics"].delegations.approve is ${JSON.stringify(role)}. It must hold the name ` +
-        'of a role that roles holds',
-    });
+  for (const action of ['approve', 'decide']) {
+    for (const role of [5, null, {}, '', 'spec-approver', 'constructor', 'toString']) {
+      assert.throws(() => parseSettings(granted({ [action]: role })), {
+        message:
+          `agentrite.json: extensions["epics"].delegations.${action} is ${JSON.stringify(role)}. It must hold the ` +
+          'name of a role that roles holds',
+      });
+    }
   }
 });

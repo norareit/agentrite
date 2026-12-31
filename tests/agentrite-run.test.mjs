@@ -65,6 +65,16 @@ test('tokensError gives what is wrong with the first token that a command of one
   assert.equal(errorOf('0010', '0011'), 'unexpected argument: 0011');
 });
 
+test('tokensError takes as many words as the command does', () => {
+  const errorOf = (/** @type {string[]} */ ...args) => {
+    const { tokens } = parseArgs({ args, options: {}, allowPositionals: true, strict: false, tokens: true });
+    return tokensError({}, {}, tokens, 2);
+  };
+
+  assert.equal(errorOf('0010', 'S1'), undefined);
+  assert.equal(errorOf('0010', 'S1', 'S2'), 'unexpected argument: S2');
+});
+
 test('the listing holds every role the kit has, in the order the kit holds them', () => {
   const blocks = rolesListing(KIT_ROLES).trimEnd().split('\n\n');
 
@@ -1339,6 +1349,8 @@ test(
       '       agentrite approve <unit> [--role <role> --author <author>]\n' +
       '       agentrite cancel <unit> --reason <text> [--by <unit>]\n' +
       '       agentrite complete <unit> [--force | --role <role> --author <author>]\n' +
+      '       agentrite decide <unit> <label> (--declined | --to-be-fixed) --role <role> ' +
+      '--author <author>\n' +
       '       agentrite run <role> <harness> <unit> [--prompt <text>] [--model <id>] [--effort <level>]\n' +
       '                     [--headless] [--skip-permissions] [-- <harness arguments...>]\n' +
       '       agentrite orchestrate <unit> [--definition <file>] [--resume [--stale] [--prompt <text>]] ' +

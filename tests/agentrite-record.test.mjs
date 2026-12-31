@@ -99,6 +99,17 @@ test('uncommittedRefusal says that the human completes what is committed', () =>
   );
 });
 
+test('uncommittedRefusal says for a decision what it is made on, and names no human', () => {
+  const files = [{ path: 'changes/0010-x/spec.md', state: 'changed' }];
+  assert.equal(
+    uncommittedRefusal('0010-x', files, 'decides'),
+    'changes/0010-x/ holds files that differ from the commit checked out:\n' +
+      '- changes/0010-x/spec.md: changed\n' +
+      'A decision is made on what is committed, so commit these files, or discard their changes, and run the ' +
+      'command again',
+  );
+});
+
 test('appendedEntry puts the entry after the last entry and changes nothing else', () => {
   const text = record({ log: ['- one', '  more'], after: ['## Amendments', '- later'] });
   const appended = appendedEntry(text, ['- two']);

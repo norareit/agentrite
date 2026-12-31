@@ -232,6 +232,20 @@ contract('C1', 'the frontmatter of the record template is read by every reader o
   }
 });
 
+contract('C2', 'an entry that decide writes by delegation is one entry of its role', async () => {
+  const { delegatedDecisionEntry } = await import('../scripts/agentrite-delegation.mjs');
+  const by = { author: 'A, b/c', role: 'settler', extension: 'epics', variant: 'opus' };
+  const lines = delegatedDecisionEntry(instant, by, { label: 'S1', decision: 'to be fixed' }, 120);
+  const [entry, ...others] = entriesOfBlock(lines.join('\n'));
+  assert.equal(others.length, 0, because('C2', 'logEntries reads the lines as one entry'));
+  assert.deepEqual([entry.author, entry.role, entry.variant], ['A, b/c', 'settler', 'opus'], because('C2', 'who'));
+  assert.deepEqual(
+    declineDecision(entry),
+    { label: 'S1', decision: 'to be fixed' },
+    because('C7', 'declineDecision reads what delegatedDecisionEntry wrote'),
+  );
+});
+
 contract('C2', 'the entries of process.md parse, and an entry that log writes is one entry to both readers', () => {
   const processBlock = fencedBlocks(read('process.md'))[0];
   assert.ok(processBlock !== undefined, because('C2', 'process.md gives a fenced block of example entries'));
@@ -459,6 +473,12 @@ contract('C6 and C7', 'the example entries of the implementer are read as a prop
   );
   const agent = { ...decision, author: 'Harness, provider/model' };
   assert.equal(declineDecision(agent), null, because('C7', 'only an entry of [human] is a decision'));
+  const delegatedForm = decision.text.replace('`: ', '` by the delegation of `epics`: ');
+  assert.deepEqual(
+    declineDecision({ ...decision, author: agent.author, role: 'settler', text: delegatedForm }),
+    { label: 'C2', decision: 'to be fixed' },
+    because('C7', 'the delegated form stands before the colon of the opening roles/implementer.md gives'),
+  );
   const closed = review('Blocking findings: none.');
   assert.equal(
     refusalOf([proposalEntry('S1'), decisionEntry('S1'), closed]),
@@ -1084,7 +1104,7 @@ contract('C33', EXTENSION_TITLE, async (testContext) => {
   );
   assert.deepEqual(
     parseManifest(example.content).delegations,
-    { approve: 'roles/epic-approver.md', complete: 'roles/epic-lander.md' },
+    { approve: 'roles/epic-approver.md', complete: 'roles/epic-lander.md', decide: 'roles/epic-settler.md' },
     because('C33', 'the reader takes the delegations of the example'),
   );
 
@@ -1170,7 +1190,8 @@ contract('C39', 'an entry whose lines are broken at other spaces is read as the 
   }
 });
 
-contract('C40', 'the grant and the two delegated command lines EXTENSIONS.md shows are taken', () => {
+contract('C40', 'the grant and the three delegated command lines EXTENSIONS.md shows are taken', async () => {
+  const { parseDecideArgs } = await import('../scripts/agentrite-decide.mjs');
   const blocks = fencedBlocks(read('EXTENSIONS.md')).filter(({ heading }) => heading === 'Taking a delegation');
   const grant = blocks.find(({ info, content }) => info === 'json' && content.includes('"delegations"'));
   assert.ok(grant, because('C40', 'EXTENSIONS.md shows a grant under "Taking a delegation"'));
@@ -1205,9 +1226,9 @@ contract('C40', 'the grant and the two delegated command lines EXTENSIONS.md sho
   const commands = lines.map((line) => {
     const words = [...line.matchAll(/"([^"]*)"|(\S+)/g)].map((match) => match[1] ?? match[2]);
     const [, , command, ...args] = words;
-    const parse = { approve: parseApproveArgs, complete: parseCompleteArgs }[command];
+    const parse = { approve: parseApproveArgs, complete: parseCompleteArgs, decide: parseDecideArgs }[command];
     assert.ok(parse(args).delegate, because('C40', `the parser of ${command} takes ${line}`));
     return command;
   });
-  assert.deepEqual(commands, ['approve', 'complete'], because('C40', 'both command lines are shown'));
+  assert.deepEqual(commands, ['approve', 'complete', 'decide'], because('C40', 'the command lines are shown'));
 });

@@ -131,6 +131,7 @@ test('package.json keeps the commands agentrite and agrt and the files the packa
     'scripts/agentrite-settings.mjs',
     'scripts/agentrite-extensions.mjs',
     'scripts/agentrite-delegation.mjs',
+    'scripts/agentrite-decide.mjs',
     'scripts/agentrite-cleanup-period.mjs',
     'scripts/agentrite-opencode-providers.mjs',
     'scripts/agentrite-sandbox.mjs',
