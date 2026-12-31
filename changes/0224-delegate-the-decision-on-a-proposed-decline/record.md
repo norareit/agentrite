@@ -1,7 +1,7 @@
 ---
 kind: feature
-status: approved
-timestamp: 2026-12-31T12:00:40Z
+status: in-progress
+timestamp: 2026-12-31T12:18:26Z
 ---
 
 # Delegate the decision on a proposed decline
