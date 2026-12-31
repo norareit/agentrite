@@ -9,7 +9,7 @@ import { ROLE_NAMES } from './agentrite-roles.mjs';
 export const SETTINGS_FILE = 'agentrite.json';
 
 /** The actions of the human that a project may delegate to a role of an extension. */
-export const DELEGATED_ACTIONS = ['approve', 'complete'];
+export const DELEGATED_ACTIONS = ['approve', 'complete', 'decide'];
 
 /** What every command that reads the file prints for a project that has none, `wrap` and the hook included. */
 export const NO_SETTINGS_FILE_MESSAGE =
@@ -356,15 +356,15 @@ function checkDelegations(name, delegations, roles) {
   const at = `${SETTINGS_FILE}: extensions[${JSON.stringify(name)}].delegations`;
   if (!isObject(delegations)) {
     throw new Error(
-      `${at} is ${JSON.stringify(delegations)}. It must hold an object with the key approve, the key complete or ` +
-        'both, each the name of a role of roles',
+      `${at} is ${JSON.stringify(delegations)}. It must hold an object with the keys approve, complete and decide, ` +
+        'or some of them, each the name of a role of roles',
     );
   }
   for (const [action, role] of Object.entries(delegations)) {
     if (!DELEGATED_ACTIONS.includes(action)) {
       throw new Error(
-        `${at} holds ${JSON.stringify(action)}. Only approving a unit and setting it \`implemented\` can be ` +
-          'delegated, by the keys approve and complete',
+        `${at} holds ${JSON.stringify(action)}. Only approving a unit, setting it \`implemented\` and deciding a ` +
+          'proposed decline can be delegated, by the keys approve, complete and decide',
       );
     }
     if (typeof role === 'string' && Object.hasOwn(roles, role)) continue;

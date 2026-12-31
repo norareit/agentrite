@@ -136,6 +136,11 @@ test('the entry and the subject of a decision name the author, the role, the var
 // The command, in the git project of the delegations, with `epics` asking for all three actions by one role file.
 
 const ASKED = { approve: 'roles/settler.md', complete: 'roles/settler.md', decide: 'roles/settler.md' };
+const ROLE_FILES = {
+  'roles/settler.md': '# Settler\n',
+  'roles/approver.md': '# Approver\n',
+  'roles/lander.md': '# Lander\n',
+};
 const GRANT = { delegations: { decide: 'settler' }, roles: { settler: SETTLER_FILE } };
 
 function commitSettings(given, changed) {
@@ -151,7 +156,7 @@ const decideArgs = (label = 'S1', option = '--declined') => ['decide', '0010', l
 // The feature approved on `master`, with the grant committed there, and built, reviewed with `S1` blocking, the
 // decline of it proposed and the settler's reasons logged on `branch`.
 function ready(testContext, { branch = BRANCH, onMaster = {}, onBranch } = {}) {
-  const given = fixture(testContext, { asked: ASKED, files: { 'roles/settler.md': '# Settler\n' } });
+  const given = fixture(testContext, { asked: ASKED, files: ROLE_FILES });
   commitSettings(given, onMaster);
   succeed(given, ['approve', '0010']);
   buildAndReview(given, { branch, blocking: '`S1`' });

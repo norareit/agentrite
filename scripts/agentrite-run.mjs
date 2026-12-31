@@ -96,15 +96,17 @@ export function optionError(options, values, { name, rawName, value, inlineValue
 }
 
 /**
- * What is wrong with the first token of the arguments of a command that takes one word, the unit, or `undefined`: an
- * option the command does not take, one without its value or given twice, a `--`, or a word after the unit.
+ * What is wrong with the first token of the arguments of a command that takes a number of words, the unit first, or
+ * `undefined`: an option the command does not take, one without its value or given twice, a `--`, or a word after the
+ * last the command takes.
  *
  * @param {Record<string, { type: 'string' | 'boolean' }>} options
  * @param {Record<string, string>} values what each option that takes a value takes, as for `optionError`
  * @param {ReturnType<typeof parseArgs>['tokens']} tokens
+ * @param {number} [taken] how many words the command takes
  * @returns {string | undefined}
  */
-export function tokensError(options, values, tokens) {
+export function tokensError(options, values, tokens, taken = 1) {
   const seen = new Set();
   let words = 0;
   for (const token of tokens ?? []) {
@@ -117,7 +119,7 @@ export function tokensError(options, values, tokens) {
       return 'unexpected argument: --';
     } else {
       words += 1;
-      if (words > 1) return `unexpected argument: ${token.value}`;
+      if (words > taken) return `unexpected argument: ${token.value}`;
     }
   }
   return undefined;

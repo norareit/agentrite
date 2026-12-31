@@ -355,14 +355,25 @@ export function decisionsRefusal(entries, variant, review) {
   }
   const refused = refusedDeclines(run);
   if (refused.length > 0) return declinesRefusal(refused);
-  const toFix = runEntries(entries.slice(review.index + 1), variant)
-    .flatMap((entry) => declineDecision(entry) ?? implementerDeclineDecision(entry) ?? [])
-    .filter(({ decision }) => decision === 'to be fixed');
-  if (toFix.length > 0) {
-    const labels = toFix.map(({ label }) => label);
+  return unreviewedFixRefusal(runEntries(entries.slice(review.index + 1), variant));
+}
+
+/**
+ * @param {import('./agentrite-log-forms.mjs').LogEntry[]} since the entries of a run after its last review
+ * @returns {string | undefined} why a decision to fix among them holds the unit back, or `undefined` without one
+ */
+function unreviewedFixRefusal(since) {
+  const toFix = since.flatMap((entry) => {
+    const decided = declineDecision(entry) ?? implementerDeclineDecision(entry);
+    return decided?.decision === 'to be fixed' ? [{ label: decided.label, byHuman: entry.author === 'human' }] : [];
+  });
+  if (toFix.length === 0) return undefined;
+  const labels = toFix.map(({ label }) => label);
+  if (toFix.every(({ byHuman }) => byHuman)) {
     return `the human decided ${labels.join(', ')} to be fixed after the last review, and the fix is reviewed first`;
   }
-  return undefined;
+  const once = [...new Set(labels)].join(', ');
+  return `the decision to fix ${once} came after the last review, and the fix is reviewed first`;
 }
 
 /**

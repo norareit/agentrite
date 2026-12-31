@@ -34,7 +34,8 @@ const MANIFEST_MUST = 'It must hold a JSON object';
 const COMMANDS_MUST = 'It must hold an object from the name of a command to the path of a file of the package';
 const PATH_MUST = 'It must hold the path of a file, relative to the package, that does not lead outside the package';
 const DELEGATIONS_MUST =
-  'It must hold an object with the key approve, the key complete or both, each the path of a role file of the package';
+  'It must hold an object with the keys approve, complete and decide, or some of them, each the path of a role file ' +
+  'of the package';
 
 /**
  * @param {unknown} error

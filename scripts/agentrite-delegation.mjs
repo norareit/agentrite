@@ -2,8 +2,8 @@ import { bracketError, lineBreakError, logEntry } from './agentrite-log.mjs';
 import { DELEGATED_ACTIONS, SETTINGS_FILE } from './agentrite-settings.mjs';
 
 /**
- * What `approve` and `complete` do by a role of an extension, as far as it is a matter of the arguments, the settings
- * and the record's entries. It reads no file and runs no program.
+ * What `approve`, `complete` and `decide` do by a role of an extension, as far as it is a matter of the arguments,
+ * the settings and the record's entries. It reads no file and runs no program.
  *
  * @typedef {{ role: string, author: string }} Delegate The role and the author the two options give.
  * @typedef {Delegate & { extension: string, variant: string | null }} Delegation A delegate with the extension that
@@ -157,6 +157,18 @@ export function delegatedCompletionEntry(instant, { author, role, extension, var
   const text =
     `set the unit to implemented by the delegation of \`${extension}\`, on the review at \`${commit}\`. ` +
     'The status is `implemented`';
+  return logEntry(instant, { author, role, variant, text }, width);
+}
+
+/**
+ * @param {string} instant
+ * @param {Delegation} delegation
+ * @param {{ label: string, decision: 'declined' | 'to be fixed' }} decided
+ * @param {number | null} width
+ * @returns {string[]} the lines of the entry
+ */
+export function delegatedDecisionEntry(instant, { author, role, extension, variant }, { label, decision }, width) {
+  const text = `decided the proposed decline of \`${label}\` by the delegation of \`${extension}\`: ${decision}`;
   return logEntry(instant, { author, role, variant, text }, width);
 }
 

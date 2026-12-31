@@ -110,8 +110,8 @@ The reviewer returns findings and does not edit files, so applying them is yours
     two steps change together
   ```
 
-* Only the human turns a proposed decline into a decision. Until they do, the finding is open, and a later review
-  treats only the recorded decision as settled, never the proposal
+* Never decide your own proposed decline. Until the human, or a role delegated to do so, decides it, the finding is
+  open, and a later review treats only the recorded decision as settled, never the proposal
 * The human's decision on a decline is an entry of `[human]`, and names no role. Its text opens with
   ``decided the proposed decline of `<label>`: ``, or, for a decline you made without them, which they may decide at any
   time, with ``decided the decline of `<label>`: ``. Then comes `declined` when the finding is declined or `to be fixed`
@@ -120,6 +120,9 @@ The reviewer returns findings and does not edit files, so applying them is yours
   ```markdown
   - 2026-11-22T14:35:00Z [human] on the variant `opus`, decided the proposed decline of `C2`: to be fixed
   ```
+
+  A delegated role's decision is the entry `npx agentrite decide` writes, in which
+  ``by the delegation of `<extension>` `` stands before the colon.
 
   It is written as `[human]` whether the human writes it or an agent records the decision the human gave it, as a
   resume's `--prompt` or the human's message in a session gives it. An agent writes it only for a decision of the

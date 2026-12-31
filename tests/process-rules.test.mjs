@@ -94,7 +94,7 @@ test('process.md names --role and --author in the paragraph on approve, cancel a
 });
 
 // 0224 R6, R7: a delegated role may decide a proposed decline, and no instruction says only the human does.
-test('process.md names decide in the paragraph on the commands, and no instruction keeps the decision to the human', () => {
+test('process.md names decide with the commands, and no instruction keeps the decision to the human', () => {
   const [commands] = readFileSync(processDocument, 'utf-8')
     .split('\n\n')
     .filter((paragraph) => paragraph.includes('--author'));

@@ -44,5 +44,10 @@ timestamp: 2026-12-31T12:18:26Z
   so does not name `decide`. The status stays `approved`
 - 2026-12-31T12:18:26Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, began the work. The status is
   `in-progress`
+- 2026-12-31T12:24:50Z [Claude Code, anthropic/claude-sonnet-5-6] as the implementer, checked the changed passages of
+  `process.md`, `roles/implementer.md` and `roles/reviewer.md`, found with `git log -S`, against 0117 (`3c005c41`), 0127
+  (`c3ed1101`), 0204 (`885c4cd0`, `833dd3fe`), 0216 (`b92eb5b4`) and the text of `03112fb7`, which has no unit. The
+  rules of 0117 and 0204 that the human alone decides a proposed decline are widened to a delegated role, as R6 and R7
+  of this spec ask, and their other conditions stay
 
 ## Amendments

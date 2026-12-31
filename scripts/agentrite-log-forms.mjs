@@ -24,6 +24,8 @@ const BLOCKING_SENTENCE = /\. Blocking findings: (none|`[^\s`]+`(?:, `[^\s`]+`)*
 const PROPOSED_DECLINE = /^proposed to decline `([^\s`]+)`:(?: |$)/;
 const DECLINE_DECISION = /^decided the proposed decline of `([^\s`]+)`: (declined|to be fixed)(?=$| |\.)/;
 const IMPLEMENTER_DECLINE = /^declined `([^\s`]+)`, which does not block:(?: |$)/;
+const DELEGATED_DECLINE_DECISION =
+  /^decided the proposed decline of `([^\s`]+)` by the delegation of `[^\s`]+`: (declined|to be fixed)(?=$| |\.)/;
 const DELEGATED_APPROVAL = /^approved the (?:spec|record) by the delegation of `[^\s`]+`\. The status is `approved`/;
 const DELEGATED_COMPLETION = new RegExp(
   '^set the unit to implemented by the delegation of `[^\\s`]+`, on the review at `[0-9a-f]{7,40}`\\. ' +
@@ -156,12 +158,12 @@ export function implementerDeclineDecision(entry) {
 
 /**
  * @param {LogEntry} entry
- * @returns {{ label: string, decision: 'declined' | 'to be fixed' } | null} what the human decided of a proposed
- *   decline, or `null` for any other entry
+ * @returns {{ label: string, decision: 'declined' | 'to be fixed' } | null} what the human, or a role by delegation,
+ *   decided of a proposed decline, or `null` for any other entry
  */
 export function declineDecision(entry) {
-  if (entry.author !== 'human') return null;
-  return labelDecision(DECLINE_DECISION, entry.text);
+  if (entry.author === 'human') return labelDecision(DECLINE_DECISION, entry.text);
+  return entry.role === null ? null : labelDecision(DELEGATED_DECLINE_DECISION, entry.text);
 }
 
 /**

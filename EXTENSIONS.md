@@ -25,8 +25,8 @@ commands run with the rights of whoever runs them, and the kit confines them in 
 
 * Commands, which the manifest names
 * Role files, which a project names in `roles` of its `agentrite.json`
-* Taking a delegation: approving a unit or setting it `implemented` by one of its roles, where the project grants it,
-  as [Taking a delegation](#taking-a-delegation) gives
+* Taking a delegation: approving a unit, setting it `implemented` or deciding a proposed decline by one of its roles,
+  where the project grants it, as [Taking a delegation](#taking-a-delegation) gives
 
 ## What an extension never does
 
@@ -37,6 +37,7 @@ commands run with the rights of whoever runs them, and the kit confines them in 
 * Take the name of a command of the kit
 * Cancel a unit, set one `implemented` by force, write an entry as `[human]`, or set a status but by `approve` and
   `complete` with `--role` and `--author`
+* Decide a proposed decline but by `decide`
 
 An extension writes a file of the kit's forms only by the kit's commands, or in the form `CONTRACTS.md` gives. It keeps
 every other file it writes in a project in a directory of its own, outside `changes/`, `.agentrite/`, `.reviews/`,
@@ -44,11 +45,11 @@ every other file it writes in a project in a directory of its own, outside `chan
 
 The kit enforces of these the rules on names. Of a delegation it also checks that the project grants it in
 `agentrite.json` on its default branch, that the manifest asks for it, that the role's file is the one the extension
-ships, and that the role's entry is the last in the unit's log, for `complete` the last of its run. It cannot check that
-the caller is that role, that the author given is the model that decided, or that the role decided as the command
-records: it takes the caller's word for these. It refuses `--force` and the author `human` with `--role`, and `cancel`
-takes no role. The rest binds whoever writes the extension, and a delegation is no barrier against an agent that means
-to deceive.
+ships, and that the role's entry is the last in the unit's log, for `complete` and `decide` the last of its run. It
+cannot check that the caller is that role, that the author given is the model that decided, or that the role decided as
+the command records: it takes the caller's word for these. It refuses `--force` and the author `human` with `--role`,
+and `cancel` takes no role. The rest binds whoever writes the extension, and a delegation is no barrier against an agent
+that means to deceive.
 
 ## The manifest
 
@@ -57,7 +58,11 @@ The file `agentrite-extension.json` at the root of the package names what the ex
 ```json
 {
   "commands": { "epic": "commands/epic.mjs" },
-  "delegations": { "approve": "roles/epic-approver.md", "complete": "roles/epic-lander.md" }
+  "delegations": {
+    "approve": "roles/epic-approver.md",
+    "complete": "roles/epic-lander.md",
+    "decide": "roles/epic-settler.md"
+  }
 }
 ```
 
@@ -68,19 +73,20 @@ file of the package:
 * A path is relative to the package's root, does not lead outside the package as it is written, and names a regular
   file, symbolic links followed
 
-`delegations`, which may be left out, is an object with the key `approve`, the key `complete` or both, each the path of
-the role file of the package that the extension asks that action for, under the rules of a command's path. Asking
-grants nothing.
+`delegations`, which may be left out, is an object with the keys `approve`, `complete` and `decide`, or some of them,
+each the path of the role file of the package that the extension asks that action for, under the rules of a command's
+path. Asking grants nothing.
 
 A key the kit does not know is ignored.
 
 The `package.json` of the package names the kit under `peerDependencies`, so that npm refuses an install with a kit the
-extension is not made for. An extension that asks for a delegation names `^9.9.0` or later, since an earlier kit ignores
+extension is not made for. An extension that asks for `decide` names `^9.10.0` or later, since an earlier kit refuses
+its manifest, and one that asks for `approve` or `complete` alone `^9.9.0` or later, since a kit before that ignores
 the key. The kit checks that the peer is named, and not that its range admits the installed kit:
 
 ```json
 {
-  "peerDependencies": { "agentrite": "^9.9.0" }
+  "peerDependencies": { "agentrite": "^9.10.0" }
 }
 ```
 
@@ -118,14 +124,16 @@ It runs on the host and in the sandbox alike. A unit run brings back of its work
 ## A role of an extension
 
 A role that an extension ships is an extra role, and follows "Adding a role" in [SETUP.md](SETUP.md#adding-a-role), but
-that one the project delegates an action to sets the status of that action, by the command
-[Taking a delegation](#taking-a-delegation) gives, and its file says so. The kit takes no role from a manifest: a
+that one the project delegates an action to does that action, by the command
+[Taking a delegation](#taking-a-delegation) gives, and its file says so. `approve` and `complete` set the status of the
+action, and `decide` sets none. The kit takes no role from a manifest: a
 project names the role's file in `roles` of its `agentrite.json`, by a path under `node_modules/<name>/`. Give in the
 extension's own documentation the lines a project adds to `roles`, such as:
 
 ```json
     "epic-approver": "node_modules/@example/epics/roles/epic-approver.md",
-    "epic-lander": "node_modules/@example/epics/roles/epic-lander.md"
+    "epic-lander": "node_modules/@example/epics/roles/epic-lander.md",
+    "epic-settler": "node_modules/@example/epics/roles/epic-settler.md"
 ```
 
 A project that wants a file of its own for the role points the line at it. A role whose line it points elsewhere takes
@@ -133,27 +141,33 @@ no delegation.
 
 ## Taking a delegation
 
-The human approves a unit and sets it `implemented`, unless the project delegates the action to a role of an extension.
+The human approves a unit, sets it `implemented` and decides a proposed decline, unless the project delegates the
+action to a role of an extension.
 The extension asks for it in [its manifest](#the-manifest), and the project grants it. Give in the extension's own
 documentation the lines a project adds to `roles`, as above, and to `extensions` to grant, such as:
 
 ```json
   "extensions": {
-    "@example/epics": { "delegations": { "approve": "epic-approver", "complete": "epic-lander" } }
+    "@example/epics": {
+      "delegations": { "approve": "epic-approver", "complete": "epic-lander", "decide": "epic-settler" }
+    }
   }
 ```
 
 The role logs its decision on the unit with `npx agentrite log`, with `--role` and `--author`, and then it, or the
 extension's command, runs the delegated command. Nothing else may be logged between the two, in the unit for `approve`,
-and in the run of the branch checked out for `complete`:
+and in the run of the branch checked out for `complete` and `decide`, but for the entries `decide` writes for that role
+and author:
 
 ```sh
 npx agentrite approve 0010 --role epic-approver --author "<harness>, <provider>/<model>"
 npx agentrite complete 0010 --role epic-lander --author "<harness>, <provider>/<model>"
+npx agentrite decide 0010 S1 --declined --role epic-settler --author "<harness>, <provider>/<model>"
 ```
 
 `--author` is read as `log` reads it, and is never `human`. `approve` runs on the default branch and `complete` on the
-unit's branch or a variant's, as without the options. Each writes its entry and commits `record.md` alone, with a
+unit's branch or a variant's, as without the options, and `decide` on the unit's branch or a variant's. `decide` takes
+`--declined` or `--to-be-fixed`, and sets no status. Each writes its entry and commits `record.md` alone, with a
 subject that ends with ` by delegation`:
 
 ```text
@@ -161,23 +175,38 @@ subject that ends with ` by delegation`:
   `@example/epics`. The status is `approved`
 - 2026-12-29T15:12:40Z [Claude Code, anthropic/claude-opus-5-6] as the epic-lander, set the unit to implemented by the
   delegation of `@example/epics`, on the review at `ff437ce`. The status is `implemented`
+- 2026-12-31T11:22:32Z [OpenCode, openai/gpt-6.3-astra] as the epic-settler, decided the proposed decline of `S1` by
+  the delegation of `@example/epics`: declined
 ```
 
-A task has `approved the record`, and on a variant's branch the entry names the variant.
+A task has `approved the record`, and on a variant's branch the entry names the variant. A decision to fix a finding
+reads `to be fixed` in the place of `declined`. The role logs its reasons once, and may then have several declines
+decided one after another.
 
-Each command makes every check it makes without the two options, `complete` every condition of
-[process.md](process.md) for `implemented`, and besides refuses, writing nothing and exiting 1:
+`approve` and `complete` make every check they make without the two options, `complete` every condition of
+[process.md](process.md) for `implemented`. Besides these, each of the three commands refuses, writing nothing and
+exiting 1:
 
 * When `roles` holds no role of that name
 * When no extension is granted the action for that role
 * When an extension of the project is at fault, as `refresh` judges it
-* When the last entry of `## Log`, for `complete` the last of the run of the branch checked out, is not of that role by
-  that author
+* When the last entry of `## Log`, for `complete` and `decide` the last of the run of the branch checked out, is not of
+  that role by that author
+
+`decide` also refuses on a branch that is neither the unit's nor a variant's of it, for a unit that is not
+`in-progress`, when a file of the unit's directory is not committed as it stands, and when the run holds no proposed
+decline of the label or holds a decision on it after the last one. The human overrules a role's decision by a later
+entry.
 
 The grant, `extensions` and `roles` are read from `agentrite.json` at the head of the local branch that
 `defaultBranch` of the working tree's file names, so a grant that only the working tree or the branch checked out holds
 grants nothing. A command also refuses without that local branch or a valid file at its head, and when `roles` of the
 working tree gives the role another file.
+
+A run of the orchestrator stops at a proposed decline, since the orchestrator knows no grants. An extension goes on
+from that stop in three steps: the deciding role logs its reasons on the unit, `decide` records its decision, and
+`npx agentrite orchestrate <unit> --resume` resumes the run. A `--prompt` of that resume, where one is given, says
+that the decision is in the record, and does not give it as the human's.
 
 ## What to build on
 

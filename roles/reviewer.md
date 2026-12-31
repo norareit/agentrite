@@ -117,9 +117,9 @@ Save your complete findings in the directory of `.reviews/` that `process.md` gi
 what the human reads now, and the file is what survives the session being closed or interrupted.
 
 The implementer applies the findings it agrees with. As its role file says, it declines some that do not block without
-the human and proposes declining the others, and the human decides a proposed decline. Reporting and fixing in one pass
-loses the record of what was wrong. If you are reviewing work you did yourself, that separation matters more, not less:
-you fix nothing you reported.
+the human and proposes declining the others, and the human, or a role delegated to do so, decides a proposed decline.
+Reporting and fixing in one pass loses the record of what was wrong. If you are reviewing work you did yourself, that
+separation matters more, not less: you fix nothing you reported.
 
 ## Re-reviewing a unit
 
@@ -177,7 +177,8 @@ entry to the unit's `record.md`, as `process.md` says of an entry, and commit it
   reviewer knows what has been looked at and what has not
 * The labels of the findings you returned, and anything you could not verify
 * Nothing about outcomes. What becomes of a finding is the implementer's to record and, for a proposed decline, the
-  human's to decide. An entry that grades your own findings turns your opinion into the project's history
+  human's or a delegated role's to decide. An entry that grades your own findings turns your opinion into the project's
+  history
 
 The text of the entry opens with ``reviewed the unit at `<commit>` ``, with the commit by its hash, of 7 to 40
 lowercase hexadecimal characters, in backticks, and holds exactly one sentence that is `Blocking findings: none.` or

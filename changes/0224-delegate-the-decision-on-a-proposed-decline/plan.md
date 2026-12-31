@@ -162,37 +162,37 @@ Tests, which fail until the code is there. A file that exists loads an export th
 
 The code:
 
-- [ ] Add `decide` to `DELEGATED_ACTIONS` and change the messages in `scripts/agentrite-settings.mjs` and
+- [x] Add `decide` to `DELEGATED_ACTIONS` and change the messages in `scripts/agentrite-settings.mjs` and
   `scripts/agentrite-extensions.mjs` (R1)
-- [ ] Read the form of R4 in `declineDecision`, and choose the message in `decisionsRefusal` (R5)
-- [ ] Write `delegatedDecisionEntry`, the number of words of `tokensError` and the act `decides` of
+- [x] Read the form of R4 in `declineDecision`, and choose the message in `decisionsRefusal` (R5)
+- [x] Write `delegatedDecisionEntry`, the number of words of `tokensError` and the act `decides` of
   `uncommittedRefusal` (R2, R3, R4)
-- [ ] Write `scripts/agentrite-decide.mjs`, and add it to `files` of `package.json` (R2, R3, R4)
-- [ ] Write `decide` in `scripts/agentrite.mjs` and add it to `COMMANDS`, in the order under "Points that are easy to
+- [x] Write `scripts/agentrite-decide.mjs`, and add it to `files` of `package.json` (R2, R3, R4)
+- [x] Write `decide` in `scripts/agentrite.mjs` and add it to `COMMANDS`, in the order under "Points that are easy to
   get wrong". On success it prints, on one line, ``changes/<directory>/: the proposed decline of <label> is decided on
   <branch>: <decision>, in <hash> <message>`` (R3, R4)
 
 The instructions and the documents that the tests read:
 
-- [ ] Find with `git log -S` the commits that wrote each passage changed in `process.md`, `roles/implementer.md` and
+- [x] Find with `git log -S` the commits that wrote each passage changed in `process.md`, `roles/implementer.md` and
   `roles/reviewer.md`, among them `3c005c41` of 0117, `885c4cd0` and `833dd3fe` of 0204, `c3ed1101` of 0127, `b92eb5b4`
   of 0216 and `03112fb7`, which has no unit. Check the change against the requirements of these units, and against the
   text as written for `03112fb7`, and name them in `record.md` (R6, R7)
-- [ ] `process.md`: the rule as "What the instructions say" gives it, and `decide` among the commands whose entries of
+- [x] `process.md`: the rule as "What the instructions say" gives it, and `decide` among the commands whose entries of
   `## Log` are not written with `log`. No condition for `implemented` changes (R6, R7)
-- [ ] `roles/implementer.md` and `roles/reviewer.md`: the changes "What the instructions say" gives (R7)
-- [ ] `EXTENSIONS.md`: deciding a proposed decline in "What an extension may add". In "What an extension never does",
+- [x] `roles/implementer.md` and `roles/reviewer.md`: the changes "What the instructions say" gives (R7)
+- [x] `EXTENSIONS.md`: deciding a proposed decline in "What an extension may add". In "What an extension never does",
   that it decides a proposed decline by `decide` alone, and `decide` where that section says what the kit enforces and
   takes the caller's word for. In "The manifest", the key in the example and in the text, and that an extension that
   asks for `decide` names `^9.10.0` or later as its peer, one that asks for the other two alone `^9.9.0`, with the
   example of the peer at `^9.10.0`. In "A role of an extension", the line of the third role, `epic-settler`, and that
   this delegation sets no status (R9)
-- [ ] `EXTENSIONS.md`, "Taking a delegation": `decide` in the grant, the command line and the entry it writes, that it
+- [x] `EXTENSIONS.md`, "Taking a delegation": `decide` in the grant, the command line and the entry it writes, that it
   runs on the unit's branch or a variant's and sets no status, that the role logs its reasons first and may then have
   several declines decided, and what `decide` refuses. Then how an extension goes on after a run stopped at a proposed
   decline: the role's entry, `decide`, and `npx agentrite orchestrate <unit> --resume`, whose `--prompt`, where given,
   says that the decision is in the record and does not give it as the human's (R9)
-- [ ] `CONTRACTS.md`: the form of R4 and its writer in C2, C6 and C7, whose heading becomes "The decision on a proposed
+- [x] `CONTRACTS.md`: the form of R4 and its writer in C2, C6 and C7, whose heading becomes "The decision on a proposed
   decline", the delegated decision in C8 and C9, `decide` in C33 and C40, and the line numbers of the code these
   entries cite (R9)
 

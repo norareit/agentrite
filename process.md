@@ -65,7 +65,9 @@ did the work or made it moot, and `npx agentrite complete <unit>`. An agent runs
 decision, for a cancellation on the branch they chose, and asked for it to be recorded, and never on its own
 judgement. It writes the reason of a cancellation in its own words. The one exception: an agent approves a unit or
 sets it `implemented` without the human's decision only in a role that `agentrite.json` delegates that action to, by
-the command with `--role` and `--author`.
+the command with `--role` and `--author`. A role that `agentrite.json` delegates it to may also decide a proposed
+decline, by `npx agentrite decide`. Its decision then counts wherever this file or a role file asks for or speaks of
+the human's decision on a proposed decline, and the last decision on a label in a run holds.
 
 Each unit has a `record.md`, started like its other documents from the kit's `templates/changes/`. A feature
 **requires** a `spec.md` and a `plan.md` before it is implemented, a bug **requires** a `spec.md` and has a `plan.md`
@@ -103,11 +105,11 @@ Every entry under `## Log` and under `## Amendments` of `record.md` is a list it
 The entries of a section follow one another with no blank line between them, and a new one goes directly after the
 last of its section.
 
-Every entry of `## Log` is written with `npx agentrite log <unit> --author <author> [--role <role>] --text <text>`,
-with `--message <subject>` to commit it alone or `--no-commit` to commit it with other changes, by an agent and by the
-human alike, but for those that `approve`, `cancel` and `complete` write. `<author>` is what goes in the square
-brackets. The command adds the timestamp, `as the <role>` and, on a variant's branch, the variant's phrase, so the
-text holds none of them. An entry of `## Amendments` is written by hand, and names the variant as above.
+Every entry of `## Log` is written with `npx agentrite log <unit> --author <author> [--role <role>] --text <text>`, with
+`--message <subject>` to commit it alone or `--no-commit` to commit it with other changes, by an agent and by the human
+alike, but for those that `approve`, `cancel`, `complete` and `decide` write. `<author>` is what goes in the square
+brackets. The command adds the timestamp, `as the <role>` and, on a variant's branch, the variant's phrase, so the text
+holds none of them. An entry of `## Amendments` is written by hand, and names the variant as above.
 
 A unit that is built goes through `draft`, `approved`, `in-progress` and `implemented`, in that order, and may instead
 end as `cancelled` from any of the first three. `approved` says the human, or a role delegated the approval, approved

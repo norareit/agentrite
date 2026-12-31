@@ -129,15 +129,16 @@ function stateOf(columns) {
 /**
  * @param {string} directory
  * @param {{ path: string, state: string }[]} files
- * @param {'approves' | 'cancels' | 'completes'} act what the human does, which the last line says they do to what is
- *   committed
+ * @param {'approves' | 'cancels' | 'completes' | 'decides'} act what the command does, which the last line says is
+ *   done on what is committed: by the human, but for a decision, which a delegated role makes
  * @returns {string}
  */
 export function uncommittedRefusal(directory, files, act) {
+  const on = act === 'decides' ? 'A decision is made on what is committed' : `The human ${act} what is committed`;
   return [
     `changes/${directory}/ holds files that differ from the commit checked out:`,
     ...files.map(({ path, state }) => `- ${path}: ${state}`),
-    `The human ${act} what is committed, so commit these files, or discard their changes, and run the command again`,
+    `${on}, so commit these files, or discard their changes, and run the command again`,
   ].join('\n');
 }
 

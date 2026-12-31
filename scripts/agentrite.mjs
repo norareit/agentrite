@@ -74,9 +74,19 @@ import {
   statusRefusal,
 } from './agentrite-complete.mjs';
 import {
+  DECIDE_FORM,
+  decidedLine,
+  decideBranchRefusal,
+  decideMessage,
+  decideStatusRefusal,
+  labelRefusal,
+  parseDecideArgs,
+} from './agentrite-decide.mjs';
+import {
   checkDelegatedRole,
   delegatedApprovalEntry,
   delegatedCompletionEntry,
+  delegatedDecisionEntry,
   delegatedMessage,
   grantedExtension,
   lastEntryRefusal,
@@ -1510,7 +1520,7 @@ function approvableRecord(root, directory) {
  * @param {string} root
  * @param {string} directory
  * @param {string} prefix
- * @param {'approves' | 'cancels' | 'completes'} act
+ * @param {'approves' | 'cancels' | 'completes' | 'decides'} act
  */
 function checkCommitted(root, directory, prefix, act) {
   const status = spawnSync(
@@ -1590,7 +1600,7 @@ function defaultBranchSettings(root, prefix, defaultBranch) {
  * @param {string} root
  * @param {string} prefix
  * @param {import('./agentrite-settings.mjs').Settings} settings those of the working tree
- * @param {'approve' | 'complete'} action
+ * @param {'approve' | 'complete' | 'decide'} action
  * @param {string} role
  * @returns {string}
  */
@@ -2244,6 +2254,63 @@ function completeUnit(root, { prefix, branch, directory, wrapWidth, force, grant
 
   const hash = commitRecordAlone(root, recordFile, text, completedRecord(text, entry), message);
   console.log(completedLine(directory, branch, hash, message));
+}
+
+/**
+ * Decides the proposed decline of `label` of the run of the branch checked out by the delegated role, logs the
+ * decision and commits the record alone. When the commit fails, the record is put back as it was.
+ *
+ * @param {string} root
+ * @param {ReturnType<typeof parseDecideArgs>} parsed
+ * @returns {number}
+ */
+function decide(root, { unit, label, decision, delegate }) {
+  const settings = readSettings(root);
+  const { wrapWidth } = settings;
+  const { prefix, branch } = branchCommittedOn(root, "a proposed decline is decided on the unit's branch");
+  const directory = resolveUnit(unit, changeDirectories(root));
+  const extension = grantingExtension(root, prefix, settings, 'decide', delegate.role);
+  const granted = { ...delegate, extension };
+  underRecordLock(root, () => decideUnit(root, { prefix, branch, directory, wrapWidth, label, decision, granted }));
+  return 0;
+}
+
+/**
+ * Decides the decline in the unit in `directory`, with the lock on the records held.
+ *
+ * @param {string} root
+ * @param {{
+ *   prefix: string,
+ *   branch: string,
+ *   directory: string,
+ *   wrapWidth: number | null,
+ *   label: string,
+ *   decision: 'declined' | 'to be fixed',
+ *   granted: Omit<import('./agentrite-delegation.mjs').Delegation, 'variant'>,
+ * }} where
+ */
+function decideUnit(root, { prefix, branch, directory, wrapWidth, label, decision, granted }) {
+  const recordFile = `changes/${directory}/record.md`;
+  if (!isRegularFile(resolve(root, recordFile))) throw new Error(`${recordFile} does not exist`);
+  const text = readFileSync(resolve(root, recordFile), 'utf-8');
+  const { status, kind } = recordFields(text, recordFile);
+
+  const unitBranch = `${commitPrefix(kind)}-${directory}`;
+  const run = runOfBranch(branch, unitBranch);
+  if (run === null) throw new Error(decideBranchRefusal(branch, unitBranch));
+  const unfit = decideStatusRefusal(directory, status);
+  if (unfit !== undefined) throw new Error(unfit);
+  checkCommitted(root, directory, prefix, 'decides');
+  const entries = runEntries(logEntries(text), run.variant);
+  const runName = runNameOf(run.variant);
+  const refusal = labelRefusal(entries, label, runName) ?? lastEntryRefusal(entries, granted, runName);
+  if (refusal !== undefined) throw new Error(refusal);
+
+  const delegation = { ...granted, variant: run.variant };
+  const entry = delegatedDecisionEntry(instantOf(Date.now()), delegation, { label, decision }, wrapWidth);
+  const message = decideMessage(kind, directory, label);
+  const hash = commitRecordAlone(root, recordFile, text, appendedEntry(text, entry), message);
+  console.log(decidedLine({ directory, label, decision, branch, hash, message }));
 }
 
 /**
@@ -4241,6 +4308,7 @@ const COMMANDS = {
   approve: { form: APPROVE_FORM, parse: parseApproveArgs, run: approve },
   cancel: { form: CANCEL_FORM, parse: parseCancelArgs, run: cancel },
   complete: { form: COMPLETE_FORM, parse: parseCompleteArgs, run: complete },
+  decide: { form: DECIDE_FORM, parse: parseDecideArgs, run: decide },
   run: { form: RUN_FORM, parse: parseRunArgs, run },
   orchestrate: { form: ORCHESTRATE_FORM, parse: parseOrchestrateArgs, run: orchestrateCommand },
   runs: { form: RUNS_FORM, parse: parseRunsArgs, run: runs },
