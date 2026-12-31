@@ -22,10 +22,10 @@ The grant:
 The command:
 
 - R2: `npx agentrite decide <unit> <label> (--declined | --to-be-fixed) --role <role> --author <author>` records the
-  decision of a delegated role on one proposed decline of the run of the branch checked out. All of it is required.
-  A missing, repeated or unknown argument, both decisions, a label that is empty or holds white space or a backtick,
-  and a role or author that `approve` refuses, `human` among them, are wrong arguments: the command prints what is
-  wrong and its usage and exits 2
+  decision of a delegated role on one proposed decline of the run of the branch checked out. All of it is required. A
+  missing, repeated or unknown argument, both decisions, a label that is empty or holds white space or a backtick, and a
+  value of `--role` or `--author` that `approve` takes for a wrong argument, the author `human` among them, are wrong
+  arguments: the command prints what is wrong and its usage and exits 2
 - R3: The command refuses, writing nothing and exiting 1 with a message that says why, when:
     - `approve` or `complete` would refuse the delegation, with `decide` as the action: the grant and the role's line
       are read from the head of the local default branch, as R6 and R12 of 0216 say
@@ -52,7 +52,7 @@ What takes the decision:
 
 - R5: `complete`, with and without its options, takes an entry of the form of R4 as it takes the human's decision on a
   proposed decline: the decline is decided, and one `to be fixed` after the last review is refused until a review
-  follows it. The entry is no review, also when the role is named `reviewer` or `review-merger`. An agent's entry that
+  follows it, with a message that does not say that the human decided what a role did. An agent's entry that
   names no delegation decides nothing, as today
 - R6: `process.md` states once that a role that `agentrite.json` delegates it to may decide a proposed decline, by
   `npx agentrite decide`, and that its decision then counts wherever the process or a role file asks for or speaks of
@@ -66,9 +66,10 @@ What takes the decision:
     - the review-merger marks it settled, and merges nothing when a decision was made after the oldest source review it
       would merge
     - where a run holds more than one decision on a label, the last one holds, so that the human can overrule the role
-- R8: Without a grant nothing changes but the message of R1: `decide` refuses, `approve`, `complete`, `refresh` and
-  `log` do and print what they do today, and a proposed decline waits for the human. With a grant the human can still
-  decide any decline, in the form they use today
+- R8: In a project that never granted `decide` nothing changes but the message of R1 and that `decide` is now the name
+  of a command of the kit: `decide` refuses, `approve`, `complete`, `refresh` and `log` do and print what they do today,
+  and a proposed decline waits for the human. With a grant the human can still decide any decline, in the form they use
+  today
 
 The documents and tests:
 
@@ -105,8 +106,8 @@ The documents and tests:
 - **`complete` does not look up the grant behind a decision.** The grant was checked when `decide` wrote the entry. A
   grant taken back later leaves earlier decisions standing, as it leaves an approval standing. An entry written by hand
   in this form passes, as one written by hand as `[human]` does today. The check is BTR1
-- **The messages of `complete` and of the orchestrator that say the human decides a decline stay.** They are true with a
-  grant too, and changing them would change what a project without one sees
+- **The messages of `complete` and of the orchestrator that say the human decides an undecided decline stay.** They are
+  true with a grant too, and changing them would change what a project without one sees
 - **A run still stops at a proposed decline.** The orchestrator knows no grants. What ends the wait for the human is
   that the extension can now decide and resume the run, which `agentrite-epic` already does after an answer of the human
 - **A blocking finding decided `declined` still needs a review after the decision**, as with the human's, because
@@ -117,6 +118,14 @@ The documents and tests:
 - **The role overrules nobody.** `decide` refuses a label already decided, so a role never replaces a decision of the
   human. The human replaces the role's by an entry made later. As with a late decision of the human today, one `to be
   fixed` that comes after a review took the finding as settled is taken up only when the human asks for the fix
+- **`complete` asks for a review after every decision `to be fixed`, also one the human then reversed.** It does so
+  today for two decisions of the human. The fix may have been begun, and the cost is one review
+- **A role named `reviewer` or `review-merger` is outside the supported usage of `decide`.** `complete` takes an entry
+  of such a role for a review, so the reasons it logs would stand as a last review that is not of the form, and
+  `complete` would refuse until another review. No extension ships its deciding role under the name of a core role
+- **A misspelled overruling by the human is not caught**, which is a limitation. `complete` refuses a decline that has
+  no decision, but where a role decided it already, an entry of the human in another form is not seen and the role's
+  decision stands. BTR2 speaks only of the first case
 - **No trial in `agentrite-evals` comes first.** The roles read one more form of an entry they act on already. No text
   asks for another judgement of a finding, which is what the trials of 0192, 0204 and 0207 were for
 

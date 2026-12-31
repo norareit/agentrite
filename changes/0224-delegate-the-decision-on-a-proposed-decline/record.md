@@ -19,5 +19,12 @@ timestamp: 2026-12-31T12:00:40Z
 - 2026-12-31T12:10:44Z [OpenCode, openai/gpt-6.3-astra] as the spec-reviewer, reviewed `spec.md` and `record.md` in full
   at `bfb3c285`. Findings F1, F2, F3, F4, F5, F6 and F7 are in
   `.reviews/0224-delegate-the-decision-on-a-proposed-decline/spec-review-2026-12-31T121002Z-openai-gpt-6.3-astra.md`.
+- 2026-12-31T12:12:00Z [Claude Code, anthropic/claude-opus-5-6] as the specifier, revised the spec on the spec review,
+  whose findings the human asked the specifier to process. Accepted: `F1`, `complete` no longer credits the human with a
+  decision of a role; `F2` and `F3`, R8 speaks of a project that never granted `decide` and names the new command name;
+  `F6`, R2 tells a wrong argument from a refused role. Settled as decisions: `F4`, a deciding role named as a reviewing
+  role is outside the supported usage, and R5 no longer provides for it; `F5`, `complete` asks for a review also after a
+  reversed `to be fixed`. `F7` accepted as a limitation, since BTR2 stays as it was written; whether BTR2 stays left out
+  with it is open for the human. The status stays `draft`
 
 ## Amendments
