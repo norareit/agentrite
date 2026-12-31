@@ -57,5 +57,10 @@ timestamp: 2026-12-31T12:18:26Z
   the blocking finding still listed; the message on a delegated decision `to be fixed` is covered by the tests of
   `decisionsRefusal`. `COMMANDS.md` gives the line `decide` prints by its placeholders, since a real one is over 120
   characters. The status stays `in-progress`
+- 2026-12-31T12:31:34Z [Claude Code, anthropic/claude-opus-5-6] as the reviewer, reviewed the unit at `c89287f8` for
+  merging, in full against the merge base `bf1fc435`. Returned `S1`, `S2`, `C1`, `C2`, `C3` and `C4`. The findings are
+  in `.reviews/0224-delegate-the-decision-on-a-proposed-decline/review-2026-12-31T123134Z-anthropic-claude-opus-5-6.md`.
+  Did not verify the tests that the suite skips without Docker, a run of the orchestrator resumed after `decide`, and
+  the number of the next release
 
 ## Amendments
