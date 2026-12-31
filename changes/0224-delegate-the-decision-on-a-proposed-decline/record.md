@@ -29,5 +29,9 @@ timestamp: 2026-12-31T12:00:40Z
 - 2026-12-31T12:12:53Z [Claude Code, anthropic/claude-opus-5-6] as the specifier, recorded the decision of the human
   that BTR2 stays left out with the limitation of `F7` known. `spec.md` does not change, and nothing is open on it but
   the approval. The status stays `draft`
+- 2026-12-31T12:13:58Z [OpenCode, openai/gpt-6.3-astra] as the spec-reviewer, reviewed `spec.md` and `record.md` at
+  `99fa3f71` as a delta from `bfb3c285`. Finding F8 is in
+  `.reviews/0224-delegate-the-decision-on-a-proposed-decline/spec-review-2026-12-31T121338Z-openai-gpt-6.3-astra.md`.
+  Could not verify the claim about role names for all third-party extensions.
 
 ## Amendments
