@@ -329,7 +329,7 @@ test('a delegated entry is no proposed decline, no decline and no decision', () 
 
 // 0224: the entry that decide writes for a delegated role.
 
-const delegatedDecision = (decision, variant = '') =>
+const delegatedDecision = (decision) =>
   `decided the proposed decline of \`S1\` by the delegation of \`agentrite-epic\`: ${decision}`;
 
 test('declineDecision reads a delegated decision, with and without a variant and wrapped inside it', () => {

@@ -7,6 +7,7 @@ import { sessionTraceFile } from '../scripts/agentrite-session-trace.mjs';
 import {
   agentrite,
   assertChecksPass,
+  assertRefused,
   BRANCH,
   buildAndReview,
   commitAll,
@@ -227,15 +228,6 @@ test('a role that logged its reasons once decides two declines one after the oth
 
   assert.match(lastEntry(given).text, /`S2` by the delegation of `epics`: to be fixed$/);
 });
-
-function assertRefused(given, args, message) {
-  const before = stateOf(given);
-  const result = agentrite(given, args);
-  assert.equal(result.status, 1, result.stderr);
-  assert.equal(result.stdout, '');
-  assert.match(result.stderr, message);
-  assert.deepEqual(stateOf(given), before);
-}
 
 const NO_GRANT = /no extension is granted decide for the role settler\. .*on its default branch master/;
 

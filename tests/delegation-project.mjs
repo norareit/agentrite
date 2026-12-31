@@ -165,3 +165,14 @@ export function assertChecksPass(given) {
   });
   assert.equal(result.status, 0, result.stderr + result.stdout);
 }
+
+// Runs a delegated command that must refuse, and asserts that it writes and commits nothing.
+export function assertRefused(given, args, message) {
+  const before = stateOf(given);
+  const result = agentrite(given, args);
+  assert.equal(result.status, 1, result.stderr);
+  assert.equal(result.stdout, '');
+  assert.match(result.stderr, message);
+  assert.deepEqual(stateOf(given), before);
+  return result;
+}

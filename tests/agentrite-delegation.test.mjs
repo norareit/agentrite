@@ -13,6 +13,7 @@ import {
   APPROVER,
   assertChecksPass,
   assertDelegated,
+  assertRefused,
   BRANCH,
   buildAndReview,
   BY_APPROVER,
@@ -313,17 +314,6 @@ for (const [command, args, message] of [
     assert.match(result.stderr, new RegExp(`\\nusage: agentrite ${command} <unit> `));
     assert.deepEqual(stateOf(given), before);
   });
-}
-
-// Runs a delegated command that must refuse, and asserts that it writes and commits nothing.
-function assertRefused(given, args, message) {
-  const before = stateOf(given);
-  const result = agentrite(given, args);
-  assert.equal(result.status, 1, result.stderr);
-  assert.equal(result.stdout, '');
-  assert.match(result.stderr, message);
-  assert.deepEqual(stateOf(given), before);
-  return result;
 }
 
 // Writes the settings and commits them on the branch checked out.
