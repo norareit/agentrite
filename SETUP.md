@@ -553,19 +553,19 @@ A sandbox-only project does not need the line: the kit writes no Markdown there 
 
 A project's settings are in `agentrite.json` at the project root, a JSON object with eleven keys:
 
-| Key             | What it holds                                         | What reads it                                                                     |
-|-----------------|-------------------------------------------------------|-----------------------------------------------------------------------------------|
-| `defaultBranch` | The branch that units are cut from and compared with  | Change check, unit run, `approve`, `complete`, `decide`                           |
-| `harnesses`     | The harnesses the project uses, as a list             | `init`, `refresh`, `orchestrate` and `./sandbox.sh`                               |
-| `process`       | `true` with the change process, `false` without it    | `init` and `refresh`                                                              |
-| `sandbox`       | `true` with the sandbox, `false` without it           | `init` and `refresh`                                                              |
-| `bell`          | `true` for a sandbox that rings, `false` for none     | `./sandbox.sh`, at each start                                                     |
-| `modelServer`   | `true` to admit the local model server, `false` not   | `./sandbox.sh`, at each start                                                     |
-| `standards`     | A list of the paths of the project's standards files  | `init` and `refresh`                                                              |
-| `orchestrator`  | The path of the orchestrator's definition, or `false` | `orchestrate`                                                                     |
-| `roles`         | Each role's name, with the path of its file in use    | `init`, `refresh`, `roles`, `run`, `log`, delegated commands and `orchestrate`    |
-| `extensions`    | The npm packages that extend the kit in the project   | `refresh`, their commands, `approve`, `complete` and `decide`                     |
-| `wrapWidth`     | The width of the entries the kit writes, or `null`    | `log`, `approve`, `cancel`, `complete` and `decide`                               |
+| Key             | What it holds                                         | What reads it                                                                               |
+|-----------------|-------------------------------------------------------|---------------------------------------------------------------------------------------------|
+| `defaultBranch` | The branch that units are cut from and compared with  | Change check, unit run, `approve`, `complete`, `decide`                                     |
+| `harnesses`     | The harnesses the project uses, as a list             | `init`, `refresh`, `orchestrate` and `./sandbox.sh`                                         |
+| `process`       | `true` with the change process, `false` without it    | `init` and `refresh`                                                                        |
+| `sandbox`       | `true` with the sandbox, `false` without it           | `init` and `refresh`                                                                        |
+| `bell`          | `true` for a sandbox that rings, `false` for none     | `./sandbox.sh`, at each start                                                               |
+| `modelServer`   | `true` to admit the local model server, `false` not   | `./sandbox.sh`, at each start                                                               |
+| `standards`     | A list of the paths of the project's standards files  | `init` and `refresh`                                                                        |
+| `orchestrator`  | The path of the orchestrator's definition, or `false` | `orchestrate`                                                                               |
+| `roles`         | Each role's name, with the path of its file in use    | `init`, `refresh`, `roles`, `run`, `log`, `approve`, `complete`, `decide` and `orchestrate` |
+| `extensions`    | The npm packages that extend the kit in the project   | `refresh`, their commands, `approve`, `complete` and `decide`                               |
+| `wrapWidth`     | The width of the entries the kit writes, or `null`    | `log`, `approve`, `cancel`, `complete` and `decide`                                         |
 
 The default file, which `npx agentrite config` writes, and `npx agentrite init claude opencode` too:
 
