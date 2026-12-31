@@ -198,37 +198,37 @@ The instructions and the documents that the tests read:
 
 The other documents:
 
-- [ ] `COMMANDS.md`: a row and a section of `agentrite decide` after those of `complete`, with its arguments, the entry,
+- [x] `COMMANDS.md`: a row and a section of `agentrite decide` after those of `complete`, with its arguments, the entry,
   the commit, the line printed, the refusals in the order the code makes them, the wrong arguments and the exit
   statuses, pointing to `approve` for the refusals of a delegation. In `complete`, the form of R4 among the forms it
   reads and their number, and its refusals of an undecided decline and of a decision `to be fixed`. In `log`, `decide`
   among the commands that write entries, share the lock and write no trace line. In `refresh` and in `approve`, what
   they say of the actions that can be delegated, where it names two (R9)
-- [ ] `SETUP.md`: `decide` in the rows of `defaultBranch`, `roles`, `extensions` and `wrapWidth`, in the items on
+- [x] `SETUP.md`: `decide` in the rows of `defaultBranch`, `roles`, `extensions` and `wrapWidth`, in the items on
   `extensions` and `wrapWidth`, in "Using Prettier or another formatter", in "Adding a role", where the file of a role
   that decides says that it sets no status, and in "Installing an extension". In "Updating a project to a newer kit",
   that a project does nothing to move to 9.10.0, but an extension with a command `decide` is at fault until it renames
   it (R9)
-- [ ] `ROLES.md`: in the implementer's "What it may change", a finding the human or a delegated role decided to be
+- [x] `ROLES.md`: in the implementer's "What it may change", a finding the human or a delegated role decided to be
   fixed. `ORCHESTRATOR.md`: the reason a run stops at `declines`, and in the passage on resuming, that a delegated role
   may decide with `npx agentrite decide` before the resume. `README.md`: the row of `implemented` in the table of
   statuses (R9)
-- [ ] Search the documents for `complete` beside `approve` and for the human's decision on a proposed decline, and
+- [x] Search the documents for `complete` beside `approve` and for the human's decision on a proposed decline, and
   correct what the unit made false (R9)
 
 ## Verification
 
-- [ ] `npm test` passes on the final tree
-- [ ] `npm run check-changes` passes
-- [ ] `npx rumdl check` passes on every Markdown file changed, and no line of code is over 120 characters
-- [ ] `git diff` of the branch shows no changed assertion on a message that a project without a grant sees, but for the
+- [x] `npm test` passes on the final tree
+- [x] `npm run check-changes` passes
+- [x] `npx rumdl check` passes on every Markdown file changed, and no line of code is over 120 characters
+- [x] `git diff` of the branch shows no changed assertion on a message that a project without a grant sees, but for the
   usage and the messages on the form of `delegations` (R8)
 
 ## Commit Points
 
-- [ ] The refactoring. The suite passes
-- [ ] The tests, before the code. Those of the new behavior and the changed assertions fail there, and every other
+- [x] The refactoring. The suite passes
+- [x] The tests, before the code. Those of the new behavior and the changed assertions fail there, and every other
   passes
-- [ ] The code with `package.json`, and `process.md`, `roles/`, `EXTENSIONS.md` and `CONTRACTS.md`, whose text the
+- [x] The code with `package.json`, and `process.md`, `roles/`, `EXTENSIONS.md` and `CONTRACTS.md`, whose text the
   tests read, with the entry of `record.md` on what the instructions were checked against. The suite passes from here on
-- [ ] `COMMANDS.md`, `SETUP.md`, `ROLES.md`, `ORCHESTRATOR.md` and `README.md`
+- [x] `COMMANDS.md`, `SETUP.md`, `ROLES.md`, `ORCHESTRATOR.md` and `README.md`
