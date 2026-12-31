@@ -1146,7 +1146,8 @@ test('another key of delegations is refused, naming the three actions that can b
     assert.throws(() => parseSettings(granted({ approve: 'specifier', [key]: 'specifier' })), {
       message:
         `agentrite.json: extensions["epics"].delegations holds ${JSON.stringify(key)}. Only approving a unit, ` +
-        'setting it `implemented` and deciding a proposed decline can be delegated, by the keys approve, complete and decide',
+        'setting it `implemented` and deciding a proposed decline can be delegated, by the keys approve, ' +
+        'complete and decide',
     });
   }
 });
